@@ -90,8 +90,14 @@ class BillTrackingService
         DB::beginTransaction();
         try {
             $default_coa = accountDefaultSettings();
-            //$dummy_supplier_id = $default_coa['dummy_supplier_id'];
-            $cost_center = $this->financeService->cost_center_by_unit_dept($billReceive->unit_id,$billReceive->department_id);
+
+            if($billReceive->cost_center){
+                $cost_center = $billReceive->cost_center;
+            } else {
+                $cost_center = $this->financeService->cost_center_by_unit_dept($billReceive->unit_id,$billReceive->department_id);
+                $cost_center = $cost_center ? $cost_center->id : null;
+            }
+
             $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
             $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
             $exchangeRate = $billReceive->currencyData->pms_currency->code != 'BDT' ? $rate['rates'][$billReceive->currencyData->pms_currency->id]['rate'] : 0;
@@ -243,7 +249,7 @@ class BillTrackingService
 
                     $item_data = [];
                     array_push($item_data, [
-                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                        'cost_centre_id' => $cost_center,
                         'chart_of_account_id' => $debit_acc_id,
                         'debit' => $billReceive->amount,
                         'credit' => 0,
@@ -253,7 +259,7 @@ class BillTrackingService
                     ]);
 
                     array_push($item_data, [
-                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                        'cost_centre_id' => $cost_center,
                         'chart_of_account_id' => $iouData ? $iouData->dr_coa_id : $billReceive->coa_id,
                         'debit' => 0,
                         'credit' => $billReceive->amount,
@@ -270,7 +276,7 @@ class BillTrackingService
                         $data['message'] = 'Journal debit and credit balance mismatch, l-251';
                         return $data;
                     }
-                    $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
+                    $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement', $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);//LS = Loan Settlement
                     if($billReceive->supplier_id)
                     {
                         $supplier_ledger = (object)[
@@ -376,7 +382,7 @@ class BillTrackingService
 
                         $item_data = [];
                         array_push($item_data, [
-                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                            'cost_centre_id' => $cost_center ? $cost_center : null,
                             'chart_of_account_id' => $default_coa['pro_lc_cha_acc_id'],
                             'debit' => $provision_cost,
                             'credit' => 0,
@@ -385,7 +391,7 @@ class BillTrackingService
                             'source' => $import_bill_master->import_master->id,
                         ]);
                         array_push($item_data, [
-                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                            'cost_centre_id' => $cost_center ? $cost_center : null,
                             'chart_of_account_id' => $type->payable_coa_id,
                             'debit' => 0,
                             'credit' => $total_amount,
@@ -423,7 +429,7 @@ class BillTrackingService
                             $data['message'] = 'Journal debit and credit balance mismatch, l-402';
                             return $data;
                         }
-                        $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'PCS', $item_data, $exchangeRateId, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+                        $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'PCS', $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
 
                         // EmployeeLedger::create([
                         //     'employee_id' => $user->id,
@@ -484,7 +490,7 @@ class BillTrackingService
                     $data['message'] = 'Journal debit and credit balance mismatch, l-462';
                     return $data;
                 }
-                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Courier ('.$courier->short_name.') Bill Payment', $items,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Courier ('.$courier->short_name.') Bill Payment', $items,  $exchangeRateId , 0, 0, 0, 0, $json_data);
 
                 $debit_acc_id = $courier->payable_account_id;
                 //vat and tax
@@ -566,7 +572,7 @@ class BillTrackingService
                         $data['message'] = 'Journal debit and credit balance mismatch';
                         return $data;
                     }
-                    $vat_tax_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Vat & Tax', $vat_tax_item,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
+                    $vat_tax_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Vat & Tax', $vat_tax_item,  $exchangeRateId , 0, 0, 0, 0, $json_data);//LS = Loan Settlement
                     $data['vat_tax_entry'] = $vat_tax_journal['entry'];
                     $data['entry'] = $vat_tax_journal['entry'];
                 }
@@ -634,7 +640,7 @@ class BillTrackingService
 
                     $item_data = [];
                     array_push($item_data, [
-                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                        'cost_centre_id' => $cost_center ? $cost_center : null,
                         'chart_of_account_id' => $debit_acc_id,
                         'debit' => $billReceive->payment_method == 3 || $billReceive->payment_method == 2 ? $bill_amount : ($billReceive->payable_amount + $billReceive->cheque_amount),
                         'credit' => 0,
@@ -650,7 +656,7 @@ class BillTrackingService
                     if($billReceive->payable_amount > 0){
                         if($bill_rcv_credit_acc_id2){
                             array_push($item_data, [
-                                'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                'cost_centre_id' => $cost_center ? $cost_center : null,
                                 'chart_of_account_id' =>  $bill_rcv_credit_acc_id2,
                                 'debit' => 0,
                                 'credit' => $billReceive->cheque_amount,
@@ -661,7 +667,7 @@ class BillTrackingService
                         }
 
                         array_push($item_data, [
-                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                            'cost_centre_id' => $cost_center ? $cost_center : null,
                             'chart_of_account_id' => $cash_ledger, //$default_coa['cash_in_hand_account'],
                             'debit' => 0,
                             'credit' => $billReceive->payable_amount,
@@ -671,7 +677,7 @@ class BillTrackingService
                         ]);
                     }elseif($billReceive->receivable_amount > 0){
                         array_push($item_data, [
-                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                            'cost_centre_id' => $cost_center ? $cost_center : null,
                             'chart_of_account_id' => $cash_ledger, //$default_coa['cash_in_hand_account'],
                             'debit' => $billReceive->receivable_amount,
                             'credit' => 0,
@@ -680,7 +686,7 @@ class BillTrackingService
                             'source' => $billReceive->id
                         ]);
                         array_push($item_data, [
-                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                            'cost_centre_id' => $cost_center ? $cost_center : null,
                             'chart_of_account_id' =>  $credit_acc_id,
                             'debit' => 0,
                             'credit' => $bill_amount + $billReceive->receivable_amount,
@@ -690,7 +696,7 @@ class BillTrackingService
                         ]);
                     }else{
                         array_push($item_data, [
-                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                            'cost_centre_id' => $cost_center ? $cost_center : null,
                             'chart_of_account_id' =>  $credit_acc_id,
                             'debit' => 0,
                             'credit' => $bill_amount,
@@ -714,7 +720,7 @@ class BillTrackingService
                         $data['message'] = 'Journal debit and credit balance mismatch, l-676';
                         return $data;
                     }
-                    $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
+                    $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement', $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);//LS = Loan Settlement
                     //dd($journal);
                     $vat_tax_item = [];
                     if($vat_amount > 0 || $tax_amount > 0)
@@ -742,7 +748,7 @@ class BillTrackingService
                             'unit_id' => $billReceive->unit_id
                         ];
                         array_push($vat_tax_item, [
-                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                            'cost_centre_id' => $cost_center ? $cost_center : null,
                             'chart_of_account_id' => $debit_acc_id,
                             'debit' => $vat_amount + $tax_amount,
                             'credit' => 0,
@@ -753,7 +759,7 @@ class BillTrackingService
                         if($vat_amount > 0)
                         {
                             array_push($vat_tax_item, [
-                                'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                'cost_centre_id' => $cost_center ? $cost_center : null,
                                 'chart_of_account_id' => $vat_acc_id ,
                                 'debit' => 0,
                                 'credit' => $vat_amount,
@@ -766,7 +772,7 @@ class BillTrackingService
                         if($tax_amount > 0)
                         {
                             array_push($vat_tax_item, [
-                                'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                'cost_centre_id' => $cost_center ? $cost_center : null,
                                 'chart_of_account_id' => $tax_acc_id ,
                                 'debit' => 0,
                                 'credit' => $tax_amount,
@@ -799,7 +805,7 @@ class BillTrackingService
                             $data['message'] = 'Journal debit and credit balance mismatch, l-757';
                             return $data;
                         }
-                        $vat_tax_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Vat & Tax', $vat_tax_item,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
+                        $vat_tax_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Vat & Tax', $vat_tax_item,  $exchangeRateId , 0, 0, 0, 0, $json_data);//LS = Loan Settlement
                         $data['vat_tax_entry'] = $vat_tax_journal['entry'];
                         $data['entry'] = $vat_tax_journal['entry'];
                     }
@@ -921,7 +927,14 @@ class BillTrackingService
         DB::beginTransaction();
         try {
             $default_coa = accountDefaultSettings();
-            $cost_center = $this->financeService->cost_center_by_unit_dept($billReceive->unit_id,$billReceive->department_id);
+            
+            if($billReceive->cost_center){
+                $cost_center = $billReceive->cost_center;
+            } else {
+                $cost_center = $this->financeService->cost_center_by_unit_dept($billReceive->unit_id,$billReceive->department_id);
+                $cost_center = $cost_center ? $cost_center->id : null;
+            }
+            
             $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
             $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
 
@@ -968,7 +981,7 @@ class BillTrackingService
                 $item_data = [];
 
                 array_push($item_data, [
-                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                    'cost_centre_id' => $cost_center,
                     'chart_of_account_id' => $debit_acc_id,
                     'debit' => $billReceive->amount,
                     'credit' => 0,
@@ -978,7 +991,7 @@ class BillTrackingService
                 ]);
 
                 array_push($item_data, [
-                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                    'cost_centre_id' => $cost_center,
                     'chart_of_account_id' =>  $credit_acc_id,
                     'debit' => 0,
                     'credit' => $billReceive->amount,
@@ -987,7 +1000,7 @@ class BillTrackingService
                     'source' => $billReceive->id,
                 ]);
 
-                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Provision', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Provision', $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);
 
                 if($journal['success'] == true)
                 {
@@ -1012,7 +1025,14 @@ class BillTrackingService
         DB::beginTransaction();
         try {
             $default_coa = accountDefaultSettings();
-            $cost_center = $this->financeService->cost_center_by_unit_dept($billReceive->unit_id,$billReceive->department_id);
+            
+            if($billReceive->cost_center){
+                $cost_center = $billReceive->cost_center;
+            } else {
+                $cost_center = $this->financeService->cost_center_by_unit_dept($billReceive->unit_id,$billReceive->department_id);
+                $cost_center = $cost_center ? $cost_center->id : null;
+            }
+
             $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
             $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
 
@@ -1095,7 +1115,7 @@ class BillTrackingService
                 $item_data = [];
 
                 array_push($item_data, [
-                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                    'cost_centre_id' => $cost_center,
                     'chart_of_account_id' => $debit_acc_id,
                     'debit' => $bill_amount,
                     'credit' => 0,
@@ -1105,7 +1125,7 @@ class BillTrackingService
                 ]);
 
                 array_push($item_data, [
-                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                    'cost_centre_id' => $cost_center,
                     'chart_of_account_id' => $credit_acc_id ,
                     'debit' => 0,
                     'credit' => $bill_amount,
@@ -1114,7 +1134,7 @@ class BillTrackingService
                     'source' => $billReceive->id,
                 ]);
 
-                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);
                 if($billReceive->supplier_id)
                 {
                     if($billReceive->bill_receive_type == 1 && $billReceive->tr_bill_type->ledger == 1)
@@ -1206,7 +1226,14 @@ class BillTrackingService
                     // dd($provision_charges);
 
                     $default_coa = accountDefaultSettings();
-                    $cost_center = $this->financeService->cost_center_by_unit_dept($billReceive->unit_id,$billReceive->department_id);
+                    
+                    if($billReceive->cost_center){
+                        $cost_center = $billReceive->cost_center;
+                    } else {
+                        $cost_center = $this->financeService->cost_center_by_unit_dept($billReceive->unit_id,$billReceive->department_id);
+                        $cost_center = $cost_center ? $cost_center->id : null;
+                    }
+
                     $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
                     $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
                     $exchangeRate = $billReceive->currencyData->pms_currency->code != 'BDT' ? $rate['rates'][$billReceive->currencyData->pms_currency->id]['rate'] : 0;
@@ -1406,8 +1433,14 @@ class BillTrackingService
         if ((int)$cnfData['payment_method'] == 3) {
             $default_coa = accountDefaultSettings();
             $total_aj_amount = 0;
-            //$dummy_supplier_id = $default_coa['dummy_supplier_id'];
-            $cost_center = $this->financeService->cost_center_by_unit_dept($billReceive->unit_id,$billReceive->department_id);
+
+            if($billReceive->cost_center){
+                $cost_center = $billReceive->cost_center;
+            } else {
+                $cost_center = $this->financeService->cost_center_by_unit_dept($billReceive->unit_id,$billReceive->department_id);
+                $cost_center = $cost_center ? $cost_center->id : null;
+            }
+
             $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
             $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
             $exchangeRate = $billReceive->currencyData->pms_currency->code != 'BDT' ? $rate['rates'][$billReceive->currencyData->pms_currency->id]['rate'] : 0;
@@ -1427,8 +1460,7 @@ class BillTrackingService
             $credit = $default_coa['emp_adv_coa'];
             $amount = $cnfData['amount_paid'];
             $name = "C&F BILL AMOUNT";
-
-            $cost_center = $this->financeService->cost_center_by_unit_dept($billReceive->unit_id,$billReceive->department_id);
+            
             $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
             $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
             $exchangeRate = $billReceive->currencyData->pms_currency->code != 'BDT' ? $rate['rates'][$billReceive->currencyData->pms_currency->id]['rate'] : 0;
@@ -1468,7 +1500,7 @@ class BillTrackingService
 
             // DEBIT PART
             array_push($item_data, [
-                'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                'cost_centre_id' => $cost_center,
                 'chart_of_account_id' => $debit,
                 'debit' => $amount,
                 'credit' => 0,
@@ -1479,7 +1511,7 @@ class BillTrackingService
 
             // CREDIT PART
             array_push($item_data, [
-                'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                'cost_centre_id' => $cost_center,
                 'chart_of_account_id' => $credit,
                 'debit' => 0,
                 'credit' => $amount,
@@ -1538,7 +1570,7 @@ class BillTrackingService
                 return $data;
             }
             // dd($total_aj_amount);
-            $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+            $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement', $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);
             // dd(count($iouData) > 0 && $total_aj_amount > 0);
             if(count($iouData) > 0 && $total_aj_amount > 0)
                     {
@@ -1584,7 +1616,13 @@ class BillTrackingService
         $amount = $cnfData['amount_paid'];
         $name = "C&F BILL AMOUNT";
 
-        $cost_center = $this->financeService->cost_center_by_unit_dept($billReceive->unit_id,$billReceive->department_id);
+        if($billReceive->cost_center){
+            $cost_center = $billReceive->cost_center;
+        } else {
+            $cost_center = $this->financeService->cost_center_by_unit_dept($billReceive->unit_id,$billReceive->department_id);
+            $cost_center = $cost_center ? $cost_center->id : null;
+        }
+
         $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
         $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
         $exchangeRate = $billReceive->currencyData->pms_currency->code != 'BDT' ? $rate['rates'][$billReceive->currencyData->pms_currency->id]['rate'] : 0;
@@ -1634,7 +1672,7 @@ class BillTrackingService
 
         // DEBIT PART
         array_push($item_data, [
-            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+            'cost_centre_id' => $cost_center,
             'chart_of_account_id' => $debit,
             'debit' => $amount,
             'credit' => 0,
@@ -1645,7 +1683,7 @@ class BillTrackingService
 
         // CREDIT PART
         array_push($item_data, [
-            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+            'cost_centre_id' => $cost_center,
             'chart_of_account_id' => $credit,
             'debit' => 0,
             'credit' => $amount,
@@ -1656,7 +1694,7 @@ class BillTrackingService
 
         // dump($item_data);
 
-        $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+        $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);
 
     }
 
@@ -1676,7 +1714,13 @@ class BillTrackingService
         $name = "C&F CHARGE AMOUNT";
         // $meta = $details['meta'];
 
-        $cost_center = $this->financeService->cost_center_by_unit_dept($billReceive->unit_id,$billReceive->department_id);
+        if($billReceive->cost_center){
+            $cost_center = $billReceive->cost_center;
+        } else {
+            $cost_center = $this->financeService->cost_center_by_unit_dept($billReceive->unit_id,$billReceive->department_id);
+            $cost_center = $cost_center ? $cost_center->id : null;
+        }
+
         $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
         $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
         $exchangeRate = $billReceive->currencyData->pms_currency->code != 'BDT' ? $rate['rates'][$billReceive->currencyData->pms_currency->id]['rate'] : 0;
@@ -1729,7 +1773,7 @@ class BillTrackingService
 
         // DEBIT PART
         array_push($item_data, [
-            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+            'cost_centre_id' => $cost_center,
             'chart_of_account_id' => $debit,
             'debit' => $amount,
             'credit' => 0,
@@ -1740,7 +1784,7 @@ class BillTrackingService
 
         // CREDIT PART
         array_push($item_data, [
-            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+            'cost_centre_id' => $cost_center,
             'chart_of_account_id' => $credit,
             'debit' => 0,
             'credit' => $amount,
@@ -1751,7 +1795,7 @@ class BillTrackingService
 
         // dd($item_data);
 
-        $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($billReceive->bill_of_date)), 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+        $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($billReceive->bill_of_date)), 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);
     }
 
     private function _processJournal(array $details)
@@ -1811,7 +1855,7 @@ class BillTrackingService
 
         // DEBIT PART
         array_push($item_data, [
-            'cost_centre_id' => $costCenter ? $costCenter->id : null,
+            'cost_centre_id' => $costCenter,
             'chart_of_account_id' => $debit,
             'debit' => $amount,
             'credit' => 0,
@@ -1822,7 +1866,7 @@ class BillTrackingService
 
         // CREDIT PART
         array_push($item_data, [
-            'cost_centre_id' => $costCenter ? $costCenter->id : null,
+            'cost_centre_id' => $costCenter,
             'chart_of_account_id' => $credit,
             'debit' => 0,
             'credit' => $amount,
@@ -1831,7 +1875,7 @@ class BillTrackingService
             'source' => $meta['bill_receive']->id,
         ]);
 
-        $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $json_data);
+        $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);
         // dump($item_data);
     }
 
@@ -1892,7 +1936,7 @@ class BillTrackingService
         $expenceDebitNarration = in_array($btbType, [4, 6]) ? 'PLANT & MACHINERY EXPENSE :: [BILL NO. '. $meta['bill_receive']->invoice_no . "]" : 'CLEARING EXPENSE :: [BILL NO. '. $meta['bill_receive']->invoice_no . "]";
         $name = in_array($btbType, [4, 6]) ? 'CWIP-PLANT & MACHINERY' : 'CLEARING EXPENSE';
         array_push($item_data, [
-            'cost_centre_id' => $costCenter ? $costCenter->id : null,
+            'cost_centre_id' => $costCenter,
             'chart_of_account_id' => $expenceDebitAccount,
             'debit' => collect($onlyCnfChildByKey)->sum('amount'),
             'credit' => 0,
@@ -1905,7 +1949,7 @@ class BillTrackingService
         foreach($onlyCnfChildByKey as $key => $cfBill) {
             // dump($cfBill);
             array_push($item_data, [
-                'cost_centre_id' => $costCenter ? $costCenter->id : null,
+                'cost_centre_id' => $costCenter,
                 'chart_of_account_id' => $cfBill->coa_id,
                 'debit' => 0,
                 'credit' => $cfBill->amount,
@@ -1915,7 +1959,7 @@ class BillTrackingService
             ]);
         }
 
-        $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $json_data);
+        $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);
 
         // dd($item_data);
     }
@@ -2132,7 +2176,7 @@ class BillTrackingService
 
             if((float) collect($item_data)->sum('debit') == (float) collect($item_data)->sum('credit'))
             {
-                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement', $item_data,  $exchange_rate_id , 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $json_data);//LS = Loan Settlement
+                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement', $item_data,  $exchange_rate_id , 0, 0, 0, 0, $json_data);//LS = Loan Settlement
                 if($journal['success'] == true)
                 {
                     $data['entry'] = $journal['entry'];
@@ -2276,7 +2320,7 @@ class BillTrackingService
                             $data['message'] = 'Vat & Tax Journal debit and credit balance mismatch';
                             return $data;
                         }
-                        $vat_tax_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Vat & Tax', $vat_tax_item,  $exchange_rate_id , 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $json_data);//LS = Loan Settlement
+                        $vat_tax_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Vat & Tax', $vat_tax_item,  $exchange_rate_id , 0, 0, 0, 0, $json_data);//LS = Loan Settlement
                         if($vat_tax_journal['success'] == true)
                         {
                             $data['vat_tax_entry'] = $vat_tax_journal['entry'];

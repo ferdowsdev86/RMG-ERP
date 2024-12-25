@@ -8,23 +8,18 @@ use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use App\Models\Inventory\MrCatItem;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Gate;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\StoreInventory\StStocks;
 use App\Packages\QueryExtra\QueryExtra;
-use App\Models\StoreInventory\Setup\Bin;
 use App\Models\StoreInventory\StInventory;
 use App\Exceptions\UserDisplayableException;
 use App\Models\StoreInventory\FabricColorRoll;
+use App\Models\StoreInventory\FabricRollDelete;
 use Illuminate\Pagination\LengthAwarePaginator;
-use App\Models\StoreInventory\StoreInventoryStocks;
-use App\Exports\StoreInventory\ErpStore\ErpStockReport;
 use App\Exports\StoreInventory\ErpStore\GateInToInventory;
 use App\Exports\StoreInventory\ErpStore\OrderWiseRollInfo;
-use App\Exports\StoreInventory\ErpStore\InventoryTransaction;
-use App\Exports\StoreInventory\ErpStore\ReceiveIssueTransactionReport;
 
 class GateIn2InventoryController extends Controller
 {
@@ -649,6 +644,7 @@ class GateIn2InventoryController extends Controller
                     ->leftJoin('mr_buyer as b', 'b.b_id', 'gi.mr_buyer_b_id')
                     ->leftJoin('mr_supplier as sup', 'sup.sup_id', 'gi.mr_supplier_id')
                     ->where('inv.qty', NULL)
+                    ->whereIn('f.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_CLAIMED, FabricColorRoll::FABRIC_REPLACE])
                     ->where('f.unit_id', $request->unit);
                 // ->where('f.gi_id', 5097);
                 // ->whereIn('f.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE]);
@@ -1963,12 +1959,12 @@ class GateIn2InventoryController extends Controller
                 ->whereIn('roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE]);
 
             // Add filters based on the request parameters dynamically
-            if ($request->has('order_id') && strlen($request->order_id) > 0) {
-                $data['inspection_data'] = $data['inspection_data']->where(function ($query) use ($request) {
-                    $query->where('f.order_id', $request->order_id)
-                        ->orWhere('f.gi_order_id', $request->order_id);
-                });
-            }
+            // if ($request->has('order_id') && strlen($request->order_id) > 0) {
+            //     $data['inspection_data'] = $data['inspection_data']->where(function ($query) use ($request) {
+            //         $query->where('f.order_id', $request->order_id)
+            //             ->orWhere('f.gi_order_id', $request->order_id);
+            //     });
+            // }
 
             if ($request->has('gi_id') && strlen($request->gi_id) > 0) {
                 $data['inspection_data'] = $data['inspection_data']->where('f.gi_id', $request->gi_id);
@@ -2230,6 +2226,68 @@ class GateIn2InventoryController extends Controller
         }
     }
 
+    public function deleteRolls(Request $request)
+    {
+        if (Gate::denies('Delete Roll')) {
+            return response()->json(['message' => 'You are not authorized to mark as delete these rolls.'], 403);
+        }
+
+        DB::beginTransaction();
+        try {
+            if (!$request->has('unit')) {
+                throw new UserDisplayableException("Unit Required!");
+            }
+
+            if (!$request->has('rolls')) {
+                throw new UserDisplayableException("Rolls Required!");
+            }
+
+            if (count($request->rolls) == 0) {
+                throw new UserDisplayableException("Rolls Required!");
+            }
+
+            $rolls = $request->rolls;
+
+            $this->_checkAlreadyBeenDeleted($rolls);
+
+            // check is there any on st_inventory
+            $inventoryRolls = DB::table('mbm_store_inventory.st_inventory as i')
+                ->select('i.roll', 'i.order_id', 'i.clr_id', 'i.art_id', 'i.remaining_qty', 'i.qty', 'i.roll_stage')
+                // ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.roll_no', 'i.roll')
+                ->whereIn('i.roll', $rolls)
+                ->get();
+
+            // dd($inventoryRolls);
+            if ($inventoryRolls->count() > 0) {
+                throw new UserDisplayableException("You can not delete the inventory rolls");
+            }
+
+            $fabrics = DB::table("mbm_store_inventory.fabric_color_rolls")->select('id', 'gi_id', 'roll_no')->whereIn('roll_no', $rolls)->get();
+
+            $fabrics->map(function ($roll) {
+                DB::table('mbm_store_inventory.fabric_roll_deletes')->insert([
+                    'fcr_id' => $roll->id,
+                    'gi_id' => $roll->gi_id,
+                    'action_at' => Carbon::now(),
+                    'action_by' => auth()->user()->id,
+                    'source_stage' => FabricRollDelete::SOURCE_STAGE_IN_PROCESS,
+                ]);
+            });
+
+            DB::table("mbm_store_inventory.fabric_color_rolls")->whereIn('roll_no', $rolls)->update([
+                'roll_type' => FabricColorRoll::FABRIC_DELETE
+            ]);
+
+            DB::commit();
+
+            return response()->json(['message' => 'Roll delete successful!', 'status' => 'success'], 200);
+        } catch (Exception $exception) {
+            DB::rollBack();
+
+            return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);
+        }
+    }
+
     /**
      * Throwing exception if already been CLAIMED
      * 
@@ -2248,7 +2306,29 @@ class GateIn2InventoryController extends Controller
         if ($existingRolls->isNotEmpty()) {
             $rollNumbers = implode(', ', $existingRolls->toArray());
 
-            throw new UserDisplayableException("The following rolls already marked as : $rollNumbers");
+            throw new UserDisplayableException("The following rolls already marked as : $rollNumbers claimed");
+        }
+    }
+
+    /**
+     * Throwing exception if already been DELETED
+     * 
+     * @param array $rolls
+     * @throws \App\Exceptions\UserDisplayableException
+     * @return void
+     */
+    private function _checkAlreadyBeenDeleted(array $rolls)
+    {
+        $existingRolls = DB::table('mbm_store_inventory.fabric_color_rolls')
+            ->whereIn('roll_no', $rolls)
+            ->where('roll_type', FabricColorRoll::FABRIC_DELETE)
+            ->pluck('roll_no');
+
+        // Check if any rolls already have roll_type = FabricColorRoll::FABRIC_DELETE
+        if ($existingRolls->isNotEmpty()) {
+            $rollNumbers = implode(', ', $existingRolls->toArray());
+
+            throw new UserDisplayableException("The following rolls already marked as : $rollNumbers deleted");
         }
     }
 

@@ -19,6 +19,7 @@ class FabricColorRoll extends Model
     const FABRIC_REGULAR = 1;
     const FABRIC_CLAIMED = 2;
     const FABRIC_REPLACE = 3;
+    const FABRIC_DELETE = 4;
 
     public function defect_points()
     {

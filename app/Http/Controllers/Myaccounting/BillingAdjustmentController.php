@@ -12,6 +12,7 @@ use App\Models\PmsModels\EmployeeLedger;
 use App\Services\Finance\FinanceService;
 use App\Models\PmsModels\BillIOUAdjustment;
 use App\Models\PmsModels\Accounts\BillAdjustment;
+use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\PmsModels\Accounts\CostCentre;
 use App\Models\PmsModels\HrDepartment;
 
@@ -313,6 +314,13 @@ class BillingAdjustmentController extends BaseController
                             $unit_id = CostCentre::find($cost_center_id)->hr_unit_id;
                         }
 
+                        if($unit_id){
+                            $bill_wise_cash_point = ChartOfAccount::whereIn('account_group_id', [221,222])->where('unit_id', $unit_id);
+                            if($bill_wise_cash_point->exists()){
+                                $cash_acc_id = $bill_wise_cash_point->first()->id;
+                            }
+                        }
+
                         foreach ($unit_bills as $bill) {
                             $billData = $billsData[$bill['id']] ?? [];
                             $history = json_decode($billData->history);
@@ -526,6 +534,13 @@ class BillingAdjustmentController extends BaseController
                                     $unit_id = NULL;
                                     if($cost_center_id){
                                         $unit_id = CostCentre::find($cost_center_id)->hr_unit_id;
+                                    }
+
+                                    if($unit_id){
+                                        $bill_wise_cash_point = ChartOfAccount::whereIn('account_group_id', [221,222])->where('unit_id', $unit_id);
+                                        if($bill_wise_cash_point->exists()){
+                                            $cash_acc_id = $bill_wise_cash_point->first()->id;
+                                        }
                                     }
 
                                     foreach ($unit_bills as $bill) {

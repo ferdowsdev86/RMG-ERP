@@ -675,39 +675,39 @@ class SupplierPaymentService
                                     'payment_journal_id' => $journal['entry']->id
                                 ]);
                             }
+                        }
 
-                            if($bill_type == 'PO Bill' || $bill_type == 'PO Advance'){
-                                $supplier_ledger = SupplierLedgers::updateOrCreate([
-                                    'supplier_id' => $request->supplier_id,
-                                    'supplier_payment_id' => $bill['id'],
-                                    'debit' => $request->sub_total_amount,
-                                    'entry_id' => $journal['entry']->id,
-                                ],[
-                                    'supplier_id' => $request->supplier_id,
-                                    'supplier_payment_id' => $bill['id'],
-                                    'date' => date('Y-m-d',strtotime($request->date_time)),
-                                    'exchange_rate_id' => $exchangeRateId,
-                                    'opening_balance' => 0,
-                                    'debit' => $request->sub_total_amount,
-                                    'credit' => 0,
-                                    'closing_balance' => 0,
-                                    'payment_type' => strtolower(str_replace(' & ','-',$request->payment_type)),
-                                    'payment_details' => 'Supplier Payment',
-                                    'notes' => $request->notes,
-                                    'bank_account_id' => $request->bank_account_id ?? 0,
-                                    'supplier_type' => $bill_type == 'Sub Contract' ? 10 : 2,
-                                    'entry_id' => $journal['entry']->id,
-                                    'created_by' => auth()->user()->id,
-                                    'created_at' => date('Y-m-d H:i:s')
-                                ]);
-                                if(!$supplier_ledger)
-                                {
-                                    DB::rollback();
-                                    $data['message'] = 'Failed to create supplier ledger';
-                                    return $data;
-                                }
+                        if($bill_type == 'PO Bill' || $bill_type == 'PO Advance'){
+                            //dd($request->bank_account_id);
+                            $supplier_ledger = SupplierLedgers::updateOrCreate([
+                                'supplier_id' => $request->supplier_id,
+                                'supplier_payment_id' => 0,
+                                'debit' => $request->sub_total_amount,
+                                'entry_id' => $journal['entry']->id,
+                            ],[
+                                'supplier_id' => $request->supplier_id,
+                                'supplier_payment_id' => 0,
+                                'date' => date('Y-m-d',strtotime($request->date_time)),
+                                'exchange_rate_id' => $exchangeRateId,
+                                'opening_balance' => 0,
+                                'debit' => $request->sub_total_amount,
+                                'credit' => 0,
+                                'closing_balance' => 0,
+                                'payment_type' => strtolower(str_replace(' & ','-',$request->payment_type)),
+                                'payment_details' => 'Supplier Payment',
+                                'notes' => $request->notes,
+                                'bank_account_id' => $request->bank_account_id ?? 0,
+                                'supplier_type' => 2,
+                                'entry_id' => $journal['entry']->id,
+                                'created_by' => auth()->user()->id,
+                                'created_at' => date('Y-m-d H:i:s')
+                            ]);
+                            if(!$supplier_ledger)
+                            {
+                                DB::rollback();
+                                $data['message'] = 'Failed to create supplier ledger';
+                                return $data;
                             }
-
                         }
 
                         if($bill_type == 'Sub Contract' || $bill_type == 'Oracle Reference'){

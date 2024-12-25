@@ -11,84 +11,112 @@ class ProductCOAController extends Controller
 {
     public function index()
     {
-        // if(auth()->user()->canany(['Product COA Setup']))
-        // {
+        if(auth()->user()->canany(['Product COA Setup']))
+        {
             $getAllGroupAndLedgers = getAllGroupAndLedgers();
             $data['coa_list'] = chartOfAccountsWithGroup([], 0, $getAllGroupAndLedgers, []);
             return view('accounting.backend.pages.product-ledger-head.index',compact('data'));
-        // }
+        }
     }
 
     public function productList(Request $request)
     {
         $data['status'] = 'error';
         try {
-            $categories = DB::table('pms.categories')->select('id','name','parent_id')->get()->keyBy('id');
+            $categories = DB::table('pms.categories')
+                ->select('id', 'name', 'parent_id')
+                ->get()
+                ->keyBy('id');
 
-            $productAttributes = [];
-            $attributes = ProductAttribute::with(['attributeOption', 'attributeOption.attribute'])
+            $product_units = DB::table('pms.product_units')
+                ->pluck('unit_name', 'id')
+                ->toArray();
+
+            // Fetch attributes and group them by product_id
+            $productAttributes = ProductAttribute::with(['attributeOption', 'attributeOption.attribute'])
                 ->orderBy('serial_no', 'asc')
-                ->get();
-
-            // Group attributes by product_id
-            $groupedAttributes = $attributes->groupBy('product_id');
-
-            // Prepare product attributes for each product_id
-            foreach ($groupedAttributes as $productId => $attributes) {
-                $options = [];
-                foreach($attributes as $attribute) {
-                    if(isset($attribute->attributeOption->attribute->code)){
-                        $options[] = $attribute->attributeOption->attribute->code . ':' . $attribute->attributeOption->name;
-                    }
-                }
-                $productAttributes[$productId] = isset($options[0]) ? '(' . implode(', ', $options) . ')' : '';
-            }
-
-            $product_units = DB::table('pms.product_units')->pluck('unit_name','id')->toArray();
-            $chunk_products = collect(DB::table('pms.products')
-            ->select('id','name','product_unit_id','category_id','unit_price','inventory_account_id','cwip_asset_account_id')
-            ->whereNull('deleted_at')
-            ->get())->chunk(500)->all();
-
-            $product_data = [];
-            foreach ($chunk_products as $products) {
-                foreach ($products as $product) {
-                    $category = $sub_categoery = null;
-                    $product_category = $categories[$product->category_id] ?? null;
-
-                    if($product_category)
-                    {
-                        if($product_category->parent_id)
-                        {
-                            $category = $categories[$product_category->parent_id]->name ?? null;
-                            $sub_categoery = $product_category->name;
-                        }else{
-                            $category = $product_category->name;
+                ->get()
+                ->groupBy('product_id')
+                ->map(function ($attributes) {
+                    $options = [];
+                    foreach ($attributes as $attribute) {
+                        if (isset($attribute->attributeOption->attribute->code)) {
+                            $options[] = $attribute->attributeOption->attribute->code . ':' . $attribute->attributeOption->name;
                         }
                     }
-                    $product_data[] = [
-                        'id' => $product->id,
-                        'name' => $product->name.(isset($productAttributes[$product->id]) ? ' '.$productAttributes[$product->id] : null),
-                        'uom'  => $product_units[$product->product_unit_id] ?? null,
-                        'product_unit_id' => $product->product_unit_id,
-                        'category_name' => $category,
-                        'sub_category_name' => $sub_categoery,
-                        'inventory_account_id' => $product->inventory_account_id > 0 && !empty($product->inventory_account_id) ? (int) $product->inventory_account_id : null,
-                        'cwip_asset_account_id' => $product->cwip_asset_account_id > 0 && !empty($product->cwip_asset_account_id) ? (int) $product->cwip_asset_account_id : null,
-                        'status' => false
-                    ];
-                }
-            }
-            if(count($product_data) > 0)
-            {
+                    return isset($options[0]) ? '(' . implode(', ', $options) . ')' : '';
+                });
+
+            $chunk_products = DB::table('pms.products')
+                ->select(
+                    'id', 'name', 'product_unit_id', 'category_id',
+                    'unit_price', 'inventory_account_id',
+                    'cwip_asset_account_id', 'expense_account_id',
+                    'asset_account_id', 'asset_acc_dep_account_id',
+                    'asset_dep_exp_account_id', 'deleted_at'
+                )
+                ->whereNull('deleted_at')
+                ->orderByDesc('id')
+                ->chunk(500, function ($products) use ($categories, $productAttributes, $product_units, &$data) {
+                    foreach ($products as $product) {
+                        $category = $sub_category = null;
+
+                        // Determine category and sub-category
+                        $product_category = $categories[$product->category_id] ?? null;
+                        if ($product_category) {
+                            if ($product_category->parent_id) {
+                                $category = $categories[$product_category->parent_id]->name ?? null;
+                                $sub_category = $product_category->name;
+                            } else {
+                                $category = $product_category->name;
+                            }
+                        }
+                        $data['product_data'][] = [
+                            'id' => $product->id,
+                            'name' => $product->name . ($productAttributes[$product->id] ?? ''),
+                            'uom' => $product_units[$product->product_unit_id] ?? null,
+                            'product_unit_id' => $product->product_unit_id,
+                            'category_name' => $category,
+                            'sub_category_name' => $sub_category,
+                            'inventory_account_id' => $product->inventory_account_id > 0 ? (int) $product->inventory_account_id : null,
+                            'expense_account_id' => $product->expense_account_id > 0 ? (int) $product->expense_account_id : null,
+                            'cwip_asset_account_id' => $product->cwip_asset_account_id > 0 ? (int) $product->cwip_asset_account_id : null,
+                            'asset_account_id' => $product->asset_account_id > 0 ? (int) $product->asset_account_id : null,
+                            'asset_acc_dep_account_id' => $product->asset_acc_dep_account_id > 0 ? (int) $product->asset_acc_dep_account_id : null,
+                            'asset_dep_exp_account_id' => $product->asset_dep_exp_account_id > 0 ? (int) $product->asset_dep_exp_account_id : null,
+                            'status' => false,
+                        ];
+
+                    }
+                });
+
+            if (!empty($data['product_data'])) {
                 $data['status'] = 'success';
-                $data['product_data'] = collect($product_data)->sortBy('category_name')->values();
-            }else{
+                $data['product_data'] = collect($data['product_data'])
+                                        ->sort(function ($a, $b) {
+                                            // Check if all three fields are null for both items
+                                            $aNullCount = is_null($a['inventory_account_id']) + is_null($a['expense_account_id']) + is_null($a['cwip_asset_account_id']);
+                                            $bNullCount = is_null($b['inventory_account_id']) + is_null($b['expense_account_id']) + is_null($b['cwip_asset_account_id']);
+
+                                            // Prioritize items with all three fields as null
+                                            if ($aNullCount === 3 && $bNullCount < 3) {
+                                                return -1;
+                                            } elseif ($bNullCount === 3 && $aNullCount < 3) {
+                                                return 1;
+                                            }
+
+                                            // Sort by category_name if null counts are the same
+                                            return strcmp($a['category_name'], $b['category_name']);
+                                        })
+                                        ->values();
+
+            } else {
                 $data['message'] = 'No Data Found';
             }
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
         }
+
         return response()->json($data);
     }
 

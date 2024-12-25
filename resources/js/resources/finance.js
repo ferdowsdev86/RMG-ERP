@@ -24,4 +24,5 @@ Vue.component('trial-balance-details', require('./../components/Finance/TrialBal
 Vue.component('po-ijo-support', require('./../components/Finance/Support/PoIjo.vue').default);
 
 Vue.component('profit-loss-report', require('./../components/Finance/MonthlyBudgetReport/Report.vue').default);
+Vue.component('monthly-dollar-rate', require('./../components/Finance/Setup/MonthlyDollarRate.vue').default);
 

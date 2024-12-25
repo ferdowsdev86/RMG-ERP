@@ -1358,15 +1358,15 @@ class StoreReturnController extends Controller
         // dd($request->all());
         try {
             $unitPermissions = auth()->user()->unit_permissions();
-            $queryRoll = DB::table('mbm_store_inventory.st_inventory as si')
+            $queryRoll = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
                 ->select('si.id as inv_id', 'si.roll_stage', 'si.item_id', 'fcr.id as fab_id', 'fcr.gi_id','fcr.roll_no', 'fcr.sup_roll_no', 'fcr.shrinkage_group', 'fcr.shade', 'si.remaining_qty as qty', 'si.order_id', 'si.clr_id', 'fcr.art_id', 'si.unit_id', 'fcr.act_width', 'gi.challan_no', 'gi.gate_in_code', 'gi.package', DB::raw("CONCAT_WS('-', fcr.roll_no, fcr.sup_roll_no) as full_roll"),
                     DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(si.unit_id, '-', si.order_id), '-', si.item_id), '-', si.clr_id), '-', IFNULL (fcr.art_id, '')) as unit_item_clr")
                 )
-                ->join('mbm_store_inventory.fabric_color_rolls as fcr', 'si.roll', 'fcr.roll_no')
+                ->leftJoin('mbm_store_inventory.st_inventory as si', 'fcr.roll_no', 'si.roll')
                 ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', 'gi.id')
-                ->where('si.remaining_qty', '>', 0)
+                // ->where('si.remaining_qty', '>', 0)
                 ->whereIn('fcr.unit_id', $unitPermissions)
-                ->where('si.roll', 'LIKE', '%'.$request->code.'%');
+                ->where('fcr.roll_no', 'LIKE', '%'.$request->code.'%');
             if(isset($request->unit_id) && $request->unit_id != null){
                 $queryRoll->where('fcr.unit_id', $request->unit_id);
             }
@@ -1556,7 +1556,7 @@ class StoreReturnController extends Controller
             $invUpdate = [];
             $fabUpdate = [];
             foreach ($groupItem as $key => $value) {
-                if($request->fields['is_bin'] == true){
+                if($request->fields['is_bin'] == true && $value['inv_id'] != null){
                     // update inventory
                     $invUpdate[] = [
                         'data' => [

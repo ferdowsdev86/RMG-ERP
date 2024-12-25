@@ -1806,7 +1806,8 @@ function entryUnits($entry){
     $units = [];
     if($entry->items->count() > 0){
         foreach($entry->items as $key => $item){
-            $unit = $item->costCentre->unit->hr_unit_name;
+            //$unit = $item->costCentre->unit->hr_unit_name;
+            $unit = $item->unit->hr_unit_name;
             if(!in_array($unit, $units)){
                 array_push($units, $unit);
             }

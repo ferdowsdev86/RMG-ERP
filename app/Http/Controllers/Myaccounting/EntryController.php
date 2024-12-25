@@ -393,7 +393,7 @@ class EntryController extends Controller
             $mr_buyer = MrBuyer::select('b_id as id', DB::raw("null as code"), 'b_name as name')->selectRaw("'9' AS supplier_type")->get()->toArray();
             $OfficeFactoryRentSupplier1 = OfficeFactoryRentSupplier::select('id', 'name', DB::raw("null as code"))->selectRaw("'13' AS supplier_type")->get()->toArray();
             $subContractSuppliers1 = SubContractSupplier::select('id', 'sup_name as name', DB::raw("null as code"))->selectRaw("'10' AS supplier_type")->orderBy('sup_name', 'asc')->get()->toArray();
-            $combine_suppliers1 = FCLCustomer::select('id', 'name')->selectRaw("'11' AS supplier_type")->orderBy('name', 'asc')->get()->toArray();
+            $combine_suppliers1 = FCLCustomer::select('id', 'name', DB::raw("null as code"))->selectRaw("'11' AS supplier_type")->orderBy('name', 'asc')->get()->toArray();
 
             $general_suppliers = array_merge($mr_suppliers, $pms_suppliers, $transport_supplier, $shipping_supplier, $export_forwarder, $insurance_company, $cnf_agent, $mr_buyer, $OfficeFactoryRentSupplier1, $subContractSuppliers1, $combine_suppliers1);
             //return $general_suppliers;

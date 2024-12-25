@@ -1361,7 +1361,7 @@ class StoreReturnController extends Controller
             $queryRoll = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
                 ->select('si.id as inv_id', 'si.roll_stage', 'si.item_id', 'fcr.id as fab_id', 'fcr.gi_id','fcr.roll_no', 'fcr.sup_roll_no', 'fcr.shrinkage_group', 'fcr.shade', 
                     // 'si.remaining_qty as qty', 
-                    'si.order_id', 'si.clr_id', 'fcr.art_id', 'si.unit_id', 'fcr.act_width', 'gi.challan_no', 'gi.gate_in_code', 'gi.package', DB::raw("CONCAT_WS('-', fcr.roll_no, fcr.sup_roll_no) as full_roll"),
+                    'si.order_id', 'si.clr_id', 'fcr.art_id', 'fcr.unit_id', 'fcr.act_width', 'gi.challan_no', 'gi.gate_in_code', 'gi.package', DB::raw("CONCAT_WS('-', fcr.roll_no, fcr.sup_roll_no) as full_roll"),
                     DB::raw('CASE WHEN si.remaining_qty > 0 THEN si.remaining_qty ELSE fcr.inv_yds END as qty'),
                     DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(si.unit_id, '-', si.order_id), '-', si.item_id), '-', si.clr_id), '-', IFNULL (fcr.art_id, '')) as unit_item_clr")
                 )
@@ -1601,7 +1601,6 @@ class StoreReturnController extends Controller
                 }
                 
             }
-            // dd($rollHistory, $invUpdate, $fabUpdate);
             // insert history
             if(count($rollHistory) > 0){
                 $chunkRollHis = collect($rollHistory)->chunk(200);

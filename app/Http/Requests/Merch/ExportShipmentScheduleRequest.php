@@ -19,8 +19,9 @@ class ExportShipmentScheduleRequest extends CustomFormRequest
     {
         if(request()->has('po_data'))
         {
+            $checkedData = collect(request()->po_data)->where('checked', '1')->all();
             foreach (request()->po_data as $key => $value) {
-                if($value['checked'] == '1')
+                if(isset($value['checked']) && (int)$value['checked'] === 1)
                 {
                     $this->rules["po_data.$key.carton_qty"] = ['required','numeric','gt:0'];
                     $this->rules["po_data.$key.carton_size"] = ['required'];

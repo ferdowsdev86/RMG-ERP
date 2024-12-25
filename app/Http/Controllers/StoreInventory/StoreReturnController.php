@@ -1364,9 +1364,9 @@ class StoreReturnController extends Controller
                 )
                 ->leftJoin('mbm_store_inventory.st_inventory as si', 'fcr.roll_no', 'si.roll')
                 ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', 'gi.id')
-                ->where('si.remaining_qty', '>', 0)
+                // ->where('si.remaining_qty', '>', 0)
                 ->whereIn('fcr.unit_id', $unitPermissions)
-                ->where('si.roll', 'LIKE', '%'.$request->code.'%');
+                ->where('fcr.roll_no', 'LIKE', '%'.$request->code.'%');
             if(isset($request->unit_id) && $request->unit_id != null){
                 $queryRoll->where('fcr.unit_id', $request->unit_id);
             }

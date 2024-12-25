@@ -1359,7 +1359,10 @@ class StoreReturnController extends Controller
         try {
             $unitPermissions = auth()->user()->unit_permissions();
             $queryRoll = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
-                ->select('si.id as inv_id', 'si.roll_stage', 'si.item_id', 'fcr.id as fab_id', 'fcr.gi_id','fcr.roll_no', 'fcr.sup_roll_no', 'fcr.shrinkage_group', 'fcr.shade', 'si.remaining_qty as qty', 'si.order_id', 'si.clr_id', 'fcr.art_id', 'si.unit_id', 'fcr.act_width', 'gi.challan_no', 'gi.gate_in_code', 'gi.package', DB::raw("CONCAT_WS('-', fcr.roll_no, fcr.sup_roll_no) as full_roll"),
+                ->select('si.id as inv_id', 'si.roll_stage', 'si.item_id', 'fcr.id as fab_id', 'fcr.gi_id','fcr.roll_no', 'fcr.sup_roll_no', 'fcr.shrinkage_group', 'fcr.shade', 
+                    // 'si.remaining_qty as qty', 
+                    'si.order_id', 'si.clr_id', 'fcr.art_id', 'fcr.unit_id', 'fcr.act_width', 'gi.challan_no', 'gi.gate_in_code', 'gi.package', DB::raw("CONCAT_WS('-', fcr.roll_no, fcr.sup_roll_no) as full_roll"),
+                    DB::raw('CASE WHEN si.remaining_qty > 0 THEN si.remaining_qty ELSE fcr.inv_yds END as qty'),
                     DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(si.unit_id, '-', si.order_id), '-', si.item_id), '-', si.clr_id), '-', IFNULL (fcr.art_id, '')) as unit_item_clr")
                 )
                 ->leftJoin('mbm_store_inventory.st_inventory as si', 'fcr.roll_no', 'si.roll')
@@ -1555,45 +1558,48 @@ class StoreReturnController extends Controller
             $stockUpdate = [];
             $invUpdate = [];
             $fabUpdate = [];
-            foreach ($groupItem as $key => $value) {
-                if($request->fields['is_bin'] == true && $value['inv_id'] != null){
-                    // update inventory
-                    $invUpdate[] = [
-                        'data' => [
-                            'gate_in_id' => $newGateId,
-                            'challan_no' => $newChallanNo,
-                            'gate_in_details_id' => $newGateChildId,
-                        ],
-                        'keyval' => $value['inv_id']
-                    ];
-                }else{
-                    $stageWiseQty = collect($value)->groupBy('roll_stage', true)->map(function($q){
-                        return collect($q)->sum('qty')??0;
-                    });
-                    $stockData = $getStock[$key]??'';
-                    if($stockData != ''){
-                        $qty = $stockData->qty - $stageWiseQty[1]??0;
-                        $stock = $stockData->stock - $stageWiseQty[2]??0;
-                        $leftover_qty = $stockData->leftover_qty - $stageWiseQty[3]??0;
-                        $stockUpdate[] = [
+            foreach ($groupItem as $key1 => $groupValue) {
+                foreach ($groupValue as $key => $value) {
+                    if($request->fields['is_bin'] == true && $value['inv_id'] != null){
+                        // update inventory
+                        $invUpdate[] = [
                             'data' => [
-                                'qty' => $qty < 0?0:$qty,
-                                'stock' => $stock < 0?0:$stock,
-                                'leftover_qty' => $leftover_qty < 0?0:$leftover_qty,
-                                'updated_by' => auth()->user()->id
+                                'gate_in_id' => $newGateId,
+                                'challan_no' => $newChallanNo,
+                                'gate_in_details_id' => $newGateChildId,
                             ],
-                            'keyval' => $stockData->id
+                            'keyval' => $value['inv_id']
                         ];
+                    }else{
+                        $stageWiseQty = collect($value)->groupBy('roll_stage', true)->map(function($q){
+                            return collect($q)->sum('qty')??0;
+                        });
+                        $stockData = $getStock[$key]??'';
+                        if($stockData != ''){
+                            $qty = $stockData->qty - ($stageWiseQty[1]??0);
+                            $stock = $stockData->stock - ($stageWiseQty[2]??0);
+                            $leftover_qty = $stockData->leftover_qty - ($stageWiseQty[3]??0);
+                            $stockUpdate[] = [
+                                'data' => [
+                                    'qty' => $qty < 0?0:$qty,
+                                    'stock' => $stock < 0?0:$stock,
+                                    'leftover_qty' => $leftover_qty < 0?0:$leftover_qty,
+                                    'updated_by' => auth()->user()->id
+                                ],
+                                'keyval' => $stockData->id
+                            ];
+                        }
                     }
+                    // update fabric color rolls
+                    $fabUpdate[] = [
+                        'data' => [
+                            'gi_id' => $newGateId,
+                            'gi_details_id' => $newGateChildId,
+                        ],
+                        'keyval' => $value['fab_id']
+                    ];
                 }
-                // update fabric color rolls
-                $fabUpdate[] = [
-                    'data' => [
-                        'gi_id' => $newGateId,
-                        'gi_details_id' => $newGateChildId,
-                    ],
-                    'keyval' => $value['fab_id']
-                ];
+                
             }
             // insert history
             if(count($rollHistory) > 0){

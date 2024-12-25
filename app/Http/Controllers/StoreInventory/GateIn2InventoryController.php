@@ -1764,6 +1764,7 @@ class GateIn2InventoryController extends Controller
                 'g.shrinkage_sheet',
                 'f.gi_id',
                 DB::raw("CONCAT(CONCAT(g.id,'_',CONCAT(f.aw_clr_id,'_',CONCAT(REPLACE(f.aw_clr_name,' ','_'),'_',f.aw_clr_code))),'_',f.stl_id) as ref_code"),
+                DB::raw('COALESCE(f.gi_order_id, f.order_id) as order_id'),
                 'clr.clr_name',
                 'f.art_id',
                 'art.art_name',
@@ -1959,12 +1960,13 @@ class GateIn2InventoryController extends Controller
                 ->whereIn('roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE]);
 
             // Add filters based on the request parameters dynamically
-            // if ($request->has('order_id') && strlen($request->order_id) > 0) {
-            //     $data['inspection_data'] = $data['inspection_data']->where(function ($query) use ($request) {
-            //         $query->where('f.order_id', $request->order_id)
-            //             ->orWhere('f.gi_order_id', $request->order_id);
-            //     });
-            // }
+            // dd($request->all());
+            if ($request->has('order_id') && strlen($request->order_id) > 0) {
+                $data['inspection_data'] = $data['inspection_data']->where(function ($query) use ($request) {
+                    $query->where('f.order_id', $request->order_id)
+                        ->orWhere('f.gi_order_id', $request->order_id);
+                });
+            }
 
             if ($request->has('gi_id') && strlen($request->gi_id) > 0) {
                 $data['inspection_data'] = $data['inspection_data']->where('f.gi_id', $request->gi_id);

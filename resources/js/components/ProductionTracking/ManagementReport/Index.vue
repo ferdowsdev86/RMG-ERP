@@ -134,7 +134,9 @@
                     </div>
                 </div>
                 <div class="col pb-0" style="grid-column: 6/6;">
+                    
                     <div class="form-group mb-0 text-center pull-right custom-btn-mobile">
+                        <button id="filter-button-div"></button>
                         <button type="button" class="btn btn-primary" @click="filter()">
                             <i class="fa fa-search"></i> Generate
                         </button>

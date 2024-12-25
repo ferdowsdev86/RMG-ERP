@@ -511,9 +511,9 @@ tr td{
         var electric_meters = [396, 460];
         var wasa_meters     = [395, 465];
         var trade_receivable_local = [931];        
-        var trade_payable_local = [181, 182, 584, 585, 586];//trade payable local, trade payable project, account payable
+        var trade_payable_local = [181, 182, 225, 226, 584, 585, 586];//trade payable local, trade payable project, account payable, Advance payment to Suppliers-Project
         var ofc_fct_rent_coa = [584, 224];
-        var vids = [328,329,330,354,362,363,364,382,383,390,418,439,444,459,486,498];
+        var vids = [244,328,329,330,349,354,362,363,364,382,383,384,390,418,439,444,449,459,486,494,498];
         var req_f = [354,444];
         var employee_coa = [229, 946];
         var sub_contract_suppliers_coa = [933]; //Advance Against Subcontract
@@ -677,47 +677,47 @@ tr td{
             }
         }
     }
-
-    $(document).ready(function() {
-        var form = $('.entry-form');
-        const formReset = document.getElementById('entry-form');
-        var button = $('.entry-button');
-        content = button.html();
-        form.on('submit', function(e){
-            e.preventDefault();
-            button.html('<i class="las la-spinner la-spin"></i>&nbsp;Please wait...').prop('disabled', true);
-            $.confirm({
-                title: 'Confirm!',
-                content: '<hr class="pt-0 mt-0"><h5>Are you sure to save the transactions ?</h5>',
-                buttons: {
-                    no: {
-                        text: '<i class="la la-times"></i>&nbsp;No',
-                        btnClass: 'btn-red',
-                        action: function(){
-                            button.html(content).prop('disabled', false);
-                        }
-                    },
-                    yes: {
-                        text: '<i class="la la-check"></i>&nbsp;Yes',
-                        btnClass: 'btn-blue',
-                        action: function(){
-                            $.ajax({
-                              url: form.attr('action'),
-                              type: form.attr('method'),
-                              dataType: 'json',
-                              data: form.serializeArray(),
-                            })
-                            .done(function(response) {
-                              if(response.success){
+    
+    var form = $('.entry-form');
+    const formReset = document.getElementById('entry-form');
+    var button = $('.entry-button');
+    var btnTxt = button.html();
+    form.on('submit', function(e){
+        e.preventDefault();
+        button.html('<i class="las la-spinner la-spin"></i>&nbsp;Please wait...').prop('disabled', true);
+        $.confirm({
+            title: 'Confirm!',
+            content: '<hr class="pt-0 mt-0"><h5>Are you sure to save the transactions ?</h5>',
+            buttons: {
+                no: {
+                    text: '<i class="la la-times"></i>&nbsp;No',
+                    btnClass: 'btn-red',
+                    action: function(){
+                        button.html(btnTxt).prop('disabled', false);
+                    }
+                },
+                yes: {
+                    text: '<i class="la la-check"></i>&nbsp;Yes',
+                    btnClass: 'btn-blue',
+                    action: function(){
+                        $.ajax({
+                            url: form.attr('action'),
+                            type: form.attr('method'),
+                            dataType: 'json',
+                            data: form.serializeArray(),
+                        })
+                        .done(function(response) {
+                            console.log(response);
+                            button.html(btnTxt).prop('disabled', false);
+                            if(response.success){
                                 toastr.success(response.message);
 
                                 $('#number').val('');
                                 $('.debit').val(0);
                                 $('.credit').val(0);
-
+                                
                                 //formReset.reset();
-                                $("#random_code").val("{{ auth()->user()->id . '-'. date('ymdHis') . '-'. rand(1000, 9999) . '-'. uniqid() }}");
-
+                                $("#random_code").val(response.random_code);
                                 $.dialog({
                                     title: response.entry_type+" Voucher #"+response.code,
                                     content: "url:{{ url('accounting/entries') }}/"+response.id+"?short-details",
@@ -726,23 +726,23 @@ tr td{
                                     closeAnimation: 'scale',
                                     backgroundDismiss: true
                                 });
-                              }else{
+
+                                $(".select2").val("");
+                                //$(".select2").select2("destroy").select2();
+                            }else{
                                 toastr.error(response.message);
-                              }
-
-                              button.html(content).prop('disabled', false);
-                            })
-                            .fail(function(response) {
-                              $.each(response.responseJSON.errors, function(index, error) {
-                                   toastr.error(error[0]);
-                              });
-
-                              button.html(content).prop('disabled', false);
+                            }
+                        })
+                        .fail(function(response) {
+                            $.each(response.responseJSON.errors, function(index, error) {
+                                toastr.error(error[0]);
                             });
-                        }
+
+                            button.html(btnTxt).prop('disabled', false);
+                        });
                     }
                 }
-            });
+            }
         });
     });
 

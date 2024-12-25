@@ -283,6 +283,9 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::post('bill-finance-status', 'Myaccounting\BillingAdjustmentController@updateFinanceStatus');
     Route::post('bill-info', 'Myaccounting\BillingAdjustmentController@bill_info');
 
+    Route::get('bill-monitoring', 'Myaccounting\ServiceBillingAdjustmentController@monitoring');
+    Route::get('bill-monitoring-list', 'Myaccounting\ServiceBillingAdjustmentController@monitoringList');
+
     Route::get('service-bill-adjustment', 'Myaccounting\ServiceBillingAdjustmentController@index');
     Route::get('bill-finance-list', 'Myaccounting\ServiceBillingAdjustmentController@dataTable');
     Route::get('bill-finance/get-bill-info', 'Myaccounting\ServiceBillingAdjustmentController@getBillInfo');
@@ -338,5 +341,16 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('cash-requisition-send-to-approve/{id}','Myaccounting\CashRequisitionController@sendToApprove');
     Route::post('cash-requisition-store','Myaccounting\CashRequisitionController@store');
     Route::post('cash-requisition-withdraw','Myaccounting\CashRequisitionController@cashWithdraw');
+
+    //Profit Loss Report
+    Route::get('profit-loss-report','Myaccounting\ProfitLossReportController@index');
+    Route::post('profit-loss-report-data','Myaccounting\ProfitLossReportController@report_data');
 });
 Route::get('all-supplier-list', 'Myaccounting\VatTaxPaymentController@supplierList');
+
+// supports
+Route::group(['prefix' => 'accounting/supports', 'namespace' => 'Myaccounting\Support'], function () {
+    Route::get('po_ijo_check', 'PoIjoCheckController@index');
+    Route::get('po_ijo_check_report', 'PoIjoCheckController@reports');
+    Route::post('po_ijo_check_report_filter', 'PoIjoCheckController@filterPoIjos');
+});

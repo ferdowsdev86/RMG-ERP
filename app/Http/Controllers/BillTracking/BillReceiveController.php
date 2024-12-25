@@ -122,6 +122,7 @@ class BillReceiveController extends Controller
         $data['finance_user'] = auth()->user()->canany(['Bill Approval Settlement',
         'Bill Approval Finance Reviewer']) ? true : false;
         $data['user_id'] = auth()->user()->id;
+        $data['buyers'] = DB::table('mr_buyer')->selectRaw("b_id,b_name")->get()->keyBy('b_id');
         return view('bill-tracking.bill_recieve', compact('data'));
     }
 
@@ -270,8 +271,20 @@ class BillReceiveController extends Controller
 
         if(isset($request->excel) && $request->excel == 'download')
         {
+
             $data = $query->get();
-            return $this->excelDownload($data);
+            $cNfBillMasterIds = $data->where('bill_receive_type', 22)->pluck('subject_id')->unique()->filter(function ($value) {
+                return $value !== null;
+            });
+            $cNfBillMaster = [];
+            if ($cNfBillMasterIds->isNotEmpty()) {
+                $cNfBillMaster = DB::table('mbmcomm.cf_import_bill_master as bm')
+                    ->whereIn('bm.id', $cNfBillMasterIds)
+                    ->leftJoin('cm_sales_contract as s', 'bm.file_id', '=', 's.file_no_id')
+                    ->leftJoin('mr_buyer as b', 's.mr_buyer_b_id', '=', 'b.b_id')
+                    ->pluck('s.mr_buyer_b_id', 'bm.id');
+            }
+            return $this->excelDownload($data, $cNfBillMaster);
         }
 
         if ($request->per_page == 'All' && $query->count() > 0) {
@@ -283,15 +296,39 @@ class BillReceiveController extends Controller
         }
 
         $query = $query->paginate($per_page);
+
+        $cNfBillMasterIds = $query->where('bill_receive_type', 22)->pluck('subject_id')->unique()->filter(function ($value) {
+            return $value !== null;
+        });
+
+        if ($cNfBillMasterIds->isNotEmpty()) {
+            $cNfBillMaster = DB::table('mbmcomm.cf_import_bill_master as bm')
+                ->whereIn('bm.id', $cNfBillMasterIds)
+                ->leftJoin('cm_sales_contract as s', 'bm.file_id', '=', 's.file_no_id')
+                ->leftJoin('mr_buyer as b', 's.mr_buyer_b_id', '=', 'b.b_id')
+                ->pluck('b.b_shortname', 'bm.id');
+
+            $query->getCollection()->transform(function ($q) use ($cNfBillMaster) {
+                $q->buyer_name = $cNfBillMaster[$q->subject_id] ?? null;
+                return $q;
+            });
+        }
+
         return new QueryBuilderBaseDataTableCollection($query);
     }
 
-    private function excelDownload($data)
+    private function excelDownload($data, $cNfBillMaster = [])
     {
         $filename = storage_path('bill-list.xlsx');
-       (new FastExcel($data))->export($filename, function($q){
+        $buyerInfo = buyer_by_id();
+       (new FastExcel($data))->export($filename, function($q)use($cNfBillMaster, $buyerInfo){
+            $buyer = null;
+            if($q->bill_receive_type == 22 && !empty($cNfBillMaster) && isset($cNfBillMaster[$q->subject_id])){
+                $buyer = $buyerInfo[$cNfBillMaster[$q->subject_id]]->b_shortname??null;
+            }
             return [
                 'Unit' => optional($q->unit)->hr_unit_short_name,
+                'Buyer' => $buyer,
                 'Bill Type' => optional($q->bill)->bill_type.(isset($q->tr_bill_type) ? ' ('.$q->tr_bill_type->name.')' : ''),
                 'Beneficiary' => !empty($q->supplier_name) ? $q->supplier_name : $this->subject_data($q),
                 'Invoice No' => $q->invoice_no,
@@ -390,6 +427,7 @@ class BillReceiveController extends Controller
 
     public function store(Request $request)
     {
+
         $data['status'] = 'error';
         $input = json_decode($request->fields);
 
@@ -525,6 +563,10 @@ class BillReceiveController extends Controller
                 'transport_bill_type' => $input->transport_bill_type,
                 'department_id' => $departmentId,
                 'amount' => $input->amount,
+                'rate' => $input->rate,
+                'dollar_amount' => $input->dollar_amount,
+                'buyer_id' => $input->buyer_id,
+                'import_supplier' => $input->import_supplier,
                 'remarks' => $input->remarks,
                 'currency' => $input->currency,
                 'cost_center' => isset($input->cost_center_id) ? $input->cost_center_id : ($cost_center ? $cost_center->id : null),
@@ -532,6 +574,7 @@ class BillReceiveController extends Controller
                 'unit_id' => $input->unit_id,
                 'supplier_id' => $input->supplier_id,
                 'supplier_name' => $input->supplier_name,
+                'season' => $input->season ?? null,
                 'iou_adjust' => $input->iou_adjust,
                 'iou_id' => $input->iou_id,
                 'iou_adjustment' => $input->iou_adjust == 2 ? 1 : 0,
@@ -577,33 +620,27 @@ class BillReceiveController extends Controller
 
             //Bill Commercial Invoices
             if (count($input->commercial_invoice) > 0) {
-                $com_invoices =  DB::table('mbm_bt.bt_commercial_invoice as ci')
+                foreach ($input->commercial_invoice as $key => $value) {
+                    if(DB::table('mbm_bt.bt_commercial_invoice as ci')
                     ->join('mbm_bt.bill_receive as b','ci.bill_recieve_id','b.id')
                     ->where([
                         'b.bill_receive_type' => $input->bill_receive_type,
-                        'ci.source_type'=>collect($input->commercial_invoice)->first()->source_type,
-                    ])->whereIn('ci.source_id',collect($input->commercial_invoice)->pluck('source_id')->all())->get();
-                if(count($com_invoices) > 0)
-                {
-                    DB::rollBack();
-                    $invoices = implode(', ',collect($input->commercial_invoice)->whereIn('source_id',collect($com_invoices)->pluck('source_id'))->pluck('invoice_no')->all());
-                    $data["message"][] = "This $invoices has already been submitted";
-                    return response()->json($data);
-                }else{
-                    BtCommercialInvoice::insert(collect($input->commercial_invoice)->unique('source_id')->map(function($q) use ($result){
-                        return [
-                            'bill_recieve_id'=>$result->id,
-                            'source_id'=>$q->source_id,
-                            'source_type'=>$q->source_type,
-                            'invoice_no'=>$q->invoice_no,
-                            'invoice_date'=>$q->invoice_date,
-                            'bill_no'=>isset($q->bill_no) ? $q->bill_no : '',
-                            'unit_id'=>$q->unit_id,
-                            'created_by'=>auth()->user()->id,
-                            'created_at'=>date('Y-m-d H:i:d')
-                        ];
-                    })->all());
+                        'ci.source_type'=> $value->source_type,
+                        'ci.source_id'=> $value->source_id,
+                    ])->exists())
+                    {
+                        DB::rollBack();
+                        $data["message"][] = "This {$value->invoice_no} has already been submitted";
+                        return response()->json($data);
+                    }else{
+                        BtCommercialInvoice::create(collect($value)->only(['source_id','source_type','invoice_no','invoice_date','bill_no','unit_id','amount','rate','dollar_amount'])->merge([
+                                'bill_recieve_id'=>$result->id,
+                                'created_by'=>auth()->user()->id,
+                                'created_at'=>date('Y-m-d H:i:d')
+                            ])->all());
+                    }
                 }
+
             }
 
             //Bill Invoice Information
@@ -661,6 +698,7 @@ class BillReceiveController extends Controller
             }else{
                 $data['message'] = 'Failed to save';
             }
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -992,7 +1030,7 @@ class BillReceiveController extends Controller
                 $supplierType = empty($input->supplier_name) ? self::SUPPLIER_TYPE[$billType->supplier_type] : '';
             }
             $billReceive = BillReceive::findOrFail($id);
-            $collection = collect($input)->only(['bill_receive_type','amount','currency','unit_id','remarks','invoice_no','bill_of_date','iou_id','iou_adjust'])
+            $collection = collect($input)->only(['bill_receive_type','amount','rate','buyer_id','dollar_amount','import_supplier','currency','unit_id','remarks','invoice_no','bill_of_date','iou_id','iou_adjust'])
             ->merge([
                 'department_id' => $departmentId,
                 'cost_center' => $cost_center ? $cost_center->id : null,
@@ -1000,6 +1038,7 @@ class BillReceiveController extends Controller
                 'supplier_name' => $input->supplier_name ? $input->supplier_name : '',
                 'supplier_id' => $input->supplier_id ? $input->supplier_id : '',
                 'supplier_type' => $supplierType,
+                'season' => $input->season ?? null,
                 'transport_bill_type' => $input->bill_receive_type == 1 ? $input->transport_bill_type : '',
                 'tt_rtgs' => $input->tt_rtgs,
                 'is_draft' => $input->is_draft ? $input->is_draft : 2,
@@ -1044,33 +1083,39 @@ class BillReceiveController extends Controller
             }
 
             if (count($input->commercial_invoice) != 0) {
-                DB::table('mbm_bt.bt_commercial_invoice')->where('bill_recieve_id', $id)->delete();
-                $com_invoices =  DB::table('mbm_bt.bt_commercial_invoice as ci')
+                foreach ($input->commercial_invoice as $key => $value) {
+                    if(DB::table('mbm_bt.bt_commercial_invoice as ci')
                     ->join('mbm_bt.bill_receive as b','ci.bill_recieve_id','b.id')
                     ->where([
                         'b.bill_receive_type' => $input->bill_receive_type,
-                        'ci.source_type'=>collect($input->commercial_invoice)->first()->source_type,
-                    ])->whereIn('ci.source_id',collect($input->commercial_invoice)->pluck('source_id')->all())->get();
-                if(count($com_invoices) > 0)
-                {
-                    DB::rollBack();
-                    $invoices = implode(', ',collect($input->commercial_invoice)->whereIn('source_id',collect($com_invoices)->pluck('source_id'))->pluck('invoice_no')->all());
-                    $data["message"][] = "This $invoices has already been submitted";
-                    return response()->json($data);
-                }else{
-                    BtCommercialInvoice::insert(collect($input->commercial_invoice)->unique('source_id')->map(function($q) use ($id){
-                        return [
-                            'bill_recieve_id'=>$id,
-                            'source_id'=>$q->source_id,
-                            'source_type'=>$q->source_type,
-                            'invoice_no'=>$q->invoice_no,
-                            'invoice_date'=>$q->invoice_date,
-                            'bill_no'=>isset($q->bill_no) ? $q->bill_no : '',
-                            'unit_id'=>$q->unit_id,
-                            'created_by'=>auth()->user()->id,
-                            'created_at'=>date('Y-m-d H:i:d')
-                        ];
-                    })->all());
+                        'ci.source_type'=> $value->source_type,
+                        'ci.source_id'=> $value->source_id,
+                    ])->where('ci.bill_recieve_id','<>',$id)->exists())
+                    {
+                        DB::rollBack();
+                        $data["message"][] = "This {$value->invoice_no} has already been submitted";
+                        return response()->json($data);
+                    }else{
+                        $invoiceData = BtCommercialInvoice::where([
+                            'source_type'=> $value->source_type,
+                            'source_id'=> $value->source_id,
+                            'bill_recieve_id' => $id
+                        ])->first();
+                        if($invoiceData)
+                        {
+                            $invoiceData->update(collect($value)->only(['source_id','source_type','invoice_no','invoice_date','bill_no','unit_id','amount','rate','dollar_amount'])->merge([
+                                'updated_by'=>auth()->user()->id,
+                                'updated_at'=>date('Y-m-d H:i:d')
+                            ])->all());
+                        }else{
+                            BtCommercialInvoice::create(collect($value)->only(['source_id','source_type','invoice_no','invoice_date','bill_no','unit_id','amount','rate','dollar_amount'])->merge([
+                                'bill_recieve_id'=>$id,
+                                'created_by'=>auth()->user()->id,
+                                'created_at'=>date('Y-m-d H:i:d')
+                            ])->all());
+                        }
+
+                    }
                 }
             }
 
@@ -1624,22 +1669,33 @@ class BillReceiveController extends Controller
                 ->join('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
                 ->join('cm_file as f','btb.file_id','f.id')
                 ->leftJoin('mbmcomm.setup_inco_term as i','im.inco_term_id','i.id')
-                ->select('im.id as source_id','im.transp_doc_date as invoice_date','f.hr_unit as unit_id','i.name as incoterm')
-                ->addSelect(DB::raw("'App\\\\Models\\\\Commercial\\\\ImportMaster' as source_type"))
-                ->addSelect(DB::raw("null as bill_no"))
-                ->addSelect(DB::raw("CONCAT(CONCAT('MBL',': ',COALESCE(im.transp_doc_no1,'')),' | ',CONCAT('HBL',': ',COALESCE(im.transp_doc_no2,''))) as invoice_no"))
+                ->leftJoin('mr_supplier as s','btb.mr_supplier_id','s.sup_id')
+                ->leftJoin(DB::raw('
+                        (SELECT ic.import_id, pi.mr_buyer_b_id
+                        FROM mbmcomm.import_child ic
+                        JOIN cm_pi_master pi ON ic.cm_pi_master_id = pi.id
+                        GROUP BY ic.import_id
+                        ) as buyer_data
+                    '), 'im.id', '=', 'buyer_data.import_id')
+                ->select('im.id as source_id','im.transp_doc_date as invoice_date','f.hr_unit as unit_id','i.name as incoterm','s.sup_name','s.sup_id','im.ship_company_id')
+                ->selectRaw("'App\\\\Models\\\\Commercial\\\\ImportMaster' as source_type,null as bill_no,
+                CONCAT(CONCAT('MBL',': ',COALESCE(im.transp_doc_no1,'')),' | ',CONCAT('HBL',': ',COALESCE(im.transp_doc_no2,''))) as
+                invoice_no,null as amount,null as rate,null as dollar_amount,
+                 buyer_data.mr_buyer_b_id as buyer_id")
                 ->where(function($q) use ($search_text){
                     $q->where("im.transp_doc_no1","LIKE","%{$search_text}%")->orWhere('im.transp_doc_no2',"LIKE","%{$search_text}%");
                 })
-                ->get()->toArray();
+                ->get()
+                ->toArray();
 
                 $foc_data = DB::table('mbmcomm.import_foc as foc')
                 ->join('cm_file as f','foc.file_id','f.id')
+                ->leftJoin('mr_supplier as s','foc.supplier_sup_id','s.sup_id')
+                ->leftJoin('cm_sales_contract as sc','foc.sales_contract_id','sc.id')
                 ->select('foc.id as source_id','foc.bl_date as invoice_date','f.hr_unit as unit_id')
-                ->addSelect(DB::raw("'App\\\\Models\\\\Commercial\\\\ImportFoc' as source_type"))
-                ->addSelect(DB::raw("null as incoterm"))
-                ->addSelect(DB::raw("null as bill_no"))
-                ->addSelect(DB::raw("CONCAT(CONCAT('MBL',': ',COALESCE(foc.bl_no,'')),' | ',CONCAT('HBL',': ',COALESCE(foc.hbl_no,''))) as invoice_no"))
+                ->selectRaw("'App\\\\Models\\\\Commercial\\\\ImportFoc' as source_type,null as incoterm,null as bill_no,
+                CONCAT(CONCAT('MBL',': ',COALESCE(foc.bl_no,'')),' | ',CONCAT('HBL',': ',COALESCE(foc.hbl_no,''))) as invoice_no,s.sup_id,
+                s.sup_name,sc.mr_buyer_b_id as buyer_id,null as amount,null as rate,null as dollar_amount,foc.ship_co_id as ship_company_id")
                 ->where(function($q) use ($search_text){
                     $q->where("foc.bl_no","LIKE","%{$search_text}%")->orWhere('foc.hbl_no',"LIKE","%{$search_text}%");
                 })
@@ -1650,7 +1706,8 @@ class BillReceiveController extends Controller
             }elseif ($type == 2) {
                 $data = DB::table('mbmcomm.export_master as e')
                 ->join('cm_file as f','e.file_id','f.id')
-                ->select('e.id as source_id','e.invoice_no','e.invoice_date','f.hr_unit as unit_id','e.bl_no','e.bl_date')
+                ->select('e.id as source_id','e.invoice_no','e.invoice_date','f.hr_unit as unit_id','e.bl_no','e.bl_date','e.buyer_id')
+                ->selectRaw("null as amount,null as rate,null as dollar_amount")
                 ->addSelect(DB::raw("'App\\\\Models\\\\Commercial\\\\ExportMaster' as source_type"))
                 ->where("invoice_no","LIKE","%{$search_text}%")
                 ->get()->toArray();
@@ -1727,5 +1784,22 @@ class BillReceiveController extends Controller
         }
         // dd($history);
         return response()->json($history);
+    }
+
+    public function pi_season_list(Request $request)
+    {
+        $import_ids = collect($request->invoices)->where('source_type','App\Models\Commercial\ImportMaster')->pluck('source_id')->unique()->all();
+
+        $seasons = DB::table('mbmcomm.import_child as ic')
+        ->join('mbmcomm.import_child_pi as icp','ic.id','icp.import_child_id')
+        ->join('mr_order_entry as o','icp.order_id','o.order_id')
+        ->join('mr_season as s','o.mr_season_se_id','s.se_id')
+        ->whereIn('ic.import_id',$import_ids)
+        ->distinct()
+        ->pluck('s.se_name')
+        ->toArray();
+
+        $season_name = count($seasons) > 0 ? implode(', ',$seasons) : null;
+        return response()->json($season_name);
     }
 }

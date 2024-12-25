@@ -396,10 +396,10 @@ class BillFinanceController extends Controller
     }
 
     public function getCostCenters($unit_id){
-        $cost_centers = DB::table('pms.cost_centres')->where("hr_unit_id", $unit_id)->orderBy('name', 'asc')->get()->toArray();
-        $md_sir_cost_centers = DB::table('pms.cost_centres')->whereIn('id', Entry::$md_sir_cost_centre)->orderBy('name', 'asc')->get()->toArray();
+        $cost_centers = DB::table('pms.cost_centres')->where("hr_unit_id", $unit_id)->whereNotIn('id', [211, 212, 213, 214, 215])->orderBy('name', 'asc')->get(['id', 'name','account_group_id'])->toArray(); //211, 212, 213, 214, 215 these are aliged for MD Sir cost center which is already coming from Entry::$md_sir_cost_centre
+        $md_sir_cost_centers = DB::table('pms.cost_centres')->whereIn('id', Entry::$md_sir_cost_centre)->orderBy('name', 'asc')->get(['id', 'name','account_group_id'])->toArray();
         $rsp['cost_center'] = array_merge($cost_centers, $md_sir_cost_centers);
-        $rsp['sub_cost_center'] = DB::table('pms.cost_centres')->where("hr_unit_id", $unit_id)->where('name', '!=', 'COMMON')->orderBy('name', 'asc')->get();
+        $rsp['sub_cost_center'] = DB::table('pms.cost_centres')->where("hr_unit_id", $unit_id)->where('name', '!=', 'COMMON')->orderBy('name', 'asc')->get(['id', 'name','account_group_id']);
         return $rsp;
     }
 }

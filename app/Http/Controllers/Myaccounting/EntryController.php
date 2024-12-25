@@ -560,6 +560,7 @@ class EntryController extends Controller
         DB::beginTransaction();
         try{
             $items = [];
+            $json_data = [];
             if(isset($request->chart_of_account_id[0])){
                 foreach($request->chart_of_account_id as $key => $chart_of_account_id){
                     $uInfo = "";
@@ -572,17 +573,30 @@ class EntryController extends Controller
                                 // } else if($combine_supplier_type == 14){
                                 //     $uInfo = ReceivableLocalSupplier::find($request->combine_supplier_id[$fcc]);
                                 // }
+                                if($uInfo){
+                                    $json_data[] = [
+                                        'Customer Name' => $uInfo['name']
+                                    ];    
+                                }                                
                             }
                         }
                     }
 
                     if(count($request->employee_id) > 0){
                         for($emp = 0; $emp < count($request->employee_id); $emp++) {
-                            if($request->employee_id[$emp]){
+                            if($request->employee_id[$emp]){                                
                                 $uInfo = User::find($request->employee_id[$emp]);
+                                //dd($uInfo->name);
+                                if($uInfo){
+                                    $json_data[] = [
+                                        'Employee Name' => $uInfo['name']
+                                    ];    
+                                }
                             }
                         }
                     }
+
+                    //dd($json_data);
 
                     array_push($items, [
                         'cost_centre_id' => $request->cost_centre_id[$key],
@@ -605,7 +619,7 @@ class EntryController extends Controller
             $optional_data = (object)[
                 'source_point' => null,
                 'show_json_data' => 1,
-                'details' => [],
+                'details' => $json_data,
                 'subject_id' => null,
                 'subject_type' => null,
                 'unit_id' => $request->unit_id,
@@ -993,6 +1007,7 @@ class EntryController extends Controller
                     'id' => $entry['entry']->id,
                     'code' => $entry['entry']->code,
                     'entry_type' => $entry['entry']->entryType->name,
+                    'random_code' => $entry['random_code']
                 ]);
             }else{
                 DB::rollback();
@@ -1203,6 +1218,7 @@ class EntryController extends Controller
             $entry->credit = $this->amount($request)['credit'];
             $entry->notes = @rtrim($notes, ', ');
             $entry->updated_by = auth()->user()->id;
+            $entry->unit_id = $request->unit_id;
             $entry->save();
             //reviewStatus($entry, true);
 
@@ -1212,7 +1228,7 @@ class EntryController extends Controller
                     $account = ChartOfAccount::find($chart_of_account_id);
                     EntryItem::create([
                         'entry_id' => $entry->id,
-                        'unit_id' => $entry->unit_id,
+                        'unit_id' => $request->unit_id,
                         'cost_centre_id' => $request->cost_centre_id[$key],
                         'sub_cost_center_id' => @$request->sub_cost_center_id[$key],
                         'chart_of_account_id' => $request->chart_of_account_id[$key],

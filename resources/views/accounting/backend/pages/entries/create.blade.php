@@ -511,9 +511,9 @@ tr td{
         var electric_meters = [396, 460];
         var wasa_meters     = [395, 465];
         var trade_receivable_local = [931];        
-        var trade_payable_local = [181, 182, 226, 584, 585, 586];//trade payable local, trade payable project, account payable, Advance payment to Suppliers-Project
+        var trade_payable_local = [181, 182, 225, 226, 584, 585, 586];//trade payable local, trade payable project, account payable, Advance payment to Suppliers-Project
         var ofc_fct_rent_coa = [584, 224];
-        var vids = [328,329,330,354,362,363,364,382,383,390,418,439,444,459,486,498];
+        var vids = [244,328,329,330,349,354,362,363,364,382,383,384,390,418,439,444,449,459,486,494,498];
         var req_f = [354,444];
         var employee_coa = [229, 946];
         var sub_contract_suppliers_coa = [933]; //Advance Against Subcontract

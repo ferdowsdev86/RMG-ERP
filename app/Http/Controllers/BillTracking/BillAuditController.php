@@ -151,9 +151,11 @@ class BillAuditController extends Controller
                     ];
 
                     $item_data = [];
-                    $cost_center = $this->financeService->cost_center_by_unit_dept($qry->unit_id,$qry->department_id);
+                    $cost_center = $qry->cost_center ? $qry->cost_center : $this->financeService->cost_center_by_unit_dept($qry->unit_id,$qry->department_id);
+                    $sub_cost_center_id = $qry->sub_cost_center_id;
                     array_push($item_data, [
-                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                        'cost_centre_id' => $cost_center,
+                        'sub_cost_center_id' => $sub_cost_center_id,
                         'chart_of_account_id' => $inp['bill_receive_dr'],
                         'debit' => $qry->amount,
                         'credit' => 0,
@@ -163,7 +165,8 @@ class BillAuditController extends Controller
                     ]);
 
                     array_push($item_data, [
-                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                        'cost_centre_id' => $cost_center,
+                        'sub_cost_center_id' => $sub_cost_center_id,
                         'chart_of_account_id' => 181, //$inp['bill_receive_cr'],
                         'debit' => 0,
                         'credit' => $qry->amount,

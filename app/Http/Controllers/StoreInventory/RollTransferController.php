@@ -72,19 +72,24 @@ class RollTransferController extends Controller
             ->leftJoin('mr_purchase_order as po', 'f.po_id', 'po.po_id')
             ->leftJoin('mbm_store_inventory.st_inventory as inv', 'f.roll_no', 'inv.roll')
             ->where('f.gi_id', $id)
+            ->whereIn('f.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE])
             ->selectRaw("f.id,f.roll_no,f.sup_roll_no,o.order_code, o.order_id, s.stl_no, s.stl_id, po.po_no,f.wash_shrinkage_status,f.fp_status,f.inv_yds,f.unit_id,
                     u.hr_unit_short_name as unit,
                     CASE WHEN c.pm_clr_addt_name IS NOT NULL THEN CONCAT(c.pm_clr_name, ' (', c.pm_clr_addt_name, ')') ELSE c.pm_clr_name END as clr_name,
                     CASE WHEN f.aw_clr_addt_name IS NOT NULL THEN CONCAT(f.aw_clr_name, ' (', f.aw_clr_addt_name, ')') ELSE f.aw_clr_name END as after_clr_group_name,
-                    f.roll_type, c.pm_clr_id as clr_id,inv.bin_id, CASE WHEN f.roll_type = 1 THEN 'Regular' WHEN f.roll_type = 2 THEN 'Claimed' WHEN f.roll_type = 3 THEN 'Replaced' END as roll_type_name")
+                    f.roll_type, c.pm_clr_id as clr_id,inv.bin_id, CASE WHEN f.roll_type = 1 THEN 'Regular' WHEN f.roll_type = 2 THEN 'Claimed' WHEN f.roll_type = 3 THEN 'Replaced' WHEN f.roll_type = 4 THEN 'Deleted' END as roll_type_name")
             ->orderBy('f.id', 'asc')
             ->get()->map(function ($row) {
                 $row->checked = false;
                 $row->disabled = $row->bin_id ? true : false;
 
-                if ($row->roll_type == FabricColorRoll::FABRIC_CLAIMED) {
-                    $row->disabled = true;
-                }
+                // if ($row->roll_type == FabricColorRoll::FABRIC_CLAIMED) {
+                //     $row->disabled = true;
+                // }
+
+                // if ($row->roll_type == FabricColorRoll::FABRIC_DELETE) {
+                //     $row->disabled = true;
+                // }
                 return $row;
             });
         return response()->json($query);

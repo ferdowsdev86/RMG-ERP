@@ -115,7 +115,11 @@
                                                     @foreach($relaxation->rolls as $roll)
                                                     <tr>
                                                         <td> {{ ++$i }}</td>
-                                                        <td> {{ $roll->order_code }}</td>
+                                                        @if ($roll->gi_order_code == $roll->order_code)
+                                                            <td> {{ $roll->order_code }} </td>
+                                                        @else
+                                                            <td title="Gate In order -> Assigned Order"> {{ $roll->gi_order_code }} <i class="las la-arrow-right"></i> {{ $roll->order_code }} </td>
+                                                        @endif
                                                         <td> {{ $roll->clr_name }}</td>
                                                         <td> {{ $roll->roll_no }}</td>
                                                         <td> {{ $roll->sup_roll_no }}</td>

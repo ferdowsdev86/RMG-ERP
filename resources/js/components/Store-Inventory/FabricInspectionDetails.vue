@@ -157,7 +157,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-md-2 pb-0">
+                            <div class="col-md-2 pb-0" v-if="canAny(['Fabric Transfer From Inprocess'])">
                                 <button type="button" class="btn btn-sm btn-primary" @click="transfer">Transfer</button>
                             </div>
 
@@ -185,7 +185,7 @@
                         <div class="col">
                                 <div class="alert alert-top alert-info alert-dismissible fade show mb-3 d-flex gap-2" role="alert" style="width: 80%; margin: 0 auto; border: 1px solid #6ce6f4; border-radius: 4px;border-top: 5px solid #6ce6f4; color: #272626;">
                                     <ul>
-                                        <li style="line-height: 40px;">By clicking on <button type="button" class="btn btn-sm btn-primary" disabled>Transfer</button> upon selection of inprocess roll your selected roll will be transfered to respective unit.</li>
+                                        <li v-if="canAny(['Fabric Transfer From Inprocess'])" style="line-height: 40px;">By clicking on <button type="button" class="btn btn-sm btn-primary" disabled>Transfer</button> upon selection of inprocess roll your selected roll will be transfered to respective unit.</li>
                                         <li style="line-height: 40px;">By clicking on 
                                             <button type="button" class="btn btn-outline-danger btn-sm" disabled>
                                                 <i class="fa fa-times"></i> Clear Inprocess

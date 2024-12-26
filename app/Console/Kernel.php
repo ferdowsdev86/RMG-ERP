@@ -2,20 +2,21 @@
 
 namespace App\Console;
 
-use App\Jobs\ProcessOraSynPo;
-use App\Jobs\ProcessOraSynStlOrd;
-use App\Console\Commands\OraSynPo;
-use App\Jobs\ProcessDailyActivity;
-use App\Console\Commands\OraSynStlOrd;
-use App\Jobs\PoShipmentMonitoringEmail;
-use App\Console\Commands\OrderChangeLog;
-use App\Jobs\RollLaysheetMonitoringEmail;
-use App\Console\Commands\DailyStockReport;
-use App\Console\Commands\DailyStoreReceiveReport;
-use App\Console\Commands\StlSmvIncomplete;
-use Illuminate\Console\Scheduling\Schedule;
 use App\Console\Commands\AttDeviceToDataSyn;
 use App\Console\Commands\DailyProdTargetCreate;
+use App\Console\Commands\DailyStockReport;
+use App\Console\Commands\DailyStoreReceiveReport;
+use App\Console\Commands\OraSynPo;
+use App\Console\Commands\OraSynStlOrd;
+use App\Console\Commands\OrderChangeLog;
+use App\Console\Commands\ShortLeadTimeOrder;
+use App\Console\Commands\StlSmvIncomplete;
+use App\Jobs\PoShipmentMonitoringEmail;
+use App\Jobs\ProcessDailyActivity;
+use App\Jobs\ProcessOraSynPo;
+use App\Jobs\ProcessOraSynStlOrd;
+use App\Jobs\RollLaysheetMonitoringEmail;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
 class Kernel extends ConsoleKernel
@@ -37,6 +38,7 @@ class Kernel extends ConsoleKernel
         // Commands\pullproduction::class,
         // Commands\EmailTnaReport::class,
         Commands\DailyStoreReceiveReport::class,
+        Commands\ShortLeadTimeOrder::class,
         Commands\DailyStockReport::class,
         Commands\OrderChangeLog::class,
         Commands\StlSmvIncomplete::class,
@@ -158,6 +160,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('complaints:check-unsatisfied')->daily();
 
         $schedule->command('email:store-receive-report')->dailyAt('5:00');
+
+        $schedule->command('ord:short-leadtime')->dailyAt('06:30');
 
         // salary provisions
         // $schedule->command('provisions:salary')->monthlyOn(1, '15:00');

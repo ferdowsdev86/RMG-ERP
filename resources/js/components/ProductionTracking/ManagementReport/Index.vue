@@ -227,6 +227,7 @@ export default {
             renderHtml:null,
             fields: {
                 report_type: "cutting_daily_production",
+                isMobile: false,
                 unit_id: null,
                 production_date: "",
                 floor_id: null,
@@ -270,7 +271,7 @@ export default {
             dateSection:false,
             productionDateSection:true,
             ship_flag:false,
-            filterSection:false
+            filterSection:false,
         };
     },
     props: ["attributes"],
@@ -298,6 +299,7 @@ export default {
         // }
     },
     created() {
+        
         this.fields.production_date = this.attributes.current_date;
         this.fields.unit_id = this.attributes.unit_id;
         this.indStyleSection=true;
@@ -306,8 +308,73 @@ export default {
         this.dateSection=true;
         this.filterSection = true;
         this.getFloors();
+        this.fields.isMobile = window.innerWidth < 768;
     },
     methods: {
+        mobileFilterMenu()
+        {
+            if(this.fields.isMobile)
+            {
+                // Style the report options
+                const menuItems = document.querySelectorAll('.cusotm-tabs-mobile');
+                if(menuItems)
+                {
+                    menuItems.forEach(item => {
+                        const LiItems = item.querySelectorAll('li');
+                        LiItems.forEach(LiItem => {
+                            LiItem.style.width = '100%';
+                            LiItem.style.marginRight = '0px';
+                        });
+                    });
+                }
+                
+                // make forms full width
+                const filterItems = document.querySelectorAll('.filter-items-mobile');
+                if (filterItems)
+                {
+                    filterItems.forEach(item => {
+                        item.removeAttribute('style');
+                        const eachColumns = item.querySelectorAll('.col');
+                        eachColumns.forEach(column => {
+                            column.style.minWidth = '100%';
+                            // Hide the forms 
+                            if (!column.querySelector('.custom-btn-mobile'))
+                            {
+                                column.style.display = 'none';
+                            }
+                        })
+                        item.querySelector('.custom-btn-mobile').style.minWidth = '100%';
+                    });
+                }
+                
+                // Create a button for toggling the filter form
+                const filterButton = document.createElement('button');
+                filterButton.type = 'button';
+                filterButton.className = 'btn btn-primary';
+                filterButton.innerHTML = '<i class="fa fa-filter"></i>Filter';
+                filterButton.addEventListener('click', () => {
+                    const filterItems = document.querySelectorAll('.filter-items-mobile');
+                    if (filterItems)
+                    {
+                        filterItems.forEach(item => {
+                            const eachColumns = item.querySelectorAll('.col');
+                            eachColumns.forEach(column => {
+                                if (!column.querySelector('.custom-btn-mobile'))
+                                {
+                                    column.style.display = column.style.display === 'none' ? 'block' : 'none';
+                                }
+                            })
+                        });
+                    }
+                });
+
+                const buttonDiv = document.getElementById('filter-button-div');
+                if (buttonDiv)
+                {
+                    buttonDiv.replaceWith(filterButton);
+                }
+            }
+        },
         filterSectionToggle()
         {
             this.filterSection=!this.filterSection;
@@ -446,6 +513,8 @@ export default {
         },
         //On Change Report Type Show Available Columns Checked According to Report Types
         reportChange(report_type) {
+            console.log('report_type',report_type);
+            
             this.loading=false;
             this.reportShow = false;
             this.fields.report_type = report_type;
@@ -527,6 +596,9 @@ export default {
             //     this.fields.from_date = this.attributes.from_date;
             //     this.fields.to_date   = this.attributes.to_date;
             // }
+
+            this.mobileFilterMenu();
+            
         },
         setFromDate() {
             if (this.fields.from_date) {
@@ -713,6 +785,8 @@ export default {
         //     this.fields.from_date = this.attributes.input.from_date ? this.attributes.input.from_date : this.attributes.from_date;
         //     this.fields.to_date   = this.attributes.input.to_date ? this.attributes.input.to_date : this.attributes.to_date;
         // }
+
+        this.mobileFilterMenu();
     },
 };
 </script>

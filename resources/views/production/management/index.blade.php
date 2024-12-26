@@ -98,52 +98,52 @@ $(document).ready(function(){
     if(window.innerWidth < 768){
         console.log('mobile');
 
-        // Rearrange the menu items
-        const menuItems = document.querySelectorAll('.cusotm-tabs-mobile');
-        menuItems.forEach(item => {
-            const LiItems = item.querySelectorAll('li');
-            LiItems.forEach(LiItem => {
-                LiItem.style.width = '100%';
-                LiItem.style.marginRight = '0px';
-            });
-        });
+        // // Rearrange the menu items
+        // const menuItems = document.querySelectorAll('.cusotm-tabs-mobile');
+        // menuItems.forEach(item => {
+        //     const LiItems = item.querySelectorAll('li');
+        //     LiItems.forEach(LiItem => {
+        //         LiItem.style.width = '100%';
+        //         LiItem.style.marginRight = '0px';
+        //     });
+        // });
 
-        const filterItems = document.querySelectorAll('.filter-items-mobile');
-        filterItems.forEach(item => {
-            item.removeAttribute('style');
+        // const filterItems = document.querySelectorAll('.filter-items-mobile');
+        // filterItems.forEach(item => {
+        //     item.removeAttribute('style');
             
-            const eachColumns = item.querySelectorAll('.col');
-            eachColumns.forEach(column => {
-                column.style.minWidth = '100%';
-                // Hide the forms 
-                if (!column.querySelector('.custom-btn-mobile'))
-                {
-                    column.style.display = 'none';
-                }
-            })
-            item.querySelector('.custom-btn-mobile').style.minWidth = '100%';
-        });
+        //     const eachColumns = item.querySelectorAll('.col');
+        //     eachColumns.forEach(column => {
+        //         column.style.minWidth = '100%';
+        //         // Hide the forms 
+        //         if (!column.querySelector('.custom-btn-mobile'))
+        //         {
+        //             column.style.display = 'none';
+        //         }
+        //     })
+        //     item.querySelector('.custom-btn-mobile').style.minWidth = '100%';
+        // });
 
-        // Create a button for toggling the filter form
-        const filterButton = document.createElement('button');
-        filterButton.type = 'button';
-        filterButton.className = 'btn btn-primary';
-        filterButton.innerHTML = '<i class="fa fa-filter"></i>Filter';
-        filterButton.addEventListener('click', () => {
-            const filterItems = document.querySelectorAll('.filter-items-mobile');
-            filterItems.forEach(item => {
-                const eachColumns = item.querySelectorAll('.col');
-                eachColumns.forEach(column => {
-                    if (!column.querySelector('.custom-btn-mobile'))
-                    {
-                        column.style.display = column.style.display === 'none' ? 'block' : 'none';
-                    }
-                })
-            });
-        });
+        // // Create a button for toggling the filter form
+        // const filterButton = document.createElement('button');
+        // filterButton.type = 'button';
+        // filterButton.className = 'btn btn-primary';
+        // filterButton.innerHTML = '<i class="fa fa-filter"></i>Filter';
+        // filterButton.addEventListener('click', () => {
+        //     const filterItems = document.querySelectorAll('.filter-items-mobile');
+        //     filterItems.forEach(item => {
+        //         const eachColumns = item.querySelectorAll('.col');
+        //         eachColumns.forEach(column => {
+        //             if (!column.querySelector('.custom-btn-mobile'))
+        //             {
+        //                 column.style.display = column.style.display === 'none' ? 'block' : 'none';
+        //             }
+        //         })
+        //     });
+        // });
 
-        const buttonDiv = document.getElementById('filter-button-div');
-        buttonDiv.replaceWith(filterButton);
+        // const buttonDiv = document.getElementById('filter-button-div');
+        // buttonDiv.replaceWith(filterButton);
     }
 });
 </script>

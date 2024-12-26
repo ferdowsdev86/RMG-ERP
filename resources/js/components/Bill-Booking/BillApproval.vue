@@ -197,7 +197,15 @@
                                         </tbody>
                                     </table>
                                     <template v-else v-for="(row, index) in options.responseData" >
-                                        <BillCard :bill="row" :dateFormat="dateFormat" :confirmBillReceive="confirmBillReceive" :viewBillReceive="viewBillReceive" :index= options.responseData.indexOf(row) :key="index"></BillCard>
+                                        <BillCard 
+                                            :bill="row" 
+                                            :dateFormat="dateFormat" 
+                                            :confirmBillReceive="confirmBillReceive" 
+                                            :viewBillReceive="viewBillReceive" 
+                                            :index= options.responseData.indexOf(row) 
+                                            :key="index"
+                                        >
+                                        </BillCard>
                                     </template>
                                     
                                 </div>

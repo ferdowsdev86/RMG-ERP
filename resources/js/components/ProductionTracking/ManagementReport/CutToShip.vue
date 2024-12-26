@@ -36,8 +36,8 @@
                                 Production Date: {{ fields.production_date }}
                             </h6>
                         </div>
-                        <div class="table-responsive report-section-fixed"  id="excelSection">
-                            <table class="table table-bordered table-hover table-sm example-test" border="1" id="example">
+                        <div v-if="!fields.isMobile" class="table-responsive report-section-fixed"  id="excelSection">
+                            <table class="table table-bordered table-hover table-sm example-test results-data-table" border="1" id="example">
                                 <thead>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Unit</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">&nbsp;Buyer&nbsp;</th>
@@ -155,6 +155,13 @@
                                 </tbody>
                             </table>
                         </div>
+                        <template v-else>
+                            <CutToShipCard 
+                            :result_data="result_data"
+                            :orderHistory="orderHistory"
+                            >
+                            </CutToShipCard>
+                        </template>
                     </div>
                 </div>
             </div>
@@ -293,10 +300,11 @@
 </template>
 <script>
 import moment from "moment";
+import CutToShipCard from "./CutToShipCard.vue";
 export default {
     name: "CutShipReport",
     components: {
-        //
+        CutToShipCard
     },
     data() {
         return {
@@ -331,7 +339,7 @@ export default {
     props: ['fields', 'result_data'],
 
     computed: {
-
+        
         reportName() {
             return this.fields.report_type.replace(/(?:_)/g, " ");
         },
@@ -505,8 +513,11 @@ export default {
         }
     },
     mounted() {
-
+        console.log(this.result_data);
     },
+    updated() {
+        
+    }
 };
 </script>
 <style scoped>

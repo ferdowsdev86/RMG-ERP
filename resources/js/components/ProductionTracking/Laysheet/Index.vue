@@ -1555,11 +1555,11 @@ export default {
                 flag = true;
                 $.notify("Please enter marker length",'error');
             }
-            if(!this.fields.pattern_group)
-            {
-                flag = true;
-                $.notify("Please enter pattern group",'error');
-            }
+            // if(!this.fields.pattern_group)
+            // {
+            //     flag = true;
+            //     $.notify("Please enter pattern group",'error');
+            // }
             // if(this.fields.sg_group.length === 0)
             // {
             //     flag = true;

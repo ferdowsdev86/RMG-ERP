@@ -197,9 +197,9 @@ class ServiceBillingAdjustmentController extends BaseController{
                 $u->where('bill_receive_type',$request->bill_type_id);
             });
         })
-        ->when(isset($request->unit_id) && count($request->unit_id) > 0,function($q) use ($request){
+        ->when(isset($request->unit_id) && !empty($request->unit_id),function($q) use ($request){
             $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
-                $u->whereIn('unit_id',$request->unit_id);
+                $u->where('unit_id',$request->unit_id);
             });
         })
         ->when(isset($request->expense) && $request->expense == 'true',function($q) use ($request){

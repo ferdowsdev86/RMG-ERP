@@ -26,7 +26,7 @@
                 </div>
             </div>
             <!-- modal -->
-            <div class="modal right fade" id="right_modal_common" tabindex="-1" role="dialog" aria-labelledby="right_modal_common" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+            <div class="modal right fade" id="right_modal_common" role="dialog" aria-labelledby="right_modal_common" aria-hidden="true" data-backdrop="static" data-keyboard="false">
               <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:95% !important;">
                 <div class="modal-content">
                     <div class="modal-header">

@@ -368,7 +368,7 @@ tr td{
                     <div class='vehicle-data d-none p-rel all-data-hide'>
                         <select name="vehicle_id[]" class="form-control vehicles select2 supplier_type_detection">`+vehicleData+`</select>
                         <input type="hidden" value="" name="combine_supplier_type2[]" class="get_supplier_type">
-                        <label class='p-abs t--10 l-12 bg-white'>Vehicle No <span class='text-red'>*</span></label>
+                        <label class='p-abs t--10 l-12 bg-white'>Supplier/Vehicle No<span class='text-red'>*</span></label>
                     </div>
                     <div class='electric-meter-data d-none p-rel all-data-hide'>
                         <select name="electric_meter_id[]" class="form-control select2">`+electric_meters+`</select>
@@ -510,14 +510,14 @@ tr td{
         var gas_meters      = [394, 467];
         var electric_meters = [396, 460];
         var wasa_meters     = [395, 465];
-        var trade_receivable_local = [931];        
+        var trade_receivable_local = [931];
         var trade_payable_local = [181, 182, 225, 226, 584, 585, 586];//trade payable local, trade payable project, account payable, Advance payment to Suppliers-Project
         var ofc_fct_rent_coa = [584, 224];
-        var vids = [244,328,329,330,349,354,362,363,364,382,383,384,390,418,439,444,449,459,486,494,498];
+        var vids = [244,328,329,330,349,354,362,363,364,382,383,384,390,418,439,444,449,459,486,494,498,990];
         var req_f = [354,444];
         var employee_coa = [229, 946];
         var sub_contract_suppliers_coa = [933]; //Advance Against Subcontract
-        var license_renewal_fees_coa = [354, 444];
+        var license_renewal_fees_coa = [354, 444];//990
 
         var val = parseFloat($("option:selected", this).val());
         var idn = $(this).parents('tr').find('.vehicles');

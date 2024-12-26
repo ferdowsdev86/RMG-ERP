@@ -85,10 +85,10 @@
                                                         <th class="text-center" style="width: 7% !important;">
                                                             Order No
                                                         </th>
-                                                        <th class="text-center" style="width: 7% !important;">
+                                                        <th class="text-center" style="width: 15% !important;">
                                                             Color Name
                                                         </th>
-                                                        <th class="text-center" style="width: 15% !important;">
+                                                        <th class="text-center" style="width: 7% !important;">
                                                            Roll&nbsp;No
                                                         </th>
                                                         <th class="text-center" style="width: 7% !important;">
@@ -120,7 +120,14 @@
                                                         @else
                                                             <td title="Gate In order -> Assigned Order"> {{ $roll->gi_order_code }} <i class="las la-arrow-right"></i> {{ $roll->order_code }} </td>
                                                         @endif
-                                                        <td> {{ $roll->clr_name }}</td>
+
+                                                        @if ($roll->gi_clr_name == $roll->aw_clr_name)
+                                                            <td> {{ $roll->gi_clr_name }} </td>
+                                                        @else
+                                                            <td title="Gate In Color -> Assigned Color"> {{ $roll->gi_clr_name }} <i class="las la-arrow-right"></i> {{ $roll->aw_clr_name }} </td>
+                                                        @endif
+
+                                                        <!-- <td> {{ $roll->clr_name }}</td> -->
                                                         <td> {{ $roll->roll_no }}</td>
                                                         <td> {{ $roll->sup_roll_no }}</td>
                                                         <td> {{ $roll->qty }}</td>

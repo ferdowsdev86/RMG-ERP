@@ -47,7 +47,7 @@
                     </div>
                 </div>
 
-                <div class="col pb-0 toggle-in-mobile" v-if="floorSection && mobileFilterSection">
+                <div class="col pb-0 " v-if="floorSection && mobileFilterSection">
                     <div class="form-group mb-0 m-0 has-float-label select-search-group">
                         <v-select required v-model="fields.floor_id" :options="floors" label="hr_floor_name" :reduce="floor=>floor.hr_floor_id" id="unit_floor" placeholder="Type to search unit floor ..."  @input="getStylePo">
                             <template slot="no-options">
@@ -64,7 +64,7 @@
                         <label for="b_id">Buyer</label>
                     </div>
                 </div>
-                <div class="col pb-0 toggle-in-mobile" v-if="styleSection && mobileFilterSection">
+                <div class="col pb-0 " v-if="styleSection && mobileFilterSection">
                     <div class="form-group mb-0 m-0 has-float-label select-search-group">
                         <v-select v-model="fields.stl_ids" :options="styleList" multiple label="stl_no" :reduce="style=>style.stl_id" id="style_id" placeholder="Type to search style ...">
                             <template slot="no-options">
@@ -74,7 +74,7 @@
                         <label for="style_id">Style</label>
                     </div>
                 </div>
-                <div class="col pb-0 toggle-in-mobile" v-if="indStyleSection && mobileFilterSection">
+                <div class="col pb-0 " v-if="indStyleSection && mobileFilterSection">
                     <div class="form-group mb-0 m-0 has-float-label select-search-group">
                         <v-select v-model="fields.stl_id" @search="onStyleSearch" :filterable="true" :options="styleList" label="stl_no" :reduce="style=>style.stl_id" id="ind_style_id" placeholder="Type to search style ...">
                             <template slot="no-options">
@@ -84,7 +84,7 @@
                         <label for="ind_style_id">Style</label>
                     </div>
                 </div>
-                <div class="col pb-0 toggle-in-mobile" v-if="orderSection && mobileFilterSection">
+                <div class="col pb-0 " v-if="orderSection && mobileFilterSection">
                     <div class="form-group mb-0 has-float-label">
                         <v-select v-model="fields.order_id" :filterable="true" :options="order_list" label="order_code" :reduce="(order) =>order.order_id" id="order_id" @search="onOrderSearch" placeholder="Search order No. ...">
                             <template slot="no-options">
@@ -95,39 +95,39 @@
                         <small v-if="errors.order_id" class="text-danger">{{errors.order_id[0]}}</small>
                     </div>
                 </div>
-                <div class="col pb-0 toggle-in-mobile" v-if="poSection && mobileFilterSection">
+                <div class="col pb-0 " v-if="poSection && mobileFilterSection">
                     <div class="form-group mb-0 m-0 has-float-label select-search-group">
                         <v-select  v-model="fields.po_ids" :options="poList" multiple label="full_name" :reduce="po=>po.po_id" id="po_id" placeholder="Type to search po ...">
                         </v-select>
                         <label for="po_id">PO</label>
                     </div>
                 </div>
-                <div class="col pb-0 toggle-in-mobile" v-if="poInputSection && mobileFilterSection">
+                <div class="col pb-0 " v-if="poInputSection && mobileFilterSection">
                     <div class="form-group mb-0 has-float-label">
                         <input type="text" v-model="fields.po_no" class="form-control" id="input_po_id" placeholder="Search PO" autocomplete="off" />
                         <label for="input_po_id">PO</label>
                     </div>
                 </div>
-                <div class="col pb-0 toggle-in-mobile" v-if="ship_flag && mobileFilterSection">
+                <div class="col pb-0 " v-if="ship_flag && mobileFilterSection">
                     
                     <div class="custom-control custom-switch">
                         <input v-model="fields.shipment_flag" @change="onChangeShipment" type="checkbox" id="ship_flag" class="custom-control-input"> 
                         <label for="ship_flag" class="custom-control-label">Shipment Date Range</label>
                     </div>
                 </div>
-                <div class="col pb-0 toggle-in-mobile" v-if="dateSection && mobileFilterSection">
+                <div class="col pb-0 " v-if="dateSection && mobileFilterSection">
                     <div class="form-group mb-0 has-float-label">
                         <input type="date" v-model="fields.from_delivery_date" class="form-control" id="from_delivery_date" autocomplete="off" />
                         <label for="from_delivery_date">From Delivery Date</label>
                     </div>
                 </div>
-                <div class="col pb-0 toggle-in-mobile" v-if="dateSection && mobileFilterSection">
+                <div class="col pb-0 " v-if="dateSection && mobileFilterSection">
                     <div class="form-group mb-0 has-float-label">
                         <input type="date" v-model="fields.to_delivery_date" class="form-control" id="to_delivery_date" autocomplete="off" />
                         <label for="to_delivery_date">To Delivery Date</label>
                     </div>
                 </div>
-                <div class="col pb-0 toggle-in-mobile" v-if="fields.shipment_flag && mobileFilterSection">
+                <div class="col pb-0 " v-if="fields.shipment_flag && mobileFilterSection">
                     <div class="form-group mb-0 has-float-label" style="margin-top: 10px;">
                         <input type="checkbox" v-model="fields.all_po_status" class="form-control" id="all_po" autocomplete="off" style="width:15px; height:15px;" />
                         <label for="all_po" style="margin-left: 10px; margin-top: 7px;">All PO</label>
@@ -136,10 +136,10 @@
                 <div class="col pb-0" style="grid-column: 6/6;">
                     
                     <div class="form-group mb-0 text-center pull-right custom-btn-mobile">
-                        <button v-if ="fields.isMobile" type="button" class="btn btn-primary"
+                        <button id="filterButtonMobile" v-if ="fields.isMobile" type="button" class="btn btn-primary"
                             @click="mobileFilterSectionToggele()">
                             <i class="fa fa-filter"></i>
-                            Filter
+                            Show Filters
                         </button>
                         <button type="button" class="btn btn-primary" @click="filter()">
                             <i class="fa fa-search"></i> Generate
@@ -318,13 +318,13 @@ export default {
     },
     methods: {
         showHideFiltersMobile(){
-            const items = document.querySelectorAll('.toggle-in-mobile');
+            const items = document.querySelectorAll('.');
             items.forEach(item => {
                 // item.style.display = 'none';
                 item.style.display = item.style.display === 'none' ? 'block' : 'none';
             });
         },
-        mobileFilterMenu()
+        mobileStylings()
         {
             if(this.fields.isMobile)
             {
@@ -373,6 +373,13 @@ export default {
         mobileFilterSectionToggele()
         {
             this.mobileFilterSection=!this.mobileFilterSection;
+            const filterbutton = document.getElementById('filterButtonMobile')
+            if (this.mobileFilterSection) {
+                filterbutton.innerHTML = '<i class="fa fa-filter"></i>Hide Filters';
+            }
+            else {
+                filterbutton.innerHTML = '<i class="fa fa-filter"></i>Show Filters';
+            }
         },
         openNav(type, category) {
             let flag = 0;
@@ -582,8 +589,6 @@ export default {
             //     this.fields.from_date = this.attributes.from_date;
             //     this.fields.to_date   = this.attributes.to_date;
             // }
-
-            this.mobileFilterMenu();
         },
         setFromDate() {
             if (this.fields.from_date) {
@@ -771,7 +776,7 @@ export default {
         //     this.fields.to_date   = this.attributes.input.to_date ? this.attributes.input.to_date : this.attributes.to_date;
         // }
 
-        this.mobileFilterMenu();
+        this.mobileStylings();
     },
 };
 </script>

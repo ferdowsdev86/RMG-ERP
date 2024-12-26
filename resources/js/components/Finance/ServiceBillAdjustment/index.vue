@@ -411,7 +411,7 @@
                                     <div class="form-group has-float-label mb-0 has-required">
                                         <v-select
                                             v-model="inputFields.cheque_type"
-                                            :options="attributes.cheque_types"
+                                            :options="cheque_types" label="key" :reduce="(t) => t.value"
                                             placeholder="Select Please..."
                                         ></v-select>
                                         <label for="cheque_type">Cheque Type</label>
@@ -585,7 +585,7 @@
                                             <div class="form-group has-float-label mb-0">
                                                 <v-select
                                                     v-model="fieldsConfirm.cheque_type"
-                                                    :options="attributes.cheque_types"
+                                                    :options="cheque_types" label="key" :reduce="(t) => t.value"
                                                     placeholder="Select Please..."
                                                 ></v-select>
                                                 <label for="cheque_type">Cheque Type</label>
@@ -646,7 +646,7 @@
                                                             </div>
                                                         </td>
                                                     </tr>
-                                                    <tr v-show="tax_apply_checked"> 
+                                                    <tr v-show="tax_apply_checked">
                                                         <!-- v-if="fieldsConfirm.tax_percentage" -->
                                                         <td class="text-right font-weight-bold">TAX (Amount)</td>
                                                         <td>
@@ -1148,6 +1148,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     truck_no: "",
                     truck: "",
                 },
+                cheque_types:[{key:'Cash',value:'cash'},{key:'A/C Payee',value:'cheque'}],
                 selectAll:false,
                 settleSelectAll:false,
                 approvalStatusBtnDisable:false,

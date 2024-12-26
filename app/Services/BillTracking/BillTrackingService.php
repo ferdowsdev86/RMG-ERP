@@ -2211,9 +2211,6 @@ class BillTrackingService
                             if($cheque_book_page)
                             {
                                 $cheque_type = $request->cheque_type;
-                                if($cheque_type === 'Cash'){
-                                    $cheque_type = 'cash';
-                                }
                                 $register = ChequeRegister::create([
                                     'bank_account_id' => $request->bank_id,
                                     'entry_id' => $journal['entry']->id,

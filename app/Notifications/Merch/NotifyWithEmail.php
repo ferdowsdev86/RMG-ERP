@@ -2,10 +2,12 @@
 
 namespace App\Notifications\Merch;
 
+use App\Exports\Common\DataExport;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Maatwebsite\Excel\Facades\Excel;
 
 class NotifyWithEmail extends Notification implements ShouldQueue
 {
@@ -41,22 +43,23 @@ class NotifyWithEmail extends Notification implements ShouldQueue
      */
     public function toMail($notifiable)
     {
-        if(isset($this->data['btn_link']) && $this->data['btn_link'] != null){
-            return (new MailMessage)
-            ->subject($this->data['subject'])
-            ->greeting('Dear Sir or Madam')
-            ->line($this->data['body'])
-            ->action('Click Here', $this->data['btn_link'])
-            ->line('NB: This is an automated email from MBM ERP.');
-        }else{
-            return (new MailMessage)
-            ->subject($this->data['subject'])
-            ->greeting('Dear Sir or Madam')
-            ->line($this->data['body'])
-            ->line('NB: This is an automated email from MBM ERP.');
+        if(!empty($this->data['attach_file_path'])){
+            $excelData = Excel::raw(new DataExport($this->data['data']), \Maatwebsite\Excel\Excel::XLSX);
         }
-        
-
+        $mail = (new MailMessage)
+            ->subject($this->data['subject'])
+            ->greeting('Dear Sir or Madam')
+            ->line($this->data['body']);
+        if(isset($this->data['btn_link']) && $this->data['btn_link'] != null){
+            $mail->action('Click Here', $this->data['btn_link']);
+        }
+        if(!empty($this->data['attach_file_path'])) {
+            $mail->attachData($excelData, $this->data['attach_file_path'], [
+            'mime' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            ]);
+        }
+        $mail->line('NB: This is an automated email from MBM ERP.');
+        return $mail;
     }
 
     /**

@@ -29,7 +29,32 @@ class FabricRelaxationController extends Controller
         $query = DB::table('mbm_store_inventory.requisition_relaxation as r')
             ->select('r.*')
             ->whereIn('r.unit_id', auth()->user()->unit_permissions())
-            ->orderBy('r.status', 'asc');
+            ->when($request->filled('range'), function ($q) use ($request) {
+                $range = json_decode($request->range, true);
+                if ($range && isset($range['from']) && isset($range['to']) && !empty($range['from']) && !empty($range['to'])) {
+                    $q->whereBetween('r.requisition_date', [$range['from'], $range['to']]);
+                }
+            })
+            ->when($request->filled('filter'), function ($q) use ($request) {
+                $filter = json_decode($request->filter, true);
+                // $getUser = DB::table('users')->pluck('name', 'id');
+                if ($filter) {
+                    foreach ($filter as $name => $value) {
+                        $value = trim($value);
+                        if (!empty($value)) {
+                            switch ($name) {
+                                case 'requisition_no':
+                                    $q->where('r.requisition_no', $value);
+                                    break;    
+                                default:
+                                    $q->where($name, 'like', "%{$value}%");
+                                    break;
+                            }
+                        }
+                    }
+                }
+            })
+            ->orderBy('r.id', 'desc');
         // dd($query->get());
         $itemCat = item_category_by_id();
         $user = DB::table('users')->pluck('name', 'id');
@@ -173,6 +198,7 @@ class FabricRelaxationController extends Controller
         $rollQuery = DB::table('mbm_store_inventory.relaxation_roll as rr')
             ->select('rr.id', 'rr.roll_no', 'rr.status', 'rr.qty', 'fcr.sup_roll_no', 'fcr.inv_width',
                 'fcr.order_id', 'fcr.gi_order_id',
+                'fcr.gi_clr_id', 'fcr.aw_clr_id',
                 // DB::raw('COALESCE(fcr.gi_order_id, fcr.order_id) as order_id'),
                 DB::raw('COALESCE(fcr.gi_clr_id, fcr.aw_clr_id) as clr_id')
             )
@@ -183,6 +209,7 @@ class FabricRelaxationController extends Controller
             $rollQuery->where('rr.req_relax_id', $id);
         }
         $rollData = $rollQuery->get();
+        // dd($rollData);
         $getOrdIds = collect($rollData)->pluck('order_id')->unique();
         $getOrdIds = collect(array_merge($getOrdIds->toArray(), collect($rollData)->pluck('gi_order_id')->unique()->toArray()));
         if(count($getOrdIds) > 0){
@@ -199,6 +226,15 @@ class FabricRelaxationController extends Controller
             $clrName = $getColor[$q->clr_id]->clr_name??null;
             $clrAddtName = '-'.$getColor[$q->clr_id]->clr_addt_name??null;
             $q->clr_name = $clrName.$clrAddtName;
+
+            $giClrName = $getColor[$q->gi_clr_id]->clr_name??null;
+            $giClrAddtName = '-'.$getColor[$q->gi_clr_id]->clr_addt_name??null;
+            $q->gi_clr_name = $giClrName.$giClrAddtName;
+
+            $awClrName = $getColor[$q->aw_clr_id]->clr_name??null;
+            $awClrAddtName = '-'.$getColor[$q->aw_clr_id]->clr_addt_name??null;
+            $q->aw_clr_name = $awClrName.$awClrAddtName;
+
             return $q;
         });
         $relaxation->rolls = $rollData;

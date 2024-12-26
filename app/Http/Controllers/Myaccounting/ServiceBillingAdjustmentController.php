@@ -86,7 +86,6 @@ class ServiceBillingAdjustmentController extends BaseController{
                 ->selectRaw("b.*,CONCAT(CONCAT(CONCAT(b.bank_name,' (',b.number),') [', u.hr_unit_short_name),']') as bank")
                 ->get();
         $data['cash_ledgers'] = get_cash_ledgers();
-        $data['cheque_types'] = ['A/C Payee','Cash'];
         $merchant_supplier = Supplier::select("sup_id as id","sup_name as name","payable_account_id",DB::raw("'1' as st"),DB::raw("CONCAT_WS('_',sup_id,1) as sup_group"))->addSelect(DB::raw("'App\\\\Models\\\\Merch\\\\Supplier' as subject_type"))->where('status',1)->get()->toArray();
         $transport_suppliers = TrSupplier::where('status',1)->selectRaw("id,name,payable_account_id,'App\\\\Models\\\\Transport\\\\TrSupplier' as subject_type,'2' as st,CONCAT_WS('_',id,2) as sup_group")->get()->toArray();
         $shipping_supplier = ShippingCompany::select('id', 'ship_company_name as name','payable_account_id',DB::raw("'3' as st"),DB::raw("CONCAT_WS('_',id,3) as sup_group"))->addSelect(DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ShippingCompany' as subject_type"))->get()->toArray();
@@ -97,7 +96,11 @@ class ServiceBillingAdjustmentController extends BaseController{
         $SubContractSuppliers = SubContractSupplier::select('id', 'sup_name as name','payable_account_id', DB::raw("'10' as st"),
         DB::raw("CONCAT_WS('_',id,10) as sup_group"), DB::raw("'App\\\\Models\\\\Merch\\\\SubContractSupplier' as subject_type"))->get()->toArray();
         $suppliers = array_merge($merchant_supplier,$shipping_supplier,$export_forwarder,$transport_suppliers,$insurance_companies,$pms_supplier,$cnf_agents,$SubContractSuppliers);
-
+        // $data['cost_centers'] = DB::table('pms.cost_centres')
+        //         ->pluck("name","id")
+        //         ->toArray();
+        $data['cost_centers'] = unitWiseCostCenters(0,'yes');
+        $data['sub_cost_centers'] = unitWiseCostCenters(0,'no');
         $data['suppliers'] = $suppliers;
         return view('accounting.backend.pages.service-bill-adjustment.index', compact('data'));
     }
@@ -116,17 +119,17 @@ class ServiceBillingAdjustmentController extends BaseController{
         $qry = BillReceive::with([
             'bill',
             'bill.acc_head',
-            'submitted_by', 
-            'author', 
-            'entries', 
-            'entries.items', 
-            'entries.items.chartOfAccount', 
-            'tr_bill_type', 
-            'transport_name', 
-            'department', 
+            'submitted_by',
+            'author',
+            'entries',
+            'entries.items',
+            'entries.items.chartOfAccount',
+            'tr_bill_type',
+            'transport_name',
+            'department',
             'costcenter'
         ]);
-        
+
         if($unit){
             $qry = $qry->where('unit_id', $unit);
         }
@@ -598,7 +601,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                             if (intval($billReceive->bill_receive_type) != 22) {
                                 $data['entry'] = $journal['entry'];
                             }
-                            
+
                             $data['vat_tax_entry'] = $journal['vat_tax_entry'] ?? null;
                             $data['entry'] = $journal['entry'];
                         }

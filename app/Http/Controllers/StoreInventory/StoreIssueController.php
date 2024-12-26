@@ -2571,6 +2571,7 @@ class StoreIssueController extends Controller
 
                 $totalIssueQty = 0;
                 $totalReqQty = 0;
+                $req_details = collect($req_details)->whereNotNull('approved_consumption');
                 foreach ($req_details as $dkey => $value) {
                     if($value['issue_qty'] > 0){
                         // stage wise group
@@ -2600,7 +2601,7 @@ class StoreIssueController extends Controller
                             'req_qty' => $value['total_req_qty'],
                             'balance_qty' => $qty,
                             'balance_stock' => $stock,
-                            'approved_consumption' => $value['approved_consumption'],
+                            'approved_consumption' => $value['approved_consumption']??0,
                             'order_qty' => $getStock['garment_qty'],
                             'qty_seg' => json_encode($value['qty_seg'])??[],
                             'requisition_details_id' => $value['requisition_details_id'],
@@ -2706,6 +2707,7 @@ class StoreIssueController extends Controller
             DB::rollback();
             $data['message'] = $e->getMessage();
         }
+        
         return response()->json($data);
     }
 }

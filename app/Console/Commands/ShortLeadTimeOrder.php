@@ -42,9 +42,10 @@ class ShortLeadTimeOrder extends Command
     {
         // 1 for bulk, 2 for sample, 3 for combine, 4 for chamical, 5 for SMS, 6 for Sample Courier, 7 for 2nd quality
         $getOrder = DB::table('mr_order_entry as o')
-            ->select('o.order_id', 'o.order_code', 'o.order_delivery_date', 'o.pcd', 'o.order_qty', 's.stl_no', 'b.b_shortname as buyer_name', 'o.created_at as order_created', 'u.name', 'unit.hr_unit_short_name as unit_name',
+            ->select('o.order_id', 'unit.hr_unit_short_name as unit_name', 'b.b_shortname as buyer_name', 's.stl_no', 'o.order_code', 'o.order_qty', 
                 DB::raw('CASE WHEN o.order_type = 1 THEN "Bulk" WHEN o.order_type = 3 THEN "Combine" ELSE "SMS" END as order_type'),
-                DB::raw('DATEDIFF(o.order_delivery_date, o.pcd) as lead_time')
+                DB::raw('DATEDIFF(o.order_delivery_date, o.pcd) as lead_time'),
+                'o.order_delivery_date', 'o.pcd', 'o.created_at as order_created','u.name'
             )
             ->whereIn('o.order_type', [1,3,5])
             ->where('o.mail_status', 0)
@@ -94,10 +95,15 @@ class ShortLeadTimeOrder extends Command
             $body .= '</tbody></table>';
 
             $mail['body'] = $body;
+            $mail['data']['body'] = $getOrder;
+            $mail['data']['head'] = [
+                'ID', 'Unit', 'Buyer', 'Stl No', 'Order No', 'Order Qty', 'Order Category', 'Lead-time', 'Order Ex-factory', 'Order PCD', 'Created At', 'Created By'
+            ];
+            $mail['attach_file_path'] = 'short-lead-time-order-list('.date('y-m-d').').xlsx';
             $ordIds = collect($getOrder)->pluck('order_id')->unique()->values();
-            DB::table('mr_order_entry')->whereIn('order_id', $ordIds)->update(['mail_status'=>1]);
-            $userList = ['ferdows.alam@mbm.group', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'sium@cuttingedgebd.com', 'ashiqur.rahman@mbm.group','ali.zinnah@mbm.group'];
-            // $userList = ['ali.zinnah@mbm.group'];
+            // DB::table('mr_order_entry')->whereIn('order_id', $ordIds)->update(['mail_status'=>1]);
+            // $userList = ['ferdows.alam@mbm.group', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'sium@cuttingedgebd.com', 'ashiqur.rahman@mbm.group','ali.zinnah@mbm.group'];
+            $userList = ['ali.zinnah@mbm.group'];
             $users = User::whereIn('email',$userList)->get();
             foreach ($users as $user) {
                 $user->notify(

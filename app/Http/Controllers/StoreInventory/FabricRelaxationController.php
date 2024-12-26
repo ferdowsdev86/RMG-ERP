@@ -198,6 +198,7 @@ class FabricRelaxationController extends Controller
         $rollQuery = DB::table('mbm_store_inventory.relaxation_roll as rr')
             ->select('rr.id', 'rr.roll_no', 'rr.status', 'rr.qty', 'fcr.sup_roll_no', 'fcr.inv_width',
                 'fcr.order_id', 'fcr.gi_order_id',
+                'fcr.gi_clr_id', 'fcr.aw_clr_id',
                 // DB::raw('COALESCE(fcr.gi_order_id, fcr.order_id) as order_id'),
                 DB::raw('COALESCE(fcr.gi_clr_id, fcr.aw_clr_id) as clr_id')
             )
@@ -208,6 +209,7 @@ class FabricRelaxationController extends Controller
             $rollQuery->where('rr.req_relax_id', $id);
         }
         $rollData = $rollQuery->get();
+        // dd($rollData);
         $getOrdIds = collect($rollData)->pluck('order_id')->unique();
         $getOrdIds = collect(array_merge($getOrdIds->toArray(), collect($rollData)->pluck('gi_order_id')->unique()->toArray()));
         if(count($getOrdIds) > 0){
@@ -224,6 +226,15 @@ class FabricRelaxationController extends Controller
             $clrName = $getColor[$q->clr_id]->clr_name??null;
             $clrAddtName = '-'.$getColor[$q->clr_id]->clr_addt_name??null;
             $q->clr_name = $clrName.$clrAddtName;
+
+            $giClrName = $getColor[$q->gi_clr_id]->clr_name??null;
+            $giClrAddtName = '-'.$getColor[$q->gi_clr_id]->clr_addt_name??null;
+            $q->gi_clr_name = $giClrName.$giClrAddtName;
+
+            $awClrName = $getColor[$q->aw_clr_id]->clr_name??null;
+            $awClrAddtName = '-'.$getColor[$q->aw_clr_id]->clr_addt_name??null;
+            $q->aw_clr_name = $awClrName.$awClrAddtName;
+
             return $q;
         });
         $relaxation->rolls = $rollData;

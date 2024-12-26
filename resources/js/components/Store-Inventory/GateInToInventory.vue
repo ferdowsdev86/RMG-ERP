@@ -1135,36 +1135,36 @@
                 })
             },
             async syncTotal(stockType) {
-                // console.log(activeTab);
-                // console.log({'stock_type': stockType, 'stock_id': this.roll_info.fields.stock_id, 'rolls': this.roll_info.data[stockType]})
+                if (this.roll_info.data[stockType].length == 0 && !canAny(['Sync As Zero'])) {
+                    $.notify("You don't have permission to sync as zero!", 'error');
+                } else {
+                    let concent = confirm("Are you sure you want to update the " + stockType + " qty?");
 
-                let concent = confirm("Are you sure you want to update the " + stockType + " qty?");
+                    if (concent) {
+                        await http.patch('/store_inventory/sync-total', {'stock_type': stockType, 'stock_id': this.roll_info.fields.stock_id, 'rolls': this.roll_info.data[stockType]})
+                            .then(res => {
+                                if (res.status == 200) {
+                                    $.notify(res.data.message, res.data.status);
 
-                if (concent) {
-                    await http.patch('/store_inventory/sync-total', {'stock_type': stockType, 'stock_id': this.roll_info.fields.stock_id, 'rolls': this.roll_info.data[stockType]})
-                        .then(res => {
-                            if (res.status == 200) {
-                                $.notify(res.data.message, res.data.status);
-
-                                if (stockType == 'inventory') {
-                                    this.roll_info.fields.inventory_qty = res.data.total
+                                    if (stockType == 'inventory') {
+                                        this.roll_info.fields.inventory_qty = res.data.total
+                                    }
+                                    if (stockType == 'stock') {
+                                        this.roll_info.fields.stock_qty = res.data.total
+                                    }
+                                    if (stockType == 'leftover') {
+                                        this.roll_info.fields.leftover = res.data.total
+                                    }
                                 }
-                                if (stockType == 'stock') {
-                                    this.roll_info.fields.stock_qty = res.data.total
-                                }
-                                if (stockType == 'leftover') {
-                                    this.roll_info.fields.leftover = res.data.total
-                                }
-                            }
-                        })
-                        .catch(err => {
-                            // if (err && err.response && err.response.data && err.response.data.message) {
-                            //     $.notify(err.response.data.message, err.response.data.status);
-                            // }
-                            console.log(err)
-                        })
+                            })
+                            .catch(err => {
+                                // if (err && err.response && err.response.data && err.response.data.message) {
+                                //     $.notify(err.response.data.message, err.response.data.status);
+                                // }
+                                console.log(err)
+                            })
+                    }
                 }
-                
             },
             incompleteToggle() {
                 this.toggling(this.fields.has_incomplete, 19);

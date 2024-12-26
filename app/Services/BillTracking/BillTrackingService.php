@@ -856,7 +856,7 @@ class BillTrackingService
                                     if($cheque_type === 'Cash'){
                                         $cheque_type = 'cash';
                                     }
-                                    
+
                                     $register = ChequeRegister::create([
                                         'bank_account_id' => $billReceive->bank_id,
                                         'entry_id' => $journal['entry']->id,
@@ -927,14 +927,14 @@ class BillTrackingService
         DB::beginTransaction();
         try {
             $default_coa = accountDefaultSettings();
-            
+
             if($billReceive->cost_center){
                 $cost_center = $billReceive->cost_center;
             } else {
                 $cost_center = $this->financeService->cost_center_by_unit_dept($billReceive->unit_id,$billReceive->department_id);
                 $cost_center = $cost_center ? $cost_center->id : null;
             }
-            
+
             $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
             $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
 
@@ -1025,7 +1025,7 @@ class BillTrackingService
         DB::beginTransaction();
         try {
             $default_coa = accountDefaultSettings();
-            
+
             if($billReceive->cost_center){
                 $cost_center = $billReceive->cost_center;
             } else {
@@ -1226,7 +1226,7 @@ class BillTrackingService
                     // dd($provision_charges);
 
                     $default_coa = accountDefaultSettings();
-                    
+
                     if($billReceive->cost_center){
                         $cost_center = $billReceive->cost_center;
                     } else {
@@ -1460,7 +1460,7 @@ class BillTrackingService
             $credit = $default_coa['emp_adv_coa'];
             $amount = $cnfData['amount_paid'];
             $name = "C&F BILL AMOUNT";
-            
+
             $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
             $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
             $exchangeRate = $billReceive->currencyData->pms_currency->code != 'BDT' ? $rate['rates'][$billReceive->currencyData->pms_currency->id]['rate'] : 0;
@@ -1969,7 +1969,7 @@ class BillTrackingService
         $default_coa = accountDefaultSettings();
         $supplier_type = 'Supplier';
         $supplier_name = $credit_account_id = '';
-        $billType = BillType::find($billReceive->bill_receive_type);        
+        $billType = BillType::find($billReceive->bill_receive_type);
         $stype = '';//supplier type for finance supplier ledger
         $debit_account_id = $billType->coa_id;
 
@@ -2211,9 +2211,6 @@ class BillTrackingService
                             if($cheque_book_page)
                             {
                                 $cheque_type = $request->cheque_type;
-                                if($cheque_type === 'Cash'){
-                                    $cheque_type = 'cash';
-                                }
                                 $register = ChequeRegister::create([
                                     'bank_account_id' => $request->bank_id,
                                     'entry_id' => $journal['entry']->id,
@@ -2324,7 +2321,6 @@ class BillTrackingService
                         if($vat_tax_journal['success'] == true)
                         {
                             $data['vat_tax_entry'] = $vat_tax_journal['entry'];
-                            $data['entry'] = $vat_tax_journal['entry'];
                         }else{
                             DB::rollBack();
                             $data['status'] = 'error';

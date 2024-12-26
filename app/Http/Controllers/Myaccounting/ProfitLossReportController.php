@@ -20,7 +20,7 @@ class ProfitLossReportController extends Controller
     {
         if(auth()->user()->canany(['Profit And Loss Details Report'])) {
             $data['title'] = 'Actual Profit And Loss Details Report';
-            $units = DB::table('hr_unit')->where('hr_unit_id','<>',5)->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get()->toArray();
+            $units = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3,8,9,17])->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get()->toArray();
             array_unshift($units, (object) ["hr_unit_id" => -1, "hr_unit_name" => "All", "hr_unit_short_name" => "All"]);
             $data['units']     = $units;
             return view('accounting.backend.pages.reports.monthly-budget.report', $data);
@@ -31,12 +31,31 @@ class ProfitLossReportController extends Controller
 
     public function report_data(Request $request)
     {
-
         $unit_id            = $request->unit_id;
         $startDate          = $request->from_date;
         $endDate            = $request->to_date;
         $revenue_coa_code   = [40101,40102,40103,40104,40105];
         $cost_coa_code      = [5010101,5010104,5010105,5010106,5010107];
+        $unit_pct_ratio     = [
+            1 => 0.3,// 30% for MBM
+            2 => 0.45,// 45% for CEIL
+            3 => 0.1,// 10% for AQL
+            8 => 0.15,// 15% for CEW-1
+            17 => 0.15,// 15% for CEW-2
+        ];
+        $salary_code_wise_dept = [
+            501010301 => 65,//Factory
+            5020101 => 1,//All Others
+            5020201 => 53,//Marketing
+        ];
+
+        $month_year_rates = $request->currency == 'USD' ? DB::table('pms.monthly_dollar_rates')
+        ->whereBetween(
+            DB::raw("STR_TO_DATE(CONCAT(month, ' ', year), '%b %Y')"),
+            [$startDate, $endDate]
+        )
+        ->orderBy(DB::raw("STR_TO_DATE(CONCAT(month, ' ', year), '%b %Y')"))
+        ->pluck('rate', DB::raw("CONCAT(month, '-', year) AS month_year"))->toArray() : [];
 
         $months = [];
         $current_date = $startDate;
@@ -50,6 +69,7 @@ class ProfitLossReportController extends Controller
                 'end' => $end_of_month,
                 'month_year' => $month_year,
                 'month_name' => $month_name,
+                'rate' => $request->currency == 'USD' ? ($month_year_rates[date('M-Y',strtotime($start_of_month))] ?? 0)  : 1
             ];
             $current_date = date('Y-m-01', strtotime($current_date . ' +1 month'));
         }
@@ -76,7 +96,7 @@ class ProfitLossReportController extends Controller
             ->selectRaw("
                 ei.chart_of_account_id as id,
                 DATE_FORMAT(e.date, '%b-%y') as month,
-                ROUND(SUM(CASE WHEN ei.debit_credit = 'D' THEN ei.amount ELSE 0 END),0) as amount
+                COALESCE(ROUND(ABS(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount))),0), 0) as amount
             ")
             ->whereIn('ei.chart_of_account_id', $expense_ledgers->pluck('id')->toArray())
             ->whereBetween('e.date', [$startDate, $endDate])
@@ -87,8 +107,16 @@ class ProfitLossReportController extends Controller
             ->get()
             ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
 
+        // Get salary data
+        $hr_temp_salary = !empty($unit_id) && $unit_id != -1 ? $this->getSalaryData('hr_salary_temp',$startDate, $endDate) : [];
+        $hr_monthly_salary = !empty($unit_id) && $unit_id != -1 ? $this->getSalaryData('hr_monthly_salary',$startDate, $endDate) : [];
+        $hr_temp_salary_unit_wise = !empty($unit_id) && $unit_id != -1 ? $this->getSalaryData('hr_salary_temp',$startDate, $endDate, $unit_id, true) : [];
+        $hr_monthly_salary_unit_wise = !empty($unit_id) && $unit_id != -1 ? $this->getSalaryData('hr_monthly_salary',$startDate, $endDate, $unit_id, true) : [];
+
         $month_wise_total_expense = [];
-        $expense_heads = $expense_ledgers->groupBy('expense_group_id')->map(function ($group) use ($months, $transactions,$request) {
+        $expense_heads = $expense_ledgers->groupBy('expense_group_id')->map(function ($group) use ($months, $transactions,$unit_id,
+        $unit_pct_ratio,$hr_temp_salary,$hr_monthly_salary,$hr_temp_salary_unit_wise,
+        $hr_monthly_salary_unit_wise,$salary_code_wise_dept,$request) {
             $group_data = $group->first();
             $expense_head = [
                 'id' => $group_data->expense_group_id == 0 ? 1000 : $group_data->expense_group_id,
@@ -104,7 +132,21 @@ class ProfitLossReportController extends Controller
                 $month_expense = 0;
                 foreach ($group as $ledger) {
                     $gkey = "{$ledger->id}-{$month['month_year']}";
-                    $expense_amount = $transactions[$gkey]->amount ?? 0;
+                    if(in_array($ledger->code,[501010301,5020101,5020201]) && !empty($unit_id) && $unit_id != -1)
+                    {
+                        $dkey = $salary_code_wise_dept[$ledger->code]."-{$month['month_year']}";
+                        $common_salary_amount = isset($hr_temp_salary[$dkey]->total_amount) ? $hr_temp_salary[$dkey]->total_amount : (isset($hr_monthly_salary[$dkey]->total_amount) ? $hr_monthly_salary[$dkey]->total_amount : 0);
+                        $salary_amount = isset($hr_temp_salary_unit_wise[$dkey]->total_amount) ? $hr_temp_salary_unit_wise[$dkey]->total_amount : (isset($hr_monthly_salary_unit_wise[$dkey]->total_amount) ? $hr_monthly_salary_unit_wise[$dkey]->total_amount : 0);
+                        $total_salary_amount = round($salary_amount + ($common_salary_amount * $unit_pct_ratio[$unit_id]));
+                        if(isset($transactions[$gkey]->amount) && $transactions[$gkey]->amount > 0)
+                        {
+                            $expense_amount = $month['rate'] > 0 ? round($total_salary_amount / $month['rate']) : 0;
+                        }else{
+                            $expense_amount = 0;
+                        }
+                    }else{
+                        $expense_amount = isset($transactions[$gkey]->amount) ? ($month['rate'] > 0 ? round($transactions[$gkey]->amount / $month['rate']) : 0) : 0;
+                    }
 
                     if (!isset($expense_head['ledgers'][$ledger->id])) {
                         $expense_head['ledgers'][$ledger->id] = [
@@ -145,21 +187,21 @@ class ProfitLossReportController extends Controller
         ->keyBy('code');
 
         $revenue_cost_transactions = DB::table('pms.entry_items as ei')
-        ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
-        ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
-        ->selectRaw("
-            ei.chart_of_account_id as id,
-            DATE_FORMAT(e.date, '%b-%y') as month,
-            COALESCE(ROUND(SUM(ABS(IF(ei.debit_credit = 'D', ei.amount, -ei.amount))),0), 0) as amount
-        ")
-        ->whereIn('ei.chart_of_account_id', $revenue_cost_ledgers->pluck('id')->toArray())
-        ->whereBetween('e.date', [$startDate, $endDate])
-        ->when(!empty($unit_id) && $unit_id != -1, function ($query) use ($unit_id) {
-            $query->where('cc.hr_unit_id', $unit_id);
-        })
-        ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")
-        ->get()
-        ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
+            ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+            ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
+            ->selectRaw("
+                ei.chart_of_account_id as id,
+                DATE_FORMAT(e.date, '%b-%y') as month,
+                COALESCE(ROUND(ABS(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount))),0), 0) as amount
+            ")
+            ->whereIn('ei.chart_of_account_id', $revenue_cost_ledgers->pluck('id')->toArray())
+            ->whereBetween('e.date', [$startDate, $endDate])
+            ->when(!empty($unit_id) && $unit_id != -1, function ($query) use ($unit_id) {
+                $query->where('cc.hr_unit_id', $unit_id);
+            })
+            ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")
+            ->get()
+            ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
 
         $data['shipment_ledger_data'] = [
             'name' => 'Shipment Value',
@@ -189,6 +231,7 @@ class ProfitLossReportController extends Controller
                     ];
                 }
                 $amount = $revenue_cost_transactions[$ledger->id.'-'.$month['month_year']]->amount ?? 0;
+                $amount = $month['rate'] > 0 ? round($amount/$month['rate']) : 0;
                 $data[$type]['ledgers'][$ledger->id]['months'][$month['month_year']] = isset($data[$type]['ledgers'][$ledger->id]['months'][$month['month_year']]) ?
                 ($data[$type]['ledgers'][$ledger->id]['months'][$month['month_year']] +  $amount) :  $amount;
 
@@ -210,6 +253,7 @@ class ProfitLossReportController extends Controller
         $data['month']                  = date('M-Y',strtotime($endDate));
         $data['generated_at']           = date('d F, Y h:i: A');
         $data['generated_by']           = auth()->user()->name;
+        $data['currency']           = $request->currency;
         return response()->json($data);
     }
 
@@ -241,6 +285,40 @@ class ProfitLossReportController extends Controller
         findParents($id, $relatedIds, $allGroups);
         findChildren($id, $relatedIds, $allGroups);
         return array_unique($relatedIds);
+    }
+
+    private function getSalaryData($table, $startDate, $endDate, $unit_id = null, $excludeLocation = false) {
+        $query = DB::table("$table as s")
+            ->selectRaw("CASE
+                    WHEN hs.hr_subsec_department_id = 65 THEN 65
+                    WHEN hs.hr_subsec_department_id = 53 THEN 53
+                    ELSE 1
+                END as department,
+                SUM(s.total_payable) as total_amount,
+                DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%Y') AS month_year,
+                 CONCAT_WS('-',
+                CASE
+                    WHEN hs.hr_subsec_department_id = 65 THEN 65
+                    WHEN hs.hr_subsec_department_id = 53 THEN 53
+                    ELSE 1
+                END,
+                DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey")
+            ->leftJoin('hr_subsection as hs', 's.sub_section_id', '=', 'hs.hr_subsec_id')
+            ->where('s.emp_status', 1)  // Assuming emp_status is an integer
+            ->whereBetween(
+                DB::raw("STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d')"),
+                [$startDate, $endDate]
+            )
+            ->whereNotIn('s.as_id', config('base.ignore_salary'));
+        if ($excludeLocation) {
+            $query->whereNotIn('s.location_id', [12, 13]); //12=Head Office, 13=Chittagong
+        } else {
+            $query->whereIn('s.location_id', [12, 13]);
+        }
+        if ($unit_id) {
+            $query->where('s.unit_id', $unit_id);
+        }
+        return $query->groupBy('department', 'month_year')->get()->keyBy('gkey')->toArray();
     }
 
 

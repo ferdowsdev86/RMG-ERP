@@ -2945,7 +2945,7 @@ class GateIn2InventoryController extends Controller
             
             $newStock = collect($request->rolls)->sum('remaining_qty');
 
-            if ($newStock == 0 && !auth()->user()->hasPermissionTo('Sync As Zero') || !auth()->user()->hasRole('Super Admin')) {
+            if ($newStock == 0 && (!auth()->user()->hasPermissionTo('Sync As Zero') || !auth()->user()->hasRole('Super Admin'))) {
                 throw new UserDisplayableException('You don\'t have permission to sync as zero');
             }
 

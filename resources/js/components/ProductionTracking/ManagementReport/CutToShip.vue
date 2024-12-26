@@ -5,7 +5,7 @@
                 <div class="panel">
                     <div class="panel-body" id="report-section">
                         <div class="headline">
-                            <div class="row">
+                            <div  v-if="!fields.isMobile" class="row">
                                 <div class="col-sm-3" style="width: 25%; float: left">
                                     <button type="button" class="btn btn-sm btn-primary"  @click="$parent.$parent.filterSectionToggle()"><i class="fa" :class="!$parent.$parent.filterSection ? 'fa-filter' : 'fa-times'" aria-hidden="true"></i></button>
                                     <button type="button" class="btn btn-sm btn-success hidden-print"
@@ -28,6 +28,11 @@
                                         {{ reportName }} Report
                                     </h4>
                                 </div>
+                            </div>
+                            <div v-else class = "">
+                                <h4
+                                style = "text-align: center; text-transform: capitalize;"
+                                >{{ reportName }} Report</h4>
                             </div>
                             <h6 v-if="fields.shipment_flag" style=" font-weight: bold; text-align: center; text-transform: capitalize;">
                                 Date: {{ fields.from_delivery_date }} To {{ fields.to_delivery_date }}

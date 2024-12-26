@@ -43,7 +43,8 @@ class ShortLeadTimeOrder extends Command
         // 1 for bulk, 2 for sample, 3 for combine, 4 for chamical, 5 for SMS, 6 for Sample Courier, 7 for 2nd quality
         $getOrder = DB::table('mr_order_entry as o')
             ->select('o.order_id', 'o.order_code', 'o.order_delivery_date', 'o.pcd', 'o.order_qty', 's.stl_no', 'b.b_shortname as buyer_name', 'o.created_at as order_created', 'u.name', 'unit.hr_unit_short_name as unit_name',
-                DB::raw('CASE WHEN o.order_type = 1 THEN "Bulk" WHEN o.order_type = 3 THEN "Combine" ELSE "SMS" END as order_type')
+                DB::raw('CASE WHEN o.order_type = 1 THEN "Bulk" WHEN o.order_type = 3 THEN "Combine" ELSE "SMS" END as order_type'),
+                DB::raw('DATEDIFF(o.order_delivery_date, o.pcd) as lead_time')
             )
             ->whereIn('o.order_type', [1,3,5])
             ->where('o.mail_status', 0)
@@ -69,10 +70,11 @@ class ShortLeadTimeOrder extends Command
             $body .= '<th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Order No</th>';
             $body .= '<th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Order Qty</th>';
             $body .= '<th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Order Category</th>';
-            $body .= '<th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Order Ex-factory</th>';
-            $body .= '<th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Order PCD</th>';
-            $body .= '<th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Created At</th>';
-            $body .= '<th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Created By</th>';
+            $body .= '<th nowrap style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Lead-time</th>';
+            $body .= '<th nowrap style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Order Ex-factory</th>';
+            $body .= '<th nowrap style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Order PCD</th>';
+            $body .= '<th nowrap style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Created At</th>';
+            $body .= '<th nowrap style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Created By</th>';
             $body .= '</tr></thead><tbody>';
             foreach ($getOrder as $key => $ord) {
                 $body .= '<tr>';
@@ -82,6 +84,7 @@ class ShortLeadTimeOrder extends Command
                 $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$ord->order_code.'</td>';
                 $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$ord->order_qty.'</td>';
                 $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$ord->order_type.'</td>';
+                $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$ord->lead_time.' days</td>';
                 $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$ord->order_delivery_date.'</td>';
                 $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$ord->pcd.'</td>';
                 $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$ord->order_created.'</td>';

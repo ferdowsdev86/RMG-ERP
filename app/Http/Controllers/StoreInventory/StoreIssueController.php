@@ -2571,7 +2571,7 @@ class StoreIssueController extends Controller
 
                 $totalIssueQty = 0;
                 $totalReqQty = 0;
-                $req_details = collect($req_details)->whereNotNull('approved_consumption');
+                // $req_details = collect($req_details)->whereNotNull('approved_consumption');
                 foreach ($req_details as $dkey => $value) {
                     if($value['issue_qty'] > 0){
                         // stage wise group

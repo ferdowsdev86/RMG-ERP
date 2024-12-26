@@ -132,7 +132,7 @@ class RequisitionPendingController extends Controller
                 ->select('r.order_id', 'd.qty', 'd.clr_id', 'd.art_id', 'r.approve_by', DB::raw("CONCAT_WS('-', r.order_id, d.clr_id, d.art_id) as oca"))
                 ->leftJoin("mbm_store_inventory.st_requisition_details as d", "d.requisition_id", "r.id")
                 // st inv order
-                ->where('r.unit_id', auth()->user()->unit_permissions())
+                ->whereIn('r.unit_id', auth()->user()->unit_permissions())
                 ->whereIn('r.order_id', $orders)
                 ->get()->groupBy('oca'); 
     }
@@ -173,7 +173,7 @@ class RequisitionPendingController extends Controller
             ->leftJoin('mbm_store_inventory.st_inventory as i', 'i.roll', 'f.roll_no')
             ->leftJoin('mbm_store_inventory.gate_in as g', 'g.id', 'f.gi_id')
             ->leftJoin('mr_order_entry as o', 'o.order_id', 'f.order_id')
-            ->where('f.unit_id', auth()->user()->unit_permissions())
+            ->whereIn('f.unit_id', auth()->user()->unit_permissions())
             ->orderBy('f.created_at', 'DESC')
             ->get();
     }

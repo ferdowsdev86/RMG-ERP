@@ -151,9 +151,18 @@ class BillAuditController extends Controller
                     ];
 
                     $item_data = [];
-                    $cost_center = $this->financeService->cost_center_by_unit_dept($qry->unit_id,$qry->department_id);
+                    
+                    if($qry->cost_center){
+                        $cost_center = $qry->cost_center;
+                    } else {
+                        $cost_center = $this->financeService->cost_center_by_unit_dept($qry->unit_id,$qry->department_id);
+                        $cost_center = $cost_center ? $cost_center->id : null;
+                    }
+
+                    $sub_cost_center_id = $qry->sub_cost_center_id;
                     array_push($item_data, [
-                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                        'cost_centre_id' => $cost_center,
+                        'sub_cost_center_id' => $sub_cost_center_id,
                         'chart_of_account_id' => $inp['bill_receive_dr'],
                         'debit' => $qry->amount,
                         'credit' => 0,
@@ -163,7 +172,8 @@ class BillAuditController extends Controller
                     ]);
 
                     array_push($item_data, [
-                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                        'cost_centre_id' => $cost_center,
+                        'sub_cost_center_id' => $sub_cost_center_id,
                         'chart_of_account_id' => 181, //$inp['bill_receive_cr'],
                         'debit' => 0,
                         'credit' => $qry->amount,
@@ -173,7 +183,7 @@ class BillAuditController extends Controller
                     ]);
                     $currentHour = date('H:i:s');
                     $journalDateTime = date('Y-m-d H:i:s', strtotime($journalDate.' '.$currentHour));
-                    $journal = $this->financeService->saveLedgerEntries(5, $journalDateTime, 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+                    $journal = $this->financeService->saveLedgerEntries(5, $journalDateTime, 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);
                     
                     $supplier_type = '';
                     if($qry->supplier_type == 'App\Models\Transport\TrVehicle'){

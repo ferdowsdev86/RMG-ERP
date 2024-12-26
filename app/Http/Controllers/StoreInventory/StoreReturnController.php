@@ -1358,15 +1358,25 @@ class StoreReturnController extends Controller
         // dd($request->all());
         try {
             $unitPermissions = auth()->user()->unit_permissions();
-            $queryRoll = DB::table('mbm_store_inventory.st_inventory as si')
-                ->select('si.id as inv_id', 'si.roll_stage', 'si.item_id', 'fcr.id as fab_id', 'fcr.gi_id','fcr.roll_no', 'fcr.sup_roll_no', 'fcr.shrinkage_group', 'fcr.shade', 'si.remaining_qty as qty', 'si.order_id', 'si.clr_id', 'fcr.art_id', 'si.unit_id', 'fcr.act_width', 'gi.challan_no', 'gi.gate_in_code', 'gi.package', DB::raw("CONCAT_WS('-', fcr.roll_no, fcr.sup_roll_no) as full_roll"),
-                    DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(si.unit_id, '-', si.order_id), '-', si.item_id), '-', si.clr_id), '-', IFNULL (fcr.art_id, '')) as unit_item_clr")
+            $queryRoll = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
+                ->select('si.id as inv_id', 'si.roll_stage', 'si.item_id', 'fcr.id as fab_id', 'fcr.gi_id','fcr.roll_no', 'fcr.sup_roll_no', 'fcr.shrinkage_group', 'fcr.shade', 
+                    // 'si.remaining_qty as qty', 
+                    'fcr.order_id', 'fcr.aw_clr_id as clr_id', 'fcr.aw_clr_code as clr_code', 'fcr.aw_clr_addt_name as clr_addt_name', 'fcr.aw_clr_name as clr_name', 'fcr.art_id', 'fcr.unit_id', 'fcr.act_width', 'gi.challan_no', 'gi.gate_in_code', 'gi.package', DB::raw("CONCAT_WS('-', fcr.roll_no, fcr.sup_roll_no) as full_roll"),
+                    DB::raw('CASE WHEN si.remaining_qty > 0 THEN si.remaining_qty ELSE fcr.inv_yds END as qty'),
+                    // DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(fcr.unit_id, '-', fcr.order_id), '-', IFNULL (si.item_id, '')), '-', fcr.aw_clr_id), '-', IFNULL (fcr.art_id, '')) as unit_item_clr")
+                    DB::raw("CONCAT_WS('-', 
+                        IFNULL(fcr.unit_id, ''), 
+                        IFNULL(fcr.order_id, ''), 
+                        IFNULL(si.item_id, ''), 
+                        IFNULL(fcr.aw_clr_id, ''), 
+                        IFNULL(fcr.art_id, '')
+                    ) as unit_item_clr")
                 )
-                ->join('mbm_store_inventory.fabric_color_rolls as fcr', 'si.roll', 'fcr.roll_no')
+                ->leftJoin('mbm_store_inventory.st_inventory as si', 'fcr.roll_no', 'si.roll')
                 ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', 'gi.id')
-                ->where('si.remaining_qty', '>', 0)
+                // ->where('si.remaining_qty', '>', 0)
                 ->whereIn('fcr.unit_id', $unitPermissions)
-                ->where('si.roll', 'LIKE', '%'.$request->code.'%');
+                ->where('fcr.roll_no', 'LIKE', '%'.$request->code.'%');
             if(isset($request->unit_id) && $request->unit_id != null){
                 $queryRoll->where('fcr.unit_id', $request->unit_id);
             }
@@ -1410,7 +1420,7 @@ class StoreReturnController extends Controller
                     DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(si.unit_id, '-', si.order_id), '-', si.item_id), '-', si.clr_id), '-', IFNULL (fcr.art_id, '')) as unit_item_clr")
                 )
                 ->join('mbm_store_inventory.fabric_color_rolls as fcr', 'si.roll', 'fcr.roll_no')
-                ->whereColumn('si.qty', '!=', 'si.remaining_qty')
+                // ->whereColumn('si.qty', '!=', 'si.remaining_qty')
                 ->whereIn('fcr.unit_id', $unitPermissions)
                 ->where('si.roll', 'LIKE', '%'.$request->code.'%')
                 ->distinct()
@@ -1550,51 +1560,95 @@ class StoreReturnController extends Controller
                 ->whereIn('order_id', $orderIds)
                 ->get()
                 ->keyBy('unit_item_clr');
-            
+            // get fabric color
+            $getFabClr = DB::table('mbm_store_inventory.fabric_colors')
+                ->select('id', 'gi_id', 'pm_clr_id', DB::raw("CONCAT_WS('-', gi_id, pm_clr_id) as gi_clr"))
+                ->where('gi_id', $newGateId)
+                ->get()
+                ->mapWithKeys(function ($item) {
+                    return [$item->gi_clr => $item->id];
+                });
+
             $groupItem = collect($getRolls)->groupBy('unit_item_clr', true);
+            
             $stockUpdate = [];
             $invUpdate = [];
             $fabUpdate = [];
-            foreach ($groupItem as $key => $value) {
-                if($request->fields['is_bin'] == true){
-                    // update inventory
-                    $invUpdate[] = [
-                        'data' => [
-                            'gate_in_id' => $newGateId,
-                            'challan_no' => $newChallanNo,
-                            'gate_in_details_id' => $newGateChildId,
-                        ],
-                        'keyval' => $value['inv_id']
-                    ];
-                }else{
-                    $stageWiseQty = collect($value)->groupBy('roll_stage', true)->map(function($q){
-                        return collect($q)->sum('qty')??0;
-                    });
-                    $stockData = $getStock[$key]??'';
-                    if($stockData != ''){
-                        $qty = $stockData->qty - $stageWiseQty[1]??0;
-                        $stock = $stockData->stock - $stageWiseQty[2]??0;
-                        $leftover_qty = $stockData->leftover_qty - $stageWiseQty[3]??0;
-                        $stockUpdate[] = [
+            $fabClrInsert = [];
+            foreach ($groupItem as $key1 => $groupValue) {
+                foreach ($groupValue as $key => $value) {
+                    if($request->fields['is_bin'] == true && $value['inv_id'] != null){
+                        // update inventory
+                        $invUpdate[] = [
                             'data' => [
-                                'qty' => $qty < 0?0:$qty,
-                                'stock' => $stock < 0?0:$stock,
-                                'leftover_qty' => $leftover_qty < 0?0:$leftover_qty,
-                                'updated_by' => auth()->user()->id
+                                'gate_in_id' => $newGateId,
+                                'challan_no' => $newChallanNo,
+                                'gate_in_details_id' => $newGateChildId,
                             ],
-                            'keyval' => $stockData->id
+                            'keyval' => $value['inv_id']
                         ];
+                    }else{
+                        $stageWiseQty = collect($value)->groupBy('roll_stage', true)->map(function($q){
+                            return collect($q)->sum('qty')??0;
+                        });
+                        $stockData = $getStock[$key]??'';
+                        if($stockData != ''){
+                            $qty = $stockData->qty - ($stageWiseQty[1]??0);
+                            $stock = $stockData->stock - ($stageWiseQty[2]??0);
+                            $leftover_qty = $stockData->leftover_qty - ($stageWiseQty[3]??0);
+                            $stockUpdate[] = [
+                                'data' => [
+                                    'qty' => $qty < 0?0:$qty,
+                                    'stock' => $stock < 0?0:$stock,
+                                    'leftover_qty' => $leftover_qty < 0?0:$leftover_qty,
+                                    'updated_by' => auth()->user()->id
+                                ],
+                                'keyval' => $stockData->id
+                            ];
+                        }
                     }
+                    // check fabric color exists
+                    if(!isset($getFabClr[$newGateId.'-'.$value['clr_id']])){
+                        $fcId = DB::table('mbm_store_inventory.fabric_colors')->insertGetId([
+                            'gi_id' => $newGateId,
+                            'pm_clr_id' => $value['clr_id'],
+                            'art_id' => $value['art_id']??null,
+                            'pm_clr_name' => $value['clr_name'],
+                            'pm_clr_addt_name' => $value['clr_addt_name'],
+                            'pm_clr_code' => $value['clr_code'],
+                            'created_by' => auth()->user()->id,
+                        ]);
+                        $getFabClr = DB::table('mbm_store_inventory.fabric_colors')
+                            ->select('id', 'gi_id', 'pm_clr_id', DB::raw("CONCAT_WS('-', gi_id, pm_clr_id) as gi_clr"))
+                            ->where('gi_id', $newGateId)
+                            ->get()
+                            ->mapWithKeys(function ($item) {
+                                return [$item->gi_clr => $item->id];
+                            });
+                    }else{
+                        $fcId = $getFabClr[$newGateId.'-'.$value['clr_id']];
+                    }
+                    // update fabric color rolls
+                    $fabUpdate[] = [
+                        'data' => [
+                            'fc_id' => $fcId,
+                            'gi_id' => $newGateId,
+                            'gi_details_id' => $newGateChildId,
+                        ],
+                        'keyval' => $value['fab_id']
+                    ];
+                    
                 }
-                // update fabric color rolls
-                $fabUpdate[] = [
-                    'data' => [
-                        'gi_id' => $newGateId,
-                        'gi_details_id' => $newGateChildId,
-                    ],
-                    'keyval' => $value['fab_id']
-                ];
+                
             }
+            // insert fab clr
+            if(count($fabClrInsert) > 0){
+                $chunkFabClrInsert = collect($fabClrInsert)->chunk(200);
+                foreach ($chunkFabClrInsert as $key => $n) {        
+                    DB::table('mbm_store_inventory.fabric_colors')->insertOrIgnore(collect($n)->toArray());
+                }
+            }
+            
             // insert history
             if(count($rollHistory) > 0){
                 $chunkRollHis = collect($rollHistory)->chunk(200);
@@ -1635,6 +1689,7 @@ class StoreReturnController extends Controller
             
             DB::commit();
             $data['type'] = 'success';
+            $data['message'] = 'Successfully save';
         } catch (\Exception $e) {
             DB::rollback();
             $data['message'] = $e->getMessage();

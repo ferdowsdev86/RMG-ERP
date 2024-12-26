@@ -411,7 +411,7 @@
                                     <div class="form-group has-float-label mb-0 has-required">
                                         <v-select
                                             v-model="inputFields.cheque_type"
-                                            :options="attributes.cheque_types"
+                                            :options="cheque_types" label="key" :reduce="(t) => t.value"
                                             placeholder="Select Please..."
                                         ></v-select>
                                         <label for="cheque_type">Cheque Type</label>
@@ -585,7 +585,7 @@
                                             <div class="form-group has-float-label mb-0">
                                                 <v-select
                                                     v-model="fieldsConfirm.cheque_type"
-                                                    :options="attributes.cheque_types"
+                                                    :options="cheque_types" label="key" :reduce="(t) => t.value"
                                                     placeholder="Select Please..."
                                                 ></v-select>
                                                 <label for="cheque_type">Cheque Type</label>
@@ -642,16 +642,17 @@
                                                         <td>
                                                             <div style="display: flex;align-items: center;">
                                                                 <b class="mr-3">{{ fieldsConfirm.currency.currency_name }}</b>
-                                                                <input type="number" @input="calculateTotalBill" class="form-control text-right" placeholder="TAX" v-model="fieldsConfirm.tax_percentage">
+                                                                <input type="number" @input="getTaxPercentage" class="form-control text-right" placeholder="TAX" v-model="fieldsConfirm.tax_percentage">
                                                             </div>
                                                         </td>
                                                     </tr>
-                                                    <tr v-show="tax_apply_checked" v-if="fieldsConfirm.tax_percentage">
+                                                    <tr v-show="tax_apply_checked">
+                                                        <!-- v-if="fieldsConfirm.tax_percentage" -->
                                                         <td class="text-right font-weight-bold">TAX (Amount)</td>
                                                         <td>
                                                             <div style="display: flex;align-items: center;">
                                                                 <b class="mr-3">{{ fieldsConfirm.currency.currency_name }}</b>
-                                                                <input type="number" @change="calculateTotalBill" class="form-control text-right" placeholder="TAX Amount" v-model="fieldsConfirm.tax_amount">
+                                                                <input type="number" @input="getTaxAmount" class="form-control text-right" placeholder="TAX Amount" v-model="fieldsConfirm.tax_amount">
                                                             </div>
                                                         </td>
                                                     </tr>
@@ -1137,7 +1138,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     amount: "",
                     remarks: "",
                     truck_no: [],
-                    truck: "",
+                    truck: ""
                 },
                 fieldsEdit: {
                     invoice: "",
@@ -1147,6 +1148,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     truck_no: "",
                     truck: "",
                 },
+                cheque_types:[{key:'Cash',value:'cash'},{key:'A/C Payee',value:'cheque'}],
                 selectAll:false,
                 settleSelectAll:false,
                 approvalStatusBtnDisable:false,
@@ -1637,7 +1639,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
 
                     if([1].includes(parseInt(this.inputFields.payment_method)) && !this.inputFields.cash_ledger_id)
                     {
-                        alert(1);
+                        //alert(1);
                         flag++;
                         $.notify('Please select cash ledger','error');
                     }
@@ -1744,7 +1746,14 @@ import Journal from "./../../Bill-Booking/Journal.vue";
 
                 });
             },
-            calculateTotalBill(){
+            getTaxAmount(){
+                this.fieldsConfirm.tax_percentage = 0;
+                this.calculateTotalBill(1);
+            },
+            getTaxPercentage(){
+                this.calculateTotalBill();
+            },
+            calculateTotalBill(pass_val = ''){
                 this.fieldsConfirm.receive_amount = !this.fieldsConfirm.receive_amount ? 0 : this.fieldsConfirm.receive_amount;
 
                 if(this.vat_apply_checked === false){
@@ -1756,7 +1765,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     this.fieldsConfirm.tax_amount = 0;
                 }
                 let after_vat_amount = parseFloat(this.fieldsConfirm.amount) - parseFloat(this.fieldsConfirm.vat_amount);
-                let tax_amount = this.fieldsConfirm.tax_percentage > 0 ? Math.ceil(after_vat_amount * (this.fieldsConfirm.tax_percentage / 100)) : 0;
+                let tax_amount = pass_val ? this.fieldsConfirm.tax_amount : (this.fieldsConfirm.tax_percentage > 0 ? Math.ceil(after_vat_amount * (this.fieldsConfirm.tax_percentage / 100)) : 0);
                 let receive_amount = parseFloat(this.fieldsConfirm.receive_amount);
                 let total_iou_amount = parseFloat(this.fieldsConfirm.total_iou_amount);
                 let amount = parseFloat(this.fieldsConfirm.amount);

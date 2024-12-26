@@ -18,6 +18,7 @@ Route::get('bill-finance-list', 'BillTracking\BillFinanceController@dataTable');
 Route::get('bill_tracking/bill_receive/getCategories', 'BillTracking\BillReceiveController@getCategories');
 Route::get('bill_tracking/bill_receive/get-export-categories', 'BillTracking\BillReceiveController@getExportCategories');
 Route::get('commercial-invoice-list', 'BillTracking\BillReceiveController@commercial_invoice_list');
+Route::post('import-pi-season', 'BillTracking\BillReceiveController@pi_season_list');
 Route::post('bill_tracking/bill_receive/import_cnf_bill_store', 'BillTracking\BillReceiveController@import_cnf_bill_store');
 Route::post('bill_tracking/bill_receive/export_cnf_bill_store', 'BillTracking\BillReceiveController@export_cnf_bill_store');
 Route::get('transport-info', 'BillTracking\BillReceiveController@transportInfo');

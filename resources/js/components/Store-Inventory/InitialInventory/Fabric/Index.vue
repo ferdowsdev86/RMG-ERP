@@ -307,7 +307,7 @@
                                                                                                 <label :for="`total_roll_${k}`">Total Roll</label>
                                                                                             </div>
                                                                                         </div>
-                                                                                        <div class="col-md-2 col-sm-3 px-1 py-0 pb-3">
+                                                                                        <div class="col-md-1 col-sm-2 px-1 py-0 pb-3">
                                                                                             <div
                                                                                                 class="form-group has-float-label">
                                                                                                 <input v-model="color.width" @input="setWidth"
@@ -317,7 +317,10 @@
                                                                                             </div>
                                                                                         </div>
                                                                                         <div class="col-md-1 col-sm-1 px-1 py-0 pb-3" v-if="color.claimed_roll_count > 0">
-                                                                                            <span class="text-danger" style="line-height: 35px;"><b>Claimed Roll Count: {{ color.claimed_roll_count }}</b></span>
+                                                                                            <span class="badge border border-danger text-danger" style="line-height: 25px;"><b>Claimed Roll Count: {{ color.claimed_roll_count }}</b></span>
+                                                                                        </div>
+                                                                                        <div class="col-md-1 col-sm-1 px-1 py-0 pb-3" v-if="color.deleted_roll_count > 0">
+                                                                                            <span class="badge border border-danger text-danger" style="line-height: 25px;"><b>Deleted Roll Count: {{ color.deleted_roll_count }}</b></span>
                                                                                         </div>
                                                                                     </div>
                                                                                     <div class="row" v-if="parseInt(fields.packing_status) !== 2">
@@ -441,7 +444,7 @@
                                                                                             </thead>
                                                                                             <tbody>
                                                                                                 <template v-for="(roll, i) in get_roll_item">
-                                                                                                    <tr v-if="roll.roll_type != 2"
+                                                                                                    <tr v-if="roll.roll_type != 2 || roll.roll_type != 4"
                                                                                                         :key="color.clr_name + '_' + i">
                                                                                                         <td class="text-center" :class="roll.roll_type == 2 ? 'bg-danger' : ''">
                                                                                                             {{ i + 1 }}
@@ -530,6 +533,7 @@
                                                                                                                 @keydown.right="focusRight($event, roll, 6)"
                                                                                                                 @keydown.left="focusLeft($event, roll, 6)">
                                                                                                         </td>
+                                                                                                        
                                                                                                         <td style="text-align: center;">
                                                                                                             <span class="badge badge-sm" :class="roll.roll_type_badge_color">{{ roll.roll_type_name }}</span>
                                                                                                         </td>

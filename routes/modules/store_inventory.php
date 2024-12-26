@@ -339,6 +339,10 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::resource('claimed-rolls', FabricClaimedRollController::class)->only(['index']);
     });
 
+    Route::group(['middleware' => ['can:Delete Roll View']], function () {
+        Route::resource('deleted-rolls', FabricDeletedRollController::class)->only(['index']);
+    });
+
     Route::group(['middleware' => ['can:Roll back From Manual Issue']], function () {
         Route::resource('rollback-from-manual-issue', RollbackFromManualIssueController::class)->only(['index', 'store']);
     });
@@ -379,7 +383,12 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('open-time-line', 'GateIn2InventoryController@openTimeLine');
     Route::get('details-from-inspection', 'GateIn2InventoryController@detailsFromInspection');
     Route::post('claim-rolls', 'GateIn2InventoryController@claimRolls');
-    Route::post('transfer-from-gate-in-to-inventory', 'GateIn2InventoryController@transferFromGateInToInventory');
+    Route::post('delete-rolls', 'GateIn2InventoryController@deleteRolls');
+
+    Route::group(['middleware' => ['can:Fabric Transfer From Inprocess']], function () {
+        Route::post('transfer-from-gate-in-to-inventory', 'GateIn2InventoryController@transferFromGateInToInventory');
+    });
+    
     Route::get('inspection-entry-from-gate-in-to-inventory', 'GateIn2InventoryController@inspectionEntry');
     Route::get('transfer-to-bin-without-stock', 'GateIn2InventoryController@transferToBinWithoutStock');
 

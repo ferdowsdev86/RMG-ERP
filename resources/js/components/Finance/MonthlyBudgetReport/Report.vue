@@ -28,7 +28,18 @@
                                 <label class="custom-control-label" for="show_ledger" style="padding-left: 15px;font-weight: bold;"> Show With Ledger Details</label>
                             </div>
                         </div>
-                        <div class="col-md-2 text-right">
+                        <div class="col-md-1">
+                            <div class="form-group has-float-label">
+                                <label for="month">Currency</label>
+                                <div class="custom-input-div">
+                                    <input type="radio" id="usd" v-model="fields.currency" value="USD">
+                                    USD
+                                    <input type="radio" id="bdt" v-model="fields.currency" value="BDT"  style="margin-left: 3px;">
+                                    BDT
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-1 text-right">
                             <div class="form-group">
                                 <button type="button" class="btn btn-md btn-primary mr-3" @click="getData"
                                     title="Search"><i class="fa fa-search"></i></button>
@@ -127,7 +138,7 @@
                                                             <th class="sticky-head bg-primary text-white"
                                                                 style="text-align: center;white-space: nowrap;border-right: none;" :style="i !== 0 ? 'border-left: none;' : ''"
                                                                 v-for="(month,i) in report_data.months" :key="i">
-                                                                <span style="mso-number-format:'\@';" v-text="month.month_year"></span>
+                                                                {{month.month_year}} ({{ report_data.currency }})
                                                             </th>
                                                             <th class="sticky-head bg-primary text-white"
                                                                 style="text-align: center;white-space: nowrap;border-left: none;">Total
@@ -138,8 +149,8 @@
                                                         <template
                                                             v-for="(ledger,i) in Object.values(report_data.shipment_ledger_data.ledgers)">
                                                             <tr :key="i+'_r'" v-if="parseFloat(ledger.total_amount) > 0">
-                                                                <td style="border-right: none;border-bottom: none;" :style="i !== 0 ? 'border-top: none;' : ''">{{ ledger.code }}</td>
-                                                                <td style="border-bottom: none;border-left: none;" :style="i !== 0 ? 'border-top: none;' : ''">{{ ledger.name }}</td>
+                                                                <td style="border-right: none;border-bottom: none;cursor: pointer;" class="text-primary" @click="showLedger(ledger)" :style="i !== 0 ? 'border-top: none;' : ''">{{ ledger.code }}</td>
+                                                                <td style="border-bottom: none;border-left: none;cursor: pointer;" class="text-primary" @click="showLedger(ledger)" :style="i !== 0 ? 'border-top: none;' : ''">{{ ledger.name }}</td>
                                                                 <td style="text-align: right;white-space: nowrap;border-right: none;border-bottom: none;border-top: none;"
                                                                     v-for="(month,i) in report_data.months" :key="i" :style="i !== 0 ? 'border-left: none;' : ''">
                                                                     {{ numberFormat(ledger['months'][month.month_year]) }}</td>
@@ -166,8 +177,8 @@
                                                         <template
                                                             v-for="(ledger,i) in Object.values(report_data.cost_ledger_data.ledgers)">
                                                             <tr :key="i+'_c'" v-if="parseFloat(ledger.total_amount) > 0">
-                                                                <td style="border-right: none;border-bottom: none;" :style="i !== 0 ? 'border-top: none;' : ''">{{ ledger.code }}</td>
-                                                                <td style="border-bottom: none;border-left: none;" :style="i !== 0 ? 'border-top: none;' : ''">{{ ledger.name }}</td>
+                                                                <td style="border-right: none;border-bottom: none;cursor: pointer;" class="text-primary" @click="showLedger(ledger)" :style="i !== 0 ? 'border-top: none;' : ''">{{ ledger.code }}</td>
+                                                                <td style="border-bottom: none;border-left: none;cursor: pointer;" class="text-primary" @click="showLedger(ledger)" :style="i !== 0 ? 'border-top: none;' : ''">{{ ledger.name }}</td>
                                                                 <td style="text-align: right;white-space: nowrap;border-right: none;border-bottom: none;border-top: none;"
                                                                     v-for="(month,i) in report_data.months" :key="i" :style="i !== 0 ? 'border-left: none;' : ''">
                                                                     {{ numberFormat(ledger['months'][month.month_year]) }}</td>
@@ -258,8 +269,8 @@
                                                         </tr>
                                                         <template v-for="(group,i) in report_data.expense_ledger_data">
                                                             <tr v-for="(ledger,k) in group.ledgers" :key="i+'_1_'+k" v-if="group.expand">
-                                                                <td style="border-right: none;border-bottom: none;" :style="k !== 0 ? 'border-top: none;' : ''">{{ ledger.code }}</td>
-                                                                <td style="border-bottom: none;border-left: none;" :style="k !== 0 ? 'border-top: none;' : ''">{{ ledger.name }}</td>
+                                                                <td style="border-right: none;border-bottom: none;cursor: pointer;" class="text-primary" @click="showLedger(ledger)" :style="k !== 0 ? 'border-top: none;' : ''">{{ ledger.code }}</td>
+                                                                <td style="border-bottom: none;border-left: none;cursor: pointer;" class="text-primary" @click="showLedger(ledger)" :style="k !== 0 ? 'border-top: none;' : ''">{{ ledger.name }}</td>
                                                                 <td style="text-align: right;white-space: nowrap;border-right: none;border-bottom: none;border-top: none;"
                                                                     v-for="(month,j) in report_data.months"
                                                                     :key="i+'_'+j+'_'+k" :style="k !== 0 ? 'border-left: none;' : ''">
@@ -297,38 +308,44 @@
                 </div>
             </div>
         </div>
+
+        <ledger-details v-if="ledgerDetailsModal" :item="ledgerData" @hideModal="ledgerDetailsModal = false" />
     </div>
 </template>
 
 <script>
 import moment from 'moment';
+import LedgerDetails from './LedgerDetails.vue';
 export default {
+  components: { LedgerDetails },
     name:'ProfitAndLossDetailsReport',
     data() {
         return {
             loader:false,
+            ledgerDetailsModal:false,
             report_data:{},
             fields:{
                 unit_id:'',
                 from_date:'',
                 to_date:'',
+                currency:'',
                 show_ledger:false
             },
+            ledgerData:{},
             month:null
         };
     },
-    props: ['units','from_date','to_date','current_date'],
+    props: ['units'],
     created() {
         this.fields.to_date = moment().format('YYYY-MM-DD');
         this.fields.from_date = moment(this.fields.to_date).subtract(5, 'months').startOf('month').format('YYYY-MM-DD');
+        this.fields.currency = 'USD';
         this.month = moment().format('YYYY-MM');
     },
     mounted() {
         this.fields.unit_id = -1;
     },
-    computed:{
 
-    },
     methods: {
         async getData() {
             let flag = false;
@@ -398,6 +415,23 @@ export default {
             a.click();
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },
+
+        showLedger(ledger)
+        {
+            this.ledgerDetailsModal = true;
+            this.ledgerData = {
+                coa_id:ledger.id,
+                code:ledger.code,
+                name:ledger.name,
+                unit_id:this.report_data.unit_id,
+                from_date:moment(this.fields.to_date).startOf('month').format('YYYY-MM-DD'),
+                to_date:this.fields.to_date,
+                currency:this.report_data.currency,
+                cost_center_id:'',
+                sub_cost_center_id:'',
+                account_group_id:'',
+            };
+        }
     }
 }
 </script>

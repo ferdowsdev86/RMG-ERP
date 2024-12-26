@@ -29,7 +29,32 @@ class FabricRelaxationController extends Controller
         $query = DB::table('mbm_store_inventory.requisition_relaxation as r')
             ->select('r.*')
             ->whereIn('r.unit_id', auth()->user()->unit_permissions())
-            ->orderBy('r.status', 'asc');
+            ->when($request->filled('range'), function ($q) use ($request) {
+                $range = json_decode($request->range, true);
+                if ($range && isset($range['from']) && isset($range['to']) && !empty($range['from']) && !empty($range['to'])) {
+                    $q->whereBetween('r.requisition_date', [$range['from'], $range['to']]);
+                }
+            })
+            ->when($request->filled('filter'), function ($q) use ($request) {
+                $filter = json_decode($request->filter, true);
+                // $getUser = DB::table('users')->pluck('name', 'id');
+                if ($filter) {
+                    foreach ($filter as $name => $value) {
+                        $value = trim($value);
+                        if (!empty($value)) {
+                            switch ($name) {
+                                case 'requisition_no':
+                                    $q->where('r.requisition_no', $value);
+                                    break;    
+                                default:
+                                    $q->where($name, 'like', "%{$value}%");
+                                    break;
+                            }
+                        }
+                    }
+                }
+            })
+            ->orderBy('r.id', 'desc');
         // dd($query->get());
         $itemCat = item_category_by_id();
         $user = DB::table('users')->pluck('name', 'id');

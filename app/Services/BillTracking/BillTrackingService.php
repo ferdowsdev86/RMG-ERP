@@ -2139,35 +2139,40 @@ class BillTrackingService
                     'source' => null
                 ];
 
-                // if($request->bank_ledger_id && $request->cash_ledger_id)
-                // {
-                    // if($bill['paid_amount'] > 0)
-                    // {
-                    //     $item_data[] = [
-                    //         'cost_centre_id' => $cost_center,
-                    //         'sub_cost_center_id' => $sub_cost_center,
-                    //         'chart_of_account_id' => $request->cash_ledger_id,
-                    //         'debit' => 0,
-                    //         'credit' => number_format($bill['paid_amount'] * $exchange_rate,2,'.',''),
-                    //         'narration' => 'Supplier payment cash :: Invoice No. '.$invoice_no ,
-                    //         'type' => 'payment',
-                    //         'source' => null
-                    //     ];
-                    // }
-                    // if($bill['paid_amount'] > 0)
-                    // {
-                    //     $item_data[] = [
-                    //         'cost_centre_id' => $cost_center,
-                    //         'sub_cost_center_id' => $sub_cost_center,
-                    //         'chart_of_account_id' => $request->bank_ledger_id,
-                    //         'debit' => 0,
-                    //         'credit' => number_format($bill['paid_amount'] * $exchange_rate,2,'.',''),
-                    //         'narration' => 'Supplier payment Bank :: Invoice No. '.$invoice_no ,
-                    //         'type' => 'payment',
-                    //         'source' => null
-                    //     ];
-                    // }
-                //}else{
+                if($request->bank_ledger_id && $request->cash_ledger_id)
+                {
+                    $cash_inv_total = 0;
+                    //first cash adjust with invoice amount
+                    if($total_cash_amount > 0)
+                    {
+                        $item_data[] = [
+                            'cost_centre_id' => $cost_center,
+                            'sub_cost_center_id' => $sub_cost_center,
+                            'chart_of_account_id' => $request->cash_ledger_id,
+                            'debit' => 0,
+                            'credit' => $invoice_amount,
+                            'narration' => 'Supplier payment cash :: Invoice No. '.$invoice_no ,
+                            'type' => 'payment',
+                            'source' => null
+                        ];
+
+                        $cash_inv_total += $invoice_amount;
+                    }
+
+                    if($total_bank_amount > 0)
+                    {
+                        $item_data[] = [
+                            'cost_centre_id' => $cost_center,
+                            'sub_cost_center_id' => $sub_cost_center,
+                            'chart_of_account_id' => $request->bank_ledger_id,
+                            'debit' => 0,
+                            'credit' => $invoice_amount,
+                            'narration' => 'Supplier payment Bank :: Invoice No. '.$invoice_no ,
+                            'type' => 'payment',
+                            'source' => null
+                        ];
+                    }
+                }else{
                     $item_data[] = [
                         'cost_centre_id' => $cost_center,
                         'sub_cost_center_id' => $sub_cost_center,
@@ -2178,7 +2183,7 @@ class BillTrackingService
                         'type' => 'payment',
                         'source' => null
                     ];
-                //}
+                }
 
                 $json_data = (object)[
                     'source_point' => 'SUPPLIER PAYMENT',

@@ -14,7 +14,7 @@
                         </div>
                         <div class="col-md-2 pb-0">
                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                <v-select v-model="options.filter.unit_id" :options="attributes.units"
+                                <v-select v-model="options.filter.unit_id" multiple :options="attributes.units"
                                             label="hr_unit_short_name" :reduce="unit=>unit.hr_unit_id"
                                             :id="'unit_id'"></v-select>
                                 <label :for="'unit_id'">Unit</label>
@@ -1078,7 +1078,7 @@
         <CNFChargeExportReport v-if="CNFChargeExportView" :item="viewData" @hideModal="CNFChargeExportView = false" />
         <CNFChargeImportReport v-if="CNFChargeImportView" :item="viewData" @hideModal="CNFChargeImportView = false" />
         <Journal v-if="journalModal" :item="viewData" :units="attributes.units" @hideModal="journalModal = false" />
-        <PaymentJournal v-if="paymentJournalModal" :item="journal_data" :vat_tax="vat_tax_journal_data" @hideModal="paymentJournalModal = false" />
+        <PaymentJournal v-if="paymentJournalModal" :item="journal_data" :vat_tax="vat_tax_journal_data" :entry_ids="entry_ids" @hideModal="paymentJournalModal = false" />
     </div>
 </template>
 <script>
@@ -1111,6 +1111,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 ledger_selection: false,
                 journal_data:{},
                 vat_tax_journal_data:{},
+                entry_ids:[],
                 journalModal:false,
                 totalDesserts: 0,
                 cheque_number: '',
@@ -1333,7 +1334,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     },
                     filter: {
                         bill_type_id:'',
-                        unit_id:'',
+                        unit_id:[],
                         department_id:'',
                         user_id:'',
                         from_date:'',
@@ -1512,7 +1513,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
             },
             settle_select_all()
             {
-                if(this.options.filter.unit_id && this.options.filter.supplier_index)
+                if(this.options.filter.unit_id.length > 0 && this.options.filter.supplier_index)
                 {
                     this.settleSelectAll = !this.settleSelectAll;
                     this.settlementIds = [];
@@ -1526,14 +1527,11 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                         this.settleSelectAll = false;
                         this.settlementIds = [];
                     }, 500);
-
-
                 }
-
             },
             settle_select_single_item()
             {
-                if(this.options.filter.unit_id && this.options.filter.supplier_index)
+                if(this.options.filter.unit_id.length > 0 && this.options.filter.supplier_index)
                 {
                     this.settleSelectAll = this.settlementIds.length === this.options.responseData.filter(item => item.subject.supplier_id).length ? true : false;
                 }else{
@@ -1547,11 +1545,22 @@ import Journal from "./../../Bill-Booking/Journal.vue";
             },
             settleBill()
             {
+                let flag = false;
+                if(this.options.filter.unit_id.length > 1  && !this.options.filter.unit_id.every(id => [2, 8, 17].includes(id)))
+                {
+                    flag = true;
+                }
+
+                if(flag)
+                {
+                    $.notify("Multiple unit bill can settle only for CEIL,CEW-1,CEW-2",'error');
+                    return;
+                }
                 this.inputFields={
                     bills:[],
                     approvalIds:this.settlementIds,
                     unit_id:this.options.filter.unit_id,
-                    unit_name: this.attributes.units.find(item => parseInt(item.hr_unit_id) === parseInt(this.options.filter.unit_id))?.hr_unit_name,
+                    unit_name: this.attributes.units.filter(item => this.options.filter.unit_id.includes(parseInt(item.hr_unit_id))).map(item => item.hr_unit_short_name).join(', '),
                     supplier_id:this.options.filter.supplier_id,
                     supplier: this.supplier_list.find(item => parseInt(item.id) === this.options.filter.supplier_index)?.name,
                     debit_coa_id: this.supplier_list.find(item => parseInt(item.id) === this.options.filter.supplier_index)?.payable_account_id,
@@ -1570,14 +1579,16 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 };
                 this.inputFields.bills = this.options.responseData.filter(item => this.settlementIds.includes(item.id)).map(item => ({
                     id:item.subject_id,
+                    unit_id:item.subject.unit_id,
+                    cost_center_id:item.subject.cost_center ? parseInt(item.subject.cost_center) : null,
+                    sub_cost_center_id:item.subject.sub_cost_center_id ? parseInt(item.subject.sub_cost_center_id) : null,
+                    unit_name:item.subject.unit?.hr_unit_short_name,
                     bill_type: item.subject?.bill?.bill_type,
                     invoice_no:item.subject?.invoice_no,
                     invoice_date:item.subject?.bill_of_date,
                     currency:item.subject?.currency_data?.currency_name,
                     currency_id:item.subject.currency,
                     department_id:item.subject.department_id,
-                    cost_center_id:item.subject.cost_center,
-                    sub_cost_center_id:item.subject.sub_cost_center_id,
                     bill_amount:item.subject?.amount,
                     vat_amount:0,
                     tax_pct:0,
@@ -1588,7 +1599,6 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 this.calculateAllBillSum();
                 this.dialog = true;
                 this.cheque_number = "";
-
             },
             setBankLedger()
             {
@@ -1639,7 +1649,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
 
                     if([1].includes(parseInt(this.inputFields.payment_method)) && !this.inputFields.cash_ledger_id)
                     {
-                        //alert(1);
+                        alert(1);
                         flag++;
                         $.notify('Please select cash ledger','error');
                     }
@@ -1706,6 +1716,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                         $.notify(response.data.message,response.data.status);
                         if (response.data.status === 'success') {
                             this.journal_data = response.data.entry;
+                            this.entry_ids = response.data.entry_ids;
                             this.vat_tax_journal_data = response.data.vat_tax_entry ?? 0;
                             this.paymentJournalModal = true;
                             this.getListData();
@@ -1713,8 +1724,10 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                             this.inputFields = {};
                             this.settlementIds = [];
                             this.cheque_number = "";
-                        }
 
+                            console.log(this.journal_data);
+                            console.log(this.vat_tax_journal_data);
+                        }
                     });
                 }
             },
@@ -2141,6 +2154,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                         if (response.data.type == 'success') {
                             //console.log(response);
                             this.journal_data = response.data.entry;
+                            this.entry_ids = [];
                             //console.log(this.journal_data);
                             this.vat_tax_journal_data = response.data.vat_tax_entry ?? 0;
                             this.paymentJournalModal = true;

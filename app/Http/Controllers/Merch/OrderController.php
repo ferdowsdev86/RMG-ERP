@@ -34,6 +34,7 @@ use PDF;
 use Rap2hpoutre\FastExcel\FastExcel;
 use Response;
 use Yajra\DataTables\DataTables;
+use Carbon\Carbon;
 
 class OrderController extends Controller
 {
@@ -215,6 +216,12 @@ class OrderController extends Controller
         if(!isset($request->mr_season_se_id) || (int)$request->mr_season_se_id  == 0){
             $data['message'] = 'This style season not found';
             return response()->json($data);
+        }
+        // check production lead time
+        $prodLeadTime = Carbon::parse(date('Y-m-d',strtotime($input["pcd"])))->diffInDays(Carbon::parse($input["order_delivery_date"]));
+        if(abs($prodLeadTime) < 21){
+            $data['message'] = 'As per the policy, the production lead time is a minimum of 21 days, while the lead time is '.$prodLeadTime.' days based on your input.';
+            return $data;
         }
         DB::beginTransaction();
         try {
@@ -731,6 +738,13 @@ class OrderController extends Controller
             if ($ordId == null) {
                 $data["message"] = "Order Not Found!";
             }
+            // check production lead time
+            $prodLeadTime = Carbon::parse(date('Y-m-d',strtotime($input["pcd"])))->diffInDays(Carbon::parse($input["order_delivery_date"]));
+            if(abs($prodLeadTime) < 21){
+                $data['message'] = 'As per the policy, the production lead time is a minimum of 21 days, while the lead time is '.$prodLeadTime.' days based on your input.';
+                return $data;
+            }
+            
             $order_qty_changed = false;
             // update order
 
@@ -3074,6 +3088,12 @@ class OrderController extends Controller
                 $result['message'] = $message;
                 return $result;
             }
+        }
+        // check production lead time
+        $prodLeadTime = Carbon::parse(date('Y-m-d',strtotime($order["pcd"])))->diffInDays(Carbon::parse($order["order_delivery_date"]));
+        if(abs($prodLeadTime) < 21){
+            $result['message'] = 'As per the policy, the production lead time is a minimum of 21 days, while the lead time is '.$prodLeadTime.' days based on your input.';
+            return $result;
         }
         
         $yearMonth = explode("-", $order["yr_mon"]);

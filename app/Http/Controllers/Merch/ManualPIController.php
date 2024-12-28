@@ -263,6 +263,8 @@ class ManualPIController extends Controller
                             $bd->global_qty = '';
                         }
                         $bd->previous_booking_value = $previous_value[$bd->id.'_'.$bd->order_id.'_'.$bd->booking_type.'_'.$bd->mr_cat_item_id] ?? 0;
+                        $bd->order_qty = $bd->order_qty??$bd->garments_qty;
+                        $bd->precost_value = round(($bd->unit_consumption * $bd->order_qty)*$bd->precost_unit_price, 2);
                         $bd->remaining_value = ($bd->precost_value - $bd->previous_booking_value) > 0 ? number_format($bd->precost_value - $bd->previous_booking_value,2,'.','') : 0;
                         if(($bd->depends_on == '0' || $bd->depends_on == '1' || $bd->depends_on == '') && $bd->mr_material_category_mcat_id == 1 && $request->booking_supplier_id != $bd->mr_supplier_sup_id)
                         {

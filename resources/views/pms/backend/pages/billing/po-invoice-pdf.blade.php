@@ -288,8 +288,7 @@ $getUnitName = getUnitCode($purchaseOrder->id);
                 @endif
                 <tr>
                     <td style="width: 50% !important; font-size: 14px !important; font-weight: bold !important;">
-                        <strong>Payment
-                            Mode:&nbsp;{{ makePaymentTermsString($purchaseOrder->relQuotation->supplier_payment_terms_id) }}</strong>
+                        <strong>Payment Mode:&nbsp;{{ makePaymentTermsString($purchaseOrder->relQuotation->supplier_payment_terms_id) }}</strong>
                     </td>
                     <td style="width: 50% !important; font-size: 14px !important;" class="text-right">
                         @if($purchaseOrder->receiver_id)

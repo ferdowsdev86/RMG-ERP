@@ -10,14 +10,19 @@
                         :exports="exports"
                     />
                 </div> -->
+
+                <!-- <div style="top: -51px; right: 350px; float: right;" class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline form-group" v-if="grpDwnlEnbl">
+                    <input type="checkbox" class="form-check-input bg-success me-1 border-0" id="customCheck-2" v-model="with_use_n_use_balance">
+                    <label class="form-check-label" for="customCheck-2">With Use and Use Balance</label>
+                </div>
+                <a title="Enable Group Download" class="btn btn-sm top-right-btn" :class="grpDwnlEnbl ? 'btn-danger' : 'btn-success'" @click="grpDwnlEnbl = !grpDwnlEnbl" style="top: -42px; right: 175px;"> {{ !grpDwnlEnbl ? 'Enable' : 'Disable' }} Group Download </a>
+                <a  v-if="grpDwnlEnbl" title="Enable Group Download" class="btn btn-sm btn-outline-success top-right-btn" @click="grpDownload" style="top: -42px; right: 26px;"> Group Download </a> -->
                 <div class="panel-body">
                     <div class="table-responsive">
                         <table class="table table-striped table-bordered table-sm datatable-custom-grid">
                             <thead>
-                                <!-- <tr>
-                                    <th colspan="19" style="text-align: center; font-size: 18px; font-weight: 600;">Challan Monitoring Report</th>
-                                </tr> -->
                                 <tr class="success">
+                                    <th rowspan="2" style="text-align: center; background-color: rgb(8, 155, 171); color: white;" v-if="grpDwnlEnbl">&nbsp;</th>
                                     <th rowspan="2" style="text-align: center; background-color: #089bab;color: white;">SL.</th>
                                     <th rowspan="2" style="text-align: center; background-color: #089bab;color: white;">
                                         <input type="text" class="form-control" placeholder="unit" v-model="filters.unit" style="background-color: white; color: black">
@@ -27,7 +32,6 @@
                                         <input type="text" class="form-control" placeholder="challan" v-model="filters.challan_no" style="background-color: white; color: black">
                                         Challan No.
                                     </th>
-                                    <!-- <th rowspan="2" style="text-align: center; ">Invoice No.</th> -->
                                     <th rowspan="2" style="text-align: center; background-color: #089bab;color: white;">
                                         <input type="text" class="form-control" placeholder="package" v-model="filters.package" style="background-color: white; color: black">
                                         Package
@@ -45,75 +49,34 @@
                                         Article
                                     </th>
                                     <th rowspan="2" style="text-align: center; background-color: #089bab; color: white;">Inv Yds.</th>
+                                    <th rowspan="2" style="text-align: center; background-color: #089bab; color: white;">Shade Shrinkage Date</th>
                                     <th rowspan="2" style="text-align: center; background-color: #089bab; color: white;">
-                                        <!-- <v-select v-model="filters.req_status"
-                                            :options="[{'value': null, 'label': 'Any'}, {'value': 'pending', 'label': 'Pending'}, {'value': 'partial', 'label': 'Partial'}, {'value': 'complete', 'label': 'Completed'}]"
-                                            id="type"
-                                            label="label"
-                                            :reduce="(item) => item.value"
-                                            placeholder="Select a Type">
-                                            <template slot="no-options">Select a Type</template>
-                                        </v-select> -->
                                         <input type="text" class="form-control" placeholder="requisition status" v-model="filters.req_status" style="background-color: white; color: black">
                                         Requisition
                                     </th>
                                     <th rowspan="2" style="text-align: center; background-color: #089bab; color: white;">
-                                        <!-- <v-select v-model="filters.iss_status"
-                                            :options="[{'value': null, 'label': 'Any'}, {'value': 'pending', 'label': 'Pending'}, {'value': 'partial', 'label': 'Partial'}, {'value': 'complete', 'label': 'Completed'}]"
-                                            id="type"
-                                            label="label"
-                                            :reduce="(item) => item.value"
-                                            placeholder="Select a Type">
-                                            <template slot="no-options">Select a Type</template>
-                                        </v-select> -->
-                                        <!-- <select class="form-control" v-model="filters.iss_status">
-                                            <option :value="x.value" v-for="(x, k) in [{'value': null, 'label': 'Any'}, {'value': 'pending', 'label': 'Pending'}, {'value': 'partial', 'label': 'Partial'}, {'value': 'complete', 'label': 'Completed'}]">{{ x.label }}</option>
-                                        </select> <br /> -->
                                         <input type="text" class="form-control" placeholder="issue status" v-model="filters.iss_status" style="background-color: white; color: black">
                                         Issue
                                     </th>
                                     <th rowspan="2" style="text-align: center; background-color: #089bab; color: white">Action</th>
-                                    <!-- <th rowspan="2" style="text-align: center; background-color: #089bab; color: white;">Gate IN Yds.</th> -->
-                                    <!-- <th colspan="4" style="text-align: center; background-color: #089bab; color: white;">Inventory</th> -->
-                                    <!-- <th colspan="4" style="text-align: center; background-color: #089bab; color: white;">Requisition</th> -->
-                                    <!-- <th colspan="2" style="text-align: center; background-color: #089bab; color: white;">Issue</th> -->
-                                </tr>
-                                <tr>
-                                    <!-- <th style="text-align: center; background-color: #089bab; color: white;">Inv (%)</th> -->
-                                    <!-- <th style="text-align: center; background-color: #089bab; color: white;">Inv @</th> -->
-                                    <!-- <th style="text-align: center; background-color: #089bab; color: white;">Inv By</th> -->
-                                    <!-- <th style="text-align: center; background-color: #089bab; color: white;">Req Qty</th>
-                                    <th style="text-align: center; background-color: #089bab; color: white;">Req (%)</th>
-                                    <th style="text-align: center; background-color: #089bab; color: white;">CAD Approved</th>
-                                    <th style="text-align: center; background-color: #089bab; color: white;">CAD Approved By</th> -->
-                                    <!-- <th style="text-align: center; background-color: #089bab; color: white;">Requisition</th> -->
-                                    <!-- <th style="text-align: center; background-color: #089bab; color: white;">Iss Qty.</th>
-                                    <th style="text-align: center; background-color: #089bab; color: white;">Iss (%)</th> -->
                                 </tr>
                             </thead>
                             <tbody>
                                 <template v-if="resultData && resultData.length > 0">
                                     <tr v-for="(x, k) in resultData" :key="k">
+                                        <td v-if="grpDwnlEnbl" style="width: 40px; position: relative;">
+                                            <input style="position: absolute; top: 8px; left: 33px;" type="checkbox" class="form-check-input bg-success me-1 border-0" :id="`customCheck-${k}`" v-model="x.checked">
+                                        </td>
                                         <td style="text-align: center; ">{{ (current_page * per_page) + k + 1 }}</td>
                                         <td style="text-align: center; ">{{ x.unit }}</td>
                                         <td style="text-align: center; ">{{ x.challan_no }}</td>
-                                        <!-- <td style="text-align: center; ">{{ x.inv_no??'-' }}</td> -->
                                         <td style="text-align: center; ">{{ x.package }}</td>
                                         <td style="text-align: center; ">{{ x.order }}</td>
                                         <td style="text-align: center; ">{{ x.aw_clr_name }}</td>
                                         <td style="text-align: center; ">{{ x.article }}</td>
-                                        <!-- <td style="text-align: center; ">{{ x.total_yds.toFixed(2) }}</td> -->
-                                        <td style="text-align: center; ">{{ x.inventory.toFixed(2) }}</td>
-                                        <!-- <td style="text-align: center; ">{{ x.inv_percent.toFixed(2) }}</td> -->
-                                        <!-- <td style="text-align: center; ">{{ x.inv_created_at }}</td> -->
-                                        <!-- <td style="text-align: center; ">{{ x.inv_created_by }}</td> -->
-                                        <!-- <td style="text-align: center; ">{{ x.req_qty.toFixed(2) }}</td>
-                                        <td style="text-align: center; ">{{ x.req_percent.toFixed(2) }}</td>
-                                        <td style="text-align: center; ">{{ x.cad_approved }}</td>
-                                        <td style="text-align: center; ">{{ x.cat_approved_by }}</td> -->
+                                        <td style="text-align: center; ">{{ x.inventory }}</td>
+                                        <td style="text-align: center; ">{{ x.shade_shrinkage_date }}</td>
                                         <td style="text-align: center; "><span class="badge" :class="x.req_badge">{{ x.req_status }}</span></td>
-                                        <!-- <td style="text-align: center; ">{{ x.issue_qty.toFixed(2) }}</td>
-                                        <td style="text-align: center; ">{{ x.iss_percent.toFixed(2) }}</td> -->
                                         <td style="text-align: center; "><span class="badge" :class="x.iss_badge">{{ x.iss_status }}</span></td>
                                         <td><button type="button" class="btn btn-sm btn-success" @click="inspectionAction(x)"><i class="las la-file-download"></i> Shade Shrinkage</button></td>
                                     </tr>
@@ -169,7 +132,9 @@
                     order: '',
                     req_status: '',
                     iss_status: ''
-                }
+                },
+                with_use_n_use_balance: false,
+                grpDwnlEnbl: false,
             };
         },
         props: ["attributes"],
@@ -264,6 +229,7 @@
             // }
         },
         methods: {
+            grpDownload() {},
             setCurrentPage(page) {
                 this.current_page = page - 1
             },

@@ -1522,7 +1522,7 @@ class StoreReturnController extends Controller
                     'total_roll_qty' => count($getRolls),
                     'package' => count($getRolls),
                     'receive_date' => date('Y-m-d'),
-                    'receive_by' => auth()->user()->id,
+                    'received_by' => auth()->user()->id,
                     'status' => 2,
                     'package_status' => 2,
                     'unit_id' => $request->fields['unit_id'],

@@ -8,7 +8,7 @@
                         data-placement="top" title="" data-original-title="Back">
                         <i class="las la-chevron-right"></i>
                     </a>
-                    <h5 class="modal-title right-modal-title text-center capitalize float-left" id="modal-title-right">Voucher # {{item.code}} {{ Object.keys(vat_tax).length ? ' & '+vat_tax.code : '' }}</h5>
+                    <h5 class="modal-title right-modal-title text-center capitalize float-left" v-if="entry_ids.length == 0" id="modal-title-right">Voucher # {{item.code}} {{ Object.keys(vat_tax).length ? ' & '+vat_tax.code : '' }}</h5>
                     <button class="btn btn-outline-warning btn-sm mr-2 float-right"
                         @click="printVoucher"><i class="las la-print"></i> Print
                     </button>
@@ -178,10 +178,11 @@ export default {
             types:{ 3: 'Receipt', 4: 'Payment', 5: 'Journal' }
         };
     },
-    props: ["item","vat_tax"],
+    props: ["item","vat_tax","entry_ids"],
     created() {
         this.loader = true;
         this.getJournal();
+        console.log(this.entry_ids);
     },
     methods: {
         showJsonData()
@@ -190,10 +191,20 @@ export default {
         },
         async getJournal() {
             let ids = [];
-            ids.push(this.item.id);
+            if(this.entry_ids.length > 0){
+                ids = this.entry_ids;
+                console.log(ids);
+            } else {
+                ids.push(this.item.id);
+            }
+            
             if(this.vat_tax)
             {
-                ids.push(this.vat_tax.id);
+                if(this.entry_ids.length > 0){
+
+                } else {
+                    ids.push(this.vat_tax.id);
+                }                
             }
             await axios.post(`/accounting/payment-journal`,{entry_ids:ids})
                 .then(response => {

@@ -38,9 +38,9 @@ class ProfitLossReportController extends Controller
         $cost_coa_code      = [5010101,5010104,5010105,5010106,5010107];
 
         list($unit_pct_ratio,$unit_mkt_pct_ratio,$foreign_employee_ids,$common_mkt_employee_ids,
-        $commonLocationIds,$excludeEmployeeIds,$hr_salary_temp,$common_employee_salary,$common_employee_salary,
-        $hr_monthly_salary,$common_transactions,$fcl2_transactions) = [
-             [],[],[],[],[],[],[],[],[],[],[],[]
+        $commonLocationIds,$excludeEmployeeIds,$hr_salary_temp,$common_employee_salary,$common_employee_salary, $common_mkt_employee_salary,
+        $hr_monthly_salary,$common_transactions,$fcl2_transactions,$foreign_employee_salary) = [
+             [],[],[],[],[],[],[],[],[],[],[],[],[],[]
         ];
 
         $month_year_rates = DB::table('pms.monthly_dollar_rates')

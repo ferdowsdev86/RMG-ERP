@@ -282,7 +282,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::post('bill-adjustment-data', 'Myaccounting\BillingAdjustmentController@dataTable');
     Route::post('bill-finance-status', 'Myaccounting\BillingAdjustmentController@updateFinanceStatus');
     Route::post('bill-info', 'Myaccounting\BillingAdjustmentController@bill_info');
-
+    
     Route::get('bill-monitoring', 'Myaccounting\ServiceBillingAdjustmentController@monitoring');
     Route::get('bill-monitoring-list', 'Myaccounting\ServiceBillingAdjustmentController@monitoringList');
 

@@ -2945,10 +2945,10 @@ class GateIn2InventoryController extends Controller
             
             $newStock = collect($request->rolls)->sum('remaining_qty');
 
-            if ($newStock == 0 && (!auth()->user()->hasPermissionTo('Sync As Zero') || !auth()->user()->hasRole('Super Admin'))) {
+            if ($newStock == 0 && !auth()->user()->hasPermissionTo('Sync As Zero')) {
                 throw new UserDisplayableException('You don\'t have permission to sync as zero');
             }
-
+            
             $stock = DB::table('mbm_store_inventory.st_stocks')->where('id', $request->stock_id)->first();
 
             $data = [];

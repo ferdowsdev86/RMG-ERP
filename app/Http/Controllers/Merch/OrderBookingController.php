@@ -2071,7 +2071,7 @@ class OrderBookingController extends Controller
                         }*/
                         // $mr_costing_booking = MrBooking::where(['mr_order_bom_costing_booking_id' => $bd->id, 'booking_status' => 3]);
                         $bd->previous_booking_value = $previous_value[$bd->id.'_'.$bd->order_id.'_'.$bd->booking_type.'_'.$bd->mr_cat_item_id] ?? 0;
-                        $bd->remaining_value = ($bd->precost_value - $bd->previous_booking_value) > 0 ? number_format($bd->precost_value - $bd->previous_booking_value,2,'.','') : 0;
+                        
                         $mr_costing_booking = $getBooking[$bd->id]??collect([]);
                         if (in_array($bd->item_name, ['Thread', 'D-CORE'])) {
                             if ($mr_costing_booking->count()) {
@@ -2133,6 +2133,9 @@ class OrderBookingController extends Controller
                         $bd->total_booking_consumption = in_array($bd->item_name, ['Thread', 'D-CORE']) ? 0 : number_format((float)$b->consumption + $b->extra_qty, 4, '.', '');
                         $bd->gmt_qty = $bd->garments_qty;
                         $bd->global_gmt_qty = $bd->depends_on == '0'?$bd->gmt_qty:$bd->garments_qty;
+                        $bd->order_qty = $bd->order_qty??$bd->garments_qty;
+                        $bd->precost_value = round(($bd->unit_consumption * $bd->order_qty)*$bd->precost_unit_price, 2);
+                        $bd->remaining_value = ($bd->precost_value - $bd->previous_booking_value) > 0 ? number_format($bd->precost_value - $bd->previous_booking_value,2,'.','') : 0;
                         if((int)$bd->depends_on > 0){
                             $bd->global_unit_consumption = $bd->unit_consumption;
                             $bd->global_unit_price = $bd->precost_unit_price;
@@ -2143,9 +2146,6 @@ class OrderBookingController extends Controller
                             $bd->mr_article_id = null;
                         }
                         $bd_data->orderBom = $bd;
-
-
-
 
                         // dd($bd);
                         if ($bookCategory == 'Assort' && $bd->depends_on != '0' && $bd->depends_on != '') {

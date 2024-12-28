@@ -426,8 +426,8 @@ class EntryController extends Controller
 
             $accountDefaultSettings = accountDefaultSettings();
             $vehicles = TrVehicle::select('id','vehicle_no as name', DB::raw("'7' as supplier_type"))->get()->toArray();
-            $LicenseRenewalSupplier = LicenseRenewalSupplier::select('id','name', DB::raw("'15' as supplier_type"))->get()->toArray(); 
-            $combine_suppliers2 = array_merge($vehicles, $LicenseRenewalSupplier);           
+            $LicenseRenewalSupplier = LicenseRenewalSupplier::select('id','name', DB::raw("'15' as supplier_type"))->orderBy('name', 'asc')->get()->toArray(); 
+            $combine_suppliers2 = array_merge($LicenseRenewalSupplier, $vehicles);           
             $employees = User::orderBy('name', 'asc')->get(['id', 'name', 'associate_id']);
 
             $cc = CostCentre::where('hr_unit_id', $unit->hr_unit_id)->whereNotNull('account_group_id')->get(['id', 'name', 'code']);
@@ -847,7 +847,7 @@ class EntryController extends Controller
                                             'amount'            => $ocl_ref_inv_val[$ocl_i],
                                             'status'            => 9,
                                             'remarks'           => 'Oracle Ref',
-                                            'currency'          => '',
+                                            'currency'          => 2,
                                             'cost_center'       => $request->cost_centre_id[$gsi],
                                             'unit_id'           => $request->unit_id,
                                             'supplier_id'       => $qry->supplier_id,

@@ -101,9 +101,9 @@ class ShortLeadTimeOrder extends Command
             ];
             $mail['attach_file_path'] = 'short-lead-time-order-list('.date('y-m-d').').xlsx';
             $ordIds = collect($getOrder)->pluck('order_id')->unique()->values();
-            // DB::table('mr_order_entry')->whereIn('order_id', $ordIds)->update(['mail_status'=>1]);
-            // $userList = ['ferdows.alam@mbm.group', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'sium@cuttingedgebd.com', 'ashiqur.rahman@mbm.group','ali.zinnah@mbm.group'];
-            $userList = ['ali.zinnah@mbm.group'];
+            DB::table('mr_order_entry')->whereIn('order_id', $ordIds)->update(['mail_status'=>1]);
+            $userList = ['ferdows.alam@mbm.group', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'sium@cuttingedgebd.com', 'ashiqur.rahman@mbm.group','ali.zinnah@mbm.group'];
+            // $userList = ['ali.zinnah@mbm.group'];
             $users = User::whereIn('email',$userList)->get();
             foreach ($users as $user) {
                 $user->notify(

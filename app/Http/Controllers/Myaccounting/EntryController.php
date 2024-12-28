@@ -847,7 +847,7 @@ class EntryController extends Controller
                                             'amount'            => $ocl_ref_inv_val[$ocl_i],
                                             'status'            => 9,
                                             'remarks'           => 'Oracle Ref',
-                                            'currency'          => '',
+                                            'currency'          => 2,
                                             'cost_center'       => $request->cost_centre_id[$gsi],
                                             'unit_id'           => $request->unit_id,
                                             'supplier_id'       => $qry->supplier_id,

@@ -238,6 +238,9 @@ class BillAuditController extends Controller
         ->when(isset($request->department_id) && !empty($request->department_id),function($q) use ($request){
             $q->where('department_id',$request->department_id);
         })
+        ->when(isset($request->cost_center) && !empty($request->cost_center),function($q) use ($request){
+            $q->where('cost_center',$request->cost_center);
+        })
         ->when(isset($request->invoice_no) && !empty($request->invoice_no),function($q) use ($request){
             $q->where('invoice_no','LIKE',"%".$request->invoice_no."%");
         })

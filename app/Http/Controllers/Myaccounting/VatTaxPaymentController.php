@@ -18,6 +18,12 @@ use App\Models\Commercial\Setup\ExportForwarder;
 use App\Models\Commercial\Setup\ShippingCompany;
 use App\Models\PmsModels\Accounts\ChequeBookPage;
 use App\Models\PmsModels\Accounts\ChequeRegister;
+use App\Models\Merch\SubContractSupplier;
+use App\Models\PmsModels\FCLCustomer;
+use App\Models\PmsModels\Utilities;
+use App\Models\PmsModels\OfficeFactoryRentSupplier;
+use App\Models\PmsModels\LicenseRenewalSupplier;
+use App\Models\Commercial\MrBuyer;
 
 class VatTaxPaymentController extends Controller
 {
@@ -398,22 +404,33 @@ class VatTaxPaymentController extends Controller
 
     public function supplierList()
     {
-        $pms_suppliers = Suppliers::where('status', 'Active')->whereHas('supplierLedgers')->select('id', 'name', 'code')->selectRaw("'2' AS supplier_type")->get()->toArray();
-        $merch_supplier = MrSupplier::where('status', 1)->whereHas('supplierLedgers')->select('sup_id as id', 'sup_name as name', 'sup_code as code')->selectRaw("'1' AS supplier_type")->get()->toArray();
-        $transport_supplier = TrSupplier::where('status', 1)->whereHas('supplierLedgers')->select('id', 'name', 'code')->selectRaw("'3' AS supplier_type")->get()->toArray();
-        $shipping_supplier = ShippingCompany::whereHas('supplierLedgers')->select('id', 'ship_company_name as name', DB::raw("null as code"))->selectRaw("'4' AS supplier_type")->get()->toArray();
-        $export_forwarder = ExportForwarder::whereHas('supplierLedgers')->select('id', 'name', DB::raw("null as code"))->selectRaw("'5' AS supplier_type")->get()->toArray();
-        $insurance_company = InsuranceCompany::whereHas('supplierLedgers')->select('id', 'company_name as name', DB::raw("null as code"))->selectRaw("'6' AS supplier_type")->get()->toArray();
-        $cnf_agents = CnfAgent::whereHas('supplierLedgers')->select('id', 'agent_name as name', DB::raw("null as code"))->selectRaw("'8' AS supplier_type")->get()->toArray();
+        //1=Merchandise Supplier,2=PMS Supplier,3=Transport Supplier,4=Shipping Company,5=Export Forwarder,6=Insurance Company,7=Transport Vehicle,8=CnfAgent,9=Buyer,10=Sub Contract,11=FCL Supplier,12=Utilities,13=Office & Factory Rent Suppliers,14=Receivable Local Supplier,15=License Renewal Suppliers
+
+        $merch_supplier = MrSupplier::select('sup_id as id', 'sup_name as name', 'status')->selectRaw("'Merchandise Supplier' AS supplier_type")->get()->toArray();
+        $pms_suppliers = Suppliers::select('id', 'name', 'status')->selectRaw("'PMS Supplier' AS supplier_type")->get()->toArray();
+        $transport_supplier = TrSupplier::select('id', 'name', 'status')->selectRaw("'Transport Supplier' AS supplier_type")->get()->toArray();
+        $shipping_supplier = ShippingCompany::select('id', 'ship_company_name as name', 'status')->selectRaw("'Shipping Company' AS supplier_type")->get()->toArray();
+        $export_forwarder = ExportForwarder::select('id', 'name')->selectRaw("'Export Forwarder' AS supplier_type")->selectRaw("'1' AS status")->get()->toArray();
+        $insurance_company = InsuranceCompany::select('id', 'company_name as name', 'status')->selectRaw("'Insurance Company' AS supplier_type")->get()->toArray();
+        $cnf_agents = CnfAgent::select('id', 'agent_name as name', 'status')->selectRaw("'C&F Agent' AS supplier_type")->get()->toArray();
+        $buyers = MrBuyer::select('b_id as id', 'b_name as name')->selectRaw("'Buyer' AS supplier_type")->selectRaw("'1' AS status")->get()->toArray();
+        $sub_contract_suppliers = SubContractSupplier::select('id', 'sup_name as name', 'status')->selectRaw("'Sub Contract' AS supplier_type")->get()->toArray();
+        $fcl_customers = FCLCustomer::select('id', 'name')->selectRaw("'FCL Customer/Receivable Local Supplier' AS supplier_type")->selectRaw("'1' AS status")->get()->toArray(); //included supplier type 14
+        $utlity_bills = Utilities::select('id', 'name')->selectRaw("'Utilities' AS supplier_type")->selectRaw("'1' AS status")->get()->toArray();
+        $office_factory_rent_suppliers = OfficeFactoryRentSupplier::select('id', 'name')->selectRaw("'Office & Factory Rent Suppliers' AS supplier_type")->selectRaw("'1' AS status")->get()->toArray();
+        $LicenseRenewalSupplier = LicenseRenewalSupplier::select('id', 'name')->selectRaw("'License Renewal Suppliers' AS supplier_type")->selectRaw("'1' AS status")->get()->toArray();
+        
         $counter = 0;
-        $suppliers = collect(array_merge($pms_suppliers, $merch_supplier, $transport_supplier,$insurance_company,$shipping_supplier,$export_forwarder,$cnf_agents))
+        $data['qry'] = collect(array_merge($pms_suppliers, $merch_supplier, $transport_supplier,$insurance_company,$shipping_supplier,$export_forwarder,$cnf_agents,$buyers,$sub_contract_suppliers,$fcl_customers,$utlity_bills,$office_factory_rent_suppliers,$LicenseRenewalSupplier))
         ->map(function($q) use (&$counter){
             $counter++;
             $q['id'] = $q['id'].'-'.$counter;
             $q['key'] = $counter;
             $q['name'] = trim($q['name']);
+            $q['type'] = $q['supplier_type'];
             return $q;
         })->sortBy('name')->values();
+        return view('accounting.backend.pages.reports.all-suppliers', $data);
         return response()->json($suppliers);
     }
 }

@@ -28,9 +28,18 @@ use App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
 use App\Models\PmsModels\InventoryModels\InventoryActionControl;
 use App\Models\PmsModels\Accounts\CostCentre;
 use App\Models\Hr\Unit;
+use App\Models\BillTracking\BillReceive;
+use App\Services\Finance\FinanceService;
 
 class GRNStockInController extends Controller
 {
+    protected $financeService;
+    public function __construct(FinanceService $financeService)
+    {
+        $this->financeService = $financeService;
+        ini_set('zlib.output_compression', 1);
+    }
+
     public function headerColumns($value='')
     {
         return array(
@@ -237,7 +246,7 @@ class GRNStockInController extends Controller
                     'narration' => 'GRN Expense :: Inventory Credit',
                     'type' => 'pms_grn_expense',
                     'source' => $stock_in_id[$i]
-                ]);              
+                ]);
             }
 
             $json_data = (object)[
@@ -250,6 +259,25 @@ class GRNStockInController extends Controller
             $exc_rate   = $grn->relPurchaseOrder->relQuotation->exchange_rate_id;
             $company_id = getCostCentreCompany($grn->relPurchaseOrder->cost_centre_id);
             $entry      = saveLedgerEntries(5, date('Y-m-d H:i:s', strtotime($grn->grn_date)), 1, '', 'GRN Expense', $items, $exc_rate, 0, 0, 0, $company_id, $json_data);
+
+            $supplier = $grn->relPurchaseOrder->relQuotation;
+            if(isset($supplier->supplier_id) && $supplier->supplier_id != 12){
+                $supplier_ledger = (object)[
+                    'supplier_id' => $supplier->supplier_id,
+                    'date' => date('Y-m-d', strtotime($grn->grn_date)),
+                    'debit' => $entry['entry']->debit,
+                    'credit' => 0,
+                    'payment_type' => NULL,
+                    'payment_details' => 'GRN Expense',
+                    'notes' => "GRN NO :: ".$grn->grn_reference_no,
+                    'bank_account_id' => 0,
+                    'supplier_payment_id' => 0,
+                    'exchange_rate_id' => $exc_rate,
+                    'supplier_type'=> 2,
+                    'entry_id' => $entry['entry']->id
+                ];
+                $this->financeService->saveSupplierLedger($supplier_ledger, 2); 
+            }
 
             if($entry['success'] == true){
                 GoodsReceivedNote::where('id', $e->grn_id)->update([
@@ -363,6 +391,21 @@ class GRNStockInController extends Controller
     public function grn_expense_process(){
 
         if(request()->has('nk')){
+            return 3;
+            // $bill = DB::table('mbm_bt.bill_receive as br')
+            // ->join('pms.entry_items as ei', 'ei.source', 'br.id')
+            // ->select(
+            //     'br.id', 
+            //     'br.cost_center as br_cc', 
+            //     'ei.cost_centre_id as ei_cc',
+            //     ''
+            // )
+            // ->whereIn('type', ['Bill Provision','Bill Payable','Bill Settlement'])
+            // ->where('br.cost_center', '>', 0)
+            // ->get();
+
+            // //BillReceive:: with(['getItems'])->where('cost_center', '>', 0)->count();
+            // return $bill;
             $data = [
                 7549,
                 7990,
@@ -1187,6 +1230,7 @@ class GRNStockInController extends Controller
 
     public function runLedgerQueries($ids, $grn)
     {
+        $exchange_rate_id = $grn->relPurchaseOrder->relQuotation->exchange_rate_id;
         $stockIns = GoodsReceivedItemStockIn::whereIn('id', $ids)->where('is_grn_complete', 'yes')->get();
         $items = [];
         if(isset($stockIns[0])){
@@ -1238,7 +1282,7 @@ class GRNStockInController extends Controller
                     'narration' => 'GRN :: GR/IR Credit',
                     'type' => 'grn',
                     'source' => $item->id
-                ]);
+                ]);                
 
                 // array_push($items, [
                 //     'cost_centre_id' => 2,
@@ -1256,8 +1300,29 @@ class GRNStockInController extends Controller
             'source_point' => 'pms_grn',
         ];
 
-        return saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GRN', $items, $grn->relPurchaseOrder->relQuotation->exchange_rate_id, 0, 0, 0,
+        $journal = saveLedgerEntries(5, $grn->grn_date, 1, '', 'GRN', $items, $exchange_rate_id, 0, 0, 0,
         getCostCentreCompany($grn->relPurchaseOrder->cost_centre_id),$json_data);
+
+        $supplier = $grn->relPurchaseOrder->relQuotation;
+        if(isset($supplier->supplier_id) && $supplier->supplier_id != 12){
+            $supplier_ledger = (object)[
+                'supplier_id' => $supplier->supplier_id,
+                'date' => date('Y-m-d', strtotime($grn->grn_date)),
+                'debit' => 0,
+                'credit' => $journal['entry']->credit,
+                'payment_type' => NULL,
+                'payment_details' => 'GRN Initiate',
+                'notes' => "GRN NO :: ".$grn->grn_reference_no,
+                'bank_account_id' => 0,
+                'supplier_payment_id' => 0,
+                'exchange_rate_id' => $exchange_rate_id,
+                'supplier_type'=> 2,
+                'entry_id' => $journal['entry']->id
+            ];
+            $this->financeService->saveSupplierLedger($supplier_ledger, 2); 
+        }
+
+        return $journal;
     }
 
     public function grnSlip($id)

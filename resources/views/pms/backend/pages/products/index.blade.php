@@ -7,7 +7,7 @@
 @endsection
 
 @section('main-content')
-<?php 
+<?php
 use Illuminate\Support\Facades\Request;
 ?>
 <!-- WRAPPER CONTENT ----------------------------------------------------------------------------->
@@ -44,7 +44,7 @@ use Illuminate\Support\Facades\Request;
     <div class="page-content">
         <div class="">
             <div class="panel panel-info mt-2 p-2">
-                <div class="panel-body">
+                <div class="panel-body" style="overflow-x: scroll;height: 500px;">
                     @include('yajra.datatable')
                 </div>
             </div>
@@ -93,6 +93,7 @@ use Illuminate\Support\Facades\Request;
 @section('page-script')
 @include('yajra.js')
 <script>
+    $('body').addClass('sidebar-main');
     (function ($) {
         "use script";
         $('#uploadFile').on('click', function () {

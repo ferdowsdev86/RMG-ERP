@@ -410,7 +410,7 @@
                     $.notify('Please Select Date/Entry Date Option')
                     return ;
                 }
-
+                this.resetFilterModal();
                 this.resultFlag = true;
                 this.itemListFlag = true;
                 this.disableFilterBtn = true;

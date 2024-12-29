@@ -246,7 +246,7 @@ class GRNStockInController extends Controller
                     'narration' => 'GRN Expense :: Inventory Credit',
                     'type' => 'pms_grn_expense',
                     'source' => $stock_in_id[$i]
-                ]);              
+                ]);
             }
 
             $json_data = (object)[
@@ -259,6 +259,25 @@ class GRNStockInController extends Controller
             $exc_rate   = $grn->relPurchaseOrder->relQuotation->exchange_rate_id;
             $company_id = getCostCentreCompany($grn->relPurchaseOrder->cost_centre_id);
             $entry      = saveLedgerEntries(5, date('Y-m-d H:i:s', strtotime($grn->grn_date)), 1, '', 'GRN Expense', $items, $exc_rate, 0, 0, 0, $company_id, $json_data);
+
+            $supplier = $grn->relPurchaseOrder->relQuotation;
+            if(isset($supplier->supplier_id) && $supplier->supplier_id != 12){
+                $supplier_ledger = (object)[
+                    'supplier_id' => $supplier->supplier_id,
+                    'date' => date('Y-m-d', strtotime($grn->grn_date)),
+                    'debit' => $entry['entry']->debit,
+                    'credit' => 0,
+                    'payment_type' => NULL,
+                    'payment_details' => 'GRN Expense',
+                    'notes' => "GRN NO :: ".$grn->grn_reference_no,
+                    'bank_account_id' => 0,
+                    'supplier_payment_id' => 0,
+                    'exchange_rate_id' => $exc_rate,
+                    'supplier_type'=> 2,
+                    'entry_id' => $entry['entry']->id
+                ];
+                $this->financeService->saveSupplierLedger($supplier_ledger, 2); 
+            }
 
             if($entry['success'] == true){
                 GoodsReceivedNote::where('id', $e->grn_id)->update([
@@ -1214,7 +1233,6 @@ class GRNStockInController extends Controller
         $exchange_rate_id = $grn->relPurchaseOrder->relQuotation->exchange_rate_id;
         $stockIns = GoodsReceivedItemStockIn::whereIn('id', $ids)->where('is_grn_complete', 'yes')->get();
         $items = [];
-        $supplierLedgers = [];
         if(isset($stockIns[0])){
             foreach($stockIns as $key => $item){
                 $cost_centre_id = $item->relGoodsReceivedItems->relGoodsReceivedNote->relPurchaseOrder->cost_centre_id;
@@ -1264,17 +1282,7 @@ class GRNStockInController extends Controller
                     'narration' => 'GRN :: GR/IR Credit',
                     'type' => 'grn',
                     'source' => $item->id
-                ]);
-
-                if(isset($item->relPurchaseOrder->relQuotation->supplier_id)){
-                    $supplierId = $item->relPurchaseOrder->relQuotation->supplier_id;
-                    $supplierLedgers[] = [
-                        'supplier_id' => $supplierId,
-                        'amount' => $item->total_amount,
-                        'reference_no' => $item->reference_no
-                    ];
-                }
-                
+                ]);                
 
                 // array_push($items, [
                 //     'cost_centre_id' => 2,
@@ -1295,25 +1303,26 @@ class GRNStockInController extends Controller
         $journal = saveLedgerEntries(5, $grn->grn_date, 1, '', 'GRN', $items, $exchange_rate_id, 0, 0, 0,
         getCostCentreCompany($grn->relPurchaseOrder->cost_centre_id),$json_data);
 
-        if(!empty($supplierLedgers)){
-            foreach($supplierLedgers as $supplierLedger){
-                $supplier_ledger = (object)[
-                    'supplier_id' => $supplierLedger['supplier_id'],
-                    'date' => date('Y-m-d', strtotime($grn->grn_date)),
-                    'debit' => 0,
-                    'credit' => $supplierLedger['amount'],
-                    'payment_type' => NULL,
-                    'payment_details' => 'GRN Initiate',
-                    'notes' => "GRN NO :: ".$grn->grn_reference_no.", Stock In Ref :: ". $supplierLedger['reference_no'],
-                    'bank_account_id' => 0,
-                    'supplier_payment_id' => 0,
-                    'exchange_rate_id' => $exchange_rate_id,
-                    'supplier_type'=> 2,
-                    'entry_id' => $journal['entry']->id
-                ];
-                $this->financeService->saveSupplierLedger($supplier_ledger, 2); 
-            }
+        $supplier = $grn->relPurchaseOrder->relQuotation;
+        if(isset($supplier->supplier_id) && $supplier->supplier_id != 12){
+            $supplier_ledger = (object)[
+                'supplier_id' => $supplier->supplier_id,
+                'date' => date('Y-m-d', strtotime($grn->grn_date)),
+                'debit' => 0,
+                'credit' => $journal['entry']->credit,
+                'payment_type' => NULL,
+                'payment_details' => 'GRN Initiate',
+                'notes' => "GRN NO :: ".$grn->grn_reference_no,
+                'bank_account_id' => 0,
+                'supplier_payment_id' => 0,
+                'exchange_rate_id' => $exchange_rate_id,
+                'supplier_type'=> 2,
+                'entry_id' => $journal['entry']->id
+            ];
+            $this->financeService->saveSupplierLedger($supplier_ledger, 2); 
         }
+
+        return $journal;
     }
 
     public function grnSlip($id)

@@ -269,8 +269,15 @@
                                                         </tr>
                                                         <template v-for="(group,i) in report_data.expense_ledger_data">
                                                             <tr v-for="(ledger,k) in group.ledgers" :key="i+'_1_'+k" v-if="group.expand">
-                                                                <td style="border-right: none;border-bottom: none;cursor: pointer;" class="text-primary" @click="showLedger(ledger)" :style="k !== 0 ? 'border-top: none;' : ''">{{ ledger.code }}</td>
-                                                                <td style="border-bottom: none;border-left: none;cursor: pointer;" class="text-primary" @click="showLedger(ledger)" :style="k !== 0 ? 'border-top: none;' : ''">{{ ledger.name }}</td>
+                                                                <template v-if="['501010301','5020101','5020201'].includes(ledger.code)">
+                                                                    <td style="border-right: none;border-bottom: none;" :class="parseInt(report_data.unit_id) === -1 ? 'text-primary ledger-text' : ''" @click="parseInt(report_data.unit_id) === -1 ? showLedger(ledger) : null" :style="k !== 0 ? 'border-top: none;' : ''">{{ ledger.code }}</td>
+                                                                    <td style="border-bottom: none;border-left: none;" :class="parseInt(report_data.unit_id) === -1 ? 'text-primary ledger-text' : ''" @click="parseInt(report_data.unit_id) === -1 ? showLedger(ledger) : null" :style="k !== 0 ? 'border-top: none;' : ''">{{ ledger.name }}</td>
+                                                                </template>
+                                                                <template v-else>
+                                                                    <td style="border-right: none;border-bottom: none;" :class="ledger.code ? 'text-primary ledger-text' : ''" @click="ledger.code ? showLedger(ledger) : null" :style="k !== 0 ? 'border-top: none;' : ''">{{ ledger.code }}</td>
+                                                                    <td style="border-bottom: none;border-left: none;" :class="ledger.code ? 'text-primary ledger-text' : ''" @click="ledger.code ? showLedger(ledger) : null" :style="k !== 0 ? 'border-top: none;' : ''">{{ ledger.name }}</td>
+                                                                </template>
+
                                                                 <td style="text-align: right;white-space: nowrap;border-right: none;border-bottom: none;border-top: none;"
                                                                     v-for="(month,j) in report_data.months"
                                                                     :key="i+'_'+j+'_'+k" :style="k !== 0 ? 'border-left: none;' : ''">
@@ -480,4 +487,5 @@ th, td{
 .table-bordered th, .table-bordered td {
     border: 1px solid #888;
 }
+.ledger-text{cursor: pointer;}
 </style>

@@ -96,7 +96,7 @@ class ServiceBillMonitoringController extends Controller
                 $data['message'] = 'Accounts Head Not Found';
                 return $data;
             }
-            $units = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+            $units = DB::table('hr_unit')->pluck('hr_unit_short_name', 'hr_unit_id');
             // supplier info
             $supplierModal = collect($getBill)->where('supplier_id', '>', 0)->where('supplier_type', '!=', "App\Models\Transport\TrVehicle")->groupBy('supplier_type', true)
                 ->map(function($s){
@@ -276,6 +276,7 @@ class ServiceBillMonitoringController extends Controller
                 $q->payment_issue = $payment_issue;
                 $q->sup_name = (int)$q->supplier_id > 0 && isset($supplierList[$q->supplier_type]) && isset($supplierList[$q->supplier_type][$q->supplier_id])?$supplierList[$q->supplier_type][$q->supplier_id]:null;
                 $q->sup_name_filter = $q->sup_name == null?'(Blank)':$q->sup_name;
+                $q->unit_name_filter = $q->unit_name == null?'(Blank)':$q->unit_name;
                 $q->payable_issue_filter = $q->payable_issue == ''?'(Blank)':$q->payable_issue;
                 $q->payment_issue_filter = $q->payment_issue == ''?'(Blank)':$q->payment_issue;
                 $q->payable_journal_filter = $q->payable_journal == ''?'(Blank)':$q->payable_journal->code;
@@ -304,7 +305,7 @@ class ServiceBillMonitoringController extends Controller
         ];
         $result['invNoList'] = collect($getBill)->sortBy('invoice_no')->pluck('invoice_no')->unique()->values()->toArray();
         $result['codeList'] = collect($getBill)->sortBy('code')->pluck('code')->unique()->values()->toArray();
-        $result['unitList'] = collect($getBill)->sortBy('unit_name')->pluck('unit_name')->unique()->values()->toArray();
+        $result['unitList'] = collect($getBill)->sortBy('unit_name')->pluck('unit_name_filter')->unique()->values()->toArray();
         $result['billCategoryList'] = collect($getBill)->sortBy('bill_category')->pluck('bill_category')->unique()->values()->toArray();
         $result['acHeadList'] = collect($getBill)->sortBy('ac_head')->pluck('ac_head')->unique()->values()->toArray();
         $result['supList'] = collect($getBill)->sortBy('sup_name')->pluck('sup_name_filter')->unique()->values()->toArray();
@@ -319,11 +320,10 @@ class ServiceBillMonitoringController extends Controller
     {
         $data['type'] = 'error';
         try {
-            // dd($request->all());
             $filter = $request->search;
             $getBill = collect($request->bill_list);
             if(isset($filter['unit_name']) && $filter['unit_name'] != null && count($filter['unit_name']) > 0){
-                $getPo = collect($getBill)->whereIn('unit_name', $filter['unit_name']);
+                $getBill = collect($getBill)->whereIn('unit_name_filter', $filter['unit_name']);
             }
             if(isset($filter['invoice_no']) && $filter['invoice_no'] != null && count($filter['invoice_no']) > 0){
                 $getBill = collect($getBill)->whereIn('invoice_no', $filter['invoice_no']);

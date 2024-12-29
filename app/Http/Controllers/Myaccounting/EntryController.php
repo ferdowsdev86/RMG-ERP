@@ -75,6 +75,92 @@ class EntryController extends Controller
         );
     }
 
+    public function custom_qry(){
+        $qry = SupplierLedgers::whereNull('coa_id')
+        ->where('entry_id', '>', 0)
+        //->whereIn('id', [60956, 60955, 60954])
+        ->orderBy('created_at', 'desc')
+        ->get();
+        $arr = [];
+        $sl = 1;
+        foreach($qry as $ftc){
+            $items = EntryItem::whereEntryId($ftc->entry_id);
+            if($ftc->debit > 0){
+                $items = $items->where('amount', $ftc->debit)->where('debit_credit', 'D');
+            }
+
+            if($ftc->credit > 0){
+                $items = $items->where('amount', $ftc->credit)->where('debit_credit', 'C');
+            }
+
+            $items = $items->first();
+
+            if($items){
+                SupplierLedgers::where('id', $ftc->id)->update([
+                    'coa_id' => $items->chart_of_account_id
+                ]);
+                $sl++;
+            }            
+
+            $arr[] = [
+                'id' => $ftc->id,
+                'entry_id' => $ftc->entry_id,
+                'debit' => $ftc->debit,
+                'credit' => $ftc->credit,
+                'coa_id' => $items ? $items->chart_of_account_id : '',
+                'type' => $items ? $items->debit_credit : '',
+            ];
+        }
+
+        return $sl;
+
+        // "id": 47407,
+        // "supplier_id": "253",
+        // "supplier_payment_id": "0",
+        // "date": "2024-12-28",
+        // "exchange_rate_id": "3",
+        // "opening_balance": "-147464",
+        // "debit": "60500",
+        // "credit": "0",
+        // "closing_balance": "-207964",
+        // "payment_type": "cash",
+        // "bank_account_id": "0",
+        // "payment_details": "Bill Settlement",
+        // "notes": " Bill Settlement :: [Bill NO:: 7028]",
+        // "created_by": "368",
+        // "updated_by": null,
+        // "created_at": "2024-12-27T22:23:24.000000Z",
+        // "updated_at": "2024-12-27T22:23:24.000000Z",
+        // "deleted_at": null,
+        // "supplier_type": "6",
+        // "entry_id": "104014",
+        // "coa_id": null
+
+        // $qry = DB::table('pms.supplier_ledgers as sl')
+        // ->join('pms.entries as e', 'e.id', 'sl.entry_id')
+        // ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+        // ->select(
+        //     'sl.id as sl_id',
+        //     'sl.debit as sl_debit',
+        //     'sl.credit as sl_credit',
+        //     'ei.amount',
+        //     'ei.chart_of_account_id as coa_id',
+        //     'e.debit as e_debit',
+        //     'e.credit as e.credit',
+        //     'sl.entry_id as sl_entry',
+        //     'ei.entry_id as ei_entry',
+        //     'e.id as e_entry',
+        // )
+        // ->where('e.is_manual', 1)
+        // ->where('sl.entry_id', '>', 0)
+        // ->whereNull('sl.coa_id')
+        // ->orderBy('e.id', 'desc')
+        // ->limit(20)
+        // ->get(); 
+        //SupplierLedgers:: with(['items'])->whereNull('coa_id')->get();
+        return $arr;
+    }
+
     public function unit2entries(){
         $qry = EntryItem::whereNull('unit_id')->latest()->get(['id', 'cost_centre_id', 'entry_id']);
         $effected_rows = 0;
@@ -551,12 +637,7 @@ class EntryController extends Controller
                     if(count($request->combine_supplier_id) > 0){
                         for($fcc = 0; $fcc < count($request->combine_supplier_id); $fcc++) {
                             if($request->combine_supplier_id[$fcc]){
-                                //$combine_supplier_type = $request->combine_supplier_type[$fcc];
-                                //if($combine_supplier_type == 11){
-                                    $uInfo = FCLCustomer::find($request->combine_supplier_id[$fcc]);
-                                // } else if($combine_supplier_type == 14){
-                                //     $uInfo = ReceivableLocalSupplier::find($request->combine_supplier_id[$fcc]);
-                                // }
+                                $uInfo = FCLCustomer::find($request->combine_supplier_id[$fcc]);
                                 if($uInfo){
                                     $json_data[] = [
                                         'Customer Name' => $uInfo['name']
@@ -570,7 +651,6 @@ class EntryController extends Controller
                         for($emp = 0; $emp < count($request->employee_id); $emp++) {
                             if($request->employee_id[$emp]){                                
                                 $uInfo = User::find($request->employee_id[$emp]);
-                                //dd($uInfo->name);
                                 if($uInfo){
                                     $json_data[] = [
                                         'Employee Name' => $uInfo['name']
@@ -742,6 +822,7 @@ class EntryController extends Controller
                             $qry->credit = $v_credit;
                             $qry->closing_balance = $closing_balance;
                             $qry->notes = $request->notes;
+                            $qry->coa_id = $request->chart_of_account_id[$fccc];
                             $qry->save();    
                         }
                     }
@@ -770,6 +851,7 @@ class EntryController extends Controller
                             $qry->credit = $v_credit;
                             $qry->closing_balance = $closing_balance;
                             $qry->notes = $request->notes;
+                            $qry->coa_id = $request->chart_of_account_id[$ofrs];
                             $qry->save();    
                         }
                     }
@@ -798,6 +880,7 @@ class EntryController extends Controller
                             $qry->credit = $v_credit;
                             $qry->closing_balance = $closing_balance;
                             $qry->notes = $request->notes;
+                            $qry->coa_id = $request->chart_of_account_id[$scs];
                             $qry->save();    
                         }
                     }
@@ -828,6 +911,7 @@ class EntryController extends Controller
                             $qry->credit = $v_credit;
                             $qry->closing_balance = $closing_balance;
                             $qry->notes = $request->notes;
+                            $qry->coa_id = $request->chart_of_account_id[$gsi];
                             $qry->save();
 
                             //ocl ref inv
@@ -894,6 +978,7 @@ class EntryController extends Controller
                             $qry->credit = $v_credit;
                             $qry->closing_balance = $closing_balance;
                             $qry->notes = $request->notes;
+                            $qry->coa_id = $request->chart_of_account_id[$utid];
                             $qry->save();    
                         }
                     }
@@ -922,6 +1007,7 @@ class EntryController extends Controller
                             $qry->credit = $v_credit;
                             $qry->closing_balance = $closing_balance;
                             $qry->notes = $request->notes;
+                            $qry->coa_id = $request->chart_of_account_id[$utid];
                             $qry->save();    
                         }
                     }
@@ -950,6 +1036,7 @@ class EntryController extends Controller
                             $qry->credit = $v_credit;
                             $qry->closing_balance = $closing_balance;
                             $qry->notes = $request->notes;
+                            $qry->coa_id = $request->chart_of_account_id[$utid];
                             $qry->save();    
                         }
                     }
@@ -979,6 +1066,7 @@ class EntryController extends Controller
                             $qry->credit = $v_credit;
                             $qry->closing_balance = $closing_balance;
                             $qry->notes = $request->notes;
+                            $qry->coa_id = $request->chart_of_account_id[$vi];
                             $qry->save();    
                         }
                     }

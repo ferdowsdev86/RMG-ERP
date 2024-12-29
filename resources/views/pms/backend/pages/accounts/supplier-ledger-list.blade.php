@@ -86,6 +86,16 @@ if(isset($selected_supplier->name)){
 											</div>
 										</div>
 
+										<div class="col-md-3 col-sm-6">
+											<label for="coa">{{ __('Ledger')}}:</label>
+											<select name="coa" id="coa" class="form-control rounded">
+												<option value="{{ null }}">{{ __('Select One') }}</option>
+												@foreach($ledgerHeads as $key => $ledgerHead)
+												<option value="{{ $ledgerHead->coa_id }}" @if($coa == $ledgerHead->coa_id) selected @endif>[{{ $ledgerHead->coa->code }}] {{ $ledgerHead->coa->name }}</option>
+												@endforeach
+											</select>
+										</div>
+
 										<div class="col-md-2 col-sm-6">
 											<p class="mb-1 font-weight-bold"><label for="searchRequisitonBtn"></label>
 											</p>

@@ -1321,6 +1321,8 @@ class GRNStockInController extends Controller
             ];
             $this->financeService->saveSupplierLedger($supplier_ledger, 2); 
         }
+
+        return $journal;
     }
 
     public function grnSlip($id)

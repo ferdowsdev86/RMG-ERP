@@ -34,10 +34,15 @@
                             </div>
                         </div>
                         <div class="col-sm-2 pr-0">
-                            <!-- <div class="form-group has-float-label">
-                                <v-select v-model="fields.unit_ids" :options="attributes.units" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" class="form-v-select" placeholder="Choose invoice..." id="invoice" multiple></v-select>
+                            <div class="form-group has-float-label">
+                                <v-select v-model="fields.invoice_ids" :filterable="false" :options="invoice_list" label="invoice_no"
+                                    :reduce="(invoice) =>invoice.id" id="invoice_id" @search="onInvoiceSearch" @input="setData()" placeholder="Search invoice No. ..." multiple>
+                                    <template slot="no-options">
+                                        Type to search Invoice No. ...
+                                    </template>
+                                </v-select>
                                 <label for="invoice">Invoice</label>
-                            </div> -->
+                            </div>
                         </div>
                         <div class="col-md-2 pr-0">
                             <div class="form-group m-0 has-float-label select-search-group mb-3">
@@ -82,9 +87,9 @@
                     <div class="panel-heading">
                         <div class="row">
                             <div class="col-3">
-                                <p v-if="fields.bill_type_id == 1">Details</p>
+                                <p v-if="fields.bill_type_id == 1 || base_result.ac_head_info.length > 1">Details</p>
                                 <p v-else>
-                                   A/C Head: {{ base_result.ac_head_info.code }} - {{ base_result.ac_head_info.name }} 
+                                   A/C Head: {{ base_result.ac_head_info[0].code }} - {{ base_result.ac_head_info[0].name }} 
                                 </p>
                             </div>
                             
@@ -150,7 +155,7 @@
                                                     <i @click="toggleFilterModal('sup_name', result.supList, $event)" class="las la-filter f-16"></i>
                                                 </b>
                                             </th>
-                                            <th v-if="fields.bill_type_id == 1" nowrap class="vertical-align" width="120">
+                                            <th v-if="fields.bill_type_id == 1 || base_result.ac_head_info.length > 1" nowrap class="vertical-align" width="120">
                                                 <b :class="search.ac_head != null && search.ac_head.length > 0?'text-success':'text-default'">
                                                     A/C Head
                                                     <i @click="toggleFilterModal('ac_head', result.acHeadList, $event)" class="las la-filter f-16"></i>
@@ -187,25 +192,25 @@
                                     <tbody class="xyz-body">
                                         <template v-if="result.billList && result.billList.length > 0" v-for="(bill, r) in result.billList">
                                             <tr>
-                                                <td class="text-left">{{ bill.unit_name }}</td>
+                                                <td nowrap class="text-left">{{ bill.unit_name }}</td>
                                                 <td nowrap class="text-center">{{ bill.invoice_no }}</td>
                                                 <td class="text-center">{{ bill.code }}</td>
-                                                <td class="text-center">{{ bill.bill_of_date }}</td>
+                                                <td nowrap class="text-center">{{ bill.bill_of_date }}</td>
                                                 <td class="text-center">{{ (bill.created_at) }}</td>
                                                 <td class="text-center">{{ bill.amount }}</td>
                                                 <td class="text-center">{{ bill.bill_category }}</td>
                                                 <td class="text-center">{{ bill.sup_name }}</td>
-                                                <td v-if="fields.bill_type_id == 1" class="text-left">{{ bill.ac_head }}</td>
+                                                <td v-if="fields.bill_type_id == 1 || base_result.ac_head_info.length > 1" class="text-left">{{ bill.ac_head }}</td>
                                                 <td class="text-center">{{ bill.payable_issue }}</td>
                                                 <td class="text-center">
                                                     <template v-if="bill.payable_journal && bill.payable_journal.code !== undefined">
                                                         <b class="d-block">{{ bill.payable_journal.code }} [{{ bill.payable_journal.amount }}]</b>
-                                                        <template v-for="(items, key) in bill.payable_journal.items">
+                                                        <p v-for="(items, key) in bill.payable_journal.items" class="nowrap">
                                                             [{{key}}]
                                                             <template v-for="item in items">
                                                                 <span>{{item.code }}-{{item.name}}</span>
                                                             </template>
-                                                        </template>
+                                                        </p>
                                                     </template>
                                                     <p v-else></p>
                                                 </td>
@@ -213,12 +218,12 @@
                                                 <td class="text-center">
                                                     <template v-if="bill.payment_journal && bill.payment_journal.code !== undefined">
                                                         <b class="d-block">{{ bill.payment_journal.code }} [{{ bill.payment_journal.amount }}]</b>
-                                                        <template v-for="(items, key) in bill.payment_journal.items">
+                                                        <p v-for="(items, key) in bill.payment_journal.items" class="nowrap">
                                                             [{{key}}]
                                                             <template v-for="item in items">
                                                                 <span>{{item.code }}-{{item.name}}</span>
                                                             </template>
-                                                        </template>
+                                                        </p>
                                                     </template>
                                                     <p v-else></p>
                                                 </td>
@@ -312,8 +317,10 @@
                 top_header_expand: true,
                 itemListFlag: false,
                 resultFlag: false,
+                invoice_list: [],
                 fields: {
                     unit_ids:[],
+                    invoice_ids:[],
                     bill_date_from:null,
                     bill_date_to:null,
                     bill_entry_date_from:null,
@@ -391,13 +398,41 @@
                 // Join the grouped dates with commas and return the final formatted string
                 return groupedDates.join(',');
             },
+            onInvoiceSearch(search, loading) {
+                if (search.length && search.length > 2) {
+                    clearTimeout(this.delayTimeout);
+                    this.delayTimeout = setTimeout(() => {
+                        loading(true);
+                        this.invoice_list = [];
+                        axios.get(`/accounting/supports/invoice-seach?search_text=${search}&unit_ids=${this.fields.unit_ids}&bill_type_id=${this.fields.bill_type_id}`)
+                            .then((response) => {
+                                this.invoice_list = response.data;
+                            })
+                            .catch((error) => {
+                                console.log(error);
+                                this.errors = true;
+                            })
+                            .finally(() => {
+                                loading(false);
+                            });
+                    }, 1000);
+                }
+            },
+            setData()
+            {
+                // 
+            },
             async getReports() {
                 let flag = 0;
-                if(this.fields.bill_type_id == null || this.fields.bill_type_id == ''){
+                if((this.fields.bill_type_id == null || this.fields.bill_type_id == '') && (this.fields.invoice_ids == null || this.fields.invoice_ids.length == 0)){
                     $.notify('Please Select Bill type')
                     return ;
                 }
                 
+                if(this.fields.invoice_ids != null && this.fields.invoice_ids.length  > 0){
+                    flag = 1;
+                }
+
                 if(this.fields.bill_date_from != null && this.fields.bill_date_to != null){
                     flag = 1;
                 }
@@ -410,6 +445,7 @@
                     $.notify('Please Select Date/Entry Date Option')
                     return ;
                 }
+                this.top_header_expand = false;
                 this.resetFilterModal();
                 this.resultFlag = true;
                 this.itemListFlag = true;
@@ -753,5 +789,8 @@
         background:#ffed4a;
         color: #fff;
         border-color: #ffed4a;
+    }
+    .nowrap {
+        white-space: nowrap;
     }
 </style>

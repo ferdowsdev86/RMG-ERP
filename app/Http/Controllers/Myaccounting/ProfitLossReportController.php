@@ -98,7 +98,6 @@ class ProfitLossReportController extends Controller
                 COALESCE(ROUND(ABS(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount))),0), 0) as amount
             ")
             ->whereIn('ei.chart_of_account_id', $expense_ledgers->pluck('id')->toArray())
-            ->whereNotIn('ei.cost_centre_id', $common_cost_centers)
             ->whereBetween('e.date', [$startDate, $endDate])
             ->when(!empty($unit_id) && $unit_id != -1, function ($query) use ($unit_id,$common_cost_centers) {
                 $query->where('cc.hr_unit_id', $unit_id)->whereNotIn('ei.cost_centre_id', $common_cost_centers);
@@ -228,11 +227,17 @@ class ProfitLossReportController extends Controller
                     }else{
                         if(!empty($unit_id) && $unit_id != -1)
                         {
-                            $common_expense = isset($common_transactions[$gkey]->amount) ? $common_transactions[$gkey]->amount : 0;
-                            $fcl2_expense = isset($fcl2_transactions[$gkey]->amount) ? $fcl2_transactions[$gkey]->amount : 0;
-                            $ledger_expense_amount = isset($transactions[$gkey]->amount) ? $transactions[$gkey]->amount : 0;
-                            $total_expense_amount = ($common_expense * ($unit_pct_ratio[$unit_id] ?? 0)) + ($fcl2_expense * ($unit_pct_ratio[$unit_id] ?? 0)) + $ledger_expense_amount;
-                            $expense_amount = $month['rate'] > 0 ? round($total_expense_amount / $month['rate']) : 0;
+                            if(in_array($ledger->code,['501010201','501010202']))
+                            {
+                                $expense_amount = isset($transactions[$gkey]->amount) ? ($month['rate'] > 0 ? round($transactions[$gkey]->amount / $month['rate']) : 0) : 0;
+                            }else{
+                                $common_expense = isset($common_transactions[$gkey]->amount) ? $common_transactions[$gkey]->amount : 0;
+                                $fcl2_expense = isset($fcl2_transactions[$gkey]->amount) ? $fcl2_transactions[$gkey]->amount : 0;
+                                $ledger_expense_amount = isset($transactions[$gkey]->amount) ? $transactions[$gkey]->amount : 0;
+                                $total_expense_amount = ($common_expense * ($unit_pct_ratio[$unit_id] ?? 0)) + ($fcl2_expense * ($unit_pct_ratio[$unit_id] ?? 0)) + $ledger_expense_amount;
+                                $expense_amount = $month['rate'] > 0 ? round($total_expense_amount / $month['rate']) : 0;
+                            }
+
                         }else{
                             $expense_amount = isset($transactions[$gkey]->amount) ? ($month['rate'] > 0 ? round($transactions[$gkey]->amount / $month['rate']) : 0) : 0;
                         }

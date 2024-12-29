@@ -3,7 +3,8 @@
         <div class="col-sm-12">
             <div class="panel panel-info">
                 <div class="panel-body">
-                    <div class="row">
+                    
+                    <div class="row filter-form-custom-container">
                         <div class="col-md-3 pb-0">
                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                 <v-select v-model="options.filter.bill_type_id" :options="attributes.billType"
@@ -53,7 +54,9 @@
                         </div>
                     </div>
                     <div class="row">
+                        
                         <div class="col-sm-12 col-md-10">
+                            
                             <div class="btn-group" role="group">
                                 <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm  dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
@@ -61,15 +64,17 @@
                                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
                                     <a v-for="(show_per_page, show_per_page_index) in showPerPage" :key="show_per_page_index" class="dropdown-item" @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
                                 </div>
+                                <div id="filter-button-div"></div>
                             </div>
                             <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm  ml-2"> <i class="la la-refresh"></i> Refresh </a>
+                            
                         </div>
                         <div class="col-sm-12 col-md-2" v-if="bulkApproves && bulkApproves.length > 0">
                             <div class="form-group has-search">
                                 <a href="javascript:void(0)" @click.prevent="actionBulkApprove" class="btn btn-primary btn-sm  ml-2"> <i class="fa fa-paper-plane-o bigger-120"></i> Bulk Approve </a>
                             </div>
                         </div>
-
+                        
                         <!-- <div class="col-sm-12 col-md-2">
                             <div class="form-group has-search">
                                 <span class="fa fa-search form-control-feedback"></span>
@@ -83,7 +88,7 @@
                         <div class="row">
                             <div class="col-sm-12 col-md-12">
                                 <div class="table-container">
-                                    <table class="table table-bordered table-sm" id="app-table">
+                                    <table v-if="!isMobile" class="table table-bordered table-sm results-data-table" id="app-table">
                                         <thead>
                                             <tr>
                                                 <th class="text-center table-title" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index" :style="column.type == 'checkbox' ? 'width: 110px;' : ''">
@@ -113,6 +118,7 @@
                                         </thead>
                                         <tbody>
                                             <loader v-if="options.loader" :columns="options.columns" />
+                                            <!-- <template v-else> -->
                                             <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index">
                                                 <td :style="`text-align:${column.textAlign}`" v-for="(column, column_index) in options.columns" :key="column_index">
                                                     <template v-if="column.type === 'sl'">
@@ -186,8 +192,22 @@
                                                     </template>
                                                 </td>
                                             </tr>
+                                            <!-- </template> -->
+                                            
                                         </tbody>
                                     </table>
+                                    <template v-else v-for="(row, index) in options.responseData" >
+                                        <BillCard 
+                                            :bill="row" 
+                                            :dateFormat="dateFormat" 
+                                            :confirmBillReceive="confirmBillReceive" 
+                                            :viewBillReceive="viewBillReceive" 
+                                            :index= options.responseData.indexOf(row) 
+                                            :key="index"
+                                        >
+                                        </BillCard>
+                                    </template>
+                                    
                                 </div>
                             </div>
                         </div>
@@ -391,7 +411,7 @@
                     <form id="sampleModal">
                         <div class="modal-body" style="padding: 0px 15px;">
                             <div class="container">
-                                <table class="table table-bordered table-sm">
+                                <table class="table table-bordered table-sm ">
 
                                     <tbody>
                                         <tr>
@@ -549,9 +569,11 @@
 import InsuranceSubmissionReport from "./InsuranceSubmissionReport.vue";
 import CNFChargeExportReport from "./CNFChargeExportReport.vue";
 import CNFChargeImportReport from "./CNFChargeImportReport.vue";
+import BillCard from "./BillCard.vue";
+
     export default {
         name: "billAprovel",
-        components: {InsuranceSubmissionReport,CNFChargeExportReport,CNFChargeImportReport},
+        components: {InsuranceSubmissionReport,CNFChargeExportReport,CNFChargeImportReport, BillCard},
         data() {
             return {
                 confirmButton: false,
@@ -733,10 +755,14 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                     },
                 },
                 checkAll: false,
+                isMobile: false,
             };
         },
         props: ["attributes"],
         created() {
+            if (window.innerWidth < 768) {
+                this.isMobile = true;
+            }
             this.getUser = this.attributes.getUser;
             this.supplierList = this.attributes.supplier;
             this.billTypeList = this.attributes.billType;
@@ -843,6 +869,7 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                 await axios
                     .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter) })
                     .then((res) => {
+                        
                         this.options.responseData = res.data.data.map(_data => {
                             _data.checked = false;
 
@@ -855,6 +882,15 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                     .catch((err) => {
                         console.log(err);
                     });
+                    // .finally(() => {
+                    //     if (window.innerWidth < 768){
+                    //         const cardContainer = customMobileTableBillApproval(document.body.innerHTML);
+                    //         document.querySelector('.results-data-table').innerHTML = cardContainer.innerHTML;
+
+                    //         // Reattch event listener
+
+                    //     }
+                    // });
             },
             setOrderable(orderBy, orderDir) {
                 this.options.request.orderBy = orderBy;

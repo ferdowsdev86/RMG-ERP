@@ -3,7 +3,7 @@
         <div class="col-md-12">
             <div class="panel panel-info">
                 <div class="panel-body">
-                    <div class="row">
+                    <div class="row filter-form-custom-container">
                         <div class="col-md-2">
                             <div class="form-group has-float-label">
                                 <v-select multiple
@@ -46,7 +46,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="row mt-3">
+                    <div class="row mt-3 filter-form-custom-container">
                         <div class="col-md-2">
                             <div class="form-group has-float-label">
                                 <input type="text" id="cheque_no" v-model="options.filter.cheque_no" class="form-control">
@@ -96,6 +96,7 @@
                                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
                                     <a v-for="(show_per_page, show_per_page_index) in showPerPage" :key="show_per_page_index" class="dropdown-item" @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
                                 </div>
+                                <div id="filter-button-div"></div>
                             </div>
                             <a :href="`${this.dataUrl}?${queryString}&excel=download`" target="_blank"
                                 class="btn btn-success btn-sm ml-2">
@@ -106,9 +107,10 @@
                                 <i class="las la-file-pdf"></i> Pdf
                             </a>
                             <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm  ml-2"> <i class="la la-refresh"></i> Refresh </a>
+                            
                         </div>
 
-                        <div class="col-sm-12 col-md-6" style="display: flex;justify-content: end;align-items: baseline;">
+                        <div class="col-sm-12 col-md-6 custom-section-bottom-mobile" style="display: flex;justify-content: end;align-items: baseline;">
 
                             <div class="form-group mr-3">
                                 <button type="button" class="btn btn-sm btn-success mr-3 text-white" v-if="approvalData.ids.length" @click="changeApprovalStatus(1)"><i class="fa fa-check-circle"></i> Approve All <span class="badge badge-light">{{ approvalData.ids.length }}</span></button>
@@ -124,7 +126,7 @@
                                 <input type="search" class="form-control border-primary search-input" v-model.trim="options.request.search" autofocus placeholder="Type here to search..." />
                                 <!--<span class="fa fa-times form-control-clear"></span>-->
                             </div>
-
+                            
                         </div>
                     </div>
                     <br/>

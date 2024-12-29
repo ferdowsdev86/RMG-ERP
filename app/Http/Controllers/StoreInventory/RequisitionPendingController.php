@@ -35,15 +35,9 @@ class RequisitionPendingController extends Controller
 
         $data = [];
         $users = [];
-        $initialInventory->groupBy('oca')->map(function ($pOca) use (&$data, $requisitions, $issues, $articles, &$users, $units) {
-                
-            $_data = $pOca->first();
-            // $pOca->first();
+        $initialInventory->map(function ($pOca) use (&$data, $requisitions, $issues, $articles, &$users, $units) {
+            $_data = $pOca;
             $_data->unit = $units[$_data->unit_id]['hr_unit_short_name'];
-            $_data->total_yds = (float)$pOca->sum('inv_yds');
-            $_data->total_roll_count = $pOca->count();
-            $_data->inventory = (float)$pOca->sum('remaining_qty');
-            $_data->is_inventory = $_data->inventory > 0;
             $_data->inv_created_by = $_data->created_by;
             $_data->inv_created_at = $_data->created_at;
             if (!array_search($_data->created_by, $users)) {
@@ -69,7 +63,9 @@ class RequisitionPendingController extends Controller
             $_data->article = isset($articles[$_data->art_id]) ? $articles[$_data->art_id]->art_name : '';
             $_data->inv_percent = 100;
 
-            $_data->req_percent = $_data->inventory > 0 ? 100 - (($_data->inventory - $_data->req_qty) / $_data->inventory) * 100 : 0;
+            $_data->req_percent = $_data->inventory > 0 ? 
+            100 - (((float)$_data->inventory - (float)$_data->req_qty) / (float)$_data->inventory) * 100 
+            : 0;
 
             if ((int)$_data->req_percent == 0) {
                 $_data->req_status = 'pending';
@@ -95,19 +91,18 @@ class RequisitionPendingController extends Controller
                 $_data->iss_badge = 'badge-success';
             }
 
-            // unset($_data->unit_id);
             unset($_data->roll_no);
-            // unset($_data->order_id);
-            // unset($_data->aw_clr_id);
-            // unset($_data->art_id);
             unset($_data->inv_yds);
             unset($_data->oca);
             unset($_data->goca);
             unset($_data->shade);
             unset($_data->shrinkage_group);
 
+            $_data->checked = false;
+
             $data[] = $_data;
         });
+
         unset($pendingRolls);
 
         $users = DB::table('users')->select('name', 'id')->whereIn('id', $users)->get()->keyBy('id');
@@ -168,12 +163,23 @@ class RequisitionPendingController extends Controller
                 "i.qty as inv_qty",
                 "i.remaining_qty",
                 "i.created_by", 
-                "i.created_at"
+                "i.created_at",
+                DB::raw("DATE_FORMAT(MAX(fws.created_at), '%e %M, %Y') as shade_shrinkage_date"),
+                DB::raw("SUM(f.inv_yds) as total_yds"),
+                DB::raw("COUNT(f.id) as total_roll_count"),
+                DB::raw("FORMAT(SUM(i.remaining_qty), 2) as inventory"),
+                DB::raw("CASE WHEN COUNT(i.remaining_qty) > 0 THEN true ELSE false END as is_inventory")
             )
             ->leftJoin('mbm_store_inventory.st_inventory as i', 'i.roll', 'f.roll_no')
             ->leftJoin('mbm_store_inventory.gate_in as g', 'g.id', 'f.gi_id')
             ->leftJoin('mr_order_entry as o', 'o.order_id', 'f.order_id')
+            ->leftJoin('mbm_store_inventory.fabric_wash_shrinkages as fws', 'fws.fcr_id', '=', 'f.id') 
             ->whereIn('f.unit_id', auth()->user()->unit_permissions())
+            ->groupBy(
+                DB::raw("CONCAT_WS('-', f.order_id, f.aw_clr_id, f.art_id)")
+            )
+            ->havingRaw("MAX(fws.created_at) IS NOT NULL")
+            ->orderBy(DB::raw('MAX(fws.created_at)'), 'DESC')
             ->orderBy('f.created_at', 'DESC')
             ->get();
     }

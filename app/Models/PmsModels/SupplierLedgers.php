@@ -4,7 +4,9 @@ namespace App\Models\PmsModels;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Models\PmsModels\Accounts\BankAccount;
+use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\PmsModels\Accounts\Entry;
+use App\Models\PmsModels\Accounts\EntryItem;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class SupplierLedgers extends Model
@@ -41,6 +43,15 @@ class SupplierLedgers extends Model
     public function entry()
     {
         return $this->belongsTo(Entry::class,'entry_id','id');
+    }
+
+    public function items()
+    {
+        return $this->belongsTo(EntryItem::class,'entry_id','entry_id');
+    }
+
+    public function coa(){
+        return $this->belongsTo(ChartOfAccount::class, 'coa_id', 'id');
     }
 
     public function relSupplierPayment()

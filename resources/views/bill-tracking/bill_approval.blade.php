@@ -30,8 +30,35 @@
 @endsection
 @push('js')
 <script type="text/javascript">
+
     $(document).ready(function(){
-        $('body').addClass('sidebar-main');
+        $('body').addClass('sidebar-main-menu');
+
+        if (window.innerWidth < 768){
+            console.log('mobile');
+
+            // Hide the filters
+            const filterForm = document.querySelectorAll('.filter-form-custom-container');
+            filterForm.forEach(item => {
+                item.style.display = 'none';
+            })
+            // Create a button for toggling the filter form
+            const filterButton = document.createElement('button');
+            filterButton.type = 'button';
+            filterButton.className = 'btn btn-primary btn-sm ml-3';
+            filterButton.innerHTML = '<i class="fa fa-filter"></i>Filter';
+            filterButton.style.color = 'white';
+            filterButton.addEventListener('click', () => {
+                const filterForm = document.querySelectorAll('.filter-form-custom-container');
+                    filterForm.forEach(item => {
+                    item.style.display = item.style.display === 'none' ? 'block' : 'none';
+                })
+            });
+
+            const buttonDiv = document.getElementById('filter-button-div');
+            buttonDiv.appendChild(filterButton);
+        }
+
     });
 </script>
 @endpush

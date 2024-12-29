@@ -25,8 +25,13 @@ class ServiceBillMonitoringController extends Controller
                 ->select('br.id', 'br.bill_receive_type', 'br.unit_id', 'br.invoice_no', 'br.amount', 'br.supplier_id', 'br.supplier_type', 'br.status', 'br.bill_of_date', 'br.cost_center', 'br.expense_head', 'br.created_at', 'br.code', 'br.transport_bill_type',
                     DB::raw('CASE WHEN br.supplier_id IS NULL OR br.supplier_id = 0 THEN "Direct" ELSE "Payable" END as bill_category'),
                 )
-                ->whereIn('br.status', [7,9,16])
-                ->where('br.bill_receive_type', $request->bill_type_id);
+                ->whereIn('br.status', [7,9,16]);
+            if(!empty($request->bill_type_id)){
+                $getBillQuery->where('br.bill_receive_type', $request->bill_type_id);
+            }
+            if(!empty($request->invoice_ids) && count($request->invoice_ids) > 0){
+                $getBillQuery->whereIn('br.id', $request->invoice_ids);
+            }
             if(!empty($request->bill_date_from) && !empty($request->bill_date_to)){
                 $getBillQuery->whereBetween('bill_of_date', [$request->bill_date_from, $request->bill_date_to]);
             }
@@ -35,6 +40,10 @@ class ServiceBillMonitoringController extends Controller
                     ->whereDate('created_at', '<=', $request->bill_entry_date_to);
             }
             $getBill = $getBillQuery->get();
+            if(count($getBill) == 0){
+                $data['message'] = 'No Bill Found';
+                return $data;
+            }
             // dd($getBill);
             $getBillIds = collect($getBill)->pluck('id')->unique();
             if(count($getBillIds) > 0){
@@ -87,12 +96,21 @@ class ServiceBillMonitoringController extends Controller
             }else{
                 $getTransportBill = [];
             }
-            $billACHead = DB::table('mbm_bt.bill_type as bt')
+            // bill type
+            if(!empty($request->bill_type_id)){
+                $billType[] = $request->bill_type_id; 
+            }else{
+                $billType = collect($getBill)->pluck('bill_receive_type')->filter()->unique()->values();
+            }
+            
+            $getBillACHead = DB::table('mbm_bt.bill_type as bt')
                 ->select('bt.id', 'coa.code', 'coa.name', 'bt.coa_id')
                 ->leftJoin('pms.chart_of_accounts as coa', 'bt.coa_id', 'coa.id')
-                ->where('bt.id', $request->bill_type_id)
-                ->first();
-            if($request->bill_type_id != 1 && $billACHead == null){
+                ->whereIn('bt.id', $billType)
+                ->get()
+                ->keyBy('id');
+            
+            if((!empty($request->bill_type_id) && $request->bill_type_id != 1) && count($getBillACHead) == 0){
                 $data['message'] = 'Accounts Head Not Found';
                 return $data;
             }
@@ -116,13 +134,14 @@ class ServiceBillMonitoringController extends Controller
             }
             
             // prepare data
-            collect($getBill)->map(function($q)use($getEntries, $getSupInfo, $getTransportBill, $billACHead, $units, $supplierList){
+            collect($getBill)->map(function($q)use($getEntries, $getSupInfo, $getTransportBill, $getBillACHead, $units, $supplierList){
                 $payable_journal = '';
                 $payment_journal = '';
                 $payable_issue = '';
                 $payment_issue = '';
                 $payableAmount = 0;
                 $paymentAmount = 0;
+                $billACHead = $getBillACHead[$q->bill_receive_type]??'';
                 $q->ac_head = $billACHead->code.'-'.$billACHead->name;
                 $q->unit_name = $units[$q->unit_id]??null;
                 if($q->supplier_type == 'App\Models\Transport\TrVehicle'){
@@ -287,7 +306,7 @@ class ServiceBillMonitoringController extends Controller
             // dd($getBill);
             $result = $this->getBillResultData($getBill);
             $result['billList'] = $getBill->values();
-            $result['ac_head_info'] = $billACHead;
+            $result['ac_head_info'] = array_values($getBillACHead->toArray());
 
             $data['type'] = 'success';
             $data['values'] = $result;
@@ -362,5 +381,24 @@ class ServiceBillMonitoringController extends Controller
             $data['message'] = $e->getMessage();
         }
         return response()->json($data);
+    }
+
+    public function invSearch(Request $request)
+    {
+        if(empty($request->search_text)){
+            return [];
+        }
+        $getBillQuery = DB::table('mbm_bt.bill_receive')
+            ->select('invoice_no', 'id')
+            ->where('invoice_no', 'LIKE', '%'.$request->search_text.'%');
+        if(!empty($request->unit_ids) && count($request->unit_ids) > 0){
+            $getBillQuery->whereIn('unit_id', $request->unit_ids);
+        }
+        if(!empty($request->bill_type_id) && $request->bill_type_id != "null" && count($request->bill_type_id) > 0){
+            $getBillQuery->whereIn('bill_receive_type', $request->bill_type_id);
+        }
+
+        $getBill = $getBillQuery->limit(20)->get();
+        return $getBill;
     }
 }

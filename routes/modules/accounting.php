@@ -357,4 +357,9 @@ Route::group(['prefix' => 'accounting/supports', 'namespace' => 'Myaccounting\Su
     Route::get('po_ijo_check', 'PoIjoCheckController@index');
     Route::get('po_ijo_check_report', 'PoIjoCheckController@reports');
     Route::post('po_ijo_check_report_filter', 'PoIjoCheckController@filterPoIjos');
+    // bill monitoring 
+    Route::get('bill-monitoring-check', 'ServiceBillMonitoringController@index');
+    Route::get('bill-monitoring-report', 'ServiceBillMonitoringController@report');
+    Route::post('bill-monitoring-report-filter', 'ServiceBillMonitoringController@filter');
+
 });

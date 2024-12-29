@@ -28,9 +28,18 @@ use App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
 use App\Models\PmsModels\InventoryModels\InventoryActionControl;
 use App\Models\PmsModels\Accounts\CostCentre;
 use App\Models\Hr\Unit;
+use App\Models\BillTracking\BillReceive;
+use App\Services\Finance\FinanceService;
 
 class GRNStockInController extends Controller
 {
+    protected $financeService;
+    public function __construct(FinanceService $financeService)
+    {
+        $this->financeService = $financeService;
+        ini_set('zlib.output_compression', 1);
+    }
+
     public function headerColumns($value='')
     {
         return array(
@@ -363,6 +372,21 @@ class GRNStockInController extends Controller
     public function grn_expense_process(){
 
         if(request()->has('nk')){
+            return 3;
+            // $bill = DB::table('mbm_bt.bill_receive as br')
+            // ->join('pms.entry_items as ei', 'ei.source', 'br.id')
+            // ->select(
+            //     'br.id', 
+            //     'br.cost_center as br_cc', 
+            //     'ei.cost_centre_id as ei_cc',
+            //     ''
+            // )
+            // ->whereIn('type', ['Bill Provision','Bill Payable','Bill Settlement'])
+            // ->where('br.cost_center', '>', 0)
+            // ->get();
+
+            // //BillReceive:: with(['getItems'])->where('cost_center', '>', 0)->count();
+            // return $bill;
             $data = [
                 7549,
                 7990,
@@ -1187,8 +1211,10 @@ class GRNStockInController extends Controller
 
     public function runLedgerQueries($ids, $grn)
     {
+        $exchange_rate_id = $grn->relPurchaseOrder->relQuotation->exchange_rate_id;
         $stockIns = GoodsReceivedItemStockIn::whereIn('id', $ids)->where('is_grn_complete', 'yes')->get();
         $items = [];
+        $supplierLedgers = [];
         if(isset($stockIns[0])){
             foreach($stockIns as $key => $item){
                 $cost_centre_id = $item->relGoodsReceivedItems->relGoodsReceivedNote->relPurchaseOrder->cost_centre_id;
@@ -1240,6 +1266,16 @@ class GRNStockInController extends Controller
                     'source' => $item->id
                 ]);
 
+                if(isset($item->relPurchaseOrder->relQuotation->supplier_id)){
+                    $supplierId = $item->relPurchaseOrder->relQuotation->supplier_id;
+                    $supplierLedgers[] = [
+                        'supplier_id' => $supplierId,
+                        'amount' => $item->total_amount,
+                        'reference_no' => $item->reference_no
+                    ];
+                }
+                
+
                 // array_push($items, [
                 //     'cost_centre_id' => 2,
                 //     'chart_of_account_id' => (isset($item->relPurchaseOrder->relQuotation->relSuppliers->payable_discount_id) && $item->relPurchaseOrder->relQuotation->relSuppliers->payable_discount_id > 0 ? $item->relPurchaseOrder->relQuotation->relSuppliers->payable_discount_id : accountDefaultSettings()['supplier_payable_discount_account']),
@@ -1256,8 +1292,28 @@ class GRNStockInController extends Controller
             'source_point' => 'pms_grn',
         ];
 
-        return saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GRN', $items, $grn->relPurchaseOrder->relQuotation->exchange_rate_id, 0, 0, 0,
+        $journal = saveLedgerEntries(5, $grn->grn_date, 1, '', 'GRN', $items, $exchange_rate_id, 0, 0, 0,
         getCostCentreCompany($grn->relPurchaseOrder->cost_centre_id),$json_data);
+
+        if(!empty($supplierLedgers)){
+            foreach($supplierLedgers as $supplierLedger){
+                $supplier_ledger = (object)[
+                    'supplier_id' => $supplierLedger['supplier_id'],
+                    'date' => date('Y-m-d', strtotime($grn->grn_date)),
+                    'debit' => 0,
+                    'credit' => $supplierLedger['amount'],
+                    'payment_type' => NULL,
+                    'payment_details' => 'GRN Initiate',
+                    'notes' => "GRN NO :: ".$grn->grn_reference_no.", Stock In Ref :: ". $supplierLedger['reference_no'],
+                    'bank_account_id' => 0,
+                    'supplier_payment_id' => 0,
+                    'exchange_rate_id' => $exchange_rate_id,
+                    'supplier_type'=> 2,
+                    'entry_id' => $journal['entry']->id
+                ];
+                $this->financeService->saveSupplierLedger($supplier_ledger, 2); 
+            }
+        }
     }
 
     public function grnSlip($id)

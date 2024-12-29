@@ -70,6 +70,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     //--------Entries Start-------//
     //Route::post('entries/bank-statement-preview','Myaccounting\EntryController@bank_statement_preview');
+    Route::get('custom-qry','Myaccounting\EntryController@custom_qry');
     Route::post('entries/missing-journal-entry','Myaccounting\EntryController@missing_journal_entries');
     Route::resource('entries','Myaccounting\EntryController');//->middleware('permission:entries|entry-create|entry-view|entry-edit|entry-delete');
     Route::get('unit-2-entries', 'Myaccounting\EntryController@unit2entries');

@@ -22,6 +22,7 @@ Vue.component('group-ledger', require('./../components/Finance/Ledger/Index.vue'
 Vue.component('trial-balance-details', require('./../components/Finance/TrialBalance/Details.vue').default);
 // support
 Vue.component('po-ijo-support', require('./../components/Finance/Support/PoIjo.vue').default);
+Vue.component('bill-monitoring-support', require('./../components/Finance/Support/BillMonitoring.vue').default);
 
 Vue.component('profit-loss-report', require('./../components/Finance/MonthlyBudgetReport/Report.vue').default);
 Vue.component('monthly-dollar-rate', require('./../components/Finance/Setup/MonthlyDollarRate.vue').default);

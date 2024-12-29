@@ -73,7 +73,7 @@ class StoreService extends BaseService
             // ->leftJoin('mbmcomm.import_master as im','gi.import_master_id','im.id')
             // ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
             // ->leftJoin('cm_file as f','btb.file_id','f.id')
-            ->whereIn('fcr.unit_id', auth()->user()->unit_permissions())
+            // ->whereIn('fcr.unit_id', auth()->user()->unit_permissions())
             ->when($from_date && $to_date, function ($q) use ($from_date, $to_date) {
                 $q->whereBetween('gi.receive_date', [$from_date, $to_date]);
             })

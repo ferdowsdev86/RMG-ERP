@@ -362,4 +362,7 @@ Route::group(['prefix' => 'accounting/supports', 'namespace' => 'Myaccounting\Su
     Route::get('bill-monitoring-report', 'ServiceBillMonitoringController@report');
     Route::post('bill-monitoring-report-filter', 'ServiceBillMonitoringController@filter');
 
+    // invoice search
+    Route::get('invoice-seach', 'ServiceBillMonitoringController@invSearch');
+
 });

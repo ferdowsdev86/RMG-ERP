@@ -278,6 +278,9 @@ class FabricInspectionController extends Controller
                             case 'ref_clr_name':
                                 $q->where('f.aw_clr_name', 'like', "%{$value}%");
                                 break;
+                            case 'color':
+                                $q->where('f.aw_clr_name', 'like', "%{$value}%");
+                                break;
                             case 'inv_no':
                                 $q->where('g.inv_no', 'LIKE', "%$value%");
                                 break;

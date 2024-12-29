@@ -188,6 +188,22 @@ class Product extends Model
     {
         return $this->belongsTo(ChartOfAccount::class,'cwip_asset_account_id','id');
     }
+    public function expense_coa()
+    {
+        return $this->belongsTo(ChartOfAccount::class,'expense_account_id','id');
+    }
+    public function asset_coa()
+    {
+        return $this->belongsTo(ChartOfAccount::class,'asset_account_id','id');
+    }
+    public function asset_acc_dep_coa()
+    {
+        return $this->belongsTo(ChartOfAccount::class,'asset_acc_dep_account_id','id');
+    }
+    public function asset_dep_exp_coa()
+    {
+        return $this->belongsTo(ChartOfAccount::class,'asset_dep_exp_account_id','id');
+    }
 
     public function cc_ag_coa()
     {

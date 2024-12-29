@@ -207,7 +207,7 @@ input::placeholder {
                                                                         </tr>
                                                                         @php $gross_price = 0; @endphp
                                                                         @foreach($ftc->items as $ldgr)
-                                                                        @if($ldgr->inventory_account_id)
+                                                                        {{-- @if($ldgr->inventory_account_id) --}}
                                                                         @php $gross_price += $ldgr->price; @endphp
                                                                         <tr class="get-sub-cost-center">
                                                                             <td rowspan="2">
@@ -260,7 +260,7 @@ input::placeholder {
                                                                             <td class="text-right"></td>
                                                                             <td class="text-right">{{ $ldgr->price }}</td>
                                                                         </tr>
-                                                                        @endif
+                                                                        {{-- @endif --}}
                                                                         @endforeach
                                                                         <tr class="bg-lightblue">
                                                                             <td></td>

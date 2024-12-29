@@ -98,7 +98,6 @@ class ProfitLossReportController extends Controller
                 COALESCE(ROUND(ABS(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount))),0), 0) as amount
             ")
             ->whereIn('ei.chart_of_account_id', $expense_ledgers->pluck('id')->toArray())
-            ->whereNotIn('ei.cost_centre_id', $common_cost_centers)
             ->whereBetween('e.date', [$startDate, $endDate])
             ->when(!empty($unit_id) && $unit_id != -1, function ($query) use ($unit_id,$common_cost_centers) {
                 $query->where('cc.hr_unit_id', $unit_id)->whereNotIn('ei.cost_centre_id', $common_cost_centers);

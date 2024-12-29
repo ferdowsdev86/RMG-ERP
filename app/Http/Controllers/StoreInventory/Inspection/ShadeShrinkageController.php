@@ -876,6 +876,7 @@ class ShadeShrinkageController extends Controller
 
     private function _excelDownload(Request $request, $saveStatus = false, $checkedRolls = [])
     {
+        // dd($request->all());
         $data['type'] = 'error';
         try {
             $gateIns = $request->challan_id;
@@ -885,6 +886,7 @@ class ShadeShrinkageController extends Controller
 
             $referenceClrIds = $clrIds;
 
+            // DB::enableQueryLog();
             $query = DB::table('mbm_store_inventory.fabric_color_rolls AS fcr')
                 ->select(
                     'fcr.*',
@@ -949,6 +951,20 @@ class ShadeShrinkageController extends Controller
             }
 
             $data['inspection_data'] = $query->get();
+
+            if ($request->has('with_use_n_use_balance') && $request->with_use_n_use_balance === 'true') {
+                $rolls = $data['inspection_data']->pluck('roll_no')->unique()->toArray();
+                $laySheetRolls = DB::table('mbm_production.laysheet_rolls')
+                    ->select('used_qty', 'remaining_qty', 'roll_no')
+                    ->whereIn('roll_no', $rolls)->get()->keyBy('roll_no');
+
+                $data['inspection_data'] = $data['inspection_data']->map(function($d) use ($laySheetRolls) {
+                    $d->used = isset($laySheetRolls[$d->roll_no]) ? $laySheetRolls[$d->roll_no]->used_qty : 0;
+                    $d->use_balance = isset($laySheetRolls[$d->roll_no]) ? $laySheetRolls[$d->roll_no]->remaining_qty : 0;
+
+                    return $d;
+                });
+            }
 
             $orderIds = null_clean_array($data['inspection_data']->pluck('order_id')->unique()->toArray());
 
@@ -1149,7 +1165,7 @@ class ShadeShrinkageController extends Controller
             if ($request->type == '2') {
                 $filename .= '.xlsx';
 
-                return Excel::download(new ExportFabricInspectionMultiNew($data), $filename);
+                return Excel::download(new ExportFabricInspectionMultiNew($data,  $request->with_use_n_use_balance), $filename);
             }
             if ($request->type == '3') {
                 $filename .= '.pdf';

@@ -7,6 +7,11 @@
                 <td><strong>{{ $model->relPurchaseOrder->reference_no }}</strong></td>
             </tr>
             <tr>
+                <td style="width: 35%">Supplier</td>
+                <td style="width: 5%" class="text-center">:</td>
+                <td><strong>{{ $model->relPurchaseOrder->relQuotation->relSuppliers->name }} ({{ $model->relPurchaseOrder->relQuotation->relSuppliers->code }})</strong></td>
+            </tr>
+            <tr>
                 <td style="width: 35%">Warehouse</td>
                 <td style="width: 5%" class="text-center">:</td>
                 <td><strong>{{ $model->relWarehouse->name }}</strong></td>

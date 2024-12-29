@@ -11,12 +11,12 @@
                     />
                 </div> -->
 
-                <!-- <div style="top: -51px; right: 350px; float: right;" class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline form-group" v-if="grpDwnlEnbl">
+                <div style="top: -51px; right: 350px; float: right;" class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline form-group" v-if="grpDwnlEnbl">
                     <input type="checkbox" class="form-check-input bg-success me-1 border-0" id="customCheck-2" v-model="with_use_n_use_balance">
                     <label class="form-check-label" for="customCheck-2">With Use and Use Balance</label>
                 </div>
                 <a title="Enable Group Download" class="btn btn-sm top-right-btn" :class="grpDwnlEnbl ? 'btn-danger' : 'btn-success'" @click="grpDwnlEnbl = !grpDwnlEnbl" style="top: -42px; right: 175px;"> {{ !grpDwnlEnbl ? 'Enable' : 'Disable' }} Group Download </a>
-                <a  v-if="grpDwnlEnbl" title="Enable Group Download" class="btn btn-sm btn-outline-success top-right-btn" @click="grpDownload" style="top: -42px; right: 26px;"> Group Download </a> -->
+                <a  v-if="grpDwnlEnbl" title="Enable Group Download" class="btn btn-sm btn-outline-success top-right-btn" @click="grpDownload" style="top: -42px; right: 26px;"> Group Download </a>
                 <div class="panel-body">
                     <div class="table-responsive">
                         <table class="table table-striped table-bordered table-sm datatable-custom-grid">
@@ -229,7 +229,27 @@
             // }
         },
         methods: {
-            grpDownload() {},
+            grpDownload() {
+                let checkedShadeShrinkageFile = this.resultData.filter(item => item.checked === true);
+
+                const unit_id = checkedShadeShrinkageFile[0]?.unit_id;
+
+                const challan_ids = checkedShadeShrinkageFile.map(item => item.gate_in_id);
+                const aw_clr_ids = checkedShadeShrinkageFile.map(item => item.aw_clr_id);
+                const art_ids = checkedShadeShrinkageFile.map(item => item.art_id);
+
+                const params = $.param({
+                    'unit_id': unit_id,
+                    'challan_id': challan_ids,
+                    'article_id': art_ids, 
+                    'color_id': aw_clr_ids,
+                    'action': 'download',
+                    'type': unit_id == 2 ? 4 : 2,
+                    'with_use_n_use_balance': this.with_use_n_use_balance
+                });
+
+                window.open(`/store_inventory/inspection/shade-shrinkages/create?${params}`, '_blank');
+            },
             setCurrentPage(page) {
                 this.current_page = page - 1
             },

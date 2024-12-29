@@ -66,6 +66,7 @@ class SupplierLedgerController extends Controller
         try {
             $from_date = request()->has('from_date') && !empty(request()->get('from_date')) ? date("Y-m-d", strtotime(request()->get('from_date'))) : date("Y-m-d", strtotime(date('Y-m-01')));
             $to_date = request()->has('to_date') && !empty(request()->get('to_date')) ? date("Y-m-d", strtotime(request()->get('to_date'))) : date("Y-m-d", strtotime(date('Y-m-t')));
+            $coa = request()->has('coa') ? request()->coa : '';
             $supplier_id_and_type = request()->has('supplier_id_and_type') ? request()->get('supplier_id_and_type') : null;
             $supplier_id = explode('_', $supplier_id_and_type)[0] ?? null;
             $supplier_type = explode('_', $supplier_id_and_type)[1] ?? null;
@@ -221,24 +222,35 @@ class SupplierLedgerController extends Controller
             $suppliers = array_merge($pms_suppliers, $merch_supplier, $transport_supplier,$insurance_company,$shipping_supplier,$export_forwarder,$vehicles,$cnf_agents+$buyers, $sub_contract_suppliers, $fcl_customers, $utlity_bills, $office_factory_rent_suppliers, $LicenseRenewalSupplier);
 
             $ledgers = SupplierLedgers::with(['entry.entryType'])
-            ->where('supplier_id', $supplier_id)->where('supplier_type', $supplier_type)
-            ->whereBetween('date', [$from_date, $to_date])
+            ->where('supplier_id', $supplier_id)->where('supplier_type', $supplier_type);
+            if($coa){
+                $ledgers = $ledgers->where('coa_id', $coa);
+            }
+
+            $ledgers = $ledgers->whereBetween('date', [$from_date, $to_date])
             ->orderBy('date', 'asc')
             ->get();
 
+            $ledgerHeads = SupplierLedgers::with('coa')->select('coa_id')->whereNotNull('coa_id')->groupBy('coa_id')->get();
             $ledger_balance = SupplierLedgers::where('supplier_id', $supplier_id)->where('supplier_type', $supplier_type)->whereDate('date', '<', $from_date);
+            if($coa){
+                $ledger_balance = $ledger_balance->where('coa_id', $coa);
+            }
+
             $supplier_ob = $ledger_balance->sum('debit') - $ledger_balance->sum('credit');
             $data = [
                 'title' => 'Supplier Ledger',
                 'from_date' => $from_date,
                 'to_date' => $to_date,
+                'coa' => $coa,
                 // 'supplier_id' => $supplier_id,
                 'supplier_id_and_type' => $supplier_id_and_type,
                 'chooseSuppliers' => $suppliers,
                 'selected_supplier' => $selected_supplier,
                 'headerColumns' => $this->headerColumns(),
                 'ledgers' => $ledgers,
-                'supplier_ob' => $supplier_ob
+                'supplier_ob' => $supplier_ob,
+                'ledgerHeads' => $ledgerHeads
             ];
 
             return view('pms.backend.pages.accounts.supplier-ledger-list', $data);

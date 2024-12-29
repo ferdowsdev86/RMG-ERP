@@ -43,6 +43,12 @@ class Suppliers extends Model
         'updated_by'
     ];
 
+    public $nameColumn = 'name';
+    public function setColumnNames($nameColumn='name')
+    {
+        $this->nameColumn = $nameColumn;
+    }
+
     public function products()
     {
         return $this->belongsToMany(Product::class, 'pms.products_supplier', 'supplier_id', 'product_id');

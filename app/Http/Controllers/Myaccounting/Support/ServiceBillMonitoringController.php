@@ -27,12 +27,7 @@ class ServiceBillMonitoringController extends Controller
                     DB::raw('CASE WHEN br.supplier_id IS NULL OR br.supplier_id = 0 THEN "Direct" ELSE "Payable" END as bill_category'),
                 )
                 ->whereIn('br.status', [7,9,16]);
-            if(!empty($request->bill_type_id)){
-                $getBillQuery->where('br.bill_receive_type', $request->bill_type_id);
-            }
-            if(!empty($request->invoice_ids) && count($request->invoice_ids) > 0){
-                $getBillQuery->whereIn('br.id', $request->invoice_ids);
-            }
+            
             if(!empty($request->bill_category)){
                 if($request->bill_category == 'Supplier Bill'){
                     $getBillQuery->whereNotNull('br.supplier_id')
@@ -43,6 +38,12 @@ class ServiceBillMonitoringController extends Controller
                         ->orWhere('br.supplier_id', '=', 0)
                         ->orWhere('br.supplier_type', '=', "App\Models\Transport\TrVehicle");
                 }
+            }
+            if(!empty($request->bill_type_id)){
+                $getBillQuery->where('br.bill_receive_type', $request->bill_type_id);
+            }
+            if(!empty($request->invoice_ids) && count($request->invoice_ids) > 0){
+                $getBillQuery->whereIn('br.id', $request->invoice_ids);
             }
             if(!empty($request->bill_date_from) && !empty($request->bill_date_to)){
                 $getBillQuery->whereBetween('bill_of_date', [$request->bill_date_from, $request->bill_date_to]);
@@ -67,6 +68,7 @@ class ServiceBillMonitoringController extends Controller
                     ->join('pms.entry_items as ei', 'e.id', 'ei.entry_id')
                     ->leftJoin('pms.chart_of_accounts as coa', 'ei.chart_of_account_id', 'coa.id')
                     ->whereIn('e.subject_id', $getBillIds)
+                    ->where('e.debit', '>', 0)
                     ->whereIn('e.subject_type', ['Bill Payable', 'Bill Settlement'])
                     ->get();
 
@@ -76,10 +78,10 @@ class ServiceBillMonitoringController extends Controller
                             ->map(function($st, $key){
                                 $entry = collect($st)->first();
                                 $ent = (object)[];
-                                $ent->journal_count = $st->groupBy('number')->count();
+                                $ent->journal_count = $st->unique('number')->count();
                                 $ent->code = implode(',', array_unique(array_column($st->toArray(), 'number')));
                                 $ent->date = $entry->date;
-                                $ent->amount = $st->groupBy('number')->sum('entry_amount')??0;
+                                $ent->amount = $st->unique('number')->sum('entry_amount')??0;
                                 $ent->items = collect($st)->sortByDesc('debit_credit')->groupBy('debit_credit', true)->all();
                                 return $ent;
                             });
@@ -87,7 +89,7 @@ class ServiceBillMonitoringController extends Controller
             }else{
                 $getEntries = [];
             }
-            // dd($getEntries[19257]);
+            // dd($getEntries);
             // get supplier 
             $getSupIds = collect($getBill)->whereNotNull('supplier_id')->pluck('supplier_id')->unique()->filter()->values();
             if(count($getSupIds) > 0){

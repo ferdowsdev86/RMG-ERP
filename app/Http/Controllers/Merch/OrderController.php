@@ -2164,7 +2164,7 @@ class OrderController extends Controller
             $materialColor = collect(material_color_by_id());
 
             if ($poBomNCosting != null) {
-                $poBomNCosting = $poBomNCosting->map(function ($item) use ($materialCategory, $catItem, $supplier, $article, $materialColor, $getPI) {
+                $poBomNCosting = $poBomNCosting->map(function ($item) use ($order, $materialCategory, $catItem, $supplier, $article, $materialColor, $getPI) {
                     $q = collect($item)->toArray();
                     $q["mcat_id"] = $materialCategory[$q["mr_material_category_mcat_id"]]
                         ->mcat_id ?? "0";
@@ -2187,7 +2187,7 @@ class OrderController extends Controller
                     $extraQty = ($q['consumption'] * $q['extra_percent'])/100;
                     $unit_consumption = number_format((float)$extraQty + $q['consumption'], 4, '.', '');
                     $q['total_price'] = number_format((float)($unit_consumption * $q['precost_unit_price']), 4, '.', '');
-                    
+                    $q['precost_req_qty'] = round($unit_consumption * $order->order_qty, 2);
                     $q["art_name"] = $article[$q["mr_article_id"]]->art_name ?? "";
                     $q["composition"] = $article[$q["mr_article_id"]]->composition ?? "";
                     $q["construction"] = $article[$q["mr_article_id"]]->construction ?? "";

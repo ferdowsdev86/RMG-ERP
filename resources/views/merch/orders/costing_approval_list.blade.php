@@ -145,10 +145,6 @@ function advFilter()
                 const tables = doc.querySelectorAll('.results-data-table');
                 tables.classList.add('table-responsive');
                 tables.classList.add('table-sm');
-
-                // // convert the table to cards in mobile 
-                // const cardContainer = customMobileTable(response);
-                // $("#result-data").empty().html(cardContainer);
             }
         }
     });

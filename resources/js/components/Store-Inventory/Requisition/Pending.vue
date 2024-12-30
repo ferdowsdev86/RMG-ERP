@@ -235,12 +235,14 @@
                 const unit_id = checkedShadeShrinkageFile[0]?.unit_id;
 
                 const challan_ids = checkedShadeShrinkageFile.map(item => item.gate_in_id);
+                const order_ids = checkedShadeShrinkageFile.map(item => item.order_id);
                 const aw_clr_ids = checkedShadeShrinkageFile.map(item => item.aw_clr_id);
                 const art_ids = checkedShadeShrinkageFile.map(item => item.art_id);
 
                 const params = $.param({
                     'unit_id': unit_id,
                     'challan_id': challan_ids,
+                    'order_id': order_ids,
                     'article_id': art_ids, 
                     'color_id': aw_clr_ids,
                     'action': 'download',
@@ -265,7 +267,7 @@
             },
 
             inspectionAction(item) {
-                let url = `${window.location.origin}/store_inventory/inspection/shade-shrinkages/create?unit_id=${item.unit_id}&challan_id[]=${item.gate_in_id}&article_id[]=${item.art_id}&color_id[]=${item.aw_clr_id}&action=download&type=${parseInt(item.unit_id) == 1 ? 2 : 4}`;
+                let url = `${window.location.origin}/store_inventory/inspection/shade-shrinkages/create?unit_id=${item.unit_id}&challan_id[]=${item.gate_in_id}&order_id[]=${item.order_id}&article_id[]=${item.art_id}&color_id[]=${item.aw_clr_id}&action=download&type=${parseInt(item.unit_id) == 1 ? 2 : 4}`;
 
                 window.open(url, '_blank');
             },

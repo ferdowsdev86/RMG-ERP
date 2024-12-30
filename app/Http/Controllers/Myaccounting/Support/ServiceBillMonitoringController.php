@@ -79,7 +79,7 @@ class ServiceBillMonitoringController extends Controller
                                 $ent->journal_count = $st->groupBy('number')->count();
                                 $ent->code = implode(',', array_unique(array_column($st->toArray(), 'number')));
                                 $ent->date = $entry->date;
-                                $ent->amount = $entry->entry_amount;
+                                $ent->amount = $st->groupBy('number')->sum('entry_amount')??0;
                                 $ent->items = collect($st)->sortByDesc('debit_credit')->groupBy('debit_credit', true)->all();
                                 return $ent;
                             });
@@ -225,11 +225,11 @@ class ServiceBillMonitoringController extends Controller
                             }  
                         }
                     }
-                    if(isset($getEntries[$q->id]) && isset($getEntries[$q->id]['Bill Settlement'])){
-                        if($getEntries[$q->id]['Bill Settlement']->journal_count > 1){
-                            $payment_issue = 'Duplicate Journal';
-                        }
-                    }
+                    // if(isset($getEntries[$q->id]) && isset($getEntries[$q->id]['Bill Settlement'])){
+                    //     if($getEntries[$q->id]['Bill Settlement']->journal_count > 1){
+                    //         $payment_issue = 'Duplicate Journal';
+                    //     }
+                    // }
                 }else{
                     $payableAmount = isset($getEntries[$q->id]) && isset($getEntries[$q->id]['Bill Payable'])?round($getEntries[$q->id]['Bill Payable']->amount):0;
                     if(in_array($q->status, [7,9])){
@@ -326,9 +326,9 @@ class ServiceBillMonitoringController extends Controller
 
                     if(isset($getEntries[$q->id]) && isset($getEntries[$q->id]['Bill Settlement'])){
                         $payment_journal = $getEntries[$q->id]['Bill Settlement'];
-                        if($getEntries[$q->id]['Bill Settlement']->journal_count > 1){
-                            $payment_issue = 'Duplicate Journal';
-                        }
+                        // if($getEntries[$q->id]['Bill Settlement']->journal_count > 1){
+                        //     $payment_issue = 'Duplicate Journal';
+                        // }
                     }
                 }
                 $q->payable_journal = $payable_journal;

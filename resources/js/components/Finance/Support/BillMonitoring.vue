@@ -28,9 +28,13 @@
                             </div>
                         </div>
                         <div class="col-sm-2 pr-0">
-                            <div class="form-group has-float-label has-required">
+                            <div class="form-group has-float-label has-required mb-3">
                                 <v-select v-model="fields.bill_type_id" :options="attributes.billType" label="bill_type" :reduce="(bill) => bill.id" class="form-v-select" placeholder="Choose bill type..." id="bill-type"></v-select>
                                 <label for="bill-type">Bill Type</label>
+                            </div>
+                            <div class="form-group has-float-label">
+                                <v-select v-model="fields.bill_category" :options="billCategory" class="form-v-select" placeholder="Choose bill category..." id="bill-category"></v-select>
+                                <label for="bill-category">Bill Category</label>
                             </div>
                         </div>
                         <div class="col-sm-2 pr-0">
@@ -122,6 +126,9 @@
                                                     <i @click="toggleFilterModal('unit_name', result.unitList, $event)" class="las la-filter f-16"></i>
                                                 </b>
                                             </th>
+                                            <th class="vertical-align" v-if="fields.bill_type_id == null">
+                                                Bill Type
+                                            </th>
                                             <th nowrap class="vertical-align" width="120">
                                                 <b :class="search.invoice_no != null && search.invoice_no.length > 0?'text-success':'text-default'">
                                                     Invoice No
@@ -193,6 +200,7 @@
                                         <template v-if="result.billList && result.billList.length > 0" v-for="(bill, r) in result.billList">
                                             <tr>
                                                 <td nowrap class="text-left">{{ bill.unit_name }}</td>
+                                                <td class="text-left" v-if="fields.bill_type_id == null">{{ bill.bill_name }}</td>
                                                 <td nowrap class="text-center">{{ bill.invoice_no }}</td>
                                                 <td class="text-center">{{ bill.code }}</td>
                                                 <td nowrap class="text-center">{{ bill.bill_of_date }}</td>
@@ -325,7 +333,8 @@
                     bill_date_to:null,
                     bill_entry_date_from:null,
                     bill_entry_date_to:null,
-                    bill_type_id: null
+                    bill_type_id: null,
+                    bill_category: null
                 },
                 search: {
                     unit_name: [],
@@ -339,7 +348,9 @@
                     payment_issue: [],
                     payment_journal: [],
                 },
-                
+                billCategory:[
+                    'Supplier Bill', 'Without Supplier Bill'
+                ],
                 base_result:[],
                 result:[],
             };
@@ -424,12 +435,16 @@
             },
             async getReports() {
                 let flag = 0;
-                if((this.fields.bill_type_id == null || this.fields.bill_type_id == '') && (this.fields.invoice_ids == null || this.fields.invoice_ids.length == 0)){
+                if((this.fields.bill_type_id == null || this.fields.bill_type_id == '') && (this.fields.invoice_ids == null || this.fields.invoice_ids.length == 0) && (this.fields.bill_category == null || this.fields.bill_category == '')){
                     $.notify('Please Select Bill type')
                     return ;
                 }
                 
                 if(this.fields.invoice_ids != null && this.fields.invoice_ids.length  > 0){
+                    flag = 1;
+                }
+
+                if(this.fields.bill_category != null && this.fields.bill_category != ''){
                     flag = 1;
                 }
 

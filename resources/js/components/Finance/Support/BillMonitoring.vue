@@ -126,7 +126,7 @@
                                                     <i @click="toggleFilterModal('unit_name', result.unitList, $event)" class="las la-filter f-16"></i>
                                                 </b>
                                             </th>
-                                            <th class="vertical-align" v-if="fields.bill_type_id == null">
+                                            <th class="vertical-align" v-if="fields.bill_type_id == null || fields.bill_type_id == '1'">
                                                 Bill Type
                                             </th>
                                             <th nowrap class="vertical-align" width="120">
@@ -200,7 +200,7 @@
                                         <template v-if="result.billList && result.billList.length > 0" v-for="(bill, r) in result.billList">
                                             <tr>
                                                 <td nowrap class="text-left">{{ bill.unit_name }}</td>
-                                                <td class="text-left" v-if="fields.bill_type_id == null">{{ bill.bill_name }}</td>
+                                                <td class="text-left" v-if="fields.bill_type_id == null || fields.bill_type_id == '1'">{{ bill.bill_name }}</td>
                                                 <td nowrap class="text-center">{{ bill.invoice_no }}</td>
                                                 <td class="text-center">{{ bill.code }}</td>
                                                 <td nowrap class="text-center">{{ bill.bill_of_date }}</td>

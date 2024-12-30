@@ -27,22 +27,25 @@ class ServiceBillMonitoringController extends Controller
                     DB::raw('CASE WHEN br.supplier_id IS NULL OR br.supplier_id = 0 THEN "Direct" ELSE "Payable" END as bill_category'),
                 )
                 ->whereIn('br.status', [7,9,16]);
-            if(!empty($request->bill_type_id)){
-                $getBillQuery->where('br.bill_receive_type', $request->bill_type_id);
-            }
-            if(!empty($request->invoice_ids) && count($request->invoice_ids) > 0){
-                $getBillQuery->whereIn('br.id', $request->invoice_ids);
-            }
+            
             if(!empty($request->bill_category)){
                 if($request->bill_category == 'Supplier Bill'){
                     $getBillQuery->whereNotNull('br.supplier_id')
                         ->where('br.supplier_id', '!=', 0)
                         ->where('br.supplier_type', '!=', "App\Models\Transport\TrVehicle");
                 }else{
-                    $getBillQuery->whereNull('br.supplier_id')
+                    $getBillQuery->where(function ($q){
+                        $q->whereNull('br.supplier_id')
                         ->orWhere('br.supplier_id', '=', 0)
                         ->orWhere('br.supplier_type', '=', "App\Models\Transport\TrVehicle");
+                    });
                 }
+            }
+            if(!empty($request->bill_type_id)){
+                $getBillQuery->where('br.bill_receive_type', $request->bill_type_id);
+            }
+            if(!empty($request->invoice_ids) && count($request->invoice_ids) > 0){
+                $getBillQuery->whereIn('br.id', $request->invoice_ids);
             }
             if(!empty($request->bill_date_from) && !empty($request->bill_date_to)){
                 $getBillQuery->whereBetween('bill_of_date', [$request->bill_date_from, $request->bill_date_to]);
@@ -67,6 +70,7 @@ class ServiceBillMonitoringController extends Controller
                     ->join('pms.entry_items as ei', 'e.id', 'ei.entry_id')
                     ->leftJoin('pms.chart_of_accounts as coa', 'ei.chart_of_account_id', 'coa.id')
                     ->whereIn('e.subject_id', $getBillIds)
+                    ->where('e.debit', '>', 0)
                     ->whereIn('e.subject_type', ['Bill Payable', 'Bill Settlement'])
                     ->get();
 
@@ -76,10 +80,11 @@ class ServiceBillMonitoringController extends Controller
                             ->map(function($st, $key){
                                 $entry = collect($st)->first();
                                 $ent = (object)[];
-                                $ent->journal_count = $st->groupBy('number')->count();
+                                $ent->journal_count = $st->unique('number')->count();
                                 $ent->code = implode(',', array_unique(array_column($st->toArray(), 'number')));
+                                $ent->id = $entry->id;
                                 $ent->date = $entry->date;
-                                $ent->amount = $entry->entry_amount;
+                                $ent->amount = $st->unique('number')->sum('entry_amount')??0;
                                 $ent->items = collect($st)->sortByDesc('debit_credit')->groupBy('debit_credit', true)->all();
                                 return $ent;
                             });
@@ -87,9 +92,10 @@ class ServiceBillMonitoringController extends Controller
             }else{
                 $getEntries = [];
             }
-            // dd($getEntries[19257]);
+            // dd($getEntries);
             // get supplier 
             $getSupIds = collect($getBill)->whereNotNull('supplier_id')->pluck('supplier_id')->unique()->filter()->values();
+
             if(count($getSupIds) > 0){
                 $getSupInfo = DB::table('mbm_transport.tr_suppliers')
                     ->select('id', 'name')
@@ -131,20 +137,24 @@ class ServiceBillMonitoringController extends Controller
             }
             $units = DB::table('hr_unit')->pluck('hr_unit_short_name', 'hr_unit_id');
             // supplier info
-            $supplierModal = collect($getBill)->where('supplier_id', '>', 0)->where('supplier_type', '!=', "App\Models\Transport\TrVehicle")->groupBy('supplier_type', true)
+            $supplierModal = collect($getBill)->whereNotNull('supplier_type')->where('supplier_id', '>', 0)->where('supplier_type', '!=', "App\Models\Transport\TrVehicle")->groupBy('supplier_type', true)
                 ->map(function($s){
                     return array_unique(array_column($s->toArray(), 'supplier_id'));
                 });
+            // dd($supplierModal);
             $supplierList = [];
             if(count($supplierModal) > 0){
                 foreach ($supplierModal as $supKey => $supIds) {
-                    $supplierInstance = new $supKey;
-                    // Get the primary key
-                    $primaryKey = $supplierInstance->getKeyName();
-                    $name = $supplierInstance->nameColumn??null;
-                    if ($name != '') {
-                        $supplierList[$supKey] = $supKey::whereIn($primaryKey, $supIds)->pluck($name, $primaryKey);
+                    if($supKey != ''){
+                        $supplierInstance = new $supKey;
+                        // Get the primary key
+                        $primaryKey = $supplierInstance->getKeyName();
+                        $name = $supplierInstance->nameColumn??null;
+                        if ($name != '') {
+                            $supplierList[$supKey] = $supKey::whereIn($primaryKey, $supIds)->pluck($name, $primaryKey);
+                        }
                     }
+                    
                 }
             }
             
@@ -153,6 +163,7 @@ class ServiceBillMonitoringController extends Controller
                 $payable_journal = '';
                 $payment_journal = '';
                 $payable_issue = '';
+                
                 $payment_issue = '';
                 $payableAmount = 0;
                 $paymentAmount = 0;
@@ -162,6 +173,8 @@ class ServiceBillMonitoringController extends Controller
                 $q->invoice_no = Str::limit($q->invoice_no, 20);
                 $q->code = Str::limit($q->code, 20);
                 $q->unit_name = $units[$q->unit_id]??null;
+                $q->payable_edit_status = 0;
+                $q->payment_edit_status = 0;
                 if($q->supplier_type == 'App\Models\Transport\TrVehicle'){
                     $q->supplier_id = null;
                     $q->bill_category = 'Direct';
@@ -184,7 +197,6 @@ class ServiceBillMonitoringController extends Controller
                     $paymentAmount = isset($getEntries[$q->id]) && isset($getEntries[$q->id]['Bill Settlement'])?round($getEntries[$q->id]['Bill Settlement']->amount):0;
                     // payment journal section
                     if(in_array($q->status, [16])){
-                        
                         if(!isset($getEntries[$q->id]) && !isset($getEntries[$q->id]['Bill Settlement'])){
                             $payment_issue = 'Journal Missing';
                         }elseif(isset($getEntries[$q->id]['Bill Settlement']) && (round($getEntries[$q->id]['Bill Settlement']->amount) != round($q->amount))){
@@ -200,22 +212,14 @@ class ServiceBillMonitoringController extends Controller
                             $payment_issue = 'Credit Journal Missing';
                         }
                         if($q->transport_bill_type == 0){
-                            if(!isset($getEntries[$q->id]['Bill Settlement']->items['D'])){
-                                $payment_issue = 'Debit Entry Missing';
-                            }else{
-                                if(array_values($getEntries[$q->id]['Bill Settlement']->items['D']->toArray())[0]->chart_of_account_id != $billACHead->coa_id){
-                                    $payment_issue = 'Wrong A/C Head';
-                                }
+                            if(isset($getEntries[$q->id]['Bill Settlement']->items['D']) && array_values($getEntries[$q->id]['Bill Settlement']->items['D']->toArray())[0]->chart_of_account_id != $billACHead->coa_id){
+                                $payment_issue = 'Wrong A/C Head';
                             }
                             
                         }else{
                             if(isset($getTransportBill[$q->transport_bill_type])){
-                                if(!isset($getEntries[$q->id]['Bill Settlement']->items['D'])){
-                                    $payment_issue = 'Debit Entry Missing';
-                                }else{
-                                    if(array_values($getEntries[$q->id]['Bill Settlement']->items['D']->toArray())[0]->chart_of_account_id != $getTransportBill[$q->transport_bill_type]->coa_id){
-                                        $payment_issue = 'Wrong A/C Head';
-                                    }
+                                if(isset($getEntries[$q->id]['Bill Settlement']->items['D']) && array_values($getEntries[$q->id]['Bill Settlement']->items['D']->toArray())[0]->chart_of_account_id != $getTransportBill[$q->transport_bill_type]->coa_id){
+                                    $payment_issue = 'Wrong A/C Head';
                                 }
                                 if(isset($getTransportBill[$q->transport_bill_type]->coa_id)){
                                     $q->ac_head = $getTransportBill[$q->transport_bill_type]->code.'-'.$getTransportBill[$q->transport_bill_type]->name;
@@ -225,11 +229,11 @@ class ServiceBillMonitoringController extends Controller
                             }  
                         }
                     }
-                    if(isset($getEntries[$q->id]) && isset($getEntries[$q->id]['Bill Settlement'])){
-                        if($getEntries[$q->id]['Bill Settlement']->journal_count > 1){
-                            $payment_issue = 'Duplicate Journal';
-                        }
-                    }
+                    // if(isset($getEntries[$q->id]) && isset($getEntries[$q->id]['Bill Settlement'])){
+                    //     if($getEntries[$q->id]['Bill Settlement']->journal_count > 1){
+                    //         $payment_issue = 'Duplicate Journal';
+                    //     }
+                    // }
                 }else{
                     $payableAmount = isset($getEntries[$q->id]) && isset($getEntries[$q->id]['Bill Payable'])?round($getEntries[$q->id]['Bill Payable']->amount):0;
                     if(in_array($q->status, [7,9])){
@@ -238,6 +242,7 @@ class ServiceBillMonitoringController extends Controller
                             $payable_issue = 'Journal Missing';
                         }elseif(round($getEntries[$q->id]['Bill Payable']->amount) != round($q->amount)){
                             $payable_issue = 'Wrong Journal Amount';
+                            
                         }
                     }
 
@@ -245,26 +250,21 @@ class ServiceBillMonitoringController extends Controller
                     if($payableAmount > 0){
                         if(!isset($getEntries[$q->id]['Bill Payable']->items['D'])){
                             $payable_issue = 'Debit Journal Missing';
+                            
                         }
                         if(!isset($getEntries[$q->id]['Bill Payable']->items['C'])){
                             $payable_issue = 'Credit Journal Missing';
+                            
                         }
                         if($q->transport_bill_type == 0){
-                            if(!isset($getEntries[$q->id]['Bill Payable']->items['D'])){
-                                    $payable_issue = 'Debit Journal Missing';
-                            }else{
-                                if(array_values($getEntries[$q->id]['Bill Payable']->items['D']->toArray())[0]->chart_of_account_id != $billACHead->coa_id){
-                                    $payable_issue = 'Wrong A/C Head';
-                                }
+                            if(isset($getEntries[$q->id]['Bill Payable']->items['D']) && array_values($getEntries[$q->id]['Bill Payable']->items['D']->toArray())[0]->chart_of_account_id != $billACHead->coa_id){
+                                $payable_issue = 'Wrong A/C Head';
+                                
                             }
                         }else{
                             if(isset($getTransportBill[$q->transport_bill_type])){
-                                if(!isset($getEntries[$q->id]['Bill Payable']->items['D'])){
-                                    $payable_issue = 'Debit Journal Missing';
-                                }else{
-                                    if(array_values($getEntries[$q->id]['Bill Payable']->items['D']->toArray())[0]->chart_of_account_id != $getTransportBill[$q->transport_bill_type]->coa_id){
-                                        $payable_issue = 'Wrong A/C Head';
-                                    }
+                                if(isset($getEntries[$q->id]['Bill Payable']->items['D']) && array_values($getEntries[$q->id]['Bill Payable']->items['D']->toArray())[0]->chart_of_account_id != $getTransportBill[$q->transport_bill_type]->coa_id){
+                                    $payable_issue = 'Wrong A/C Head';
                                 }
                                 
                                 if(isset($getTransportBill[$q->transport_bill_type]->coa_id)){
@@ -326,11 +326,12 @@ class ServiceBillMonitoringController extends Controller
 
                     if(isset($getEntries[$q->id]) && isset($getEntries[$q->id]['Bill Settlement'])){
                         $payment_journal = $getEntries[$q->id]['Bill Settlement'];
-                        if($getEntries[$q->id]['Bill Settlement']->journal_count > 1){
-                            $payment_issue = 'Duplicate Journal';
-                        }
+                        // if($getEntries[$q->id]['Bill Settlement']->journal_count > 1){
+                        //     $payment_issue = 'Duplicate Journal';
+                        // }
                     }
                 }
+
                 $q->payable_journal = $payable_journal;
                 $q->payment_journal = $payment_journal;
                 $q->payable_issue = $payable_issue;
@@ -342,7 +343,20 @@ class ServiceBillMonitoringController extends Controller
                 $q->payment_issue_filter = $q->payment_issue == ''?'(Blank)':$q->payment_issue;
                 $q->payable_journal_filter = $q->payable_journal == ''?'(Blank)':$q->payable_journal->code;
                 $q->payment_journal_filter = $q->payment_journal == ''?'(Blank)':$q->payment_journal->code;
-                // dd($q);
+                if($q->bill_receive_type == 1){
+                    $q->bill_name = $q->bill_name.' '.((isset($getTransportBill[$q->transport_bill_type]) && isset($getTransportBill[$q->transport_bill_type]->name))?$getTransportBill[$q->transport_bill_type]->name:null);
+                }
+                if ($payable_issue != '') {
+                    if(strpos(strtolower($payable_issue), 'journal missing') === false){
+                        $q->payable_edit_status = 1;
+                    }
+                }
+                if ($payment_issue != '') {
+                    if(strpos(strtolower($payment_issue), 'journal missing') === false){
+                        $q->payment_edit_status = 1;
+                    }
+                }
+                
                 return $q;
             });
             // dd($getBill);

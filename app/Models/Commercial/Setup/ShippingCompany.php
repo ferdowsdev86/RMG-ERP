@@ -26,8 +26,8 @@ class ShippingCompany extends Model
         return $this->hasMany(SupplierPayment::class, 'supplier_id','id');
     }
 
-    public $nameColumn = 'short_code';
-    public function setColumnNames($nameColumn='short_code')
+    public $nameColumn = 'short_name';
+    public function setColumnNames($nameColumn='short_name')
     {
         $this->nameColumn = $nameColumn;
     }

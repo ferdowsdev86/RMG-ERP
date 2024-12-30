@@ -92,6 +92,7 @@ class ServiceBillMonitoringController extends Controller
             // dd($getEntries);
             // get supplier 
             $getSupIds = collect($getBill)->whereNotNull('supplier_id')->pluck('supplier_id')->unique()->filter()->values();
+
             if(count($getSupIds) > 0){
                 $getSupInfo = DB::table('mbm_transport.tr_suppliers')
                     ->select('id', 'name')
@@ -133,20 +134,24 @@ class ServiceBillMonitoringController extends Controller
             }
             $units = DB::table('hr_unit')->pluck('hr_unit_short_name', 'hr_unit_id');
             // supplier info
-            $supplierModal = collect($getBill)->where('supplier_id', '>', 0)->where('supplier_type', '!=', "App\Models\Transport\TrVehicle")->groupBy('supplier_type', true)
+            $supplierModal = collect($getBill)->whereNotNull('supplier_type')->where('supplier_id', '>', 0)->where('supplier_type', '!=', "App\Models\Transport\TrVehicle")->groupBy('supplier_type', true)
                 ->map(function($s){
                     return array_unique(array_column($s->toArray(), 'supplier_id'));
                 });
+            
             $supplierList = [];
             if(count($supplierModal) > 0){
                 foreach ($supplierModal as $supKey => $supIds) {
-                    $supplierInstance = new $supKey;
-                    // Get the primary key
-                    $primaryKey = $supplierInstance->getKeyName();
-                    $name = $supplierInstance->nameColumn??null;
-                    if ($name != '') {
-                        $supplierList[$supKey] = $supKey::whereIn($primaryKey, $supIds)->pluck($name, $primaryKey);
+                    if($supKey != ''){
+                        $supplierInstance = new $supKey;
+                        // Get the primary key
+                        $primaryKey = $supplierInstance->getKeyName();
+                        $name = $supplierInstance->nameColumn??null;
+                        if ($name != '') {
+                            $supplierList[$supKey] = $supKey::whereIn($primaryKey, $supIds)->pluck($name, $primaryKey);
+                        }
                     }
+                    
                 }
             }
             

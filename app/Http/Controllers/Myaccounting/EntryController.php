@@ -989,7 +989,7 @@ class EntryController extends Controller
                                             'bill_of_date'      => date('Y-m-d'),
                                             'created_by'        => auth()->user()->id,
                                             'author_id'         => auth()->user()->id,
-                                            'subject_type'      => '',
+                                            'subject_type'      => 'App\Models\PmsModels\Suppliers',
                                             'json_data'         => ''
                                         ];
                                         BillReceive::create($billData);

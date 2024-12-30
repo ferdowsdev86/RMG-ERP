@@ -102,6 +102,25 @@
     .ui-autocomplete {
         z-index: 1050 !important;  /* Adjust z-index to be higher than the modal */
     }
+    .close span
+    {
+        font-size: x-large !important;
+    }
+    @media (max-width: 767px) {
+    .hide-mobile
+    {
+        display: none;
+    }
+    .modal.left .modal-dialog, .modal.right .modal-dialog
+    {
+        width: 90% !important;
+    }
+
+    .select2-container{
+        max-width: 85%;
+        width: 85%;
+    }
+}
 </style>
 @endsection
 
@@ -121,7 +140,7 @@
                 <li class="active">{{__($title)}} List</li>
                 <li class="top-nav-btn">
                     <button type="button" class="btn btn-sm btn-primary text-white" data-toggle="tooltip"
-                        title="Create IOU" id="addIOUBtn"><i class="fa fa-plus-square"> Add New</i></button>
+                        title="Create IOU" id="addIOUBtn"><i class="fa fa-plus-square"></i> Add New</button>
                 </li>
             </ul><!-- /.breadcrumb -->
 
@@ -129,8 +148,9 @@
 
         <div class="page-content">
             <div class="panel panel-info">
+                
                 <div class="panel-body table-responsive">
-                    <table id="dataTable" class="table table-bordered table-sm dtable custom-tbl" style="width:100%;">
+                    <table id="dataTable" class="table table-bordered table-sm dtable custom-tbl results-data-table" style="width:100%;">
                         <thead>
                             <tr>
                                 <th class="bg-primary text-white">SL.</th>
@@ -150,6 +170,9 @@
 
                         </tbody>
                     </table>
+                    
+                </div>
+                <div id="result-data-cards-mobile">
                 </div>
             </div>
         </div>
@@ -344,7 +367,7 @@
 </div>
 <div class="modal right fade" id="right_modal_navbar" data-keyboard="false" data-backdrop="static" role="dialog" aria-labelledby="right_modal_navbar">
     <div class="modal-dialog modal-md navbar-modal" role="document" >
-        <div class="modal-content">
+        <div class="modal-content custom-mobile-filter">
             <div class="modal-header fixed-head">
                 <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
                     <i class="las la-chevron-right"></i>
@@ -358,7 +381,7 @@
                         <div class="col-md-12">
                             <div class="form-group has-float-label">
                                 <div class="input-group input-group-md mb-3 d- attribute-active">
-                                    <select name="user_id[]" class="form-control rounded select2" multiple data-placeholder="Choose Employee" id="user_id">
+                                    <select name="user_id[]" class="form-control rounded select2 custom-mobile-filter-item" multiple data-placeholder="Choose Employee" id="user_id">
                                         <option value="">Select Please</option>
                                         @if (!$users->isEmpty())
                                         @foreach ($users as $user)
@@ -372,7 +395,7 @@
                              </div>
                         </div>
                         <div class="col-md-12">
-                            <div class="form-group has-float-label">
+                            <div class="form-group has-float-label custom-mobile-filter-item">
                                 <input type="text" name="iou_no" id="iou_no" class="form-control">
                                  <label for="buyer">IOU No</label>
                              </div>
@@ -380,13 +403,13 @@
                         <div class="col-md-12">
                             <div class="row">
                                 <div class="col-md-6">
-                                    <div class="form-group has-float-label">
+                                    <div class="form-group has-float-label custom-mobile-filter-item">
                                         <input type="date" name="iou_from_date" id="iou_from_date" class="form-control">
                                         <label for="buyer">From IOU Date</label>
                                      </div>
                                 </div>
                                 <div class="col-md-6">
-                                    <div class="form-group has-float-label">
+                                    <div class="form-group has-float-label custom-mobile-filter-item">
                                         <input type="date" name="iou_to_date" id="iou_to_date" class="form-control">
                                         <label for="buyer">To IOU Date</label>
                                      </div>
@@ -450,12 +473,68 @@ var po_list = [];
 var options = '';
 var data_arr = [];
 $(document).ready(function(){
-    $('body').addClass('sidebar-main');
+    $('body').addClass('sidebar-main-menu');
     table = $('#dataTable').DataTable({
+        "drawCallback": function( settings ) {
+            // functions for mobile view
+            if (window.innerWidth <= 768){
+                console.log('ready-mobile');
+
+                const cardContainer = customMobileTable(document.body.innerHTML);
+                document.querySelector('.results-data-table').style.display = 'none';
+                // $("#result-data-cards-mobile").empty().html(cardContainer.innerHTML);
+                
+                const filterRows = document.querySelectorAll('.custom-mobile');
+                filterRows.forEach(item => {
+                    item.classList.remove('col-sm-12','col-md-6');
+                    item.classList.add('col');
+                    item.classList.add('mb-2');
+                });
+                
+                const btn_filterItems = document.querySelectorAll('.custom-mobile-filter button');
+
+                btn_filterItems.forEach(item => {
+                    item.classList.remove('btn-sm');
+                    item.classList.add('btn-lg');
+                });
+
+                const item_filterItems = document.querySelectorAll('.custom-mobile-filter-item');
+
+                item_filterItems.forEach(item =>{
+                    // item.classList.remove('col-sm-12','col-md-6');
+                    // item.classList.add('col');
+                    item.classList.add('text-left');
+                    item.style.maxWidth = '85% !important';
+                    item.style.width = '85% !important';
+                })
+
+                const filterButtons = document.querySelectorAll('.dt-buttons button');
+                filterButtons.forEach(item => {
+                    if (!item.textContent.includes('Filter'))
+                    {
+                        item.style.display = 'none';
+                    }
+                    else
+                    {
+                        // const parentElement = item.closest('.float-right');
+                        // if (parentElement) {
+                        //     parentElement.classList.remove('float-right');
+                        //     parentElement.classList.add('float-left');
+                        // }
+                        const cardDiv = item.closest('.row')
+                        cardDiv.appendChild(cardContainer);
+
+                        item.classList.remove('btn-sm');
+                        item.classList.add('btn-lg');
+                        
+                    }
+                });
+            }
+        },
         "processing": true, //Feature control the processing indicator
         "serverSide": true, //Feature control DataTable server side processing mode
         "order": [], //Initial no order
-        "responsive": true, //Make table responsive in mobile device
+        "responsive": false, //Make table responsive in mobile device
         "bInfo": true, //TO show the total number of data
         "bFilter": false, //For datatable default search box show/hide
         "lengthMenu": [
@@ -495,7 +574,7 @@ $(document).ready(function(){
             },
 
         ],
-        "dom": "<'row'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6' <'float-right'B>>>" +
+        "dom": "<'row'<'col-sm-12 col-md-6 custom-mobile'l><'col-sm-12 col-md-6 custom-mobile' <'float-right'B>>>" +
             "<'row'<'col-sm-12'tr>>" +
             "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'<'float-right'p>>>",
 
@@ -748,6 +827,7 @@ $(document).ready(function(){
                                     $('#store_or_update_modal .modal-title').html(
                                         '<i class="fas fa-edit text-white"></i> <span>Edit ' + data.iou.iou_code + '</span>');
                                     $('#store_or_update_modal #save-btn').html('<i class="fa fa-floppy-o"></i> Update');
+
                                 }
                             },
                             error: function (xhr, ajaxOption, thrownError) {
@@ -839,6 +919,108 @@ $(document).ready(function(){
     });
 
 });
+
+// Function to make card like elements from the table
+function customMobileTable(response) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(response, 'text/html');
+    const tables = doc.querySelectorAll('.results-data-table');
+    const tableContainer = doc.createElement('div');
+    tableContainer.className = 'table-container';
+    
+    tables.forEach(table => {
+        table.classList.add('table-responsive');
+        // const rows = table.querySelectorAll(':scope > tr');
+        const rows = table.querySelectorAll(':scope > tbody > tr, :scope > tr');
+        const headers = table.querySelectorAll(':scope > thead > tr');
+
+        rows.forEach(row => {
+            if (row.style.display !== 'none' && !row.classList.contains('hide-mobile')) {
+                const cells = row.querySelectorAll(':scope > td');
+                
+                const layoutContainer = doc.createElement('div');
+                layoutContainer.className = 'row-container iq-card iq-card-body';
+                layoutContainer.style.boxShadow = '0px 0px 5px rgba(0, 0, 0, 0.2)';
+
+                // Row 0: Date
+                const rowDate = doc.createElement('div');
+                rowDate.className = 'row';
+                const iouNo = createCellDiv('IOU No', cells[1]?.innerHTML.trim(), 'left');
+                const dateDiv = createCellDiv('Date', cells[2]?.innerHTML.trim(), 'right');
+                rowDate.appendChild(iouNo);
+                rowDate.appendChild(dateDiv);
+
+                // Row 1
+                const row1 = doc.createElement('div');
+                row1.className = 'row';
+                const genBy = createCellDiv('Generated By', cells[5]?.innerHTML.trim().replace(/<br\s*\/?>/gi, ' '), 'left');
+                row1.appendChild(genBy);
+
+                // Row 2
+                const row2 = doc.createElement('div');
+                row2.className = 'row';
+                const col1row2 = createCellDiv(null, cells[3]?.innerHTML.trim(), 'left');
+                const col2row2 = createCellDiv(null, cells[4]?.innerHTML.trim(), 'right');
+                row2.appendChild(col1row2);
+                row2.appendChild(col2row2);
+
+                // Row 3
+                const row3 = doc.createElement('div');
+                row3.className = 'row';
+                const col1row3 = createCellDiv('Send Stat', cells[7]?.innerHTML.trim(), 'left');
+                const financeStatusContent = cells[8]?.innerHTML.trim();
+                const col2row3 = createCellDiv(
+                    'Finance Stat',
+                    financeStatusContent.length > 0 ? financeStatusContent : 'N/A', 
+                    'right'
+                );
+                row3.appendChild(col1row3);
+                row3.appendChild(col2row3);
+
+                // Row 3
+                const row4 = doc.createElement('div');
+                row4.className = 'row';
+                const col1row4 = createCellDiv('Payment Date', cells[9]?.innerHTML.trim().replace(/<br\s*\/?>/gi, ' '), 'left');
+                row4.appendChild(col1row4);
+
+                const rowButtons = doc.createElement('div');
+                rowButtons.className = 'row';
+                const actionChoice = createCellDiv('Approval Status', cells[6]?.innerHTML.trim(), 'left');
+                rowButtons.appendChild(actionChoice);
+
+                layoutContainer.appendChild(rowDate);
+                layoutContainer.appendChild(row1);
+                layoutContainer.appendChild(row2);
+                layoutContainer.appendChild(row3);
+                layoutContainer.appendChild(row4);
+                layoutContainer.appendChild(rowButtons);
+
+                tableContainer.appendChild(layoutContainer);
+            }
+        });
+    });
+
+    return tableContainer;
+
+    function createCellDiv(label, value, align) {
+        const div = doc.createElement('div');
+        div.className = `col text-${align}`;
+        if(label != null){
+            div.innerHTML = `<strong>${label}:</strong> ${value || ''}`;
+        }
+        else{
+            div.innerHTML = value || '';
+        }
+        return div;
+    }
+
+    function createFullWidthDiv(content) {
+        const div = doc.createElement('div');
+        div.className = 'col-12';
+        div.innerHTML = content || '';
+        return div;
+    }
+}
 
 function unique(array){
     return array.filter(function(el, index, arr) {

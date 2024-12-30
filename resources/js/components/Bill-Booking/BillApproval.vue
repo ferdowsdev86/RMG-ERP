@@ -882,15 +882,6 @@ import BillCard from "./BillCard.vue";
                     .catch((err) => {
                         console.log(err);
                     });
-                    // .finally(() => {
-                    //     if (window.innerWidth < 768){
-                    //         const cardContainer = customMobileTableBillApproval(document.body.innerHTML);
-                    //         document.querySelector('.results-data-table').innerHTML = cardContainer.innerHTML;
-
-                    //         // Reattch event listener
-
-                    //     }
-                    // });
             },
             setOrderable(orderBy, orderDir) {
                 this.options.request.orderBy = orderBy;

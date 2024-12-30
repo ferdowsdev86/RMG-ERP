@@ -64,6 +64,7 @@ class EntryController extends Controller
             ['SL', 'SL'],
             ['unit', 'unit', 'text-center'],
             ['date', 'date', 'text-center'],
+            ['code', 'code', 'text-center'],
             ['reference', 'reference', 'text-center'],
             ['debit_ledger', 'debit_ledger', 'text-center'],
             ['credit_ledger', 'credit_ledger', 'text-center'],
@@ -100,7 +101,7 @@ class EntryController extends Controller
                     'coa_id' => $items->chart_of_account_id
                 ]);
                 $sl++;
-            }            
+            }
 
             $arr[] = [
                 'id' => $ftc->id,
@@ -156,7 +157,7 @@ class EntryController extends Controller
         // ->whereNull('sl.coa_id')
         // ->orderBy('e.id', 'desc')
         // ->limit(20)
-        // ->get(); 
+        // ->get();
         //SupplierLedgers:: with(['items'])->whereNull('coa_id')->get();
         return $arr;
     }
@@ -214,6 +215,9 @@ class EntryController extends Controller
                     }
 
                     return $entry->number;
+                })
+                ->filterColumn('code', function ($query, $keyword) {
+                    return $query->where('code', 'LIKE', '%'.$keyword.'%');
                 })
                 ->filterColumn('reference', function ($query, $keyword) {
                     return $query->where('number', 'LIKE', '%'.$keyword.'%');
@@ -443,7 +447,7 @@ class EntryController extends Controller
         $vehicles = TrVehicle::select('id','vehicle_no')->get();
         $employees = User::orderBy('name', 'asc')->get(['id', 'name', 'associate_id']);
         $cc = CostCentre::where('hr_unit_id', $unit->hr_unit_id)->whereNotNull('account_group_id')->get(['id', 'name', 'code']);
-        
+
         $data = [
             'title' => 'Edit '.$entry->entryType->name.' Entry #'.$entry->code,
             'tags' => Tag::all(),
@@ -474,8 +478,8 @@ class EntryController extends Controller
             $transport_supplier = TrSupplier::where('status', 1)->select('id', 'name', 'code')->selectRaw("'3' AS supplier_type")->get()->toArray();
             $shipping_supplier = ShippingCompany::select('id', 'short_name as name', DB::raw("null as code"))->selectRaw("'4' AS supplier_type")->get()->toArray();
             $export_forwarder = ExportForwarder::select('id', DB::raw("null as code"), 'name')->selectRaw("'5' AS supplier_type")->get()->toArray();
-            $insurance_company = InsuranceCompany::select('id', 'company_name as name', DB::raw("null as code"))->selectRaw("'6' AS supplier_type")->get()->toArray();            
-            $cnf_agent = CnfAgent::select('id', 'agent_name as name', DB::raw("null as code"))->selectRaw("'8' AS supplier_type")->get()->toArray();   
+            $insurance_company = InsuranceCompany::select('id', 'company_name as name', DB::raw("null as code"))->selectRaw("'6' AS supplier_type")->get()->toArray();
+            $cnf_agent = CnfAgent::select('id', 'agent_name as name', DB::raw("null as code"))->selectRaw("'8' AS supplier_type")->get()->toArray();
             $mr_buyer = MrBuyer::select('b_id as id', DB::raw("null as code"), 'b_name as name')->selectRaw("'9' AS supplier_type")->get()->toArray();
             $OfficeFactoryRentSupplier1 = OfficeFactoryRentSupplier::select('id', 'name', DB::raw("null as code"))->selectRaw("'13' AS supplier_type")->get()->toArray();
             $subContractSuppliers1 = SubContractSupplier::select('id', 'sup_name as name', DB::raw("null as code"))->selectRaw("'10' AS supplier_type")->orderBy('sup_name', 'asc')->get()->toArray();
@@ -512,8 +516,8 @@ class EntryController extends Controller
 
             $accountDefaultSettings = accountDefaultSettings();
             $vehicles = TrVehicle::select('id','vehicle_no as name', DB::raw("'7' as supplier_type"))->get()->toArray();
-            $LicenseRenewalSupplier = LicenseRenewalSupplier::select('id','name', DB::raw("'15' as supplier_type"))->orderBy('name', 'asc')->get()->toArray(); 
-            $combine_suppliers2 = array_merge($LicenseRenewalSupplier, $vehicles);           
+            $LicenseRenewalSupplier = LicenseRenewalSupplier::select('id','name', DB::raw("'15' as supplier_type"))->orderBy('name', 'asc')->get()->toArray();
+            $combine_suppliers2 = array_merge($LicenseRenewalSupplier, $vehicles);
             $employees = User::orderBy('name', 'asc')->get(['id', 'name', 'associate_id']);
 
             $cc = CostCentre::where('hr_unit_id', $unit->hr_unit_id)->whereNotNull('account_group_id')->get(['id', 'name', 'code']);
@@ -529,7 +533,7 @@ class EntryController extends Controller
                 'unit' => $unit,
                 'company' => $company,
                 'entryType' => $entryType,
-                'vehicles' => $vehicles,                
+                'vehicles' => $vehicles,
                 //'fcl_customers' => $fcl_customers,
                 'general_suppliers' => $general_suppliers,
                 'utilities' => $utilities,
@@ -552,7 +556,7 @@ class EntryController extends Controller
                 'combine_suppliers' => $combine_suppliers,
                 'combine_suppliers2' => $combine_suppliers2
             ];
-            
+
             return view('accounting.backend.pages.entries.create', $data);
         }catch (\Throwable $th){
             return $this->backWithError($th->getMessage());
@@ -641,20 +645,20 @@ class EntryController extends Controller
                                 if($uInfo){
                                     $json_data[] = [
                                         'Customer Name' => $uInfo['name']
-                                    ];    
-                                }                                
+                                    ];
+                                }
                             }
                         }
                     }
 
                     if(count($request->employee_id) > 0){
                         for($emp = 0; $emp < count($request->employee_id); $emp++) {
-                            if($request->employee_id[$emp]){                                
+                            if($request->employee_id[$emp]){
                                 $uInfo = User::find($request->employee_id[$emp]);
                                 if($uInfo){
                                     $json_data[] = [
                                         'Employee Name' => $uInfo['name']
-                                    ];    
+                                    ];
                                 }
                             }
                         }
@@ -676,7 +680,7 @@ class EntryController extends Controller
                     ]);
                 }
             }
-            
+
             $entryType = EntryType::where('label', request()->get('type'))->first();
             $unit = Unit::where('hr_unit_id', request()->get('unit'))->first();
             $company = Company::where('id', request()->get('company'))->first();
@@ -689,7 +693,7 @@ class EntryController extends Controller
                 'unit_id' => $request->unit_id,
                 'random_code' => $request->random_code
             ];
-            
+
             $entry = saveLedgerEntries($entryType->id, $request->datetime, 1, $request->number, $request->notes, $items, getExchangeRates($request->currency_id, date('Y-m-d', strtotime($request->datetime)), date('H:i:s', strtotime($request->datetime)))['rate']->id, 1, $request->advance_category_id, $is_manual, $company->id,$optional_data);
 
             if(isset($entry['success']) && $entry['success']){
@@ -746,7 +750,7 @@ class EntryController extends Controller
                         })->sum();
 
                         if(($iouAmount) >= $billAmount)
-                        {                            
+                        {
                             $total_aj_amount = 0;
                             foreach ($iou_list as $key => $iou) {
                                 if($billAmount > 0){
@@ -797,7 +801,7 @@ class EntryController extends Controller
                         }
                     }
                 }
-                
+
                 if(count($request->combine_supplier_id) > 0){
                     for($fccc = 0; $fccc < count($request->combine_supplier_id); $fccc++) {
                         if($request->combine_supplier_id[$fccc]){
@@ -823,7 +827,7 @@ class EntryController extends Controller
                             $qry->closing_balance = $closing_balance;
                             $qry->notes = $request->notes;
                             $qry->coa_id = $request->chart_of_account_id[$fccc];
-                            $qry->save();    
+                            $qry->save();
                         }
                     }
                 }
@@ -852,7 +856,7 @@ class EntryController extends Controller
                             $qry->closing_balance = $closing_balance;
                             $qry->notes = $request->notes;
                             $qry->coa_id = $request->chart_of_account_id[$ofrs];
-                            $qry->save();    
+                            $qry->save();
                         }
                     }
                 }
@@ -881,20 +885,20 @@ class EntryController extends Controller
                             $qry->closing_balance = $closing_balance;
                             $qry->notes = $request->notes;
                             $qry->coa_id = $request->chart_of_account_id[$scs];
-                            $qry->save();    
+                            $qry->save();
                         }
                     }
                 }
 
                 //dd($request->general_supplier_id, $request->ocl_ref_inv_no, $request->ocl_ref_inv_val);
 
-                if(count($request->general_supplier_id) > 0){                    
+                if(count($request->general_supplier_id) > 0){
                     for($gsi = 0; $gsi < count($request->general_supplier_id); $gsi++) {
                         if($request->general_supplier_id[$gsi]){
-                            $opening_balance = supplierOpeningBalance((int) $request->general_supplier_id[$gsi], $request->supplier_type[$gsi]);                            
-                            $v_debit = $request->debit[$gsi] ?? 0;                            
+                            $opening_balance = supplierOpeningBalance((int) $request->general_supplier_id[$gsi], $request->supplier_type[$gsi]);
+                            $v_debit = $request->debit[$gsi] ?? 0;
                             $v_credit = $request->credit[$gsi] ?? 0;
-                            $op_balance = $opening_balance['balance'] ?? 0; 
+                            $op_balance = $opening_balance['balance'] ?? 0;
                             $closing_balance = (($v_debit * -1) + $v_credit) + $op_balance;
                             $qry = new SupplierLedgers;
                             $qry->supplier_id = (int) $request->general_supplier_id[$gsi];
@@ -917,7 +921,7 @@ class EntryController extends Controller
                             //ocl ref inv
                             $ocl_ref_inv_no = $request->ocl_ref_inv_no;
                             $ocl_ref_inv_val = $request->ocl_ref_inv_val;
-                            
+
                             $ocl_invs = "";
                             if(count($ocl_ref_inv_no) > 0){
                                 for($ocl_i = 0; $ocl_i < count($ocl_ref_inv_no); $ocl_i++){
@@ -949,12 +953,12 @@ class EntryController extends Controller
                                 $ocl_invs = rtrim($ocl_invs, ', ');
                                 SupplierLedgers::where('id', $qry->id)->update([
                                     'notes' => $qry->notes ? 'Inv No: '.$ocl_invs.', '.$qry->notes : $ocl_invs
-                                ]);    
+                                ]);
                             }
                         }
                     }
                 }
-                
+
                 if(count($request->electric_meter_id) > 0){
                     for($utid = 0; $utid < count($request->electric_meter_id); $utid++) {
                         if($request->electric_meter_id[$utid]){
@@ -979,7 +983,7 @@ class EntryController extends Controller
                             $qry->closing_balance = $closing_balance;
                             $qry->notes = $request->notes;
                             $qry->coa_id = $request->chart_of_account_id[$utid];
-                            $qry->save();    
+                            $qry->save();
                         }
                     }
                 }
@@ -1008,7 +1012,7 @@ class EntryController extends Controller
                             $qry->closing_balance = $closing_balance;
                             $qry->notes = $request->notes;
                             $qry->coa_id = $request->chart_of_account_id[$utid];
-                            $qry->save();    
+                            $qry->save();
                         }
                     }
                 }
@@ -1037,7 +1041,7 @@ class EntryController extends Controller
                             $qry->closing_balance = $closing_balance;
                             $qry->notes = $request->notes;
                             $qry->coa_id = $request->chart_of_account_id[$utid];
-                            $qry->save();    
+                            $qry->save();
                         }
                     }
                 }
@@ -1067,7 +1071,7 @@ class EntryController extends Controller
                             $qry->closing_balance = $closing_balance;
                             $qry->notes = $request->notes;
                             $qry->coa_id = $request->chart_of_account_id[$vi];
-                            $qry->save();    
+                            $qry->save();
                         }
                     }
                 }

@@ -34,9 +34,11 @@ class ServiceBillMonitoringController extends Controller
                         ->where('br.supplier_id', '!=', 0)
                         ->where('br.supplier_type', '!=', "App\Models\Transport\TrVehicle");
                 }else{
-                    $getBillQuery->whereNull('br.supplier_id')
+                    $getBillQuery->where(function ($q){
+                        $q->whereNull('br.supplier_id')
                         ->orWhere('br.supplier_id', '=', 0)
                         ->orWhere('br.supplier_type', '=', "App\Models\Transport\TrVehicle");
+                    });
                 }
             }
             if(!empty($request->bill_type_id)){
@@ -138,7 +140,7 @@ class ServiceBillMonitoringController extends Controller
                 ->map(function($s){
                     return array_unique(array_column($s->toArray(), 'supplier_id'));
                 });
-            
+            // dd($supplierModal);
             $supplierList = [];
             if(count($supplierModal) > 0){
                 foreach ($supplierModal as $supKey => $supIds) {

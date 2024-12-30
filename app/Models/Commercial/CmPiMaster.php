@@ -5,6 +5,7 @@ namespace App\Models\Commercial;
 use App\Models\ApprovalProcess;
 use App\Models\Commercial\CmPiBom;
 use App\Models\Hr\Unit;
+use App\Models\Merch\CmPiDetail;
 use App\Models\Merch\MrCommonApproval;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -43,6 +44,11 @@ class CmPiMaster extends Model
         $module = CmPiMaster::$block_process;
         return ApprovalProcess::getApprovalProcessByNameModule($module);
 
+    }
+
+    public function pi_details()
+    {
+        return $this->hasMany(CmPiDetail::class, 'pi_id', 'id');
     }
 
     public function block_process()

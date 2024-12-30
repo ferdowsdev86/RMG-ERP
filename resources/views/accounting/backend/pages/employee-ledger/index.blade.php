@@ -247,9 +247,9 @@ function generateReport()
                     $('#employee_name').text(`Name: ${employee.name} (${employee.associate_id})`);    
                 }
 
-                if(unit_id){
+                /*if(unit_id){
                     $('#employee_name').text(unit_id);
-                }
+                }*/
 
                 var options = {year: 'numeric', month: 'long', day: 'numeric' };
                 var from_date1  = new Date(from_date);

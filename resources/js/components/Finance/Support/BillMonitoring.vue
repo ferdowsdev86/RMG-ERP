@@ -28,7 +28,7 @@
                             </div>
                         </div>
                         <div class="col-sm-2 pr-0">
-                            <div class="form-group has-float-label has-required mb-3">
+                            <div class="form-group has-float-label mb-3">
                                 <v-select v-model="fields.bill_type_id" :options="attributes.billType" label="bill_type" :reduce="(bill) => bill.id" class="form-v-select" placeholder="Choose bill type..." id="bill-type"></v-select>
                                 <label for="bill-type">Bill Type</label>
                             </div>

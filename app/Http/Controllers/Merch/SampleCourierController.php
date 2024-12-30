@@ -545,7 +545,7 @@ class SampleCourierController extends Controller{
                                 'amount' => $e->payment_type == 'Cheque' ? $e->total_amount : $e->cheque_amount,
                                 'narration' => $e->notes,
                                 'cheque_book_page_id' => $cheque_book_page->id,
-                                'subject_type' => 'App\Models\Merch\MrSampleCourier',
+                                'subject_type' => 'App\Models\Commercial\Setup\ShippingCompany',
                                 'subject_id' => $e->courier_id,
                             ]);
 
@@ -822,7 +822,7 @@ class SampleCourierController extends Controller{
             'unit_id'           => $e->doc_sub_unit_id,
             'supplier_id'       => $e->doc_sub_courier_id,
             'supplier_name'     => $courier->short_name,
-            'supplier_type'     => 'App\Models\Merch\MrSampleCourier',
+            'supplier_type'     => 'App\Models\Commercial\Setup\ShippingCompany',
             'bill_of_date'      => $e->doc_sub_invoice_date ? $e->doc_sub_invoice_date : date('Y-m-d'),
             'created_by'        => auth()->user()->id,
             'author_id'         => auth()->user()->id,
@@ -1018,7 +1018,7 @@ class SampleCourierController extends Controller{
                                 'bill_of_date'      => $e->doc_sub_invoice_date ? $e->doc_sub_invoice_date : date('Y-m-d'),
                                 'created_by'        => auth()->user()->id,
                                 'author_id'         => auth()->user()->id,
-                                'subject_type'      => 'App\Models\Merch\MrSampleCourier',
+                                'subject_type'      => 'App\Models\Commercial\Setup\ShippingCompany',
                                 'json_data'         => json_encode($wb_json_data)
                             ];
 

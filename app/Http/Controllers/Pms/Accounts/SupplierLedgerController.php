@@ -231,7 +231,8 @@ class SupplierLedgerController extends Controller
             ->orderBy('date', 'asc')
             ->get();
 
-            $ledgerHeads = SupplierLedgers::with('coa')->select('coa_id')->whereNotNull('coa_id')->groupBy('coa_id')->get();
+            $ledgerHeads = SupplierLedgers::with('coa')->select('coa_id')->where('coa_id', '>', 0)->groupBy('coa_id')->get();
+            //return $ledgerHeads;
             $ledger_balance = SupplierLedgers::where('supplier_id', $supplier_id)->where('supplier_type', $supplier_type)->whereDate('date', '<', $from_date);
             if($coa){
                 $ledger_balance = $ledger_balance->where('coa_id', $coa);

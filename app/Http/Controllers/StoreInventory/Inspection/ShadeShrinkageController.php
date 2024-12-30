@@ -950,6 +950,10 @@ class ShadeShrinkageController extends Controller
                 $query = $query->whereIn('fcr.art_id', $articles);
             }
 
+            if (isset($request->order_id)) {
+                $query = $query->whereIn('fcr.order_id', $request->order_id);
+            }
+
             $data['inspection_data'] = $query->get();
 
             if ($request->has('with_use_n_use_balance') && $request->with_use_n_use_balance === 'true') {

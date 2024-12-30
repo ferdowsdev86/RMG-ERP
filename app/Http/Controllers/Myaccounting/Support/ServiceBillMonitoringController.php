@@ -344,7 +344,7 @@ class ServiceBillMonitoringController extends Controller
                 $q->payable_journal_filter = $q->payable_journal == ''?'(Blank)':$q->payable_journal->code;
                 $q->payment_journal_filter = $q->payment_journal == ''?'(Blank)':$q->payment_journal->code;
                 if($q->bill_receive_type == 1){
-                    $q->bill_name = $q->bill_name.' '.$q->sup_name;
+                    $q->bill_name = $q->bill_name.' '.((isset($getTransportBill[$q->transport_bill_type]) && isset($getTransportBill[$q->transport_bill_type]->name))?$getTransportBill[$q->transport_bill_type]->name:null);
                 }
                 if ($payable_issue != '') {
                     if(strpos(strtolower($payable_issue), 'journal missing') === false){

@@ -496,6 +496,11 @@ class EntryController extends Controller
             $utilities = Utilities::all();
 
             $unit = Unit::where('hr_unit_id', request()->get('unit'))->first();
+            $cash_point = ChartOfAccount::whereIn('account_group_id', [221,222])->where('unit_id', $unit->hr_unit_id);
+            $cash_point_id = "";
+            if($cash_point->exists()){
+                $cash_point_id = $cash_point->first()->id;
+            }
             if(!$unit){
                 return redirect('accounting/entries');
             }
@@ -554,7 +559,8 @@ class EntryController extends Controller
                 'OfficeFactoryRentSuppliers' => $OfficeFactoryRentSupplier,
                 'subContractSuppliers' => $subContractSuppliers,
                 'combine_suppliers' => $combine_suppliers,
-                'combine_suppliers2' => $combine_suppliers2
+                'combine_suppliers2' => $combine_suppliers2,
+                'cash_point_id' => $cash_point_id
             ];
 
             return view('accounting.backend.pages.entries.create', $data);

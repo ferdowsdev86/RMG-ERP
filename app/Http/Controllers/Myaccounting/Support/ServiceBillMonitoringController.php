@@ -159,6 +159,8 @@ class ServiceBillMonitoringController extends Controller
                 $billACHead = $getBillACHead[$q->bill_receive_type]??'';
                 $q->ac_head = $billACHead->code.'-'.$billACHead->name;
                 $q->bill_name = Str::limit($billACHead->bill_type, 15);
+                $q->invoice_no = Str::limit($q->invoice_no, 20);
+                $q->code = Str::limit($q->code, 20);
                 $q->unit_name = $units[$q->unit_id]??null;
                 if($q->supplier_type == 'App\Models\Transport\TrVehicle'){
                     $q->supplier_id = null;

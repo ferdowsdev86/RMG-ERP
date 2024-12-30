@@ -145,7 +145,7 @@ class BillingMaster extends BaseModel
         $this->column_order = ['id',null,null, null];
 
         $query = self::with(['supplier','purchase_order.Unit','creator','auditor','po_amend']);
-        if(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Top Management') && !auth()->user()->hasRole('Developer') && !auth()->user()->hasRole('Bill Tracking Finance') && !auth()->user()->hasRole('Bill Tracking Finance Head') && !auth()->user()->hasRole('Bill Approval Finance Reviewer'))
+        if(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Top Management') && !auth()->user()->hasRole('Developer') && !auth()->user()->hasRole('Bill Tracking Finance') && !auth()->user()->hasRole('Bill Tracking Finance Head') && !auth()->user()->can('Bill Approval Finance Reviewer'))
         {
             if(auth()->user()->canany(['Bill Approval Audit','Bill Approval Audit Head'])){
                 $query->whereIn('status',['1','2','3','4']);
@@ -241,7 +241,7 @@ class BillingMaster extends BaseModel
     public function count_all()
     {
         $query = DB::table($this->table);
-        if(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Top Management'))
+        if(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Top Management') && !auth()->user()->hasRole('Developer') && !auth()->user()->hasRole('Bill Tracking Finance') && !auth()->user()->hasRole('Bill Tracking Finance Head') && !auth()->user()->can('Bill Approval Finance Reviewer'))
         {
             if(auth()->user()->canany(['Bill Approval Audit','Bill Approval Audit Head'])){
                 $query->whereIn('status',['1','2','4']);

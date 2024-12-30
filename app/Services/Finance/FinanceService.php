@@ -120,6 +120,22 @@ class FinanceService
         $opening_balance = $this->supplierOpeningBalance($supplier_ledger->supplier_id,$supplier_type);
         $closing_balance = ((($supplier_ledger->debit*-1)+$supplier_ledger->credit))+$opening_balance['balance'];
 
+        $coa_id = '';
+        $entry_id = isset($supplier_ledger->entry_id) ? $supplier_ledger->entry_id : 0;
+        if($entry_id > 0){
+            $items = EntryItem::whereEntryId($entry_id);
+            if($supplier_ledger->debit > 0){
+                $items = $items->where('amount', $supplier_ledger->debit)->where('debit_credit', 'D');
+            }
+
+            if($supplier_ledger->credit > 0){
+                $items = $items->where('amount', $supplier_ledger->credit)->where('debit_credit', 'C');
+            }
+
+            $items = $items->first();
+            $coa_id = $items ? $items->chart_of_account_id : '';
+        }
+
         return SupplierLedgers::create([
             'supplier_id' => $supplier_ledger->supplier_id,
             'supplier_payment_id' => $supplier_ledger->supplier_payment_id,
@@ -134,7 +150,8 @@ class FinanceService
             'notes' => $supplier_ledger->notes,
             'bank_account_id' => $supplier_ledger->bank_account_id,
             'supplier_type' => isset($supplier_ledger->supplier_type) ? $supplier_ledger->supplier_type : 2,
-            'entry_id' => isset($supplier_ledger->entry_id) ? $supplier_ledger->entry_id : 0
+            'entry_id' => $entry_id,
+            'coa_id' => $coa_id
         ]);
     }
 

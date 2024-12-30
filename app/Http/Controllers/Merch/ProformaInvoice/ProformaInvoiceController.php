@@ -125,6 +125,9 @@ class ProformaInvoiceController extends Controller
                 ->orWhereIn('a.mr_buyer_b_id', $filteredBuyerIds)
                 ->orWhereIn('a.created_by', $filteredUserIds);
             })
+            ->when(isset($request->pi_type) && !empty($request->pi_type), function ($q) use ($request) {
+                $q->where('a.pi_type', $request->pi_type);
+            })
             ->when($request->filled('filter'), function ($q) use ($request,$users) {
                 $filter = json_decode($request->filter, true);
                 if ($filter) {

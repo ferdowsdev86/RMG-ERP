@@ -613,7 +613,7 @@ class GateIn2InventoryController extends Controller
                         DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"),
                         "gi.mr_buyer_b_id",
                         DB::raw("CASE WHEN gi.id = NULL THEN 'N/A' ELSE 'Yes' END as gate_in"),
-                        "f.id as gi_id",
+                        "f.gi_id as gi_id",
                         "gi.gate_in_code",
                         "gi.challan_no",
                         "f.aw_clr_id",

@@ -29,6 +29,10 @@ class RollsForCuttingController extends Controller
     {
         $data['type'] = 'error';
         try {
+            if (!$request->has('unit_id') || is_null($request->unit_id) || strlen($request->unit_id) == 0) {
+                throw new UserDisplayableException('Please select at least one.');
+            }
+
             $gateIns = request()->challan_id;
             $clrIds = request()->color_id;
             $articles = request()->article_id;

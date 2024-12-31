@@ -83,6 +83,7 @@ class ServiceBillMonitoringController extends Controller
                                 $ent->journal_count = $st->unique('number')->count();
                                 $ent->code = implode(',', array_unique(array_column($st->toArray(), 'number')));
                                 $ent->id = $entry->id;
+                                $ent->exchange_info = '';
                                 $ent->exchange_rate_id = $entry->exchange_rate_id;
                                 $ent->subject_id = $entry->subject_id;
                                 $ent->date = $entry->date;
@@ -197,8 +198,7 @@ class ServiceBillMonitoringController extends Controller
 
                 $payableAmount = 0;
                 $paymentAmount = 0;
-                $payableExchangeInfo = '';
-                $paymentExchangeInfo = '';
+                
                 // Check if the entry exists
                 if (isset($getEntries[$q->id])) {
                     // Bill Payable Amount
@@ -209,7 +209,7 @@ class ServiceBillMonitoringController extends Controller
                             $exchangeData = $this->applyExchangeRate($payableAmount, $getEntries[$q->id]['Bill Payable']->exchange_rate_id, $q->currency, $rateConveration, $currencies);
                             if($exchangeData != null){
                                 $payableAmount = $exchangeData['amount'];
-                                $payableExchangeInfo = ' ('.$exchangeData['currency'].'-'.$exchangeData['rate'].')';
+                                $getEntries[$q->id]['Bill Payable']->exchange_info = ' ('.$exchangeData['currency'].'-'.$exchangeData['rate'].')';
                             }
                         }
                     }
@@ -222,7 +222,7 @@ class ServiceBillMonitoringController extends Controller
                             $exchangeData = $this->applyExchangeRate($paymentAmount, $getEntries[$q->id]['Bill Settlement']->exchange_rate_id, $q->currency, $rateConveration, $currencies);
                             if($exchangeData != null){
                                 $paymentAmount = $exchangeData['amount'];
-                                $paymentExchangeInfo = ' ('.$exchangeData['currency'].'-'.$exchangeData['rate'].')';
+                                $getEntries[$q->id]['Bill Settlement']->exchange_info = ' ('.$exchangeData['currency'].'-'.$exchangeData['rate'].')';
                             }
                         }
                     }
@@ -394,13 +394,6 @@ class ServiceBillMonitoringController extends Controller
                     if(strpos(strtolower($payment_issue), 'journal missing') === false){
                         $q->payment_edit_status = 1;
                     }
-                }
-                if($payableExchangeInfo != ''){
-                    $q->amount_title = ($q->amount.$payableExchangeInfo);
-                }elseif($paymentExchangeInfo != ''){
-                    $q->amount_title = ($q->amount.$paymentExchangeInfo);
-                }else{
-                    $q->amount_title = $q->amount;
                 }
                 
                 return $q;

@@ -135,7 +135,6 @@ if(isset($selected_supplier->name)){
 
 						</div>
 						
-						@if(count($ledgers) > 0)
 						<div class="row">
 							<div class="col-md-12 mb-4">
 								<div class="table-responsive" id="exportable_table">
@@ -179,6 +178,7 @@ if(isset($selected_supplier->name)){
 											</tr>
 										</thead>
 										<tbody>
+										@if(count($ledgers) > 0)
 											@php
 											$sl = 1;
 											$total_debit = $total_credit = 0;
@@ -238,6 +238,11 @@ if(isset($selected_supplier->name)){
 												</td>
 											</tr>
 											@endforeach
+										@else
+											<tr>
+												<th colspan="9" class="text-center text-danger">No Record Found</th>
+											</tr>
+										@endif
 										</tbody>
 										@php
 										$cl_balance = $supplier_ob + $ledgers->sum('debit') - $ledgers->sum('credit');
@@ -270,7 +275,6 @@ if(isset($selected_supplier->name)){
 								</div>
 							</div>
 						</div>
-						@endif
 					</div>
 				</div>
 			</div>

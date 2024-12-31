@@ -205,7 +205,7 @@
                                                 <td class="text-center">{{ bill.code }}</td>
                                                 <td nowrap class="text-center">{{ bill.bill_of_date }}</td>
                                                 <td class="text-center">{{ (bill.created_at) }}</td>
-                                                <td class="text-center">{{ bill.amount }}</td>
+                                                <td class="text-center">{{ bill.amount_title }}</td>
                                                 <td class="text-center">{{ bill.bill_category }}</td>
                                                 <td class="text-center">{{ bill.sup_name }}</td>
                                                 <td v-if="fields.bill_type_id == 1 || base_result.ac_head_info.length > 1" class="text-left">{{ bill.ac_head }}</td>
@@ -470,6 +470,7 @@
                 }
                 this.top_header_expand = false;
                 this.resetFilterModal();
+                this.resetSearch();
                 this.resultFlag = true;
                 this.itemListFlag = true;
                 this.disableFilterBtn = true;
@@ -670,6 +671,11 @@
                     items: [],
                     selected: [],
                 };
+            },
+            resetSearch() {
+                Object.keys(this.search).forEach(key => {
+                    this.search[key] = [];
+                });
             },
             excelDownload() {
                 var excelTemplate = '<html> ' +

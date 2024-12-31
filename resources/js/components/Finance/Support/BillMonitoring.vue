@@ -213,9 +213,9 @@
                                                 <td class="text-center">
                                                     <template v-if="bill.payable_journal && bill.payable_journal.code !== undefined">
                                                         <a target="_blank" :href="url+'/accounting/entries/'+bill.payable_journal.id+'/edit?type=manual'" v-if="bill.payable_edit_status == 1">
-                                                            {{ bill.payable_journal.code }} [{{ bill.payable_journal.amount }}]
+                                                            {{ bill.payable_journal.code }} [{{ bill.payable_journal.amount }} {{ bill.payable_journal.exchange_info }}]
                                                         </a>
-                                                        <b v-else class="d-block">{{ bill.payable_journal.code }} [{{ bill.payable_journal.amount }}]</b>
+                                                        <b v-else class="d-block">{{ bill.payable_journal.code }} [{{ bill.payable_journal.amount }} {{ bill.payable_journal.exchange_info }}]</b>
                                                         <p v-for="(items, key) in bill.payable_journal.items" class="nowrap">
                                                             [{{key}}]
                                                             <template v-for="item in items">
@@ -229,10 +229,10 @@
                                                 <td class="text-center">
                                                     <template v-if="bill.payment_journal && bill.payment_journal.code !== undefined">
                                                         <a target="_blank" :href="url+'/accounting/entries/'+bill.payment_journal.id+'/edit?type=manual'" v-if="bill.payment_edit_status == 1">
-                                                            {{ bill.payment_journal.code }} [{{ bill.payment_journal.amount }}]
+                                                            {{ bill.payment_journal.code }} [{{ bill.payment_journal.amount }} {{ bill.payment_journal.exchange_info }}]
                                                         </a>
                                                         <b v-else class="d-block">
-                                                            {{ bill.payment_journal.code }} [{{ bill.payment_journal.amount }}]
+                                                            {{ bill.payment_journal.code }} [{{ bill.payment_journal.amount }} {{ bill.payment_journal.exchange_info }}]
                                                         </b>
                                                         <p v-for="(items, key) in bill.payment_journal.items" class="nowrap">
                                                             [{{key}}]
@@ -470,6 +470,7 @@
                 }
                 this.top_header_expand = false;
                 this.resetFilterModal();
+                this.resetSearch();
                 this.resultFlag = true;
                 this.itemListFlag = true;
                 this.disableFilterBtn = true;
@@ -670,6 +671,11 @@
                     items: [],
                     selected: [],
                 };
+            },
+            resetSearch() {
+                Object.keys(this.search).forEach(key => {
+                    this.search[key] = [];
+                });
             },
             excelDownload() {
                 var excelTemplate = '<html> ' +

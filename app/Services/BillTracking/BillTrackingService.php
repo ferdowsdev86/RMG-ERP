@@ -2136,7 +2136,7 @@ class BillTrackingService
                     'credit' => 0,
                     'narration' => 'Supplier Payment :: Invoice No. '.$invoice_no ,
                     'type' => 'payment',
-                    'source' => null
+                    'source' => $bill['id']
                 ];
 
                 if($request->bank_ledger_id && $request->cash_ledger_id)
@@ -2153,7 +2153,7 @@ class BillTrackingService
                             'credit' => $invoice_amount,
                             'narration' => 'Supplier payment cash :: Invoice No. '.$invoice_no ,
                             'type' => 'payment',
-                            'source' => null
+                            'source' => $bill['id']
                         ];
 
                         $cash_inv_total += $invoice_amount;
@@ -2169,7 +2169,7 @@ class BillTrackingService
                             'credit' => $invoice_amount,
                             'narration' => 'Supplier payment Bank :: Invoice No. '.$invoice_no ,
                             'type' => 'payment',
-                            'source' => null
+                            'source' => $bill['id']
                         ];
                     }
                 }else{
@@ -2181,7 +2181,7 @@ class BillTrackingService
                         'credit' => $invoice_amount,
                         'narration' => 'Supplier payment cash :: Invoice No. '.$invoice_no ,
                         'type' => 'payment',
-                        'source' => null
+                        'source' => $bill['id']
                     ];
                 }
 
@@ -2193,7 +2193,7 @@ class BillTrackingService
                         ['key'=> 'BILL TYPE','value'=> $bill_type],
                         ['key'=> 'BILL NO.','value'=> $invoice_no],
                     ],
-                    'subject_id' => null,
+                    'subject_id' => $bill['id'],
                     'subject_type' => 'service-bill-supplier-payment',
                     'unit_id' => $unit_id
                 ];
@@ -2254,7 +2254,7 @@ class BillTrackingService
                             ['key'=> 'VAT AMOUNT','value'=> 'BDT '.number_format($vat_amount,2,'.',',')],
                             ['key'=> 'TAX AMOUNT','value'=> 'BDT '.number_format($tax_amount,2,'.',',')]
                         ],
-                        'subject_id' => null,
+                        'subject_id' => $bill['id'],
                         'subject_type' => 'Bill Vat & Tax',
                         'unit_id' => $unit_id
                     ];
@@ -2271,7 +2271,7 @@ class BillTrackingService
                         'credit' => 0,
                         'narration' =>  'Supplier payment vat & tax :: Invoice No. '.$invoice_no,
                         'type' => 'Bill Vat & Tax',
-                        'source' => null
+                        'source' => $bill['id']
                     ]);
 
                     if($vat_amount > 0){
@@ -2283,7 +2283,7 @@ class BillTrackingService
                             'credit' => $vat_amount,
                             'narration' => 'Supplier payment vat :: Invoice No. '.$invoice_no,
                             'type' =>  'Bill Vat & Tax',
-                            'source' => null,
+                            'source' => $bill['id'],
                         ]);
                     }
 
@@ -2296,7 +2296,7 @@ class BillTrackingService
                             'credit' => $tax_amount,
                             'narration' => 'Supplier payment tax :: Invoice No. '.$invoice_no,
                             'type' =>  'Bill Vat & Tax',
-                            'source' => null,
+                            'source' => $bill['id'],
                         ]);
                     }
 

@@ -34,20 +34,21 @@
                 height: auto;
             }
       </style>
-      <!-- @if(date('Y-m-d') >= '2024-06-15' && date('Y-m-d') <= '2024-06-24')
+      @if(date('Y-m-d H:i:s') >= '2024-12-31 23:50:00' && date('Y-m-d') <= '2025-01-03')
       <style>
         .sign-in-detail{
             padding: 34px;
             padding-top: 55px;
         }
         .sign-in-page .sign-in-page-bg::after {
-            background: linear-gradient(to right, rgb(13 32 57) 0%, rgb(142 178 209) 100%);
+            /* background: linear-gradient(to right, rgb(13 32 57) 0%, rgb(142 178 209) 100%); */
+            background: #383838;;
         }
         .no-gutters{
             padding-left: 25px !important;
         }
       </style>
-      @endif -->
+      @endif
 </head>
    <body>
       <!-- loader END -->
@@ -67,8 +68,12 @@
                                     {{-- <img src="{{ asset('images/login/hnw.gif') }}" alt="logo"> --}}
                                     <h4 class="mb-1 text-white">MBM Group</h4>
                                     @endif -->
+                                    @if(date('Y-m-d H:i:s') >= '2024-12-31 23:50:00' && date('Y-m-d') <= '2025-01-03')
+                                    <img src="{{ asset('images/login/hnw.gif') }}" alt="logo">
+                                    @else
                                     <img src="{{ asset('images/login/2.jpg') }}" class="img-fluid mb-4 radius-10" alt="logo">
-                                    <h4 class="mb-1 text-white">MBM Group</h4>
+                                    @endif
+                                    <h4 class="mb-1 text-white">MBM GROUP</h4>
                                 </div>
                             </div>
                         </div>

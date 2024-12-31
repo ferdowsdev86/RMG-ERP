@@ -33,8 +33,8 @@
             <td style="font-size: 18px; border: 1px solid #000000; text-align: center;"><b>{{ $value->shade }}</b></td>
             <td style="font-size: 18px; border: 1px solid #000000; text-align: center;"><b>{{ $value->shrinkage_group }}</b></td>
             <td style="font-size: 18px; border: 1px solid #000000; text-align: center;"><b>{{ $value->cutable_width }}</b></td>
-            <td style="font-size: 18px; border: 1px solid #000000; text-align: center;"><b>{{ $value->used_qty }}</b></td>
-            <td style="font-size: 18px; border: 1px solid #000000; text-align: center;"><b>{{ $value->remaining_qty }}</b></td>
+            <td style="font-size: 18px; border: 1px solid #000000; text-align: right;"><b>{{ $value->used_qty }}</b></td>
+            <td style="font-size: 18px; border: 1px solid #000000; text-align: right;"><b>{{ $value->remaining_qty }}</b></td>
             <td style="font-size: 18px; border: 1px solid #000000; text-align: right;"><b>{{ $value->marker_no }}</b></td>
             <td style="font-size: 18px; border: 1px solid #000000; text-align: right;"><b>{{ $value->cut_no }}</b></td>
             <td>&nbsp;</td>

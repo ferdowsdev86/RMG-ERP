@@ -70,7 +70,7 @@ class SupplierLedgerController extends Controller
             $supplier_id_and_type = request()->has('supplier_id_and_type') ? request()->get('supplier_id_and_type') : null;
             $supplier_id = explode('_', $supplier_id_and_type)[0] ?? null;
             $supplier_type = explode('_', $supplier_id_and_type)[1] ?? null;
-
+            $supplier_ob = 0;
             if ($supplier_type == "1") {
                 $selected_supplier = MrSupplier::select('sup_id as id', 'sup_code as code', 'sup_name as name', 'email', 'phone', 'mobile as mobile_no', 'tin', 'trade', 'bin', 'vat', 'website', 'owner_name', 'owner_nid', 'owner_photo', 'owner_contact as owner_contact_no', 'payable_account_id', 'advance_account_id', 'created_at', 'updated_at', 'terms_conditions as term_condition', 'status', 'created_by', 'updated_by')
                     ->find($supplier_id);
@@ -155,7 +155,7 @@ class SupplierLedgerController extends Controller
                 ->selectRaw("null AS owner_contact_no")
                     ->where('id',$supplier_id)->first();
             } elseif ($supplier_type == "11") {
-                $selected_supplier = FCLCustomer::select('id as id', DB::raw("null as code"), 'name')
+                $selected_supplier = FCLCustomer::select('id as id', DB::raw("null as code"), 'name', 'opening_balance')
                 ->selectRaw("null AS email")
                 ->selectRaw("null AS phone")
                 ->selectRaw("null AS mobile_no")
@@ -165,6 +165,7 @@ class SupplierLedgerController extends Controller
                 ->selectRaw("null AS owner_nid")
                 ->selectRaw("null AS owner_contact_no")
                     ->where('id', $supplier_id)->first();
+                $supplier_ob = $selected_supplier ? $selected_supplier->opening_balance : 0;
             } elseif ($supplier_type == "12") {
                 $selected_supplier = Utilities::select('id as id', DB::raw("meter_no as code"), 'name')
                 ->selectRaw("null AS email")
@@ -234,11 +235,12 @@ class SupplierLedgerController extends Controller
             $ledgerHeads = SupplierLedgers::with('coa')->select('coa_id')->where('coa_id', '>', 0)->groupBy('coa_id')->get();
             //return $ledgerHeads;
             $ledger_balance = SupplierLedgers::where('supplier_id', $supplier_id)->where('supplier_type', $supplier_type)->whereDate('date', '<', $from_date);
+
             if($coa){
                 $ledger_balance = $ledger_balance->where('coa_id', $coa);
             }
 
-            $supplier_ob = $ledger_balance->sum('debit') - $ledger_balance->sum('credit');
+            $supplier_ob = $ledger_balance->sum('debit') - $ledger_balance->sum('credit') + $supplier_ob;
             $data = [
                 'title' => 'Supplier Ledger',
                 'from_date' => $from_date,

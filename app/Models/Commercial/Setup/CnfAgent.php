@@ -19,4 +19,10 @@ class CnfAgent extends Model
     {
         return $this->hasMany(SupplierLedgers::class, 'supplier_id', 'id')->where('supplier_type', 8);
     }
+    
+    public $nameColumn = 'agent_name';
+    public function setColumnNames($nameColumn='agent_name')
+    {
+        $this->nameColumn = $nameColumn;
+    }
 }

@@ -19,6 +19,12 @@ class MrSampleCourier extends Model
         'updated_at',
     ];
 
+    public $nameColumn = 'receiver_id';
+    public function setColumnNames($nameColumn='receiver_id')
+    {
+        $this->nameColumn = $nameColumn;
+    }
+
     protected static $courier_document_process = [
         'module'    => 'Merchandising', 
         'name'      => 'Courier Document'

@@ -25,4 +25,9 @@ class SubContractSupplier extends Model
     {
         return $this->hasMany(SupplierLedgers::class, 'supplier_id', 'id')->where('supplier_type', 10);
     }
+    public $nameColumn = 'sup_name';
+    public function setColumnNames($nameColumn='sup_name')
+    {
+        $this->nameColumn = $nameColumn;
+    }
 }

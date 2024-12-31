@@ -23,7 +23,7 @@ class ServiceBillMonitoringController extends Controller
         // dd($request->all());
         try {
             $getBillQuery = DB::table('mbm_bt.bill_receive as br')
-                ->select('br.id', 'br.bill_receive_type', 'br.unit_id', 'br.invoice_no', 'br.amount', 'br.supplier_id', 'br.supplier_type', 'br.status', 'br.bill_of_date', 'br.cost_center', 'br.expense_head', 'br.created_at', 'br.code', 'br.transport_bill_type',
+                ->select('br.id', 'br.bill_receive_type', 'br.unit_id', 'br.invoice_no', 'br.amount', 'br.supplier_id', 'br.supplier_type', 'br.status', 'br.bill_of_date', 'br.created_at', 'br.currency', 'br.code', 'br.transport_bill_type',
                     DB::raw('CASE WHEN br.supplier_id IS NULL OR br.supplier_id = 0 THEN "Direct" ELSE "Payable" END as bill_category'),
                 )
                 ->whereIn('br.status', [7,9,16]);
@@ -63,8 +63,8 @@ class ServiceBillMonitoringController extends Controller
             // dd($getBill);
             $getBillIds = collect($getBill)->pluck('id')->unique();
             if(count($getBillIds) > 0){
-                $getEntries = DB::table('pms.entries as e')
-                    ->select('e.id', 'e.number', 'e.debit as entry_amount', 'e.date', 'e.subject_id', 'e.subject_type', 'ei.cost_centre_id', 'ei.chart_of_account_id', 'ei.debit_credit', 'ei.amount','coa.name', 'coa.code'
+                $getEntriesData = DB::table('pms.entries as e')
+                    ->select('e.id', 'e.number', 'e.debit as entry_amount', 'e.date', 'e.subject_id', 'e.subject_type', 'e.exchange_rate_id', 'ei.cost_centre_id', 'ei.chart_of_account_id', 'ei.debit_credit', 'ei.amount','coa.name', 'coa.code'
 
                     )
                     ->join('pms.entry_items as ei', 'e.id', 'ei.entry_id')
@@ -74,7 +74,7 @@ class ServiceBillMonitoringController extends Controller
                     ->whereIn('e.subject_type', ['Bill Payable', 'Bill Settlement'])
                     ->get();
 
-                $getEntries = collect($getEntries)->groupBy('subject_id', true)
+                $getEntries = collect($getEntriesData)->groupBy('subject_id', true)
                     ->map(function($s){
                         return collect($s)->groupBy('subject_type', true)
                             ->map(function($st, $key){
@@ -83,6 +83,9 @@ class ServiceBillMonitoringController extends Controller
                                 $ent->journal_count = $st->unique('number')->count();
                                 $ent->code = implode(',', array_unique(array_column($st->toArray(), 'number')));
                                 $ent->id = $entry->id;
+                                $ent->exchange_info = '';
+                                $ent->exchange_rate_id = $entry->exchange_rate_id;
+                                $ent->subject_id = $entry->subject_id;
                                 $ent->date = $entry->date;
                                 $ent->amount = $st->unique('number')->sum('entry_amount')??0;
                                 $ent->items = collect($st)->sortByDesc('debit_credit')->groupBy('debit_credit', true)->all();
@@ -92,7 +95,22 @@ class ServiceBillMonitoringController extends Controller
             }else{
                 $getEntries = [];
             }
-            // dd($getEntries);
+            // foreign bill
+            $rateConveration = [];
+            $foreignBill = collect($getBill)->where('currency', '!=', 2)->pluck('id');
+            if(count($foreignBill) > 0){
+                $getForeignEntry = collect($getEntriesData)->whereIn('subject_id', $foreignBill)->pluck('exchange_rate_id')->unique();
+                // dd($getForeignEntry);
+                if(count($getForeignEntry) > 0){
+                    $rateConveration = DB::table('pms.exchange_rates')
+                        ->select('id', 'rates')
+                        ->whereIn('id', $getForeignEntry)
+                        ->get()
+                        ->keyBy('id');
+                }
+            }
+            $currencies = DB::table('pms.currencies')->pluck('code', 'id');
+            // dd($currencies);
             // get supplier 
             $getSupIds = collect($getBill)->whereNotNull('supplier_id')->pluck('supplier_id')->unique()->filter()->values();
 
@@ -159,14 +177,12 @@ class ServiceBillMonitoringController extends Controller
             }
             
             // prepare data
-            collect($getBill)->map(function($q)use($getEntries, $getSupInfo, $getTransportBill, $getBillACHead, $units, $supplierList){
+            collect($getBill)->map(function($q)use($getEntries, $getSupInfo, $getTransportBill, $getBillACHead, $units, $supplierList, $rateConveration, $currencies){
                 $payable_journal = '';
                 $payment_journal = '';
                 $payable_issue = '';
                 
                 $payment_issue = '';
-                $payableAmount = 0;
-                $paymentAmount = 0;
                 $billACHead = $getBillACHead[$q->bill_receive_type]??'';
                 $q->ac_head = $billACHead->code.'-'.$billACHead->name;
                 $q->bill_name = Str::limit($billACHead->bill_type, 15);
@@ -179,6 +195,41 @@ class ServiceBillMonitoringController extends Controller
                     $q->supplier_id = null;
                     $q->bill_category = 'Direct';
                 }
+
+                $payableAmount = 0;
+                $paymentAmount = 0;
+                
+                // Check if the entry exists
+                if (isset($getEntries[$q->id])) {
+                    // Bill Payable Amount
+                    if (isset($getEntries[$q->id]['Bill Payable'])) {
+                        $payableAmount = $getEntries[$q->id]['Bill Payable']->amount ?? 0;
+                        // Apply exchange rate if currency is not BDT
+                        if ($payableAmount > 0 && $q->currency != 2) {
+                            $exchangeData = $this->applyExchangeRate($payableAmount, $getEntries[$q->id]['Bill Payable']->exchange_rate_id, $q->currency, $rateConveration, $currencies);
+                            if($exchangeData != null){
+                                $payableAmount = $exchangeData['amount'];
+                                $getEntries[$q->id]['Bill Payable']->exchange_info = ' ('.$exchangeData['currency'].'-'.$exchangeData['rate'].')';
+                            }
+                        }
+                    }
+
+                    // Bill Settlement Amount
+                    if (isset($getEntries[$q->id]['Bill Settlement'])) {
+                        $paymentAmount = $getEntries[$q->id]['Bill Settlement']->amount ?? 0;
+                        // Apply exchange rate if currency is not BDT
+                        if ($paymentAmount > 0 && $q->currency != 2) {
+                            $exchangeData = $this->applyExchangeRate($paymentAmount, $getEntries[$q->id]['Bill Settlement']->exchange_rate_id, $q->currency, $rateConveration, $currencies);
+                            if($exchangeData != null){
+                                $paymentAmount = $exchangeData['amount'];
+                                $getEntries[$q->id]['Bill Settlement']->exchange_info = ' ('.$exchangeData['currency'].'-'.$exchangeData['rate'].')';
+                            }
+                        }
+                    }
+                }
+
+                $payableAmount = round($payableAmount);
+                $paymentAmount = round($paymentAmount);
                 if($q->bill_category == 'Direct'){
                     if(isset($getEntries[$q->id]) && isset($getEntries[$q->id]['Bill Payable'])){
                         $payable_journal = $getEntries[$q->id]['Bill Payable'];
@@ -187,19 +238,19 @@ class ServiceBillMonitoringController extends Controller
 
                     if(isset($getEntries[$q->id]) && isset($getEntries[$q->id]['Bill Settlement'])){
                         $payment_journal = $getEntries[$q->id]['Bill Settlement'];
-                        if(round($getEntries[$q->id]['Bill Settlement']->amount) != round($q->amount)){
+                        if($paymentAmount != round($q->amount)){
                             $payment_issue = 'Wrong Journal Amount';
                         }
                         
                     }elseif(in_array($q->status, [16])){
                         $payment_issue = 'Journal Missing';
                     }
-                    $paymentAmount = isset($getEntries[$q->id]) && isset($getEntries[$q->id]['Bill Settlement'])?round($getEntries[$q->id]['Bill Settlement']->amount):0;
+                    
                     // payment journal section
                     if(in_array($q->status, [16])){
                         if(!isset($getEntries[$q->id]) && !isset($getEntries[$q->id]['Bill Settlement'])){
                             $payment_issue = 'Journal Missing';
-                        }elseif(isset($getEntries[$q->id]['Bill Settlement']) && (round($getEntries[$q->id]['Bill Settlement']->amount) != round($q->amount))){
+                        }elseif(isset($getEntries[$q->id]['Bill Settlement']) && ($paymentAmount != round($q->amount))){
                             $payment_issue = 'Wrong Journal Amount';
                         }
                     }
@@ -235,14 +286,13 @@ class ServiceBillMonitoringController extends Controller
                     //     }
                     // }
                 }else{
-                    $payableAmount = isset($getEntries[$q->id]) && isset($getEntries[$q->id]['Bill Payable'])?round($getEntries[$q->id]['Bill Payable']->amount):0;
+                    
                     if(in_array($q->status, [7,9])){
                         
                         if(!isset($getEntries[$q->id]) && !isset($getEntries[$q->id]['Bill Payable'])){
                             $payable_issue = 'Journal Missing';
-                        }elseif(round($getEntries[$q->id]['Bill Payable']->amount) != round($q->amount)){
+                        }elseif($payableAmount != round($q->amount)){
                             $payable_issue = 'Wrong Journal Amount';
-                            
                         }
                     }
 
@@ -276,13 +326,13 @@ class ServiceBillMonitoringController extends Controller
                             
                         }
                     }
-                    $paymentAmount = isset($getEntries[$q->id]) && isset($getEntries[$q->id]['Bill Settlement'])?round($getEntries[$q->id]['Bill Settlement']->amount):0;
+                    
                     // payment journal section
                     if(in_array($q->status, [16])){
                         
                         if(!isset($getEntries[$q->id]) && !isset($getEntries[$q->id]['Bill Settlement'])){
                             $payment_issue = 'Journal Missing';
-                        }elseif(isset($getEntries[$q->id]['Bill Settlement']) && (round($getEntries[$q->id]['Bill Settlement']->amount) != round($q->amount))){
+                        }elseif(isset($getEntries[$q->id]['Bill Settlement']) && ($paymentAmount != round($q->amount))){
                             $payment_issue = 'Wrong Journal Amount';
                         }
                     }
@@ -299,22 +349,11 @@ class ServiceBillMonitoringController extends Controller
                             $payment_issue = 'Credit Journal Missing';
                         }
                         if($q->transport_bill_type == 0){
-                            // if(array_values($getEntries[$q->id]['Bill Settlement']->items['D']->toArray())[0]->chart_of_account_id != $billACHead->coa_id){
-                            //     dd($billACHead, $getEntries[$q->id]['Bill Settlement']);
-                            //     $payment_issue = 'Wrong A/C Head';
-                            // }
+                            // 
                         }else{
-                            if(isset($getTransportBill[$q->transport_bill_type])){
-                                // if(array_values($getEntries[$q->id]['Bill Settlement']->items['D']->toArray())[0]->chart_of_account_id != $getTransportBill[$q->transport_bill_type]->coa_id){
-                                //     $payment_issue = 'Wrong A/C Head';
-                                // }
-                                // if(isset($getTransportBill[$q->transport_bill_type]->coa_id)){
-                                //     $q->ac_head = $getTransportBill[$q->transport_bill_type]->code.'-'.$getTransportBill[$q->transport_bill_type]->name;
-                                // }
-                            }else{
+                            if(!isset($getTransportBill[$q->transport_bill_type])){
                                 $payment_issue = 'A/C Head Missing';
                             }
-                            
                         }
                     }
                     if(isset($getEntries[$q->id]) && isset($getEntries[$q->id]['Bill Payable'])){
@@ -359,7 +398,7 @@ class ServiceBillMonitoringController extends Controller
                 
                 return $q;
             });
-            // dd($getBill);
+            
             $result = $this->getBillResultData($getBill);
             $result['billList'] = $getBill->values();
             $result['ac_head_info'] = array_values($getBillACHead->toArray());
@@ -370,6 +409,26 @@ class ServiceBillMonitoringController extends Controller
             $data['message'] = $e->getMessage();
         }
         return response()->json($data);
+    }
+
+    // Function to handle the exchange rate conversion
+    public function applyExchangeRate($amount, $exchangeRateId, $currency, $rateConveration, $currencies)
+    {
+        if ($exchangeRateId) {
+            $exchangeRate = $rateConveration[$exchangeRateId]->rates ?? null;
+            if ($exchangeRate) {
+                $exchangeRateJson = json_decode($exchangeRate, true);
+                $exchangeRateAmount = $exchangeRateJson[$currency]['buying_rate'] ?? 0;
+                if ((float)$exchangeRateAmount > 0) {
+                    return [
+                        'rate' => $exchangeRateAmount,
+                        'currency' => $currencies[$currency]??null,
+                        'amount' => ($amount / $exchangeRateAmount)
+                    ];
+                }
+            }
+        }
+        return null;
     }
 
     public function getBillResultData($getBill)

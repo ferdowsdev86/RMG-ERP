@@ -43,25 +43,18 @@ class ExportRollsForCutting extends DefaultValueBinder implements FromView, With
         return view('store_inventory.inspection.fabric.export_rolls_for_cutting', compact('export'));
     }
 
-
     public function registerEvents(): array
     {
         return [
             AfterSheet::class    => function (AfterSheet $event) {
-                $event->sheet->getStyle('A9')->getAlignment()->setWrapText(true);
-                $event->sheet->getStyle('B9')->getAlignment()->setWrapText(true);
-                $event->sheet->getStyle('C9')->getAlignment()->setWrapText(true);
-                $event->sheet->getStyle('D9')->getAlignment()->setWrapText(true);
-                $event->sheet->getStyle('E9')->getAlignment()->setWrapText(true);
-                $event->sheet->getStyle('F9')->getAlignment()->setWrapText(true);
-                $event->sheet->getStyle('G9')->getAlignment()->setWrapText(true);
-                $event->sheet->getStyle('H9')->getAlignment()->setWrapText(true);
-                $event->sheet->getStyle('I9')->getAlignment()->setWrapText(true);
-                $event->sheet->getStyle('J9')->getAlignment()->setWrapText(true);
-                $event->sheet->getStyle('K9')->getAlignment()->setWrapText(true);
-                $event->sheet->getStyle('L9')->getAlignment()->setWrapText(true);
-                $event->sheet->getStyle('M9')->getAlignment()->setWrapText(true);
-                $event->sheet->getStyle('N9')->getAlignment()->setWrapText(true);
+                $sheet = $event->sheet->getDelegate();
+                $sheet->mergeCells('A1:M1');
+                $sheet->getStyle('A1')->applyFromArray([
+                    'alignment' => [
+                        'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                    ],
+                ]);
+                $sheet->setAutoFilter('A3:M3');
             },
         ];
     }

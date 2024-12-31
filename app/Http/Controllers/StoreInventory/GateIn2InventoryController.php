@@ -601,6 +601,7 @@ class GateIn2InventoryController extends Controller
             if ($request->category == 1) {
                 $now = Carbon::now()->format('Y-m-d');
 
+                // DB::enableQueryLog();
                 $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
                     ->select(
                         "gi.receive_date",
@@ -612,7 +613,7 @@ class GateIn2InventoryController extends Controller
                         DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"),
                         "gi.mr_buyer_b_id",
                         DB::raw("CASE WHEN gi.id = NULL THEN 'N/A' ELSE 'Yes' END as gate_in"),
-                        "gi.id as gi_id",
+                        "f.gi_id as gi_id",
                         "gi.gate_in_code",
                         "gi.challan_no",
                         "f.aw_clr_id",
@@ -633,7 +634,7 @@ class GateIn2InventoryController extends Controller
                         "f.created_at",
                         "f.roll_type"
                     )
-                    ->leftJoin("mbm_store_inventory.gate_in as gi", "gi.id", "f.gi_id")
+                    ->join("mbm_store_inventory.gate_in as gi", "gi.id", "f.gi_id")
                     ->leftJoin('mbm_store_inventory.gate_in_details as gid', "gid.id", "f.gi_child_id")
                     ->leftJoin('mr_style as s', 's.stl_id', 'f.stl_id')
                     ->leftJoin('mr_cat_item as i', 'i.id', 'gid.mr_cat_item_id')
@@ -648,11 +649,12 @@ class GateIn2InventoryController extends Controller
                     ->where('f.unit_id', $request->unit);
                 // ->where('f.gi_id', 5097);
                 // ->whereIn('f.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE]);
-                // $data = $data->where('f.order_id', 13236)
-                //     ->where('f.aw_clr_id', 4070)
-                //     ->where('f.art_id', 4278);
+                // $data = $data->where('f.order_id', 14537)
+                //     ->whereIn('f.aw_clr_id', [7488, 7489])
+                //     ->where('f.art_id', 5662);
 
                 $data = $data->get();
+                // dd(DB::getQueryLog(), $data);
 
                 // dd($data->pluck('aging'));
 

@@ -55,7 +55,7 @@
             width: 100%;
             height: 100%;
             overflow: hidden;
-            z-index: 1000;
+            z-index: 0;
         }
         .confetti-piece {
             position: absolute;

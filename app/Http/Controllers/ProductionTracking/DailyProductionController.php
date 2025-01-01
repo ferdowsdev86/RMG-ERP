@@ -382,7 +382,7 @@ class DailyProductionController extends Controller
 
 
                     $p->lock_status = isset($lockPo[$p->po_id . '-' . $p->hr_line_id]) ? $lockPo[$p->po_id . '-' . $p->hr_line_id]->prod_date : false;
-                    $p->clr_name = $color[$p->clr_id]->clr_name;
+                    $p->clr_name = isset($color[$p->clr_id]) ? $color[$p->clr_id]->clr_name : '';
                     $pro = collect($productionData)->where('pt_daily_line_target_id', $p->pt_daily_line_target_id)->where('po_id', $p->po_id)->where('clr_id', $p->clr_id);
 
                     $p->in_qty = $pro->where('status', DailyProduction::STATUS_IN)->pluck('prod_qty')->first() ?? 0;

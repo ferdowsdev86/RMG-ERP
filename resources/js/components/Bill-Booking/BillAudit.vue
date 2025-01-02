@@ -4,7 +4,7 @@
 
             <div class="panel panel-info">
                 <div class="panel-body">
-                    <div class="row">
+                    <div class="row filter-form-custom-container">
                         <div class="col-md-3 pb-0">
                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                 <v-select v-model="options.filter.bill_type_id" :options="attributes.billType"
@@ -166,11 +166,13 @@
                                         :key="show_per_page_index" class="dropdown-item"
                                         @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
                                 </div>
+                                <div id="filter-button-div"></div>
                             </div>
-                            <a :href="`${this.dataUrl}?${queryString}&excel=download`" target="_blank"
+                            <a v-if="!isMobile" :href="`${this.dataUrl}?${queryString}&excel=download`" target="_blank"
                                         class="btn btn-success btn-sm ml-2">
                                         <i class="las la-file-excel"></i> Excel
                                     </a>
+                                    
                             <a href="javascript:void(0)" @click.prevent="refreshTable"
                                 class="btn btn-primary btn-sm  ml-2"> <i class="la la-refresh"></i> Refresh </a>
                         </div>
@@ -189,7 +191,7 @@
                         <div class="row">
                             <div class="col-sm-12 col-md-12">
                                 <div class="table-container">
-                                    <table class="table table-bordered table-sm" id="app-table">
+                                    <table v-if="!isMobile" class="table table-bordered table-sm" id="app-table">
                                         <thead>
                                             <tr>
                                                 <th class="text-center table-title"
@@ -331,6 +333,19 @@
                                             </tr>
                                         </tbody>
                                     </table>
+
+                                    <template v-else v-for="(row, index) in options.responseData" >
+                                        <BillCardAudit 
+                                            :bill="row" 
+                                            :dateFormat="dateFormat" 
+                                            :confirmBillAudit="confirmBillAudit" 
+                                            :viewBillAudit="viewBillAudit"
+                                            :billReceiveHistory="billReceiveHistory"
+                                            :index= options.responseData.indexOf(row) 
+                                            :key="index"
+                                        >x``
+                                        </BillCardAudit>
+                                    </template>
                                 </div>
                             </div>
                         </div>
@@ -451,7 +466,7 @@
                     <form id="sampleModal">
                         <div class="modal-body" style="padding: 0px 15px;">
                             <div class="container">
-                                <table class="table table-bordered table-sm">
+                                <table class="table table-bordered table-sm" :class="{ 'table-responsive': isMobile }">
                                     <tbody>
                                         <tr>
                                             <td><b>Bill Type</b></td>
@@ -632,7 +647,7 @@
          <!-- bill Receive history modal -->
          <div id="right_modal_item" v-if="billReceiveHistoryDialog" role="dialog" aria-labelledby="right_modal_item"
              class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5);">
-            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 40% !important;">
+            <div class="modal-dialog modal-lg right-modal-width custom-modal" role="document">
                 <div class="modal-content">
                     <div class="modal-header">
                         <a class="view prev_btn-job" @click="billReceiveHistoryDialog=false" data-toggle="tooltip"
@@ -823,9 +838,11 @@
 import InsuranceSubmissionReport from "./InsuranceSubmissionReport.vue";
 import CNFChargeExportReport from "./CNFChargeExportReport.vue";
 import CNFChargeImportReport from "./CNFChargeImportReport.vue";
+import BillCardAudit from "./BillCardAudit.vue";
+
     export default {
         name: "BillAudit",
-        components: {InsuranceSubmissionReport,CNFChargeExportReport,CNFChargeImportReport},
+        components: {InsuranceSubmissionReport,CNFChargeExportReport,CNFChargeImportReport,BillCardAudit},
         data() {
             return {
                 dataModal: false,
@@ -1052,11 +1069,14 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                         to_audit_date:'',
                     },
                 },
+                isMobile: false,
             };
         },
         props: ["attributes"],
         created() {
-
+            if (window.innerWidth < 768) {
+                this.isMobile = true;
+            }
         },
         mounted() {
             this.getListData();
@@ -1490,5 +1510,19 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
 }
 .bg-aliceblue{
     background: aliceblue;
+}
+.custom-modal{
+    width: 40% !important;
+}
+@media only screen and (max-width: 768px) {
+    .modal-content{
+        width: 100% !important;
+    }
+    .modal{
+        width: 95% !important;
+    }
+    .custom-modal{
+        width: 95% !important;
+    }
 }
 </style>

@@ -108,7 +108,7 @@
                             <th width="180" style="width: 225px;">কর্মী/কর্মচারীদের নাম
                                 <br/> ও যোগদানের তারিখ</th>
                             <th>আই ডি নং</th>
-                            <th>মাসিক বেতন/মজুরী</th>
+                            <th width="150">মাসিক বেতন/মজুরী</th>
                             <th width="140">হাজিরা দিবস</th>
                             <th width="180">বেতন হইতে কর্তন </th>
                             <th width="250">মোট দেয় টাকার পরিমান</th>
@@ -160,13 +160,19 @@
                                     @endif
                                 </td>
                                 <td>
-                                    <p style="margin:0;padding:0;text-align: center;">
+                                    <p style="margin:0px;padding:px 0px;text-align: center;">
                                         {{ eng_to_bn($emp->gross) }}
                                         @if(isset($salaryIncrement[$emp->as_id]) && $salaryIncrement[$emp->as_id] != null)
                                            <br>
 
-                                           <p style="font-size:11px;margin:0;padding:0;color:blueviolet">বর্ধিত বেতনঃ</p>
-                                            <p style="font-size:11px;margin:0;padding:0;color:blueviolet">
+                                           <p style="font-size:11px;margin:0;padding:5px;color:blueviolet">
+                                            @if($emp->ot_status == 1 && $input['year_month'] >= date('Y-m', strtotime('2024-12-01')))
+                                               গ্যাজেট বিধান মোতাবেক  মূল মজুরির ৫% এবং ত্রিপক্ষীয় সিদ্ধান্ত মোতাবেক ৪% অর্থাৎ সর্বমোট ৯% হিসেবে বর্ধিত বেতনঃ
+                                            @else
+                                                বর্ধিত বেতনঃ
+                                            @endif
+                                           </p>
+                                            <p style="font-size:11px;margin:0;padding:5px;color:blueviolet">
                                                 {{ Custom::engToBnConvert($salaryIncrement[$emp->as_id]->increment_amount??'0.00') }}
                                             </p>
                                         @endif

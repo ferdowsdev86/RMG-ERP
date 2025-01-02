@@ -927,6 +927,16 @@ function customMobileTable(response) {
     const tables = doc.querySelectorAll('.results-data-table');
     const tableContainer = doc.createElement('div');
     tableContainer.className = 'table-container';
+
+    const emptyTable = doc.querySelector('.dataTables_empty');
+    if (emptyTable) {
+        const layoutContainer = doc.createElement('div');
+        layoutContainer.className = 'row-container iq-card iq-card-body text-center';
+        layoutContainer.style.boxShadow = '0px 0px 5px rgba(0, 0, 0, 0.2)';
+        layoutContainer.appendChild(emptyTable);
+        tableContainer.appendChild(layoutContainer);
+        return tableContainer;
+    }
     
     tables.forEach(table => {
         table.classList.add('table-responsive');

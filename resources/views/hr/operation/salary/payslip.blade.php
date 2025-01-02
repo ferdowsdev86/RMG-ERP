@@ -140,7 +140,11 @@
                             <p>অতিরিক্ত কাজের মজুরী হার </p>
                             @endif
                             @if(isset($salaryIncrement[$emp->as_id]) && $salaryIncrement[$emp->as_id] != null)
-                               <p><b>বর্ধিত বেতন </b></p>
+                            @if($emp->ot_status == 1 && $input['year_month'] >= date('Y-m', strtotime('2024-12-01')))
+                               <p><b>গ্যাজেট বিধান মোতাবেক  মূল মজুরির ৫% এবং ত্রিপক্ষীয় সিদ্ধান্ত মোতাবেক ৪% অর্থাৎ সর্বমোট ৯% হিসেবে বর্ধিত বেতন </b></p>
+                            @else
+                                <p><b>বর্ধিত বেতন </b></p>
+                            @endif
                             @endif
                             @if(isset($salaryGazette[$emp->as_id]) && $salaryGazette[$emp->as_id] > 0)
                                <p><b>সমন্বয় </b></p>

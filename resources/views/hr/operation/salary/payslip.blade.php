@@ -145,6 +145,10 @@
                             @else
                                 <p><b>বর্ধিত বেতন </b></p>
                             @endif
+                            @else
+                            <br>
+                            <br>
+                            <br>
                             @endif
                             @if(isset($salaryGazette[$emp->as_id]) && $salaryGazette[$emp->as_id] > 0)
                                <p><b>সমন্বয় </b></p>

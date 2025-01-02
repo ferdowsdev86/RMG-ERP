@@ -151,6 +151,7 @@
                             <p><b>&nbsp;</b></p>
                             <p><b>&nbsp;</b></p>
                             <p><b>&nbsp;</b></p>
+                            <p><b>&nbsp;</b></p>
                             @endif
                             @if(isset($salaryGazette[$emp->as_id]) && $salaryGazette[$emp->as_id] > 0)
                                <p><b>সমন্বয় </b></p>

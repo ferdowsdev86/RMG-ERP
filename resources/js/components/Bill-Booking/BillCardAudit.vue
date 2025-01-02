@@ -63,7 +63,7 @@
                 <div class="col text-left">
                     <strong>Approved By & Date: </strong>
                     {{ dateFormat(bill.subject.bill_of_date) }}
-                    <span v-html="`${bill.creator.name}<br>(${bill.creator.associate_id})<br>${bill.created_at ? dateFormat(bill.created_at) : ''}`"></span>
+                    <span v-html="`${bill.creator.name}<br>(${bill.creator.associate_id}) | ${bill.created_at ? dateFormat(bill.created_at) : ''}`"></span>
                 </div>
             </div>
             <div class="row m-0 p-0">
@@ -71,7 +71,7 @@
                     <strong>Audited by & Date:</strong>
                     <template v-if="bill.approver !== null">
                         <span v-html="`${bill.approver.name}<br>
-                            (${bill.approver.associate_id})<br>
+                            (${bill.approver.associate_id}) | 
                             ${ bill.updated_at ? dateFormat(bill.updated_at) : '' }`"
                         >
                         </span>

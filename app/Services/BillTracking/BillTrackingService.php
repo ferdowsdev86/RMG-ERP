@@ -3,6 +3,7 @@ namespace App\Services\BillTracking;
 
 use Exception;
 use Carbon\Carbon;
+use App\User;
 use App\Models\PmsModels\IOUPO;
 use Illuminate\Support\Facades\DB;
 use App\Models\PmsModels\Suppliers;
@@ -42,6 +43,7 @@ class BillTrackingService
         6 => 'tt-rtgs-cash'
     ];
     protected const SUPPLIER_TYPE = [
+        0 => 'App\User',
         1 => 'App\Models\Merch\Supplier',
         2 => 'App\Models\PmsModels\Suppliers',
         3 => 'App\Models\Transport\TrSupplier',
@@ -84,7 +86,7 @@ class BillTrackingService
         return $query;
     }
 
-    public function journal($billReceive, $approval, $cash_ledger = null, $cheque_type = null)
+    public function journal($billReceive, $approval, $cash_ledger = null, $cheque_type = null, $get_employee_id = null)
     {
         $data['status'] = false;
         DB::beginTransaction();
@@ -810,25 +812,28 @@ class BillTrackingService
                         $data['entry'] = $vat_tax_journal['entry'];
                     }
 
-                    if($billReceive->supplier_id)
+                    if($billReceive->supplier_id || $get_employee_id)
                     {
-                        $bill_type_text = $billReceive->bill->bill_type.( $billReceive->tr_bill_type != null ? ' ('.$billReceive->tr_bill_type->name.')' : '');
-                        $supplier_ledger = (object)[
-                            'supplier_id' => $billReceive->supplier_id,
-                            'date' => date('Y-m-d'),
-                            'debit' => $bill_amount,
-                            'credit' => 0,
-                            'payment_type' => self::PAYMENT_TYPE[$billReceive->payment_method],
-                            'payment_details' => $bill_type_text.' Bill Settlement',
-                            'notes' => $bill_type_text." Bill Settlement :: [Invoice No. ".$billReceive->invoice_no."]",
-                            'bank_account_id' => 0,
-                            'supplier_payment_id' => 0,
-                            'exchange_rate_id' =>  $exchangeRateId,
-                            'supplier_type'=> $supplier['supplier_type'],
-                            'entry_id' => $journal['entry']->id
-                        ];
+                        if($billReceive->supplier_id){
+                            $bill_type_text = $billReceive->bill->bill_type.( $billReceive->tr_bill_type != null ? ' ('.$billReceive->tr_bill_type->name.')' : '');
+                            $supplier_ledger = (object)[
+                                'supplier_id' => $billReceive->supplier_id,
+                                'date' => date('Y-m-d'),
+                                'debit' => $bill_amount,
+                                'credit' => 0,
+                                'payment_type' => self::PAYMENT_TYPE[$billReceive->payment_method],
+                                'payment_details' => $bill_type_text.' Bill Settlement',
+                                'notes' => $bill_type_text." Bill Settlement :: [Invoice No. ".$billReceive->invoice_no."]",
+                                'bank_account_id' => 0,
+                                'supplier_payment_id' => 0,
+                                'exchange_rate_id' =>  $exchangeRateId,
+                                'supplier_type'=> $supplier['supplier_type'],
+                                'entry_id' => $journal['entry']->id
+                            ];
 
-                        $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,$supplier['supplier_type']);
+                            $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,$supplier['supplier_type']);    
+                        }
+                        
                         if($billReceive->bank_id){
                             // $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
                             // ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
@@ -857,10 +862,16 @@ class BillTrackingService
                                         $cheque_type = 'cash';
                                     }
 
+                                    if($get_employee_id){
+                                        $get_supplier_name = User::find($get_employee_id)->name;
+                                    } else if($billReceive->supplier_id){
+                                        $get_supplier_name = $billReceive->supplier_name;
+                                    }
+
                                     $register = ChequeRegister::create([
                                         'bank_account_id' => $billReceive->bank_id,
                                         'entry_id' => $journal['entry']->id,
-                                        'supplier_ledger_id' => $supplier_ledger_data['id'],
+                                        'supplier_ledger_id' => $billReceive->supplier_id ? $supplier_ledger_data['id'] : NULL,
                                         // 'cheque_number' => $cheque_number,
                                         'cheque_date' => date('Y-m-d'),
                                         'source' => 'bank-payment',
@@ -869,9 +880,9 @@ class BillTrackingService
                                         'amount' => $bill_amount,
                                         'narration' => $approval->comment,
                                         'cheque_book_page_id' => $cheque_book_page->id,
-                                        'subject_type' => self::SUPPLIER_TYPE[$supplier['supplier_type']],
-                                        'subject_id' => $billReceive->supplier_id,
-                                        'beneficiary' => $cheque_type == 'cash' ? 'CASH' : $billReceive->supplier_name,
+                                        'subject_type' => $get_employee_id ? 'App\User' : self::SUPPLIER_TYPE[$supplier['supplier_type']],
+                                        'subject_id' => $get_employee_id ? $get_employee_id : $billReceive->supplier_id,
+                                        'beneficiary' => $cheque_type == 'cash' ? 'CASH' : $get_supplier_name,
                                         'tax' => $tax_amount,
                                         'vat' => $vat_amount
                                     ]);
@@ -1201,7 +1212,7 @@ class BillTrackingService
                     $data['message'] = 'Failed!';
                 }
             }else{
-                $data['message'] = 'Failed! No Ledger Account Found [1182]';
+                $data['message'] = 'Failed! No Ledger Account Found [Line: 1204]';
             }
 
             DB::commit();

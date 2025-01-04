@@ -115,12 +115,13 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     //Monthly Budget Report
     Route::get('monthly-budget','Myaccounting\MonthlyBudgetController@index');
     Route::post('monthly-budget-data','Myaccounting\MonthlyBudgetController@report_data');
-
+    
     //Only closing balance
     Route::get('trial-balance-with-balance','Myaccounting\TrialBalanceController@onlyWithClosingBalance');//->middleware('permission:trial-balance-with-balance|trial-balance-print|trial-balance-pdf|trial-balance-excel');
 
     Route::resource('ledger-statement','Myaccounting\LedgerStatementController');//->middleware('permission:ledger-statement|ledger-statement-print|ledger-statement-pdf|ledger-statement-excel');
     Route::get('cash-point-employee-ledger','Myaccounting\LedgerStatementController@cashPointEmployeeLedger');//->middleware('permission:ledger-statement|ledger-statement-print|ledger-statement-pdf|ledger-statement-excel');
+    Route::get('employee-ledger-statement','Myaccounting\LedgerStatementController@employeeWiseGeneralLedger');
     Route::get('get-ledgers-by-search','Myaccounting\LedgerStatementController@search');
     Route::post('get-cost-centers','Myaccounting\LedgerStatementController@get_cost_centers');
 

@@ -613,7 +613,7 @@ class GateIn2InventoryController extends Controller
                         DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"),
                         "gi.mr_buyer_b_id",
                         DB::raw("CASE WHEN gi.id = NULL THEN 'N/A' ELSE 'Yes' END as gate_in"),
-                        "f.id as gi_id",
+                        "f.gi_id as gi_id",
                         "gi.gate_in_code",
                         "gi.challan_no",
                         "f.aw_clr_id",
@@ -647,7 +647,11 @@ class GateIn2InventoryController extends Controller
                     ->where('inv.qty', NULL)
                     ->whereIn('f.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_CLAIMED, FabricColorRoll::FABRIC_REPLACE])
                     ->where('f.unit_id', $request->unit);
-                // ->where('f.gi_id', 5097);
+
+                if (isset($request->search) && isset(json_decode($request->search)->challan_no)) {
+                    $data = $data->where('gi.challan_no', 'LIKE', '%'.json_decode($request->search)->challan_no.'%');
+                }
+                    // ->where('f.gi_id', 6740);
                 // ->whereIn('f.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE]);
                 // $data = $data->where('f.order_id', 14537)
                 //     ->whereIn('f.aw_clr_id', [7488, 7489])
@@ -824,6 +828,7 @@ class GateIn2InventoryController extends Controller
                     $a->receive = $a->total_yds;
                     $a->issue = 0;
                     $a->total_bin_qty = $grpWise->sum('bin_qty');
+                    // $a->totalRollQty = $grpWise->count();
 
                     $_data[] = $a;
                 });
@@ -1018,7 +1023,7 @@ class GateIn2InventoryController extends Controller
 
                 $data = collect($finalData)->keyBy('serial')->unique('serial');
 
-                // dd(collect($finalData));
+                // dd(collect($finalData), $data);
 
                 if ($request->has('action')) {
                     $data = $data->toArray();

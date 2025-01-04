@@ -140,7 +140,28 @@
                             <p>অতিরিক্ত কাজের মজুরী হার </p>
                             @endif
                             @if(isset($salaryIncrement[$emp->as_id]) && $salaryIncrement[$emp->as_id] != null)
-                               <p><b>বর্ধিত বেতন </b></p>
+                            @if($emp->ot_status == 1 && $input['year_month'] >= date('Y-m', strtotime('2024-12-01')))
+                                @php
+                                    $inc = $salaryIncrement[$emp->as_id]->increment_amount??0;
+                                    $fivePercentAmount = 0;
+                                    $fourPercentAmount = 0;
+                                    if($inc > 0){
+                                        $preInc = ($emp->gross - $inc)-2450;
+                                        $fivePercentAmount = round($preInc*.05);
+                                        $fourPercentAmount = round($inc - $fivePercentAmount); 
+                                    }
+                                @endphp
+                               <p><b style="font-size:10px;">গ্যাজেট বিধান মোতাবেক  মূল মজুরির ৫%(৳&nbsp;{{ Custom::engToBnConvert($fivePercentAmount) }}) এবং ত্রিপক্ষীয় সিদ্ধান্ত মোতাবেক ৪%(৳&nbsp;{{ Custom::engToBnConvert($fourPercentAmount) }}) অর্থাৎ সর্বমোট ৯% হিসেবে বর্ধিত বেতন </b></p>
+                            @else
+                                <p><b>বর্ধিত বেতন </b></p>
+                            @endif
+                            @else
+                            <p><b>&nbsp;</b></p>
+                            <p><b>&nbsp;</b></p>
+                            <p><b>&nbsp;</b></p>
+                            <p><b>&nbsp;</b></p>
+                            <p><b>&nbsp;</b></p>
+                            <p><b>&nbsp;</b></p>
                             @endif
                             @if(isset($salaryGazette[$emp->as_id]) && $salaryGazette[$emp->as_id] > 0)
                                <p><b>সমন্বয় </b></p>
@@ -170,6 +191,12 @@
                                 <p>
                                     <b>{{ eng_to_bn($salaryIncrement[$emp->as_id]->increment_amount??'0.00') }}</b>
                                 </p>
+                            @if($emp->ot_status == 1 && $input['year_month'] >= date('Y-m', strtotime('2024-12-01')))
+                                <p><b>&nbsp;</b></p>
+                                <p><b>&nbsp;</b></p>
+                                <p><b>&nbsp;</b></p>
+                                <p><b>&nbsp;</b></p>
+                            @endif
                             @endif
                             @if(isset($salaryGazette[$emp->as_id]) && $salaryGazette[$emp->as_id] > 0)
                                <p>

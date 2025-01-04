@@ -3,7 +3,7 @@
 namespace App\Models\Commercial;
 
 use Illuminate\Database\Eloquent\Model;
-
+use App\Models\Commercial\Bank\CmFile;
 class ImportFoc extends Model
 {
 	protected $table = 'mbmcomm.import_foc';
@@ -17,5 +17,10 @@ class ImportFoc extends Model
     public function foc_child()
     {
         return $this->hasMany(ImportFocChild::class,'foc_import_id','id');
+    }
+
+    public function file()
+    {
+        return $this->belongsTo(CmFile::class,'file_id','id');
     }
 }

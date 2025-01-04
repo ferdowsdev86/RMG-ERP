@@ -55,7 +55,7 @@ class FinanceService
                     'json_details' => $json_data->details,
                     'unit_id' => isset($json_data->unit_id) ? $json_data->unit_id : null,
                     'meta' => $meta,
-                    'prepared_by' => auth()->user()->id
+                    'prepared_by' => @auth()->user()->id
                 ]);
 
                 // if($scheduler == ''){

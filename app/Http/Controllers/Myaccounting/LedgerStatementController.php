@@ -36,6 +36,109 @@ class LedgerStatementController extends Controller
         return $result;
     }
 
+    public function employeeWiseGeneralLedger(){
+        $title = 'LEDGER STATEMENT - EMPLOYEE';
+        //$coas = ChartOfAccount::groupBy('')
+        $from = request()->has('from') ? request()->from : date('Y-m-01');
+        $to = request()->has('to') ? request()->to : date('Y-m-t');
+        $employee_id = request()->has('employee_id') ? request()->employee_id : '';
+        $get_unit_ids = request()->has('get_unit_ids') ? request()->get_unit_ids : '';
+        $report_type = request()->has('report_type') ? request()->report_type : '';
+        $empl_info = $employee_id ? User::find($employee_id) : '';
+        $units = Unit::where('hr_unit_id', '<>', 5)->orderBy('hr_unit_short_name', 'asc');
+        $unit_ids = [];
+        $g_entries = [];
+        $pdf_link = "";
+        $pdf_units = "";
+        $employees = Entry::join('users as u', 'u.id', 'entries.prepared_by')->select('u.name', 'u.id', 'u.associate_id')->groupBy('entries.prepared_by')->orderBy('name', 'asc')->get();
+
+        //dd($get_unit_ids);
+        if($get_unit_ids){
+            if($get_unit_ids == ['all']){
+                $unit_ids = $units->pluck('hr_unit_id');
+            } else {
+                $unit_ids = $get_unit_ids;
+            }
+
+            if($report_type == 'pdf'){
+                $unit_ids = explode(",", $get_unit_ids);
+                dd($unit_ids);
+            }
+
+            //dd($unit_ids);
+            for($i = 0; $i < count($unit_ids); $i++){
+                $pdf_units .= $unit_ids[$i].',';
+                $single_unit_id = $unit_ids[$i];
+                $unit_ob = unit_opening_balance($single_unit_id, '', date('Y-m-d', strtotime($from.' -1 days')), '')['opening_balance'];
+                $entries = Entry::with([
+                    'unit',
+                    'entryType',
+                    'items.costCentre',
+                    'exchangeRate.currency',
+                    //'items.costCentre.unit',
+                    'items.chartOfAccount.accountGroup.accountClass'
+                ])
+                ->whereBetween('date', [$from, $to])
+                ->whereHas('items', function($query) use($single_unit_id){
+                    $query->where('amount', '>', 0)->where('unit_id', $single_unit_id);
+                });
+
+                if($employee_id){
+                    $entries = $entries->where('prepared_by', $employee_id);
+                }
+
+                $entries = $entries->orderBy('date','asc')->get();
+                $g_entries[] = (object) [
+                    'unit' => Unit::find($unit_ids[$i]),
+                    'op_balance' => $unit_ob,
+                    'entries' => $entries,
+                    'entry_count' => count($entries),
+                    'units' => $unit_ids
+                ];
+            }
+            
+            //return $g_entries;
+            $pdf_link = url('accounting/employee-ledger-statement?report_type=pdf&employee_id='.$employee_id.'&units='. rtrim($pdf_units, ',') .'&from='.$from.'&to='.$to);
+            //return $pdf_link;
+        }
+        
+        try {
+            $data = [
+                'error'         => false,
+                'msg'           => 'Success',
+                'title'         => $title,
+                'from'          => $from,
+                'to'            => $to,
+                'pdf_link'      => $pdf_link,
+                'g_entries'     => $g_entries,                
+                'employees'     => $employees,
+                'empl_info'     => $empl_info,
+                'units'         => $units->get()
+            ];
+
+            if(request()->has('report_type')){
+                if(request()->report_type == 'pdf'){
+                    return viewMPDF('accounting.backend.pages.reports.employee-wise-ledger-statement.pdf', $data, $title, $title, 'a4', 'P');
+                }
+
+                if(request()->report_type == 'report'){
+                    return view('accounting.backend.pages.reports.employee-wise-ledger-statement.report', $data);
+                }
+            }
+        }catch (\Throwable $th){
+            if(request()->has('report_type') && request()->report_type == 'report'){
+                return $th->getMessage();
+            }
+
+            $data['error'] = true;
+            $data['msg'] = $th->getMessage();
+
+            return $th->getMessage(); //$this->backWithError($th->getMessage());
+        }
+
+        return view('accounting.backend.pages.reports.employee-wise-ledger-statement.index', $data);
+    }
+
     public function cashPointEmployeeLedger(){
         $title = 'CASH POINT LEDGER';
         $cashiers = User::role('Cashier')->get();
@@ -260,6 +363,10 @@ class LedgerStatementController extends Controller
                 }
             }
             // dd($opBalances);
+            if($from <= '2024-11-01'){
+                $from = '2024-11-01';
+            }
+
             $entries1 = Entry::with([
                 'entryType',
                 'items.chartOfAccount.accountGroup.accountClass',

@@ -449,7 +449,6 @@ class ServiceBillingAdjustmentController extends BaseController{
                             $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for settlement. Bill Invoice No. $billReceive->invoice_no";
                             $comment = 'Fiance Approved And Sent For Settlement';
                         }elseif (auth()->user()->canany(['Cost and Freight Bill Settlement','Bill Approval Settlement','TT RTGS Settlement','Courier Document Finance Settlement'])){
-
                             $billReceive->status = 16;
                             $billReceive->bank_id = $request->bank_id;
                             $billReceive->payment_method = $request->payment_method;
@@ -466,6 +465,14 @@ class ServiceBillingAdjustmentController extends BaseController{
                             $billReceive->total_paid = $billReceive->total_paid + $request->payable_amount + $request->cheque_amount + $request->receivable_amount + ($request->payment_method == 3 ? $billReceive->amount : 0);
                             $comment = 'Finance Settlement Done';
                             $nextProcess = null;
+
+                            //
+                            $due_check = $billReceive->amount - $billReceive->total_paid;
+                            if($due_check > 0){
+                                $approval->update([
+                                    'status' => 0
+                                ]);
+                            }
                         }
                         $billReceive->update();
                         if($nextProcess != null)
@@ -552,6 +559,8 @@ class ServiceBillingAdjustmentController extends BaseController{
                         {
                             BTBChildInsurance::where('bill_rcv_id',$id)->update(['finance_settlement_status'=>1]);
                         }
+
+                        //this code implemented in custom expense process only for 'transport' bill and 'support & service' bill [route: custom-expense-process]
                         if($billReceive->bill_receive_type == 1)
                         {
                             if($billReceive->transport_bill_type == 1)
@@ -588,7 +597,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                         }
 
                         if (intval($billReceive->bill_receive_type) != 22) {
-                            $journal = $this->billTrackingService->journal($billReceive, $approval, $request->cash_ledger, $request->cheque_type);
+                            $journal = $this->billTrackingService->journal($billReceive, $approval, $request->cash_ledger, $request->cheque_type, $request->employee_id);
                         }
 
                         if($journal['status'] == false)

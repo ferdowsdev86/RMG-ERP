@@ -89,6 +89,7 @@ class BillTrackingService
 
     public function journal($billReceive, $approval, $cash_ledger = null, $cheque_type = null, $get_employee_id = null)
     {
+        //dd($get_employee_id['id']);
         $data['status'] = false;
         DB::beginTransaction();
         try {
@@ -864,12 +865,16 @@ class BillTrackingService
                                     }
 
                                     if($get_employee_id){
-                                        $emp_info = Employee::find($get_employee_id);
+                                        $emp_info = Employee::find($get_employee_id['id']);
                                         $get_supplier_name = $emp_info->as_name;
                                         $narration = 'Employee Resignation Benefit :: '.$get_supplier_name.' ['.$emp_info->associate_id.']';
+                                        $supplier_id = $get_employee_id['id'];
+                                        $supplier_type = 'App\Models\Employee';
                                     } else if($billReceive->supplier_id){
                                         $get_supplier_name = $billReceive->supplier_name;
                                         $narration = $approval->comment;
+                                        $supplier_id = $billReceive->supplier_id;
+                                        $supplier_type = self::SUPPLIER_TYPE[$supplier['supplier_type']];
                                     }
 
                                     $register = ChequeRegister::create([
@@ -884,8 +889,8 @@ class BillTrackingService
                                         'amount' => $bill_amount,
                                         'narration' => $narration,
                                         'cheque_book_page_id' => $cheque_book_page->id,
-                                        'subject_type' => $get_employee_id ? 'App\User' : self::SUPPLIER_TYPE[$supplier['supplier_type']],
-                                        'subject_id' => $get_employee_id ? $get_employee_id : $billReceive->supplier_id,
+                                        'subject_type' => $supplier_type,
+                                        'subject_id' => $supplier_id,
                                         'beneficiary' => $cheque_type == 'cash' ? 'CASH' : $get_supplier_name,
                                         'tax' => $tax_amount,
                                         'vat' => $vat_amount

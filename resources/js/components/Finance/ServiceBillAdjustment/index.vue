@@ -555,12 +555,22 @@
                                         <div class="col-12" v-if="selected_bill_type == 47 || selected_bill_type == 118">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <div class="form-group has-float-label">
-                                                    <v-select v-model="fieldsConfirm.employee_id"
-                                                        :options="Object.values(attributes.employees)" label="name"
-                                                        :reduce="employees=>employees.id"
-                                                        placeholder="Select Employee">
-                                                    </v-select>
-                                                    <label for="employee_id">Employees</label>
+                                                    <div class="form-group has-float-label has-required select-search-group">
+                                                        <v-select v-model="fieldsConfirm.employee_id" label="associate_id" :filterable="false" :options="associates" @search="onSearch" id="associate" placeholder="Type to search...">
+                                                            <template slot="no-options">type to search ..</template>
+                                                            <template slot="option" slot-scope="option">
+                                                                <div class="d-center">
+                                                                {{ option.associate_name }}
+                                                                </div>
+                                                            </template>
+                                                            <template slot="selected-option" slot-scope="option">
+                                                                <div class="selected d-center">
+                                                                {{ option.associate_name }}
+                                                                </div>
+                                                            </template>
+                                                        </v-select>
+                                                        <label for="associate"> Associate's ID </label>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
@@ -1135,6 +1145,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 cheque_number: '',
                 options: {},
                 iou_list:[],
+                associates:[],
                 billRecieveDialog: false,
                 amount:null,
                 dialogDelete: false,
@@ -1517,6 +1528,27 @@ import Journal from "./../../Bill-Booking/Journal.vue";
             },
         },
         methods: {
+            onSearch(search, loading){
+                if(search.length) {
+                    loading(true);
+                    axios.get('/hr/associate-search', {
+                        params: {
+                          keyword: search
+                        }
+                    })
+                    .then(response => {
+                        this.associates = response.data
+                        // console.log(response.data)
+                    })
+                    .catch(error => {
+                        console.log(error)
+                        this.errors = true
+                    })
+                    .finally(() => {
+                        loading(false);
+                    })
+                }
+            },
             changeApprovalStatus(status)
             {
                 this.approvalData.status = status;

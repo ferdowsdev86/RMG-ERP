@@ -237,6 +237,9 @@
                                                             <template v-else-if="column.key === 'bill_of_date'">
                                                                 {{ dateFormat(row.bill_of_date) }}
                                                             </template>
+                                                            <template v-else-if="column.key === 'buyer_name'">
+                                                                {{ row.buyer_id ? attributes.buyers[row.buyer_id]?.b_name : null }}
+                                                            </template>
                                                             <template v-else-if="column.key === 'supplier'">
                                                                 <template v-if="row.supplier_id">
                                                                     <span v-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-Merch-Supplier'">{{ row.supplier?.sup_name }}</span>
@@ -1203,7 +1206,6 @@
                                             <td colspan="2">{{ viewData.import_supplier }}</td>
                                             <td><b>Season</b></td>
                                             <td colspan="2">{{ viewData.season }}</td>
-                                            <td colspan="5">{{ viewData.import_supplier }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -1479,7 +1481,7 @@ export default {
                         title: 'Buyer',
                         type: 'text',
                         key: 'buyer_name',
-                        // modifier: (item) => item?.buyer_name,
+                        // modifier: (item) => item?.buyer_id,
                         isVisible: true,
                         orderable: true,
                     },

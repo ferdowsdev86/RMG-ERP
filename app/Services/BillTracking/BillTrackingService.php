@@ -4,6 +4,7 @@ namespace App\Services\BillTracking;
 use Exception;
 use Carbon\Carbon;
 use App\User;
+use App\Models\Employee;
 use App\Models\PmsModels\IOUPO;
 use Illuminate\Support\Facades\DB;
 use App\Models\PmsModels\Suppliers;
@@ -863,9 +864,12 @@ class BillTrackingService
                                     }
 
                                     if($get_employee_id){
-                                        $get_supplier_name = User::find($get_employee_id)->name;
+                                        $emp_info = Employee::find($get_employee_id);
+                                        $get_supplier_name = $emp_info->as_name;
+                                        $narration = 'Employee Resignation Benefit :: '.$get_supplier_name.' ['.$emp_info->associate_id.']';
                                     } else if($billReceive->supplier_id){
                                         $get_supplier_name = $billReceive->supplier_name;
+                                        $narration = $approval->comment;
                                     }
 
                                     $register = ChequeRegister::create([
@@ -878,7 +882,7 @@ class BillTrackingService
                                         'type' => $cheque_type ? $cheque_type : 'cheque',
                                         'debit_credit' => 'C',
                                         'amount' => $bill_amount,
-                                        'narration' => $approval->comment,
+                                        'narration' => $narration,
                                         'cheque_book_page_id' => $cheque_book_page->id,
                                         'subject_type' => $get_employee_id ? 'App\User' : self::SUPPLIER_TYPE[$supplier['supplier_type']],
                                         'subject_id' => $get_employee_id ? $get_employee_id : $billReceive->supplier_id,

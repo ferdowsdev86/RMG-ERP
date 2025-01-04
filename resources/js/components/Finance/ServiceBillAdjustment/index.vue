@@ -556,8 +556,8 @@
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <div class="form-group has-float-label">
                                                     <v-select v-model="fieldsConfirm.employee_id"
-                                                        :options="Object.values(attributes.users)" label="name"
-                                                        :reduce="users=>users.id"
+                                                        :options="Object.values(attributes.employees)" label="name"
+                                                        :reduce="employees=>employees.id"
                                                         placeholder="Select Employee">
                                                     </v-select>
                                                     <label for="employee_id">Employees</label>

@@ -2,6 +2,7 @@
 namespace App\Http\Controllers\Myaccounting;
 
 use App\User;
+use App\Models\Employee;
 use Exception;
 use App\Models\Hr\Unit;
 
@@ -78,6 +79,7 @@ class ServiceBillingAdjustmentController extends BaseController{
         $data['units'] = Unit::get();
         $data['departments'] = HrDepartment::get();
         $data['users'] = User::selectRaw("id,CONCAT(name,' | ',associate_id) as name")->get();
+        $data['employees'] = Employee::selectRaw("as_id as id, CONCAT(as_name,' | ',associate_id) as name")->get();
         $data['finance_reviewer'] = auth()->user()->canany(['Cost and Freight Bill Finance Reviewer','Bill Approval Finance Reviewer']) ?? false;
         $data['finance_admin'] = auth()->user()->canany(['Cost and Freight Bill Finance','Bill Approval Finance']) ?? false;
         $data['finance_user'] = auth()->user()->canany(['Cost and Freight Bill Settlement','Bill Approval Settlement','Courier Document Finance Settlement']) ?? false;

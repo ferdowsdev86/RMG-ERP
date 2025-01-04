@@ -539,11 +539,29 @@
                                             <label class="font-weight-bold" for="tax_amount_check"><input type="checkbox" name="tax_amount_check" id="tax_amount_check" @change="calculateTotalBill" v-model="tax_apply_checked"> TAX</label>
                                         </div>
                                         <div class="col-12">
-                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                <v-select  v-model="fieldsConfirm.payment_method" @input="fieldsConfirm.payment_method === 3 ? getIOUList() : resetIOUData()"
+                                            <div v-if="selected_supplier_id > 0 || selected_bill_type == 47 || selected_bill_type == 118" class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <v-select v-model="fieldsConfirm.payment_method" @input="fieldsConfirm.payment_method === 3 ? getIOUList() : resetIOUData()"
                                                             :options="payments_types" label="key" id="payment_method" :reduce="(pm) => pm.value"
                                                             placeholder="Select Please..."/>
                                                 <label :for="'payment_method'">Payment Method</label>
+                                            </div>
+                                            <div v-else class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <v-select v-model="fieldsConfirm.payment_method" @input="fieldsConfirm.payment_method === 3 ? getIOUList() : resetIOUData()"
+                                                            :options="payments_types2" label="key" id="payment_method" :reduce="(pm) => pm.value"
+                                                            placeholder="Select Please..."/>
+                                                <label :for="'payment_method'">Payment Method</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-12" v-if="selected_bill_type == 47 || selected_bill_type == 118">
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <div class="form-group has-float-label">
+                                                    <v-select v-model="fieldsConfirm.employee_id"
+                                                        :options="Object.values(attributes.users)" label="name"
+                                                        :reduce="users=>users.id"
+                                                        placeholder="Select Employee">
+                                                    </v-select>
+                                                    <label for="employee_id">Employees</label>
+                                                </div>
                                             </div>
                                         </div>
                                         <div class="col-md-12" v-if="ledger_selection">
@@ -1131,6 +1149,12 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     {key:'TT/RTGS',value:5},
                     {key:'TT/RTGS/CASH',value:6}
                 ],
+                payments_types2:[
+                    {key:'Cash',value:1},
+                    {key:'IOU Adjustment',value:3}
+                ],
+                selected_supplier_id: "",
+                selected_bill_type: "",
                 modalType: "Add",
                 modalTitle: "",
                 fields: {
@@ -1198,6 +1222,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     cnf_bank_id: null,
                     cnf_charges: null,
                     cnf_amount_paid: null,
+                    employee_id: ''
                 },
                 search_params: {
                     unit: [],
@@ -1984,6 +2009,10 @@ import Journal from "./../../Bill-Booking/Journal.vue";
             },
             confirmBillRecieve(data, k) {
                 // console.log(data);
+                this.selected_supplier_id = data.subject.supplier_id;
+                this.selected_bill_type = data.subject.bill_receive_type;
+                this.employee_id = '';
+
                 this.btnLoader = false;
                 this.btnDisable = false;
                 this.ledger_selection = data.subject.bill.coa_id ? false : true;

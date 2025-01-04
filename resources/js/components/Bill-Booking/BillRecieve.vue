@@ -233,10 +233,13 @@
                                                                         {{ row.code }}
                                                                     </template>
                                                                 </template>
+
                                                             </template>
+
                                                             <template v-else-if="column.key === 'bill_of_date'">
                                                                 {{ dateFormat(row.bill_of_date) }}
                                                             </template>
+
                                                             <template v-else-if="column.key === 'buyer_name'">
                                                                 {{ row.buyer_id ? attributes.buyers[row.buyer_id]?.b_name : null }}
                                                             </template>

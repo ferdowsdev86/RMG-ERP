@@ -237,9 +237,9 @@ class ProfitLossReportController extends Controller
                                         $unit_common_amount = $hr_common_monthly_salary[$month['month_year']]['unit_wise_non_ot_employee'][$unit_id][$ledger->id] ?? 0;
                                         $group_common_amount = $hr_common_monthly_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
 
-                                        $ledger_amount -= $unit_common_amount;
-                                        $ledger_amount += $group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0);
-                                        $ledger_amount += ($unit_pct_ratio[$unit_id] ?? 0) * 1600000;
+                                        $ledger_amount -= $unit_common_amount + ($unit_id == 1 ? 850000 : ($unit_id == 2 ? 750000 : 0));
+
+                                        $ledger_amount += ($group_common_amount + 1600000) * ($unit_pct_ratio[$unit_id] ?? 0);
                                         $expense_amount = $month['rate'] > 0 ? round($ledger_amount / $month['rate']) : 0;
                                     }
                                     if($ledger->code == '5020201')//Salary & allowances (S & D)
@@ -247,6 +247,7 @@ class ProfitLossReportController extends Controller
                                         $unit_common_amount = $hr_common_monthly_salary[$month['month_year']]['unit_wise_non_ot_employee'][$unit_id][$ledger->id] ?? 0;
                                         $group_common_amount = $hr_common_monthly_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
                                         $mkt_team_salary = $hr_mkt_monthly_salary[$month['month_year']] ?? 0;
+                                        // dd($unit_common_amount,$group_common_amount,$mkt_team_salary,$ledger_amount);
                                         $ledger_amount -= ($unit_common_amount + $mkt_team_salary);
                                         $ledger_amount = $ledger_amount + ($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0)) + ($mkt_team_salary * ($unit_mkt_pct_ratio[$unit_id] ?? 0));
                                         $expense_amount = $month['rate'] > 0 ? round($ledger_amount / $month['rate']) : 0;
@@ -254,7 +255,7 @@ class ProfitLossReportController extends Controller
                                     }
                                     if($ledger->code == '501010301')//Salary Prod Staff
                                     {
-
+                                        $extra_amount = 0;
                                         foreach ($foreign_employee_ids as $id) {
                                             if(isset($foreign_employee_salary[$id]))
                                             {
@@ -273,13 +274,20 @@ class ProfitLossReportController extends Controller
                                                     }
                                                 }
                                             }
+
+                                            if($id == '22G502574O')
+                                            {
+                                                $extra_amount = 45000;
+                                            }
                                         }
-                                        $foreign_salary_amount = $dollar_rate > 0 ? ($foreign_salary_amount*$dollar_rate) : 0;
+                                        $foreign_salary_amount = round($dollar_rate > 0 ? ($foreign_salary_amount*$dollar_rate) : 0)+$extra_amount;
                                         $unit_common_amount = $hr_common_monthly_salary[$month['month_year']]['unit_wise_non_ot_employee'][$unit_id][$ledger->id] ?? 0;
                                         $group_common_amount =$hr_common_monthly_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
 
                                         $ledger_amount -= $unit_common_amount;
+
                                         $ledger_amount = $ledger_amount + ($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0)) + $foreign_salary_amount;
+                                        // dd($foreign_salary_amount,$unit_common_amount,$group_common_amount,$ledger_amount);
                                         $expense_amount = $month['rate'] > 0 ? round($ledger_amount / $month['rate']) : 0;
                                     }
                                 }
@@ -505,6 +513,8 @@ class ProfitLossReportController extends Controller
         ->join('hr_subsection as hss', 's.sub_section_id', '=', 'hss.hr_subsec_id')
         ->join('hr_department as hs', 'hss.hr_subsec_department_id', '=', 'hs.hr_department_id')
         ->join('hr_as_basic_info as hb', 's.as_id', '=', 'hb.associate_id')
+        ->join('hr_unit as u', 's.unit_id', '=', 'u.hr_unit_id')
+        ->join('pms.chart_of_accounts as c', 'hs.coa_id', '=', 'c.id')
         ->where('s.emp_status', '<>', 5)
         ->whereBetween(
             DB::raw("STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d')"),
@@ -513,7 +523,7 @@ class ProfitLossReportController extends Controller
         ->whereIn('s.location_id', $locationIds)
         ->whereNotIn('s.as_id', array_merge(config('base.ignore_salary'),$specificAsIds,$excludeEmployeeIds))
         ->selectRaw("
-            s.unit_id,s.salary_payable,s.total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,hs.hr_department_name,
+            CASE WHEN s.unit_id = 10 THEN 1 ELSE s.unit_id END as unit_id,CASE WHEN u.hr_unit_short_name = 'FCL-2' THEN 'MBM' ELSE  u.hr_unit_short_name END hr_unit_short_name,hb.as_name,s.salary_payable,s.total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hs.hr_department_name,
             DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
             CONCAT_WS('_',s.as_id,DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
         ")
@@ -523,6 +533,8 @@ class ProfitLossReportController extends Controller
         ->join('hr_subsection as hss', 's.sub_section_id', '=', 'hss.hr_subsec_id')
         ->join('hr_department as hs', 'hss.hr_subsec_department_id', '=', 'hs.hr_department_id')
         ->join('hr_as_basic_info as hb', 's.as_id', '=', 'hb.associate_id')
+        ->join('hr_unit as u', 's.unit_id', '=', 'u.hr_unit_id')
+        ->join('pms.chart_of_accounts as c', 'hs.coa_id', '=', 'c.id')
         ->where('s.emp_status', '<>', 5)
         ->whereBetween(
             DB::raw("STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d')"),
@@ -531,7 +543,7 @@ class ProfitLossReportController extends Controller
         ->whereIn('s.location_id', $locationIds)
         ->whereNotIn('s.as_id', array_merge(config('base.ignore_salary'),$specificAsIds,$excludeEmployeeIds))
         ->selectRaw("
-            s.unit_id,s.salary_payable,s.total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,hs.hr_department_name,
+            CASE WHEN s.unit_id = 10 THEN 1 ELSE s.unit_id END as unit_id,CASE WHEN u.hr_unit_short_name = 'FCL-2' THEN 'MBM' ELSE  u.hr_unit_short_name END hr_unit_short_name,hb.as_name,s.salary_payable,s.total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hs.hr_department_name,
             DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
             CONCAT_WS('_',s.as_id,DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
         ")
@@ -562,6 +574,7 @@ class ProfitLossReportController extends Controller
         $temp_salary =  DB::table("hr_salary_temp as s")
         ->join('hr_subsection as hss', 's.sub_section_id', '=', 'hss.hr_subsec_id')
         ->join('hr_section as hs', 'hss.hr_subsec_section_id', '=', 'hs.hr_section_id')
+        ->join('hr_as_basic_info as hb', 's.as_id', '=', 'hb.associate_id')
         ->where('s.emp_status', '<>', 5)
         ->whereBetween(
             DB::raw("STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d')"),
@@ -570,7 +583,7 @@ class ProfitLossReportController extends Controller
         ->whereIn('s.as_id', $ids)
         ->selectRaw("
             s.total_payable,
-            s.as_id,
+            s.as_id,hb.as_name,
             DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
             CONCAT_WS('_', s.as_id, DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
         ")
@@ -579,7 +592,7 @@ class ProfitLossReportController extends Controller
         $month_salary =  DB::table("hr_monthly_salary as s")
         ->join('hr_subsection as hss', 's.sub_section_id', '=', 'hss.hr_subsec_id')
         ->join('hr_section as hs', 'hss.hr_subsec_section_id', '=', 'hs.hr_section_id')
-
+        ->join('hr_as_basic_info as hb', 's.as_id', '=', 'hb.associate_id')
         ->where('s.emp_status', '<>', 5)
         ->whereBetween(
             DB::raw("STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d')"),
@@ -588,7 +601,7 @@ class ProfitLossReportController extends Controller
         ->whereIn('s.as_id',$ids)
         ->selectRaw("
             s.total_payable,
-            s.as_id,
+            s.as_id,hb.as_name,
             DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
             CONCAT_WS('_', s.as_id, DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
         ")

@@ -4,6 +4,7 @@ namespace App\Services\BillTracking;
 use Exception;
 use Carbon\Carbon;
 use App\User;
+use App\Models\Employee;
 use App\Models\PmsModels\IOUPO;
 use Illuminate\Support\Facades\DB;
 use App\Models\PmsModels\Suppliers;
@@ -61,6 +62,15 @@ class BillTrackingService
         ini_set('zlib.output_compression', 1);
     }
 
+    public function getCashLedger($unit_id){
+        $qry = ChartOfAccount::whereIn('account_group_id', [221, 222])->where('unit_id', $unit_id);
+        if($qry->exists()){
+            return $qry->first()->id;
+        }
+
+        return 0;
+    }
+
     public function insurance_list(int $insurance_company_id,int $bill_rcv_id = null)
     {
         $query =  DB::table('mbmcomm.btb_child_insurance as bci')
@@ -86,8 +96,9 @@ class BillTrackingService
         return $query;
     }
 
-    public function journal($billReceive, $approval, $cash_ledger = null, $cheque_type = null, $get_employee_id = null)
+    public function journal($billReceive, $approval, $cheque_type = null, $get_employee_id = null)
     {
+        //dd($get_employee_id['id']);
         $data['status'] = false;
         DB::beginTransaction();
         try {
@@ -115,19 +126,11 @@ class BillTrackingService
             $iouData = [];
             $total_aj_amount = 0;
 
-            $cash_ledgers = get_cash_ledgers();
-            if($cash_ledger == ''){
-                foreach($cash_ledgers as $cash_ledger_ftc){
-                    $coas = $cash_ledger_ftc->coas;
-                    foreach($coas as $coa_ftc){
-                        if(auth()->user()->employee->as_unit_id == $coa_ftc->unit_id){
-                            $cash_ledger = $coa_ftc->id;
-                        }
-                    }
-                }
+            $cash_ledger = $this->getCashLedger($billReceive->unit_id);
+            if(!$cash_ledger){
+                $data['message'] = 'Cash ledger not found to settle this bill in cash. Please contact with Finance Department for the support. Ext: 1107';
+                return $data;
             }
-
-            //dd($cash_ledger);
 
             if($billReceive->payment_method == 1)
             {
@@ -863,9 +866,16 @@ class BillTrackingService
                                     }
 
                                     if($get_employee_id){
-                                        $get_supplier_name = User::find($get_employee_id)->name;
+                                        $emp_info = Employee::find($get_employee_id['id']);
+                                        $get_supplier_name = $emp_info->as_name;
+                                        $narration = 'Employee Resignation Benefit :: '.$get_supplier_name.' ['.$emp_info->associate_id.']';
+                                        $supplier_id = $get_employee_id['id'];
+                                        $supplier_type = 'App\Models\Employee';
                                     } else if($billReceive->supplier_id){
                                         $get_supplier_name = $billReceive->supplier_name;
+                                        $narration = $approval->comment;
+                                        $supplier_id = $billReceive->supplier_id;
+                                        $supplier_type = self::SUPPLIER_TYPE[$supplier['supplier_type']];
                                     }
 
                                     $register = ChequeRegister::create([
@@ -878,10 +888,10 @@ class BillTrackingService
                                         'type' => $cheque_type ? $cheque_type : 'cheque',
                                         'debit_credit' => 'C',
                                         'amount' => $bill_amount,
-                                        'narration' => $approval->comment,
+                                        'narration' => $narration,
                                         'cheque_book_page_id' => $cheque_book_page->id,
-                                        'subject_type' => $get_employee_id ? 'App\User' : self::SUPPLIER_TYPE[$supplier['supplier_type']],
-                                        'subject_id' => $get_employee_id ? $get_employee_id : $billReceive->supplier_id,
+                                        'subject_type' => $supplier_type,
+                                        'subject_id' => $supplier_id,
                                         'beneficiary' => $cheque_type == 'cash' ? 'CASH' : $get_supplier_name,
                                         'tax' => $tax_amount,
                                         'vat' => $vat_amount
@@ -1437,9 +1447,19 @@ class BillTrackingService
 
     public function cnfSettlement(BillReceive $billReceive, array $cnfData)
     {
-        if ($cnfData['cash_ledger'] && intval($cnfData['cash_ledger']) > 0) {
-            $this->_billAmountSettlement($billReceive, $cnfData);
-        }
+        if(in_array((int) $cnfData['payment_method'], [1, 4, 6])) {
+            $cash_ledger = $this->getCashLedger($billReceive->unit_id);
+            if(!$cash_ledger){
+                $data['status']  = false;
+                $data['type']  = 'error';
+                $data['message'] = 'Cash ledger not found to settle this bill in cash. Please contact with Finance Department for the support. Ext: 1107';
+                return $data;
+            }
+
+            if ($cash_ledger) {
+                $this->_billAmountSettlement($billReceive, $cnfData, $cash_ledger);
+            }
+        }        
 
         if ((int)$cnfData['payment_method'] == 3) {
             $default_coa = accountDefaultSettings();
@@ -1460,8 +1480,6 @@ class BillTrackingService
             // dd($bill_amount);
             $employee_name = $billReceive->author->name;
             $employee_id = $billReceive->author->associate_id;
-
-
             // $bill_rcv_credit_acc_id  = $default_coa['emp_adv_coa'];
 
             $default_coa = accountDefaultSettings();
@@ -1508,7 +1526,6 @@ class BillTrackingService
             ];
 
             $item_data = [];
-
             // DEBIT PART
             array_push($item_data, [
                 'cost_centre_id' => $cost_center,
@@ -1614,16 +1631,14 @@ class BillTrackingService
 
         $this->_chargeAmountSettlement($billReceive, $cnfData);
 
-        return ['status' => 'success', 'message' => 'C&F Settlement Successful!'];
+        return ['status' => true, 'type' => 'success', 'message' => 'C&F Settlement Successful!'];
     }
 
-    private function _billAmountSettlement(BillReceive $billReceive, array $cnfData)
+    private function _billAmountSettlement(BillReceive $billReceive, array $cnfData, $credit)
     {
         $default_coa = accountDefaultSettings();
         $default_coa['pro_lc_cha_acc_id'];
-
         $debit = $default_coa['pro_lc_cha_acc_id'];
-        $credit = $cnfData['cash_ledger'];
         $amount = $cnfData['amount_paid'];
         $name = "C&F BILL AMOUNT";
 
@@ -1706,7 +1721,7 @@ class BillTrackingService
         // dump($item_data);
 
         $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);
-
+        return $journal;
     }
 
     private function _chargeAmountSettlement(BillReceive $billReceive, array $cnfData)
@@ -1807,6 +1822,7 @@ class BillTrackingService
         // dd($item_data);
 
         $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($billReceive->bill_of_date)), 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);
+        return $journal;
     }
 
     private function _processJournal(array $details)
@@ -2150,25 +2166,36 @@ class BillTrackingService
                     'source' => $bill['id']
                 ];
 
-                if($request->bank_ledger_id && $request->cash_ledger_id)
+                $cash_ledger = "";
+                if(in_array($request->payment_method, [1, 4, 6])){
+                    $cash_ledger = $this->getCashLedger($bill['unit_id']);
+                    if(!$cash_ledger){
+                        $data['status']  = false;
+                        $data['type']  = 'error';
+                        $data['message'] = 'Cash ledger not found to settle invoice '.$invoice_no.' in cash. Please contact with Finance Department for the support. Ext: 1107';
+                        return $data;
+                    }
+                }                
+
+                if($request->bank_ledger_id)// && $cash_ledger)
                 {
                     $cash_inv_total = 0;
-                    //first cash adjust with invoice amount
-                    if($total_cash_amount > 0)
-                    {
-                        $item_data[] = [
-                            'cost_centre_id' => $cost_center,
-                            'sub_cost_center_id' => $sub_cost_center,
-                            'chart_of_account_id' => $request->cash_ledger_id,
-                            'debit' => 0,
-                            'credit' => $invoice_amount,
-                            'narration' => 'Supplier payment cash :: Invoice No. '.$invoice_no ,
-                            'type' => 'payment',
-                            'source' => $bill['id']
-                        ];
+                    //first cash adjust with invoice amount, adjust the amount with bank/cash if select payment method both
+                    // if($total_cash_amount > 0)
+                    // {
+                    //     $item_data[] = [
+                    //         'cost_centre_id' => $cost_center,
+                    //         'sub_cost_center_id' => $sub_cost_center,
+                    //         'chart_of_account_id' => $cash_ledger,
+                    //         'debit' => 0,
+                    //         'credit' => $invoice_amount,
+                    //         'narration' => 'Supplier payment cash :: Invoice No. '.$invoice_no ,
+                    //         'type' => 'payment',
+                    //         'source' => $bill['id']
+                    //     ];
 
-                        $cash_inv_total += $invoice_amount;
-                    }
+                    //     $cash_inv_total += $invoice_amount;
+                    // }
 
                     if($total_bank_amount > 0)
                     {
@@ -2187,7 +2214,7 @@ class BillTrackingService
                     $item_data[] = [
                         'cost_centre_id' => $cost_center,
                         'sub_cost_center_id' => $sub_cost_center,
-                        'chart_of_account_id' => $request->cash_ledger_id ?? $request->bank_ledger_id,
+                        'chart_of_account_id' => $cash_ledger ?? $request->bank_ledger_id,
                         'debit' => 0,
                         'credit' => $invoice_amount,
                         'narration' => 'Supplier payment cash :: Invoice No. '.$invoice_no ,
@@ -2238,8 +2265,7 @@ class BillTrackingService
                         'entry_id' => $journal['entry']->id
                     ];
                     $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,$supplier_explode[1]);
-                }
-                
+                }                
 
                 //vat tax journal
                 $vat_amount = number_format($bill['vat_amount'] * $exchange_rate,2,'.','');

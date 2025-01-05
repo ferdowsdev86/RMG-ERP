@@ -256,6 +256,10 @@ class PoIjoCheckController extends Controller
             if(isset($filter['expense_status']) && $filter['expense_status'] != null && count($filter['expense_status']) > 0){
                 $getPo = collect($getPo)->whereIn('expense_status_filter', $filter['expense_status']);
             }
+
+            if(isset($filter['po_type']) && $filter['po_type'] != null && count($filter['po_type']) > 0){
+                $getPo = collect($getPo)->whereIn('po_type', $filter['po_type']);
+            }
             if(isset($filter['expense_journal_code']) && $filter['expense_journal_code'] != null && count($filter['expense_journal_code']) > 0){
                 $getPo = $getPo->filter(function ($roll) use($filter){
                     return array_intersect($roll['expense_journal_filter'], $filter['expense_journal_code']);
@@ -297,6 +301,7 @@ class PoIjoCheckController extends Controller
             'total_po_amount' => round(collect($getPo)->sum('po_price'))??0
         ];
         $result['poNoList'] = collect($getPo)->pluck('po_no')->unique()->values()->toArray();
+        $result['poTypeList'] = collect($getPo)->pluck('po_type')->unique()->values()->toArray();
         $result['grnStatusList'] = collect($getPo)->pluck('grn_status_filter')->unique()->values()->toArray();
         $result['grnJournalStatusList'] = collect($getPo)->pluck('grn_journal_status')->unique()->values()->toArray();
         $grnJournalData = $getPo->pluck('grn_journal_filter');

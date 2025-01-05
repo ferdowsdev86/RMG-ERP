@@ -122,6 +122,12 @@
                                                 PO Amount
                                             </th>
                                             <th nowrap class="vertical-align" width="120">
+                                                <b :class="search.po_type != null && search.po_type.length > 0?'text-success':'text-default'">
+                                                   PO Category
+                                                    <i @click="toggleFilterModal('po_type', result.poTypeList, $event)" class="las la-filter f-16"></i>
+                                                </b>
+                                            </th>
+                                            <th nowrap class="vertical-align" width="120">
                                                 <b :class="search.grn_status != null && search.grn_status.length > 0?'text-success':'text-default'">
                                                     GRN Status
                                                     <i @click="toggleFilterModal('grn_status', result.grnStatusList, $event)" class="las la-filter f-16"></i>
@@ -199,6 +205,7 @@
                                                 <td nowrap class="text-left">{{ po.po_no }}</td>
                                                 <td nowrap class="text-center">{{ po.po_date }}</td>
                                                 <td class="text-center">{{ po.po_price }}</td>
+                                                <td class="text-center">{{ po.po_type }}</td>
                                                 <td class="text-center">{{ po.grn_status }}</td>
                                                 <td class="text-center">
                                                     <!-- {{ renderData(po.grn_date) }} -->
@@ -338,6 +345,7 @@
                 search: {
                     po_no: [],
                     grn_status: [],
+                    po_type: [],
                     grn_journal_status: [],
                     grn_journal_code: [],
                     expense_status: [],
@@ -488,6 +496,9 @@
                             }
                             if(this.search.expense_journal_code == null || this.search.expense_journal_code.length == 0){
                                 this.result.expenseJournalList = response.data.values.expenseJournalList
+                            }
+                            if(this.search.po_type == null || this.search.po_type.length == 0){
+                                this.result.poTypeList = response.data.values.poTypeList
                             }
                             if(this.search.bill_journal_status == null || this.search.bill_journal_status.length == 0){
                                 this.result.billJournalStatusList = response.data.values.billJournalStatusList

@@ -214,7 +214,7 @@ var table;
 
 $(document).ready(function(){
     $(document).ready(function(){
-        $('body').addClass('sidebar-main');
+        $('body').addClass('sidebar-main-menu');
     });
     table = $('#dataTable').DataTable({
         "processing": true, //Feature control the processing indicator

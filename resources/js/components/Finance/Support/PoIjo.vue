@@ -22,9 +22,13 @@
                 <div class="panel-body" v-if="top_header_expand">
                     <div class="row">
                         <div class="col-sm-4 pr-0">
-                            <div class="form-group has-float-label">
+                            <div class="form-group has-float-label mb-3">
                                 <v-select v-model="fields.unit_ids" :options="attributes.units" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" class="form-v-select" placeholder="Choose units..." id="unit" multiple></v-select>
                                 <label for="unit">Unit</label>
+                            </div>
+                            <div class="form-group has-float-label">
+                                <v-select v-model="fields.bill_category" :options="billCategory" class="form-v-select" placeholder="Choose category..." id="bill-category"></v-select>
+                                <label for="bill-category">Category</label>
                             </div>
                         </div>
                         <div class="col-md-2 pr-0">
@@ -107,7 +111,7 @@
                                             
                                             <th nowrap class="vertical-align" width="120">
                                                 <b :class="search.po_no != null && search.po_no.length > 0?'text-success':'text-default'">
-                                                    PO NO
+                                                    PO/IJO NO
                                                     <i @click="toggleFilterModal('po_no', result.poNoList, $event)" class="las la-filter f-16"></i>
                                                 </b>
                                             </th>
@@ -116,6 +120,12 @@
                                             </th>
                                             <th nowrap class="vertical-align" width="80">
                                                 PO Amount
+                                            </th>
+                                            <th nowrap class="vertical-align" width="120">
+                                                <b :class="search.po_type != null && search.po_type.length > 0?'text-success':'text-default'">
+                                                   PO Category
+                                                    <i @click="toggleFilterModal('po_type', result.poTypeList, $event)" class="las la-filter f-16"></i>
+                                                </b>
                                             </th>
                                             <th nowrap class="vertical-align" width="120">
                                                 <b :class="search.grn_status != null && search.grn_status.length > 0?'text-success':'text-default'">
@@ -148,6 +158,21 @@
                                                 GRN Jouranl Amount
                                             </th>
                                             <th nowrap class="vertical-align" width="120">
+                                                <b :class="search.expense_status != null && search.expense_status.length > 0?'text-success':'text-default'">
+                                                    Expense Status
+                                                    <i @click="toggleFilterModal('expense_status', result.expenseStatusList, $event)" class="las la-filter f-16"></i>
+                                                </b>
+                                            </th>
+                                            <th nowrap class="vertical-align" width="110">
+                                                <b :class="search.expense_journal_code != null && search.expense_journal_code.length > 0?'text-success':'text-default'">
+                                                    Expense Journal
+                                                    <i @click="toggleFilterModal('expense_journal_code', result.expenseJournalList, $event)" class="las la-filter f-16"></i>
+                                                </b>
+                                            </th>
+                                            <th nowrap class="vertical-align" width="80">
+                                                Expense Jouranl Amount
+                                            </th>
+                                            <th nowrap class="vertical-align" width="120">
                                                 <b :class="search.bill_journal_status != null && search.bill_journal_status.length > 0?'text-success':'text-default'">
                                                     Bill Journal Status
                                                     <i @click="toggleFilterModal('bill_journal_status', result.billJournalStatusList, $event)" class="las la-filter f-16"></i>
@@ -177,18 +202,43 @@
                                     <tbody class="xyz-body">
                                         <template v-if="result.poList && result.poList.length > 0" v-for="(po, r) in result.poList">
                                             <tr>
-                                                <td class="text-left">{{ po.po_no }}</td>
+                                                <td nowrap class="text-left">{{ po.po_no }}</td>
                                                 <td nowrap class="text-center">{{ po.po_date }}</td>
                                                 <td class="text-center">{{ po.po_price }}</td>
+                                                <td class="text-center">{{ po.po_type }}</td>
                                                 <td class="text-center">{{ po.grn_status }}</td>
-                                                <td class="text-center">{{ renderData(po.grn_date) }}</td>
-                                                <td class="text-left">{{ po.grn_no }}</td>
+                                                <td class="text-center">
+                                                    <!-- {{ renderData(po.grn_date) }} -->
+                                                    <p nowrap class="nowrap" v-for="grn_date in po.grn_date_data">
+                                                        {{ grn_date }}
+                                                    </p>
+                                                </td>
+                                                <td class="text-left">
+                                                    <p nowrap class="nowrap" v-for="grn_ref in po.grn_data">
+                                                        {{ grn_ref }}
+                                                    </p>
+                                                </td>
                                                 <td class="text-center">{{ po.grn_price }}</td>
                                                 <td class="text-center">{{ po.grn_journal_status }}</td>
-                                                <td class="text-left">{{ po.grn_journal_code }}</td>
+                                                <td class="text-left">
+                                                    <p nowrap class="nowrap" v-for="grn_journal in po.grn_journal_data">
+                                                        {{ grn_journal }}
+                                                    </p>
+                                                </td>
                                                 <td class="text-center">{{ po.grn_journal_amount }}</td>
+                                                <td class="text-center">{{ po.expense_status }}</td>
+                                                <td class="text-left">
+                                                    <p nowrap class="nowrap" v-for="expense_journal in po.expense_journal_data">
+                                                        {{ expense_journal }}
+                                                    </p>
+                                                </td>
+                                                <td class="text-center">{{ po.expense_journal_amount }}</td>
                                                 <td class="text-center">{{ po.bill_journal_status }}</td>
-                                                <td class="text-left">{{ po.bill_journal_code }}</td>
+                                                <td class="text-left">
+                                                    <p nowrap class="nowrap" v-for="bill_journal in po.bill_journal_data">
+                                                        {{ bill_journal }}
+                                                    </p>
+                                                </td>
                                                 <td class="text-center">{{ po.bill_journal_amount }}</td>
                                                 <td class="text-left">{{ po.bill_payment_status }}</td>
                                                 <td class="text-left">{{ po.bill_no }}</td>
@@ -295,13 +345,18 @@
                 search: {
                     po_no: [],
                     grn_status: [],
+                    po_type: [],
                     grn_journal_status: [],
                     grn_journal_code: [],
+                    expense_status: [],
+                    expense_journal_code: [],
                     bill_journal_status: [],
                     bill_journal_code: [],
                     bill_payment_status: [],
                 },
-                
+                billCategory:[
+                    'PO', 'IJO'
+                ],
                 base_result:[],
                 result:[],
             };
@@ -377,6 +432,10 @@
                     flag = 1;
                 }
 
+                if(this.fields.bill_category != null && this.fields.bill_category != ''){
+                    flag = 1;
+                }
+
                 if(flag == 0){
                     $.notify('Please Select At Least One Option')
                     return ;
@@ -431,6 +490,15 @@
                             }
                             if(this.search.grn_journal_code == null || this.search.grn_journal_code.length == 0){
                                 this.result.grnJournalList = response.data.values.grnJournalList
+                            }
+                            if(this.search.expense_status == null || this.search.expense_status.length == 0){
+                                this.result.expenseStatusList = response.data.values.expenseStatusList
+                            }
+                            if(this.search.expense_journal_code == null || this.search.expense_journal_code.length == 0){
+                                this.result.expenseJournalList = response.data.values.expenseJournalList
+                            }
+                            if(this.search.po_type == null || this.search.po_type.length == 0){
+                                this.result.poTypeList = response.data.values.poTypeList
                             }
                             if(this.search.bill_journal_status == null || this.search.bill_journal_status.length == 0){
                                 this.result.billJournalStatusList = response.data.values.billJournalStatusList
@@ -713,5 +781,8 @@
         background:#ffed4a;
         color: #fff;
         border-color: #ffed4a;
+    }
+    .nowrap {
+        white-space: nowrap;
     }
 </style>

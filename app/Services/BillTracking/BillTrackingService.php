@@ -96,7 +96,7 @@ class BillTrackingService
         return $query;
     }
 
-    public function journal($billReceive, $approval, $cheque_type = null, $get_employee_id = null)
+    public function journal($billReceive, $approval, $cheque_type = null, $get_employee_id = null, $request)
     {
         //dd($get_employee_id['id']);
         $data['status'] = false;
@@ -118,6 +118,11 @@ class BillTrackingService
             $vat_amount = $billReceive->vat_amount > 0 && $exchangeRate > 0 ? number_format($billReceive->vat_amount *  $exchangeRate,2,'.','') : $billReceive->vat_amount;
             $tax_amount = $billReceive->tax_amount > 0 && $exchangeRate > 0 ? number_format($billReceive->tax_amount *  $exchangeRate,2,'.','') : $billReceive->tax_amount;
             $bill_amount =  $exchangeRate > 0 ? number_format(($billReceive->amount - ($vat_amount + $tax_amount)) *  $exchangeRate,2,'.','') : ($billReceive->amount - ($vat_amount + $tax_amount));
+
+            if($billReceive->cheque_amount > 0 && $billReceive->payment_method == 2 && $get_employee_id){
+                $bill_amount = $billReceive->cheque_amount;
+            }
+
             $bill_rcv_credit_acc_id = $bill_rcv_credit_account = $bill_rcv_credit_acc_id2 = '';
             $employee_name = $billReceive->author->name;
             $employee_id = $billReceive->author->associate_id;
@@ -868,7 +873,7 @@ class BillTrackingService
                                     if($get_employee_id){
                                         $emp_info = Employee::find($get_employee_id['id']);
                                         $get_supplier_name = $emp_info->as_name;
-                                        $narration = 'Employee Resignation Benefit :: '.$get_supplier_name.' ['.$emp_info->associate_id.']';
+                                        $narration = $request && $request->comment ? $request->comment : 'Employee Resignation Benefit :: '.$get_supplier_name.' ['.$emp_info->associate_id.']';
                                         $supplier_id = $get_employee_id['id'];
                                         $supplier_type = 'App\Models\Employee';
                                     } else if($billReceive->supplier_id){
@@ -892,7 +897,7 @@ class BillTrackingService
                                         'cheque_book_page_id' => $cheque_book_page->id,
                                         'subject_type' => $supplier_type,
                                         'subject_id' => $supplier_id,
-                                        'beneficiary' => $cheque_type == 'cash' ? 'CASH' : $get_supplier_name,
+                                        'beneficiary' => $cheque_type == 'cash' && $billReceive->supplier_id ? 'CASH' : $get_supplier_name,
                                         'tax' => $tax_amount,
                                         'vat' => $vat_amount
                                     ]);

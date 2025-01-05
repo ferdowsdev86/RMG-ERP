@@ -750,7 +750,7 @@
                                                     </div>
                                                 </div>
                                             </fieldset>
-                                            <fieldset class="p-2 aliceblue radius-5 border-1" v-if="parseFloat(fieldsConfirm.payment_method) == 1 || parseFloat(fieldsConfirm.payment_method) == 4 || parseFloat(fieldsConfirm.payment_method) == 5 || parseFloat(fieldsConfirm.payment_method) == 6">
+                                            <fieldset class="p-2 aliceblue radius-5 border-1" v-if="parseFloat(fieldsConfirm.payment_method) == 1 || parseFloat(fieldsConfirm.payment_method) == 2 || parseFloat(fieldsConfirm.payment_method) == 4 || parseFloat(fieldsConfirm.payment_method) == 5 || parseFloat(fieldsConfirm.payment_method) == 6">
                                                 <legend class="mb-0">Adjustment</legend>
                                                 <div class="row align-items-center mt-0" v-if="parseFloat(fieldsConfirm.payment_method) == 1 || parseFloat(fieldsConfirm.payment_method) == 4 || parseFloat(fieldsConfirm.payment_method) == 6">
                                                     <div class="col-lg-6 pt-0 font-weight-bold text-right">Cash Payment</div>
@@ -763,7 +763,8 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="row align-items-center mt-1" v-if="parseFloat(fieldsConfirm.payment_method) == 4 || parseFloat(fieldsConfirm.payment_method) == 5 || parseFloat(fieldsConfirm.payment_method) == 6">
+
+                                                <div class="row align-items-center mt-1" v-if="parseFloat(fieldsConfirm.payment_method) == 2 || parseFloat(fieldsConfirm.payment_method) == 4 || parseFloat(fieldsConfirm.payment_method) == 5 || parseFloat(fieldsConfirm.payment_method) == 6">
                                                     <div class="col-lg-6 pt-0 font-weight-bold text-right">Cheque Payment</div>
                                                     <div class="col-lg-6 pt-0">
                                                         <div class="input-group">
@@ -2227,6 +2228,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                             this.confirmDialog = false;
                             this.cheque_number = "";
                             this.closeButton();
+                            this.fieldsConfirm.employee_id = "";
                         }
 
                     });

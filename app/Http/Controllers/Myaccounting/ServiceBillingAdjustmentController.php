@@ -466,14 +466,13 @@ class ServiceBillingAdjustmentController extends BaseController{
                             $billReceive->total_paid = $billReceive->total_paid + $request->payable_amount + $request->cheque_amount + $request->receivable_amount + ($request->payment_method == 3 ? $billReceive->amount : 0);
                             $comment = 'Finance Settlement Done';
                             $nextProcess = null;
-
-                            //
-                            $due_check = $billReceive->amount - $billReceive->total_paid;
-                            if($due_check > 0){
-                                $approval->update([
-                                    'status' => 0
-                                ]);
-                            }
+                            
+                            // $due_check = $billReceive->amount - $billReceive->total_paid;
+                            // if($due_check > 0){
+                            //     $approval->update([
+                            //         'status' => 0
+                            //     ]);
+                            // }
                         }
                         $billReceive->update();
                         if($nextProcess != null)
@@ -598,7 +597,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                         }
 
                         if (intval($billReceive->bill_receive_type) != 22) {
-                            $journal = $this->billTrackingService->journal($billReceive, $approval, $request->cheque_type, $request->employee_id);
+                            $journal = $this->billTrackingService->journal($billReceive, $approval, $request->cheque_type, $request->employee_id, $request);
                         }
 
                         if($journal['status'] == false)

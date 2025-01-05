@@ -221,6 +221,11 @@ export default {
             },
             total_page:0,
             current_page:0,
+            total_page:0,
+            current_page:0,
+            total_products:0,
+            showing_per_page:[50,100,200,300,400,500,600,700,800,900,1000,'All'],
+            per_page:50
         };
     },
     props: ['attributes'],
@@ -238,7 +243,26 @@ export default {
         this.fetchProducts();
     },
     computed:{
+        filteredProducts() {
+            return this.product_list.filter(item => {
+                return Object.entries(this.search_params).every(([key, conditionValue]) => {
+                    if (!conditionValue || conditionValue.trim() === '') return true;
+                    return (item[key] || '').toString().toLowerCase().includes(conditionValue.toLowerCase().trim());
+                });
+            });
+        },
+        productList() {
+            const products = this.filteredProducts;
+            this.total_products = products.length;
 
+            if (this.per_page === 'All') return products;
+
+            const paginatedProducts = _.chunk(products, this.per_page);
+            this.total_page = paginatedProducts.length;
+            if (this.current_page >= this.total_page) this.current_page = 0;
+
+            return paginatedProducts[this.current_page] || [];
+        }
     },
 
 
@@ -309,7 +333,7 @@ export default {
         },
         async fetchProducts() {
             this.product_list      = [];
-            await axios.post(`/accounting/product-coa-list`)
+            await axios.post(`/accounting/product-coa-list`,{show_all:true})
                 .then((res) => {
                     if(res.data.status === 'success')
                     {

@@ -862,7 +862,13 @@ class ChallanController extends Controller
             $data['master_data']->b_name = $buyers[$data['master_data']->mr_buyer_b_id]->label ?? null;
             $data['master_data']->shipping_mode_name = $ship_modes[$data['master_data']->ship_mode_id]->label ?? null;
             $po_orders = $this->_getPoOrder($data['master_data']->unit_id, $data['master_data']->mr_buyer_b_id)['value'] ?? null;
-            $data['child_data'] = DB::table('mbm_production.pr_challan_child')->where('pr_challan_master_id', $id)->get();
+            $data['child_data'] = DB::table('mbm_production.pr_challan_child as c')
+                ->select("c.*", "br.br_name as brand")
+                ->leftJoin('mr_purchase_order as po', 'po.po_id','c.po_id')
+                ->leftJoin('mr_order_entry as o', 'o.order_id','po.mr_order_entry_order_id')
+                ->leftJoin('mr_brand as br', 'br.br_id', 'o.mr_brand_br_id')
+                ->where('pr_challan_master_id', $id)->get();
+
             if ($data['child_data']->count() != 0) {
                 collect($data['child_data'])->map(function ($q, $k) use ($data, $uoms, $countries, $po_orders) {
                     $po_order = $po_orders->where('po_id', $q->po_id)->first();
@@ -880,6 +886,7 @@ class ChallanController extends Controller
                     $q->po_qty = $po_order->po_qty ?? null;
                     // $q->cnt_name = $po_order->cnt_name ?? null;
                     $q->cnt_name = $countries[$q->po_delivery_country]->label ?? null;
+
                     return $q;
                 });
                 // foreach ($data['child_data'] as $child) {

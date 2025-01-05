@@ -173,6 +173,7 @@
                                     <th scope="col">Order No</th>
                                     <th scope="col">Invoice</th>
                                     <th scope="col">Buyer</th>
+                                    <th scope="col">Brand</th>
                                     <th scope="col">Style No</th>
                                     <th scope="col">Description</th>
                                     <th scope="col">Po NO</th>
@@ -204,6 +205,9 @@
                                     </td>
                                     <td>
                                         {{ resultData.master_data.b_name }}
+                                    </td>
+                                    <td>
+                                        {{ order_item.brand ?? '' }}
                                     </td>
                                     <td>{{ order_item.stl_no }}</td>
                                     <td>{{ order_item.stl_description }}</td>
@@ -459,6 +463,7 @@ export default {
                                 po_no: value.po_no,
                                 order_code: value.order_code,
                                 stl_no: value.stl_no,
+                                brand: value.brand,
                                 stl_description: value.stl_description,
                                 clr_name: value.clr_name,
                                 po_qty: value.po_qty,

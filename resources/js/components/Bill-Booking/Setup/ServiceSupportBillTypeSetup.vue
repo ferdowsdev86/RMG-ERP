@@ -3,7 +3,7 @@
         <div class="col-md-12">
             <div class="panel panel-info">
                 <div class="col-md-12 text-right">
-                    <button class="btn btn-primary btn-sm" @click="addBillType"><i class="las la-plus-circle"></i> Add New</button>
+                    <!-- <button class="btn btn-primary btn-sm" @click="addBillType"><i class="las la-plus-circle"></i> Add New</button> -->
                 </div>
                 <div class="panel panel-info">
                     <div class="panel-body">

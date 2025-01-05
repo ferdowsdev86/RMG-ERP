@@ -355,7 +355,7 @@
                     bill_payment_status: [],
                 },
                 billCategory:[
-                    'PO', 'IJO'
+                    'PO', 'IJO', 'Project'
                 ],
                 base_result:[],
                 result:[],

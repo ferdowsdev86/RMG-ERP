@@ -62,7 +62,7 @@
                             </div>
                             <div class="row">
                                 <div class="table-responsive mt-10">
-                                    <table class="table table-striped table-bordered table-head direct-purchase-table" cellspacing="0" width="100%" id="dataTable">
+                                    <table class="table table-striped table-bordered table-head direct-purchase-table results-data-table" cellspacing="0" width="100%" id="dataTable">
                                         <thead>
                                             <tr class="text-center">
                                                 {{-- <th style="width: 3%">SL</th> --}}
@@ -211,6 +211,8 @@
                                             </tr>
                                         </tbody>
                                     </table>
+                                    <div id="result-data-cards-mobile">
+                                    </div>
                                 </div>
                             </div>
                             <div class="row">
@@ -232,9 +234,218 @@
 <script>
     "use strcit"
     $(document).ready(function(){
-        $('body').addClass('sidebar-main');
+        $('body').addClass('sidebar-main-menu');
+        if (window.innerWidth <= 768){
+            console.log('mobile');
+            const cardContainer = customMobileTable(document.body.innerHTML);
+            // document.querySelector('.results-data-table').style.display = 'none';
+            $(".results-data-table").empty().html(cardContainer.innerHTML);
+
+        }
+
     });
     setProductAccount();
+
+    // Function to make card like elements from the table
+    function customMobileTable(response) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(response, 'text/html');
+        const tables = doc.querySelectorAll('.results-data-table');
+        const tableContainer = doc.createElement('div');
+        tableContainer.className = 'table-container p-3 m-3';
+        
+        tables.forEach(table => {
+            table.classList.add('table-responsive');
+            // const rows = table.querySelectorAll(':scope > tr');
+            const rows = table.querySelectorAll(':scope > tbody > tr, :scope > tr');
+            const headers = table.querySelectorAll(':scope > thead > tr');
+
+            rows.forEach(row => {
+                if (row.style.display !== 'none' && !row.classList.contains('hide-mobile')) {
+                    const cells = row.querySelectorAll(':scope > td');
+                    
+                    const layoutContainer = doc.createElement('div');
+                    layoutContainer.className = 'row-container iq-card iq-card-body';
+                    layoutContainer.style.boxShadow = '0px 0px 5px rgba(0, 0, 0, 0.2)';
+
+
+                    if (row.classList.contains('total-row')) {
+                        // Row 1
+                        const headline = doc.createElement('h3');
+                        headline.innerHTML = 'Total';
+                        headline.classList.add('text-center');
+                        tableContainer.appendChild(headline);
+
+                        const row1 = doc.createElement('div');
+
+                        row1.className = 'row d-flex align-items-center';
+                        const row1col1 = createCellDiv('Estimate Unit Total', cells[1]?.innerHTML.trim(), 'left', cells[1]?.id);
+                        row1.appendChild(row1col1);
+
+                        const row1col2 = createCellDiv('Unit Total', cells[2]?.innerHTML.trim(), 'left', cells[2]?.id);
+                        row1.appendChild(row1col2);
+
+                        layoutContainer.appendChild(row1);
+
+                        // Row 2
+                        const row2 = doc.createElement('div');
+
+                        row2.className = 'row d-flex align-items-center';
+                        const row2col1 = createCellDiv('Discount', cells[4]?.innerHTML.trim(), 'left', cells[4]?.id);
+                        row2.appendChild(row2col1);
+
+                        const row2col2 = createCellDiv('Vat', cells[7]?.innerHTML.trim(), 'left', cells[7]?.id);
+                        row2.appendChild(row2col2);
+
+                        layoutContainer.appendChild(row2);
+
+                        const row3 = doc.createElement('div');
+
+                        row3.className = 'row d-flex align-items-center';
+                        const row3col1 = createCellDiv('Unit Total After Discount', cells[5]?.innerHTML.trim(), 'left', cells[5]?.id);
+                        row3.appendChild(row3col1);
+
+                        layoutContainer.appendChild(row3);
+
+                        // Row 7
+                        const row7 = doc.createElement('div');
+                        row7.className = 'row d-flex align-items-center';
+                        const row7col1 = createCellDiv('Estimate Total', cells[8]?.innerHTML.trim(), 'left', cells[14]?.id);
+                        row7.appendChild(row7col1);
+
+                        const row7col2 = createCellDiv('Total', cells[9]?.innerHTML.trim(), 'left', cells[15]?.id);
+                        row7.appendChild(row7col2);
+                        layoutContainer.appendChild(row7);
+
+                        tableContainer.appendChild(layoutContainer);
+                    }
+                    else
+                    {
+                        // Row 0
+                        const rowDate = doc.createElement('div');
+                        rowDate.className = 'row';
+                        const prod = createCellDiv('Product', cells[0]?.innerHTML.trim(), 'left', cells[0]?.id);
+                        const uom = createCellDiv('UOM', cells[1]?.innerHTML.trim(), 'left', cells[1]?.id);
+                        rowDate.appendChild(prod);
+                        rowDate.appendChild(uom);
+
+                        // Row 1
+                        const row1 = doc.createElement('div');
+                        row1.className = 'row d-flex align-items-center';
+                        // Input Field
+                        const co21row1 = createCellDiv('Unit Price', cells[3]?.innerHTML.trim(), 'left', cells[3]?.id);
+                        const est_unit_price = createCellDiv('Estimate Unit Price', cells[2]?.innerHTML.trim(), 'left', cells[2]?.id);
+                        row1.appendChild(est_unit_price);
+                        row1.appendChild(co21row1);
+
+
+                        // Row 2
+                        const row2 = doc.createElement('div');
+                        row2.className = 'row d-flex align-items-center';
+                        const col1row2 = createCellDiv('Qty', cells[6]?.innerHTML.trim(), 'left', cells[6]?.id);
+                        // col1row2.classList.add('d-flex', 'align-items-center');
+
+                        const row2SubDiv = doc.createElement('div');
+                        row2SubDiv.className = 'col d-flex align-items-center';
+
+                        const col2row2 = createCellDiv('Req Qty', cells[4]?.innerHTML.trim(), 'left', cells[4]?.id);
+                        col2row2.classList.add('m-0', 'p-0');
+                        row2SubDiv.appendChild(col2row2);
+                        const col3row2 = createCellDiv('Est Qty', cells[5]?.innerHTML.trim(), 'left', cells[5]?.id);
+                        row2SubDiv.appendChild(col3row2);
+
+                        row2.appendChild(row2SubDiv);
+                        row2.appendChild(col1row2);
+
+                        // Row 3
+                        const row3 = doc.createElement('div');
+                        row3.className = 'row d-flex align-items-center';
+                        const row3col2 = createCellDiv('Unit Total', cells[8]?.innerHTML.trim(), 'left', cells[8]?.id);
+                        // row3col2.classList.add('d-flex', 'align-items-center');
+                        
+                        const row3col1 = createCellDiv('Estimate Unit Total', cells[7]?.innerHTML.trim(), 'left', cells[7]?.id);
+                        row3.appendChild(row3col1);
+                        row3.appendChild(row3col2);
+
+                        // Row 4
+                        const row4 = doc.createElement('div');
+                        row4.className = 'row d-flex align-items-center';
+                        const row4col1 = createCellDiv('Discount', cells[10]?.innerHTML.trim(), 'left', cells[10]?.id);
+                        row4.appendChild(row4col1);
+
+                        const row4col2 = createCellDiv('Discount(%)', cells[9]?.innerHTML.trim(), 'left', cells[9]?.id);
+                        row4.appendChild(row4col2);
+
+                        // Row 5
+                        const row5 = doc.createElement('div');
+                        row5.className = 'row d-flex align-items-center';
+                        const row5col1 = createCellDiv('Unit Total After Discount', '', 'left');
+                        row5.appendChild(row5col1);
+
+                        const row5col2 = createCellDiv(null, cells[11]?.innerHTML.trim(), 'left', cells[11]?.id);
+                        row5.appendChild(row5col2);
+
+                        // Row 6
+                        const row6 = doc.createElement('div');
+                        row6.className = 'row d-flex align-items-center';
+                        
+
+                        const row6col2 = createCellDiv('Vat', cells[13]?.innerHTML.trim(), 'left', cells[13]?.id);
+                        row6.appendChild(row6col2);
+
+                        const row6col1 = createCellDiv('Vat (%)', cells[12]?.innerHTML.trim(), 'left', cells[12]?.id);
+                        row6.appendChild(row6col1);
+
+                        // Row 7
+                        const row7 = doc.createElement('div');
+                        row7.className = 'row d-flex align-items-center';
+                        const row7col1 = createCellDiv('Estimate Total', cells[14]?.innerHTML.trim(), 'left', cells[14]?.id);
+                        row7.appendChild(row7col1);
+
+                        const row7col2 = createCellDiv('Total', cells[15]?.innerHTML.trim(), 'left', cells[15]?.id);
+                        row7.appendChild(row7col2);
+
+                        layoutContainer.appendChild(rowDate);
+                        layoutContainer.appendChild(row1);
+                        layoutContainer.appendChild(row2);
+                        layoutContainer.appendChild(row3);
+                        layoutContainer.appendChild(row4);
+                        layoutContainer.appendChild(row5);
+                        layoutContainer.appendChild(row6);
+                        layoutContainer.appendChild(row7);
+
+                        tableContainer.appendChild(layoutContainer);
+                    }
+                }
+            });
+        });
+        tableContainer.querySelectorAll('input').forEach(input => {
+            input.style.width = '100%';
+        });
+        return tableContainer;
+
+        function createCellDiv(label, value, align, cellID) {
+            const div = doc.createElement('div');
+            div.className = `col text-${align}`;
+            if(label != null){
+                div.innerHTML = `<strong>${label}:</strong> ${value || ''}`;
+            }
+            else{
+                div.innerHTML = value || '';
+            }
+            if (cellID) {
+                div.id = cellID;
+            }
+            return div;
+        }
+
+        function createFullWidthDiv(content) {
+            const div = doc.createElement('div');
+            div.className = 'col-12';
+            div.innerHTML = content || '';
+            return div;
+        }
+    }
     function setProductAccount()
     {
         const products = @json($products);

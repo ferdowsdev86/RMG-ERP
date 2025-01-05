@@ -22,13 +22,32 @@
                 <div class="panel-body" v-if="top_header_expand">
                     <div class="row">
                         <div class="col-sm-4 pr-0">
-                            <div class="form-group has-float-label mb-3">
-                                <v-select v-model="fields.unit_ids" :options="attributes.units" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" class="form-v-select" placeholder="Choose units..." id="unit" multiple></v-select>
-                                <label for="unit">Unit</label>
+                            <div class="row">
+                                <div class="col">
+                                    <div class="form-group has-float-label mb-3">
+                                        <v-select v-model="fields.unit_ids" :options="attributes.units" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" class="form-v-select" placeholder="Choose units..." id="unit" multiple></v-select>
+                                        <label for="unit">Unit</label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <v-select v-model="fields.bill_category" :options="billCategory" class="form-v-select" placeholder="Choose category..." id="bill-category"></v-select>
+                                        <label for="bill-category">Category</label>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="form-group has-float-label">
-                                <v-select v-model="fields.bill_category" :options="billCategory" class="form-v-select" placeholder="Choose category..." id="bill-category"></v-select>
-                                <label for="bill-category">Category</label>
+                            <div class="row">
+                                <div class="col">
+                                    <div class="form-group has-float-label mb-3">
+                                        <v-select v-model="fields.po_ids" :filterable="false" :options="po_list" label="po_no"
+                                            :reduce="(po) =>po.id" id="po_id" @search="onPoSearch" @input="setData()" placeholder="Search PO/IJO/Project No. ..." multiple>
+                                            <template slot="no-options">
+                                                Type to search PO/IJO/Project No. ...
+                                            </template>
+                                        </v-select>
+                                        <label for="po_id">PO/IJO/Project No</label>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div class="col-md-2 pr-0">
@@ -335,6 +354,7 @@
                 resultFlag: false,
                 fields: {
                     unit_ids:[],
+                    po_ids:[],
                     po_date_from:null,
                     po_date_to:null,
                     grn_date_from:null,
@@ -354,6 +374,7 @@
                     bill_journal_code: [],
                     bill_payment_status: [],
                 },
+                po_list: [],
                 billCategory:[
                     'PO', 'IJO', 'Project'
                 ],
@@ -415,9 +436,36 @@
                 // Join the grouped dates with commas and return the final formatted string
                 return groupedDates.join(',');
             },
+            onPoSearch(search, loading) {
+                if (search.length && search.length > 2) {
+                    clearTimeout(this.delayTimeout);
+                    this.delayTimeout = setTimeout(() => {
+                        loading(true);
+                        this.po_list = [];
+                        axios.get(`/accounting/supports/po-seach?search_text=${search}&unit_ids=${this.fields.unit_ids}`)
+                            .then((response) => {
+                                this.po_list = response.data;
+                            })
+                            .catch((error) => {
+                                console.log(error);
+                                this.errors = true;
+                            })
+                            .finally(() => {
+                                loading(false);
+                            });
+                    }, 1000);
+                }
+            },
+            setData()
+            {
+                // 
+            },
             async getReports() {
                 let flag = 0;
                 if(this.fields.unit_ids.length > 0){
+                    flag = 1;
+                }
+                if(this.fields.po_ids.length > 0){
                     flag = 1;
                 }
                 if(this.fields.po_date_from != null && this.fields.po_date_to != null){

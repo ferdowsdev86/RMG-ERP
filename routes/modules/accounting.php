@@ -366,4 +366,7 @@ Route::group(['prefix' => 'accounting/supports', 'namespace' => 'Myaccounting\Su
     // invoice search
     Route::get('invoice-seach', 'ServiceBillMonitoringController@invSearch');
 
+    // po search
+    Route::get('po-seach', 'ServiceBillMonitoringController@poSearch');
+
 });

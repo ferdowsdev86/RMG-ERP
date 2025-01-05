@@ -381,7 +381,8 @@
                                         <label :for="'payment_method'">Payment Method</label>
                                     </div>
                                 </div>
-                                <div class="col-3" v-if="([1,4,6]).includes(parseInt(inputFields.payment_method))">
+
+                                <!-- <div class="col-3" v-if="([1,4,6]).includes(parseInt(inputFields.payment_method))">
                                     <div class="form-group has-float-label has-required mb-0">
                                         <select class="form-control" v-model="inputFields.cash_ledger_id" placeholder="Select Please..." id="cash_ledger" style="line-height: 25px;">
                                             <option value="">Select Cash Ledger</option>
@@ -393,7 +394,7 @@
                                         </select>
                                         <label for="cash_ledger">Cash Ledger</label>
                                     </div>
-                                </div>
+                                </div> -->
 
                                 <div class="col-3" v-if="([2,4,5,6]).includes(parseInt(inputFields.payment_method))">
                                     <div class="form-group has-float-label has-required mb-0" style="margin-bottom: 0px;">
@@ -595,7 +596,7 @@
                                             <label class="font-weight-bold mb-0" v-html="cheque_number"></label>
                                         </div>
 
-                                        <div class="col-12" v-if="parseFloat(fieldsConfirm.payment_method) == 1 || parseFloat(fieldsConfirm.payment_method) == 4 || parseFloat(fieldsConfirm.payment_method) == 6">
+                                        <!-- <div class="col-12" v-if="parseFloat(fieldsConfirm.payment_method) == 1 || parseFloat(fieldsConfirm.payment_method) == 4 || parseFloat(fieldsConfirm.payment_method) == 6">
                                             <div class="form-group has-float-label has-required mb-0">
                                                 <select class="form-control" v-model="fieldsConfirm.cash_ledger" placeholder="Select Please..." id="cash_ledger" style="line-height: 25px;">
                                                     <option value="">Select Cash Ledger</option>
@@ -607,7 +608,7 @@
                                                 </select>
                                                 <label for="cash_ledger">Cash Ledger</label>
                                             </div>
-                                        </div>
+                                        </div> -->
 
                                         <div class="col-12" v-if="parseFloat(fieldsConfirm.payment_method) == 2 || parseFloat(fieldsConfirm.payment_method) == 4">
                                             <div class="form-group has-float-label mb-0">
@@ -1203,7 +1204,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     expense_head: "",
                     cost_center: "",
                     bank_id:'',
-                    cash_ledger:'',
+                    //cash_ledger:'',
                     coa_id:'',
                     bill_receive_type:'',
                     payment_method:'',
@@ -1630,7 +1631,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     payment_method:null,
                     bank_id:null,
                     bank_ledger_id: null,
-                    cash_ledger_id:null,
+                    //cash_ledger_id:null,
                     cheque_type:null,
                     remarks:null
                 };
@@ -1704,12 +1705,12 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     $.notify('Please select payment method','error');
                 }else{
 
-                    if([1].includes(parseInt(this.inputFields.payment_method)) && !this.inputFields.cash_ledger_id)
-                    {
-                        alert(1);
-                        flag++;
-                        $.notify('Please select cash ledger','error');
-                    }
+                    // if([1].includes(parseInt(this.inputFields.payment_method)) && !this.inputFields.cash_ledger_id)
+                    // {
+                    //     alert(1);
+                    //     flag++;
+                    //     $.notify('Please select cash ledger','error');
+                    // }
 
                     if([2,5].includes(parseInt(this.inputFields.payment_method)))
                     {
@@ -1735,11 +1736,11 @@ import Journal from "./../../Bill-Booking/Journal.vue";
 
                     if([4,6].includes(parseInt(this.inputFields.payment_method)))
                     {
-                        if(!this.inputFields.cash_ledger_id)
-                        {
-                            flag++;
-                            $.notify('Please select cash ledger','error');
-                        }
+                        // if(!this.inputFields.cash_ledger_id)
+                        // {
+                        //     flag++;
+                        //     $.notify('Please select cash ledger','error');
+                        // }
                         if(!this.inputFields.bank_id)
                         {
                             flag++;

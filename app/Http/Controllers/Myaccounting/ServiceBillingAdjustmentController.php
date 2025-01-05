@@ -591,14 +591,14 @@ class ServiceBillingAdjustmentController extends BaseController{
                                 'amount' => $request->amount,
                                 'amount_paid' => $request->amount_paid,
                                 'payment_method' => $request->payment_method,
-                                'cash_ledger' => $request->cash_ledger,
                                 'cnf_bank_id' => $request->cnf_bank_id,
                                 'cnf_amount_paid' => $request->cnf_amount_paid,
-                                'cnf_charges' => $request->cnf_charges]);
+                                'cnf_charges' => $request->cnf_charges
+                            ]);
                         }
 
                         if (intval($billReceive->bill_receive_type) != 22) {
-                            $journal = $this->billTrackingService->journal($billReceive, $approval, $request->cash_ledger, $request->cheque_type, $request->employee_id);
+                            $journal = $this->billTrackingService->journal($billReceive, $approval, $request->cheque_type, $request->employee_id);
                         }
 
                         if($journal['status'] == false)

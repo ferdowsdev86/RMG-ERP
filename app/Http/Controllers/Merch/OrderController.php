@@ -2188,6 +2188,7 @@ class OrderController extends Controller
                     $unit_consumption = number_format((float)$extraQty + $q['consumption'], 4, '.', '');
                     $q['total_price'] = number_format((float)($unit_consumption * $q['precost_unit_price']), 4, '.', '');
                     $q['precost_req_qty'] = round($unit_consumption * $order->order_qty, 2);
+                    $q['precost_value'] = round($q['precost_req_qty'] * $q['precost_unit_price'], 2);
                     $q["art_name"] = $article[$q["mr_article_id"]]->art_name ?? "";
                     $q["composition"] = $article[$q["mr_article_id"]]->composition ?? "";
                     $q["construction"] = $article[$q["mr_article_id"]]->construction ?? "";

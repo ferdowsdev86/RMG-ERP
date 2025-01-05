@@ -320,8 +320,8 @@ class IOUController extends BaseController
     {
         $data['status'] = 'error';
         try {
-            $data['iou'] = IOU::with('po','employee','iou_approver','unit', 'receiver')->findOrFail($id);
-            if($data['iou'] != null && $data['iou']['iou_category'] == '1'){
+            $data['iou'] = IOU::with(['po','employee','iou_approver','unit', 'receiver'])->findOrFail($id);
+            if($data['iou'] && $data['iou']->employee && $data['iou']['iou_category'] == '1'){
                 $employee = DB::table('hr_as_basic_info')->select('as_name', 'associate_id', 'as_department_id', 'as_designation_id')->where('associate_id', $data['iou']->employee->associate_id)->first();
                 $data['iou']['name'] = $employee->as_name??null;
                 $data['iou']['associate_id'] = $employee->associate_id??null;

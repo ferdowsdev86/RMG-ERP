@@ -516,4 +516,20 @@ class ServiceBillMonitoringController extends Controller
         $getBill = $getBillQuery->limit(20)->get();
         return $getBill;
     }
+
+    public function poSearch(Request $request)
+    {
+        if(empty($request->search_text)){
+            return [];
+        }
+        $getBillQuery = DB::table('pms.purchase_orders')
+            ->select('reference_no as po_no', 'id')
+            ->where('reference_no', 'LIKE', '%'.$request->search_text.'%');
+        if(!empty($request->unit_ids) && count($request->unit_ids) > 0){
+            $getBillQuery->whereIn('hr_unit_id', $request->unit_ids);
+        }
+
+        $getBill = $getBillQuery->limit(20)->get();
+        return $getBill;
+    }
 }

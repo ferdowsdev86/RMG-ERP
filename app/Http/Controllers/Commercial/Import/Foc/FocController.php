@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\File;
 use App\Models\Commercial\ImportFocChild;
 use App\Models\Commercial\ImportFocBooking;
 use App\Http\Requests\Commercial\FocFormRequest;
+use App\Models\Commercial\ExportMaster;
+use App\Models\Commercial\ImportMaster;
 use App\Models\Commercial\Setup\ShippingCompany;
 
 
@@ -866,6 +868,7 @@ class FocController extends Controller
 
     public function foc_certificate(int $id)
     {
+
         $import_foc = DB::table('mbmcomm.import_foc as fc')
             ->leftJoin('cm_sales_contract AS sc', 'fc.sales_contract_id', 'sc.id')
             ->leftJoin('bank_branch AS bb', 'sc.lc_bank_branch_id', 'bb.id')
@@ -991,11 +994,67 @@ class FocController extends Controller
         } else if ($import_foc->item_id == "1") {
             $import_foc->item_type = 'fab';
         }
+        $last_year = date('Y') - 1;
+        $start_date = $last_year . '-01-01';
+        $end_date = $last_year . '-12-31';
+        $foc_data = ImportFoc::with('file')->whereHas('file',function($q) use ($import_foc){
+            $q->where('hr_unit', $import_foc->hr_unit_id);
+        })->whereBetween('bl_date', [$start_date,$end_date])->selectRaw('bl_date,value,currency_id,quantity,uom_id')->get();
+        $foc_total_usd = $foc_data->where('currency_id', 1)->sum('value');
+        $foc_total_meter = $foc_data->where('uom_id', 3)->sum('quantity');
+        $foc_total_yd = $foc_data->where('uom_id', 6)->sum('quantity');
+        $foc_total_meter += ($foc_total_yd * 0.9144);
 
+        $import_master_data = ImportMaster::with('btb_master.file')->whereHas('btb_master.file',function($q) use ($import_foc){
+            $q->where('hr_unit', $import_foc->hr_unit_id);
+        })->whereBetween('transp_doc_date', [$start_date,$end_date])
+        ->selectRaw('pkg_value as value,pkg_currency_id as currency_id,fab_qty as quantity,fab_uom_id as uom_id,transp_doc_date')->get();
+        $import_master_total_usd = $import_master_data->where('currency_id', 1)->sum('value');
+        $import_master_total_meter = $import_master_data->where('uom_id', 3)->sum('quantity');
 
+        $import_master_total_yd = $import_master_data->where('uom_id', 6)->sum('quantity');
+        $import_master_total_meter += ($import_master_total_yd * 0.9144);
+        $import_foc->total_import_usd = $this->convertToBengaliNumber($this->formatCurrency($foc_total_usd + $import_master_total_usd));
+        $import_foc->total_import_fabric_meter = $this->convertToBengaliNumber($this->formatCurrency($foc_total_meter + $import_master_total_meter));
 
-
+        $export_data = ExportMaster::with('file')->whereHas('file',function($q) use ($import_foc){
+            $q->where('hr_unit', $import_foc->hr_unit_id);
+        })->whereBetween('vessel_sail', [$start_date,$end_date])->select('total_invoice_qty','total_invoice_value')->get();
+        $import_foc->total_export_dzn = $this->convertToBengaliNumber($this->formatCurrency($export_data->sum('total_invoice_qty')/12));
+        $import_foc->total_export_usd = $this->convertToBengaliNumber($this->formatCurrency($export_data->sum('total_invoice_value')));
+        $import_foc->last_year = $this->convertToBengaliNumber($last_year);
+        // dd($import_foc->total_import_usd,$import_foc->total_import_fabric_meter,$import_foc->total_export_dzn,$import_foc->total_export_usd);
         return response()->json($import_foc);
+    }
+
+    private function convertToBengaliNumber($number) {
+        // Arrays for English and Bengali digits
+        $englishDigits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '.',','];
+        $bengaliDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯', '.',','];
+
+        // Replace English digits with Bengali digits
+        return str_replace($englishDigits, $bengaliDigits, $number);
+    }
+
+
+
+    private function formatCurrency($number) {
+        $number = number_format((float)$number, 2, '.', '');
+
+        $number_parts = explode('.', $number);
+        $integer_part = $number_parts[0];
+        $decimal_part = isset($number_parts[1]) ? '.' . $number_parts[1] : '';
+
+        // Apply Indian number formatting
+        $last_three = substr($integer_part, -3);
+        $other_numbers = substr($integer_part, 0, -3);
+        if ($other_numbers != '') {
+            $formatted_number = preg_replace('/\B(?=(\d{2})+(?!\d))/', ',', $other_numbers) . ',' . $last_three;
+        } else {
+            $formatted_number = $last_three;
+        }
+
+        return $formatted_number . $decimal_part;
     }
 
     public function getFiles($id)

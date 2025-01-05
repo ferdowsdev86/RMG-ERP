@@ -76,6 +76,9 @@ $segment4 = request()->segment(4);
         <li>
             <a href="https://erpreport.fcltdbd.com/industrial_engineering/finishing-input/?referrer=ERP&associateID={{ auth()->user()->associate_id }}&name={{ auth()->user()->name }}&photo={{ url('/') }}{{ auth()->user()->employee->as_pic??'' }}" class="iq-waves-effect"><i class="fa fa-keyboard-o" aria-hidden="true"></i><span>Finishing Input</span></a>
         </li>
+        <li>
+            <a href="https://erpreport.fcltdbd.com/industrial_engineering/finishing-top-sheet/?referrer=ERP&associateID={{ auth()->user()->associate_id }}&name={{ auth()->user()->name }}&photo={{ url('/') }}{{ auth()->user()->employee->as_pic??'' }}" class="iq-waves-effect"><i class="fa fa-pie-chart" aria-hidden="true"></i><span>Finishing Top Sheet</span></a>
+        </li>
     </ul>
 </nav>    
    </ul>

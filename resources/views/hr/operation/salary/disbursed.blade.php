@@ -126,36 +126,36 @@
                                 @endphp
                                 <td style="text-align: center;">{{ eng_to_bn($sl) }}</td>
                                 <td>
-                                    <p style="margin:0;padding:0;">{{ $empBanglaName }}</p>
-                                    <p style="margin:0;padding:0;">{{ !empty($emp->as_doj)?(eng_to_bn(date('d-m-Y', strtotime($emp->as_doj)))):'' }}</p>
-                                    <p style="margin:0;padding:0;">
+                                    <p style="margin:0;padding:3px;">{{ $empBanglaName }}</p>
+                                    <p style="margin:0;padding:3px;">{{ !empty($emp->as_doj)?(eng_to_bn(date('d-m-Y', strtotime($emp->as_doj)))):'' }}</p>
+                                    <p style="margin:0;padding:3px;">
                                         {{$designation[$emp->as_designation_id]['hr_designation_name_bn']}}
                                         @if($emp->ot_status == 0)
                                         - {{ $getSection[$emp->as_section_id]['hr_section_name_bn']??''}}
                                         @endif 
                                     </p>
-                                    <p style="margin:0;padding:0;color:hotpink">মূল বেতন+বাড়ি ভাড়া+চিকিৎসা+যাতায়াত+খাদ্য </p>
-                                    <p style="margin:0;padding:0;">
+                                    <p style="margin:0;padding:3px;color:hotpink">মূল বেতন+বাড়ি ভাড়া+চিকিৎসা+যাতায়াত+খাদ্য </p>
+                                    <p style="margin:0;padding:3px;">
                                         {{ eng_to_bn($emp->basic.'+'.$emp->house.'+'.$emp->medical.'+'.$emp->transport.'+'.$emp->food) }}
                                     </p>
-                                    <p style="margin:0;padding:0;color:hotpink">
+                                    <p style="margin:0;padding:3px;color:hotpink">
                                        {{ $salmonth}}
                                     </p>
                                 </td>
                                 <td>
-                                    <p style="font-size:14px;margin:0;padding:0;color:blueviolet">
+                                    <p style="font-size:14px;margin:0;padding:3px;color:blueviolet">
                                         {{ $emp->as_id }}
                                     </p>
                                     পূর্বের আইডিঃ 
-                                    <p style="font-size:11px;margin:0;padding:0;color:blueviolet">
+                                    <p style="font-size:11px;margin:0;padding:3px;color:blueviolet">
                                         {{ $emp->as_oracle_code }}
                                     </p>
-                                    <p style="margin:0;padding:0;color:hotpink">
+                                    <p style="margin:0;padding:3px;color:hotpink">
                                         বিলম্ব উপস্থিতিঃ {{ eng_to_bn($emp->late_count) }}
                                     </p>
                                     @if(isset($designation[$emp->as_designation_id]))
                                         @if($designation[$emp->as_designation_id]['hr_designation_grade'] > 0 || $designation[$emp->as_designation_id]['hr_designation_grade'] != null)
-                                        <p style="margin:0;padding:0">গ্রেডঃ {{ eng_to_bn($designation[$emp->as_designation_id]['hr_designation_grade'])}}</p>
+                                        <p style="margin:0;padding:3px;">গ্রেডঃ {{ eng_to_bn($designation[$emp->as_designation_id]['hr_designation_grade'])}}</p>
                                         @endif
                                     @endif
                                 </td>
@@ -164,10 +164,19 @@
                                         {{ eng_to_bn($emp->gross) }}
                                         @if(isset($salaryIncrement[$emp->as_id]) && $salaryIncrement[$emp->as_id] != null)
                                            <br>
-
-                                           <p style="font-size:11px;margin:0;padding:5px;color:blueviolet">
+                                           @php
+                                            $inc = $salaryIncrement[$emp->as_id]->increment_amount??0;
+                                            $fivePercentAmount = 0;
+                                            $fourPercentAmount = 0;
+                                            if($inc > 0){
+                                                $preInc = ($emp->gross - $inc)-2450;
+                                                $fivePercentAmount = round($preInc*.05);
+                                                $fourPercentAmount = round($inc - $fivePercentAmount); 
+                                            }
+                                           @endphp
+                                           <p style="font-size:11px;margin:0;padding:3px;color:blueviolet">
                                             @if($emp->ot_status == 1 && $input['year_month'] >= date('Y-m', strtotime('2024-12-01')))
-                                               গ্যাজেট বিধান মোতাবেক  মূল মজুরির ৫% এবং ত্রিপক্ষীয় সিদ্ধান্ত মোতাবেক ৪% অর্থাৎ সর্বমোট ৯% হিসেবে বর্ধিত বেতনঃ
+                                               গ্যাজেট বিধান মোতাবেক  মূল মজুরির ৫%(৳&nbsp;{{ Custom::engToBnConvert($fivePercentAmount) }}) এবং ত্রিপক্ষীয় সিদ্ধান্ত মোতাবেক ৪%(৳&nbsp;{{ Custom::engToBnConvert($fourPercentAmount) }}) অর্থাৎ সর্বমোট ৯% হিসেবে বর্ধিত বেতনঃ
                                             @else
                                                 বর্ধিত বেতনঃ
                                             @endif
@@ -186,7 +195,7 @@
                                     </p>
                                 </td>
                                 <td>
-                                    <p style="margin:0;padding:0">
+                                    <p style="margin:0;padding:0px 2px;">
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">উপস্থিত দিবস
                                         </span>
                                         <span style ="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=
@@ -196,14 +205,14 @@
                                         </span>
 
                                     </p>
-                                    <p style="margin:0;padding:0">
+                                    <p style="margin:0;padding:0px 2px;">
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">সরকারি ছুটি </span>
                                         <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=</span>
                                         <span style="text-align: right;width: 30%; float: right;  white-space: wrap;">
                                             <font style="color:hotpink"> {{ eng_to_bn($emp->holiday) }}</font>
                                         </span>
                                     </p>
-                                    <p style="margin:0;padding:0k">
+                                    <p style="margin:0;padding:0px 2px;">
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">অনুপস্থিত দিবস </span>
                                         <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=</span>
                                         <span style="text-align: right;width: 30%; float: right;  white-space: wrap;">
@@ -218,14 +227,14 @@
                                             @endif
                                         </span>
                                     </p>
-                                    <p style="margin:0;padding:0">
+                                    <p style="margin:0;padding:0px 2px;">
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">ছুটি মঞ্জুর </span>
                                         <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=</span>
                                         <span style="text-align: right;width: 30%; float: right;  white-space: wrap;"><font style="color:hotpink"> {{ eng_to_bn($emp->leave) }}</font>
                                         </span>
 
                                     </p>
-                                    <p style="margin:0;padding:0">
+                                    <p style="margin:0;padding:0px 2px;">
 
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">মোট দেয় </span>
                                         <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=</span>
@@ -234,14 +243,14 @@
                                     </p>
                                 </td>
                                 <td>
-                                    <p style="margin:0;padding:0">
+                                    <p style="margin:0;padding:0px 2px;">
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">অনুপস্থিতির জন্য</span>
                                         <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=</span>
                                         <span style="text-align: right;width: 30%; float: right;  white-space: wrap;"><font style="color:hotpink">{{  eng_to_bn(number_format($emp->absent_deduct, 2)) }}</font>
                                         </span>
                                     </p>
                                     @if($emp->half_day_deduct > 0)
-                                    <p style="margin:0;padding:0">
+                                    <p style="margin:0;padding:0px 2px;">
 
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">অর্ধ দিবসের জন্য কর্তন </span>
                                         <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=</span>
@@ -265,7 +274,7 @@
                                             $productionDeduct = 0;
                                         }
                                     @endphp
-                                    <p style="margin:0;padding:0">
+                                    <p style="margin:0;padding:0px 2px;">
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">অগ্রিম গ্রহণ বাবদ </span>
                                         <span style ="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=
                                         </span>
@@ -287,7 +296,7 @@
                                     </p>
                                     @endif
                                     @if($tiffinDeduct != 0 && $tiffinDeduct != '0.0')
-                                    <p style="margin:0;padding:0">
+                                    <p style="margin:0;padding:0px 2px;">
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">টিফিন বিল বাবদ </span>
                                         <span style ="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=
                                         </span>
@@ -303,7 +312,7 @@
                                     </p>
                                     @endif
                                     @if($nightDeduct != 0 && $nightDeduct != '0.0')
-                                    <p style="margin:0;padding:0">
+                                    <p style="margin:0;padding:0px 2px;">
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">নাইট বিল বাবদ </span>
                                         <span style ="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=
                                         </span>
@@ -319,7 +328,7 @@
                                     </p>
                                     @endif
                                     @if($dinnerDeduct != 0 && $dinnerDeduct != '0.0')
-                                    <p style="margin:0;padding:0">
+                                    <p style="margin:0;padding:0px 2px;">
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">ডিনার বিল বাবদ </span>
                                         <span style ="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=
                                         </span>
@@ -335,7 +344,7 @@
                                     </p>
                                     @endif
                                     @if($productionDeduct != 0 && $productionDeduct != '0.0')
-                                    <p style="margin:0;padding:0">
+                                    <p style="margin:0;padding:0px 2px;">
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">প্রোডাকশন বোনাস বাবদ </span>
                                         <span style ="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=
                                         </span>
@@ -350,7 +359,7 @@
                                         </span>
                                     </p>
                                     @endif
-                                    <p style="margin:0;padding:0">
+                                    <p style="margin:0;padding:0px 2px;">
 
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">স্ট্যাম্প বাবদ </span>
                                         <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=</span>
@@ -358,7 +367,7 @@
                                             <font style="color:hotpink">{{ eng_to_bn(number_format($emp->stamp,2)??0) }}</font>
                                         </span>
                                     </p>
-                                    <p style="margin:0;padding:0">
+                                    <p style="margin:0;padding:0px 2px;">
 
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">ভোগ্যপণ্য ক্রয় </span>
                                         <span style ="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=
@@ -375,7 +384,7 @@
                                     </p>
                                     @if($emp->as_location == 7)
                                         
-                                        <p style="margin:0;padding:0">
+                                        <p style="margin:0;padding:0px 2px;">
                                             <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">খাবার বাবদ কর্তন </span>
                                             <span style ="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=
                                             </span>
@@ -390,7 +399,7 @@
                                         </p>
                                         
                                     @endif
-                                    <p style="margin:0;padding:0">
+                                    <p style="margin:0;padding:0px 2px;">
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">অন্যান্য </span>
                                         <span style ="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=
                                         </span>
@@ -414,7 +423,7 @@
                                     $attendanceBonus = $attendanceBonus + $emp->attendance_bonus;
                                 @endphp
                                 <td>
-                                    <p style="margin:0;padding:0">
+                                    <p style="margin:0;padding:0px 2px;">
 
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">বেতন/মজুরী </span>
                                         <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=</span>
@@ -422,7 +431,7 @@
                                             <font style="color:hotpink"> {{ eng_to_bn(number_format($emp->salary_payable,2)) }}</font>
                                         </span>
                                     </p>
-                                    <p style="margin:0;padding:0">
+                                    <p style="margin:0;padding:0px 2px;">
 
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">অতিরিক্ত সময়ের কাজের মজুরী </span>
                                         <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=</span>
@@ -430,7 +439,7 @@
                                             <font style="color:hotpink">{{ eng_to_bn(number_format($ot,2)) }}</font>
                                         </span>
                                     </p>
-                                    <p style="margin:0;padding:0">
+                                    <p style="margin:0;padding:0px 2px;">
 
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">অতিরিক্ত কাজের মজুরী হার </span>
                                         <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=</span>
@@ -439,7 +448,7 @@
                                         </span>
                                         
                                     </p>
-                                    <p style="margin:0;padding:0">
+                                    <p style="margin:0;padding:0px 2px;">
                                         @if($emp->ot_status>0)
                                         <span style="text-align: right;width: 100%; float: right;  white-space: wrap;">
                                             <font style="color:hotpink"> ({{ $emp->ot_status==1?eng_to_bn($otHour):eng_to_bn('00') }}  ঘন্টা)</font>
@@ -447,7 +456,7 @@
                                         @endif
                                     </p>
                                     
-                                    <p style="margin:0;padding:0">
+                                    <p style="margin:0;padding:0px 2px;">
 
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">উপস্থিত বোনাস </span>
                                         <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=</span>
@@ -455,7 +464,7 @@
                                             <font style="color:hotpink">{{ eng_to_bn(number_format($emp->attendance_bonus,2)) }}</font>
                                         </span>
                                     </p>
-                                    <p style="margin:0;padding:0">
+                                    <p style="margin:0;padding:0px 2px;">
 
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">প্রোডাকশন বোনাস </span>
                                         <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=</span>
@@ -471,7 +480,7 @@
                                         </span>
                                     </p>
                                     @if(in_array($emp->as_unit_id, [1,2,4,5,9,10]) || in_array($emp->as_location, [12,13]))
-                                    <p style="margin:0;padding:0">
+                                    <p style="margin:0;padding:0px 2px;">
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">
                                             টিফিন
                                         </span>
@@ -480,7 +489,7 @@
                                             <font style="color:hotpink">{{ eng_to_bn(number_format($emp->tiffin_adjust,2)) }}</font>
                                         </span>
                                     </p>
-                                    <p style="margin:0;padding:0">
+                                    <p style="margin:0;padding:0px 2px;">
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">
                                             নাইট
                                         </span>
@@ -490,7 +499,7 @@
                                         </span>
                                     </p>
                                     @if((in_array($emp->as_unit_id, [1,4,5,9,10]) && $emp->dinner_adjust > 0) || !in_array($emp->as_unit_id, [1,4,5,9,10]))
-                                    <p style="margin:0;padding:0">
+                                    <p style="margin:0;padding:0px 2px;">
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">
                                         @if(in_array($emp->as_unit_id, [1,4,5,9,10]))
                                             ডিনার
@@ -505,7 +514,7 @@
                                     </p>
                                     @endif
                                     @if($emp->iftar_adjust > 0)
-                                    <p style="margin:0;padding:0">
+                                    <p style="margin:0;padding:0px 2px;">
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">
                                         ইফতার
                                         </span>
@@ -516,7 +525,7 @@
                                     </p>
                                     @endif
                                     @endif
-                                    <p style="margin:0;padding:0">
+                                    <p style="margin:0;padding:0px 2px;">
 
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">
                                             বেতন/সমন্বয়/অন্যান্য
@@ -555,7 +564,7 @@
                                         </span>
 
                                     </p>
-                                    <p style="margin:0;padding:0">
+                                    <p style="margin:0;padding:0px 2px;">
 
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">
                                             মজুরী অগ্রিম 
@@ -579,7 +588,7 @@
 
                                     </p>
                                     @if(isset($salaryAdjust[$emp->as_id][3]))
-                                    <p style="margin:0;padding:0">
+                                    <p style="margin:0;padding:0px 2px;">
 
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">বর্ধিত বেতন সমন্বয়</span>
                                         <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=
@@ -593,7 +602,7 @@
                                     </p>
                                     @endif
                                     @if(isset($salaryAdjust[$emp->as_id][4]))
-                                    <p style="margin:0;padding:0">
+                                    <p style="margin:0;padding:0px 2px;">
 
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">বর্ধিত বোনাস সমন্বয়</span>
                                         <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=
@@ -607,7 +616,7 @@
                                     </p>
                                     @endif
 
-                                    <p style="margin:0;padding:0">
+                                    <p style="margin:0;padding:0px 2px;">
 
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">ছুটি সমন্বয়</span>
                                         <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=

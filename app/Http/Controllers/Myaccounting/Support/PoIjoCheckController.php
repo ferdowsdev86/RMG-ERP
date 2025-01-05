@@ -54,7 +54,12 @@ class PoIjoCheckController extends Controller
                 }
 
                 if(isset($request->bill_category) && $request->bill_category != null){
-                    $getPoQuery->where('po.reference_no', 'LIKE', $request->bill_category.'%');
+                    if($request->bill_category == 'Project'){
+                        $getPoQuery->whereNotNull('po.project_id')
+                            ->where('po.project_id', '>', 0);
+                    }else{
+                        $getPoQuery->where('po.reference_no', 'LIKE', $request->bill_category.'%');
+                    }
                 }
 
                 if(count($getPoIds) > 0){
@@ -153,6 +158,12 @@ class PoIjoCheckController extends Controller
 
                     // expense
                     $q->expense_status = '';
+                    $q->expense_journal_amount = isset($getExpense[$q->po_id]->journal_amount) && (int)$getExpense[$q->po_id]->journal_amount > 0?$getExpense[$q->po_id]->journal_amount:0;
+                    if($q->type == '1'){
+                        if(round($q->grn_journal_amount) != round($q->expense_journal_amount)){
+                            $q->expense_status = 'Journal Amount Mismatch';
+                        }
+                    }
                     if(isset($getExpense[$q->po_id])){
                         if($q->type == '2'){
                             $q->expense_status = 'Wrong Journal';
@@ -160,12 +171,7 @@ class PoIjoCheckController extends Controller
                     }elseif(round($q->grn_journal_amount) > 0){
                         $q->expense_status = 'Journal Missing';
                     }
-                    $q->expense_journal_amount = isset($getExpense[$q->po_id]->journal_amount) && (int)$getExpense[$q->po_id]->journal_amount > 0?$getExpense[$q->po_id]->journal_amount:0;
-                    if($q->type == '1'){
-                        if(round($q->grn_journal_amount) != round($q->expense_journal_amount)){
-                            $q->expense_status = 'Journal Amount Mismatch';
-                        }
-                    }
+                    
                     $q->expense_journal_code = $getExpense[$q->po_id]->journal_code??null;
                     if($q->expense_journal_code == null || $q->expense_journal_code == ''){
                         $q->expense_journal_filter = ['(Blank)'];

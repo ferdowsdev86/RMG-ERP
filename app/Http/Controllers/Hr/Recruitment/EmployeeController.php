@@ -1716,7 +1716,7 @@ class EmployeeController extends Controller
         if($request->has('keyword'))
         {
             $search = $request->keyword;
-            $data = Employee::select("associate_id","as_pic","as_oracle_code",DB::raw('CONCAT_WS(" - ", associate_id, as_name) AS associate_name'))
+            $data = Employee::select("as_id as id", "associate_id","as_pic","as_oracle_code",DB::raw('CONCAT_WS(" - ", associate_id, as_name) AS associate_name'))
                 ->where(function($q) use($search) {
                     $q->where("associate_id", "LIKE" , "%{$search}%");
                     $q->orWhere("as_name", "LIKE" , "%{$search}%");

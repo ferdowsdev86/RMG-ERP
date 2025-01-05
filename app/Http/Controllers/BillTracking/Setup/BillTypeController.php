@@ -229,23 +229,27 @@ class BillTypeController extends Controller
         $offset = 0;
         $data['data'] = [];
         $serial = 1;
-        ServiceSupportBillType::with(['acc_head','many_departments.department','costcenter'])
+        ServiceSupportBillType::with([
+            'acc_head',
+            // 'many_departments.department',
+            // 'costcenter'
+            ])
         // ->limit(10)->offset($offset)
         ->get()->map(function ($billType) use (&$data, &$serial) {
-            $departments = '';
-            if ($billType->many_departments->count() > 0) {
-                $departments = collect($billType->many_departments)
-                    ->map(function ($item) {
-                        return $item['department']->hr_department_name;
-                    })
-                    ->implode(', ');
-            }
+            // $departments = '';
+            // if ($billType->many_departments->count() > 0) {
+            //     $departments = collect($billType->many_departments)
+            //         ->map(function ($item) {
+            //             return $item['department']->hr_department_name;
+            //         })
+            //         ->implode(', ');
+            // }
             $data['data'][] = [
                 'serial' => $serial,
                 'name' => $billType->name,
                 'acc_head' => $billType->acc_head->name . '[' . $billType->acc_head->code . ']',
-                'departments' => $departments,
-                'cost_center' => $billType->costcenter ?? '-',
+                // 'departments' => $departments,
+                // 'cost_center' => $billType->costcenter ?? '-',
             ];
 
             $serial++;
@@ -256,8 +260,9 @@ class BillTypeController extends Controller
         
             $filteredData = collect($data['data'])->filter(function ($item) use ($searchTerm) {
                 return (strpos(strtolower($item['name']), $searchTerm) !== false) || // Search in name
-                       (strpos(strtolower($item['acc_head']), $searchTerm) !== false) || // Search in acc_head
-                       (strpos(strtolower($item['departments']), $searchTerm) !== false); // Search in departments
+                       (strpos(strtolower($item['acc_head']), $searchTerm) !== false);
+                    //    || // Search in acc_head
+                    //    (strpos(strtolower($item['departments']), $searchTerm) !== false); // Search in departments
             });
         
             $data['data'] = $filteredData->values()->all(); // Reset data with filtered results

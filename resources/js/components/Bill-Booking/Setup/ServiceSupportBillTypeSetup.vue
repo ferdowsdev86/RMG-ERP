@@ -3,7 +3,7 @@
         <div class="col-md-12">
             <div class="panel panel-info">
                 <div class="col-md-12 text-right">
-                    <!-- <button class="btn btn-primary btn-sm" @click="addBillType"><i class="las la-plus-circle"></i> Add New</button> -->
+                    <button class="btn btn-primary btn-sm" @click="addBillType"><i class="las la-plus-circle"></i> Add New</button>
                 </div>
                 <div class="panel panel-info">
                     <div class="panel-body">
@@ -344,22 +344,22 @@ export default {
                         orderable: true,
                         textAlign:'center'
                     },
-                    {
-                        title: "Cost Center",
-                        type: "text",
-                        key: "cost_center",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign:'center'
-                    },
-                    {
-                        title: "Department",
-                        type: "text",
-                        key: "departments",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign:'center'
-                    },
+                    // {
+                    //     title: "Cost Center",
+                    //     type: "text",
+                    //     key: "cost_center",
+                    //     isVisible: true,
+                    //     orderable: true,
+                    //     textAlign:'center'
+                    // },
+                    // {
+                    //     title: "Department",
+                    //     type: "text",
+                    //     key: "departments",
+                    //     isVisible: true,
+                    //     orderable: true,
+                    //     textAlign:'center'
+                    // },
 
                     {
                         title: "Account Head",
@@ -370,15 +370,15 @@ export default {
                         textAlign:'center'
                     },
 
-                    // {
-                    //     title: "Action",
-                    //     type: "action",
-                    //     key: "actions",
-                    //     isVisible: true,
-                    //     orderable: false,
-                    //     componentName: "action-button",
-                    //     textAlign:'center'
-                    // },
+                    {
+                        title: "Action",
+                        type: "action",
+                        key: "actions",
+                        isVisible: true,
+                        orderable: false,
+                        componentName: "action-button",
+                        textAlign:'center'
+                    },
                 ],
                 meta: {
                     total: 0,

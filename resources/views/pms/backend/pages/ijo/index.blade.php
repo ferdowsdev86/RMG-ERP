@@ -228,6 +228,25 @@
 		</div>
 	</div>
 </div>
+
+<div class="modal fade modal-right" id="editModal" tabindex="-1" role="dialog" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editModalLabel">Edit IJO</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <!-- content will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
 
 @section('page-script')
@@ -238,6 +257,17 @@ var table;
 $(document).ready(function(){
     $(document).ready(function(){
         $('body').addClass('sidebar-main-menu');
+        $('#editModal').on('show.bs.modal', function(event) {
+            var modal = $(this);
+            var id = $(event.relatedTarget).data('id');
+            $.ajax({
+                type: 'GET',
+                url: '/pms/ijo/edit/' + id,
+                success: function(data) {
+                    modal.find('.modal-body').html(data);
+                }
+            });
+        });
     });
     table = $('#dataTable').DataTable({
         "drawCallback": function( settings ) {
@@ -567,6 +597,18 @@ function customMobileTable(response) {
                         button.style.padding = '10px';
                         button.style.width = `calc(88% / ${buttons.length})`;
                     });
+
+                    const lastButton = doc.createElement('button');
+                    lastButton.type = 'button';
+                    lastButton.className = 'btn btn-primary';
+                    lastButton.setAttribute('data-toggle', 'modal');
+                    lastButton.setAttribute('data-target', '#editModal');
+                    const ijo_id = cells[1].textContent.trim().split('-').pop().replace(/^0+/, '');
+                    console.log(ijo_id);
+                    // const ijo_id = 6285;
+                    lastButton.setAttribute('data-id', ijo_id);
+                    lastButton.innerHTML = 'Edit';
+                    actionRow.appendChild(lastButton);
                 }
 
                 layoutContainer.appendChild(rowDate);

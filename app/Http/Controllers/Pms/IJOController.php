@@ -127,6 +127,20 @@ class IJOController extends BaseController
         return view('pms.backend.pages.ijo.edit',$data);
     }
 
+    public function editModal($id)
+    {
+        $data['title'] = 'IJO Edit';
+        $data['purchaseOrder'] = PurchaseOrder::with([
+            'relPurchaseOrderItems.relProduct.productUnit',
+            'relPurchaseOrderItems.relMaterial',
+            'purchaseOrderRequisitions'
+        ])->find($id);
+        $data['requisition'] = Requisition::with('requisitionItems')->find($data['purchaseOrder']->purchaseOrderRequisitions[0]['requisition_id']);
+        $data['chartOfAccountsOptions'] = chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers());
+
+        return view('pms.backend.pages.ijo.editModal',$data);
+    }
+
     public function update(Request $request)
     {
         $data['status'] = 'error';

@@ -285,7 +285,7 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
 
     Route::get('revised-requisition/{req_id}','RequestProposalController@revisedRequisition');
     Route::post('revised-requisition/store','RequestProposalController@revisedRequisitionStore');
-
+    Route::get('ijo/edit/{id}', 'IJOController@editModal');
     Route::get('internal-job-order', 'IJOController@index')
     ->name('ijo.index');
     Route::post('internal-job-order-data', 'IJOController@dataTable');

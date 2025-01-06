@@ -272,7 +272,7 @@
                         const row3 = doc.createElement('div');
 
                         row3.className = 'row d-flex align-items-center';
-                        const row3col1 = createCellDiv('Unit Total After Discount', cells[5]?.innerHTML.trim(), 'left', cells[5]?.id);
+                        const row3col1 = createCellDiv('Unit Total After Discount', cells[5]?.innerHTML.trim(), 'left', cells[5]?.id,'total_value_after_discount-edit');
                         row3.appendChild(row3col1);
 
                         layoutContainer.appendChild(row3);
@@ -283,7 +283,7 @@
                         const row7col1 = createCellDiv('Estimate Total', cells[8]?.innerHTML.trim(), 'left', cells[14]?.id);
                         row7.appendChild(row7col1);
 
-                        const row7col2 = createCellDiv('Total', cells[9]?.innerHTML.trim(), 'left', cells[15]?.id);
+                        const row7col2 = createCellDiv('Total', cells[9]?.innerHTML.trim(), 'left', cells[15]?.id,'total-summation-gross-amount-edit');
                         row7.appendChild(row7col2);
                         layoutContainer.appendChild(row7);
 
@@ -349,10 +349,10 @@
                         // Row 5
                         const row5 = doc.createElement('div');
                         row5.className = 'row d-flex align-items-center';
-                        const row5col1 = createCellDiv('Unit Total After Discount', '', 'left');
-                        row5.appendChild(row5col1);
+                        // const row5col1 = createCellDiv('Unit Total After Discount', '', 'left');
+                        // row5.appendChild(row5col1);
 
-                        const row5col2 = createCellDiv(null, cells[11]?.innerHTML.trim(), 'left', cells[11]?.id);
+                        const row5col2 = createCellDiv('Unit Total After Discount', cells[11]?.innerHTML.trim(), 'left', cells[11]?.id);
                         row5.appendChild(row5col2);
 
                         // Row 6
@@ -394,11 +394,21 @@
         });
         return tableContainer;
 
-        function createCellDiv(label, value, align, cellID) {
-            const div = doc.createElement('div');
+        function createCellDiv(label, value, align, cellID, extraClass) {
+            const labeldiv = doc.createElement('span');
+            labeldiv.className = `col text-${align}`;
+            if(label != null){
+                labeldiv.innerHTML = `<strong>${label || ''}:</strong>`;
+            }
+            else
+            {
+                labeldiv.innerHTML = '';
+            }
+
+            const div = doc.createElement('span');
             div.className = `col text-${align}`;
             if(label != null){
-                div.innerHTML = `<strong>${label}:</strong> ${value || ''}`;
+                div.innerHTML = `${value || ''}`;
             }
             else{
                 div.innerHTML = value || '';
@@ -406,7 +416,14 @@
             if (cellID) {
                 div.id = cellID;
             }
-            return div;
+
+            if (extraClass) {
+                div.classList.add(extraClass);
+            }
+
+            labeldiv.appendChild(div);
+
+            return labeldiv;
         }
 
         function createFullWidthDiv(content) {
@@ -499,8 +516,14 @@
         var item_discount_percent = parseFloat($('#itemDiscountPercent'+id).val() != '' ? $('#itemDiscountPercent'+id).val() : 0).toFixed(4);
         var value = parseFloat(item_discount_percent > 0 ? (sub_total_price*(item_discount_percent/100)) : 0).toFixed(4);
         $('#itemWiseDiscount_'+id).val(parseFloat(value).toFixed(4));
+        // $('#itemWiseDiscount_'+id).contents().last()[0].nodeValue = parseFloat(value).toFixed(4);
+
         $('#discount_amount_'+id).html(parseFloat(value).toFixed(4));
+        // $('#discount_amount_'+id).contents().last()[0].nodeValue = parseFloat(value).toFixed(4);
+
         $('#after_discount_amount_'+id).html(parseFloat(sub_total_price-value).toFixed(4));
+        // $('#after_discount_amount_'+id).contents().last()[0].nodeValue = parseFloat(value).toFixed(4);
+        
         //item wise sum
         var total=0;
         $(".itemWiseDiscount").each(function(){
@@ -610,8 +633,8 @@
         var vat = parseFloat($('#vat').val() != '' ? $('#vat').val() : 0).toFixed(4);
         var total = parseFloat(parseFloat(discounted)+parseFloat(vat)).toFixed(4);
 
-        $('.total-row').find('td:nth-child(6)').html(parseFloat(discounted).toFixed(4));
-        $('.total-row').find('td:nth-child(10)').html(parseFloat(total).toFixed(4));
+        $('.total_value_after_discount-edit').html(parseFloat(discounted).toFixed(4));
+        $('.total-summation-gross-amount-edit').html(parseFloat(total).toFixed(4));
         $('#grossPrice').val(parseFloat(total).toFixed(4));
     }
     function setCOA(product_id)

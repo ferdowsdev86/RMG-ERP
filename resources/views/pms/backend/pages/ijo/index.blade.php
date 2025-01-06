@@ -100,7 +100,7 @@
 
         <div class="page-content">
             <div class="panel panel-info">
-                <div class="panel-body table-responsive">
+                <div class="panel-body table-responsive panel-mobile">
                     <table id="dataTable" class="table table-bordered table-sm dtable results-data-table" style="width:100%;">
                         <thead>
                             <tr>
@@ -123,7 +123,7 @@
                         </tbody>
                     </table>
                 </div>
-                <div id="result-data-cards-mobile">
+                <div id="result-data-cards-mobile" class="m-3">
                 </div>
             </div>
         </div>
@@ -277,7 +277,7 @@ $(document).ready(function(){
 
                 const cardContainer = customMobileTable(document.body.innerHTML);
                 document.querySelector('.results-data-table').style.display = 'none';
-                // $("#result-data-cards-mobile").empty().html(cardContainer.innerHTML);
+                $("#result-data-cards-mobile").empty().html(cardContainer.innerHTML);
                 
                 const filterRows = document.querySelectorAll('.custom-mobile');
                 filterRows.forEach(item => {
@@ -286,6 +286,11 @@ $(document).ready(function(){
                     item.classList.add('mb-2');
                 });
                 
+                const panelMob = document.querySelectorAll('.panel-mobile');
+                panelMob.forEach(item => {
+                    item.classList.remove('table-responsive');
+                })
+
                 const btn_filterItems = document.querySelectorAll('.custom-mobile-filter button');
 
                 btn_filterItems.forEach(item => {
@@ -311,14 +316,6 @@ $(document).ready(function(){
                     }
                     else
                     {
-                        // const parentElement = item.closest('.float-right');
-                        // if (parentElement) {
-                        //     parentElement.classList.remove('float-right');
-                        //     parentElement.classList.add('float-left');
-                        // }
-                        const cardDiv = item.closest('.row')
-                        cardDiv.appendChild(cardContainer);
-
                         item.classList.remove('btn-sm');
                         item.classList.add('btn-lg');
                         

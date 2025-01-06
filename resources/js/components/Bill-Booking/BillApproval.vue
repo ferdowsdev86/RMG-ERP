@@ -133,7 +133,21 @@
                                                             {{ row.subject.department.hr_department_name }}
                                                         </template>
                                                         <template v-else-if="column.key === 'bill_type'">
-                                                            {{ row.subject.bill.bill_type+ (row.subject.tr_bill_type !== null ? ' ('+row.subject.tr_bill_type?.name+')' : '')+(([2,3]).includes(parseInt(row.subject.tt_rtgs)) ? (parseInt(row.subject.tt_rtgs) === 2 ? ' (TT Payment)' : ' (RTGS Payment)') : '') }}
+                                                            {{
+                                                                row.subject.bill.bill_type +
+                                                                (row.subject.tr_bill_type
+                                                                    ? ` (${row.subject.tr_bill_type?.name})`
+                                                                    : "") +
+                                                                (row.subject.ss_bill_type
+                                                                    ? ` (${row.subject.ss_bill_type?.name})`
+                                                                    : "") +
+                                                                ([2, 3].includes(parseInt(row.subject.tt_rtgs))
+                                                                    ? parseInt(row.subject.tt_rtgs) === 2
+                                                                        ? " (TT Payment)"
+                                                                        : " (RTGS Payment)"
+                                                                    : "")
+                                                            }}
+
                                                         </template>
                                                         <template v-else-if="column.key === 'invoice_no'">
                                                             {{ row.subject.invoice_no }}

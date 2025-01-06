@@ -20,6 +20,14 @@
                                 <label :for="'transport_bill_type'">Bill Name</label>
                             </div>
                         </div>
+                        <div class="col-md-2 pb-0" v-if="parseInt(options.filter.bill_type_id) === 58">
+                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                <v-select v-model="options.filter.service_support_bill_type" id="service_support_bill_type" :options="attributes.service_support_bill_types"
+                                            label="name" :reduce="(bill_type) => bill_type.id"
+                                            placeholder="Choose Bill Name..."></v-select>
+                                <label :for="'service_support_bill_type'">Service Support Bill Name</label>
+                            </div>
+                        </div>
                         <template v-if="options.filter.bill_type_id && parseInt(options.filter.bill_type_id) === 13">
                             <div class="col-md-3 pb-0" style="position:relative;">
                                 <div class="form-group has-float-label" style="margin-bottom: 0px;">
@@ -1043,6 +1051,7 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                         amount:'',
                         causer_id:'',
                         transport_bill_type:'',
+                        service_support_bill_type: '',
                         insurance_company_id:'',
                         vehicle_id:'',
                         tr_supplier_id:'',
@@ -1094,6 +1103,9 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                 this.getListData();
             },
             "options.filter.transport_bill_type": function () {
+                this.getListData();
+            },
+            "options.filter.service_support_bill_type": function () {
                 this.getListData();
             },
             "options.filter.vehicle_id": function () {

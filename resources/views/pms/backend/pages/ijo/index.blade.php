@@ -584,31 +584,53 @@ function customMobileTable(response) {
                 const actionRow = doc.createElement('div');
                 actionRow.className = 'text-center d-flex p-0 m-0';
                 const actionButtons = cells[11]?.innerHTML.trim();
+                
                 if (actionButtons) {
+                    
                     const actionDiv = createFullWidthDiv(actionButtons);
                     actionRow.appendChild(actionDiv);
 
                     // Style buttons
                     const buttons = actionRow.querySelectorAll('.btn');
                     buttons.forEach(button => {
-                        button.classList.replace('btn-sm', 'btn-lg');
-                        button.classList.add('mt-2');
-                        button.style.justifySelf = 'stretch';
-                        button.style.padding = '10px';
-                        button.style.width = `calc(88% / ${buttons.length})`;
+
+                        if(button.classList.contains('send_to_gate_in')){
+                            button.classList.replace('btn-sm', 'btn-lg');
+                            button.classList.add('mt-2');
+                            button.style.justifySelf = 'stretch';
+                            button.style.padding = '10px';
+                            button.style.width = `calc(88% / ${buttons.length})`;
+                        }
+                        else
+                        {
+                            button.setAttribute('data-toggle', 'modal');
+                            button.setAttribute('data-target', '#editModal');
+                            const ijo_id = cells[1].textContent.trim().split('-').pop().replace(/^0+/, '');
+                            button.setAttribute('data-id', ijo_id);
+                                                        
+                            button.classList.replace('btn-sm', 'btn-lg');
+                            button.classList.add('mt-2');
+                            button.style.justifySelf = 'stretch';
+                            button.style.padding = '10px';
+                            button.style.width = `calc(88% / ${buttons.length})`;
+
+                            // const lastButton = doc.createElement('button');
+                            // lastButton.type = 'button';
+                            // lastButton.className = 'btn btn-primary btn-lg mr-3 mt-2';
+                            // lastButton.style.width = `calc(88% / ${buttons.length})`;
+                            // lastButton.setAttribute('data-toggle', 'modal');
+                            // lastButton.setAttribute('data-target', '#editModal');
+                            // const ijo_id = cells[1].textContent.trim().split('-').pop().replace(/^0+/, '');
+                            // console.log(ijo_id);
+                            // // const ijo_id = 6285;
+                            // lastButton.setAttribute('data-id', ijo_id);
+                            // lastButton.innerHTML = 'Edit';
+                            // actionRow.appendChild(lastButton);
+                        }
                     });
 
-                    const lastButton = doc.createElement('button');
-                    lastButton.type = 'button';
-                    lastButton.className = 'btn btn-primary';
-                    lastButton.setAttribute('data-toggle', 'modal');
-                    lastButton.setAttribute('data-target', '#editModal');
-                    const ijo_id = cells[1].textContent.trim().split('-').pop().replace(/^0+/, '');
-                    console.log(ijo_id);
-                    // const ijo_id = 6285;
-                    lastButton.setAttribute('data-id', ijo_id);
-                    lastButton.innerHTML = 'Edit';
-                    actionRow.appendChild(lastButton);
+                    
+                    
                 }
 
                 layoutContainer.appendChild(rowDate);

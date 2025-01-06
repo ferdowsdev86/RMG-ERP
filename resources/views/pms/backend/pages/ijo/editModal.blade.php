@@ -30,7 +30,7 @@
     </div>
     
     <div class="row">
-        <div class="table-responsive mt-10 m-3">
+        <div class="m-3">
             <table class="table table-striped table-bordered table-head direct-purchase-table results-data-table-edit" cellspacing="0" width="100%" id="dataTable">
                 <thead>
                     <tr class="text-center">
@@ -196,6 +196,7 @@
         console.log('mobile edit');
         const cardContainer = customMobileTableEdit(document.body.innerHTML);
         $(".results-data-table-edit").empty().html(cardContainer.innerHTML);
+        $(".results-data-table-edit").removeClass('table-bordered');
     }
     
     // $(document).ready(function(){
@@ -265,6 +266,10 @@
                         row2.appendChild(row2col1);
 
                         const row2col2 = createCellDiv('Vat', cells[7]?.innerHTML.trim(), 'left', cells[7]?.id);
+                        row2col2.querySelectorAll('input').forEach(input => {
+                            // input.disabled = true;
+                            input.readOnly = true;
+                        })
                         row2.appendChild(row2col2);
 
                         layoutContainer.appendChild(row2);
@@ -280,12 +285,19 @@
                         // Row 7
                         const row7 = doc.createElement('div');
                         row7.className = 'row d-flex align-items-center';
-                        const row7col1 = createCellDiv('Estimate Total', cells[8]?.innerHTML.trim(), 'left', cells[14]?.id);
+                        const row7col1 = createCellDiv('Estimate Total', cells[8]?.innerHTML.trim(), 'left', cells[8]?.id);
                         row7.appendChild(row7col1);
-
-                        const row7col2 = createCellDiv('Total', cells[9]?.innerHTML.trim(), 'left', cells[15]?.id,'total-summation-gross-amount-edit');
-                        row7.appendChild(row7col2);
                         layoutContainer.appendChild(row7);
+
+                        // Row 8
+                        const row8 = doc.createElement('div');
+                        const row8col2 = createCellDiv('Total', cells[9]?.innerHTML.trim(), 'left', cells[9]?.id,'total-summation-gross-amount-edit');
+                        row8.className = 'row d-flex align-items-center';
+
+                        row8col2.classList.add('text-primary');
+                        row8col2.style.fontWeight = 'bold';
+                        row8.appendChild(row8col2);
+                        layoutContainer.appendChild(row8);
 
                         tableContainer.appendChild(layoutContainer);
                     }
@@ -304,6 +316,7 @@
                         row1.className = 'row d-flex align-items-center';
                         // Input Field
                         const co21row1 = createCellDiv('Unit Price', cells[3]?.innerHTML.trim(), 'left', cells[3]?.id);
+                        co21row1.classList.add('d-flex', 'align-items-center', 'mb-1');
                         const est_unit_price = createCellDiv('Estimate Unit Price', cells[2]?.innerHTML.trim(), 'left', cells[2]?.id);
                         row1.appendChild(est_unit_price);
                         row1.appendChild(co21row1);
@@ -312,8 +325,9 @@
                         // Row 2
                         const row2 = doc.createElement('div');
                         row2.className = 'row d-flex align-items-center';
+                        // Input Field
                         const col1row2 = createCellDiv('Qty', cells[6]?.innerHTML.trim(), 'left', cells[6]?.id);
-                        // col1row2.classList.add('d-flex', 'align-items-center');
+                        col1row2.classList.add('d-flex', 'align-items-center', 'mb-1');
 
                         const row2SubDiv = doc.createElement('div');
                         row2SubDiv.className = 'col d-flex align-items-center';
@@ -330,8 +344,9 @@
                         // Row 3
                         const row3 = doc.createElement('div');
                         row3.className = 'row d-flex align-items-center';
+                        // Input Field
                         const row3col2 = createCellDiv('Unit Total', cells[8]?.innerHTML.trim(), 'left', cells[8]?.id);
-                        // row3col2.classList.add('d-flex', 'align-items-center');
+                        row3col2.classList.add('d-flex', 'align-items-center', 'mb-1');
                         
                         const row3col1 = createCellDiv('Estimate Unit Total', cells[7]?.innerHTML.trim(), 'left', cells[7]?.id);
                         row3.appendChild(row3col1);
@@ -340,17 +355,18 @@
                         // Row 4
                         const row4 = doc.createElement('div');
                         row4.className = 'row d-flex align-items-center';
+                        
                         const row4col1 = createCellDiv('Discount', cells[10]?.innerHTML.trim(), 'left', cells[10]?.id);
                         row4.appendChild(row4col1);
 
+                        // Input Field
                         const row4col2 = createCellDiv('Discount(%)', cells[9]?.innerHTML.trim(), 'left', cells[9]?.id);
+                        row4col2.classList.add('d-flex', 'align-items-center', 'mb-1');
                         row4.appendChild(row4col2);
 
                         // Row 5
                         const row5 = doc.createElement('div');
                         row5.className = 'row d-flex align-items-center';
-                        // const row5col1 = createCellDiv('Unit Total After Discount', '', 'left');
-                        // row5.appendChild(row5col1);
 
                         const row5col2 = createCellDiv('Unit Total After Discount', cells[11]?.innerHTML.trim(), 'left', cells[11]?.id);
                         row5.appendChild(row5col2);
@@ -359,11 +375,12 @@
                         const row6 = doc.createElement('div');
                         row6.className = 'row d-flex align-items-center';
                         
-
                         const row6col2 = createCellDiv('Vat', cells[13]?.innerHTML.trim(), 'left', cells[13]?.id);
                         row6.appendChild(row6col2);
 
+                        // Input Field
                         const row6col1 = createCellDiv('Vat (%)', cells[12]?.innerHTML.trim(), 'left', cells[12]?.id);
+                        row6col1.classList.add('d-flex', 'align-items-center', 'mb-1');
                         row6.appendChild(row6col1);
 
                         // Row 7
@@ -373,6 +390,8 @@
                         row7.appendChild(row7col1);
 
                         const row7col2 = createCellDiv('Total', cells[15]?.innerHTML.trim(), 'left', cells[15]?.id);
+                        row7col2.classList.add('text-primary');
+                        row7col2.style.fontWeight = 'bold';
                         row7.appendChild(row7col2);
 
                         layoutContainer.appendChild(rowDate);
@@ -467,7 +486,7 @@
             calculateItemDiscount(id);
             calculateSumOfVatValue(id);
         }else{
-            notify('Please Enter Unit Price & Quentity!','error');
+            notify('Please Enter Unit Price & Quantity!','error');
         }
 
         summation();

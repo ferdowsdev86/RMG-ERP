@@ -477,7 +477,7 @@
                                         <div style="position: absolute;top: 40mm;left: 45mm;width:80mm;text-transform: uppercase;font-size: 12px;line-height: 20px;font-weight: bold;">
                                            {{ convertNumberToWords(parseFloat(viewData.amount).toFixed(2),'BDT')}} ONLY
                                         </div>
-                                        <div style="position: absolute;top: 43mm;right: 45mm;font-size: 14px;"><span style="font-weight: bold;"> </span><span style="font-weight: bold;">{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(viewData.amount) }}</span></div>
+                                        <div style="position: absolute;top: 43mm;right: 35mm;font-size: 14px;"><span style="font-weight: bold;"> </span><span style="font-weight: bold;">{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(viewData.amount) }}</span></div>
                                         <div style="position: absolute;top: 54mm;left: 85mm;font-size: 10px;text-align: center;">
                                             <p style="margin: 10px 0 10mm 0;padding:0;font-size: 10px;font-weight: bold;">{{ viewData.bank_account.name }}</p>
                                             <p style="margin: 0;padding:0;font-size: 10px;font-weight: bold;">Authorized Signature</p>

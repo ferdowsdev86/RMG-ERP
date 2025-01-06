@@ -14,6 +14,7 @@ use App\Models\Merch\MrCommonApproval;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\BillTracking\AccountHead;
 use App\Models\BillTracking\Setup\BillType;
+use App\Models\BillTracking\Setup\ServiceSupportBillType;
 use App\Models\Commercial\BTBChildInsurance;
 use App\Models\PmsModels\Accounts\CostCentre;
 use App\Models\BillTracking\Setup\TransportName;
@@ -37,11 +38,15 @@ class BillReceive extends Model
     protected static $sub_contract_bill_process = ['module'=>'Merchandising', 'name'=>'Sub Contract Bill'];
     protected static $tt_rtgs_process = ['module'=>'Bill-Tracking', 'name'=>'TT RTGS'];
 
-    protected $with = ['bill','tr_bill_type','unit','supplier', 'bill_receive_file', 'invoice', 'com_invoice','insurance_list','costcenter','department','currencyData','submitted_by','author'];
+    protected $with = ['bill','tr_bill_type','ss_bill_type','unit','supplier', 'bill_receive_file', 'invoice', 'com_invoice','insurance_list','costcenter','department','currencyData','submitted_by','author'];
 
     public static $grp_user = [
         212, 501, 511, 538
     ];
+
+    const STATUS_AUDIT_APPROVED = 7;
+    const STATUS_SENT_TO_FINANCE = 7;
+    const STATUS_AUDIT_REJECTED = 6;
 
     public function subject()
     {
@@ -106,6 +111,10 @@ class BillReceive extends Model
     public function tr_bill_type()
     {
         return $this->belongsTo(TrBillType::class, 'transport_bill_type', 'id');
+    }
+    public function ss_bill_type()
+    {
+        return $this->belongsTo(ServiceSupportBillType::class, 'service_support_bill_type', 'id');
     }
 
     public function invoice()

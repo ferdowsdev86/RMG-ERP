@@ -814,6 +814,14 @@ export default {
                         orderable: true,
                         textAlign: "center",
                     },
+                    {
+                        title: "Created By",
+                        type: "text",
+                        key: "creator",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: "center",
+                    },
 
                     {
                         title: "Action",

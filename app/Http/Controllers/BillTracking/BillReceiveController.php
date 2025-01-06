@@ -1789,8 +1789,9 @@ class BillReceiveController extends Controller
     public function pi_season_list(Request $request)
     {
         $import_ids = collect($request->invoices)->where('source_type','App\Models\Commercial\ImportMaster')->pluck('source_id')->unique()->all();
+        $foc_ids = collect($request->invoices)->where('source_type','App\Models\Commercial\ImportFoc')->pluck('source_id')->unique()->all();
 
-        $seasons = DB::table('mbmcomm.import_child as ic')
+        $seasons1 = DB::table('mbmcomm.import_child as ic')
         ->join('mbmcomm.import_child_pi as icp','ic.id','icp.import_child_id')
         ->join('mr_order_entry as o','icp.order_id','o.order_id')
         ->join('mr_season as s','o.mr_season_se_id','s.se_id')
@@ -1799,7 +1800,21 @@ class BillReceiveController extends Controller
         ->pluck('s.se_name')
         ->toArray();
 
-        $season_name = count($seasons) > 0 ? implode(', ',$seasons) : null;
+        $seasons2 = DB::table('mbmcomm.import_foc as foc')
+        ->leftJoin('mr_foc as mf','foc.mr_foc_id','mf.id')
+        ->leftJoin('mr_booking_masters as b','mf.mr_booking_master_id','b.id')
+        ->leftJoin('mr_booking as mb','b.mr_booking_id','mb.mr_booking_id')
+        ->leftJoin('mr_order_entry as o','mb.order_id','o.order_id')
+        ->leftJoin('mr_style as s','o.mr_style_stl_id','s.stl_id')
+        ->leftJoin('mr_season as se','s.mr_season_se_id','se.se_id')
+        ->whereIn('foc.id',$foc_ids)
+        ->distinct()
+        ->pluck('se.se_name')
+        ->toArray();
+
+        $seasons = array_unique(array_filter(array_merge($seasons1, $seasons2), fn($value) => !is_null($value)));
+        $season_name = count($seasons) > 0 ? implode(', ',$seasons) : '';
         return response()->json($season_name);
     }
 }
+

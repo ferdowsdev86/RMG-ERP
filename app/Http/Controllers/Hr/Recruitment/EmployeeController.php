@@ -1450,7 +1450,7 @@ class EmployeeController extends Controller
         $pageHead['pay_date']       = '';
         $pageHead['unit_name']      = $getEmployee->unit['hr_unit_name_bn']??'';
         $pageHead['for_date']       = 'Jan, '.date('Y').' - '.date('M, Y');
-        $pageHead['floor_name']     = $getEmployee->floor['hr_floor_name_bn'];
+        $pageHead['floor_name']     = $getEmployee->floor['hr_floor_name_bn']??'';
 
         $pageHead = (object) $pageHead;
 

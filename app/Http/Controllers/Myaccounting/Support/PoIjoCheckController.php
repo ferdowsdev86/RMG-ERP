@@ -48,7 +48,8 @@ class PoIjoCheckController extends Controller
 
             if(($dateFlag == 1 && count($getPoIds) > 0) || $dateFlag == 0){
                 $getPoQuery = DB::table('pms.purchase_orders as po')
-                    ->select('po.id as po_id', 'po.reference_no as po_no', DB::raw('DATE(po_date) as po_date'), 'po.gross_price as po_price', 'po.type');
+                    ->select('po.id as po_id', 'po.reference_no as po_no', DB::raw('DATE(po_date) as po_date'), 'po.gross_price as po_price', 'po.type', 'q.supplier_id')
+                    ->leftJoin('pms.quotations as q', 'po.quotation_id', 'q.id');
                 if(isset($request->unit_ids) && count($request->unit_ids) > 0){
                     $getPoQuery->whereIn('po.hr_unit_id', $request->unit_ids);
                 }
@@ -69,7 +70,9 @@ class PoIjoCheckController extends Controller
                 if(!empty($request->po_ids)){
                     $getPoQuery->whereIn('po.id', $request->po_ids);
                 }
-
+                if(!empty($request->sup_ids)){
+                    $getPoQuery->whereIn('q.supplier_id', $request->sup_ids);
+                }
                 if(!empty($request->po_date_from) && !empty($request->po_date_to)){
                     $getPoQuery->whereDate('po.po_date', '>=', $request->po_date_from)
                         ->whereDate('po.po_date', '<=', $request->po_date_to);
@@ -98,7 +101,8 @@ class PoIjoCheckController extends Controller
                             DB::raw('GROUP_CONCAT(bill_date) as bill_date'), 
                             DB::raw('GROUP_CONCAT(bm.finance_status) as finance_status'), 
                             DB::raw('GROUP_CONCAT(bm.status) as status'), 
-                            DB::raw('GROUP_CONCAT(e.code) as journal_code'), 
+                            DB::raw('GROUP_CONCAT(e.code) as journal_code'),
+                            DB::raw('GROUP_CONCAT(CONCAT_WS("¿", e.code, e.id)) as journal_code_id'),
                             DB::raw('SUM(e.debit) as journal_amount')
                         )
                         ->leftJoin('pms.entries AS e', function($join){
@@ -114,8 +118,19 @@ class PoIjoCheckController extends Controller
                     $getExpense = [];   
                     $getBill = [];   
                 }
+
+                // get supplier
+                $getSupIds = collect($getPo)->pluck('supplier_id')->unique()->values();
+                $getSupplier = DB::table('pms.suppliers')
+                    ->whereIn('id', $getSupIds)
+                    ->pluck('name', 'id');
                 
-                collect($getPo)->map(function($q)use($getGRN, $getBill, $getExpense){
+                collect($getPo)->map(function($q)use($getGRN, $getBill, $getExpense, $getSupplier){
+                    // supplier 
+                    $q->sup_name = $getSupplier[$q->supplier_id]??null;
+                    if($q->sup_name != null){
+                        $q->sup_name_filter = ($q->sup_name == ''||$q->sup_name == null)?'(Blank)':$q->sup_name;
+                    }
                     // grn
                     $q->grn_status = '';
                     $po_price = round($q->po_price);
@@ -149,13 +164,22 @@ class PoIjoCheckController extends Controller
                     }
                     $q->grn_price = round($getGRN[$q->po_id]->grn_price??0, 2);
                     $q->grn_journal_amount = isset($getGRN[$q->po_id]->journal_amount) && (int)$getGRN[$q->po_id]->journal_amount > 0?$getGRN[$q->po_id]->journal_amount:0;
+                    
                     $q->grn_journal_code = $getGRN[$q->po_id]->journal_code??null;
+                    $q->grn_journal_data = [];
                     if($q->grn_journal_code == null || $q->grn_journal_code == ''){
                         $q->grn_journal_filter = ['(Blank)'];
-                        $q->grn_journal_data = [];
+                        // $q->grn_journal_data = [];
                     }else{
                         $q->grn_journal_filter = array_unique(explode(',', $q->grn_journal_code));
-                        $q->grn_journal_data = $q->grn_journal_filter;
+                        // $q->grn_journal_data = $q->grn_journal_filter;
+                        $q->grn_journal_code_id = array_filter(explode(',', $getGRN[$q->po_id]->journal_code_id));
+                        foreach ($q->grn_journal_code_id as $key => $journal) {
+                            $journalExplode = explode('¿', $journal);
+                            if(isset($journalExplode[1])){
+                                $q->grn_journal_data[$journalExplode[1]] = $journalExplode[0];
+                            }
+                        }
                     }
 
                     $q->grn_journal_status = (int)$q->grn_price > 0 && round($q->grn_price) == round($q->grn_journal_amount)?'Ok':'Not Ok';
@@ -177,12 +201,20 @@ class PoIjoCheckController extends Controller
                     }
 
                     $q->expense_journal_code = $getExpense[$q->po_id]->journal_code??null;
+                    $q->expense_journal_data = [];
                     if($q->expense_journal_code == null || $q->expense_journal_code == ''){
                         $q->expense_journal_filter = ['(Blank)'];
-                        $q->expense_journal_data = [];
+                        // $q->expense_journal_data = [];
                     }else{
                         $q->expense_journal_filter = array_unique(explode(',', $q->expense_journal_code));
-                        $q->expense_journal_data = $q->expense_journal_filter;
+                        // $q->expense_journal_data = $q->expense_journal_filter;
+                        $q->expense_journal_code_id = array_filter(explode(',', $getExpense[$q->po_id]->journal_code_id));
+                        foreach ($q->expense_journal_code_id as $key => $journal) {
+                            $journalExplode = explode('¿', $journal);
+                            if(isset($journalExplode[1])){
+                                $q->expense_journal_data[$journalExplode[1]] = $journalExplode[0];
+                            }
+                        }
                     }
                     $q->expense_status_filter = $q->expense_status == ''?'(Blank)':$q->expense_status;
                     
@@ -206,12 +238,20 @@ class PoIjoCheckController extends Controller
                     // $q->audit_status = $getBill[$q->po_id]->bill_status??0;
                     $q->bill_journal_amount = isset($getBill[$q->po_id]->journal_amount) && (int)$getBill[$q->po_id]->journal_amount > 0?$getBill[$q->po_id]->journal_amount:0;
                     $q->bill_journal_code = $getBill[$q->po_id]->journal_code??null;
+                    $q->bill_journal_data = [];
                     if($q->bill_journal_code == null || $q->bill_journal_code == ''){
                         $q->bill_journal_filter = ['(Blank)'];
-                        $q->bill_journal_data = [];
+                        // $q->bill_journal_data = [];
                     }else{
                         $q->bill_journal_filter = array_unique(explode(',', $q->bill_journal_code));
-                        $q->bill_journal_data = $q->bill_journal_filter;
+                        // $q->bill_journal_data = $q->bill_journal_filter;
+                        $q->bill_journal_code_id = array_filter(explode(',', $getBill[$q->po_id]->journal_code_id));
+                        foreach ($q->bill_journal_code_id as $key => $journal) {
+                            $journalExplode = explode('¿', $journal);
+                            if(isset($journalExplode[1])){
+                                $q->bill_journal_data[$journalExplode[1]] = $journalExplode[0];
+                            }
+                        }
                     }
                     $q->bill_payment_status = $getBill[$q->po_id]->payment_status??null;
                     if($q->bill_payment_status == null || $q->bill_payment_status == ''){
@@ -252,6 +292,9 @@ class PoIjoCheckController extends Controller
             $getPo = collect($request->po_list);
             if(isset($filter['po_no']) && $filter['po_no'] != null && count($filter['po_no']) > 0){
                 $getPo = collect($getPo)->whereIn('po_no', $filter['po_no']);
+            }
+            if(isset($filter['sup_name']) && $filter['sup_name'] != null && count($filter['sup_name']) > 0){
+                $getPo = collect($getPo)->whereIn('sup_name_filter', $filter['sup_name']);
             }
             if(isset($filter['grn_status']) && $filter['grn_status'] != null && count($filter['grn_status']) > 0){
                 $getPo = collect($getPo)->whereIn('grn_status_filter', $filter['grn_status']);
@@ -310,6 +353,7 @@ class PoIjoCheckController extends Controller
             'total_po' => collect($getPo)->count(),
             'total_po_amount' => round(collect($getPo)->sum('po_price'))??0
         ];
+        $result['supplierList'] = collect($getPo)->pluck('sup_name_filter')->unique()->values()->toArray();
         $result['poNoList'] = collect($getPo)->pluck('po_no')->unique()->values()->toArray();
         $result['poTypeList'] = collect($getPo)->pluck('po_type')->unique()->values()->toArray();
         $result['grnStatusList'] = collect($getPo)->pluck('grn_status_filter')->unique()->values()->toArray();
@@ -339,6 +383,7 @@ class PoIjoCheckController extends Controller
             DB::raw('GROUP_CONCAT(DATE(grn.grn_date)) as grn_date'),
             DB::raw('GROUP_CONCAT(grn.grn_status) as grn_status'),
             DB::raw('GROUP_CONCAT(e.code) as journal_code'),
+            DB::raw('GROUP_CONCAT(CONCAT_WS("¿", e.code, e.id)) as journal_code_id'),
             DB::raw('SUM(e.debit) as journal_amount')
         ];
         $query = DB::table('pms.goods_received_notes as grn')

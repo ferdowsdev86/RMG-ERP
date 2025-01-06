@@ -194,12 +194,11 @@ class FabricInspectionController extends Controller
         return view('store_inventory.inspection.fabric.index', compact('data'));
     }
 
-    function dataTable(Request $request)
+    public function dataTable(Request $request)
     {
         DB::enableQueryLog();
         $query = DB::table('mbm_store_inventory.fabric_color_rolls AS f')
         ->select(
-            // 'o.order_code',
             'g.receiver_unit_id',
             'f.unit_id',
             'g.id as gate_in_id',
@@ -211,7 +210,6 @@ class FabricInspectionController extends Controller
             DB::raw("CONCAT_WS(' | ', f.aw_clr_name, f.aw_clr_addt_name) as color"),
             'f.aw_clr_name as ref_clr_name',
             'g.package',
-            // 'f.inspection_entry_status',
             'f.wash_shrinkage_status',
             'g.mr_buyer_b_id',
             'g.mr_buyer_b_id as b_id',
@@ -219,21 +217,36 @@ class FabricInspectionController extends Controller
             'g.shrinkage_sheet',
             'g.mr_supplier_id',
             DB::raw("CONCAT_WS('-', g.id, f.unit_id, f.aw_clr_id, f.art_id) as ref_code"),
-            // DB::raw("CONCAT_WS('-', g.id, f.after_clr_group_id, gid.art_id, f.stl_id) as gca"),
             DB::raw("CONCAT_WS('-', 'g', g.id, 'c', f.aw_clr_id, 'a', f.art_id, 's', f.stl_id, 'o', f.order_id) as gcaso"),
             'f.art_id',
             DB::raw("ROUND(SUM(f.inv_yds), 2) as total_inv_yds"),
             DB::raw("COUNT(f.id) as total_roll"),
-            DB::raw("f.id as roll_id")
+            DB::raw("f.id as roll_id"),
+            DB::raw("
+                CASE 
+                    WHEN f.order_id IS NOT NULL THEN f.order_id 
+                    WHEN f.gi_order_id IS NOT NULL THEN f.gi_order_id 
+                    ELSE NULL 
+                END as effective_order_id
+            "),
+            'o.order_code',
+            's.stl_no',
+            // DB::raw("'-' as shade_shrinkage_date"),
+            DB::raw("DATE_FORMAT(MAX(fws.created_at), '%e %M, %Y') as shade_shrinkage_date"),
+            DB::raw("DATE_FORMAT(MAX(fws.created_at), '%Y-%m-%d') as shade_shrinkage_date_in_plain")
         )
-        // ->leftJoin('mr_order_entry as o', 'o.order_id', 'f.order_id')
-        // ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
         ->leftJoin('mbm_store_inventory.gate_in AS g', 'f.gi_id', 'g.id')
-        // ->leftJoin('mbmcomm.import_master AS im', 'gid.import_master_id', 'im.id')
-        // ->whereNotNull('f.gi_id')
-        // ->whereNotNull('f.clr_id')
-        // ->whereNotNull('f.reference_clr_code')
-        
+        ->leftJoin('mbm_store_inventory.fabric_wash_shrinkages as fws', 'fws.fcr_id', '=', 'f.id') 
+        ->leftJoin('mr_order_entry AS o', function ($join) {
+            $join->on('o.order_id', '=', DB::raw("
+                CASE 
+                    WHEN f.order_id IS NOT NULL THEN f.order_id 
+                    WHEN f.gi_order_id IS NOT NULL THEN f.gi_order_id 
+                    ELSE NULL 
+                END
+            "));
+        })
+        ->leftJoin('mr_style AS s', 'o.mr_style_stl_id', '=', 's.stl_id') 
         ->whereIn('f.unit_id', auth()->user()->unit_permissions())
         ->groupBy('ref_code')
         ->orderBy('f.id', 'desc')
@@ -251,7 +264,9 @@ class FabricInspectionController extends Controller
             if ($filter) {
                 foreach ($filter as $name => $value) {
                     $value = trim($value);
-                    if (!empty($value)) {
+                    if ($name == 'shade_shrinkage_date') {
+                        $q->whereDate('fws.created_at', $value);
+                    } else if (!empty($value)) {
                         switch ($name) {
                             case 'art_id':
                                 $articleList = collect(article_by_id())->pluck('art_name', 'id');

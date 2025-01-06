@@ -532,4 +532,16 @@ class ServiceBillMonitoringController extends Controller
         $getBill = $getBillQuery->limit(20)->get();
         return $getBill;
     }
+
+    public function supplierSearch(Request $request)
+    {
+        if(empty($request->search_text)){
+            return [];
+        }
+        $getSupplierQuery = DB::table('pms.suppliers')
+            ->select('name', 'id')
+            ->where('name', 'LIKE', '%'.$request->search_text.'%');
+        $getSupplier = $getSupplierQuery->limit(20)->get();
+        return $getSupplier;
+    }
 }

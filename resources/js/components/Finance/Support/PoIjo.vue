@@ -81,7 +81,16 @@
                             </div>
                         </div>
                         <div class="col-2">
-                            <button type="button" class="btn btn-outline-success btn-sm" @click="getReports" :disabled="disableFilterBtn"><i class="fa fa-search"></i></button>
+                            <div class="form-group has-float-label mb-3">
+                                <v-select v-model="fields.sup_ids" :filterable="false" :options="supplier_list" label="name"
+                                    :reduce="(supplier) =>supplier.id" id="supplier_id" @search="onSupplierSearch" placeholder="Search Supplier No. ..." multiple>
+                                    <template slot="no-options">
+                                        Type to search Supplier No. ...
+                                    </template>
+                                </v-select>
+                                <label for="supplier_id">Supplier No</label>
+                            </div>
+                            <button type="button" class="btn btn-outline-success btn-sm pull-right" @click="getReports" :disabled="disableFilterBtn"><i class="fa fa-search"></i> Generate </button>
                         </div>
                         
                     </div>
@@ -127,7 +136,12 @@
                                 <table class="table table-bordered table-hover table-fixed table-head table-fiexed-section " id="itemList" border="1">
                                     <thead class="top_fixed_area">
                                         <tr class="text-center active">
-                                            
+                                            <th nowrap class="vertical-align" width="120">
+                                                <b :class="search.sup_name != null && search.sup_name.length > 0?'text-success':'text-default'">
+                                                    Supplier
+                                                    <i @click="toggleFilterModal('sup_name', result.supplierList, $event)" class="las la-filter f-16"></i>
+                                                </b>
+                                            </th>
                                             <th nowrap class="vertical-align" width="120">
                                                 <b :class="search.po_no != null && search.po_no.length > 0?'text-success':'text-default'">
                                                     PO/IJO NO
@@ -221,6 +235,7 @@
                                     <tbody class="xyz-body">
                                         <template v-if="result.poList && result.poList.length > 0" v-for="(po, r) in result.poList">
                                             <tr>
+                                                <td nowrap class="text-left">{{ po.sup_name }}</td>
                                                 <td nowrap class="text-left">{{ po.po_no }}</td>
                                                 <td nowrap class="text-center">{{ po.po_date }}</td>
                                                 <td class="text-center">{{ po.po_price }}</td>
@@ -240,15 +255,19 @@
                                                 <td class="text-center">{{ po.grn_price }}</td>
                                                 <td class="text-center">{{ po.grn_journal_status }}</td>
                                                 <td class="text-left">
-                                                    <p nowrap class="nowrap" v-for="grn_journal in po.grn_journal_data">
-                                                        {{ grn_journal }}
+                                                    <p nowrap class="nowrap" v-for="(grn_journal,gkey) in po.grn_journal_data">
+                                                        <a target="_blank" :href="url+'/accounting/entries/'+gkey+'/edit?type=manual'">
+                                                            {{ grn_journal }}
+                                                        </a>
                                                     </p>
                                                 </td>
                                                 <td class="text-center">{{ po.grn_journal_amount }}</td>
                                                 <td class="text-center">{{ po.expense_status }}</td>
                                                 <td class="text-left">
-                                                    <p nowrap class="nowrap" v-for="expense_journal in po.expense_journal_data">
-                                                        {{ expense_journal }}
+                                                    <p nowrap class="nowrap" v-for="(expense_journal,gkey) in po.expense_journal_data">
+                                                        <a target="_blank" :href="url+'/accounting/entries/'+gkey+'/edit?type=manual'">
+                                                            {{ expense_journal }}
+                                                        </a>
                                                     </p>
                                                 </td>
                                                 <td class="text-center">{{ po.expense_journal_amount }}</td>
@@ -256,6 +275,11 @@
                                                 <td class="text-left">
                                                     <p nowrap class="nowrap" v-for="bill_journal in po.bill_journal_data">
                                                         {{ bill_journal }}
+                                                    </p>
+                                                    <p nowrap class="nowrap" v-for="(bill_journal,gkey) in po.bill_journal_data">
+                                                        <a target="_blank" :href="url+'/accounting/entries/'+gkey+'/edit?type=manual'">
+                                                            {{ bill_journal }}
+                                                        </a>
                                                     </p>
                                                 </td>
                                                 <td class="text-center">{{ po.bill_journal_amount }}</td>
@@ -355,6 +379,7 @@
                 fields: {
                     unit_ids:[],
                     po_ids:[],
+                    sup_ids:[],
                     po_date_from:null,
                     po_date_to:null,
                     grn_date_from:null,
@@ -363,6 +388,7 @@
                     bill_date_to:null,
                 },
                 search: {
+                    sup_name: [],
                     po_no: [],
                     grn_status: [],
                     po_type: [],
@@ -375,6 +401,7 @@
                     bill_payment_status: [],
                 },
                 po_list: [],
+                supplier_list: [],
                 billCategory:[
                     'PO', 'IJO', 'Project'
                 ],
@@ -436,6 +463,26 @@
                 // Join the grouped dates with commas and return the final formatted string
                 return groupedDates.join(',');
             },
+            onSupplierSearch(search, loading) {
+                if (search.length && search.length > 2) {
+                    clearTimeout(this.delayTimeout);
+                    this.delayTimeout = setTimeout(() => {
+                        loading(true);
+                        this.supplier_list = [];
+                        axios.get(`/accounting/supports/supplier-seach?search_text=${search}`)
+                            .then((response) => {
+                                this.supplier_list = response.data;
+                            })
+                            .catch((error) => {
+                                console.log(error);
+                                this.errors = true;
+                            })
+                            .finally(() => {
+                                loading(false);
+                            });
+                    }, 1000);
+                }
+            },
             onPoSearch(search, loading) {
                 if (search.length && search.length > 2) {
                     clearTimeout(this.delayTimeout);
@@ -466,6 +513,9 @@
                     flag = 1;
                 }
                 if(this.fields.po_ids.length > 0){
+                    flag = 1;
+                }
+                if(this.fields.sup_ids.length > 0){
                     flag = 1;
                 }
                 if(this.fields.po_date_from != null && this.fields.po_date_to != null){
@@ -527,6 +577,9 @@
                         if(response.data.type === 'success'){
                             this.result.poList = response.data.values.poList;
                             this.result.po_summary = response.data.values.po_summary;
+                            if(this.search.sup_name == null || this.search.sup_name.length == 0){
+                                this.result.supplierList = response.data.values.supplierList
+                            }
                             if(this.search.po_no == null || this.search.po_no.length == 0){
                                 this.result.poNoList = response.data.values.poNoList
                             }

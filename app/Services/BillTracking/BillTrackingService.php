@@ -43,6 +43,8 @@ class BillTrackingService
         5 => 'tt-rtgs',
         6 => 'tt-rtgs-cash'
     ];
+
+    //1=Merchandise Supplier,2=PMS Supplier,3=Transport Supplier,4=Shipping Company,5=Export Forwarder,6=Insurance Company,7=Transport Vehicle,8=CnfAgent,9=Buyer,10=Sub Contract,11=FCL Supplier,12=Utilities,13=Office & Factory Rent Suppliers,14=Receivable Local Supplier,15=License Renewal Suppliers
     protected const SUPPLIER_TYPE = [
         0 => 'App\User',
         1 => 'App\Models\Merch\Supplier',
@@ -53,8 +55,12 @@ class BillTrackingService
         6 => 'App\Models\Commercial\Setup\InsuranceCompanyName',
         7 => 'App\Models\Transport\TrVehicle',
         8 => 'App\Models\Commercial\Setup\CnfAgent',
-        9 => 'App\Models\Merch\SubContractSupplier',
-        10 => 'App\Models\Merch\SubContractSupplier'
+        9 => 'App\Models\Commercial\MrBuyer',
+        10 => 'App\Models\Merch\SubContractSupplier',
+        11 => 'App\Models\PmsModels\FCLCustomer',
+        12 => 'App\Models\PmsModels\Utilities',
+        13 => 'App\Models\PmsModels\OfficeFactoryRentSupplier',
+        15 => 'App\Models\PmsModels\LicenseRenewalSupplier',
     ];
     public function __construct(FinanceService $financeService)
     {
@@ -2202,8 +2208,8 @@ class BillTrackingService
                     //     $cash_inv_total += $invoice_amount;
                     // }
 
-                    if($total_bank_amount > 0)
-                    {
+                    // if($total_bank_amount > 0)
+                    // {
                         $item_data[] = [
                             'cost_centre_id' => $cost_center,
                             'sub_cost_center_id' => $sub_cost_center,
@@ -2214,7 +2220,7 @@ class BillTrackingService
                             'type' => 'payment',
                             'source' => $bill['id']
                         ];
-                    }
+                    //}
                 }else{
                     $item_data[] = [
                         'cost_centre_id' => $cost_center,

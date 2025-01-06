@@ -432,7 +432,7 @@
                                 </div>
                             </div>
                             <div class="col-2 pb-0" v-if="[10].includes(parseInt(fields.bill_receive_type))">
-                                <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                     <input type="text" readonly v-model="fields.season" class="form-control" id="season" />
                                     <label for="season">Season</label>
                                 </div>

@@ -167,7 +167,8 @@ class MaternityRepository extends BaseRepository
 				$totalPresent = $totalSalary->present == 0 ? 1: $totalSalary->present; // infinity error
 
 				// update per day wages
-				$payment->per_day_wages  = round($totalSalary->total_amount / $totalPresent,2);
+				// $payment->per_day_wages  = round($totalSalary->total_amount / $totalPresent,2);
+				$payment->per_day_wages  = round($totalSalary->total_amount / 26,2);
 
 				$payment->first_payment = ceil($payment->per_day_wages * 60);
 				$payment->second_payment = $payment->first_payment;

@@ -2,19 +2,18 @@
 
 namespace App\Http\Controllers\BillTracking;
 
-use DB, Auth;
+use Auth;
 use App\User;
 use Carbon\Carbon;
 use App\Models\Hr\Unit;
 use Illuminate\Http\Request;
 use App\Models\Merch\Supplier;
+use Illuminate\Support\Facades\DB;
 use App\Models\PmsModels\Suppliers;
 use App\Models\Transport\TrVehicle;
 use App\Http\Controllers\Controller;
 use App\Models\Transport\TrBillType;
 use App\Models\Transport\TrSupplier;
-use App\Models\Merch\SubContract;
-use App\Models\Merch\SubContractSupplier;
 use Rap2hpoutre\FastExcel\FastExcel;
 use App\Models\Merch\MrSampleCourier;
 use Illuminate\Support\Facades\Cache;
@@ -22,21 +21,20 @@ use App\Models\Merch\MrCommonApproval;
 use App\Models\PmsModels\HrDepartment;
 use App\Models\BillTracking\BillReceive;
 use App\Models\PmsModels\Accounts\Entry;
-use App\Models\PmsModels\Accounts\EntryItem;
 use App\Services\Finance\FinanceService;
 use App\Models\Commercial\Setup\CnfAgent;
-use App\Models\BillTracking\GRIRPassModel;
-use App\Models\BillTracking\accountJournal;
+use App\Models\Merch\SubContractSupplier;
 use App\Models\BillTracking\Setup\BillType;
 use App\Models\Commercial\BTBChildInsurance;
+use App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\BillTracking\BillReceiveHistory;
-use App\Models\BillTracking\Setup\TransportName;
 use App\Models\Commercial\Setup\ExportForwarder;
 use App\Models\Commercial\Setup\ShippingCompany;
+use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Services\BillTracking\BillTrackingService;
 use App\Models\Commercial\Setup\InsuranceCompanyName;
+use App\Models\BillTracking\Setup\ServiceSupportBillType;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Notifications\BillReceive\BillSubmissionNotification;
 
 class BillAuditController extends Controller
@@ -68,6 +66,7 @@ class BillAuditController extends Controller
         $data['units'] = Unit::get();
         $data['departments'] = HrDepartment::get();
         $data['transport_bill_types'] = TrBillType::select('id','name','ledger_type')->get();
+        $data['service_support_bill_types'] = ServiceSupportBillType::select('id','name')->get();
         $data['users'] = User::selectRaw("id,CONCAT(name,' | ',associate_id) as name")->get();
         $data['audit_admin'] = auth()->user()->canany(['Cost and Freight Bill Audit Head','Bill Approval Audit Head']) ?? false;
         $data['audit_user'] = auth()->user()->canany(['Cost and Freight Bill Audit','Bill Approval Audit']) ?? false;
@@ -86,6 +85,7 @@ class BillAuditController extends Controller
         $data['supplier'] = $suppliers;
         $data['insurance_companies'] = InsuranceCompanyName::select('id','company_name')->get();
         $data['vehicles'] = TrVehicle::select('id','vehicle_no')->get();
+
         return view('bill-tracking.bill_audit',compact('data'));
     }
 
@@ -225,7 +225,8 @@ class BillAuditController extends Controller
         ]);
     }
 
-    public function customExpenseListDataTable(Request $request){
+    public function customExpenseListDataTable(Request $request)
+    {
         $request['bill_type_id'] = $request->bill_type_id ? $request->bill_type_id : 1;
         $status = $request->status ? $request->status : 9;        
         $qry = BillReceive::with(['items', 'supplier'])->whereStatus($status)
@@ -264,6 +265,7 @@ class BillAuditController extends Controller
             $q->checked = false;
             return $q;
         });
+
         return new QueryBuilderBaseDataTableCollection($qry);
     }
 
@@ -363,6 +365,11 @@ class BillAuditController extends Controller
         ->when(isset($request->transport_bill_type) && !empty($request->transport_bill_type),function($q) use ($request){
             $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
                 $u->where('transport_bill_type',$request->transport_bill_type);
+            });
+        })
+        ->when(isset($request->service_support_bill_type) && !empty($request->service_support_bill_type),function($q) use ($request){
+            $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
+                $u->where('service_support_bill_type',$request->service_support_bill_type);
             });
         })
         ->when(isset($request->vehicle_id) && !empty($request->vehicle_id),function($q) use ($request){
@@ -487,68 +494,63 @@ class BillAuditController extends Controller
                 //dd($billReceive);
                 $approval->update([
                     'comment' => $request->comment ?? '',
-                    'status' => $request->status == 7 ? 1 : 2,
+                    'status' => $request->status == BillReceive::STATUS_SENT_TO_FINANCE ? MrCommonApproval::STATUS_APPROVED : 2,
                     'causer_id' =>  auth()->user()->id,
                     'updated_by' => auth()->user()->id
                 ]);
-                if($billReceive->bill->approval_process_id == 11){
+                if($billReceive->bill->approval_process_id == 11) {
                     $getProcess = BillReceive::getCFBillProcess();
                     $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
-                }elseif($billReceive->bill->approval_process_id == 15){
+                } elseif($billReceive->bill->approval_process_id == 15) {
                     $getProcess = MrSampleCourier::getCourierDocumentProcess();
                     $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
-                }else{
+                } else {
                     $getProcess = BillReceive::getBillProcess();
                     $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
                 }
                 $approvalProcessKeys = array_keys($approvalProcess->toArray());
                 $bill_status = $request->status;
-                if($approval->status == 1){
+                if($approval->status == MrCommonApproval::STATUS_APPROVED) {
                     $finalFlag = 0;
-                    if(!isset($approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1])){
+                    if(!isset($approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1])) {
                         $finalFlag = 1;
                     }
                     $flag = 1;
-                    if($finalFlag == 0)
-                    {
 
+                    if($finalFlag == 0) {
                         // $approve_data_exist = false;
                         $notification_data = [];
-                        if(auth()->user()->canany(['Cost and Freight Bill Audit Head','Bill Approval Audit Head','TT RTGS Audit Head']))
-                        {
-                            if(in_array($approval['process_details']['permission'],['Cost and Freight Bill Audit','Bill Approval Audit','TT RTGS Audit']))
-                            {
+                        if(auth()->user()->canany(['Cost and Freight Bill Audit Head','Bill Approval Audit Head','TT RTGS Audit Head'])) {
+                            if(in_array($approval['process_details']['permission'],['Cost and Freight Bill Audit','Bill Approval Audit','TT RTGS Audit'])) {
                                 $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+2];
                                 $nextProcess = $approvalProcess[$nextPermission];
-                            }elseif(in_array($approval['process_details']['permission'],['Cost and Freight Bill Audit Head','Bill Approval Audit Head','Courier Document Audit'])){
+                            } elseif(in_array($approval['process_details']['permission'],['Cost and Freight Bill Audit Head','Bill Approval Audit Head','Courier Document Audit'])) {
                                 $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
                                 $nextProcess = $approvalProcess[$nextPermission];
                             }
-                            $billReceive->status = 7;
+                            $billReceive->status = BillReceive::STATUS_SENT_TO_FINANCE;
                             $notification_data['url'] = url('/accounting/service-bill-adjustment');
                             $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for approval. Bill Invoice No. $billReceive->invoice_no";
                             $comment = 'Approved And Sent For Finance Approval';
-                        }else{
+                        } else {
                             $current_permission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)];
                             $current_process = $approvalProcess[$current_permission];
-                            if($current_process->max_amount > 0)
-                            {
-                                if($billReceive->currency == 1 && $billReceive->amount > 110)//USD
-                                {
+                            if($current_process->max_amount > 0) {
+                                if($billReceive->currency == 1 && $billReceive->amount > 110) { //USD
                                     $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
                                     $nextProcess = $approvalProcess[$nextPermission];
                                     $billReceive->status = 13;
                                     $notification_data['url'] = url('/bill-audit');
                                     $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for audit. Bill Invoice No. $billReceive->invoice_no";
                                     $comment = 'Audit Reviewer Approved And Sent For Audit Head Approval';
-                                }elseif($billReceive->amount > $current_process->max_amount){
+                                } elseif($billReceive->amount > $current_process->max_amount) {
                                     $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
                                     $nextProcess = $approvalProcess[$nextPermission];
                                     $billReceive->status = 13;
                                     $notification_data['url'] = url('/bill-audit');
                                     $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for audit. Bill Invoice No. $billReceive->invoice_no";
                                     $comment = 'Audit Reviewer Approved And Sent For Audit Head Approval';
-                                }else{
+                                } else {
                                     $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+2];
                                     $nextProcess = $approvalProcess[$nextPermission];
                                     $billReceive->status = 7;
@@ -557,7 +559,7 @@ class BillAuditController extends Controller
                                     $comment = 'Approved And Sent For Finance Approval';
                                 }
 
-                            }else{
+                            } else {
                                 $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+2];
                                 $nextProcess = $approvalProcess[$nextPermission];
                                 $billReceive->status = 7;
@@ -610,18 +612,18 @@ class BillAuditController extends Controller
                                 'bill_recieve_id' =>  $billReceive->id,
                                 'status' => 2,
                                 'receive_status' => $bill_status,
-                                'comment' => isset($request->comment) ? $request->comment : ($request->status == 7 ? $comment : 'Rejected By Audit'),
+                                'comment' => isset($request->comment) ? $request->comment : ($request->status == BillReceive::STATUS_SENT_TO_FINANCE ? $comment : 'Rejected By Audit'),
                                 'date' => date('Y-m-d'),
                                 'created_by' => auth()->user()->id,
                                 'created_at' => date('Y-m-d H:i:s'),
                                 'notified_id' => $approval['notified_id']
                             ]);
-                            if($billReceive->status == 7 && $billReceive->bill_receive_type == 13)
+                            if($billReceive->status == BillReceive::STATUS_SENT_TO_FINANCE && $billReceive->bill_receive_type == 13)
                             {
                                 BTBChildInsurance::where('bill_rcv_id',$id)->update(['audit_status'=>1]);
                             }
 
-                            if($billReceive->status == 7 )
+                            if($billReceive->status == BillReceive::STATUS_SENT_TO_FINANCE )
                             {
                                 if (in_array($billReceive->bill_receive_type,[22])) {
                                     if($billReceive->subject->type == 'Internal') {
@@ -633,8 +635,8 @@ class BillAuditController extends Controller
                                             DB::rollback();
                                             return response()->json($data);
                                         }
-                                    }else{
-                                        $not_payable_bill_types = [1,58];
+                                    } else {
+                                        $not_payable_bill_types = [BillType::BILL_TYPE_TRANSPORT, BillType::BILL_TYPE_SERVICE_N_SUPPORT];
                                         $entry_cq = Entry::where('subject_id', $billReceive->id)->where('subject_type', 'Bill Payable');
                                         if(!$entry_cq->exists() && !in_array($billReceive->bill_receive_type, $not_payable_bill_types)){
                                             $journal = $this->billTrackingService->payable_create_journal($billReceive);
@@ -650,7 +652,7 @@ class BillAuditController extends Controller
                                 } else {
                                     if($billReceive->supplier_id)
                                     {
-                                        if($billReceive->bill_receive_type == 115){
+                                        if($billReceive->bill_receive_type == 115) {
                                             $mbm_bt = DB::table('mbm_bt.bill_type')->find($billReceive->bill_receive_type);
                                             $courir = DB::table('mbmcomm.setup_shipping_company_name')->find($billReceive->supplier_id);
                                             //payable journal
@@ -690,7 +692,7 @@ class BillAuditController extends Controller
 
                                             $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'COURIER BILL', $item_data, 135, 0, 0, 0, '', $json_data);
                                         } else {
-                                            $not_payable_bill_types = [1,58,94];
+                                            $not_payable_bill_types = [BillType::BILL_TYPE_TRANSPORT, BillType::BILL_TYPE_SERVICE_N_SUPPORT, 94];
                                             $entry_cq = Entry::where('subject_id', $billReceive->id)->where('subject_type', 'Bill Payable');
                                             if(!$entry_cq->exists() && !in_array($billReceive->bill_receive_type, $not_payable_bill_types)){
                                                 $journal = $this->billTrackingService->payable_create_journal($billReceive);
@@ -712,13 +714,13 @@ class BillAuditController extends Controller
                         }
 
                     }
-                }else{
-                    $billReceive->status = 6;
+                } else {
+                    $billReceive->status = BillReceive::STATUS_AUDIT_REJECTED;
                     $billReceive->update();
                     BillReceiveHistory::create([
                         'bill_recieve_id' =>  $billReceive->id,
                         'status' => 2,
-                        'receive_status' => 6,
+                        'receive_status' => BillReceive::STATUS_AUDIT_REJECTED,
                         'comment' => isset($request->comment) ? $request->comment : 'Rejected By Audit',
                         'date' => date('Y-m-d'),
                         'created_by' => auth()->user()->id,
@@ -727,27 +729,25 @@ class BillAuditController extends Controller
                 }
 
 
-                if(in_array($billReceive->status,[7,13]))
-                {
+                if(in_array($billReceive->status,[BillReceive::STATUS_SENT_TO_FINANCE, 13])) {
                     $data['type'] = 'success';
                     $data['message'] = "Approved";
-                }else{
+                } else {
                     $data['message'] = "Rejected";
                     $remove_journal = $this->billTrackingService->remove_previous_journal($billReceive);
-                    if($remove_journal['status'] == 'error')
-                    {
+                    if($remove_journal['status'] == 'error') {
                         DB::rollback();
                         $data['message'] = $remove_journal['message'];
                         return response()->json($data);
                     }
                 }
-            }else{
+            } else {
                 $causer = User::find($approval->causer_id);
                 $data['message'] = 'Bill already '.($approval->status == 1 ? 'approved by' : 'rejected by').' '.$causer->name.'. Please click refresh button.';
             }
-
+            DB::rollback();
             // dd('---');
-            DB::commit();
+            // DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
             $data['message'] = $th->getMessage();

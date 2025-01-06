@@ -422,7 +422,7 @@ class LedgerStatementController extends Controller
                             'date' => $entry->date,
                             'number' => $entry->number,
                             'code' => $entry->code,
-                            'notes' => $entry->notes,
+                            'notes' => $entry->purchaseOrder ? ucwords(str_replace('-', ' ', $entry->purchaseOrder->type)) : ($entry->items->first() && $entry->items->first()->narration ? $entry->items->first()->narration : $entry->notes),
                             'entry_type' => $entry->entryType->name,
                             'cost_center' => $cost_center,
                             'cost_center_code' => $cost_center_code,

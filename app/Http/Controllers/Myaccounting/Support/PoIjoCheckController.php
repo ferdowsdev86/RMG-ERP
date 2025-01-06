@@ -66,6 +66,10 @@ class PoIjoCheckController extends Controller
                     $getPoQuery->whereIn('po.id', $getPoIds);
                 }
 
+                if(!empty($request->po_ids)){
+                    $getPoQuery->whereIn('po.id', $request->po_ids);
+                }
+
                 if(!empty($request->po_date_from) && !empty($request->po_date_to)){
                     $getPoQuery->whereDate('po.po_date', '>=', $request->po_date_from)
                         ->whereDate('po.po_date', '<=', $request->po_date_to);
@@ -122,7 +126,7 @@ class PoIjoCheckController extends Controller
                         }elseif($po_price > $grn_price){
                             $q->grn_status = 'Partial';
                         }else{
-                            $q->grn_status = 'Wrong';
+                            $q->grn_status = 'Amount Mismatch';
                         }
                     }
                     if($q->type == '2'){
@@ -171,7 +175,7 @@ class PoIjoCheckController extends Controller
                     }elseif(round($q->grn_journal_amount) > 0){
                         $q->expense_status = 'Journal Missing';
                     }
-                    
+
                     $q->expense_journal_code = $getExpense[$q->po_id]->journal_code??null;
                     if($q->expense_journal_code == null || $q->expense_journal_code == ''){
                         $q->expense_journal_filter = ['(Blank)'];

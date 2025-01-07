@@ -115,7 +115,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     //Monthly Budget Report
     Route::get('monthly-budget','Myaccounting\MonthlyBudgetController@index');
     Route::post('monthly-budget-data','Myaccounting\MonthlyBudgetController@report_data');
-    
+
     //Only closing balance
     Route::get('trial-balance-with-balance','Myaccounting\TrialBalanceController@onlyWithClosingBalance');//->middleware('permission:trial-balance-with-balance|trial-balance-print|trial-balance-pdf|trial-balance-excel');
 
@@ -284,7 +284,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::post('bill-adjustment-data', 'Myaccounting\BillingAdjustmentController@dataTable');
     Route::post('bill-finance-status', 'Myaccounting\BillingAdjustmentController@updateFinanceStatus');
     Route::post('bill-info', 'Myaccounting\BillingAdjustmentController@bill_info');
-    
+
     Route::get('bill-monitoring', 'Myaccounting\ServiceBillingAdjustmentController@monitoring');
     Route::get('bill-monitoring-list', 'Myaccounting\ServiceBillingAdjustmentController@monitoringList');
 
@@ -350,6 +350,9 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     Route::resource('monthly-dollar-rate','Myaccounting\MonthlyDollarRateController');
     Route::get('monthly-dollar-rate-datatable','Myaccounting\MonthlyDollarRateController@dataTable');
+
+    Route::get('monthly-financial-analysis','Myaccounting\MonthlyFinancialAnalysisController@index');
+    Route::post('monthly-financial-analysis-data','Myaccounting\MonthlyFinancialAnalysisController@report_data');
 });
 Route::get('all-supplier-list', 'Myaccounting\VatTaxPaymentController@supplierList');
 
@@ -358,7 +361,7 @@ Route::group(['prefix' => 'accounting/supports', 'namespace' => 'Myaccounting\Su
     Route::get('po_ijo_check', 'PoIjoCheckController@index');
     Route::get('po_ijo_check_report', 'PoIjoCheckController@reports');
     Route::post('po_ijo_check_report_filter', 'PoIjoCheckController@filterPoIjos');
-    // bill monitoring 
+    // bill monitoring
     Route::get('bill-monitoring-check', 'ServiceBillMonitoringController@index');
     Route::get('bill-monitoring-report', 'ServiceBillMonitoringController@report');
     Route::post('bill-monitoring-report-filter', 'ServiceBillMonitoringController@filter');

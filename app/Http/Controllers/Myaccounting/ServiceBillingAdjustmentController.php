@@ -547,12 +547,13 @@ class ServiceBillingAdjustmentController extends BaseController{
                     ]);
                 }
 
+                //dd($request->payable_amount);
+                $journal = $this->billTrackingService->journal($billReceive, $approval, $request->cheque_type, $request->employee_id, $request);
+                //dd($journal);
                 if(in_array($billReceive->status,[8,9,14,15,16]))
                 {
                     $data['type'] = 'success';
                     $data['message'] = 'Status updated';
-                    $data['test'] = 2;
-                    $data['bstatus'] = $billReceive->status;
                     if($billReceive->status == 16)
                     {
                         if($billReceive->bill_receive_type == 13)
@@ -616,8 +617,6 @@ class ServiceBillingAdjustmentController extends BaseController{
                         }
 
                         $data['entry'] = isset($journal) ? $journal['entry'] : '';
-                        $data['test2'] = 1;
-                        $data['bstatus2'] = $billReceive->status;
                     }elseif (in_array($billReceive->status,[8,15])) {
                         $remove_journal = $this->billTrackingService->remove_previous_journal($billReceive);
                         if($remove_journal['status'] == 'error')
@@ -626,9 +625,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                             $data['message'] = $remove_journal['message'];
                             return response()->json($data);
                         }
-                    }
-
-                    $data['bstatus3'] = $billReceive->status;
+                    }                    
                 }else{
                     $data['message'] = 'Failed to update!';
                 }

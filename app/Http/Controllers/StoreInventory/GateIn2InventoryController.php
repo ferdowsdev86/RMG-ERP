@@ -561,7 +561,7 @@ class GateIn2InventoryController extends Controller
 
     public function getReport(Request $request)
     {
-        // try {
+        try {
             if (!$request->has('unit')) {
                 throw new UserDisplayableException("Please mention Unit.");
             }
@@ -1458,9 +1458,9 @@ class GateIn2InventoryController extends Controller
 
                 return response()->json($data);
             }
-        // } catch (Exception $e) {
-        //     return response()->json(['type' => 'error', 'message' => $e->getMessage()], 400);
-        // }
+        } catch (Exception $e) {
+            return response()->json(['type' => 'error', 'message' => $e->getMessage()], 400);
+        }
     }
 
     /**

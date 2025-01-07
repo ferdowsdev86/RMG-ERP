@@ -708,7 +708,7 @@ class BillTrackingService
                         if($billReceive->payment_method == 3){
                             array_push($item_data, [
                                 'cost_centre_id' => $cost_center,
-                                'chart_of_account_id' => $iouData ? $iouData->dr_coa_id : $billReceive->coa_id,
+                                'chart_of_account_id' => $iouData ? 229 : $billReceive->coa_id,
                                 'debit' => 0,
                                 'credit' => $billReceive->amount - $billReceive->payable_amount,
                                 'narration' => $iouData ? "IOU $iouData->iou_code Adjustment for ".$billReceive->bill->bill_type." bill Settlement ::  [Bill NO:: ".$billReceive->invoice_no."] Employee  ". $iouData->employee->name.' ['.$iouData->employee->associate_id.']' :

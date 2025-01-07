@@ -738,7 +738,7 @@ class EntryController extends Controller
                 'random_code' => $request->random_code
             ];
 
-            if(collect($items)->sum('debit') != collect($items)->sum('credit')){
+            if(number_format(collect($items)->sum('debit'),2,'.','') != number_format(collect($items)->sum('credit'),2,'.','')){
                 return response()->json([
                     'success' => false,
                     'message' => "Debit & Credit amount must be same"
@@ -748,7 +748,7 @@ class EntryController extends Controller
             $entry = saveLedgerEntries($entryType->id, $request->datetime, 1, $request->number, $request->notes, $items, getExchangeRates($request->currency_id, date('Y-m-d', strtotime($request->datetime)), date('H:i:s', strtotime($request->datetime)))['rate']->id, 1, $request->advance_category_id, $is_manual, $company->id,$optional_data);
 
             if(isset($entry['success']) && $entry['success']){
-                DB::commit();
+
 
                 if(isset($request->form_type) && $request->form_type == 'with_po'){
                     $purchaseOrder = PurchaseOrder::findOrFail($request->purchase_order_id);
@@ -953,7 +953,7 @@ class EntryController extends Controller
                             $v_credit = $request->credit[$gsi] ?? 0;
                             $op_balance = $opening_balance['balance'] ?? 0;
                             $closing_balance = (($v_debit * -1) + $v_credit) + $op_balance;
-                            
+
                             $qry = new SupplierLedgers;
                             $qry->supplier_id = (int) $request->general_supplier_id[$gsi];
                             $qry->supplier_payment_id = 0;
@@ -1126,6 +1126,7 @@ class EntryController extends Controller
                     }
                 }
 
+                DB::commit();
                 return response()->json([
                     'success' => true,
                     'message' => $entry['message'],

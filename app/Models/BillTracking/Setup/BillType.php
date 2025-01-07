@@ -20,6 +20,10 @@ class BillType extends Model
         'created_at', 'updated_at','deleted_at'
     ];
 
+
+    const BILL_TYPE_TRANSPORT = 1;
+    const BILL_TYPE_SERVICE_N_SUPPORT = 58;
+
     protected static $logAttributes = ['bill_type'];
     protected static $logName = 'bill_type';
     protected static $logOnlyDirty = true;

@@ -23,6 +23,15 @@
                                         <label :for="'transport_bill_type'">Bill Name</label>
                                     </div>
                                 </div>
+
+                                <div class="col-md-2 pb-0" v-if="parseInt(options.filter.bill_type_id) === 58">
+                                    <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                        <v-select v-model="options.filter.service_support_bill_type" id="service_support_bill_type" :options="attributes.service_support_bill_types"
+                                                    label="name" :reduce="(bill_type) => bill_type.id"
+                                                    placeholder="Choose Bill Name..."></v-select>
+                                        <label :for="'service_support_bill_type'">Service Support Bill Name</label>
+                                    </div>
+                                </div>
                                 <template v-if="options.filter.bill_type_id && parseInt(options.filter.bill_type_id) === 13">
                                     <div class="col-md-3 pb-0" style="position:relative;">
                                         <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
@@ -360,7 +369,7 @@
                 <div class="modal-content">
                     <div class="modal-header">
                         <a class="view prev_btn-job" @click="supplierInvoice = false" data-toggle="tooltip" data-dismiss="modal"
-                            data-placement="top" title="" data-original-title="Back to Consignment List">
+                            data-placement="top" title="" :data-original-title="modalTitle">
                             <i class="las la-chevron-right"></i>
                         </a>
                         <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{ modalTitle }}</h5>
@@ -391,6 +400,14 @@
                                                 label="name" :reduce="(bill_type) => bill_type.id"
                                                 placeholder="Choose Bill Name..."></v-select>
                                     <label :for="'transport_bill_type'">Bill Name</label>
+                                </div>
+                            </div>
+                            <div class="col-2 pb-0" v-if="parseInt(fields.bill_receive_type) === 58">
+                                <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                    <v-select v-model="fields.service_support_bill_type" id="service_support_bill_type" :options="attributes.service_support_bill_types"
+                                                label="name" :reduce="(bill_type) => bill_type.id"
+                                                placeholder="Choose Bill Name..."></v-select>
+                                    <label :for="'service_support_bill_type'">Service Support Bill Name</label>
                                 </div>
                             </div>
                             <div class="col-2 pb-0" v-if="fields.bill_receive_type && parseInt(billTypeList.find(item => parseInt(item.id) === parseInt(fields.bill_receive_type)).tt_rtgs) === 1">
@@ -1395,6 +1412,7 @@ export default {
                 invoice_no:"",
                 bill_receive_type: "",
                 transport_bill_type: "",
+                service_support_bill_type: "",
                 amount: "",
                 remarks: "",
                 commercial_invoice: [],
@@ -1581,6 +1599,7 @@ export default {
                     max_amount:'',
                     amount:'',
                     transport_bill_type:'',
+                    service_support_bill_type: '',
                     insurance_company_id:'',
                     vehicle_id:'',
                     tr_supplier_id:'',
@@ -1635,9 +1654,13 @@ export default {
 
         },
         "options.filter.bill_type_id": function () {
+            // console.log(this.options.filter.bill_type_id);
             this.getDataLoad();
         },
         "options.filter.transport_bill_type": function () {
+            this.getDataLoad();
+        },
+        "options.filter.service_support_bill_type": function () {
             this.getDataLoad();
         },
         "options.filter.vehicle_id": function () {
@@ -1913,6 +1936,7 @@ export default {
                 id: "",
                 bill_receive_type: "",
                 transport_bill_type: "",
+                service_support_bill_type: "",
                 department_id: "",
                 iou_id: "",
                 iou_adjust:1,
@@ -2033,6 +2057,7 @@ export default {
             this.fields.bill_of_date = data.bill_of_date;
             this.fields.bill_receive_type = parseInt(data.bill_receive_type);
             this.fields.transport_bill_type = parseInt(data.transport_bill_type);
+            this.fields.service_support_bill_type = parseInt(data.service_support_bill_type);
             this.fields.department_id = data.department_id;
             this.fields.unit_id = parseInt(data.unit_id);
             // this.fields.coa_id = parseInt(data.coa_id);
@@ -2362,6 +2387,9 @@ export default {
             this.options.filter.supplier_id =  '';
             if(this.options.filter.bill_type_id !== '1'){
                this.options.filter.transport_bill_type = '';
+            }
+            if(this.options.filter.bill_type_id !== '58'){
+               this.options.filter.service_support_bill_type = '';
             }
             if(this.options.filter.bill_type_id == '13'){
                 this.insurance_search = true;

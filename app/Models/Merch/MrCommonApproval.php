@@ -19,6 +19,9 @@ class MrCommonApproval extends Model
 
     CONST STATUS_TO_APPROVAL = 5;
 
+
+    const STATUS_APPROVED = 1;
+
     public function process_details()
     {
         return $this->belongsTo(ApprovalProcessDetails::class,'process_id','id');

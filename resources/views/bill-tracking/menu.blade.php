@@ -62,6 +62,11 @@ $segment4 = request()->segment(4);
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'bill_type') active @endif">
                     <a href="{{ url('bill_tracking/setup/bill_type') }}"><i class="fa fa-file-text" aria-hidden="true"></i>Bill Type</a>
                 </li>
+                <li class="@if ($segment2 == 'setup' && $segment3 == 'service_support_bill_types') active @endif">
+                    <a href="{{ url('bill_tracking/setup/service_support_bill_types') }}">
+                        <i class="fa fa-file-text" aria-hidden="true"></i>Service & Support Bill Types
+                    </a>
+                </li>
                 @endif
             </ul>
         </li>

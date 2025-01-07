@@ -23,8 +23,8 @@
 
             </ul>
         </div>
-        <bill-approval  :attributes="{{ json_encode($data) }}" />
 
+        <bill-approval :attributes="{{ json_encode($data) }}" />
     </div>
 </div>
 @endsection

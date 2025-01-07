@@ -23,8 +23,8 @@
 
             </ul>
         </div>
-        <bill-audit  :attributes="{{ json_encode($data) }}" />
-
+        
+        <bill-audit :attributes="{{ json_encode($data) }}" />
     </div>
 </div>
 @endsection

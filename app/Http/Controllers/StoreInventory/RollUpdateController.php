@@ -480,6 +480,7 @@ class RollUpdateController extends Controller
                     'w.shrinkage_width',
                     'f.wash_shrinkage_status',
                     'f.aw_clr_id',
+                    'f.gi_clr_id',
                     'f.total_point',
                     'f.avg_point',
                     'f.fabric_length',
@@ -490,6 +491,7 @@ class RollUpdateController extends Controller
                     'f.total_fourth_pt',
                     'f.stl_id',
                     'f.order_id',
+                    'f.gi_order_id',
                     'f.po_id',
                     'f.cutable_width',
                     'f.roll_no_year_month',
@@ -583,10 +585,12 @@ class RollUpdateController extends Controller
 
                 $data[$roll->roll_no]['style'] = !is_null($roll->stl_id) && isset($styles[$roll->stl_id]) ? $styles[$roll->stl_id]['stl_no'] : 'N/a';
                 $data[$roll->roll_no]['order'] = !is_null($roll->order_id) && isset($orders[$roll->order_id]) ? $orders[$roll->order_id]['order_code'] : 'N/a';
+                $data[$roll->roll_no]['gi_order'] = !is_null($roll->gi_order_id) && isset($orders[$roll->gi_order_id]) ? $orders[$roll->gi_order_id]['order_code'] : 'N/a';
                 $data[$roll->roll_no]['article'] = !is_null($roll->art_id)
                     && isset($articles[$roll->art_id])
                     ? $articles[$roll->art_id]->art_name : 'N/a';
                 $data[$roll->roll_no]['after_color_grp'] = !is_null($roll->aw_clr_id) && isset($colors[$roll->aw_clr_id]) ? $colors[$roll->aw_clr_id]->clr_name . '(' . $colors[$roll->aw_clr_id]->clr_addt_name . ')' : 'N/a';
+                $data[$roll->roll_no]['gi_color'] = !is_null($roll->gi_clr_id) && isset($colors[$roll->gi_clr_id]) ? $colors[$roll->gi_clr_id]->clr_name . '(' . $colors[$roll->gi_clr_id]->clr_addt_name . ')' : 'N/a';
 
                 $data[$roll->roll_no]['inv_qty'] = isset($rollOnInventories[$roll->roll_no]) ? $rollOnInventories[$roll->roll_no]->qty : 0;
                 $data[$roll->roll_no]['inv_remaining_qty'] = isset($rollOnInventories[$roll->roll_no]) ? $rollOnInventories[$roll->roll_no]->remaining_qty : 0;

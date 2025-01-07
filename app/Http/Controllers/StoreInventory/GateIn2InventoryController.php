@@ -648,8 +648,16 @@ class GateIn2InventoryController extends Controller
                     ->whereIn('f.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_CLAIMED, FabricColorRoll::FABRIC_REPLACE])
                     ->where('f.unit_id', $request->unit);
 
-                if (isset($request->search) && isset(json_decode($request->search)->challan_no)) {
-                    $data = $data->where('gi.challan_no', 'LIKE', '%'.json_decode($request->search)->challan_no.'%');
+                // if (isset($request->search) && isset(json_decode($request->search)->challan_no)) {
+                //     $data = $data->where('gi.challan_no', 'LIKE', '%'.json_decode($request->search)->challan_no.'%');
+                // }
+
+                if (isset($request->search)) {
+                    $search = is_array($request->search) ? json_encode($request->search) : $request->search;
+                
+                    if (isset(json_decode($search)->challan_no)) {
+                        $data = $data->where('gi.challan_no', 'LIKE', '%' . json_decode($search)->challan_no . '%');
+                    }
                 }
                     // ->where('f.gi_id', 6740);
                 // ->whereIn('f.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE]);

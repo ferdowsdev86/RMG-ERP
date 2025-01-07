@@ -231,7 +231,7 @@ export default {
     methods:{
         RemoveComma()
         {
-            this.fields.acceptance_comm = parseFloat(String(this.fields.acceptance_comm).replace(/,/g, ""));
+            this.fields.acceptance_comm = this.fields.acceptance_comm.replace(/,/g,"");
         },
         update(){
             if(this.btnDisable)

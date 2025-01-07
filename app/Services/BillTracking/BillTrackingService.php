@@ -711,8 +711,7 @@ class BillTrackingService
                                 'chart_of_account_id' => $iouData ? 229 : $billReceive->coa_id,
                                 'debit' => 0,
                                 'credit' => $billReceive->amount - $billReceive->payable_amount,
-                                'narration' => $iouData ? "IOU $iouData->iou_code Adjustment for ".$billReceive->bill->bill_type." bill Settlement ::  [Bill NO:: ".$billReceive->invoice_no."] Employee  ". $iouData->employee->name.' ['.$iouData->employee->associate_id.']' :
-                                    $billReceive->bill->bill_type." bill Settlement :: ".$billReceive->acc_head->name." [Bill NO:: ".$billReceive->invoice_no."]",
+                                'narration' => '',
                                 'type' => 'Bill Settlement',
                                 'source' => $billReceive->id,
                             ]);

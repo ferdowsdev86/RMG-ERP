@@ -41,13 +41,18 @@ class ProfitLossReportController extends Controller
             2 => 0.614539987,
             3 => 0.066151905
         ];
+        $export_freight_insurance_charge_unit_ratio = [
+            1=> 0.6,
+            2=>0.4
+        ];
         $other_charges_ledger_codes = [501010311,5020204,501010349,5020214,
-        501010321,5020213,501010338,5020215];
+        501010321,501010341,501010338,5020215];
+        $export_freight_insurance_ledger_codes = [5020213,5020237];
         list($unit_pct_ratio,$unit_mkt_pct_ratio,$foreign_employee_ids,$common_mkt_employee_ids,
         $commonLocationIds,$excludeEmployeeIds,$hr_common_monthly_salary,$hr_mkt_monthly_salary,
         $common_transactions,$fcl2_transactions,
-        $foreign_employee_salary,$bank_charge_transaction,$other_charge_transactions) = [
-             [],[],[],[],[],[],[],[],[],[],[],[],[]
+        $foreign_employee_salary,$bank_charge_transaction,$other_charge_transactions,$export_freight_insurance_charge_transactions) = [
+             [],[],[],[],[],[],[],[],[],[],[],[],[],[]
         ];
 
         $month_year_rates = DB::table('pms.monthly_dollar_rates')
@@ -133,6 +138,7 @@ class ProfitLossReportController extends Controller
             ];
             $expense_ledgers = $expense_ledgers->whereNotIn('account_group_id',[191,205,219])->merge($bank_ledgers);
             $other_charge_ledger_ids = $expense_ledgers->whereIn('code',$other_charges_ledger_codes)->pluck('id')->toArray();
+            $export_freight_insurance_charge_ledger_ids = $expense_ledgers->whereIn('code',$export_freight_insurance_ledger_codes)->pluck('id')->toArray();
 
             $bank_charge_transaction = DB::table('pms.entry_items as ei')
             ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
@@ -164,6 +170,26 @@ class ProfitLossReportController extends Controller
             ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")
             ->get()
             ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
+
+            $export_freight_insurance_charge_transactions = DB::table('pms.entry_items as ei')
+            ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+            ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
+            ->selectRaw("
+                ei.chart_of_account_id as id,cc.hr_unit_id,CASE WHEN e.buyer_id = 68 THEN 'LEVIS' ELSE 'OTHERS' END as buyer,
+                DATE_FORMAT(e.date, '%b-%y') as month,
+                IF(ei.debit_credit = 'D', ei.amount, -ei.amount) as amount
+            ")
+            ->whereIn('ei.chart_of_account_id', $export_freight_insurance_charge_ledger_ids)
+            ->whereBetween('e.date', [$startDate, $endDate])
+            ->get()
+            ->groupBy('id')->map(function($q) use ($unit_id,$export_freight_insurance_charge_unit_ratio){
+                return $q->groupBy('month')->map(function($m) use ($unit_id,$export_freight_insurance_charge_unit_ratio){
+                    return [
+                        'levis' => $m->where('buyer','LEVIS')->sum('amount') * ($export_freight_insurance_charge_unit_ratio[$unit_id] ?? 0),
+                        'unit_wise_data' => $m->where('buyer','<>','LEVIS')->where('hr_unit_id',$unit_id)->sum('amount')
+                    ];
+                })->all();
+            })->all();
 
             $unit_pct_ratio = DB::table('pms.unit_wise_salary_ratio')->selectRaw("ratio_pct/100 as pct, unit_id")->get()->pluck('pct','unit_id')->toArray();
             $unit_mkt_pct_ratio = DB::table('pms.unit_wise_mkt_team_salary_ratio')->selectRaw("ratio_pct/100 as pct, unit_id")->get()->pluck('pct','unit_id')->toArray();
@@ -214,8 +240,8 @@ class ProfitLossReportController extends Controller
         $month_wise_total_expense = [];
         $expense_heads = $expense_ledgers->groupBy('expense_group_id')->map(function ($group) use ($months, $transactions,$unit_id,
         $unit_pct_ratio,$unit_mkt_pct_ratio,$foreign_employee_ids,$excludeEmployeeIds,$foreign_employee_salary,$month_year_rates,
-        $common_transactions,$fcl2_transactions,$bank_charge_transaction,$hr_common_monthly_salary,$hr_mkt_monthly_salary,$other_charges_ledger_codes,
-        $other_charge_transactions,$other_charges_unit_ratio,$request) {
+        $common_transactions,$fcl2_transactions,$bank_charge_transaction,$hr_common_monthly_salary,$hr_mkt_monthly_salary,$other_charges_ledger_codes,$export_freight_insurance_ledger_codes,
+        $other_charge_transactions,$export_freight_insurance_charge_transactions,$other_charges_unit_ratio,$request) {
             $group_data = $group->first();
             $expense_head = [
                 'id' => $group_data->expense_group_id == 0 ? 1000 : $group_data->expense_group_id,
@@ -318,6 +344,9 @@ class ProfitLossReportController extends Controller
                             }elseif (in_array($ledger->code,$other_charges_ledger_codes)) {
                                 $ledger_expense_amount = isset($transactions[$gkey]->amount) ? $transactions[$gkey]->amount : 0;
                                 $total_expense_amount = $ledger_expense_amount * ($other_charges_unit_ratio[$unit_id] ?? 0);
+                                $expense_amount = $month['rate'] > 0 ? round($total_expense_amount / $month['rate']) : 0;
+                            }elseif (in_array($ledger->code,$export_freight_insurance_ledger_codes)) {
+                                $total_expense_amount = ($export_freight_insurance_charge_transactions[$ledger->id][$month['month_year']]['levis'] ?? 0) + ($export_freight_insurance_charge_transactions[$ledger->id][$month['month_year']]['unit_wise_data'] ?? 0);
                                 $expense_amount = $month['rate'] > 0 ? round($total_expense_amount / $month['rate']) : 0;
                             }else{
                                 $common_expense = isset($common_transactions[$gkey]->amount) ? $common_transactions[$gkey]->amount : 0;

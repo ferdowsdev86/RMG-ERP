@@ -648,8 +648,16 @@ class GateIn2InventoryController extends Controller
                     ->whereIn('f.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_CLAIMED, FabricColorRoll::FABRIC_REPLACE])
                     ->where('f.unit_id', $request->unit);
 
-                if (isset($request->search) && isset(json_decode($request->search)->challan_no)) {
-                    $data = $data->where('gi.challan_no', 'LIKE', '%'.json_decode($request->search)->challan_no.'%');
+                // if (isset($request->search) && isset(json_decode($request->search)->challan_no)) {
+                //     $data = $data->where('gi.challan_no', 'LIKE', '%'.json_decode($request->search)->challan_no.'%');
+                // }
+
+                if (isset($request->search)) {
+                    $search = is_array($request->search) ? json_encode($request->search) : $request->search;
+                
+                    if (isset(json_decode($search)->challan_no)) {
+                        $data = $data->where('gi.challan_no', 'LIKE', '%' . json_decode($search)->challan_no . '%');
+                    }
                 }
                     // ->where('f.gi_id', 6740);
                 // ->whereIn('f.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE]);
@@ -2909,7 +2917,7 @@ class GateIn2InventoryController extends Controller
 
             $inventory = DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $rolls)->get();
 
-            $redusableStock = $inventory->sum('qty');
+            $redusableStock = $inventory->sum('remaining_qty');
 
             $stock = DB::table('mbm_store_inventory.st_stocks')->select('qty', 'receive_qty', 'stock')->where('id', $request->stock_id)->first();
             DB::table('mbm_store_inventory.st_stocks')->where('id', $request->stock_id)->update([
@@ -2917,7 +2925,32 @@ class GateIn2InventoryController extends Controller
                 'receive_qty' => (float)$stock->qty - (float)$redusableStock,
             ]);
 
-            DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $rolls)->delete();
+            $fabricRolls = DB::table('mbm_store_inventory.fabric_color_rolls')
+                ->select('id', 'roll_no', 'inv_yds', 'act_yds', 'inv_mtr', 'ref_inv_yds', 'ref_act_yds')
+                ->whereIn('roll_no', $rolls)->get()->keyBy('roll_no');
+
+            $inventoryWithKey = $inventory->keyBy('roll');
+            $deletableRolls = [];
+            
+            $fabricRolls->map(function ($roll) use ($inventoryWithKey, &$deletableRolls) {
+                // the roll in inventory
+                $remainingQty = $inventoryWithKey[$roll->roll_no]->remaining_qty;
+                if ($remainingQty > 0) { // if remaining qty is greater than 0, it can be unbin
+                    $deletableRolls[] = $roll->roll_no;
+                    if ((float)$roll->inv_yds != (float)$remainingQty) { // if inprocess and remaining qty is not matched update the new remaining on inprocess
+                        DB::table("mbm_store_inventory.fabric_color_rolls")->where("id", $roll->id)->update([
+                            "inv_yds" => (float)$remainingQty,
+                            "inv_mtr" => (float)$remainingQty * 0.9144,
+                            "ref_inv_yds" => (float)$roll->inv_yds,
+                            "ref_act_yds" => (float)$roll->act_yds == 0 ? NULL : (float)$roll->act_yds,
+                        ]);
+                    }
+                }
+            });
+
+            if (count($deletableRolls) > 0) {
+                DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $deletableRolls)->delete();
+            }
 
             DB::commit();
 

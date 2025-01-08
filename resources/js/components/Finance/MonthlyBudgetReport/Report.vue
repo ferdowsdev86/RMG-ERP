@@ -344,16 +344,20 @@ export default {
     },
     props: ['units'],
     created() {
-        this.fields.to_date = moment().format('YYYY-MM-DD');
-        this.fields.from_date = moment(this.fields.to_date).subtract(5, 'months').startOf('month').format('YYYY-MM-DD');
-        this.fields.currency = 'USD';
-        this.month = moment().format('YYYY-MM');
+       this.defaultSetValue();
     },
     mounted() {
         this.fields.unit_id = -1;
     },
 
     methods: {
+        defaultSetValue()
+        {
+            this.fields.to_date = moment().format('YYYY-MM-DD');
+            this.fields.from_date = moment(this.fields.to_date).subtract(5, 'months').startOf('month').format('YYYY-MM-DD');
+            this.fields.currency = 'USD';
+            this.month = moment().format('YYYY-MM');
+        },
         async getData() {
             let flag = false;
             if(!this.fields.unit_id)
@@ -386,7 +390,14 @@ export default {
         },
 
         refreshTable() {
-            this.fields.unit_id = null;
+            this.fields = {
+                unit_id: -1,
+                from_date:'',
+                to_date:'',
+                currency: '',
+                show_ledger:false
+            };
+            this.defaultSetValue();
             this.report_data = {};
         },
         getFromDate()

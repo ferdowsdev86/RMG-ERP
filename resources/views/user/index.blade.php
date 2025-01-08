@@ -63,7 +63,7 @@
                         @if($user->employee)
                         <p class="mb-0">
                            {{ $user->employee->designation['hr_designation_name']??''}}</p>
-                        <p class="mb-0">Joined 
+                        <p class="mb-0">Joined
                             <!-- {{ $user->employee['as_doj']->diffForHumans() }} -->
                             {{ $user->employee['as_doj']->diffForHumans(['parts' => 3,'join' => ', ']) }}
                         </p>
@@ -479,18 +479,20 @@
                                                         </a>
                                                     </div>
 
-                                                    <div class="col-sm-25  ml-4 mr-0">
-                                                        <a href="{{ url('mkt/style-sample/list') }}">
+                                                    <div class="col-sm-25 ml-4 mr-0">
+                                                        <a href="{{ url('accounting/monthly-financial-analysis') }}">
                                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                                                <div class="feature-i-small iq-bg-warning d-block mauto custom-menu-item-mobile">
-                                                                <i class="las la-tshirt"></i>
-                                                                </div>
-                                                                <div class="feature-icon-small">
-                                                                    <h5>MKT Sample</h5>
-                                                                </div>
+                                                            <div class="feature-i-small iq-bg-success d-block mauto custom-menu-item-mobile">
+                                                                <i class="las la-chart-pie"></i>
+                                                            </div>
+                                                            <div class="feature-icon-small">
+                                                                <h5>Monthly Financial Analysis</h5>
+                                                            </div>
                                                             </div>
                                                         </a>
                                                     </div>
+
+
                                                     <div class="col-sm-25 ml-4 mr-0">
                                                         <a href="{{ url('production/management-reports/builder') }}">
                                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
@@ -500,6 +502,18 @@
                                                             <div class="feature-icon-small">
                                                                 <h5>Production Management Report</h5>
                                                             </div>
+                                                            </div>
+                                                        </a>
+                                                    </div>
+                                                    <div class="col-sm-25  ml-4 mr-0">
+                                                        <a href="{{ url('mkt/style-sample/list') }}">
+                                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                                <div class="feature-i-small iq-bg-warning d-block mauto custom-menu-item-mobile">
+                                                                <i class="las la-tshirt"></i>
+                                                                </div>
+                                                                <div class="feature-icon-small">
+                                                                    <h5>MKT Sample</h5>
+                                                                </div>
                                                             </div>
                                                         </a>
                                                     </div>
@@ -590,7 +604,8 @@
                        </div>
                       </div>
                     @else
-                      @if($user->canany(['Salary Report', 'Manage Search Report', 'Commercial Reports', 'Store Search Reports', 'Manage Production Dashboard', 'Manage Document Report', 'Bill Tracking Reports', 'Skill Matrix Search Report']))
+                      @if($user->canany(['Salary Report', 'Manage Search Report', 'Commercial Reports', 'Store Search Reports', 'Manage Production Dashboard',
+                      'Manage Document Report', 'Bill Tracking Reports', 'Skill Matrix Search Report','Monthly Financial Analysis']))
                       <div class="col-lg-12">
                        <div class="iq-card m-0">
                           {{-- <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -757,6 +772,20 @@
                                         </a>
                                       </div>
                                       @endif
+                                      @if($user->can('Monthly Financial Analysis'))
+                                      <div class="col-md-4 col-sm-25 ml-4 mr-0">
+                                        <a href="{{ url('accounting/monthly-financial-analysis') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                <div class="feature-i-small iq-bg-primary d-block mauto custom-menu-item-mobile">
+                                                    <i class="las la-chart-pie"></i>
+                                                </div>
+                                                <div class="feature-icon-small">
+                                                    <h5>Monthly Financial Analysis</h5>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </div>
+                                    @endif
 
                                     </div>
                                   </div>
@@ -1460,10 +1489,10 @@
             {
                 console.log(window.innerWidth)
                 console.log('Mobile');
-                
+
                 const menu_items = document.querySelectorAll(".custom-menu-item-mobile")
                 menu_items.forEach(item => {
-              
+
                   item.classList.add('d-block');
                   item.classList.add('mauto');
                   item.classList.add('text-center');
@@ -1474,18 +1503,18 @@
                     parentWithMyClass.classList.add("m-1")
                     parentWithMyClass.classList.add("text-center")
                   }
-                  
+
                   const parentWithMyClass_card = item.closest(".iq-card");
                   if (parentWithMyClass_card){
                     parentWithMyClass_card.classList.replace("m-0", "m-4");
                   }
-                  
+
                 });
 
                 const colElements = document.querySelectorAll('.col-sm-25');
-                
+
                 colElements.forEach(item => {
-                  
+
                   item.classList.remove('ml-4');
                   item.classList.remove('mr-0');
                   item.classList.add("m-1");
@@ -1497,7 +1526,7 @@
 
                   item.style.minWidth = `${ItemDimension}px`;
                   item.style.maxWidth = `${ItemDimension}px`;
-                  
+
                   item.querySelector('div').style.height = `100%`;
 
                   // item.querySelector('div').style.minHeight = `${item.offsetHeight}px`;

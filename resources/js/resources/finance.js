@@ -25,5 +25,6 @@ Vue.component('po-ijo-support', require('./../components/Finance/Support/PoIjo.v
 Vue.component('bill-monitoring-support', require('./../components/Finance/Support/BillMonitoring.vue').default);
 
 Vue.component('profit-loss-report', require('./../components/Finance/MonthlyBudgetReport/Report.vue').default);
+Vue.component('monthly-financial-analysis', require('./../components/Finance/MonthlyFinancialAnalysis/Index.vue').default);
 Vue.component('monthly-dollar-rate', require('./../components/Finance/Setup/MonthlyDollarRate.vue').default);
 

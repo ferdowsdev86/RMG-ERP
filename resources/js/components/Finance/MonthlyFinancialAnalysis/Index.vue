@@ -3,7 +3,7 @@
         <div class="panel">
             <div class="panel-body">
                 <div class="row">
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <div class="form-group has-float-label select-search-group has-required">
                             <label for="unit"> Unit </label>
                             <div class="custom-input-div">
@@ -15,7 +15,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-2 offset-md-2">
+                    <div class="col-md-2">
                         <div class="form-group has-float-label">
                             <input type="month" v-model="month" id="month" @change="getFromDate" class="form-control">
                             <label for="month">Month</label>
@@ -32,7 +32,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-1">
+                    <div class="col-md-1 offset-md-4">
                         <button type="button" class="btn btn-sm btn-outline-success mr-3" title="Show Chart" @click="showChart(true)" :class="show_chart === true ? 'active' : ''"><i class="las la-chart-pie"></i></button>
                         <button type="button" class="btn btn-sm btn-outline-success" title="Show Table" @click="showChart(false)" :class="show_chart === false ? 'active' : ''"><i class="las la-table"></i></button>
 

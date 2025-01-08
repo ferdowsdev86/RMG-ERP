@@ -11,13 +11,16 @@ use App\Models\BillTracking\BillReceive;
 use App\Models\PmsModels\EmployeeLedger;
 use App\Models\PmsModels\Accounts\Entry;
 use App\Models\PmsModels\Accounts\EntryItem;
+use App\Services\Finance\FinanceService;
 
 class EmployeeLedgerController extends BaseController
 {
     protected $model;
-    public function __construct(EmployeeLedger $model)
+    protected $financeService;
+    public function __construct(EmployeeLedger $model, FinanceService $financeService)
     {
         $this->model = $model;
+        $this->financeService = $financeService;
         ini_set('zlib.output_compression', 1);
     }
 
@@ -26,14 +29,27 @@ class EmployeeLedgerController extends BaseController
         $tbl = request()->has('tbl') ? request()->tbl : '';
         $limit = request()->has('limit') ? request()->limit : '';
         if($tbl){
-            $qry = DB::table($tbl)->whereNotIn('entry_id', function ($query) {
+            // $br = BillReceive::where('cost_center', 0)->select('id', 'department_id', 'unit_id')->limit(50)->get();
+            // foreach($br as $b){
+            //     $cost_center = $this->financeService->cost_center_by_unit_dept($b->unit_id, $b->department_id);
+            //     $cost_center = $cost_center ? $cost_center->id : null;
+            //     BillReceive::whereId($b->id)->update([
+            //         'cost_center' => $cost_center
+            //     ]);
+            // }
+            
+            // return 1;
+
+            $qry = DB::table($tbl)->where('entry_id', '>', 0)->whereNotIn('entry_id', function ($query) {
                 $query->select('id')->from('pms.entries');
             })
             ->limit($limit)
+            ->latest()
             ->pluck('entry_id');
-            return $qry;
             //26026
             $arr = [];
+            //$qry = [];
+            $sl = 0;
             for($i = 0; $i < count($qry); $i++){
                 $dt2 = false;
                 $dt = DB::table('pms_27.entries')->where('id', $qry[$i])->first();
@@ -102,9 +118,10 @@ class EmployeeLedgerController extends BaseController
                     }
                     
                     DB::table('pms.entry_items')->insert($d);    
+                    $sl++;
                 }
             }
-            return $qry;
+            return $sl;
         }
 
         $data['title'] = 'Employee Ledger';

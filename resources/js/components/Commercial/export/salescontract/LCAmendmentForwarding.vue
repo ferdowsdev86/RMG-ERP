@@ -203,17 +203,17 @@
                                                <table class="table table-bordered border-black amend" style="width:100%;">
                                                     <tbody>
                                                         <tr>
-                                                            <th style="text-align:center;">{{ report_data.lc_contract_type === 'ELC' ? 'Export LC No.' : 'Sales Contract No' }}</th>
-                                                            <th style="text-align:center;" v-if="report_data.amend_no === '0'">Date</th>
-                                                            <th style="text-align:center;" v-if="report_data.amend_no !== '0'">AM No</th>
-                                                            <th style="text-align:center;">Buyer Name</th>
-                                                            <th style="text-align:center;" v-if="report_data.amend_no !== '0'">
+                                                            <td style="text-align:center;font-weight: bold;">{{ report_data.lc_contract_type === 'ELC' ? 'Export LC No.' : 'Sales Contract No' }}</td>
+                                                            <td style="text-align:center;font-weight: bold;" v-if="report_data.amend_no === '0'">Date</td>
+                                                            <td style="text-align:center;font-weight: bold;" v-if="report_data.amend_no !== '0'">AM No</td>
+                                                            <td style="text-align:center;font-weight: bold;">Buyer Name</td>
+                                                            <td style="text-align:center;font-weight: bold;" v-if="report_data.amend_no !== '0'">
                                                             <template v-if="fields.reason === 'lsd'">Last Shipment Date</template>
                                                             <template v-else-if="fields.reason === 'expiry_date'">Expiry Date</template>
                                                             <template v-else-if="fields.reason === 'remarks'">Description</template>
                                                             <template v-else>{{ report_data.inc_dec }}</template>
-                                                            </th>
-                                                            <th style="text-align:center;">{{ report_data.lc_contract_type === 'ELC' ? 'LC Value' : 'Total Amount' }}</th>
+                                                            </td>
+                                                            <td style="text-align:center;font-weight: bold;">{{ report_data.lc_contract_type === 'ELC' ? 'LC Value' : 'Total Amount' }}</td>
                                                         </tr>
                                                         <tr>
                                                             <td style="text-align:center;">{{ report_data.lc_contract_no }}</td>
@@ -242,13 +242,12 @@
                                                <template v-if="report_data.file_previous_all_sales_contracts.length > 0">
                                                 <p>Also include the previous update Sales Contract as below: File No. {{ report_data.file_no }}</p>
                                                     <table class="table table-bordered table-sm" style="width: 100%;">
-
                                                         <tbody>
                                                             <tr>
-                                                                <th style="text-align: center;">Sales Contract No</th>
-                                                                <th style="text-align: center;">AM No</th>
-                                                                <th style="text-align: center;">Buyer Name</th>
-                                                                <th style="text-align: center;">Total Amound</th>
+                                                                <td style="text-align: center;font-weight: bold;">Sales Contract No</td>
+                                                                <td style="text-align: center;font-weight: bold;">AM No</td>
+                                                                <td style="text-align: center;font-weight: bold;">Buyer Name</td>
+                                                                <td style="text-align: center;font-weight: bold;">Total Amound</td>
                                                             </tr>
                                                             <tr v-for="(sc,i) in report_data.file_previous_all_sales_contracts" :key="i">
                                                                 <td style="text-align: center;">{{ sc.lc_contract_no }}</td>

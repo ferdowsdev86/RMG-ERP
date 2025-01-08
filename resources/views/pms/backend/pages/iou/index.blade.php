@@ -149,7 +149,7 @@
         <div class="page-content">
             <div class="panel panel-info">
                 
-                <div class="panel-body table-responsive">
+                <div class="panel-body table-responsive panel-mobile">
                     <table id="dataTable" class="table table-bordered table-sm dtable custom-tbl results-data-table" style="width:100%;">
                         <thead>
                             <tr>
@@ -172,7 +172,7 @@
                     </table>
                     
                 </div>
-                <div id="result-data-cards-mobile">
+                <div id="result-data-cards-mobile" class="m-3">
                 </div>
             </div>
         </div>
@@ -482,8 +482,14 @@ $(document).ready(function(){
 
                 const cardContainer = customMobileTable(document.body.innerHTML);
                 document.querySelector('.results-data-table').style.display = 'none';
-                // $("#result-data-cards-mobile").empty().html(cardContainer.innerHTML);
+                $("#result-data-cards-mobile").empty().html(cardContainer.innerHTML);
                 
+                const panelMob = document.querySelectorAll('.panel-mobile');
+                panelMob.forEach(item => {
+                    item.classList.remove('table-responsive');
+                    // item.classList.add('p-0 m-0');
+                })
+
                 const filterRows = document.querySelectorAll('.custom-mobile');
                 filterRows.forEach(item => {
                     item.classList.remove('col-sm-12','col-md-6');
@@ -521,8 +527,8 @@ $(document).ready(function(){
                         //     parentElement.classList.remove('float-right');
                         //     parentElement.classList.add('float-left');
                         // }
-                        const cardDiv = item.closest('.row')
-                        cardDiv.appendChild(cardContainer);
+                        // const cardDiv = item.closest('.row')
+                        // cardDiv.appendChild(cardContainer);
 
                         item.classList.remove('btn-sm');
                         item.classList.add('btn-lg');
@@ -931,7 +937,7 @@ function customMobileTable(response) {
     const emptyTable = doc.querySelector('.dataTables_empty');
     if (emptyTable) {
         const layoutContainer = doc.createElement('div');
-        layoutContainer.className = 'row-container iq-card iq-card-body text-center';
+        layoutContainer.className = 'row-container iq-card iq-card-body text-center m-2';
         layoutContainer.style.boxShadow = '0px 0px 5px rgba(0, 0, 0, 0.2)';
         layoutContainer.appendChild(emptyTable);
         tableContainer.appendChild(layoutContainer);
@@ -939,7 +945,7 @@ function customMobileTable(response) {
     }
     
     tables.forEach(table => {
-        table.classList.add('table-responsive');
+        // table.classList.add('table-responsive');
         // const rows = table.querySelectorAll(':scope > tr');
         const rows = table.querySelectorAll(':scope > tbody > tr, :scope > tr');
         const headers = table.querySelectorAll(':scope > thead > tr');

@@ -261,9 +261,7 @@
                         link.setAttribute('data-target', '#editModal');
                         link.setAttribute('data-id', ID);
                     }
-                    if (link.href.includes('history')) {
-                        console.log(link.href);
-                    }
+
                 });
 
 

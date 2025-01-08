@@ -205,7 +205,7 @@ class PurchaseController extends BaseController
                     $actions .=' <a target="_blank" href="'.route('pms.billing-audit.po.history',$values->id).'"  title="PO History" class="btn btn-xs btn-info m-1"><i class="las la-user-clock"></i></a>';
                     if($values->service_stage == 0 || $values->service_stage == 1)
                     {
-                        $actions .=' <a href="javascript::void(0);" data-id="'.$values->id.'" data-po="'.$values->reference_no.'" data-status="'.$values->service_stage.'" title="Update Service Status" class="btn btn-xs btn-primary m-1 service_stage"><i class="fa fa-tasks"></i></a>';
+                        $actions .=' <a href="javascript:void(0);" data-id="'.$values->id.'" data-po="'.$values->reference_no.'" data-status="'.$values->service_stage.'" title="Update Service Status" class="btn btn-xs btn-primary m-1 service_stage"><i class="fa fa-tasks"></i></a>';
                     }
                     return $actions;
 

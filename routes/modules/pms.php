@@ -599,6 +599,9 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
             'as'=>'order-index',
             'uses'=>'Purchase\PurchaseController@index'
         ]);
+
+        Route::get('order-list/edit/{id}', 'Purchase\PurchaseController@editModal');
+
         Route::get('ijo-list', 'IJOListController@index')->name('ijo.list');
         Route::post('ijo-list-data', 'IJOListController@dataTable')->name('ijo.list');
 

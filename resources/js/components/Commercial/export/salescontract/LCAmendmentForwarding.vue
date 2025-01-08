@@ -203,17 +203,17 @@
                                                <table class="table table-bordered border-black amend" style="width:100%;">
                                                     <tbody>
                                                         <tr>
-                                                            <td style="text-align:center;">{{ report_data.lc_contract_type === 'ELC' ? 'Export LC No.' : 'Sales Contract No' }}</td>
-                                                            <td style="text-align:center;" v-if="report_data.amend_no === '0'">Date</td>
-                                                            <td style="text-align:center;" v-if="report_data.amend_no !== '0'">AM No</td>
-                                                            <td style="text-align:center;">Buyer Name</td>
-                                                            <td style="text-align:center;" v-if="report_data.amend_no !== '0'">
+                                                            <th style="text-align:center;">{{ report_data.lc_contract_type === 'ELC' ? 'Export LC No.' : 'Sales Contract No' }}</th>
+                                                            <th style="text-align:center;" v-if="report_data.amend_no === '0'">Date</th>
+                                                            <th style="text-align:center;" v-if="report_data.amend_no !== '0'">AM No</th>
+                                                            <th style="text-align:center;">Buyer Name</th>
+                                                            <th style="text-align:center;" v-if="report_data.amend_no !== '0'">
                                                             <template v-if="fields.reason === 'lsd'">Last Shipment Date</template>
                                                             <template v-else-if="fields.reason === 'expiry_date'">Expiry Date</template>
                                                             <template v-else-if="fields.reason === 'remarks'">Description</template>
                                                             <template v-else>{{ report_data.inc_dec }}</template>
-                                                            </td>
-                                                            <td style="text-align:center;">{{ report_data.lc_contract_type === 'ELC' ? 'LC Value' : 'Total Amount' }}</td>
+                                                            </th>
+                                                            <th style="text-align:center;">{{ report_data.lc_contract_type === 'ELC' ? 'LC Value' : 'Total Amount' }}</th>
                                                         </tr>
                                                         <tr>
                                                             <td style="text-align:center;">{{ report_data.lc_contract_no }}</td>
@@ -231,17 +231,37 @@
                                                                 {{fields.remarks}}
                                                             </template>
                                                             <template v-else>
-                                                                USD {{report_data.amend_value}}
+                                                                USD {{numberFormat(report_data.amend_value)}}
                                                             </template>
                                                             </td>
-                                                            <td style="text-align:center;">USD {{report_data.contract_value}}</td>
+                                                            <td style="text-align:center;">USD {{numberFormat(report_data.contract_value)}}</td>
                                                         </tr>
                                                     </tbody>
                                                </table>
                                                <p>Kindly acknowledge receipt & update the same to BBOEMS Portal. </p>
+                                               <template v-if="report_data.file_previous_all_sales_contracts.length > 0">
+                                                <p>Also include the previous update Sales Contract as below: File No. {{ report_data.file_no }}</p>
+                                                    <table class="table table-bordered table-sm" style="width: 100%;">
+
+                                                        <tbody>
+                                                            <tr>
+                                                                <th style="text-align: center;">Sales Contract No</th>
+                                                                <th style="text-align: center;">AM No</th>
+                                                                <th style="text-align: center;">Buyer Name</th>
+                                                                <th style="text-align: center;">Total Amound</th>
+                                                            </tr>
+                                                            <tr v-for="(sc,i) in report_data.file_previous_all_sales_contracts" :key="i">
+                                                                <td style="text-align: center;">{{ sc.lc_contract_no }}</td>
+                                                                <td style="text-align: center;">{{ sc.amend_no }}</td>
+                                                                <td style="text-align: center;">{{ sc.b_name }}</td>
+                                                                <td style="text-align: center;">USD {{ numberFormat(sc.contract_value) }}</td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                               </template>
                                                 <br />
                                                 <p>Thanking you,</p>
-                                                <p>Yours Truly,</p>
+                                                <p style="margin: 0;">Yours Truly,</p>
                                                 <p>
                                                     For {{ report_data.hr_unit_name }}
                                                 </p>
@@ -360,6 +380,10 @@ export default {
 
     },
     methods: {
+        numberFormat(value)
+        {
+            return new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(value);
+        },
         amendListData(){
             this.loader = true;
             this.amendList = [];
@@ -422,6 +446,7 @@ export default {
     width: 137px !important;
 }
 
+.fixed-a4-height table.table-bordered > tbody > tr > th,
 .fixed-a4-height table.table-bordered > tbody > tr > td {
     border: 1px solid #000;
 }
@@ -445,10 +470,10 @@ export default {
     margin-top: 5px;
 }
 
-.fixed-a4-height {
+/* .fixed-a4-height {
     height: 800px !important;
     min-height: 800px !important;
-}
+} */
 
 .modal-footer {
     position: sticky;

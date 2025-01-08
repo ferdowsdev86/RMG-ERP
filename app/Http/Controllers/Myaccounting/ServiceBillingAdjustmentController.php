@@ -547,9 +547,6 @@ class ServiceBillingAdjustmentController extends BaseController{
                     ]);
                 }
 
-                //dd($request->payable_amount);
-                $journal = $this->billTrackingService->journal($billReceive, $approval, $request->cheque_type, $request->employee_id, $request);
-                //dd($journal);
                 if(in_array($billReceive->status,[8,9,14,15,16]))
                 {
                     $data['type'] = 'success';
@@ -633,7 +630,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                 $causer = User::find($approval->causer_id);
                 $data['message'] = 'Bill already '.($approval->status == 1 ? 'approved by' : 'rejected by').' '.$causer->name.'. Please click refresh button.';
             }
-            // DB::rollBack();
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

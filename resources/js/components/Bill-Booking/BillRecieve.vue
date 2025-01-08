@@ -242,9 +242,15 @@
                                                                         {{ row.code }}
                                                                     </template>
                                                                 </template>
+
                                                             </template>
+
                                                             <template v-else-if="column.key === 'bill_of_date'">
                                                                 {{ dateFormat(row.bill_of_date) }}
+                                                            </template>
+
+                                                            <template v-else-if="column.key === 'buyer_name'">
+                                                                {{ row.buyer_id ? attributes.buyers[row.buyer_id]?.b_name : null }}
                                                             </template>
                                                             <template v-else-if="column.key === 'supplier'">
                                                                 <template v-if="row.supplier_id">
@@ -443,7 +449,7 @@
                                 </div>
                             </div>
                             <div class="col-2 pb-0" v-if="[10].includes(parseInt(fields.bill_receive_type))">
-                                <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                     <input type="text" readonly v-model="fields.season" class="form-control" id="season" />
                                     <label for="season">Season</label>
                                 </div>
@@ -1220,7 +1226,6 @@
                                             <td colspan="2">{{ viewData.import_supplier }}</td>
                                             <td><b>Season</b></td>
                                             <td colspan="2">{{ viewData.season }}</td>
-                                            <td colspan="5">{{ viewData.import_supplier }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -1497,7 +1502,7 @@ export default {
                         title: 'Buyer',
                         type: 'text',
                         key: 'buyer_name',
-                        // modifier: (item) => item?.buyer_name,
+                        // modifier: (item) => item?.buyer_id,
                         isVisible: true,
                         orderable: true,
                     },

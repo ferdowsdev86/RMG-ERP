@@ -118,6 +118,7 @@ class FocTrackingController extends Controller
                 'unit_id' => $request->unit,
                 'created_by' => auth()->user()->id,
                 'status' => 3,
+                'create_status' => 2,
                 'booking_master_id' => $booking_master_id,
                 'booking_sup_id' => $request->supplier,
                 'tt_foc_type' => 2, // (isset($request->tt) && $request->tt == "Yes") ? 2 : 3,

@@ -5,7 +5,7 @@
                 <div class="panel">
                     <div class="panel-body" id="report-section">
                         <div class="headline">
-                            <div class="row">
+                            <div  v-if="!fields.isMobile" class="row">
                                 <div class="col-sm-3" style="width: 25%; float: left">
                                     <button type="button" class="btn btn-sm btn-primary"  @click="$parent.$parent.filterSectionToggle()"><i class="fa" :class="!$parent.$parent.filterSection ? 'fa-filter' : 'fa-times'" aria-hidden="true"></i></button>
                                     <button type="button" class="btn btn-sm btn-success hidden-print"
@@ -29,6 +29,11 @@
                                     </h4>
                                 </div>
                             </div>
+                            <div v-else class = "">
+                                <h4
+                                style = "text-align: center; text-transform: capitalize;"
+                                >{{ reportName }} Report</h4>
+                            </div>
                             <h6 v-if="fields.shipment_flag" style=" font-weight: bold; text-align: center; text-transform: capitalize;">
                                 Date: {{ fields.from_delivery_date }} To {{ fields.to_delivery_date }}
                             </h6>
@@ -36,8 +41,8 @@
                                 Production Date: {{ fields.production_date }}
                             </h6>
                         </div>
-                        <div class="table-responsive report-section-fixed"  id="excelSection">
-                            <table class="table table-bordered table-hover table-sm example-test" border="1" id="example">
+                        <div v-if="!fields.isMobile" class="table-responsive report-section-fixed"  id="excelSection">
+                            <table class="table table-bordered table-hover table-sm example-test results-data-table" border="1" id="example">
                                 <thead>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Unit</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">&nbsp;Buyer&nbsp;</th>
@@ -155,6 +160,13 @@
                                 </tbody>
                             </table>
                         </div>
+                        <template v-else>
+                            <CutToShipCard 
+                            :result_data="result_data"
+                            :orderHistory="orderHistory"
+                            >
+                            </CutToShipCard>
+                        </template>
                     </div>
                 </div>
             </div>
@@ -293,10 +305,11 @@
 </template>
 <script>
 import moment from "moment";
+import CutToShipCard from "./CutToShipCard.vue";
 export default {
     name: "CutShipReport",
     components: {
-        //
+        CutToShipCard
     },
     data() {
         return {
@@ -331,7 +344,7 @@ export default {
     props: ['fields', 'result_data'],
 
     computed: {
-
+        
         reportName() {
             return this.fields.report_type.replace(/(?:_)/g, " ");
         },
@@ -505,8 +518,11 @@ export default {
         }
     },
     mounted() {
-
+        console.log(this.result_data);
     },
+    updated() {
+        
+    }
 };
 </script>
 <style scoped>

@@ -86,6 +86,16 @@ if(isset($selected_supplier->name)){
 											</div>
 										</div>
 
+										<div class="col-md-3 col-sm-6">
+											<label for="coa">{{ __('Ledger')}}:</label>
+											<select name="coa" id="coa" class="form-control rounded">
+												<option value="{{ null }}">{{ __('Select One') }}</option>
+												@foreach($ledgerHeads as $key => $ledgerHead)
+												<option value="{{ $ledgerHead->coa_id }}" @if($coa == $ledgerHead->coa_id) selected @endif>[{{ $ledgerHead->coa->code }}] {{ $ledgerHead->coa->name }}</option>
+												@endforeach
+											</select>
+										</div>
+
 										<div class="col-md-2 col-sm-6">
 											<p class="mb-1 font-weight-bold"><label for="searchRequisitonBtn"></label>
 											</p>
@@ -125,7 +135,6 @@ if(isset($selected_supplier->name)){
 
 						</div>
 						
-						@if(count($ledgers) > 0)
 						<div class="row">
 							<div class="col-md-12 mb-4">
 								<div class="table-responsive" id="exportable_table">
@@ -169,6 +178,7 @@ if(isset($selected_supplier->name)){
 											</tr>
 										</thead>
 										<tbody>
+										@if(count($ledgers) > 0)
 											@php
 											$sl = 1;
 											$total_debit = $total_credit = 0;
@@ -228,6 +238,11 @@ if(isset($selected_supplier->name)){
 												</td>
 											</tr>
 											@endforeach
+										@else
+											<tr>
+												<th colspan="9" class="text-center text-danger">No Record Found</th>
+											</tr>
+										@endif
 										</tbody>
 										@php
 										$cl_balance = $supplier_ob + $ledgers->sum('debit') - $ledgers->sum('credit');
@@ -260,7 +275,6 @@ if(isset($selected_supplier->name)){
 								</div>
 							</div>
 						</div>
-						@endif
 					</div>
 				</div>
 			</div>

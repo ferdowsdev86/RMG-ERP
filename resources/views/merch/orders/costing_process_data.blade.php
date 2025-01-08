@@ -9,7 +9,8 @@
                     <h3 style="font-weight: bold;">Order Costing List</h3>
                 </div>
             </div>
-            <table id="increment-table" class="table table-head table-hover" style="width:100%;border:1px solid #ccc;font-size:9px;position: relative;" cellpadding="2" cellspacing="0" border="1" align="center">
+            <div id="result-data-cards-mobile">
+            <table id="increment-table" class="table table-head table-hover results-data-table" style="width:100%;border:1px solid #ccc;font-size:9px;position: relative;" cellpadding="2" cellspacing="0" border="1" align="center">
                 <thead>
                     <tr>
                         <th class="text-center">SL</th>
@@ -104,10 +105,10 @@
                 </tbody>
 
                 <tfoot>
-                    <tr>
+                    <tr class="hide-mobile">
                         <td colspan="14" style="text-align: center;position: sticky;background: #ececec;bottom: -1px; z-index: 4;"><b>Total Selected Style <span id="total_style">0</span></b></td>
                     </tr>
-                    <tr>
+                    <tr class="hide-mobile">
                         <td colspan="4"></td>
                         <td colspan="6">
                             <input type="text" id="comment" name="process_comment" class="form-control" placeholder="Enter comment...">

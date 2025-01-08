@@ -80,11 +80,11 @@ function unitWiseCostCenters($unit_id = 0,$with_common='no')
                 {
                     if($costCentre->account_group_id)
                     {
-                        $data[] = ['id' => $costCentre->id, 'selectable' => true, 'value' => '  ['.$costCentre->code.'] '.$costCentre->name,
+                        $data[] = ['id' => $costCentre->id, 'selectable' => true, 'value' => '  ['.$costCentre->code.'] '.$costCentre->name.' ('.$unit->hr_unit_short_name.')',
                         'account_group' => $costCentre->account_group_id,'company_id' => $costCentre->company_id,'department_id' => $costCentre->hr_department_id,'unit_id' => $unit->hr_unit_id];
                     }
                 }else{
-                    $data[] = ['id' => $costCentre->id, 'selectable' => true, 'value' => '  ['.$costCentre->code.'] '.$costCentre->name,
+                    $data[] = ['id' => $costCentre->id, 'selectable' => true, 'value' => '  ['.$costCentre->code.'] '.$costCentre->name.' ('.$unit->hr_unit_short_name.')',
                     'account_group' => $costCentre->account_group_id,'company_id' => $costCentre->company_id,'department_id' => $costCentre->hr_department_id,'unit_id' => $unit->hr_unit_id];
                 }
             }
@@ -399,7 +399,7 @@ function chartOfAccountsOptions($groups, $chosen = 0, $step = 0, $all = [], $uni
                         if(in_array($unit_id, $combine_units)){
                             $unit_id = 2;
                         }
-                        
+
                         if(in_array($account->account_group_id, [157,211]) && $account->unit_id == $unit_id){
                             $data .=    '<option data-closing-balance="0" value="'.$account->id.'" '.($chosen == $account->id ? 'selected' : '').'>'. ($nospace ? '' : spaces($step+2)) .'['.$account->code.' - U'.$account->unit_id.' - G'.$account->account_group_id.'] '.$account->name.'</option>';
                         } else if(!in_array($group->id, [157,211])) {
@@ -638,7 +638,7 @@ function chartOfAccountsWithGroup($groups, $step = 0, $all = [], $data)
             $accounts = $all['accounts']->where('account_group_id', $group->id);
             if ($accounts->count() > 0) {
                 foreach ($accounts as $key => $account) {
-                    $data[] = ['id' => $account->id, 'selectable' => true, 'value' => spaces2($step + 2) . '[' . $account->code . '] ' . $account->name.($account->unit_id ? ' ('.$account->hr_unit->hr_unit_short_name.')' : ''),'account_group_id' => $account->account_group_id];
+                    $data[] = ['id' => $account->id, 'selectable' => true, 'value' => spaces2($step + 1) . '[' . $account->code . '] ' . $account->name.($account->unit_id ? ' ('.$account->hr_unit->hr_unit_short_name.')' : ''),'account_group_id' => $account->account_group_id];
                     // $data[] = ['id' => $account->id, 'selectable' => true, 'value' =>  '[' . $account->code . '] ' . $account->name, 'selected' => $chosen == $account->id ? true : false];
                 }
             }
@@ -1347,8 +1347,8 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
                     'message' => "Entry Has been saved successfully.",
                     'entry' => $entry,
                     'random_code' => auth()->user()->id . '-'. date('ymdHis') . '-'. rand(1000, 9999) . '-'. uniqid()
-                ];    
-            }            
+                ];
+            }
         }catch (\Throwable $th){
             \DB::rollback();
             return [
@@ -1369,6 +1369,21 @@ function saveSupplierLedger($supplier_id, $date, $debit, $credit, $payment_type 
     $opening_balance = supplierOpeningBalance($supplier_id);
     $closing_balance = ((($debit*-1)+$credit))+$opening_balance['balance'];
 
+    $coa_id = '';
+    if($entry_id){
+        $items = EntryItem::whereEntryId($entry_id);
+        if($debit > 0){
+            $items = $items->where('amount', $debit)->where('debit_credit', 'D');
+        }
+
+        if($credit > 0){
+            $items = $items->where('amount', $credit)->where('debit_credit', 'C');
+        }
+
+        $items = $items->first();
+        $coa_id = $items ? $items->chart_of_account_id : '';
+    }
+
     return \App\Models\PmsModels\SupplierLedgers::create([
         'supplier_id' => $supplier_id,
         'supplier_payment_id' => $supplier_payment_id,
@@ -1383,7 +1398,8 @@ function saveSupplierLedger($supplier_id, $date, $debit, $credit, $payment_type 
         'notes' => $notes,
         'bank_account_id' => $bank_account_id,
         'supplier_type' => 2,
-        'entry_id' => $entry_id
+        'entry_id' => $entry_id,
+        'coa_id' => $coa_id
     ]);
 }
 

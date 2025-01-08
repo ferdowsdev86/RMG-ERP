@@ -1314,7 +1314,7 @@ class SalesContractController extends Controller
     //     u.hr_unit_short_name as unit_name,
     //     DATEDIFF(cm_sales_contract.lsd,CURRENT_DATE) as lsd_count,
     //     IFNULL(SUM(e.total_invoice_qty),0) as total_invoice_qty,IFNULL(SUM(e.total_invoice_value),0) as total_invoice_value
-    //     CASE 
+    //     CASE
     //         WHEN DATE_ADD(lsd, INTERVAL 2 MONTH) < CURDATE() THEN 'Initial File Closed'
     //         ELSE 'Open'
     //     END AS file_closing_status
@@ -1357,7 +1357,7 @@ class SalesContractController extends Controller
     //                 ->orWhere('u.hr_unit_short_name', 'like', "%{$request->search}%")
     //                 ->orWhere('cm_sales_contract.lc_contract_no', 'like', "%{$request->search}%");
     //             }
-                
+
     //         });
     //     })
     //    ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
@@ -1375,6 +1375,7 @@ class SalesContractController extends Controller
                             ->leftJoin('mr_buyer as b', 'cm_sales_contract.mr_buyer_b_id', '=', 'b.b_id')
                             ->leftJoin('hr_unit as u', 'f.hr_unit', '=', 'u.hr_unit_id')
                             ->leftJoin('mbmcomm.export_master as e', 'cm_sales_contract.id', '=', 'e.cm_sales_contract_id')
+                            ->leftJoin('users', 'cm_sales_contract.created_by', '=', 'users.id')
                             ->selectRaw("
                                 cm_sales_contract.id,
                                 cm_sales_contract.file_no_id,
@@ -1393,14 +1394,14 @@ class SalesContractController extends Controller
                                 cm_sales_contract.lsd,
                                 cm_sales_contract.lsa_status,
                                 f.file_no,
-                                b.b_name,
+                                b.b_name,users.name as creator,
                                 lb.bank_name as lien_bank,
                                 bb.bank_name as buyer_name,
                                 u.hr_unit_short_name as unit_name,
                                 DATEDIFF(cm_sales_contract.lsd, CURRENT_DATE) as lsd_count,
                                 IFNULL(SUM(e.total_invoice_qty), 0) as total_invoice_qty,
                                 IFNULL(SUM(e.total_invoice_value), 0) as total_invoice_value,
-                                CASE 
+                                CASE
                                     WHEN DATE_ADD(cm_sales_contract.lsd, INTERVAL 2 MONTH) < CURDATE() THEN 'Initial File Closed'
                                     ELSE 'Open'
                                 END AS file_closing_status

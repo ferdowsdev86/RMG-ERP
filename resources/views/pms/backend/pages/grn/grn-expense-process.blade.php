@@ -134,7 +134,7 @@ input::placeholder {
                                     <td>
                                         <table class='table table-bordered mb-0'>
                                         @foreach($ftc->items as $item)
-                                        @if($item->inventory_account_id)
+                                        {{-- @if($item->inventory_account_id) --}}
                                         <tr>
                                             <td width="500">{{ $item->item_name }}</td>
                                             <td width="300">
@@ -142,7 +142,7 @@ input::placeholder {
                                             </td>
                                             <!-- <td width="70" class="text-right">{{ $item->price }}</td> -->
                                         </tr>
-                                        @endif
+                                        {{-- @endif --}}
                                         @endforeach    
                                         </table>                                    
                                     </td>
@@ -207,7 +207,7 @@ input::placeholder {
                                                                         </tr>
                                                                         @php $gross_price = 0; @endphp
                                                                         @foreach($ftc->items as $ldgr)
-                                                                        @if($ldgr->inventory_account_id)
+                                                                        {{-- @if($ldgr->inventory_account_id) --}}
                                                                         @php $gross_price += $ldgr->price; @endphp
                                                                         <tr class="get-sub-cost-center">
                                                                             <td rowspan="2">
@@ -260,7 +260,7 @@ input::placeholder {
                                                                             <td class="text-right"></td>
                                                                             <td class="text-right">{{ $ldgr->price }}</td>
                                                                         </tr>
-                                                                        @endif
+                                                                        {{-- @endif --}}
                                                                         @endforeach
                                                                         <tr class="bg-lightblue">
                                                                             <td></td>

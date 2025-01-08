@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Complain;
 use App\Http\Controllers\Controller;
+use Spatie\Permission\Models\Permission;
 use App\Models\Hr\LeaveApproval;
 use Illuminate\Http\Request;
 use App\User;
@@ -110,6 +111,37 @@ class AuthController extends Controller
         } else{ 
             return response()->json(['status' => 'false'], 401);
         }
+    }
+
+    public function permission($associateId)
+    {
+        $data['type'] = 'error';
+        try {
+            $getUser = User::where('associate_id', $associateId)->first();
+            if($getUser == null){
+                $data['message'] = 'No user found!';
+                return response()->json($data);
+            }
+            $user = $user = User::find($getUser->id);
+            $directPermissions = $user->permissions;
+
+            // Permissions via roles
+            $rolePermissions = $user->getRoleNames();
+
+            // All permissions (direct + via roles)
+            $allPermissions = $user->getAllPermissions();
+
+            // Output results
+            $data = [
+                'direct_permissions' => collect($directPermissions)->pluck('name')->values(),
+                'roles' => $rolePermissions,
+                'permissions' => collect($allPermissions)->pluck('name')->values(),
+            ];
+            $data['type'] = 'success';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
     }
 
 }

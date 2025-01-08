@@ -280,7 +280,7 @@ class BookingPiRepository
     public function getOrderPoCostingList($input)
     {
         $queryOrders = DB::table('mr_order_bom_costing_booking AS c')
-            ->select('c.*', 'o.order_code', 'o.costing_status', 'o.mr_season_se_id', 'o.order_delivery_date', 'o.order_type', 'o.sales_contract_id', DB::raw("'order_costing' as booking_type"), DB::raw('(CASE
+            ->select('c.*', 'o.order_code', 'o.order_qty', 'o.costing_status', 'o.mr_season_se_id', 'o.order_delivery_date', 'o.order_type', 'o.sales_contract_id', DB::raw("'order_costing' as booking_type"), DB::raw('(CASE
             WHEN o.order_type = "1" THEN "Bulk"
             WHEN o.order_type = "2" THEN "Sample"
             ELSE ""
@@ -308,7 +308,7 @@ class BookingPiRepository
        // dd($orders->toArray());
 
         $queryPo = DB::table('mr_po_bom_costing_booking AS c')
-            ->select('c.*', 'o.order_code', 'o.costing_status', 'o.mr_season_se_id', 'o.sales_contract_id', DB::raw("'po_costing' as booking_type"), 's.stl_no', 's.stl_product_name')
+            ->select('c.*', 'o.order_code', 'o.order_qty', 'o.costing_status', 'o.mr_season_se_id', 'o.sales_contract_id', DB::raw("'po_costing' as booking_type"), 's.stl_no', 's.stl_product_name')
             ->join('mr_order_entry as o', 'c.order_id', 'o.order_id')
             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
             //->where('o.unit_id', $input['unit_id'])

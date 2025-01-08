@@ -15,7 +15,7 @@
                 background: url('assets/idcard/letterhead/{{ getUnitCode(isset($note->relPurchaseOrder->id) ? $note->relPurchaseOrder->id : 0) }}.png') no-repeat 0 0;
                 background-image-resize: 6;
             }
-            
+
             html, body, p  {
                 font-size:  10px !important;
                 color: #000000;
@@ -64,10 +64,10 @@
                 border-right: 0;
             }
             .mt-0 {
-                margin-top: 0; 
+                margin-top: 0;
             }
             .mb-0 {
-                margin-bottom: 0; 
+                margin-bottom: 0;
             }
             .image-space {
                 white-space: wrap !important;
@@ -84,7 +84,7 @@
                 page-break-inside: avoid;
                 break-inside: avoid;
             }
-            .break-inside-auto { 
+            .break-inside-auto {
                 page-break-inside: auto;
                 break-inside: auto;
             }
@@ -100,19 +100,19 @@
             }
             .text-right{
                 text-align:  right;
-            }           
-        </style>    
+            }
+        </style>
     </head>
-    
+
     <body>
         <htmlpageheader name="page-header">
-            
+
         </htmlpageheader>
 
         <htmlpagefooter name="page-footer">
-            
+
         </htmlpagefooter>
-        
+
         <div class="container" style="padding-top: 65px">
             <div class="row">
                 @if(isset($note->id))
@@ -188,7 +188,7 @@
                                                 {{isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:''}}
                                             </td>
                                             <td class="text-center">
-                                                {{number_format($item->qty,0)}}
+                                                {{$item->qty}}
                                             </td>
                                         </tr>
                                         @endforeach

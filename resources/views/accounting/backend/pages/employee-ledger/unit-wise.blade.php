@@ -1,6 +1,6 @@
 <table class="table table-bordered table-sm" border="1" style="width:100%;">
     <tbody>
-        <tr><td colspan="8" style="text-align: right;" id="opening_balance"><b>Opening Balance: {{ number_format($opening_balance) }}</b></td></tr>
+        <tr><td colspan="9" style="text-align: right;" id="opening_balance"><b>Opening Balance: {{ number_format($opening_balance) }}</b></td></tr>
     </tbody>
 </table>
 <div id="reportSection">
@@ -21,7 +21,7 @@
         @php $total_debit = $total_credit = 0; $sl = 1; $balance = 0; @endphp
         @foreach($data as $unit)
         <tr style="background: aliceblue;">
-            <td colspan="8"><strong>{{ $unit->unit }}</strong></td>
+            <td colspan="9"><strong>{{ $unit->unit }}</strong></td>
         </tr>
         @foreach(json_decode($unit->items) as $k => $dt)
             @php

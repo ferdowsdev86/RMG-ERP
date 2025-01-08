@@ -224,7 +224,7 @@
                                                         </td>
                                                         <td class="text-center" v-if="modalType === 'Add'" :colspan="modalType === 'Add' ? 4 : 3" style="border-right:1px solid white;"></td>
                                                     </tr>
-                                                    <tr class="bg-primary">
+                                                    <tr>
                                                         <td class="text-center"><b>SL.</b></td>
                                                         <td class="text-center"><b>Invoice No.</b></td>
                                                         <td class="text-center"><b>Value</b></td>
@@ -297,7 +297,7 @@
 
                                                 </tbody>
                                                 <tfoot>
-                                                    <tr class="bg-primary">
+                                                    <tr>
                                                         <td colspan="2"><b>Total</b></td>
                                                         <td class="text-right"><b>{{ fields.total_invoice_value }}</b></td>
                                                         <td class="text-right"><b>{{ fields.total_rim_value }}</b></td>

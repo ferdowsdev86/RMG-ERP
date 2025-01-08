@@ -40,7 +40,9 @@ Route::get('get-employees', [TestXYZController::class, 'getEmployee']);
 Route::get('get-users', [TestXYZController::class, 'getUser']);
 Route::get('get-in-attendance', [TestXYZController::class, 'getAttendance']);
 
-
+// permission user
+Route::get('get-user-permission/{associate_id}', 'Api\AuthController@permission');
+Route::get('login', 'Api\AuthController@login');
 // Api Route for Mobile App
 Route::post('login', 'Api\AuthController@login');
 Route::middleware(['auth:api'])->group(function () {

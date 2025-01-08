@@ -1,7 +1,7 @@
 <template>
     <div>
         <div class="panel panel-info border-panel">
-            <div class="panel-heading">Direct PI</b></div>
+            <div class="panel-heading"><b>Direct PI</b></div>
             <div class="panel-body">
                 <div class="item_section">
                     <div class="row">
@@ -65,7 +65,7 @@
                                 <label for="pi-no">PI No.</label>
                             </div>
                         </div>
-                        
+
                         <div class="col-sm-2">
                             <div class="form-group has-float-label has-required">
                                 <input type="date" class="form-control" id="piDate" placeholder="PI Date"
@@ -73,7 +73,7 @@
                                 <label for="piDate">PI Date</label>
                             </div>
                         </div>
-                        
+
                         <div class="col-xs-12 col-sm-3">
                             <div class="form-group has-float-label mb-0">
                                 <input type="file" class="form-control" id="pi-file" placeholder="PI file" @change="fileChange"/>
@@ -101,11 +101,11 @@
                                 <th style="vertical-align: middle;" width="8%">HS Code</th>
                             </tr>
                         </thead>
-                        
+
                         <tbody class="xyz-body">
                             <tr v-for="(item, k) in items" :key="k" class="text-center active">
                                 <td><button class="btn btn-xs btn-outline-danger" @click="removeRow(k, item)"><i class="ace-icon fa fa-trash"></i></button></td>
-                                
+
                                 <td v-if="fields.pi_type === 1">
                                     <vue-autosuggest
                                         v-model="item.order_po"
@@ -120,7 +120,7 @@
                                         </div>
                                     </vue-autosuggest>
                                 </td>
-                                
+
                                 <td>
                                     <v-select v-if="fields.pi_type === 1" v-model="item.item_bom" :options="item.bom" label="item_name" :reduce="(item_name) => item_name" @input="itemChoose(item)" placeholder="Choose item..."
                                     ></v-select>
@@ -143,7 +143,7 @@
                                         </template>
                                     </v-select>
                                 </td>
-                                
+
                                 <td><input type="number" class="form-control" v-model="item.price"></td>
                                 <td><input type="number" class="form-control" v-model="item.garments_qty" ></td>
                                 <td><input type="number" class="form-control" v-model="item.qty" @input="onChangeQty(item)"></td>
@@ -153,7 +153,7 @@
                         </tbody>
                     </table>
 
-                </div> 
+                </div>
             </div>
             <div class="panel">
                 <div class="panel-body">
@@ -208,46 +208,46 @@
                                     </div>
                                 </div>
                                 <div class="col">
-                                    <button type="button" class="btn btn-outline-success" @click="searchOrder"> <i class="fa fa-search"></i> Search &nbsp; </button> 
+                                    <button type="button" class="btn btn-outline-success" @click="searchOrder"> <i class="fa fa-search"></i> Search &nbsp; </button>
                                 </div>
                             </div>
                             <div class="over_making">
                                 <table class="table table-bordered table-hover table-fixed table-head table-quick " id="itemList">
                                     <thead>
                                         <tr class="text-center active">
-                                           
+
                                             <th width="15" class="vertical-align">SL</th>
                                             <th width="150" class="vertical-align">Order No </th>
                                             <th width="120" class="vertical-align">Qty</th>
-                                            
+
                                             <th width="100" class="vertical-align">Ex-factory </th>
                                             <th width="100" class="vertical-align">FOB </th>
                                         </tr>
                                     </thead>
-                                    
+
                                     <tbody class="">
                                         <tr v-for="(item, k) in itemHistory" :key="k" class="text-center active">
                                             <td>{{k+1}}</td>
                                             <td>
                                                 <p>{{ item.order_code }}</p>
                                             </td>
-                                            
+
                                             <td>
                                                 <p>{{ item.order_qty }}</p>
                                             </td>
                                             <td>{{ item.order_delivery_date }}</td>
                                             <td>{{ item.fob }}</td>
-                                            
+
                                         </tr>
-                                        
+
                                     </tbody>
                                 </table>
                             </div>
-                        </div> 
+                        </div>
                     </div>
                 </div>
             </div>
-        </div> 
+        </div>
     </div>
 </template>
 <script>
@@ -256,7 +256,7 @@ import moment from 'moment'
 export default {
     name: "Direct-PI-Create",
     components: {
-        
+
     },
     props:['attributes'],
     data() {
@@ -307,7 +307,7 @@ export default {
     computed:{
         filteredOptionsItem() {
           return [
-            { 
+            {
               data: this.getItems.filter(option => {
                 return option.order_po.toLowerCase();
               })
@@ -316,7 +316,7 @@ export default {
         },
         filteredOptionsStyle() {
           return [
-            { 
+            {
               data: this.getStyle.filter(option => {
                 return option.stl_no.toLowerCase();
               })
@@ -340,7 +340,7 @@ export default {
                     this.removeRow(k, this.items[k]);
                 }
             }*/
-            
+
             /*if(itemLength === 0 || (this.items[k] && this.items[k].order_id !== '')){
                 let emptyItem = JSON.parse(JSON.stringify(this.emptyItem));
                 this.items.push(emptyItem)
@@ -361,9 +361,9 @@ export default {
                     }else{
                         $.notify(response.data.message, response.data.type);
                     }
-                }) 
+                })
             }
-            
+
         },
         searchOrder() {
            axios.get(this.url+'/merch/style-ex-factory-wise-search', {
@@ -375,9 +375,9 @@ export default {
                 }else{
                     $.notify(response.data.message, response.data.type);
                 }
-            }) 
-            
-            
+            })
+
+
         },
         fileChange(e) {
             this.attachments = e.target.files[0];
@@ -418,7 +418,7 @@ export default {
             // console.log(suggestion, k)
         },
         onSelected(data) {
-            
+
         },
         itemFocus(k){
             this.selectedKey = k;
@@ -459,7 +459,7 @@ export default {
         savePi(){
             this.fields.items = this.items;
             let flag = 0;
-            
+
             if(this.fields.pi_no === null || this.fields.pi_no === ''){
                 $.notify("PI no required!", 'error');
                 flag = 1;
@@ -473,7 +473,7 @@ export default {
                 $.notify("Supplier field required!", 'error');
                 flag = 1;
             }
-            
+
             if(flag === 0){
                 $('.app-loader').show();
                 let formData = new FormData();
@@ -510,7 +510,7 @@ export default {
         }
     },
     mounted(){
-        
+
     }
 }
 window.addEventListener('keydown', function(e) {

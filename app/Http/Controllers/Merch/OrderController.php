@@ -34,6 +34,7 @@ use PDF;
 use Rap2hpoutre\FastExcel\FastExcel;
 use Response;
 use Yajra\DataTables\DataTables;
+use Carbon\Carbon;
 
 class OrderController extends Controller
 {
@@ -215,6 +216,12 @@ class OrderController extends Controller
         if(!isset($request->mr_season_se_id) || (int)$request->mr_season_se_id  == 0){
             $data['message'] = 'This style season not found';
             return response()->json($data);
+        }
+        // check production lead time
+        $prodLeadTime = Carbon::parse(date('Y-m-d',strtotime($input["pcd"])))->diffInDays(Carbon::parse($input["order_delivery_date"]));
+        if(abs($prodLeadTime) < 21){
+            $data['message'] = 'As per the policy, the production lead time is a minimum of 21 days, while the lead time is '.$prodLeadTime.' days based on your input.';
+            return $data;
         }
         DB::beginTransaction();
         try {
@@ -731,6 +738,13 @@ class OrderController extends Controller
             if ($ordId == null) {
                 $data["message"] = "Order Not Found!";
             }
+            // check production lead time
+            $prodLeadTime = Carbon::parse(date('Y-m-d',strtotime($input["pcd"])))->diffInDays(Carbon::parse($input["order_delivery_date"]));
+            if(abs($prodLeadTime) < 21){
+                $data['message'] = 'As per the policy, the production lead time is a minimum of 21 days, while the lead time is '.$prodLeadTime.' days based on your input.';
+                return $data;
+            }
+            
             $order_qty_changed = false;
             // update order
 
@@ -2150,7 +2164,7 @@ class OrderController extends Controller
             $materialColor = collect(material_color_by_id());
 
             if ($poBomNCosting != null) {
-                $poBomNCosting = $poBomNCosting->map(function ($item) use ($materialCategory, $catItem, $supplier, $article, $materialColor, $getPI) {
+                $poBomNCosting = $poBomNCosting->map(function ($item) use ($order, $materialCategory, $catItem, $supplier, $article, $materialColor, $getPI) {
                     $q = collect($item)->toArray();
                     $q["mcat_id"] = $materialCategory[$q["mr_material_category_mcat_id"]]
                         ->mcat_id ?? "0";
@@ -2173,7 +2187,8 @@ class OrderController extends Controller
                     $extraQty = ($q['consumption'] * $q['extra_percent'])/100;
                     $unit_consumption = number_format((float)$extraQty + $q['consumption'], 4, '.', '');
                     $q['total_price'] = number_format((float)($unit_consumption * $q['precost_unit_price']), 4, '.', '');
-                    
+                    $q['precost_req_qty'] = round($unit_consumption * $order->order_qty, 2);
+                    $q['precost_value'] = round($q['precost_req_qty'] * $q['precost_unit_price'], 2);
                     $q["art_name"] = $article[$q["mr_article_id"]]->art_name ?? "";
                     $q["composition"] = $article[$q["mr_article_id"]]->composition ?? "";
                     $q["construction"] = $article[$q["mr_article_id"]]->construction ?? "";
@@ -3074,6 +3089,12 @@ class OrderController extends Controller
                 $result['message'] = $message;
                 return $result;
             }
+        }
+        // check production lead time
+        $prodLeadTime = Carbon::parse(date('Y-m-d',strtotime($order["pcd"])))->diffInDays(Carbon::parse($order["order_delivery_date"]));
+        if(abs($prodLeadTime) < 21){
+            $result['message'] = 'As per the policy, the production lead time is a minimum of 21 days, while the lead time is '.$prodLeadTime.' days based on your input.';
+            return $result;
         }
         
         $yearMonth = explode("-", $order["yr_mon"]);

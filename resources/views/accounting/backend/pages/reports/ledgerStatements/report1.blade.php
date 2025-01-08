@@ -14,16 +14,16 @@
         <td class="text-right"></td>
     </tr>
     <tr class="text-center">
-        <td style="width: 5%"><strong>Date</strong></td>
-        <td style="width: 8%"><strong>Cost Center</strong></td>
-        <td style="width: 8%"><strong>Reference</strong></td>
-        <td style="width: 10%"><strong>Ledger</strong></td>
-        <td style="width: 10%"><strong>Narration</strong></td>
-        <td style="width: 10%"><strong>Supplier</strong></td>
-        <td style="width: 8%"><strong>Type</strong></td>
-        <td style="width: 9%" class="text-right"><strong>Debit</strong></td>
-        <td style="width: 9%" class="text-right"><strong>Credit</strong></td>
-        <td style="width: 14%" class="text-right"><strong>Closing Balance</strong></td>
+        <td width="100"><strong>Date</strong></td>
+        <td width="300"><strong>Cost Center</strong></td>
+        <td width="140"><strong>Reference</strong></td>
+        <td width="300"><strong>Ledger</strong></td>
+        <td style="white-space: normal;"><strong>Narration</strong></td>
+        <td width="300"><strong>Supplier</strong></td>
+        <td width="75"><strong>Type</strong></td>
+        <td class="text-right" width="130"><strong>Debit</strong></td>
+        <td class="text-right" width="130"><strong>Credit</strong></td>
+        <td class="text-right" width="170"><strong>Closing Balance</strong></td>
     </tr>
     <tr class="bg-lightgreen">   
         <td colspan="7">            

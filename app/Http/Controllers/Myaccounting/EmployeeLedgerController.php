@@ -52,7 +52,8 @@ class EmployeeLedgerController extends BaseController
             $data['data'] = EmployeeLedger::with(['subject', 'entry.items.costCentre.unit' => function ($query) use($request) {
                 if ($request->has('unit_id') && !empty($request->unit_id)) {
                     $query->where('hr_unit_id', $request->unit_id);
-                }            }])
+                }
+            }])
             // ->when(isset($request->unit_id),function($q) use ($request){
             //     $q->whereHasMorph('subject',
             //     [
@@ -76,8 +77,8 @@ class EmployeeLedgerController extends BaseController
             ->map(function($q){
                 // dd($q->entry->items->first()->costCentre->company->name);
                 return (Object)[
-                    'unit_id' => $q->entry ? $q->entry->items->first()->costCentre->company->id : '',
-                    'unit_name' => $q->entry ? $q->entry->items->first()->costCentre->company->name : '',
+                    'unit_id' => $q->entry ? $q->entry->unit_id : '', //->items->first()->costCentre->company->id : '',
+                    'unit_name' => $q->entry ? $q->entry->unit->hr_unit_name : '', //items->first()->costCentre->company->name : '',
                     'date' => $q->date,
                     'journal_no' => $q->entry ? $q->entry->code : '',
                     'entry_id' => $q->entry_id,

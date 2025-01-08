@@ -1264,6 +1264,11 @@
                 {
                     flag = 1;
                 }
+                if(over_booking_value > 0 || over_booking_consumption > 0){
+                    if(this.fields.remarks != ''){
+                        flag = 0;
+                    }
+                }
                 if(flag === 0){
                     $('.app-loader').show();
                     let formData = new FormData();

@@ -13,4 +13,10 @@ class InsuranceCompanyName extends Model
     protected $dates = [
         'created_at', 'updated_at'
     ];
+
+    public $nameColumn = 'short_code';
+    public function setColumnNames($nameColumn='short_code')
+    {
+        $this->nameColumn = $nameColumn;
+    }
 }

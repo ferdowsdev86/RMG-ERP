@@ -20,7 +20,13 @@ class Supplier extends Model
     protected static $logName = 'mr_supplier';
     protected static $logOnlyDirty = true;
     protected static $logAttributes = ['sup_id', 'cnt_id', 'sup_name', 'sup_code', 'sup_email', 'sup_address', 'sup_type', 'unit_id', 'tenor_day', 'phone', 'mobile', 'email', 'tin', 'trade', 'bin', 'vat', 'website', 'owner_name', 'owner_nid', 'owner_contact', 'others', 'authorization'];
-//    protected $appends = ['supplier'];
+    // protected $appends = ['supplier'];
+
+    public $nameColumn = 'sup_name';
+    public function setColumnNames($nameColumn='sup_name')
+    {
+        $this->nameColumn = $nameColumn;
+    }
 
     protected static function boot()
     {

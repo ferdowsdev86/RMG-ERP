@@ -32,7 +32,7 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
 
     Route::get('supplier/excel-download', 'SupplierController@excelDownload');
     Route::resource('/supplier', 'SupplierController')
-    ->middleware('permission:supplier-list|supplier-create|supplier-edit|supplier-delete');    
+    ->middleware('permission:supplier-list|supplier-create|supplier-edit|supplier-delete');
 
     Route::post('/supplier/{id}/toggle', 'SupplierController@toggle');
     Route::post('/supplier/{id}/toggle-approved', 'SupplierController@toggleForApproval');
@@ -704,7 +704,7 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
     //GRN stock in controller
     Route::get('qce-list','Grn\GRNStockInController@index')
     ->name('stockin.grn.list')
-    ->middleware('permission:grn-stock-in-list');    
+    ->middleware('permission:grn-stock-in-list');
     Route::get('grn-list','Grn\GRNStockInController@grnList')
     ->name('grn.list')
     ->middleware('permission:grn-stock-in-list');
@@ -927,5 +927,5 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
     Route::post('product-stock-list','StockUpdateController@productStockList');
     Route::post('stock-update-data','StockUpdateController@update');
 
-
+    Route::resource('machineries-pi', 'MachineriesPiController');
 });

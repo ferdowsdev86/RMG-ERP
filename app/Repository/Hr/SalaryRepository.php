@@ -937,24 +937,24 @@ class SalaryRepository implements SalaryInterface
                 'credit_account_id' => '302030204',
                 'cost_center' => $costCenters['prod']
             ],
-            'Tiffin Bill' => [
-                'amount' => $sum->totalTiffinAmount,
-                'debit_account_id' => '501010211',
-                'credit_account_id' => '3020308',
-                'cost_center' => $costCenters['prod']
-            ],
-            'Dinner Bill' => [
-                'amount' => $sum->totalDinnerAmount,
-                'debit_account_id' => '501010212',
-                'credit_account_id' => '3020309',
-                'cost_center' => $costCenters['prod']
-            ],
-            'Iftar Bill' => [
-                'amount' => $sum->totalIftarAmount,
-                'debit_account_id' => '501010213',
-                'credit_account_id' => '3020310',
-                'cost_center' => $costCenters['prod']
-            ]
+            // 'Tiffin Bill' => [
+            //     'amount' => $sum->totalTiffinAmount,
+            //     'debit_account_id' => '501010211',
+            //     'credit_account_id' => '3020308',
+            //     'cost_center' => $costCenters['prod']
+            // ],
+            // 'Dinner Bill' => [
+            //     'amount' => $sum->totalDinnerAmount,
+            //     'debit_account_id' => '501010212',
+            //     'credit_account_id' => '3020309',
+            //     'cost_center' => $costCenters['prod']
+            // ],
+            // 'Iftar Bill' => [
+            //     'amount' => $sum->totalIftarAmount,
+            //     'debit_account_id' => '501010213',
+            //     'credit_account_id' => '3020310',
+            //     'cost_center' => $costCenters['prod']
+            // ]
         ];
     }
     public function makeHrSalaryActualJournal($request='')
@@ -1081,9 +1081,9 @@ class SalaryRepository implements SalaryInterface
             ['sumProperty' => 'mktAmount', 'bankProperty' => 'bankMktAmount', 'category' => 'Salary for MKT', 'coaDebit' => '5020201', 'coaCredit' => '302030201'],
             ['sumProperty' => 'totalAttBonus', 'bankProperty' => 'bankAttBonus', 'category' => 'Attendance Bonus', 'coaDebit' => '501010209', 'coaCredit' => '302030205'],
             ['sumProperty' => 'totalIncentive', 'bankProperty' => 'bankIncentive', 'category' => 'Production Incentive', 'coaDebit' => '501010203', 'coaCredit' => '302030204'],
-            ['sumProperty' => 'totalTiffinAmount', 'bankProperty' => 'bankTiffinAmount', 'category' => 'Tiffin Bill', 'coaDebit' => '501010211', 'coaCredit' => '3020308'],
-            ['sumProperty' => 'totalDinnerAmount', 'bankProperty' => 'bankDinnerAmount', 'category' => 'Dinner Bill', 'coaDebit' => '501010212', 'coaCredit' => '3020309'],
-            ['sumProperty' => 'totalIftarAmount', 'bankProperty' => 'bankIftarAmount', 'category' => 'Iftar Bill', 'coaDebit' => '501010213', 'coaCredit' => '3020310'],
+            // ['sumProperty' => 'totalTiffinAmount', 'bankProperty' => 'bankTiffinAmount', 'category' => 'Tiffin Bill', 'coaDebit' => '501010211', 'coaCredit' => '3020308'],
+            // ['sumProperty' => 'totalDinnerAmount', 'bankProperty' => 'bankDinnerAmount', 'category' => 'Dinner Bill', 'coaDebit' => '501010212', 'coaCredit' => '3020309'],
+            // ['sumProperty' => 'totalIftarAmount', 'bankProperty' => 'bankIftarAmount', 'category' => 'Iftar Bill', 'coaDebit' => '501010213', 'coaCredit' => '3020310'],
         ];
 
         // Create journal entries for each category

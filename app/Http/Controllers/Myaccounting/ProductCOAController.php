@@ -23,6 +23,8 @@ class ProductCOAController extends Controller
     {
         $data['status'] = 'error';
         try {
+            $show_all = $request->show_all;
+
             $categories = DB::table('pms.categories')
                 ->select('id', 'name', 'parent_id')
                 ->get()
@@ -53,11 +55,11 @@ class ProductCOAController extends Controller
                     'unit_price', 'inventory_account_id',
                     'cwip_asset_account_id', 'expense_account_id',
                     'asset_account_id', 'asset_acc_dep_account_id',
-                    'asset_dep_exp_account_id', 'deleted_at'
+                    'asset_dep_exp_account_id', 'deleted_at','sku'
                 )
                 ->whereNull('deleted_at')
                 ->orderByDesc('id')
-                ->chunk(500, function ($products) use ($categories, $productAttributes, $product_units, &$data) {
+                ->chunk(500, function ($products) use ($categories, $productAttributes, $product_units,$show_all, &$data) {
                     foreach ($products as $product) {
                         $category = $sub_category = null;
 
@@ -71,11 +73,12 @@ class ProductCOAController extends Controller
                                 $category = $product_category->name;
                             }
                         }
-                        $data['product_data'][] = [
+                        $product_data = [
                             'id' => $product->id,
                             'name' => $product->name . ($productAttributes[$product->id] ?? ''),
                             'uom' => $product_units[$product->product_unit_id] ?? null,
                             'product_unit_id' => $product->product_unit_id,
+                            'sku' => $product->sku,
                             'category_name' => $category,
                             'sub_category_name' => $sub_category,
                             'inventory_account_id' => $product->inventory_account_id > 0 ? (int) $product->inventory_account_id : null,
@@ -86,6 +89,20 @@ class ProductCOAController extends Controller
                             'asset_dep_exp_account_id' => $product->asset_dep_exp_account_id > 0 ? (int) $product->asset_dep_exp_account_id : null,
                             'status' => false,
                         ];
+
+                        if ($show_all == true) {
+                            $data['product_data'][] = $product_data;
+                        } else {
+                            $missingAccounts =
+                                (!$product->inventory_account_id || $product->inventory_account_id == 0) &&
+                                (!$product->expense_account_id || $product->expense_account_id == 0) &&
+                                (!$product->cwip_asset_account_id || $product->cwip_asset_account_id == 0);
+
+                            if ($missingAccounts) {
+                                $data['product_data'][] = $product_data;
+                            }
+                        }
+
 
                     }
                 });
@@ -132,7 +149,12 @@ class ProductCOAController extends Controller
                 $chunks = array_chunk($products, 1000);
                 foreach ($chunks as $chunk) {
                     foreach ($chunk as $item) {
-                        $result = Product::findOrFaild($item['id'])->update(collect($item)->only(['inventory_account_id','cwip_asset_account_id'])->all());
+                        $result = Product::findOrFail($item['id'])->update(collect($item)->only([
+                            "inventory_account_id","expense_account_id" ,"cwip_asset_account_id",
+                            "asset_account_id","asset_acc_dep_account_id","asset_dep_exp_account_id"])->merge([
+                                'updated_by' => auth()->user()->id,
+                                'updated_at' => now()
+                            ])->all());
                         if($result)
                         {
                             $counter++;

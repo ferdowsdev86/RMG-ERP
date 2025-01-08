@@ -34,15 +34,18 @@
                                     </div>
                                 </div>
                                 <div class="col-md-3">
-
+                                    <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                        <input type="checkbox" class="custom-control-input" id="show_ledger" v-model="show_all" @change="fetchProducts" />
+                                        <label class="custom-control-label" for="show_ledger" style="padding-left: 15px;font-weight: bold;"> Show All Product</label>
+                                    </div>
                                 </div>
                                 <div class="col-md-2 text-right">
                                     <button type="button" class="btn btn-sm btn-outline-danger" @click="refresh()"><i class="fa fa-undo"></i>Refresh</button>
-                                    <button type="button" v-if="productList.flatMap(chunk => chunk).filter(item => item.status === true).length > 0" class="btn btn-sm btn-outline-primary ml-3" @click="save()" :disabled="btnDisable"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-save"></i>Save</button>
+                                    <button type="button" v-if="productList.flatMap(chunk => chunk).filter(item => item.status).length > 0" class="btn btn-sm btn-outline-primary ml-3" @click="save()" :disabled="btnDisable"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-save"></i>Save</button>
                                 </div>
                             </div>
                             <div class="col-md-12 table-responsive p-0" style="height:70vh;overflow-y:scroll;">
-                                <table class="table table-bordered table-sm m-0 p-0">
+                                <table class="table table-bordered table-sm m-0 p-0" style="widows: 100%;">
                                     <thead>
                                         <tr>
                                             <th class="sticky-head bg-primary text-center" style="width:20px;">SL</th>
@@ -50,12 +53,9 @@
                                             <th class="sticky-head bg-primary text-center" style="width: 130px;">Sub Category</th>
                                             <th class="sticky-head bg-primary text-center">Product</th>
                                             <th class="sticky-head bg-primary text-center">UOM</th>
-                                            <th class="sticky-head bg-primary text-center">Inventory Ledger</th>
-                                            <th class="sticky-head bg-primary text-center">Expense Ledger</th>
-                                            <th class="sticky-head bg-primary text-center">CWIP Ledger</th>
-                                            <th class="sticky-head bg-primary text-center">Asset Ledger</th>
-                                            <th class="sticky-head bg-primary text-center">Asset Dep. Ledger</th>
-                                            <th class="sticky-head bg-primary text-center">Asset Dep. Expense Ledger</th>
+                                            <th class="sticky-head bg-primary text-center">Inventory/Expense Ledger</th>
+                                            <th class="sticky-head bg-primary text-center">CWIP/Asset Ledger</th>
+                                            <th class="sticky-head bg-primary text-center">Asset Dep./Expense Ledger</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -66,54 +66,78 @@
                                         <template v-else>
                                             <template v-if="productList.length > 0">
                                                 <template v-for="(item,i) in productList">
-                                                    <tr :key="i" :class="!item.inventory_account_id && !item.expense_account_id && !item.cwip_asset_account_id ? 'table-danger' : ''">
-                                                        <td class="text-center" style="font-size: 10px;width:20px;">{{ parseInt(current_page*per_page)+parseInt(i+1) }}</td>
-                                                        <!-- <td class="text-center" style="font-size: 10px;">{{ (i*100)+(j+1) }}</td> -->
-                                                        <td style="font-size: 10px;width: 130px;" class="text-center">{{ item.category_name }}</td>
-                                                        <td style="font-size: 10px;width: 130px;" class="text-center">{{ item.sub_category_name }}</td>
-                                                        <td style="white-space: nowrap;font-size: 10px;overflow: hidden;text-overflow: ellipsis;max-width: 200px;" :title="item.name">{{ item.name }}</td>
-                                                        <td style="font-size: 10px;text-align: center;">{{ item.uom }}</td>
+                                                    <tr :key="i" :class="!item.inventory_account_id && !item.expense_account_id && !item.cwip_asset_account_id ? '' : 'table-success'">
+                                                        <td class="text-center" style="font-size: 11px;width:20px;">{{ parseInt(current_page*per_page)+parseInt(i+1) }}</td>
+                                                        <td style="font-size: 11px;white-space:nowrap;width: 130px;" class="text-center">{{ item.category_name }}</td>
+                                                        <td style="font-size: 11px;white-space:nowrap;width: 130px;" class="text-center">{{ item.sub_category_name }}</td>
+                                                        <td style="font-size: 11px;white-space:nowrap;word-wrap: break-word; word-break: break-word;width: 250px !important;" :title="item.name">
+                                                            {{ item.name }}<br><small><strong style="font-size: 11px;">Code: </strong> {{ item.sku }}</small>
+                                                        </td>
+                                                        <td style="font-size: 11px;text-align: center;">{{ item.uom }}</td>
                                                         <td class="text-center">
-                                                            <v-select v-model="item.inventory_account_id"
-                                                                :options="Object.values(attributes.coa_list)" :id="`inventory_account_id_${i}`" label="value"
-                                                                :reduce="(acc) => acc.id" :selectable="acc => acc.selectable" @input="() => item.status = true"
-                                                                placeholder="Select Please...">
-                                                            </v-select>
+                                                            <div class="col-md-12 pt-3">
+                                                                <div class="form-group has-float-label">
+                                                                    <v-select v-model="item.inventory_account_id"
+                                                                        :options="Object.values(attributes.coa_list)" style="width:350px;" :id="`inventory_account_id_${i}`" label="value"
+                                                                        :reduce="(acc) => acc.id" :selectable="acc => acc.selectable" @input="() => item.status = true"
+                                                                        placeholder="Select Please...">
+                                                                    </v-select>
+                                                                    <label :for="`inventory_account_id_${i}`"><i class="fa fa-check-circle text-success" v-if="item.inventory_account_id"></i> <i v-else class="fa fa-warning text-danger"></i> Inventory Head</label>
+                                                                </div>
+
+                                                                <div class="form-group has-float-label">
+                                                                    <v-select v-model="item.expense_account_id"
+                                                                        :options="Object.values(attributes.coa_list)" style="width:350px;" :id="`expense_account_id_${i}`" label="value"
+                                                                        :reduce="(acc) => acc.id" :selectable="acc => acc.selectable" @input="() => item.status = true"
+                                                                        placeholder="Select Please...">
+                                                                    </v-select>
+                                                                    <label :for="`expense_account_id_${i}`"><i class="fa fa-check-circle text-success" v-if="item.expense_account_id"></i> <i v-else class="fa fa-warning text-danger"></i> Expense Head</label>
+                                                                </div>
+                                                            </div>
                                                         </td>
                                                         <td class="text-center">
-                                                            <v-select v-model="item.expense_account_id"
-                                                                :options="Object.values(attributes.coa_list)" :id="`expense_account_id_${i}`" label="value"
-                                                                :reduce="(acc) => acc.id" :selectable="acc => acc.selectable" @input="() => item.status = true"
-                                                                placeholder="Select Please...">
-                                                            </v-select>
+                                                            <div class="col-md-12 pt-3">
+                                                                <div class="form-group has-float-label">
+                                                                    <v-select v-model="item.cwip_asset_account_id"
+                                                                        :options="Object.values(attributes.coa_list)" style="width:350px;" :id="`cwip_asset_account_id_${i}`" label="value"
+                                                                        :reduce="(acc) => acc.id" :selectable="acc => acc.selectable" @input="() => item.status = true"
+                                                                        placeholder="Select Please...">
+                                                                    </v-select>
+                                                                    <label :for="`cwip_asset_account_id_${i}`"><i class="fa fa-check-circle text-success" v-if="item.cwip_asset_account_id"></i> <i v-else class="fa fa-warning text-danger"></i> CWIP Head</label>
+                                                                </div>
+
+                                                                <div class="form-group has-float-label">
+                                                                    <v-select v-model="item.asset_account_id"
+                                                                        :options="Object.values(attributes.coa_list)" style="width:350px;" :id="`asset_account_id_${i}`" label="value"
+                                                                        :reduce="(acc) => acc.id" :selectable="acc => acc.selectable" @input="() => item.status = true"
+                                                                        placeholder="Select Please...">
+                                                                    </v-select>
+                                                                    <label :for="`asset_account_id_${i}`"><i class="fa fa-check-circle text-success" v-if="item.asset_account_id"></i> <i v-else class="fa fa-warning text-danger"></i> Asset Head</label>
+                                                                </div>
+                                                            </div>
                                                         </td>
+
                                                         <td class="text-center">
-                                                            <v-select v-model="item.cwip_asset_account_id"
-                                                                :options="Object.values(attributes.coa_list)" :id="`cwip_asset_account_id_${i}`" label="value"
-                                                                :reduce="(acc) => acc.id" :selectable="acc => acc.selectable" @input="() => item.status = true"
-                                                                placeholder="Select Please...">
-                                                            </v-select>
-                                                        </td>
-                                                        <td class="text-center">
-                                                            <v-select v-model="item.asset_account_id"
-                                                                :options="Object.values(attributes.coa_list)" :id="`asset_account_id_${i}`" label="value"
-                                                                :reduce="(acc) => acc.id" :selectable="acc => acc.selectable" @input="() => item.status = true"
-                                                                placeholder="Select Please...">
-                                                            </v-select>
-                                                        </td>
-                                                        <td class="text-center">
-                                                            <v-select v-model="item.asset_acc_dep_account_id"
-                                                                :options="Object.values(attributes.coa_list)" :id="`asset_acc_dep_account_id_${i}`" label="value"
-                                                                :reduce="(acc) => acc.id" :selectable="acc => acc.selectable" @input="() => item.status = true"
-                                                                placeholder="Select Please...">
-                                                            </v-select>
-                                                        </td>
-                                                        <td class="text-center">
-                                                            <v-select v-model="item.asset_dep_exp_account_id"
-                                                                :options="Object.values(attributes.coa_list)" :id="`asset_dep_exp_account_id_${i}`" label="value"
-                                                                :reduce="(acc) => acc.id" :selectable="acc => acc.selectable" @input="() => item.status = true"
-                                                                placeholder="Select Please...">
-                                                            </v-select>
+                                                            <div class="col-md-12 pt-3">
+                                                                <div class="form-group has-float-label">
+                                                                    <v-select v-model="item.asset_acc_dep_account_id"
+                                                                        :options="Object.values(attributes.coa_list)" style="width:350px;" :id="`asset_acc_dep_account_id_${i}`" label="value"
+                                                                        :reduce="(acc) => acc.id" :selectable="acc => acc.selectable" @input="() => item.status = true"
+                                                                        placeholder="Select Please...">
+                                                                    </v-select>
+                                                                    <label :for="`asset_acc_dep_account_id_${i}`"><i class="fa fa-check-circle text-success" v-if="item.asset_acc_dep_account_id"></i> <i v-else class="fa fa-warning text-danger"></i> Asset Dep. Head</label>
+                                                                </div>
+
+                                                                <div class="form-group has-float-label">
+                                                                    <v-select v-model="item.asset_dep_exp_account_id"
+                                                                        :options="Object.values(attributes.coa_list)" :id="`asset_dep_exp_account_id_${i}`" label="value"
+                                                                        :reduce="(acc) => acc.id" :selectable="acc => acc.selectable" @input="() => item.status = true"
+                                                                        placeholder="Select Please...">
+                                                                    </v-select>
+                                                                    <label :for="`asset_dep_exp_account_id_${i}`"><i class="fa fa-check-circle text-success" v-if="item.asset_dep_exp_account_id"></i> <i v-else class="fa fa-warning text-danger"></i> Asset Dep. Expense Head</label>
+                                                                </div>
+                                                            </div>
+
                                                         </td>
                                                     </tr>
                                                 </template>
@@ -165,6 +189,7 @@ export default {
                 sub_category_name:null,
                 name:null,
             },
+            show_all:false,
             total_page:0,
             current_page:0,
             total_products:0,
@@ -208,12 +233,14 @@ export default {
                 sub_category_name:null,
                 name:null,
             };
+            this.show_all = false;
+            this.fetchProducts();
         },
 
         async fetchProducts() {
             this.product_list      = [];
             this.searchBtnLoader   = true;
-            await axios.post(`/accounting/product-coa-list`)
+            await axios.post(`/accounting/product-coa-list`,{show_all:this.show_all})
                 .then((res) => {
                     this.searchBtnLoader  = false;
                     if(res.data.status === 'success')
@@ -236,15 +263,15 @@ export default {
                 return;
             }
             let flag = false;
-            if(this.product_list.length === 0){
+            if(this.product_list.flatMap(chunk => chunk).filter(item => item.status).length === 0){
                 flag = true;
-                $.notify('Products is required','error');
+                $.notify('No updates were made','error');
             }
             if(!flag)
             {
                 this.btnDisable = this.btnLoader = true;
                 await axios
-                .post('/accounting/product-coa-update', this.product_list)
+                .post('/accounting/product-coa-update', {products: this.product_list.flatMap(chunk => chunk).filter(item => item.status)})
                 .then((res) => {
                     this.btnDisable = this.btnLoader = false;
                     $.notify(res.data.message,res.data.status);

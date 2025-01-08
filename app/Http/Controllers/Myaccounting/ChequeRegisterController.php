@@ -127,7 +127,9 @@ class ChequeRegisterController extends Controller
 
         if(isset($request->excel) && $request->excel == 'download')
         {
-            $data = $query->orderBy('cheque_registers.id','asc')->get();
+            $data = $query->whereHas('cheque_book_page',function($p){
+                $p->where('is_damaged','<>',1);
+            })->orderBy('cheque_registers.id','asc')->get();
             return $this->excelDownload($data);
         }
 
@@ -137,7 +139,9 @@ class ChequeRegisterController extends Controller
 
         if(isset($request->pdf) && $request->pdf == 'download')
         {
-            $data = $query->get()->map(function($q){
+            $data = $query->whereHas('cheque_book_page',function($p){
+                $p->where('is_damaged','<>',1);
+            })->get()->map(function($q){
                 if($q->cheque_book_page->is_damaged != 1)
                 {
                     return (Object)[

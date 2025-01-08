@@ -50,12 +50,12 @@ class ProductController extends Controller
             ['service', 'service', 'text-center'],
             ['supplier_check', 'supplier_check', 'text-center'],
             ['status', 'status', 'text-center'],
-            // ['Inventory Head', 'status', 'text-center'],
-            // ['CWIP Head', 'status', 'text-center'],
-            // ['Expense head', 'status', 'text-center'],
-            // ['Asset Head', 'status', 'text-center'],
-            // ['Accumulated Depreciation Head', 'status', 'text-center'],
-            // ['Depreciation Expense Head', 'status', 'text-center'],
+            ['inventory_head', 'inventory_head', 'text-center'],
+            ['expense_head', 'expense_head', 'text-center'],
+            ['cwip_head', 'cwip_head', 'text-center'],
+            ['asset_head', 'asset_head', 'text-center'],
+            ['accumulated_depreciation_head', 'accumulated_depreciation_head', 'text-center'],
+            ['depreciation_expense_ead', 'depreciation_expense_ead', 'text-center'],
             ['actions', 'actions', 'text-center']
         );
 
@@ -73,12 +73,15 @@ class ProductController extends Controller
 
             $title = (request()->has('fixed-assets') ? 'Fixed Assets' : (request()->has('cwip') ? 'cwip_asset_account_id' : 'Products'));
             $products = Product::with([
-                'productUnit', 'category.category', 'attributes.attributeOption.attribute', 'creator', 'mainAsset.attributes.attributeOption.attribute', 'subAssets.attributes.attributeOption.attribute', 'requisitionItem'
+                'productUnit', 'category.category', 'attributes.attributeOption.attribute', 'creator',
+                 'mainAsset.attributes.attributeOption.attribute', 'subAssets.attributes.attributeOption.attribute',
+                  'requisitionItem','inventory_coa','cwip_coa','asset_coa','asset_acc_dep_coa','asset_dep_exp_coa','expense_coa'
             ])
             ->has('category')
             ->when(!datatableOrdering(), function($query){
                 return $query->orderby('sku', 'desc');
             });
+            // $coa_list = ChartOfAccount::selectRaw("id,CONCAT(name,' (',code,')') as name")->pluck('name','id')->toArray();
 
             //dd($products->get()[0]);
             $options = [
@@ -91,10 +94,28 @@ class ProductController extends Controller
                 return Datatables::of($products)
                     ->addIndexColumn()
                     ->addColumn('product_type', function ($product){
-                        return $product->category->is_fixed_asset == 1 ? 'Fixed Asset' : ($product->category->is_cwip == 1 ? 'cwip_asset_account_id' : 'Products');
+                        return $product->category->is_fixed_asset == 1 ? 'Fixed Asset' : ($product->category->is_cwip == 1 ? 'CWIP' : 'Products');
                     })
                     ->addColumn('category', function($product){
                         return isset($product->category->category->name) ? $product->category->category->name : '';
+                    })
+                    ->addColumn('inventory_head', function($product) {
+                        return $product->inventory_account_id > 0 ? (optional($product->inventory_coa)->name.' ('.optional($product->inventory_coa)->code.')') : null;
+                    })
+                    ->addColumn('expense_head', function($product) {
+                        return $product->expense_account_id > 0 ? (optional($product->expense_coa)->name.' ('.optional($product->expense_coa)->code.')') : null;
+                    })
+                    ->addColumn('cwip_head', function($product) {
+                        return $product->cwip_asset_account_id > 0 ? (optional($product->cwip_coa)->name.' ('.optional($product->cwip_coa)->code.')') : null;
+                    })
+                    ->addColumn('asset_head', function($product) {
+                        return $product->asset_account_id > 0 ? (optional($product->asset_coa)->name.' ('.optional($product->asset_coa)->code.')') : null;
+                    })
+                    ->addColumn('accumulated_depreciation_head', function($product) {
+                        return $product->asset_acc_dep_account_id > 0 ? (optional($product->asset_acc_dep_coa)->name.' ('.optional($product->asset_acc_dep_coa)->code.')') : null;
+                    })
+                    ->addColumn('depreciation_expense_ead', function($product) {
+                        return $product->asset_dep_exp_account_id > 0 ? (optional($product->asset_dep_exp_coa)->name.' ('.optional($product->asset_dep_exp_coa)->code.')') : null;
                     })
                     ->filterColumn('product_type', function ($query, $keyword) {
                         return $query->whereHas('category.category', function ($query) use($keyword) {
@@ -329,10 +350,10 @@ class ProductController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'category_id' => ['required', 'string', 'max:255'],
             'product_unit_id' => ['required', 'string', 'max:255'],
-            'tax' => ['required', 'regex:/^\d*(\.\d{1,2})?$/'],
-            'unit_price' => ['required', 'regex:/^\d*(\.\d{1,2})?$/'],
+            // 'tax' => ['required', 'regex:/^\d*(\.\d{1,2})?$/'],
+            // 'unit_price' => ['required', 'regex:/^\d*(\.\d{1,2})?$/'],
             // 'sku' => ['required'],
-            'supplier' => ['required'],
+            // 'supplier' => ['required'],
             // 'inventory_account_id' => ['required'],
             // 'inventory_adjustments_account_id' => ['required'],
         ]);
@@ -373,6 +394,7 @@ class ProductController extends Controller
             $inputs['sku'] = uniqueCode(14, $prefix, 'pms.products', 'id');
 
             $product = Product::create($inputs);
+
             $product->suppliers()->sync($suppliers);
             if ($bufferInventory){
                 $inventorySummary = new InventorySummary();

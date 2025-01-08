@@ -12,9 +12,16 @@
                     </div>
                     <div class="col-md-2 pb-0">
                         <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                            <v-select v-model="options.filter.unit_id" :options="attributes.units"
+                            <v-select v-model="options.filter.unit_id" :options="attributes.units" @input="getCostCenter"
                                 label="hr_unit_name" :reduce="unit=>unit.hr_unit_id" :id="'unit_id'"></v-select>
                             <label :for="'unit_id'">Unit</label>
+                        </div>
+                    </div>
+                    <div class="col-md-2 pb-0">
+                        <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                            <v-select v-model="options.filter.cost_center" :options="cost_centers"
+                                label="name" :reduce="cost_centers=>cost_centers.id" :id="'cost_center_id'"></v-select>
+                            <label :for="'cost_center_id'">Cost Center</label>
                         </div>
                     </div>
                     <div class="col-md-2 pb-0">
@@ -131,6 +138,9 @@
                                                     </template>
                                                     <template v-else-if="column.key === 'department'">
                                                         {{ row.department.hr_department_name }}
+                                                    </template>
+                                                    <template v-else-if="column.key === 'cost_center'">
+                                                        [{{ row.costcenter.code }}] {{ row.costcenter.name }}
                                                     </template>
                                                     <template v-else-if="column.key === 'bill_type'">
                                                         {{ row.bill.bill_type + (row.tr_bill_type !== null ? ' ('+row.tr_bill_type?.name+')' : '') }}
@@ -275,6 +285,7 @@ export default {
                 bill_receive_cr: [],
                 journal_date: null
             },
+            cost_centers: [],
             options: {
                 loader: false,
                 title: "Custom Datatable",
@@ -299,6 +310,14 @@ export default {
                         title: "Department",
                         type: "text",
                         key: "department",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'left'
+                    },
+                    {
+                        title: "Cost Center",
+                        type: "text",
+                        key: "cost_center",
                         isVisible: true,
                         orderable: true,
                         textAlign:'left'
@@ -409,6 +428,7 @@ export default {
                     supplier_index:'',
                     bill_of_date_from:'',
                     bill_of_date_to:'',
+                    cost_center:''
                 },
             },
         }
@@ -473,6 +493,9 @@ export default {
             this.getListData();
         },
         "options.filter.causer_id": function () {
+            this.getListData();
+        },
+        "options.filter.cost_center": function () {
             this.getListData();
         },
         "options.filter.invoice_no": function () {
@@ -563,6 +586,20 @@ export default {
                     this.getListData();
                 }
             });
+        },
+        async getCostCenter(){
+            this.cost_centers = [];
+            this.options.filter.cost_center = "";
+            if(this.options.filter.unit_id){
+                await axios.get('/get-cost-centers/'+this.options.filter.unit_id)
+                .then((rsp) => {
+                    console.log(rsp);
+                    this.cost_centers = rsp.data.cost_center;
+                })
+                .catch((error) => {
+                    console.log(error);
+                });
+            }
         },
         async getListData(url, type = 'web') {
             if (type == 'web') {

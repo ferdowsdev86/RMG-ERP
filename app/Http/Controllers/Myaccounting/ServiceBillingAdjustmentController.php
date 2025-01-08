@@ -2,6 +2,7 @@
 namespace App\Http\Controllers\Myaccounting;
 
 use App\User;
+use App\Models\Employee;
 use Exception;
 use App\Models\Hr\Unit;
 
@@ -86,7 +87,6 @@ class ServiceBillingAdjustmentController extends BaseController{
                 ->selectRaw("b.*,CONCAT(CONCAT(CONCAT(b.bank_name,' (',b.number),') [', u.hr_unit_short_name),']') as bank")
                 ->get();
         $data['cash_ledgers'] = get_cash_ledgers();
-        $data['cheque_types'] = ['A/C Payee','Cash'];
         $merchant_supplier = Supplier::select("sup_id as id","sup_name as name","payable_account_id",DB::raw("'1' as st"),DB::raw("CONCAT_WS('_',sup_id,1) as sup_group"))->addSelect(DB::raw("'App\\\\Models\\\\Merch\\\\Supplier' as subject_type"))->where('status',1)->get()->toArray();
         $transport_suppliers = TrSupplier::where('status',1)->selectRaw("id,name,payable_account_id,'App\\\\Models\\\\Transport\\\\TrSupplier' as subject_type,'2' as st,CONCAT_WS('_',id,2) as sup_group")->get()->toArray();
         $shipping_supplier = ShippingCompany::select('id', 'ship_company_name as name','payable_account_id',DB::raw("'3' as st"),DB::raw("CONCAT_WS('_',id,3) as sup_group"))->addSelect(DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ShippingCompany' as subject_type"))->get()->toArray();
@@ -97,7 +97,11 @@ class ServiceBillingAdjustmentController extends BaseController{
         $SubContractSuppliers = SubContractSupplier::select('id', 'sup_name as name','payable_account_id', DB::raw("'10' as st"),
         DB::raw("CONCAT_WS('_',id,10) as sup_group"), DB::raw("'App\\\\Models\\\\Merch\\\\SubContractSupplier' as subject_type"))->get()->toArray();
         $suppliers = array_merge($merchant_supplier,$shipping_supplier,$export_forwarder,$transport_suppliers,$insurance_companies,$pms_supplier,$cnf_agents,$SubContractSuppliers);
-
+        // $data['cost_centers'] = DB::table('pms.cost_centres')
+        //         ->pluck("name","id")
+        //         ->toArray();
+        $data['cost_centers'] = unitWiseCostCenters(0,'yes');
+        $data['sub_cost_centers'] = unitWiseCostCenters(0,'no');
         $data['suppliers'] = $suppliers;
         return view('accounting.backend.pages.service-bill-adjustment.index', compact('data'));
     }
@@ -116,17 +120,17 @@ class ServiceBillingAdjustmentController extends BaseController{
         $qry = BillReceive::with([
             'bill',
             'bill.acc_head',
-            'submitted_by', 
-            'author', 
-            'entries', 
-            'entries.items', 
-            'entries.items.chartOfAccount', 
-            'tr_bill_type', 
-            'transport_name', 
-            'department', 
+            'submitted_by',
+            'author',
+            'entries',
+            'entries.items',
+            'entries.items.chartOfAccount',
+            'tr_bill_type',
+            'transport_name',
+            'department',
             'costcenter'
         ]);
-        
+
         if($unit){
             $qry = $qry->where('unit_id', $unit);
         }
@@ -157,7 +161,7 @@ class ServiceBillingAdjustmentController extends BaseController{
     public function dataTable(Request $request)
     {
         $query = MrCommonApproval::with(['subject','approver','creator'])
-        ->whereIn('approval_name',['cf_bill','bill_approval','sub_contract_bill_approval'])
+        ->whereIn('approval_name',['cf_bill','bill_approval','sub_contract_bill_approval','tt_rtgs_bill'])
         ->whereIn('permission',['Cost and Freight Bill Finance Reviewer','Bill Approval Finance Reviewer','Cost and Freight Bill Finance','Bill Approval Finance','Cost and Freight Bill Settlement','Bill Approval Settlement','Courier Document Finance Settlement','Sub Contract Bill Finance Head'])
         ->whereHasMorph('subject', '*')
         ->when(!auth()->user()->hasRole('Super Admin'),function($q){
@@ -196,7 +200,7 @@ class ServiceBillingAdjustmentController extends BaseController{
         })
         ->when(isset($request->unit_id) && !empty($request->unit_id),function($q) use ($request){
             $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
-                $u->where('unit_id',$request->unit_id);
+                $u->whereIn('unit_id',$request->unit_id);
             });
         })
         ->when(isset($request->expense) && $request->expense == 'true',function($q) use ($request){
@@ -446,7 +450,6 @@ class ServiceBillingAdjustmentController extends BaseController{
                             $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for settlement. Bill Invoice No. $billReceive->invoice_no";
                             $comment = 'Fiance Approved And Sent For Settlement';
                         }elseif (auth()->user()->canany(['Cost and Freight Bill Settlement','Bill Approval Settlement','TT RTGS Settlement','Courier Document Finance Settlement'])){
-
                             $billReceive->status = 16;
                             $billReceive->bank_id = $request->bank_id;
                             $billReceive->payment_method = $request->payment_method;
@@ -463,6 +466,13 @@ class ServiceBillingAdjustmentController extends BaseController{
                             $billReceive->total_paid = $billReceive->total_paid + $request->payable_amount + $request->cheque_amount + $request->receivable_amount + ($request->payment_method == 3 ? $billReceive->amount : 0);
                             $comment = 'Finance Settlement Done';
                             $nextProcess = null;
+                            
+                            // $due_check = $billReceive->amount - $billReceive->total_paid;
+                            // if($due_check > 0){
+                            //     $approval->update([
+                            //         'status' => 0
+                            //     ]);
+                            // }
                         }
                         $billReceive->update();
                         if($nextProcess != null)
@@ -537,18 +547,21 @@ class ServiceBillingAdjustmentController extends BaseController{
                     ]);
                 }
 
+                //dd($request->payable_amount);
+                $journal = $this->billTrackingService->journal($billReceive, $approval, $request->cheque_type, $request->employee_id, $request);
+                //dd($journal);
                 if(in_array($billReceive->status,[8,9,14,15,16]))
                 {
                     $data['type'] = 'success';
                     $data['message'] = 'Status updated';
-                    $data['test'] = 2;
-                    $data['bstatus'] = $billReceive->status;
                     if($billReceive->status == 16)
                     {
                         if($billReceive->bill_receive_type == 13)
                         {
                             BTBChildInsurance::where('bill_rcv_id',$id)->update(['finance_settlement_status'=>1]);
                         }
+
+                        //this code implemented in custom expense process only for 'transport' bill and 'support & service' bill [route: custom-expense-process]
                         if($billReceive->bill_receive_type == 1)
                         {
                             if($billReceive->transport_bill_type == 1)
@@ -578,14 +591,14 @@ class ServiceBillingAdjustmentController extends BaseController{
                                 'amount' => $request->amount,
                                 'amount_paid' => $request->amount_paid,
                                 'payment_method' => $request->payment_method,
-                                'cash_ledger' => $request->cash_ledger,
                                 'cnf_bank_id' => $request->cnf_bank_id,
                                 'cnf_amount_paid' => $request->cnf_amount_paid,
-                                'cnf_charges' => $request->cnf_charges]);
+                                'cnf_charges' => $request->cnf_charges
+                            ]);
                         }
 
                         if (intval($billReceive->bill_receive_type) != 22) {
-                            $journal = $this->billTrackingService->journal($billReceive, $approval, $request->cash_ledger, $request->cheque_type);
+                            $journal = $this->billTrackingService->journal($billReceive, $approval, $request->cheque_type, $request->employee_id, $request);
                         }
 
                         if($journal['status'] == false)
@@ -598,14 +611,12 @@ class ServiceBillingAdjustmentController extends BaseController{
                             if (intval($billReceive->bill_receive_type) != 22) {
                                 $data['entry'] = $journal['entry'];
                             }
-                            
+
                             $data['vat_tax_entry'] = $journal['vat_tax_entry'] ?? null;
                             $data['entry'] = $journal['entry'];
                         }
 
                         $data['entry'] = isset($journal) ? $journal['entry'] : '';
-                        $data['test2'] = 1;
-                        $data['bstatus2'] = $billReceive->status;
                     }elseif (in_array($billReceive->status,[8,15])) {
                         $remove_journal = $this->billTrackingService->remove_previous_journal($billReceive);
                         if($remove_journal['status'] == 'error')
@@ -614,9 +625,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                             $data['message'] = $remove_journal['message'];
                             return response()->json($data);
                         }
-                    }
-
-                    $data['bstatus3'] = $billReceive->status;
+                    }                    
                 }else{
                     $data['message'] = 'Failed to update!';
                 }

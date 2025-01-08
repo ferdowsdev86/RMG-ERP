@@ -7,3 +7,6 @@ Vue.component('pms-stock-update', require('./../components/Purchase/StockUpdate/
 Vue.component('pms-po-amend', require('./../components/Purchase/Amend/Index.vue').default);
 Vue.component('supplier-aging-report', require('./../components/Purchase/Reports/SupplierAgingReport.vue').default);
 Vue.component('custom-expense-process', require('../components/Bill-Booking/CustomExpenseProcess.vue').default);
+Vue.component('machineries-pi-list', require('../components/Purchase/MachineriesPI/Index.vue').default);
+Vue.component('machinary-pi-create', require('../components/Purchase/MachineriesPI/Create.vue').default);
+Vue.component('machinary-pi-edit', require('../components/Purchase/MachineriesPI/Edit.vue').default);

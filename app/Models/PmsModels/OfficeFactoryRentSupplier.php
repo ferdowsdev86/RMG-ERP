@@ -23,4 +23,9 @@ class OfficeFactoryRentSupplier extends Model
     {
         return $this->hasMany(SupplierLedgers::class, 'supplier_id', 'id')->where('supplier_type', 13);
     }
+    public $nameColumn = 'name';
+    public function setColumnNames($nameColumn='name')
+    {
+        $this->nameColumn = $nameColumn;
+    }
 }

@@ -70,6 +70,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     //--------Entries Start-------//
     //Route::post('entries/bank-statement-preview','Myaccounting\EntryController@bank_statement_preview');
+    Route::get('custom-qry','Myaccounting\EntryController@custom_qry');
     Route::post('entries/missing-journal-entry','Myaccounting\EntryController@missing_journal_entries');
     Route::resource('entries','Myaccounting\EntryController');//->middleware('permission:entries|entry-create|entry-view|entry-edit|entry-delete');
     Route::get('unit-2-entries', 'Myaccounting\EntryController@unit2entries');
@@ -120,6 +121,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     Route::resource('ledger-statement','Myaccounting\LedgerStatementController');//->middleware('permission:ledger-statement|ledger-statement-print|ledger-statement-pdf|ledger-statement-excel');
     Route::get('cash-point-employee-ledger','Myaccounting\LedgerStatementController@cashPointEmployeeLedger');//->middleware('permission:ledger-statement|ledger-statement-print|ledger-statement-pdf|ledger-statement-excel');
+    Route::get('employee-ledger-statement','Myaccounting\LedgerStatementController@employeeWiseGeneralLedger');
     Route::get('get-ledgers-by-search','Myaccounting\LedgerStatementController@search');
     Route::post('get-cost-centers','Myaccounting\LedgerStatementController@get_cost_centers');
 
@@ -348,6 +350,9 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     Route::resource('monthly-dollar-rate','Myaccounting\MonthlyDollarRateController');
     Route::get('monthly-dollar-rate-datatable','Myaccounting\MonthlyDollarRateController@dataTable');
+
+    Route::get('monthly-financial-analysis','Myaccounting\MonthlyFinancialAnalysisController@index');
+    Route::post('monthly-financial-analysis-data','Myaccounting\MonthlyFinancialAnalysisController@report_data');
 });
 Route::get('all-supplier-list', 'Myaccounting\VatTaxPaymentController@supplierList');
 
@@ -356,4 +361,18 @@ Route::group(['prefix' => 'accounting/supports', 'namespace' => 'Myaccounting\Su
     Route::get('po_ijo_check', 'PoIjoCheckController@index');
     Route::get('po_ijo_check_report', 'PoIjoCheckController@reports');
     Route::post('po_ijo_check_report_filter', 'PoIjoCheckController@filterPoIjos');
+    // bill monitoring
+    Route::get('bill-monitoring-check', 'ServiceBillMonitoringController@index');
+    Route::get('bill-monitoring-report', 'ServiceBillMonitoringController@report');
+    Route::post('bill-monitoring-report-filter', 'ServiceBillMonitoringController@filter');
+
+    // invoice search
+    Route::get('invoice-seach', 'ServiceBillMonitoringController@invSearch');
+
+    // po search
+    Route::get('po-seach', 'ServiceBillMonitoringController@poSearch');
+
+    // supplier search
+    Route::get('supplier-seach', 'ServiceBillMonitoringController@supplierSearch');
+
 });

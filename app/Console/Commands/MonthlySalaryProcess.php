@@ -74,8 +74,8 @@ class MonthlySalaryProcess extends Command
      */
     public function handle(){
         $year = date('Y');
-        $month = date('m');
-        $units = HrMonthlySalary::groupBy('unit_id')->where('month', $month)->where('year', $year)->whereNotNull('unit_id')->pluck('unit_id');
+        $month = date('m');        
+        $units = HrMonthlySalary::groupBy('unit_id')->where('month', $month)->where('year', $year)->whereNotNull('unit_id')->pluck('unit_id');        
         $arr = [];
         for($i = 0; $i < count($units); $i++){
             $aduitHistory['month'] = $month; 
@@ -84,7 +84,6 @@ class MonthlySalaryProcess extends Command
             $aduitHistory['year_month'] = $aduitHistory['year'].'-'.$aduitHistory['month'];
             $arr[] = $this->salary->makeHrSalaryProvisionJournal($aduitHistory);
         }
-        
         return $arr;
     }
 }

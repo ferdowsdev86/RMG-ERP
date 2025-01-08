@@ -774,7 +774,7 @@ function ledgerClosingBalance($group, $account, $from = false, $to = false, $cur
     ];
 }
 
-function unit_opening_balance($unit_id, $cost_center = null, $date_up_to, $chart_of_account_id, $ledgerStatement){
+function unit_opening_balance($unit_id, $cost_center = null, $date_up_to, $chart_of_account_id, $ledgerStatement = null){
     $cost_center_id = $cost_center;
     $qry = EntryItem::with(['entry', 'costCentre.unit'])
     ->whereHas('entry', function($query) use($date_up_to){

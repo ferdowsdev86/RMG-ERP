@@ -241,6 +241,34 @@ class SupplierLedgerController extends Controller
             }
 
             $supplier_ob = $ledger_balance->sum('debit') - $ledger_balance->sum('credit') + $supplier_ob;
+            //return $ledgers;
+            $arr = [];
+            $total_debit = $total_credit = 0;
+            foreach($ledgers as $k => $ledger){
+                $total_debit += $ledger->debit;
+                $total_credit += $ledger->credit;
+                $cb = 0;
+                if($k == 0){
+                    $cb = $supplier_ob + $ledger->debit - $ledger->credit;
+                } else {
+                    $cb += $ledger->debit - $ledger->credit;
+                }
+                $arr[] = (object) [
+                    'date' => $ledger->date,
+                    'debit' => $ledger->debit,
+                    'credit' => $ledger->credit,
+                    'entry_id' => $ledger->entry_id,
+                    'notes' => $ledger->notes,
+                    'code' => $ledger->entry->code,
+                    'subject_type' => $ledger->entry->subject_type,
+                    'json_details' => $ledger->entry->json_details,                    
+                    'entry_type' => $ledger->entry->entryType ? $ledger->entry->entryType->name : '',
+                    'cb' => $cb
+                ];
+            }
+
+            //return $arr;
+            $closing_balance = $supplier_ob + $total_debit - $total_credit;
             $data = [
                 'title' => 'Supplier Ledger',
                 'from_date' => $from_date,
@@ -251,8 +279,11 @@ class SupplierLedgerController extends Controller
                 'chooseSuppliers' => $suppliers,
                 'selected_supplier' => $selected_supplier,
                 'headerColumns' => $this->headerColumns(),
-                'ledgers' => $ledgers,
+                'ledgers' => $arr,
                 'supplier_ob' => $supplier_ob,
+                'total_debit' => $total_debit,
+                'total_credit' => $total_credit,
+                'closing_balance' => $closing_balance,
                 'ledgerHeads' => $ledgerHeads
             ];
 

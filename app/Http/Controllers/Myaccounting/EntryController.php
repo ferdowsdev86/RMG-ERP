@@ -5,29 +5,29 @@ namespace App\Http\Controllers\Myaccounting;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\User;
-use \App\Models\PmsModels\Accounts\Company;
-use \App\Models\PmsModels\Accounts\CostCentre;
-use \App\Models\PmsModels\Accounts\FiscalYear;
-use \App\Models\PmsModels\Accounts\EntryType;
-use \App\Models\PmsModels\Accounts\Tag;
-use \App\Models\PmsModels\Accounts\ChartOfAccount;
-use \App\Models\PmsModels\Accounts\Entry;
-use \App\Models\PmsModels\Accounts\EntryItem;
+use App\Models\PmsModels\Accounts\Company;
+use App\Models\PmsModels\Accounts\CostCentre;
+use App\Models\PmsModels\Accounts\FiscalYear;
+use App\Models\PmsModels\Accounts\EntryType;
+use App\Models\PmsModels\Accounts\Tag;
+use App\Models\PmsModels\Accounts\ChartOfAccount;
+use App\Models\PmsModels\Accounts\Entry;
+use App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\PmsModels\IOUAdjustment;
 use App\Models\Transport\TrVehicle;
-use \App\Models\PmsModels\Suppliers;
-use \App\Models\PmsModels\LicenseRenewalSupplier;
-use \App\Models\PmsModels\Purchase\PurchaseOrder;
-use \App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
-use \App\Models\PmsModels\SupplierPayment;
-use \App\Models\PmsModels\SupplierLedgers;
-use \App\Models\PmsModels\Accounts\BankAccount;
-use \App\Models\PmsModels\Accounts\AdvanceCategory;
-use \App\Models\PmsModels\Purchase\PurchaseOrderEntry;
+use App\Models\PmsModels\Suppliers;
+use App\Models\PmsModels\LicenseRenewalSupplier;
+use App\Models\PmsModels\Purchase\PurchaseOrder;
+use App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
+use App\Models\PmsModels\SupplierPayment;
+use App\Models\PmsModels\SupplierLedgers;
+use App\Models\PmsModels\Accounts\BankAccount;
+use App\Models\PmsModels\Accounts\AdvanceCategory;
+use App\Models\PmsModels\Purchase\PurchaseOrderEntry;
 
-use \App\Models\PmsModels\Accounts\CurrencyType;
-use \App\Models\PmsModels\Accounts\Currency;
-use \App\Models\PmsModels\Accounts\ExchangeRate;
+use App\Models\PmsModels\Accounts\CurrencyType;
+use App\Models\PmsModels\Accounts\Currency;
+use App\Models\PmsModels\Accounts\ExchangeRate;
 use App\Models\PmsModels\EmployeeLedger;
 use App, DB, DataTables, File;
 use App\Models\Hr\Unit;
@@ -57,6 +57,24 @@ class EntryController extends Controller
     public function __construct(FinanceService $financeService){
         $this->financeService = $financeService;
     }
+
+    protected const SUPPLIER_TYPE = [
+        0 => 'App\User',
+        1 => 'App\Models\Merch\Supplier',
+        2 => 'App\Models\PmsModels\Suppliers',
+        3 => 'App\Models\Transport\TrSupplier',
+        4 => 'App\Models\Commercial\Setup\ShippingCompany',
+        5 => 'App\Models\Commercial\Setup\ExportForwarder',
+        6 => 'App\Models\Commercial\Setup\InsuranceCompanyName',
+        7 => 'App\Models\Transport\TrVehicle',
+        8 => 'App\Models\Commercial\Setup\CnfAgent',
+        9 => 'App\Models\Commercial\MrBuyer',
+        10 => 'App\Models\Merch\SubContractSupplier',
+        11 => 'App\Models\PmsModels\FCLCustomer',
+        12 => 'App\Models\PmsModels\Utilities',
+        13 => 'App\Models\PmsModels\OfficeFactoryRentSupplier',
+        15 => 'App\Models\PmsModels\LicenseRenewalSupplier',
+    ];
 
     public function headerColumns($value='')
     {
@@ -280,7 +298,7 @@ class EntryController extends Controller
                     );
                 })
                 ->addColumn('source', function($entry){
-                    return $entry->purchaseOrder ? ucwords(str_replace('-', ' ', $entry->purchaseOrder->type)) : $entry->notes;
+                    return $entry->purchaseOrder ? ucwords(str_replace('-', ' ', $entry->purchaseOrder->type)) : ($entry->items->first() && $entry->items->first()->narration ? $entry->items->first()->narration : $entry->notes);
                 })
                 ->filterColumn('source', function ($query, $keyword) {
                     return $query->where(function($query) use($keyword){
@@ -438,6 +456,10 @@ class EntryController extends Controller
 
     public function edit($id)
     {
+        // $data = $this->create($id);
+        // return view('accounting.backend.pages.entries.latest-edit', $data);
+        // return $data;
+
         $entry = Entry::findOrFail($id);
         $fcl_customers = FCLCustomer::all();
         $utilities = Utilities::all();
@@ -470,8 +492,19 @@ class EntryController extends Controller
         return view('accounting.backend.pages.entries.edit', $data);
     }
 
-    public function create()
+    public function create($id = null)
     {
+        $hr_unit_id     = request()->get('unit');
+        $company_id     = request()->get('company');
+        $journal_type   = request()->get('type');
+
+        if($id){
+            $info = Entry::with(['unit', 'entryType'])->find($id);
+            $hr_unit_id     = $info->unit->hr_unit_id;
+            $company_id     = $info->unit->company_id;
+            $journal_type   = $info->entryType->label;
+        }
+
         try{
             $mr_suppliers = MrSupplier::select('sup_id as id', 'sup_code as code', 'sup_name as name')->selectRaw("'1' AS supplier_type")->get()->toArray();
             $pms_suppliers = Suppliers::where('status', 'Active')->select('id', 'name', 'code')->selectRaw("'2' AS supplier_type")->get()->toArray();
@@ -495,22 +528,27 @@ class EntryController extends Controller
             //$combine_suppliers = array_merge($fcl_customers, $rcv_lcl_sups);
             $utilities = Utilities::all();
 
-            $unit = Unit::where('hr_unit_id', request()->get('unit'))->first();
+            $unit = Unit::where('hr_unit_id', $hr_unit_id)->first();
+            $cash_point = ChartOfAccount::whereIn('account_group_id', [221,222])->where('unit_id', $unit->hr_unit_id);
+            $cash_point_id = "";
+            if($cash_point->exists()){
+                $cash_point_id = $cash_point->first()->id;
+            }
             if(!$unit){
                 return redirect('accounting/entries');
             }
-            $company = Company::where('id', request()->get('company'))->first();
+            $company = Company::where('id', $company_id)->first();
             if(!isset($company->id)){
                 return redirect('accounting/entries');
             }
 
-            $entryType = EntryType::where('label', request()->get('type'))->first();
+            $entryType = EntryType::where('label', $journal_type)->first();
             if(!isset($entryType->id)){
                 return redirect('accounting/entries');
             }
 
             $purchaseOrders = [];
-            if(request()->get('type') == "payment"){
+            if($journal_type == "payment"){
                 $purchaseOrders = PurchaseOrder::where('is_closed', 0)->get();
             }
 
@@ -531,6 +569,7 @@ class EntryController extends Controller
                 'accountDefaultSettings' => $accountDefaultSettings,
                 'systemCurrency' => systemCurrency($accountDefaultSettings['currency_id'], $accountDefaultSettings),
                 'unit' => $unit,
+                'units' => Unit::where('hr_unit_id', '<>', 5)->get(),
                 'company' => $company,
                 'entryType' => $entryType,
                 'vehicles' => $vehicles,
@@ -545,7 +584,7 @@ class EntryController extends Controller
                 'mdSirCostCentres' => getMDSirCostCentres(),
                 'mdSirCoa' => Entry::MD_SIR_COA,
                 'subCostCentres' => $cc,
-                'chartOfAccountsOptions' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers(), request()->get('unit'), 'nospace'),
+                'chartOfAccountsOptions' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers(), $hr_unit_id, 'nospace'),
                 'purchaseOrders' => $purchaseOrders,
                 'suppliers' => Suppliers::whereHas('relQuotations.relPurchaseOrder', function($query) use($purchaseOrders){
                     return $query->whereIn('id', isset($purchaseOrders[0]) ? $purchaseOrders->pluck('id')->toArray() : []);
@@ -554,8 +593,13 @@ class EntryController extends Controller
                 'OfficeFactoryRentSuppliers' => $OfficeFactoryRentSupplier,
                 'subContractSuppliers' => $subContractSuppliers,
                 'combine_suppliers' => $combine_suppliers,
-                'combine_suppliers2' => $combine_suppliers2
+                'combine_suppliers2' => $combine_suppliers2,
+                'cash_point_id' => $cash_point_id
             ];
+
+            // if($id){
+            //     return $data;
+            // }
 
             return view('accounting.backend.pages.entries.create', $data);
         }catch (\Throwable $th){
@@ -694,9 +738,18 @@ class EntryController extends Controller
                 'random_code' => $request->random_code
             ];
 
+            if(number_format(collect($items)->sum('debit'),2,'.','') != number_format(collect($items)->sum('credit'),2,'.','')){
+                return response()->json([
+                    'success' => false,
+                    'message' => "Debit & Credit amount must be same"
+                ]);
+            }
+
             $entry = saveLedgerEntries($entryType->id, $request->datetime, 1, $request->number, $request->notes, $items, getExchangeRates($request->currency_id, date('Y-m-d', strtotime($request->datetime)), date('H:i:s', strtotime($request->datetime)))['rate']->id, 1, $request->advance_category_id, $is_manual, $company->id,$optional_data);
 
             if(isset($entry['success']) && $entry['success']){
+
+
                 if(isset($request->form_type) && $request->form_type == 'with_po'){
                     $purchaseOrder = PurchaseOrder::findOrFail($request->purchase_order_id);
                     $payment = SupplierPayment::create([
@@ -735,53 +788,51 @@ class EntryController extends Controller
 
                 $iouData = '';
                 $billAmount = $entry['entry']->credit;
-                if(count($request->employee_id) > 0 && isset($request->employee_id[0])){
-                    $iou_list = IOUAdjustment::with('debit_coa','employee')
-                    ->where('iou_category', 0)
-                    ->where([['created_by', $request->employee_id],['aj_status','<>',2]])
-                    ->whereNotNull('paid_by')
-                    ->orderBy('id','asc')
-                    ->get();
-                    //dd($iou_list);
-
-                    if(!$iou_list->isEmpty()){
-                        $iouAmount = collect($iou_list)->map(function($i){
-                            return $i->total_amount - ($i->total_rcvd_amount ?? 0);
-                        })->sum();
-
-                        if(($iouAmount) >= $billAmount)
-                        {
-                            $total_aj_amount = 0;
-                            foreach ($iou_list as $key => $iou) {
-                                if($billAmount > 0){
-                                    $iou_data = IOUAdjustment::find($iou->id);
-                                    $iou_total_aj_amount = 0;
-                                    $iou_due_amount = $iou_data->total_amount - ($iou_data->total_rcvd_amount ?? 0);
-                                    $adjusted_amount = $iou_due_amount == $billAmount ? $billAmount : ($iou_due_amount > $billAmount ? $billAmount : $iou_due_amount);
-                                    $billAmount -= $adjusted_amount;
-                                    $iou_data->total_rcvd_amount += $adjusted_amount;
-                                    $iou_total_aj_amount += $adjusted_amount;
-                                    $total_aj_amount += $adjusted_amount;
-                                    $iou_data->aj_status = $iou_data->total_rcvd_amount == $iou_data->total_amount ? 2 : 1;//1=Partial,2=Full
-                                    $iou_data->update();
-                                    $iouData .= $iou_data->iou_code.', ';
-                                }
-                            }
-                        }else{
-                            $data['message'] = "IOU amount $iouAmount not enough to adjust bill!";
-                            return $data;
-                        }
-                    }else{
-                        $data['message'] = 'No IOU Data Found to Adjust!';
-                        return $data;
-                    }
-                }
-
                 if(count($request->employee_id) > 0){
                     for($empp = 0; $empp < count($request->employee_id); $empp++) {
                         if($request->employee_id[$empp]){
+                            $iou_list = IOUAdjustment::with('debit_coa','employee')
+                            ->where('iou_category', 0)
+                            ->where([['created_by', $request->employee_id[$empp]],['aj_status','<>',2]])
+                            ->whereNotNull('paid_by')
+                            ->orderBy('id','asc')
+                            ->get();
+                            //dd($iou_list);
+
+                            if(!$iou_list->isEmpty()){
+                                $iouAmount = collect($iou_list)->map(function($i){
+                                    return $i->total_amount - ($i->total_rcvd_amount ?? 0);
+                                })->sum();
+
+                                if(($iouAmount) >= $billAmount)
+                                {
+                                    $total_aj_amount = 0;
+                                    foreach ($iou_list as $key => $iou) {
+                                        if($billAmount > 0){
+                                            $iou_data = IOUAdjustment::find($iou->id);
+                                            $iou_total_aj_amount = 0;
+                                            $iou_due_amount = $iou_data->total_amount - ($iou_data->total_rcvd_amount ?? 0);
+                                            $adjusted_amount = $iou_due_amount == $billAmount ? $billAmount : ($iou_due_amount > $billAmount ? $billAmount : $iou_due_amount);
+                                            $billAmount -= $adjusted_amount;
+                                            $iou_data->total_rcvd_amount += $adjusted_amount;
+                                            $iou_total_aj_amount += $adjusted_amount;
+                                            $total_aj_amount += $adjusted_amount;
+                                            $iou_data->aj_status = $iou_data->total_rcvd_amount == $iou_data->total_amount ? 2 : 1;//1=Partial,2=Full
+                                            $iou_data->update();
+                                            $iouData .= $iou_data->iou_code.', ';
+                                        }
+                                    }
+                                }else{
+                                    $data['message'] = "IOU amount $iouAmount not enough to adjust bill!";
+                                    return $data;
+                                }
+                            }else{
+                                $data['message'] = 'No IOU Data Found to Adjust!';
+                                return $data;
+                            }
+
                             $adj_amount = Entry::find($entry['entry']->id);
-                            $adj_amount->notes  = $adj_amount->notes ? $adj_amount->notes.", IOU :: $iouData Adjustment" : $adj_amount->notes;
+                            $adj_amount->notes = $adj_amount->notes ? $adj_amount->notes.", IOU :: $iouData Adjustment" : $adj_amount->notes;
                             $adj_amount->save();
 
                             EmployeeLedger::create([
@@ -890,9 +941,11 @@ class EntryController extends Controller
                     }
                 }
 
-                //dd($request->general_supplier_id, $request->ocl_ref_inv_no, $request->ocl_ref_inv_val);
-
                 if(count($request->general_supplier_id) > 0){
+                    //ocl ref inv
+                    $ocl_ref_inv_no = $request->ocl_ref_inv_no;
+                    $ocl_ref_inv_val = $request->ocl_ref_inv_val;
+
                     for($gsi = 0; $gsi < count($request->general_supplier_id); $gsi++) {
                         if($request->general_supplier_id[$gsi]){
                             $opening_balance = supplierOpeningBalance((int) $request->general_supplier_id[$gsi], $request->supplier_type[$gsi]);
@@ -900,6 +953,7 @@ class EntryController extends Controller
                             $v_credit = $request->credit[$gsi] ?? 0;
                             $op_balance = $opening_balance['balance'] ?? 0;
                             $closing_balance = (($v_debit * -1) + $v_credit) + $op_balance;
+
                             $qry = new SupplierLedgers;
                             $qry->supplier_id = (int) $request->general_supplier_id[$gsi];
                             $qry->supplier_payment_id = 0;
@@ -918,10 +972,6 @@ class EntryController extends Controller
                             $qry->coa_id = $request->chart_of_account_id[$gsi];
                             $qry->save();
 
-                            //ocl ref inv
-                            $ocl_ref_inv_no = $request->ocl_ref_inv_no;
-                            $ocl_ref_inv_val = $request->ocl_ref_inv_val;
-
                             $ocl_invs = "";
                             if(count($ocl_ref_inv_no) > 0){
                                 for($ocl_i = 0; $ocl_i < count($ocl_ref_inv_no); $ocl_i++){
@@ -939,11 +989,11 @@ class EntryController extends Controller
                                             'cost_center'       => $request->cost_centre_id[$gsi],
                                             'unit_id'           => $request->unit_id,
                                             'supplier_id'       => $qry->supplier_id,
-                                            'supplier_type'     => '',
+                                            'supplier_type'     => $request->supplier_type[$gsi],
                                             'bill_of_date'      => date('Y-m-d'),
                                             'created_by'        => auth()->user()->id,
                                             'author_id'         => auth()->user()->id,
-                                            'subject_type'      => '',
+                                            'subject_type'      => 'App\Models\PmsModels\Suppliers',
                                             'json_data'         => ''
                                         ];
                                         BillReceive::create($billData);

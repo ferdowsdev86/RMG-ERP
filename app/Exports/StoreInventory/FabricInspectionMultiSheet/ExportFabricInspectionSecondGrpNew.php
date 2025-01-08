@@ -20,10 +20,12 @@ class ExportFabricInspectionSecondGrpNew extends DefaultValueBinder implements F
     use Exportable;
 
     public $data;
+    public $with_use_n_use_balance;
 
-    public function __construct($data)
+    public function __construct($data, $with_use_n_use_balance)
     {
         $this->data = $data;
+        $this->with_use_n_use_balance = $with_use_n_use_balance;
     }
     
     public function bindValue(Cell $cell, $value)
@@ -39,8 +41,9 @@ class ExportFabricInspectionSecondGrpNew extends DefaultValueBinder implements F
     public function view(): View
     {
         $export = $this->data;
+        $with_use_n_use_balance = $this->with_use_n_use_balance;
 
-        return view('store_inventory.inspection.fabric.fabric_inspection_export_type_two_grp_new', compact('export'));
+        return view('store_inventory.inspection.fabric.fabric_inspection_export_type_two_grp_new', compact('export', 'with_use_n_use_balance'));
     }
 
 

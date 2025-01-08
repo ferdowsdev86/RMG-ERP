@@ -23,6 +23,90 @@ class EmployeeLedgerController extends BaseController
 
     public function index()
     {
+        $tbl = request()->has('tbl') ? request()->tbl : '';
+        $limit = request()->has('limit') ? request()->limit : '';
+        if($tbl){
+            $qry = DB::table($tbl)->whereNotIn('entry_id', function ($query) {
+                $query->select('id')->from('pms.entries');
+            })
+            ->limit($limit)
+            ->pluck('entry_id');
+            return $qry;
+            //26026
+            $arr = [];
+            for($i = 0; $i < count($qry); $i++){
+                $dt2 = false;
+                $dt = DB::table('pms_27.entries')->where('id', $qry[$i])->first();
+                $dt2 = $dt ? DB::table('pms.entries')->where('code', $dt->code)->exists() : false;
+                if($dt && !$dt2){
+                    $ent = [
+                        "id" => $dt->id,
+                        "code" => $dt->code,
+                        "fiscal_year_id" => $dt->fiscal_year_id,
+                        "entry_type_id" => $dt->entry_type_id,
+                        "tag_id" => $dt->tag_id,
+                        "number" => $dt->number,
+                        "date" => $dt->date,
+                        "time" => $dt->time,
+                        "exchange_rate_id" => $dt->exchange_rate_id,
+                        "debit" => $dt->debit,
+                        "credit" => $dt->credit,
+                        "is_advance" => $dt->is_advance,
+                        "advance_category_id" => $dt->advance_category_id,
+                        "notes" => $dt->notes,
+                        "is_manual" => $dt->is_manual,
+                        "is_reversed" => $dt->is_reversed,
+                        "prepared_by" => $dt->prepared_by,
+                        "is_reviewed" => $dt->is_reviewed,
+                        "reviewed_by" => $dt->reviewed_by,
+                        "is_assessed" => $dt->is_assessed,
+                        "assessed_by" => $dt->assessed_by,
+                        "is_approved" => $dt->is_approved,
+                        "approved_by" => $dt->approved_by,
+                        "created_by" => $dt->created_by,
+                        "updated_by" => $dt->updated_by,
+                        "deleted_at" => $dt->deleted_at,
+                        "created_at" => $dt->created_at,
+                        "updated_at" => $dt->updated_at,
+                        "json_details" => $dt->json_details,
+                        "show_json_data" => $dt->show_json_data,
+                        "subject_id" => $dt->subject_id,
+                        "subject_type" => $dt->subject_type,
+                        "meta" => $dt->meta
+                    ];
+                    
+                    DB::table('pms.entries')->insert($ent);
+        
+                    $dt3 = DB::table('pms_27.entry_items')->where('entry_id', $qry[$i])->get();
+                    $d = [];
+                    foreach($dt3 as $dt2){
+                        $d[] = [
+                            "id" => $dt2->id,
+                            "cost_centre_id" => $dt2->cost_centre_id,
+                            "entry_id" => $dt2->entry_id,
+                            "chart_of_account_id" => $dt2->chart_of_account_id,
+                            "amount" => $dt2->amount,
+                            "debit_credit" => $dt2->debit_credit,
+                            "reconciliation_date" => $dt2->reconciliation_date,
+                            "narration" => $dt2->narration,
+                            "type" => $dt2->type,
+                            "source" => $dt2->source,
+                            "created_by" => $dt2->created_by,
+                            "updated_by" => $dt2->updated_by,
+                            "deleted_at" => $dt2->deleted_at,
+                            "created_at" => $dt2->created_at,
+                            "updated_at" => $dt2->updated_at,
+                            "sub_cost_center_id" => $dt2->sub_cost_center_id,
+                            "unit_id" => $dt2->unit_id
+                        ];
+                    }
+                    
+                    DB::table('pms.entry_items')->insert($d);    
+                }
+            }
+            return $qry;
+        }
+
         $data['title'] = 'Employee Ledger';
         $data['users'] = User::toBase()->select('id','name','associate_id')->orderBy('name','asc')->get();
         $data['units'] = Unit::where('hr_unit_id', '<>', 5)->get();
@@ -52,7 +136,8 @@ class EmployeeLedgerController extends BaseController
             $data['data'] = EmployeeLedger::with(['subject', 'entry.items.costCentre.unit' => function ($query) use($request) {
                 if ($request->has('unit_id') && !empty($request->unit_id)) {
                     $query->where('hr_unit_id', $request->unit_id);
-                }            }])
+                }
+            }])
             // ->when(isset($request->unit_id),function($q) use ($request){
             //     $q->whereHasMorph('subject',
             //     [
@@ -76,8 +161,8 @@ class EmployeeLedgerController extends BaseController
             ->map(function($q){
                 // dd($q->entry->items->first()->costCentre->company->name);
                 return (Object)[
-                    'unit_id' => $q->entry ? $q->entry->items->first()->costCentre->company->id : '',
-                    'unit_name' => $q->entry ? $q->entry->items->first()->costCentre->company->name : '',
+                    'unit_id' => $q->entry ? $q->entry->unit_id : '', //->items->first()->costCentre->company->id : '',
+                    'unit_name' => $q->entry ? $q->entry->unit->hr_unit_name : '', //items->first()->costCentre->company->name : '',
                     'date' => $q->date,
                     'journal_no' => $q->entry ? $q->entry->code : '',
                     'entry_id' => $q->entry_id,

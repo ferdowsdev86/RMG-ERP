@@ -47,6 +47,12 @@ Route::get('billReceive/zipDownload/{id}', 'BillTracking\BillReceiveController@d
 Route::resource('bill_tracking/setup/bill_type', 'BillTracking\Setup\BillTypeController');
 Route::get('bill_tracking/setup/bill_type_datatable', 'BillTracking\Setup\BillTypeController@dataTable');
 
+Route::get('bill_tracking/setup/service_support_bill_types', 'BillTracking\Setup\BillTypeController@serviceSupportBillType');
+Route::post('bill_tracking/setup/service_support_bill_types', 'BillTracking\Setup\BillTypeController@storeSupportBillType');
+Route::get('bill_tracking/setup/service_support_bill_types/{bill}', 'BillTracking\Setup\BillTypeController@showSupportBillType');
+Route::put('bill_tracking/setup/service_support_bill_types/{bill}', 'BillTracking\Setup\BillTypeController@updateSupportBillType');
+// Route::get('bill_tracking/setup/service_support_bill_types_datatable', 'BillTracking\Setup\BillTypeController@dataTable');
+
 Route::group(['prefix' => 'bill_tracking/reports'], function () {
     Route::get('builder', 'BillTracking\Reports\ReportBuilderController@index');
     Route::group(['prefix' => 'builder'], function () {

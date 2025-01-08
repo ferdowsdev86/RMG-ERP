@@ -774,16 +774,21 @@ function ledgerClosingBalance($group, $account, $from = false, $to = false, $cur
     ];
 }
 
-function unit_opening_balance($unit_id, $cost_center = null, $date_up_to, $chart_of_account_id){
+function unit_opening_balance($unit_id, $cost_center = null, $date_up_to, $chart_of_account_id, $ledgerStatement = null){
     $cost_center_id = $cost_center;
     $qry = EntryItem::with(['entry', 'costCentre.unit'])
     ->whereHas('entry', function($query) use($date_up_to){
-        return $query->whereDate('date', '<=', $date_up_to); //2024-04-30
-    })
-    ->whereHas('costCentre', function($query) use($unit_id){
-        return $query->where('hr_unit_id', $unit_id); //1, 2 and so on
-    })
-    ->where('chart_of_account_id', $chart_of_account_id); //647
+        return $query->whereDate('date', '<', $date_up_to)->whereDate('date', '>', '2024-10-31');
+    });
+    // ->whereHas('costCentre', function($query) use($unit_id){
+    //     return $query->where('hr_unit_id', $unit_id); //1, 2 and so on
+    // })
+
+    if($unit_id){
+        $qry = $qry->where('unit_id', $unit_id);
+    }
+    
+    $qry = $qry->where('chart_of_account_id', $chart_of_account_id); //647
 
     if($cost_center){
         //ict = 22
@@ -804,10 +809,17 @@ function unit_opening_balance($unit_id, $cost_center = null, $date_up_to, $chart
     //     ->get();
 
     $ob = DB::table('pms.chart_of_accounts')->find($chart_of_account_id);
+    
+    if($ledgerStatement){
+        return [
+            'opening_balance' => $qry->op_balance
+        ];    
+    }
 
     return [
         'opening_balance' => ($ob ? $ob->opening_balance : 0) + $qry->op_balance
     ];
+    
 
     // $opening_balance = 0;
     // $debit = 0;
@@ -1369,6 +1381,21 @@ function saveSupplierLedger($supplier_id, $date, $debit, $credit, $payment_type 
     $opening_balance = supplierOpeningBalance($supplier_id);
     $closing_balance = ((($debit*-1)+$credit))+$opening_balance['balance'];
 
+    $coa_id = '';
+    if($entry_id){
+        $items = EntryItem::whereEntryId($entry_id);
+        if($debit > 0){
+            $items = $items->where('amount', $debit)->where('debit_credit', 'D');
+        }
+
+        if($credit > 0){
+            $items = $items->where('amount', $credit)->where('debit_credit', 'C');
+        }
+
+        $items = $items->first();
+        $coa_id = $items ? $items->chart_of_account_id : '';
+    }
+
     return \App\Models\PmsModels\SupplierLedgers::create([
         'supplier_id' => $supplier_id,
         'supplier_payment_id' => $supplier_payment_id,
@@ -1383,7 +1410,8 @@ function saveSupplierLedger($supplier_id, $date, $debit, $credit, $payment_type 
         'notes' => $notes,
         'bank_account_id' => $bank_account_id,
         'supplier_type' => 2,
-        'entry_id' => $entry_id
+        'entry_id' => $entry_id,
+        'coa_id' => $coa_id
     ]);
 }
 

@@ -823,6 +823,7 @@ class CutPlanController extends Controller
                     'po_no'=> $value->po_no,
                     'delivery_dt'=> date('d-M-y',strtotime($value->delivery_dt)),
                     'country'=> $value->cnt_name,
+                    'po_cnt'=> $value->po_cnt,
                     'total_qty'=> (int) $value->po_qty,
                     'total_extra_qty'=> (int) $value->po_qty,
                     'sizes' => collect($allSizes)->map(function($q) use ($po_size_list,$value){
@@ -3010,7 +3011,7 @@ class CutPlanController extends Controller
         try {
             $filter = $request->search;
             $poList = collect($request->po_data);
-
+            
             if(isset($filter['po']) && $filter['po'] != null && count($filter['po']) > 0){
                 $poList = collect($poList)->whereIn('po_cnt', $filter['po']);
             }

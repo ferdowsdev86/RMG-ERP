@@ -24,6 +24,7 @@ use App\Models\PmsModels\Utilities;
 use App\Models\PmsModels\OfficeFactoryRentSupplier;
 use App\Models\PmsModels\LicenseRenewalSupplier;
 use App\Models\Commercial\MrBuyer;
+use App\Models\PmsModels\Accounts\EntryItem;
 
 class VatTaxPaymentController extends Controller
 {
@@ -355,18 +356,31 @@ class VatTaxPaymentController extends Controller
                 {
                     if($bill['supplier_id'])
                     {
+                        $coa_id = '';
+                        $entry_id = $journal['entry']->id;
+                        $debit = $bill['payable_amount'];
+                        if($entry_id){
+                            $items = EntryItem::whereEntryId($entry_id);
+                            if($debit > 0){
+                                $items = $items->where('amount', $debit)->where('debit_credit', 'D');
+                            }
+
+                            $items = $items->first();
+                            $coa_id = $items ? $items->chart_of_account_id : '';
+                        }
+
                         $supplier_ledger = SupplierLedgers::updateOrCreate([
                             'supplier_id' => $bill['supplier_id'],
                             'supplier_payment_id' => $bill['bill_id'],
-                            'debit' => $bill['payable_amount'],
-                            'entry_id' => $journal['entry']->id,
+                            'debit' => $debit,
+                            'entry_id' => $entry_id,
                         ],[
                             'supplier_id' => $bill['supplier_id'],
                             'supplier_payment_id' => $bill['bill_id'],
                             'date' => $request->date,
                             'exchange_rate_id' => $exchangeRateId,
                             'opening_balance' => 0,
-                            'debit' => $bill['payable_amount'],
+                            'debit' => $debit,
                             'credit' => 0,
                             'closing_balance' => 0,
                             'payment_type' => $request->payment_typ == 1 ? 'cash' : 'cheque',
@@ -374,9 +388,10 @@ class VatTaxPaymentController extends Controller
                             'notes' => $bill['bill_type'].$request->type == 1 ? ' Vat Payment' : ' Tax Payment',
                             'bank_account_id' => $request->bank_account_id ?? 0,
                             'supplier_type' => $bill['supplier_type'],
-                            'entry_id' => $journal['entry']->id,
+                            'entry_id' => $entry_id,
                             'created_by' => auth()->user()->id,
-                            'created_at' => date('Y-m-d H:i:s')
+                            'created_at' => date('Y-m-d H:i:s'),
+                            'coa_id' => $coa_id
                         ]);
                         if(!$supplier_ledger)
                         {

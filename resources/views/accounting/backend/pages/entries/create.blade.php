@@ -288,6 +288,7 @@ tr td{
 @endsection
 @section('page-script')
 <script type="text/javascript">
+    var cash_point_id = parseFloat("{{ $cash_point_id }}");
     var utilities = <?=$utilities;?>;
     var electric_meters = "<option value=''>Select</option>";
     var wasa_meters = "<option value=''>Select</option>";
@@ -465,6 +466,17 @@ tr td{
     function remove(element) {
         element.parent().parent().remove();
         Entries();
+    }
+
+    if(cash_point_id){
+        var journal_type = "{{ request()->has('type') ? request()->type : '' }}";
+        if(journal_type == 'payment'){
+            setTimeout(function(){
+                $(".chart_of_account_id").eq(1).val(cash_point_id).change();
+            }, 1000);    
+        } else if(journal_type == 'receipt'){
+            $(".chart_of_account_id").eq(0).val(cash_point_id).change();
+        }
     }
 
     function Entries() {

@@ -677,6 +677,24 @@ class SupplierPaymentService
                             }
                         }
 
+                        $coa_id = '';
+                        $entry_id = $journal['entry']->id;
+                        $debit = $request->sub_total_amount;
+                        $credit = $adjusted_amount;
+                        if($entry_id){
+                            $items = EntryItem::whereEntryId($entry_id);
+                            if($debit > 0){
+                                $items = $items->where('amount', $debit)->where('debit_credit', 'D');
+                            }
+
+                            if($credit > 0){
+                                $items = $items->where('amount', $credit)->where('debit_credit', 'C');
+                            }
+
+                            $items = $items->first();
+                            $coa_id = $items ? $items->chart_of_account_id : '';
+                        }
+
                         if($bill_type == 'PO Bill' || $bill_type == 'PO Advance'){
                             //dd($request->bank_account_id);
                             $supplier_ledger = SupplierLedgers::updateOrCreate([
@@ -700,7 +718,8 @@ class SupplierPaymentService
                                 'supplier_type' => 2,
                                 'entry_id' => $journal['entry']->id,
                                 'created_by' => auth()->user()->id,
-                                'created_at' => date('Y-m-d H:i:s')
+                                'created_at' => date('Y-m-d H:i:s'),
+                                'coa_id' => $coa_id
                             ]);
                             if(!$supplier_ledger)
                             {
@@ -732,7 +751,8 @@ class SupplierPaymentService
                                 'supplier_type' => $bill_type == 'Oracle Reference' ? 2 : 10,
                                 'entry_id' => $journal['entry']->id,
                                 'created_by' => auth()->user()->id,
-                                'created_at' => date('Y-m-d H:i:s')
+                                'created_at' => date('Y-m-d H:i:s'),
+                                'coa_id' => $coa_id
                             ]);
 
                             $adjustment = SubContractInvoice::where('supplier_id', $request->supplier_id)->whereFullPayment(0)->whereNotNull('reversed_journal_id');

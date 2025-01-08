@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\BillTracking\AccountHead;
 use App\Models\BillTracking\Setup\BillType;
+use Illuminate\Pagination\LengthAwarePaginator;
+use App\Models\BillTracking\Setup\ServiceSupportBillType;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class BillTypeController extends Controller
@@ -218,5 +220,93 @@ class BillTypeController extends Controller
             $data["message"] = $e->getMessage();
             return response($data);
         }
+    }
+
+    public function serviceSupportBillType()
+    {
+        $data["type"] = "error";
+
+        $offset = 0;
+        $data['data'] = [];
+        $serial = 1;
+        ServiceSupportBillType::with([
+            'acc_head',
+            // 'many_departments.department',
+            // 'costcenter'
+            ])
+        // ->limit(10)->offset($offset)
+        ->get()->map(function ($billType) use (&$data, &$serial) {
+            // $departments = '';
+            // if ($billType->many_departments->count() > 0) {
+            //     $departments = collect($billType->many_departments)
+            //         ->map(function ($item) {
+            //             return $item['department']->hr_department_name;
+            //         })
+            //         ->implode(', ');
+            // }
+            $data['data'][] = [
+                'serial' => $serial,
+                'name' => $billType->name,
+                'acc_head' => $billType->acc_head->name . '[' . $billType->acc_head->code . ']',
+                // 'departments' => $departments,
+                // 'cost_center' => $billType->costcenter ?? '-',
+            ];
+
+            $serial++;
+        });
+
+        if (request()->has('search') && strlen(request()->search)) {
+            $searchTerm = strtolower(request()->search); // Convert search term to lowercase for case-insensitive comparison
+        
+            $filteredData = collect($data['data'])->filter(function ($item) use ($searchTerm) {
+                return (strpos(strtolower($item['name']), $searchTerm) !== false) || // Search in name
+                       (strpos(strtolower($item['acc_head']), $searchTerm) !== false);
+                    //    || // Search in acc_head
+                    //    (strpos(strtolower($item['departments']), $searchTerm) !== false); // Search in departments
+            });
+        
+            $data['data'] = $filteredData->values()->all(); // Reset data with filtered results
+        }
+
+        $page = request()->has('page') ? request()->page : 1;
+        $rows = $data['data'];
+        $perPage = 15;
+
+        if (request()->has('per_page')) $perPage = request()->per_page;
+        
+        $offset = max(0, ($page - 1) * $perPage);
+        $resultArray = array_slice($rows, $offset, $perPage);
+        $paginator = new LengthAwarePaginator($resultArray, count($rows), $perPage, $page);
+        $paginator->setPath(url()->current());
+        $paginator->appends(['per_page' => $perPage]);
+
+        // $data = [
+        //     'data' => extract_paginated_response($paginator->toArray()),
+        // ];
+
+        $data['data'] = extract_paginated_response($paginator->toArray());
+
+        $data['type'] = "success";
+
+        if (request()->wantsJson()) {
+            return $data;
+        }
+
+        return view('bill-tracking.setup.service_support_bill_type_setup', compact('data'));
+    }
+
+    public function storeSupportBillType(Request $request)
+    {
+
+    }
+
+    public function showSupportBillType($bill)
+    {
+
+    }
+
+    public function updateSupportBillType(Request $request, $bill)
+    {
+
     }
 }

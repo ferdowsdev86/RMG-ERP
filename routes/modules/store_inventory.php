@@ -150,6 +150,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     });
     /* inspection */
     Route::group(['prefix' => 'inspection', 'namespace' => 'Inspection'], function () {
+        Route::get('rolls-for-cutting', 'RollsForCuttingController@index');
+
         Route::group(['middleware' => ['can:Shade Shrinkage'], 'prefix' => 'shade-shrinkages'], function () {
             /** Shade Shrinkage */
             Route::get('/challan-invoice-seach', 'ShadeShrinkageController@challanSearch');

@@ -3,6 +3,7 @@
 namespace App\Models\PmsModels\Accounts;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Hr\Unit;
 
 class Entry extends Model
 {
@@ -58,6 +59,11 @@ class Entry extends Model
         'json_details' => 'array',
         'meta' => 'array'
     ];
+
+    public function unit()
+    {
+        return $this->belongsTo(Unit::class, 'unit_id', 'hr_unit_id');
+    }
 
     public function items()
     {

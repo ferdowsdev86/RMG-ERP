@@ -1061,6 +1061,16 @@
                     <b>C/width</b>
                 </th>
 
+                @if (isset($with_use_n_use_balance) && $with_use_n_use_balance === true)
+                <th style="border:solid;background: #92CFFF; text-align: center; width: 80px;">
+                    <b>Use</b>
+                </th>
+
+                <th style="border:solid;background: #92CFFF; text-align: center; width: 80px;">
+                    <b>Use Balance</b>
+                </th>
+                @endif
+
                 <th style="background: #00b0f0;border:solid; text-align: center; width: 80px;">
                     <b>B/Wash Length</b>
                 </th>
@@ -1126,6 +1136,16 @@
                 <td style="border:solid; text-align: center; font-size: 20px;">
                     <b>{{ $row->act_width }}</b>
                 </td>
+
+                @if (isset($with_use_n_use_balance) && $with_use_n_use_balance === true)
+                <td style="border:solid; text-align: center; font-size: 20px;">
+                    <b>{{ $row->used }}</b>
+                </td>
+
+                <td style="border:solid; text-align: center; font-size: 20px;">
+                    <b>{{ $row->use_balance }}</b>
+                </td>
+                @endif
 
                 @foreach ($row->wash_data as $w_i => $wash)
                     @php

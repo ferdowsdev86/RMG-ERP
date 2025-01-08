@@ -14,16 +14,16 @@
         <td class="text-right"></td>
     </tr>
     <tr class="text-center">
-        <td style="width: 5%"><strong>Date</strong></td>
-        <td style="width: 8%"><strong>Cost Center</strong></td>
-        <td style="width: 8%"><strong>Reference</strong></td>
-        <td style="width: 10%"><strong>Ledger</strong></td>
-        <td style="width: 10%"><strong>Narration</strong></td>
-        <td style="width: 10%"><strong>Supplier</strong></td>
-        <td style="width: 8%"><strong>Type</strong></td>
-        <td style="width: 9%" class="text-right"><strong>Debit</strong></td>
-        <td style="width: 9%" class="text-right"><strong>Credit</strong></td>
-        <td style="width: 14%" class="text-right"><strong>Closing Balance</strong></td>
+        <td width="100"><strong>Date</strong></td>
+        <td width="300"><strong>Cost Center</strong></td>
+        <td width="140"><strong>Reference</strong></td>
+        <td width="300"><strong>Ledger</strong></td>
+        <td style="white-space: normal;"><strong>Narration</strong></td>
+        <td width="300"><strong>Supplier</strong></td>
+        <td width="75"><strong>Type</strong></td>
+        <td class="text-right" width="130"><strong>Debit</strong></td>
+        <td class="text-right" width="130"><strong>Credit</strong></td>
+        <td class="text-right" width="170"><strong>Closing Balance</strong></td>
     </tr>
     <tr class="bg-lightgreen">   
         <td colspan="7">            
@@ -48,8 +48,8 @@
                 <label class="float-right font-weight-bold">Opening Balance</label>
             </h4>
         </td>
-        <td class="text-right" width="150">{{ $entry->op_balance > 0 ? systemMoneyFormat($entry->op_balance) : 0 }}</td>
-        <td class="text-right" width="150">{{ $entry->op_balance < 0 ? systemMoneyFormat(-$entry->op_balance) : 0 }}</td>
+        <td class="text-right" width="150">{{ $entry->op_bal > 0 ? systemMoneyFormat($entry->op_bal) : 0 }}</td>
+        <td class="text-right" width="150">{{ $entry->op_bal < 0 ? systemMoneyFormat(-$entry->op_bal) : 0 }}</td>
         <td width="150"></td>
     </tr>
         @foreach($entry->entries as $item)
@@ -74,7 +74,7 @@
     @php 
     $grand_debit += $entry->total_debit;
     $grand_credit += $entry->total_credit;
-    $closing_balance = $entry->op_balance + $entry->total_debit - $entry->total_credit;
+    $closing_balance = $entry->op_bal + $entry->total_debit - $entry->total_credit;
     @endphp
     <tr>
         <td colspan="7" class="text-right"><strong>Closing Balance - [{{ $entry->unit }}]</strong></td>
@@ -83,6 +83,11 @@
         <td class="text-right" width="150"><strong>{{ $closing_balance > 0 ? systemMoneyFormat($closing_balance) : systemMoneyFormat(-$closing_balance) }}</strong></td>
     </tr>
     @endforeach
+    @php
+    $grand_debit += $account->opening_balance > 0 ? $account->opening_balance + $grand_debit : 0;
+    $grand_credit += $account->opening_balance < 0 ? -$account->opening_balance + $grand_credit : 0;
+    $grand_closing_balance1 = $grand_debit - $grand_credit;
+    @endphp
     <tr>
         <td colspan="7" class="text-right"><strong>Grand Total</strong></td>
         <td class="text-right"><strong>{{ $grand_debit > 0 ? systemMoneyFormat($grand_debit) : 0 }}</strong></td>
@@ -91,8 +96,8 @@
     </tr>
     <tr>
         <td colspan="7" class="text-right"><strong>Total Closing Balance</strong></td>
-        <td class="text-right"><strong>{{ $grand_closing_balance > 0 ? systemMoneyFormat($grand_closing_balance) : 0 }}</strong></td>
-        <td class="text-right"><strong>{{ $grand_closing_balance < 0 ? systemMoneyFormat(-$grand_closing_balance) : 0 }}</strong></td>
+        <td class="text-right"><strong>{{ $grand_closing_balance1 > 0 ? systemMoneyFormat($grand_closing_balance1) : 0 }}</strong></td>
+        <td class="text-right"><strong>{{ $grand_closing_balance1 < 0 ? systemMoneyFormat(-$grand_closing_balance1) : 0 }}</strong></td>
         <td></td>
     </tr>
 </table>

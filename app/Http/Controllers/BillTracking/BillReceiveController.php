@@ -17,6 +17,7 @@ use App\Models\Commercial\BTBMaster;
 use App\Models\Transport\TrBillType;
 use App\Models\Transport\TrSupplier;
 use Illuminate\Support\Facades\File;
+use Rap2hpoutre\FastExcel\FastExcel;
 use Illuminate\Support\Facades\Cache;
 use App\Models\BillTracking\BtInvoice;
 use App\Models\Commercial\Bank\CmFile;
@@ -52,10 +53,11 @@ use App\Models\Commercial\ImportBillCategoryType;
 use App\Services\BillTracking\BillTrackingService;
 use App\Exports\BillReceive\BillReceiveReportExport;
 use App\Models\Commercial\Setup\InsuranceCompanyName;
+use App\Models\BillTracking\Setup\ServiceSupportBillType;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Notifications\BillReceive\BillSubmissionNotification;
 use App\Http\Resources\BillTracking\BillReceiveDataTableCollection;
-use Rap2hpoutre\FastExcel\FastExcel;
+
 class BillReceiveController extends Controller
 {
     protected $commService;
@@ -108,6 +110,7 @@ class BillReceiveController extends Controller
         $data['insurance_companies'] = InsuranceCompanyName::select('id','company_name')->get();
         $data['vehicles'] = TrVehicle::select('id','vehicle_no')->get();
         $data['transport_bill_types'] = TrBillType::select('id','name','ledger_type')->get();
+        $data['service_support_bill_types'] = ServiceSupportBillType::select('id','name')->get();
         $data['departments'] = HrDepartment::select('hr_department_id','hr_department_name')->get();
         $data['epzs'] = DB::table('mbmcomm.cm_epz')->select('id','name')->get();
 
@@ -163,6 +166,9 @@ class BillReceiveController extends Controller
         })
         ->when(isset($request->transport_bill_type) && !empty($request->transport_bill_type),function($q) use ($request){
             $q->where('transport_bill_type',$request->transport_bill_type);
+        })
+        ->when(isset($request->service_support_bill_type) && !empty($request->service_support_bill_type),function($q) use ($request){
+            $q->where('service_support_bill_type',$request->service_support_bill_type);
         })
         ->when(isset($request->vehicle_id) && !empty($request->vehicle_id),function($q) use ($request){
             $q->where([['supplier_id',$request->vehicle_id],['supplier_type','App\Models\Transport\TrVehicle']]);
@@ -430,6 +436,7 @@ class BillReceiveController extends Controller
 
         $data['status'] = 'error';
         $input = json_decode($request->fields);
+        // dd($input);
 
         $vehicle_model_type = '';
         if($input->bill_receive_type == 1)
@@ -458,8 +465,18 @@ class BillReceiveController extends Controller
 
                 }
             }
-        }else if($input->bill_receive_type == 13)
-        {
+        } else if($input->bill_receive_type == BillType::BILL_TYPE_SERVICE_N_SUPPORT) {
+            $validation = [];
+            $validation[ "bill_receive_type"] = 'required';
+            $validation["amount"] = 'required';
+            $validation["bill_of_date"] = 'required';
+            $validation["invoice_no" ]  = 'required';
+            if($input->service_support_bill_type) {
+                if(empty($input->supplier_id) && empty($input->supplier_name)) {
+                    $data["message"][] = 'This supplier is required';
+                }
+            }
+        } else if($input->bill_receive_type == 13) {
             $validation = [
                 "bill_receive_type" => 'required',
                 "amount" => 'required',
@@ -513,6 +530,22 @@ class BillReceiveController extends Controller
                     return response()->json($data);
                 }
             }
+        } else if($input->bill_receive_type == BillType::BILL_TYPE_SERVICE_N_SUPPORT) {
+            if($input->supplier_id) {
+                if(BillReceive::where([['bill_receive_type',$input->bill_receive_type],
+                ['invoice_no',$input->invoice_no],['service_support_bill_type',$input->service_support_bill_type],['supplier_id',$input->supplier_id]])->exists())
+                {
+                    $data["message"][] = 'This invoice no already submiited!';
+                    return response()->json($data);
+                }
+            } else {
+                if(BillReceive::where([['bill_receive_type',$input->bill_receive_type],
+                ['invoice_no',$input->invoice_no],['service_support_bill_type', $input->service_support_bill_type]])->exists())
+                {
+                    $data["message"][] = 'This invoice no already submiited!';
+                    return response()->json($data);
+                }
+            }
         }else{
             if($input->supplier_id)
             {
@@ -561,6 +594,7 @@ class BillReceiveController extends Controller
                 'invoice_no' => $input->invoice_no,
                 'bill_receive_type' => $input->bill_receive_type,
                 'transport_bill_type' => $input->transport_bill_type,
+                'service_support_bill_type' => $input->service_support_bill_type,
                 'department_id' => $departmentId,
                 'amount' => $input->amount,
                 'rate' => $input->rate,
@@ -1789,8 +1823,9 @@ class BillReceiveController extends Controller
     public function pi_season_list(Request $request)
     {
         $import_ids = collect($request->invoices)->where('source_type','App\Models\Commercial\ImportMaster')->pluck('source_id')->unique()->all();
+        $foc_ids = collect($request->invoices)->where('source_type','App\Models\Commercial\ImportFoc')->pluck('source_id')->unique()->all();
 
-        $seasons = DB::table('mbmcomm.import_child as ic')
+        $seasons1 = DB::table('mbmcomm.import_child as ic')
         ->join('mbmcomm.import_child_pi as icp','ic.id','icp.import_child_id')
         ->join('mr_order_entry as o','icp.order_id','o.order_id')
         ->join('mr_season as s','o.mr_season_se_id','s.se_id')
@@ -1799,7 +1834,21 @@ class BillReceiveController extends Controller
         ->pluck('s.se_name')
         ->toArray();
 
-        $season_name = count($seasons) > 0 ? implode(', ',$seasons) : null;
+        $seasons2 = DB::table('mbmcomm.import_foc as foc')
+        ->leftJoin('mr_foc as mf','foc.mr_foc_id','mf.id')
+        ->leftJoin('mr_booking_masters as b','mf.mr_booking_master_id','b.id')
+        ->leftJoin('mr_booking as mb','b.mr_booking_id','mb.mr_booking_id')
+        ->leftJoin('mr_order_entry as o','mb.order_id','o.order_id')
+        ->leftJoin('mr_style as s','o.mr_style_stl_id','s.stl_id')
+        ->leftJoin('mr_season as se','s.mr_season_se_id','se.se_id')
+        ->whereIn('foc.id',$foc_ids)
+        ->distinct()
+        ->pluck('se.se_name')
+        ->toArray();
+
+        $seasons = array_unique(array_filter(array_merge($seasons1, $seasons2), fn($value) => !is_null($value)));
+        $season_name = count($seasons) > 0 ? implode(', ',$seasons) : '';
         return response()->json($season_name);
     }
 }
+

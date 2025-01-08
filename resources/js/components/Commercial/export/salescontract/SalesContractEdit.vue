@@ -119,7 +119,7 @@
                                 class="select-data"
                                 id="buyer_bank"
                                 v-model="inputField.buyer_bank"
-                                :options="resultData.bank.filter(bnk => parseInt(bnk.type) === 2)"
+                                :options="resultData.bank"
                                 label="bank_name"
                                 :reduce="(bank_name) => bank_name.id"
                                 placeholder="Choose Bank..."

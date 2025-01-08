@@ -9,4 +9,6 @@ Vue.component('bill-grir-pass', require('../components/Bill-Booking/GRIRPass.vue
 //setup
 Vue.component('bill-type-setup', require('../components/Bill-Booking/Setup/BillTypeSetup.vue').default);
 
+Vue.component('service-support-bill-type-setup', require('../components/Bill-Booking/Setup/ServiceSupportBillTypeSetup.vue').default);
+
 Vue.component('bill-tracking-report', require('../components/Bill-Booking/reports/Index.vue').default);

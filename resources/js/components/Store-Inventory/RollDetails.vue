@@ -54,8 +54,23 @@
                                                     <td><span style="cursor: pointer;" @click="copyContent('gate_in_code', d)">{{ d.gate_in_code }}</span></td>
                                                     <td>{{ d.act_width ?? d.inv_width }}</td>
                                                     <td><span style="cursor: pointer;" @click="copyContent('style', d)">{{ d.style }}</span> <br /> <code>{{ d.article }}</code></td>
-                                                    <td><span style="cursor: pointer;" @click="copyContent('order', d)">{{ d.order }}</span></td>
-                                                    <td><span style="cursor: pointer;" @click="copyContent('after_color_grp', d)">{{ d.after_color_grp ?? '-' }}</span></td>
+                                                    <td title="Gate in order to assigned order">
+                                                        <span v-if="d.order == d.gi_order" style="cursor: pointer;" @click="copyContent('order', d)">{{ d.order }}</span>
+                                                        <template v-else>
+                                                            <span style="cursor: pointer;" @click="copyContent('gi_order', d)">{{ d.gi_order }}</span>
+                                                            <i class="las la-arrow-right"></i>
+                                                            <span style="cursor: pointer;" @click="copyContent('order', d)">{{ d.order }}</span>
+                                                        </template>
+                                                    </td>
+                                                    <td title="Gate in color to assigned color">
+                                                        <!-- <span style="cursor: pointer;" @click="copyContent('after_color_grp', d)">{{ d.after_color_grp ?? '-' }}</span> -->
+                                                        <span v-if="d.after_color_grp == d.gi_color" style="cursor: pointer;" @click="copyContent('after_color_grp', d)">{{ d.after_color_grp }}</span>
+                                                        <template v-else>
+                                                            <span style="cursor: pointer;" @click="copyContent('gi_color', d)">{{ d.gi_color }}</span>
+                                                            <i class="las la-arrow-right"></i>
+                                                            <span style="cursor: pointer;" @click="copyContent('after_color_grp', d)">{{ d.after_color_grp }}</span>
+                                                        </template>
+                                                    </td>
                                                     <td>{{ d.inv_qty }}</td>
                                                     <td>{{ d.inv_remaining_qty }}</td>
                                                     <td>{{ d.laysheet_remaining_qty ?? '-' }}</td>

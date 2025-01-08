@@ -1207,7 +1207,7 @@ class SalaryRepository implements SalaryInterface
         $sum->totalIncentive    = $getSalary->sum('incentive_adjust')??0;
         $sum->totalTiffinAmount = $getSalary->sum('tiffin_adjust')??0;
         $sum->totalNightAmount = $getSalary->sum('night_adjust')??0;
-        $sum->totalDinnerAmount = $getSalary->sum('dinner_adjust')??0;
+        $sum->totalDinnerAmount = ($getSalary->sum('dinner_adjust')??0) + $sum->totalNightAmount;
         $sum->totalIftarAmount  = $getSalary->sum('iftar_adjust')??0;
         // department wise staff
         $sum->factoryOtherAdj = $getSalary->where('ot_status', 0)->where('department_id', 65)->sum('others_adjust')??0; // 65 department production

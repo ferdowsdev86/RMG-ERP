@@ -777,9 +777,9 @@ class GRNStockInController extends Controller
                 return $q->where('hr_unit_id', $unit_id);
             }
         })
-        // ->whereHas('relPurchaseOrder.relPurchaseOrderItems', function($q){
-        //     return $q->where('inventory_account_id', '>', 0);
-        // })
+        ->whereHas('relPurchaseOrder.relPurchaseOrderItems', function($q){
+            return $q->where('inventory_account_id', '>', 0);
+        })
         ->whereNull('grn_expense_entry');
 
         if($get_grn){

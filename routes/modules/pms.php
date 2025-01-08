@@ -285,7 +285,7 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
 
     Route::get('revised-requisition/{req_id}','RequestProposalController@revisedRequisition');
     Route::post('revised-requisition/store','RequestProposalController@revisedRequisitionStore');
-
+    Route::get('ijo/edit/{id}', 'IJOController@editModal');
     Route::get('internal-job-order', 'IJOController@index')
     ->name('ijo.index');
     Route::post('internal-job-order-data', 'IJOController@dataTable');
@@ -599,6 +599,9 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
             'as'=>'order-index',
             'uses'=>'Purchase\PurchaseController@index'
         ]);
+
+        Route::get('order-list/edit/{id}', 'Purchase\PurchaseController@editModal');
+
         Route::get('ijo-list', 'IJOListController@index')->name('ijo.list');
         Route::post('ijo-list-data', 'IJOListController@dataTable')->name('ijo.list');
 

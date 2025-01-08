@@ -283,7 +283,7 @@
 <script>
     "use strcit"
     $(document).ready(function(){
-        $('body').addClass('sidebar-main');
+        $('body').addClass('sidebar-main-menu');
     });
     $(document).on('click','.product_list',function(){
         const id =  $(this).parent().parent().data('id');

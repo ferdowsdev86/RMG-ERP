@@ -2373,9 +2373,9 @@ class BookingPiService
         $sizeDetailsGroup = collect($sizeDetails)->groupBy('cm_pi_details_id', true);
         $bomCostings = DB::table('mr_order_bom_costing_booking')
         ->whereIn('id',collect($details)->pluck('mr_order_bom_costing_booking_id')->unique()->all())
-        ->selectRaw("id,REPLACE(FORMAT(consumption + (extra_percent / 100), 4), '', '.') as consumption,precost_req_qty,precost_value")
+        ->selectRaw("id,REPLACE(FORMAT(consumption + (consumption * (extra_percent / 100)), 4), '', '.') as consumption,precost_req_qty,precost_value")
         ->get()->keyBy('id');
-
+        
         $piData = DB::table('cm_pi_details as cpd')
         ->join('cm_pi_master as cpm','cpd.pi_id','cpm.id')
         ->whereIn('cpd.mr_order_bom_costing_booking_id',collect($details)->pluck('mr_order_bom_costing_booking_id')->unique()->all())

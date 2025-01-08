@@ -114,6 +114,9 @@
                     <th
                         style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
                         Claimed Roll Count</th>
+                    <th
+                        style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
+                        Pre Cost Unit Price</th>
                 </tr>
             </thead>
 
@@ -210,6 +213,9 @@
                             <td
                                 style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">
                                 {{ number_format($row->total_claimed_rolls ?? 0, 2, '.', ',') ?? '' }}</td>
+                            <td
+                                style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">
+                                {{ number_format($row->precost_unit_price ?? 0, 2, '.', ',') ?? '' }}</td>
                         @else
                             <td colspan="20">Total</td>
                             <th

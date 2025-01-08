@@ -641,7 +641,7 @@ class ShadeShrinkageController extends Controller
             'unit_id' => $request->unit_id,
         ];
         $d = $data['inspection_data']->map(function ($data) use ($articls, &$titleTable, &$fileSettings) {
-            $data->art_name = isset($articls[$data->art_id]) ? $articls[$data->art_id]->art_name : '';
+            $data->art_name = isset($articls[$data->art_id]) ? $articls[$data->art_id]->art_name .' ['.$articls[$data->art_id]->composition.' | '.$articls[$data->art_id]->construction.']' : '';
 
             $data->ica = $data->inv_no . ' | ' . $data->aw_clr_name . ' | ' . $data->art_name;
 
@@ -1005,6 +1005,11 @@ class ShadeShrinkageController extends Controller
 
             $st_inspection_fabric_child = DB::table('mbm_store_inventory.fabric_wash_shrinkages')->whereIn('fcr_id', $data['inspection_data']->pluck('id'))->get();
 
+            $maxCreatedAt = $st_inspection_fabric_child->max('created_at');
+
+            // Format the date
+            $data['measurement_date'] = Carbon::parse($maxCreatedAt)->format('d F, Y');
+            // dd($data['measurement_date']);
             collect($data['inspection_data'])->map(function ($q) use ($st_inspection_fabric_child, $color) {
                 $child = $st_inspection_fabric_child->where('fcr_id', $q->id)->sortBy('serial');
                 if ($child->count() == 0) {
@@ -1123,8 +1128,9 @@ class ShadeShrinkageController extends Controller
                 }
             })->toArray());
 
-            $data['gate']->packages = implode(',', $data['gate']->pluck('package')->unique()->toArray());
-            $data['gate']->challan_no = implode(',', $data['gate']->pluck('challan_no')->unique()->toArray());
+            $data['gate']->packages = implode(', ', $data['gate']->pluck('package')->unique()->toArray());
+            $data['gate']->challan_no = implode(', ', $data['gate']->pluck('challan_no')->unique()->toArray());
+            // dd($data['gate']->packages, $data['gate']->challan_no);
             $data['gate']->unit_name = $unit_data['hr_unit_name'] ?? null;
             $data['gate']->hr_unit_logo = $unit_data['hr_unit_logo'] ?? null;
             $data['gate']->pkg_uom_name = uom_by_id()[$data['gate']->first()['pkg_uom_id']]->measurement_name ?? null;

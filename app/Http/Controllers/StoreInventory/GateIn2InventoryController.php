@@ -1034,7 +1034,38 @@ class GateIn2InventoryController extends Controller
                 // dd(collect($finalData), $data);
 
                 if ($request->has('action')) {
-                    $data = $data->toArray();
+                    $orders = null_clean_array($data->pluck('order_id')->unique()->values()->toArray());
+
+                    $preCostUnitPrice = DB::table("mr_order_bom_costing_booking")
+                        ->select('order_id', 'mr_cat_item_id', 'precost_unit_price')
+                        ->whereIn("order_id", $orders)
+                        ->whereIn('mr_cat_item_id', [227, 23])
+                        ->get()
+                        ->groupBy('order_id')
+                        ->map(function ($items) {
+                            return $items->first()->precost_unit_price;
+                            // keyBy('mr_cat_item_id')->map(function ($item) {
+                            //     return [
+                            //         'precost_unit_price' => $item->precost_unit_price,
+                            //     ];
+                            // });
+                        });
+                    // dd($preCostUnitPrice);
+                    $data = $data->map(function ($_data) use ($preCostUnitPrice) {
+                        // dd($_data);
+                        $_data->precost_unit_price = 0;
+                        if (isset($preCostUnitPrice[$_data->order_id])) {
+                            $_data->precost_unit_price = $preCostUnitPrice[$_data->order_id];
+                            // if (is_null($_data->item_id)) {
+                            //     // dd(collect($preCostUnitPrice[$_data->order_id])->first());
+                            //     $_data->precost_unit_price = isset(collect($preCostUnitPrice[$_data->order_id])->first()->precost_unit_price) ? collect($preCostUnitPrice[$_data->order_id])->first()->precost_unit_price : 0;
+                            // } else {
+                            //     $_data->precost_unit_price = isset($preCostUnitPrice[$_data->order_id][$_data->item_id]) && isset($preCostUnitPrice[$_data->order_id][$_data->item_id]->precost_unit_price) ? $preCostUnitPrice[$_data->order_id][$_data->item_id]->precost_unit_price : 0;
+                            // }
+                        }
+
+                        return $_data;
+                    })->toArray();
 
                     array_push($data, (object)[
                         'serial' => -1,

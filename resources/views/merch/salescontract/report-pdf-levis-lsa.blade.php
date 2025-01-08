@@ -291,7 +291,7 @@
                     </tr>
                     @php
                         $total_qty += $item->order_qty;
-                        $total_value += $contractValue;
+                        $total_value += (float)($contractFob * $item->order_qty);
                     @endphp
                     @endforeach
                 @else

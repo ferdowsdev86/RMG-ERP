@@ -290,7 +290,6 @@ class SummaryReportController extends Controller
                     )
                 )->orderBy('a.ot_hour','desc')
                 ->where('emp.as_ot',1)
-                ->where('emp.associate_id', '24E126114N')
                 ->groupBy('emp.as_id');
 
                 $data = $attData->get();

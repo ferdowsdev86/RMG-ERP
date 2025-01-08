@@ -151,10 +151,10 @@ export default {
                 legend: {
                     orient: 'horizontal',
                     left: 'center',
-                    top: 0,
+                    bottom: 0,
                     data: this.pieChartData.map(item => item.name),
                 },
-                
+
                 series: [
                     {
                         name: 'Data',
@@ -177,9 +177,12 @@ export default {
                             align: 'center',         // Align text properly outside the chart
                             padding: [5,8],
                             fontSize: 15,
-                            overflow: 'truncate',  // Ensures the text is truncated if it's too long
-                            width: 150,            // Sets a fixed width for the label
-                            ellipsis: '...',       // Adds ellipsis if the text is truncated
+                            overflow: 'none', // Ensure the full label is displayed
+                            backgroundColor: 'rgba(255, 255, 255, 0.7)', // Semi-transparent white background
+                            borderRadius: 5, // Rounded corners for the background
+                            borderWidth: 0.2, // Border width
+                            borderColor: 'rgba(0, 0, 0, 0.5', // Border color
+                            distance: 10,
                         },
                         labelLine: {
                             show: true,

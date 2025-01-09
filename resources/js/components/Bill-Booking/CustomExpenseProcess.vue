@@ -114,6 +114,14 @@
                                                     {{ (parseInt(options.meta.from) + (parseInt(row_index)+1)) }}
                                                 </template>
 
+                                                <template v-if="column.type === 'cost_center'">
+                                                    <v-select v-model="row.cost_center" :options="attributes.cost_centres[row.unit_id]"
+                                                        label="label" :reduce="item => item.value"
+                                                        :id="`cost_centre${row.cost_center}`" :disabled="!row.checked"></v-select>
+                                                    
+                                                    <!-- {{ row.items.length > 0 ? row.items[0].chart_of_account_id : '-' }} -->
+                                                </template>
+
                                                 <template v-if="column.type === 'debit'">
                                                     <v-select v-model="row.bill_receive_dr" :options="attributes.coas"
                                                         label="name" :reduce="coa=>coa.id"
@@ -139,9 +147,10 @@
                                                     <template v-else-if="column.key === 'department'">
                                                         {{ row.department.hr_department_name }}
                                                     </template>
-                                                    <template v-else-if="column.key === 'cost_center'">
+                                                    
+                                                    <!-- <template v-else-if="column.key === 'cost_center'">
                                                         [{{ row.costcenter.code }}] {{ row.costcenter.name }}
-                                                    </template>
+                                                    </template> -->
                                                     <template v-else-if="column.key === 'bill_type'">
                                                         {{ row.bill.bill_type + (row.tr_bill_type !== null ? ' ('+row.tr_bill_type?.name+')' : '') }}
                                                     </template>
@@ -316,8 +325,8 @@ export default {
                     },
                     {
                         title: "Cost Center",
-                        type: "text",
-                        key: "cost_center",
+                        type: "cost_center",
+                        key: "actions",
                         isVisible: true,
                         orderable: true,
                         textAlign:'left'

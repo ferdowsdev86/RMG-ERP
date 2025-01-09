@@ -144,6 +144,16 @@
                                                                 style="text-align: center;white-space: nowrap;border-left: none;">Total
                                                             </th>
                                                         </tr>
+                                                        <tr v-if="exchange_rate_view && report_data.currency === 'USD'">
+                                                            <td style="white-space: nowrap;font-weight: bold;"
+                                                            colspan="2">Exchange Rate</td>
+                                                            <td
+                                                                style="text-align: right;white-space: nowrap;border-right: none;font-weight: bold;" :style="i !== 0 ? 'border-left: none;' : ''"
+                                                                v-for="(month,i) in report_data.months" :key="i">
+                                                                {{month.rate}}
+                                                            </td>
+                                                            <td style="border-left: none;font-weight: bold;"></td>
+                                                        </tr>
                                                     </thead>
                                                     <tbody>
                                                         <template
@@ -342,7 +352,7 @@ export default {
             month:null
         };
     },
-    props: ['units'],
+    props: ['units','exchange_rate_view'],
     created() {
        this.defaultSetValue();
     },

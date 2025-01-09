@@ -567,20 +567,20 @@ class ServiceBillingAdjustmentController extends BaseController{
                         }
 
                         //this code implemented in custom expense process only for 'transport' bill and 'support & service' bill [route: custom-expense-process]
-                        // if($billReceive->bill_receive_type == 1)
-                        // {
-                        //     if($billReceive->transport_bill_type == 1)
-                        //     {
-                        //         $journal = $this->billTrackingService->payable_create_journal($billReceive);
-                        //         if($journal['status'] == false)
-                        //         {
-                        //             $data['type'] = 'error';
-                        //             $data['message'] = $journal['message'];
-                        //             DB::rollback();
-                        //             return response()->json($data);
-                        //         }
-                        //     }
-                        // }
+                        if($billReceive->bill_receive_type == 1)
+                        {
+                            if($billReceive->transport_bill_type == 1)
+                            {
+                                $journal = $this->billTrackingService->payable_create_journal($billReceive);
+                                if($journal['status'] == false)
+                                {
+                                    $data['type'] = 'error';
+                                    $data['message'] = $journal['message'];
+                                    DB::rollback();
+                                    return response()->json($data);
+                                }
+                            }
+                        }
 
                         if($billReceive->bill_receive_type == 115){
                             //Update Courier Sample Document Payment Information

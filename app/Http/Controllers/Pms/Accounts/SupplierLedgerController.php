@@ -26,6 +26,7 @@ use App\Models\PmsModels\FCLCustomer;
 use App\Models\PmsModels\Utilities;
 use App\Models\PmsModels\OfficeFactoryRentSupplier;
 use App\Models\PmsModels\LicenseRenewalSupplier;
+use App\Models\BillTracking\BillReceive;
 
 class SupplierLedgerController extends Controller
 {
@@ -34,6 +35,24 @@ class SupplierLedgerController extends Controller
      *
      * @return headerColumns
      */
+
+    protected const SUPPLIER_TYPE = [
+        0 => 'App\User',
+        1 => 'App\Models\Merch\Supplier',
+        2 => 'App\Models\PmsModels\Suppliers',
+        3 => 'App\Models\Transport\TrSupplier',
+        4 => 'App\Models\Commercial\Setup\ShippingCompany',
+        5 => 'App\Models\Commercial\Setup\ExportForwarder',
+        6 => 'App\Models\Commercial\Setup\InsuranceCompanyName',
+        7 => 'App\Models\Transport\TrVehicle',
+        8 => 'App\Models\Commercial\Setup\CnfAgent',
+        9 => 'App\Models\Commercial\MrBuyer',
+        10 => 'App\Models\Merch\SubContractSupplier',
+        11 => 'App\Models\PmsModels\FCLCustomer',
+        12 => 'App\Models\PmsModels\Utilities',
+        13 => 'App\Models\PmsModels\OfficeFactoryRentSupplier',
+        15 => 'App\Models\PmsModels\LicenseRenewalSupplier',
+    ];
 
     public function headerColumns($value = '')
     {
@@ -62,6 +81,20 @@ class SupplierLedgerController extends Controller
         // Suppliers::where('status', 'Active')->whereHas('supplierLedgers', function (Builder $query) {
         //     $query->where('supplier_type', '2');
         // })->select('id', 'name', 'code')->selectRaw("'2' AS supplier_type")->get();
+
+        if(request()->has('check') && isset(request()->check)){
+            $qry = DB::table('pms.supplier_ledgers as sl')
+            ->join('pms.entries as e', 'e.id', 'sl.entry_id')
+            ->select(
+                'e.code',
+                'sl.supplier_id'
+            )
+            ->where(function($q){
+                $q->whereNull('sl.supplier_type')->orWhere('sl.supplier_type', 0);
+            })
+            ->limit(5)->latest()->get();
+            return $qry;
+        }
 
         try {
             $from_date = request()->has('from_date') && !empty(request()->get('from_date')) ? date("Y-m-d", strtotime(request()->get('from_date'))) : date("Y-m-d", strtotime(date('Y-m-01')));
@@ -243,11 +276,10 @@ class SupplierLedgerController extends Controller
             $supplier_ob = $ledger_balance->sum('debit') - $ledger_balance->sum('credit') + $supplier_ob;
             //return $ledgers;
             $arr = [];
-            $total_debit = $total_credit = 0;
+            $total_debit = $total_credit = $cb = 0;
             foreach($ledgers as $k => $ledger){
                 $total_debit += $ledger->debit;
-                $total_credit += $ledger->credit;
-                $cb = 0;
+                $total_credit += $ledger->credit;                
                 if($k == 0){
                     $cb = $supplier_ob + $ledger->debit - $ledger->credit;
                 } else {

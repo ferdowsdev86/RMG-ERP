@@ -84,14 +84,14 @@
     </tr>
     @endforeach
     @php
-    $grand_debit = $account->type == 'D' ? $account->opening_balance + $grand_debit : 0;
-    $grand_credit = $account->type == 'C' ? $account->opening_balance + $grand_credit : 0;
+    $grand_debit = $account->type == 'D' ? $account->opening_balance + $grand_debit : $grand_debit;
+    $grand_credit = $account->type == 'C' ? $account->opening_balance + $grand_credit : $grand_credit;
     $grand_closing_balance1 = $grand_debit - $grand_credit;
     @endphp
     <tr>
         <td colspan="7" class="text-right"><strong>Grand Total</strong></td>
-        <td class="text-right"><strong>{{ $grand_debit > 0 ? systemMoneyFormat($grand_debit) : 0 }}</strong></td>
-        <td class="text-right"><strong>{{ $grand_credit > 0 ? systemMoneyFormat($grand_credit) : 0 }}</strong></td>
+        <td class="text-right"><strong>{{ systemMoneyFormat($grand_debit) }}</strong></td>
+        <td class="text-right"><strong>{{ systemMoneyFormat($grand_credit) }}</strong></td>
         <td></td>
     </tr>
     <tr>

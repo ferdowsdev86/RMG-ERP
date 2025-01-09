@@ -61,23 +61,23 @@
                             <td colspan="2"><h2><strong>প্রাপক,</strong></h2></td>
                         </tr>
                         <tr>
-                            <td style="width: 20%;line-height: 25px;">নামঃ</td>
+                            <td style="width: 20%;line-height: 20px;">নামঃ</td>
                             <td id="bn_letter_name">
                                 {{ $inc->employee->hr_bn_associate_name }}
                             </td>
                         </tr>
                         <tr>
-                            <td style="width: 20%;line-height: 25px;">পদবীঃ</td>
+                            <td style="width: 20%;line-height: 20px;">পদবীঃ</td>
                             <td id="bn_letter_designation">{{ $designation[$inc->employee->as_designation_id]['hr_designation_name_bn']??'' }}</td>
                             <br> <br>
                         </tr>
                         <tr>
-                            <td style="width: 20%;line-height: 25px;">আইডি নংঃ</td>
+                            <td style="width: 20%;line-height: 20px;">আইডি নংঃ</td>
                             <td id="bn_letter_id">{{ eng_to_bn($inc->employee->associate_id) }} / {{ eng_to_bn($inc->employee->as_oracle_code) }}</td>
                             <br> <br>
                         </tr>
                         <tr>
-                            <td style="width: 20%;line-height: 25px;">সেকশনঃ</td>
+                            <td style="width: 20%;line-height: 20px;">সেকশনঃ</td>
                             <td id="bn_letter_section">{{ $section[$inc->employee->as_section_id]['hr_section_name_bn']??'' }}</td>
                             <br> <br>
                         </tr>
@@ -86,7 +86,119 @@
                     <p > <strong id="dearStatus2">
                         {{ $inc->employee->as_gender == 'Male'?'জনাব,':'জনাবা,' }}
                     </strong></p>
-                    <p style="text-align: justify;line-height: 24px;">আনন্দের সাথে জানানো যাইতেছে যে, আপনার বিগত দিনের কার্যাবলী সন্তোষজনক বিবেচিত হওয়ায় কর্তৃপক্ষ আপনাকে আপনার পূর্বের মজুরী <strong id="bn_prev_salary">{{ eng_to_bn(bn_money($inc->current_salary)) }}</strong> হইতে <strong id="bn_incr">{{ eng_to_bn(bn_money($inc->increment_amount)) }}</strong> টাকা বৃদ্ধি করেছেন। আপনার বর্তমান মাসিক মজুরি হইবে সর্বমোট <strong id="bn_present_salary">{{ eng_to_bn(bn_money($inc->current_salary + $inc->increment_amount)) }}</strong>   যাহা <strong id="bn_effective_date">{{ eng_to_bn(date('d-F-Y', strtotime($inc->effective_date))) }}</strong>  ইং তারিখ হইতে কার্যকর হইবে।</p>
+                    @if(date('Y-m', strtotime($inc->effective_date)) >= date('Y-m', strtotime('2024-12-01')))
+                    @php
+                        $incAmt = $inc->increment_amount??0;
+                        $preBase = $inc->current_salary-2450;
+                        $preBasic = round($preBase/1.5);
+                        $preHouse = round($preBase-$preBasic);
+                        $fivePercentAmount = round($preBase*.05);
+                        $fourPercentAmount = round($incAmt - $fivePercentAmount);
+                    @endphp
+                    <p style="text-align: justify;line-height: 20px;">আপনার অবগতির জন্য জানানো যাইতেছে যে, <strong>গত ০৯ ডিসেম্বর ২০২৪ ইং</strong> তারিখে শ্রম ও কর্মসংস্থান মন্ত্রণলয়ে  পোশাক শিল্প সেক্টরে নিম্নতম মজুরি পূনঃ মূল্যায়ন এবং বাৎসরিক ইনক্রিমেন্ট বৃদ্ধি সংক্রান্ত বিষয়ে <strong>’’সক্ষমতা ও করনীয়’’</strong> বিষয়ক কমিটির ৫ম সভার ত্রিপক্ষীয় সিদ্ধান্ত <strong>(বার্ষিক ইনক্রিমেন্ট পাওয়ার যোগ্য তাদের সকলকে বিদ্যমান বিধান মোতাবেক ৫% এবং ত্রিপক্ষীয় কমিটির সিদ্ধান্ত মোতাবেক অতিরিক্ত ৪% অর্থাৎ ৯% হারে ইনক্রিমেন্ট প্রদান করতে হবে)</strong>, শ্রম ও কর্মসংস্থান মন্ত্রণালয়ের মজুরি বোর্ড শাখা কর্তৃক প্রকাশিত গেজেট <strong>(প্রজ্ঞাপন নং- ৪০.০০.০০০০.০১৬.৩২.০২১.১৩.৩০)</strong> এবং বাংলাদেশ পোশাক প্রস্তুতকারক ও রপ্তানীকারক সমিতি (বিজিএমইএ) কর্তৃক ৩০-১২-২০২৪ ইং তারিখে প্রকাশিত বিজ্ঞপ্তি <strong>(বিজ্ঞপ্তি নং- বিজিএ/শ্রম/২০২৪/২২২)</strong> মোতাবেক কর্তৃপক্ষ আপনার পূর্বের মজুরী <strong id="bn_prev_salary">{{ eng_to_bn(bn_money($inc->current_salary)) }}</strong>/= টাকা থেকে ৯% হারে সর্বমোট <strong id="bn_incr">{{ eng_to_bn(bn_money($inc->increment_amount)) }}/= </strong> টাকা (৫% হারে {{ eng_to_bn(bn_money($fivePercentAmount)) }} টাকা + ৪% হারে {{ eng_to_bn(bn_money($fourPercentAmount)) }} টাকা) বৃদ্ধি করেছেন। যাহা  <strong id="bn_effective_date">{{ eng_to_bn(date('d-F-Y', strtotime($inc->effective_date))) }}</strong> ইং তারিখ হইতে কার্যকর হইবে।</p>
+                    @if($promotionContent != '')
+                    <p style="text-align: justify;line-height: 22px;" >আরও উল্লেখ থাকে যে, আপনার বর্তমান পদবী <strong id="pre_desg_name_both">{{ $pre_desg_name }}</strong> হইতে পদবী <strong id="cur_desg_name_both">{{ $cur_desg_name }}</strong> করা হইল, যাহা <strong id="bn_effective_date_both1">{{ eng_to_bn(date('d-F-Y', strtotime($inc->effective_date))) }}</strong> তারিখ হইতে কার্যকর হইবে।</p>
+                    @endif
+                    <p>আপনার মজুরী বৃদ্ধির হার/পরিমাণ এবং তার বিস্তারিত নিম্নরুপ:</p>
+                    <p>&nbsp;</p>
+                    <div class="salary-break-down w-100">
+                        <div class="w-35" style="width:35%; float:left;">
+                            <table class="table table-bordered" border="1" >
+                                <tr>
+                                    <td colspan="2"> <p class="text-center">পূর্বের মজুরী ও তার বিবরন</p> </td>
+                                </tr>
+                                <tr>
+                                    <td style="width: 40%;">মূল বেতন </td>
+                                    <td><p style="text-align:center;"> <span id="basic" class="text-right">{{ eng_to_bn(bn_money($preBasic)) }}</span> </p></td>
+                                </tr>
+                                <tr>
+                                    <td style="width: 40%;">বাড়ী ভাড়া </td>
+                                    <td><p style="text-align:center;"> <span id="house_rent" class="text-right">{{ eng_to_bn(bn_money($preHouse)) }}</span></p></td>
+                                </tr>
+                                <tr>
+                                    <td style="width: 40%;">খাদ্য ভাতা </td>
+                                    <td><p style="text-align:center;"> <span id="food_allowance" class="text-right">{{ eng_to_bn(bn_money($inc->employee->ben_food)) }}</span></p></td>
+                                </tr>
+                                <tr>
+                                    <td style="width: 40%;">চিকিৎসা ভাতা </td>
+                                    <td><p style="text-align:center;"> <span id="medical_allowance" class="text-right">{{ eng_to_bn(bn_money($inc->employee->ben_medical)) }}</span></p></td>
+                                </tr>
+                                <tr>
+                                    <td style="width: 40%;">যাতায়াত ভাতা </td>
+                                    <td><p style="text-align:center;"> <span id="conveyance_allowance" class="text-right">{{ eng_to_bn(bn_money($inc->employee->ben_transport)) }}</span></p></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" style="padding: 0px;"><hr style="margin:0px;"></td>
+                                </tr>
+                                <tr>
+                                    <td style="width: 40%;"><b>সর্বমোট বেতন </b></td>
+                                    <td><p style="text-align: center; font-weight:bold;"> <span id="grand_total" style=" text-align:right !important;" >{{ eng_to_bn(bn_money($inc->current_salary)) }}/=</span></p></td>
+                                </tr>
+                                
+                            </table>
+                        </div>
+                        <div class="w-30" style="width:30%; float:left;">
+                            <table class="table table-bordered" border="1" >
+                                <tr>
+                                    <td colspan="3"> <p class="text-center">ইনক্রিমেন্ট ও তার বিবরন</p> </td>
+                                </tr>
+                                <tr>
+                                    <td ><p style="text-align: center;" class="">৫%</p></td>
+                                    <td><p style="text-align: center;" class=""> ৪%</p></td>
+                                    <td><p style="text-align: center;" class=""> মোট (৯%)</p></td>
+                                </tr>
+                                <tr>
+                                    <td style="height:85px; text-align: center;">{{ eng_to_bn(bn_money($fivePercentAmount)) }}</td>
+                                    <td style="height:85px; text-align: center;">{{ eng_to_bn(bn_money($fourPercentAmount)) }}</td>
+                                    <td style="height:85px; text-align: center;">{{ eng_to_bn(bn_money($inc->increment_amount)) }}/=</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" style="padding: 0px;"><hr style="margin:0px;"></td>
+                                </tr>
+                                <tr>
+                                    <td nowrap colspan="2" style="width: 40%;"><b>সর্বমোট ইনক্রিমেন্ট  </b></td>
+                                    <td style="text-align: center;"><p style="font-weight:bold;"> <span id="grand_total" style=" text-align:right !important; text-align: center;" >{{ eng_to_bn(bn_money($inc->increment_amount)) }}/=</span></p></td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="w-35" style="width:35%; float:left;">
+                            <table class="table table-bordered" border="1" >
+                                <tr>
+                                    <td colspan="2"> <p class="text-center">বর্তমান মজুরী ও তার বিবরন </p> </td>
+                                </tr>
+                                <tr>
+                                    <td style="width: 40%;">মূল বেতন </td>
+                                    <td><p style="text-align:center;"> <span id="basic" class="text-right">{{ eng_to_bn(bn_money($inc->employee->ben_basic)) }}</span> </p></td>
+                                </tr>
+                                <tr>
+                                    <td style="width: 40%;">বাড়ী ভাড়া </td>
+                                    <td><p style="text-align:center;"> <span id="house_rent" class="text-right">{{ eng_to_bn(bn_money($inc->employee->ben_house_rent)) }}</span></p></td>
+                                </tr>
+                                <tr>
+                                    <td style="width: 40%;">খাদ্য ভাতা </td>
+                                    <td><p style="text-align:center;"> <span id="food_allowance" class="text-right">{{ eng_to_bn(bn_money($inc->employee->ben_food)) }}</span></p></td>
+                                </tr>
+                                <tr>
+                                    <td style="width: 40%;">চিকিৎসা ভাতা </td>
+                                    <td><p style="text-align:center;"> <span id="medical_allowance" class="text-right">{{ eng_to_bn(bn_money($inc->employee->ben_medical)) }}</span></p></td>
+                                </tr>
+                                <tr>
+                                    <td style="width: 40%;">যাতায়াত ভাতা </td>
+                                    <td><p style="text-align:center;"> <span id="conveyance_allowance" class="text-right">{{ eng_to_bn(bn_money($inc->employee->ben_transport)) }}</span></p></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" style="padding: 0px;"><hr style="margin:0px;"></td>
+                                </tr>
+                                <tr>
+                                    <td style="width: 40%;"><b>সর্বমোট বেতন </b></td>
+                                    <td><p style="text-align:center;font-weight:bold;"> <span id="grand_total" style=" text-align:right !important;" >{{ eng_to_bn(bn_money($inc->current_salary+ $inc->increment_amount)) }}/=</span></p></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    @else
+                    <p style="text-align: justify;line-height: 22px;">আনন্দের সাথে জানানো যাইতেছে যে, আপনার বিগত দিনের কার্যাবলী সন্তোষজনক বিবেচিত হওয়ায় কর্তৃপক্ষ আপনাকে আপনার পূর্বের মজুরী <strong id="bn_prev_salary">{{ eng_to_bn(bn_money($inc->current_salary)) }}</strong> হইতে <strong id="bn_incr">{{ eng_to_bn(bn_money($inc->increment_amount)) }}</strong> টাকা বৃদ্ধি করেছেন। আপনার বর্তমান মাসিক মজুরি হইবে সর্বমোট <strong id="bn_present_salary">{{ eng_to_bn(bn_money($inc->current_salary + $inc->increment_amount)) }}</strong>   যাহা <strong id="bn_effective_date">{{ eng_to_bn(date('d-F-Y', strtotime($inc->effective_date))) }}</strong>  ইং তারিখ হইতে কার্যকর হইবে।</p>
                     @if($promotionContent != '')
                     <p style="text-align: justify;line-height: 22px;" >আরও উল্লেখ থাকে যে, আপনার বর্তমান পদবী <strong id="pre_desg_name_both">{{ $pre_desg_name }}</strong> হইতে পদবী <strong id="cur_desg_name_both">{{ $cur_desg_name }}</strong> করা হইল, যাহা <strong id="bn_effective_date_both1">{{ eng_to_bn(date('d-F-Y', strtotime($inc->effective_date))) }}</strong> তারিখ হইতে কার্যকর হইবে।</p>
                     @endif
@@ -131,9 +243,11 @@
                             </tr>
                         </table>
                     </div>
-                     <br>
+                    @endif
+                    <br>
+                    <br>
+                    <p>&nbsp;</p>
                     <p>আপনার বেতনভাতা ও অন্যান্য সুযোগ-সুবিধাদি বর্তমান নিয়ম অনুযায়ী বলবৎ থাকিবে।</p>
-                    <br> 
                     <p> কর্তৃপক্ষ আশা করে, ভবিষ্যতে আপনি কর্মক্ষেত্রে আরও বেশি দায়িত্বশীল হবেন ও সাথে সাথে কারখানার উন্নয়নে অগ্রণী ভূমিকা পালন করবেন। </p>
                     <br><br>
                     <h2><strong>ধন্যবাদান্তে</strong></h2>

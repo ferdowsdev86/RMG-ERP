@@ -1,8 +1,16 @@
 @extends('pms.backend.layouts.master-layout')
 @section('title', config('app.name', 'laravel'). ' | '.$title)
 @section('page-css')
+<style>
+
+@media (max-width: 768px) {
+
+}
+</style>
 @include('yajra.css')
 @endsection
+
+
 @section('main-content')
 
 <div class="main-content">
@@ -23,7 +31,12 @@
         <div class="page-content">
             <div class="">
                 <div class="panel panel-info p-4">
-                    @include('yajra.datatable')
+                    <div class="result-data-cards-mobile-table">
+                        @include('yajra.datatable')
+                    </div>
+                    
+                    <div id="result-data-cards-mobile">
+                    </div>
                 </div>
             </div>
         </div>
@@ -41,7 +54,7 @@
 
             <div class="modal-body">
                 <div class="panel panel-info">
-                    <input type="text" name="id" id="id">
+                    <div class = "mb-4"><input type="text" name="id" id="id"></div>
                     <div class="form-group has-float-label has-required select-search-group">
                         <select id="status" name="status" class="form-control" required>
                             <option value="0">Initial</option>
@@ -50,8 +63,8 @@
                         </select>
                         <label for="status">Service Status</label>
                     </div>
-                    <div class="form-group has-float-label has-required select-search-group">
-                        <textarea name="service_notes" id="service_notes" class="form-control"></textarea>
+                    <div class="form-group has-float-label has-required select-search-group mb-5">
+                        <textarea name="service_notes" id="service_notes" class="form-control custom-mobile-height"></textarea>
                         <label for="service_notes">Notes</label>
                     </div>
                 </div>
@@ -63,14 +76,258 @@
         </div>
     </div>
 </div>
+<!-- Edit Modal -->
+<div class="modal fade" id="editModal" tabindex="-1" role="dialog" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editModalLabel">Edit Purchase Order</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true" style="font-size: x-large">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @endsection
 
 @section('page-script')
 @include('yajra.js')
 <script>
-    $(document).ready(function(){
-        $('body').addClass('sidebar-main');
+    $(document).ready(function() {
+        $(document).ready(function(){
+            $('body').addClass('sidebar-main-menu');
+            $('#editModal').on('show.bs.modal', function(event) {
+                var modal = $(this);
+                var id = $(event.relatedTarget).data('id');
+                $.ajax({
+                    type: 'GET',
+                    url: '/pms/purchase/order-list/edit/' + id,
+                    success: function(data) {
+                        modal.find('.modal-body').html(data);
+                    }
+                });
+            });
+        });
+        if (window.innerWidth <= 768) {
+            const table = $('#DataTables_Table_0').DataTable()
+
+            function handleTableDraw() {
+                
+                console.log('mobile');
+                const tablediv = document.querySelector('.result-data-cards-mobile-table');
+                tablediv.classList.add('mb-5');
+                const table = tablediv.querySelector('table');
+                table.style.display = 'none';
+
+                const divsToHide = document.querySelector('#DataTables_Table_0_wrapper');
+                if (divsToHide) {
+                    Array.from(divsToHide.children).forEach(node => {
+                        if (node.id !== 'DataTables_Table_0_paginate') {
+                            node.style.display = 'none';
+                        }
+                    });
+                }
+
+                // Clear any previously appended cards
+                const existingCards = document.querySelector('#result-data-cards-mobile');
+                existingCards.querySelectorAll('.mobile-card').forEach(card => card.remove());
+
+                const cards = customMobileTable(table.outerHTML);
+                // tablediv.appendChild(cards);
+                document.querySelector('#result-data-cards-mobile').appendChild(cards);
+            }
+            
+            // Attach the draw event listener
+            table.on('draw', handleTableDraw);
+
+            // Call the function initially to handle the first draw
+            handleTableDraw();
+        }
+
     });
+    
+    function customMobileTable(response) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(response, 'text/html');
+        const tables = doc.querySelectorAll('.table');
+        const tableContainer = document.createElement('div');
+        tableContainer.className = 'mobile-card mt-5';
+        tableContainer.style.margin = '30px !important';
+
+        tables.forEach(table => {
+            table.classList.add('table-responsive');
+            const rows = table.querySelectorAll(':scope > tbody > tr, :scope > tr');
+            const headers = table.querySelectorAll(':scope > thead > tr');
+
+            // Filter by Reference No. column (index 2)
+            const filterInput = document.createElement('input');
+            filterInput.type = 'text';
+            filterInput.placeholder = 'Search by Reference No';
+            filterInput.style.width = '100%';
+            filterInput.classList.add('form-control','bg-white');
+
+            // Create a button to trigger the filter
+            const filterButton = document.createElement('button');
+            filterButton.textContent = 'Search';
+            filterButton.style.marginTop = '10px';
+            filterButton.style.width = '100%';
+            filterButton.classList.add('btn', 'btn-primary','mb-5');
+
+            // Attach event listener to the button to filter the DataTable
+            filterButton.addEventListener('click', function() {
+                const table = $('#DataTables_Table_0').DataTable();
+                table.column(2).search(filterInput.value).draw(); // Adjust the column index as needed
+            });
+
+            // Append the input and button to the tableContainer
+            tableContainer.appendChild(filterInput);
+            tableContainer.appendChild(filterButton);
+
+            rows.forEach(row => {
+                const layoutContainer = doc.createElement('div');
+                layoutContainer.className = 'row-container iq-card iq-card-body';
+                layoutContainer.style.boxShadow = '0px 0px 5px rgba(0, 0, 0, 0.2)';
+
+                const cells = row.querySelectorAll(':scope > td');
+                
+                const rowDate = doc.createElement('div');
+                rowDate.className = 'row';
+                const ref = createCellDiv('Ref No.', cells[2]?.innerHTML.trim(), 'left', cells[2]?.id);
+                rowDate.appendChild(ref);
+                layoutContainer.appendChild(rowDate);
+                
+                const row1 = doc.createElement('div');
+                row1.className = 'row';
+                const row1col1 = createCellDiv('Date', cells[1]?.innerHTML.trim(), 'left', cells[1]?.id);
+                row1.appendChild(row1col1);
+
+                const row1col2 = createCellDiv('Supplier', cells[3]?.innerHTML.trim(), 'right', cells[3]?.id);
+                row1.appendChild(row1col2);
+                layoutContainer.appendChild(row1);
+
+                const row2 = doc.createElement('div');
+                row2.className = 'row';
+                const row2col1 = createCellDiv('Project', cells[4]?.innerHTML.trim(), 'left', cells[4]?.id);
+                row2.appendChild(row2col1);
+
+                const row2col2 = createCellDiv('Quotation Ref No.', cells[5]?.innerHTML.trim(), 'right', cells[5]?.id);
+                row2.appendChild(row2col2);
+                layoutContainer.appendChild(row2);
+
+                const row3 = doc.createElement('div');
+                row3.className = 'row';
+                const row3col1 = createCellDiv('Total Price', cells[6]?.innerHTML.trim(), 'left', cells[6]?.id);
+                row3.appendChild(row3col1);
+
+                const row3col2 = createCellDiv('Vat', cells[7]?.innerHTML.trim(), 'right', cells[7]?.id);
+                row3.appendChild(row3col2);
+                layoutContainer.appendChild(row3);
+
+                const row4 = doc.createElement('div');
+                row4.className = 'row';
+                const row4col1 = createCellDiv('Gross Price', cells[8]?.innerHTML.trim(), 'left', cells[8]?.id);
+                row4.appendChild(row4col1);
+
+                const row4col2 = createCellDiv('Amend No.', cells[9]?.innerHTML.trim(), 'right', cells[9]?.id);
+                row4.appendChild(row4col2);
+                layoutContainer.appendChild(row4);
+
+                // Row 4: Action Buttons
+                const row5 = doc.createElement('div');
+                row5.className = 'text-center d-flex p-0 m-0';
+                const actionButtons = cells[10]?.innerHTML.trim();
+
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = actionButtons;
+                
+                // Filter out links that include 'print' in their href
+                Array.from(tempDiv.querySelectorAll('a')).forEach(link => {
+                    if (link.href.includes('print')) {
+                        // link.setAttribute('target', '_self');
+                        link.href = link.href + '.pdf';
+                        const parts = link.href.split('/');
+                        const fileName = parts[parts.length - 1];
+                        link.setAttribute('download', `PO_${fileName}`); // set the file name here
+                    }
+                    if (link.href.includes('edit')) {
+                        const parts = link.href.split('/');
+                        const ID = parts[parts.length - 1];
+                        link.href = '#';
+                        link.setAttribute('data-toggle', 'modal');
+                        link.setAttribute('data-target', '#editModal');
+                        link.setAttribute('data-id', ID);
+                    }
+
+                });
+
+
+                const actionDiv = createFullWidthDiv(tempDiv.innerHTML);
+                row5.appendChild(actionDiv);
+                
+                // Change the class of buttons with 'custom-mobile-btn'
+                const buttons = row5.querySelectorAll('.btn');
+                buttons.forEach(button => {
+                    button.classList.replace('btn-xs', 'btn-lg');
+                    button.style.justifySelf = 'stretch';
+                    button.style.width = `calc(88% / ${buttons.length})`;
+                });
+                layoutContainer.appendChild(row5);
+                
+                tableContainer.appendChild(layoutContainer);
+            });
+        });
+
+        return tableContainer;
+
+        function createCellDiv(label, value, align, cellID, extraClass) {
+            const labeldiv = doc.createElement('span');
+            labeldiv.className = `col text-${align}`;
+            if(label != null){
+                labeldiv.innerHTML = `<strong>${label || ''}:</strong>`;
+            }
+            else
+            {
+                labeldiv.innerHTML = '';
+            }
+
+            const div = doc.createElement('span');
+            div.className = `col text-${align} p-1`;
+            if(value != null){
+                div.innerHTML = value === '' ? 'NA' : value;
+            }
+            else{
+                div.innerHTML ='';
+            }
+            
+            if (cellID) {
+                div.id = cellID;
+            }
+
+            if (extraClass) {
+                div.classList.add(extraClass);
+            }
+
+            labeldiv.appendChild(div);
+
+            return labeldiv;
+        }
+
+        function createFullWidthDiv(content) {
+            const div = doc.createElement('div');
+            div.className = 'col-12';
+            div.innerHTML = content || '';
+            return div;
+        }
+    }
+
      function poActions(element){
         var content = element.html();
         element.html('<i class="las la-spinner la-spin"></i>').prop('disabled', true);

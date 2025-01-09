@@ -522,7 +522,7 @@ class ImportDataUpdateController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-            $provision_charges = ImportCfCharge::with('bill_type')->where([['type',in_array($import_master->ship_mode_id,[4,5]) ? 'External' : 'Internal'],['sm_id',$import_master->ship_mode_id ]])->get();
+            $provision_charges = ImportCfCharge::with('bill_type')->where([['type',in_array($import_master->ship_mode_id,[4,5]) ? 'External' : 'Internal'],['sm_id',$import_master->ship_mode_id ],['status',1]])->get();
             $unit_id = DB::table('cm_file')->where('id',$import_master->btb_master->file_id)->value('hr_unit');
             $cost_center = $this->financeService->cost_center_by_unit_dept($unit_id,auth()->user()->employee['as_department_id']);
             $counter = 0;

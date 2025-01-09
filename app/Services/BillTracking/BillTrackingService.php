@@ -31,6 +31,10 @@ use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\PmsModels\Accounts\ChequeBookPage;
 use App\Models\PmsModels\Accounts\ChequeRegister;
 use App\Models\PmsModels\Accounts\CostCentre;
+use App\Models\PmsModels\FCLCustomer;
+use App\Models\PmsModels\Utilities;
+use App\Models\PmsModels\OfficeFactoryRentSupplier;
+use App\Models\PmsModels\LicenseRenewalSupplier;
 
 class BillTrackingService
 {
@@ -104,7 +108,6 @@ class BillTrackingService
 
     public function journal($billReceive, $approval, $cheque_type = null, $get_employee_id = null, $request)
     {
-        //dd($billReceive);
         //dd($get_employee_id['id']);
         $data['status'] = false;
         DB::beginTransaction();
@@ -160,6 +163,7 @@ class BillTrackingService
             }else{
 
                 $bill_rcv_credit_acc_id  = $default_coa['emp_adv_coa'];
+                //dd($bill_rcv_credit_acc_id);
                 if($billReceive->iou_adjust == 2 && $billReceive->iou_id)
                 {
                     $iou_list = IOUAdjustment::with('debit_coa','employee')
@@ -172,9 +176,9 @@ class BillTrackingService
                     ->orderBy('id','asc')
                     ->get();
                 }
+                //dd(count($iou_list));
 
-
-                if(!$iou_list->isEmpty())
+                if(count($iou_list) > 0)
                 {
 
                     $payable_amount = $billReceive->payable_amount > 0 ? $billReceive->payable_amount : 0;
@@ -182,13 +186,14 @@ class BillTrackingService
                     $iouAmount = collect($iou_list)->map(function($i){
                         return $i->total_amount - ($i->total_rcvd_amount ?? 0);
                     })->sum(); //$tax_amount - $vat_amount;
-
-                    //dd($iouAmount, 39546, $billAmount);
+                    // dd($iouAmount,$payable_amount,$billAmount);
+                   // dd('PA/IA: '. ($payable_amount + $iouAmount),  'BA: '.$billAmount);
                     if(($iouAmount + $payable_amount) >= $billAmount)
                     {
                         foreach ($iou_list as $key => $iou) {
                             if($billAmount > 0)
                             {
+                                //dd('PA/IA: '. ($payable_amount + $iouAmount),  'BA: '.$billAmount);
                                 $iou_data = IOUAdjustment::find($iou->id);
                                 $iou_total_aj_amount = 0;
                                 $iou_due_amount = $iou_data->total_amount - ($iou_data->total_rcvd_amount ?? 0);
@@ -198,22 +203,22 @@ class BillTrackingService
                                 $iou_total_aj_amount += $adjusted_amount;
                                 $total_aj_amount += $adjusted_amount;
                                 $iou_data->aj_status = $iou_data->total_rcvd_amount == $iou_data->total_amount ? 2 : 1;//1=Partial,2=Full
-                                $iou_data->update();
+                                $iou_data->save();
                                 $iouData[] = $iou_data->iou_code;
                                 DB::table('mbm_bt.bill_receive_iou')->insert(['bill_recieve_id'=>$billReceive->id,'iou_id'=>$iou_data->id,'amount'=>$iou_total_aj_amount,'created_by'=>auth()->user()->id,'created_at'=>date('Y-m-d H:i:s')]);
+                                
                             }
                             $bill_rcv_credit_account = 'IOU No. '.rtrim(implode(', ',$iouData),', ').' Adjustment '.$employee_name.' ['.$employee_id.']'." for bill settlement :: [Invoice No. ".$billReceive->invoice_no."]";
                         }
+                  
                     }else{
-                        $data['message'] = "IOU amount $iouAmount not enough to adjust bill! (1)";
+                        $data['message'] = "IOU amount $iouAmount not enough to adjust bill!";
                         return $data;
                     }
                 }else{
-
                     $data['message'] = 'No IOU Data Found to Adjust!';
                     return $data;
                 }
-
             }
 
             // dd(
@@ -277,7 +282,7 @@ class BillTrackingService
 
                     array_push($item_data, [
                         'cost_centre_id' => $cost_center,
-                        'chart_of_account_id' => $iouData ? $iouData->dr_coa_id : $billReceive->coa_id,
+                        'chart_of_account_id' => $iouData ? $bill_rcv_credit_acc_id : $billReceive->coa_id,
                         'debit' => 0,
                         'credit' => $billReceive->amount,
                         'narration' => $iouData ? "IOU $iouData->iou_code Adjustment for ".$billReceive->bill->bill_type." bill Settlement ::  [Bill NO:: ".$billReceive->invoice_no."] Employee  ". $iouData->employee->name.' ['.$iouData->employee->associate_id.']' :
@@ -509,6 +514,25 @@ class BillTrackingService
                 }
                 $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Courier ('.$courier->short_name.') Bill Payment', $items,  $exchangeRateId , 0, 0, 0, 0, $json_data);
 
+                if($journal['success'] == true && $billReceive->supplier_id){
+                    $supplier_ledger = (object)[
+                        'supplier_id' => $billReceive->supplier_id,
+                        'date' => date('Y-m-d'),
+                        'debit' => $billReceive->amount,
+                        'credit' => 0,
+                        'payment_type' => self::PAYMENT_TYPE[$billReceive->payment_method],
+                        'payment_details' => $billReceive->bill->bill_type.' Bill Settlement',
+                        'notes' => $billReceive->bill->bill_type." Bill Settlement :: [Bill NO:: ".$billReceive->invoice_no."]",
+                        'bank_account_id' => 0,
+                        'supplier_payment_id' => 0,
+                        'exchange_rate_id' =>  $exchangeRateId,
+                        'supplier_type'=> 4,
+                        'entry_id' => $journal['entry']->id
+                    ];
+                    
+                    $this->financeService->saveSupplierLedger($supplier_ledger, 4);
+                }
+                
                 $debit_acc_id = $courier->payable_account_id;
                 //vat and tax
                 $vat_tax_item = [];
@@ -604,7 +628,6 @@ class BillTrackingService
                     $data['message'] = 'Failed!';
                 }
             }else{
-
                 $supplier = $this->supplier_info($billReceive);
                 //dd($supplier);
                 $debit_acc_id = $supplier['credit_account_id'];
@@ -664,22 +687,10 @@ class BillTrackingService
                         'narration' => $supplier['supplier_name']." ".$billReceive->bill->bill_type." bill settlement :: [Invoice No. ".$billReceive->invoice_no."]",
                         'type' => 'Bill Settlement',
                         'source' => $billReceive->id
-                    ]);
+                    ]);                   
 
                     // if($billReceive->supplier_id == ''){
                     //     $billReceive['supplier_id'] = $dummy_supplier_id;
-                    // }
-
-                    // if($billReceive->payment_method == 3){
-                    //     array_push($item_data, [
-                    //         'cost_centre_id' => $cost_center ? $cost_center : null,
-                    //         'chart_of_account_id' => $cash_ledger,
-                    //         'debit' => 0,
-                    //         'credit' => $billReceive->payable_amount,
-                    //         'narration' => "Bill adjustment [Invoice No. ".$billReceive->invoice_no."] :: cash credit",
-                    //         'type' => 'Bill Settlement',
-                    //         'source' => $billReceive->id
-                    //     ]);
                     // }
 
                     if($billReceive->payable_amount > 0){
@@ -699,7 +710,7 @@ class BillTrackingService
                             'cost_centre_id' => $cost_center ? $cost_center : null,
                             'chart_of_account_id' => $cash_ledger, //$default_coa['cash_in_hand_account'],
                             'debit' => 0,
-                            'credit' => $billReceive->payable_amount,//39k
+                            'credit' => $billReceive->payable_amount,
                             'narration' => "Bill adjustment [Invoice No. ".$billReceive->invoice_no."] :: cash credit",
                             'type' => 'Bill Settlement',
                             'source' => $billReceive->id
@@ -708,7 +719,7 @@ class BillTrackingService
                         if($billReceive->payment_method == 3){
                             array_push($item_data, [
                                 'cost_centre_id' => $cost_center,
-                                'chart_of_account_id' => $iouData ? 229 : $billReceive->coa_id,
+                                'chart_of_account_id' => $bill_rcv_credit_acc_id,
                                 'debit' => 0,
                                 'credit' => $billReceive->amount - $billReceive->payable_amount,
                                 'narration' => '',
@@ -716,7 +727,6 @@ class BillTrackingService
                                 'source' => $billReceive->id,
                             ]);
                         }
-                        
                     }elseif($billReceive->receivable_amount > 0){
                         array_push($item_data, [
                             'cost_centre_id' => $cost_center ? $cost_center : null,
@@ -747,7 +757,7 @@ class BillTrackingService
                             'source' => $billReceive->id,
                         ]);
                     }
-
+                    
                     $debitSum = number_format(collect($item_data)->sum('debit'), 2, '.', '');
                     $creditSum = number_format(collect($item_data)->sum('credit'), 2, '.', '');
                     //dd($item_data);
@@ -757,14 +767,15 @@ class BillTrackingService
                     // }
 
                     //dd($debitSum.', '.$creditSum);
-
+                    
                     if ($debitSum != $creditSum) {
                         $data['status'] = false;
                         $data['message'] = 'Journal debit and credit balance mismatch, l-676';
                         return $data;
                     }
-                    $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement', $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);//LS = Loan Settlement
-                    //dd($journal);
+                    
+                    $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement', $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);
+                    
                     $vat_tax_item = [];
                     if($vat_amount > 0 || $tax_amount > 0)
                     {
@@ -960,6 +971,7 @@ class BillTrackingService
 
                     }
                     BillReceive::find($billReceive->id)->update(['coa_id'=>$credit_acc_id]);
+       
                     if($journal['success'] == true)
                     {
                         $data['status'] = true;
@@ -971,7 +983,6 @@ class BillTrackingService
                     $data['message'] = 'Failed! No Ledger Account Found [904]';
                 }
             }
-
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -1627,7 +1638,7 @@ class BillTrackingService
                         $bill_rcv_credit_account = 'IOU No. '.rtrim(implode(', ',$iouData),', ').' Adjustment '.$employee_name.' ['.$employee_id.']'." for bill settlement :: [Invoice No. ".$billReceive->invoice_no."]";
                     }
                 } else {
-                    $data['message'] = "IOU amount $iouAmount not enough to adjust bill! (2)";
+                    $data['message'] = "IOU amount $iouAmount not enough to adjust bill!";
                     return $data;
                 }
             } else {
@@ -2094,6 +2105,26 @@ class BillTrackingService
                 $supplier_name = $supplier->sup_name;
                 $credit_account_id = $supplier->payable_account_id;
                 $stype = 10;
+            } elseif ($supplier_type == 11) {
+                $supplier = FCLCustomer::findOrFail($billReceive->supplier_id);
+                $supplier_name = $supplier->name;
+                $credit_account_id = $billType->coa_id;
+                $stype = 11;
+            } elseif ($supplier_type == 12) {
+                $supplier = Utilities::findOrFail($billReceive->supplier_id);
+                $supplier_name = $supplier->name;
+                $credit_account_id = $billType->coa_id;
+                $stype = 12;
+            } elseif ($supplier_type == 13) {
+                $supplier = OfficeFactoryRentSupplier::findOrFail($billReceive->supplier_id);
+                $supplier_name = $supplier->name;
+                $credit_account_id = $billType->coa_id;
+                $stype = 13;
+            } elseif ($supplier_type == 15) {
+                $supplier = LicenseRenewalSupplier::findOrFail($billReceive->supplier_id);
+                $supplier_name = $supplier->name;
+                $credit_account_id = $billType->coa_id;
+                $stype = 15;
             }
         } else if($billReceive->bill_receive_type == 1 && $billReceive->transport_bill_type == 1) {
             $credit_account_id = 183;

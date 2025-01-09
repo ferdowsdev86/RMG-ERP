@@ -3,7 +3,7 @@
         <div class="panel">
             <div class="panel-body">
                 <div class="row">
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <div class="form-group has-float-label select-search-group has-required">
                             <label for="unit"> Unit </label>
                             <div class="custom-input-div">
@@ -15,7 +15,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-2 offset-md-2">
+                    <div class="col-md-2">
                         <div class="form-group has-float-label">
                             <input type="month" v-model="month" id="month" @change="getFromDate" class="form-control">
                             <label for="month">Month</label>
@@ -32,7 +32,13 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-1">
+                    <div class="col-md-2">
+                        <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="show_ledger" v-model="fields.show_ledger" />
+                            <label class="custom-control-label" for="show_ledger" style="padding-left: 15px;font-weight: bold;"> Show With Ledger Details</label>
+                        </div>
+                    </div>
+                    <div class="col-md-1 offset-md-2">
                         <button type="button" class="btn btn-sm btn-outline-success mr-3" title="Show Chart" @click="showChart(true)" :class="show_chart === true ? 'active' : ''"><i class="las la-chart-pie"></i></button>
                         <button type="button" class="btn btn-sm btn-outline-success" title="Show Table" @click="showChart(false)" :class="show_chart === false ? 'active' : ''"><i class="las la-table"></i></button>
 
@@ -68,7 +74,7 @@
                                 </div>
                                 <div class="card-body pt-0" style="align-items: center;display: flex;justify-content: center;position: relative;">
                                     <div v-if="loader" style="width:100%;margin: 0 auto;text-align: center;position: absolute;top:100px;"><i class="fa fa-spinner fa-spin fa-3x fa-fw text-primary"></i></div>
-                                    <div ref="revenuePieChart" style="width: 100%; height: 260px;"></div>
+                                    <div ref="revenuePieChart" style="width: 100%; height: 230px;"></div>
                                 </div>
                             </div>
                             <div class="card border mb-3" style="width: 45%;">
@@ -77,7 +83,7 @@
                                 </div>
                                 <div class="card-body pt-0" style="align-items: center;display: flex;justify-content: center;position: relative;">
                                     <div v-if="loader" style="width:100%;margin: 0 auto;text-align: center;position: absolute;top:100px;"><i class="fa fa-spinner fa-spin fa-3x fa-fw text-primary"></i></div>
-                                    <div ref="earningPieChart" style="width: 100%; height: 260px;"></div>
+                                    <div ref="earningPieChart" style="width: 100%; height: 230px;"></div>
                                 </div>
                             </div>
                             <div class="card border mb-3" style="width: 45%;">
@@ -86,7 +92,7 @@
                                 </div>
                                 <div class="card-body pt-0" style="align-items: center;display: flex;justify-content: center;position: relative;">
                                     <div v-if="loader" style="width:100%;margin: 0 auto;text-align: center;position: absolute;top:100px;"><i class="fa fa-spinner fa-spin fa-3x fa-fw text-primary"></i></div>
-                                    <div ref="costPieChart" style="width: 100%; height: 260px;"></div>
+                                    <div ref="costPieChart" style="width: 100%; height: 230px;"></div>
                                 </div>
                             </div>
                             <div class="card border mb-3" style="width: 45%;">
@@ -95,7 +101,7 @@
                                 </div>
                                 <div class="card-body pt-0" style="align-items: center;display: flex;justify-content: center;position: relative;">
                                     <div v-if="loader" style="width:100%;margin: 0 auto;text-align: center;position: absolute;top:100px;"><i class="fa fa-spinner fa-spin fa-3x fa-fw text-primary"></i></div>
-                                    <div ref="expensePieChart" style="width: 100%; height: 260px;"></div>
+                                    <div ref="expensePieChart" style="width: 100%; height: 230px;"></div>
                                 </div>
                             </div>
                         </div>
@@ -106,7 +112,7 @@
                                 </div>
                                 <div class="card-body" style="align-items: center;display: flex;justify-content: center;position: relative;">
                                     <div v-if="loader" style="width:100%;margin: 0 auto;text-align: center;position: absolute;top:100px;"><i class="fa fa-spinner fa-spin fa-3x fa-fw text-primary"></i></div>
-                                    <div ref="profitLossBarChart" style="width: 100%; height: 300px;"></div>
+                                    <div ref="profitLossBarChart" style="width: 100%; height: 510px;"></div>
                                 </div>
                             </div>
                         </div>
@@ -426,7 +432,13 @@ export default {
         this.fields.unit_id = -1;
         this.getData();
     },
-
+    watch: {
+        'fields.show_ledger': function(newVal, oldVal) {
+            this.report_data.expense_ledger_data.forEach(group=>{
+                group.expand = newVal;
+            });
+        }
+    },
     methods: {
         showChart(flag)
         {
@@ -629,11 +641,17 @@ export default {
                             color: '#000',
                             fontWeight: 'bold',
                             align: 'center',         // Align text properly outside the chart
-                            padding: [5,8],
-                            fontSize: 15,
-                            overflow: 'truncate',  // Ensures the text is truncated if it's too long
-                            width: 150,            // Sets a fixed width for the label
-                            ellipsis: '...',       // Adds ellipsis if the text is truncated
+                            padding: [5,5],
+                            fontSize: 14,
+                            // overflow: 'truncate',  // Ensures the text is truncated if it's too long
+                            // width: 150,            // Sets a fixed width for the label
+                            // ellipsis: '...',       // Adds ellipsis if the text is truncated
+                            overflow: 'none', // Ensure the full label is displayed
+                            backgroundColor: 'rgba(255, 255, 255, 0.7)', // Semi-transparent white background
+                            borderRadius: 5, // Rounded corners for the background
+                            borderWidth: 0.2, // Border width
+                            borderColor: 'rgba(0, 0, 0, 0.5', // Border color
+                            distance: 10,
                         },
                         labelLine: {
                             show: true,
@@ -697,10 +715,15 @@ export default {
                         },
                         label: {
                             show: true, // Show the labels
+                            formatter: params => `${this.numberFormat(params.value)}`, // Format the label value
                             position: 'top', // Position labels at the top of each bar
                             fontSize: 11, // Font size for the labels
                             color: '#000', // Color of the labels
-
+                            backgroundColor: 'rgba(255, 255, 255, 0.7)', // Semi-transparent white background
+                            borderRadius: 5, // Rounded corners for the background
+                            borderWidth: 0.2, // Border width
+                            borderColor: 'rgba(0, 0, 0, 0.5)', // Border color
+                            padding: [4, 6], // Padding for the label text
                         },
                     },
                 ],
@@ -712,7 +735,7 @@ export default {
             const option = {
                 tooltip: {},
                 grid: {
-                    top: '10%',    // Space for the title (you can adjust this value)
+                    top: '20%',    // Space for the title (you can adjust this value)
                     bottom: '35%', // Space for xAxis labels
                     left: '10%',
                     right: '5%',
@@ -744,11 +767,17 @@ export default {
                         },
                         label: {
                             show: true, // Show the labels
+                            formatter: params => `${this.numberFormat(params.value)}`, // Format the label value
                             position: 'top', // Position labels at the top of each bar
                             fontSize: 11, // Font size for the labels
-                            color: '#eb9f5b', // Color of the labels
-                            rotate: 45, // Rotate the label by 90 degrees
+                            color: '#000', // Color of the labels
+                            rotate: 60, // Rotate the label by 60 degrees
                             offset: [25, 5], // Increased offset to fully position label outside the bar
+                            backgroundColor: 'rgba(255, 255, 255, 0.7)', // Semi-transparent white background
+                            borderRadius: 5, // Rounded corners for the background
+                            borderWidth: 0.2, // Border width
+                            borderColor: 'rgba(0, 0, 0, 0.5)', // Border color
+                            padding: [4, 6], // Padding for the label text
                         },
                     },
                 ],
@@ -761,7 +790,7 @@ export default {
             const option = {
                 tooltip: {},
                 grid: {
-                    top: '5%',    // Space for the title (you can adjust this value)
+                    top: '20%',    // Space for the title (you can adjust this value)
                     bottom: '35%', // Space for xAxis labels
                     left: '10%',
                     right: '5%',
@@ -793,11 +822,17 @@ export default {
                     },
                     label: {
                         show: true, // Show the labels
+                        formatter: params => `${this.numberFormat(params.value)}`, // Format the label value
                         position: 'top', // Position labels at the top of each bar
                         fontSize: 11, // Font size for the labels
                         color: '#000', // Color of the labels
-                        rotate: 45, // Rotate the label by 90 degrees
+                        rotate: 60, // Rotate the label by 60 degrees
                         offset: [25, 5], // Increased offset to fully position label outside the bar
+                        backgroundColor: 'rgba(255, 255, 255, 0.7)', // Semi-transparent white background
+                        borderRadius: 5, // Rounded corners for the background
+                        borderWidth: 0.2, // Border width
+                        borderColor: 'rgba(0, 0, 0, 0.5)', // Border color
+                        padding: [4, 6], // Padding for the label text
                     },
                 },
                 ],

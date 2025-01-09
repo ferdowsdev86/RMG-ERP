@@ -16,7 +16,7 @@ $getUnitName = getUnitCode($purchaseOrder->id);
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{{ $directPurchase ? 'Direct Purchase' : 'Purchase Order' }}</title>
+    <title>{{ $directPurchase ? 'Direct Purchase' : 'Purchase Order' }} {{ $purchaseOrder->id }}</title>
     <style>
         @page {
             margin-top: 1.85in;

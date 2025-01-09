@@ -368,7 +368,8 @@ tr td{
                 <td width="200">
                     <div class='vehicle-data d-none p-rel all-data-hide'>
                         <select name="vehicle_id[]" class="form-control vehicles select2 supplier_type_detection">`+vehicleData+`</select>
-                        <input type="hidden" value="" name="combine_supplier_type2[]" class="get_supplier_type">
+                        <input type="hidden" name="combine_supplier_type2[]" class="get_supplier_type">
+                        <input type="hidden" name="combine_supplier_name2[]" class="general_supplier_name">
                         <label class='p-abs t--10 l-12 bg-white'>Supplier/Vehicle No<span class='text-red'>*</span></label>
                     </div>
                     <div class='electric-meter-data d-none p-rel all-data-hide'>
@@ -384,9 +385,9 @@ tr td{
                         <label class='p-abs t--10 l-12 bg-white'>Gas Meters</label>
                     </div>
                     <div class='fcl-customer-data d-none p-rel all-data-hide'>
-                        <select name="combine_supplier_id[]" class="form-control select2">`+combine_suppliers_data+`</select>
-                        <input type="hidden" value="" name="combine_supplier_type[]" class="get_supplier_type">
-                        <input type="hidden" value="" name="combine_supplier_name[]" class="combine_supplier_name">
+                        <select name="combine_supplier_id[]" class="form-control select2 supplier_type_detection">`+combine_suppliers_data+`</select>
+                        <input type="hidden" name="combine_supplier_type[]" class="get_supplier_type">
+                        <input type="hidden" name="combine_supplier_name[]" class="general_supplier_name">
                         <label class='p-abs t--10 l-12 bg-white'>Suppliers/Customers</label>
                     </div>
                     <div class='office-factory-rent-supplier-data d-none p-rel all-data-hide'>
@@ -399,8 +400,8 @@ tr td{
                     </div>
                     <div class='general-supplier-data d-none p-rel all-data-hide'>
                         <select name="general_supplier_id[]" class="form-control select2 supplier_type_detection">`+general_suppliers_data+`</select>
-                        <input type="hidden" value="" name="supplier_type[]" class="get_supplier_type">
-                        <input type="hidden" value="" name="general_supplier_name[]" class="general_supplier_name">
+                        <input type="hidden" name="supplier_type[]" class="get_supplier_type">
+                        <input type="hidden" name="general_supplier_name[]" class="general_supplier_name">
                         <label class='p-abs t--10 l-12 bg-white'>Suppliers</label>
                     </div>
                     <div class='employee-data d-none p-rel all-data-hide'>

@@ -2355,7 +2355,7 @@ class SalesContractController extends Controller
                                     $dValue['order_fob'] = $request->order_fob[$i] != null
                                     ? $request->order_fob[$i]
                                     : 0;
-                                    if($lsa_status == 1){
+                                    if($lsa_status == 1 && isset($request->orderType[$i]) && in_array($request->orderType[$i], [1,3,5])){
                                         $percentage = 3;
                                         $calLess = ($percentage / 100) * $dValue['contract_fob'];
                                         $contractFob = number_format(($dValue['contract_fob'] - $calLess),2,'.',',');
@@ -2531,7 +2531,7 @@ class SalesContractController extends Controller
                                         $dValue['order_fob'] = $request->order_fob[$i] != null
                                         ? $request->order_fob[$i]
                                         : 0;
-                                        if($lsa_status == 1){
+                                        if($lsa_status == 1 && isset($request->orderType[$i]) && in_array($request->orderType[$i], [1,3,5])){
                                             $percentage = 3;
                                             $calLess = ($percentage / 100) * $dValue['contract_fob'];
                                             $contractFob = number_format(($dValue['contract_fob'] - $calLess),2,'.',',');
@@ -2704,7 +2704,7 @@ class SalesContractController extends Controller
                 if($lsa_status == 1 && isset($last_id) && isset($lsa_value)){
                     SalesContractAmend::where('id', $last_id)->update(['lsa_value' => number_format($lsa_value,2,'.','')]);
                 }
-
+                
                 DB::commit();
                 return redirect()->back();
             } catch (\Exception $e) {

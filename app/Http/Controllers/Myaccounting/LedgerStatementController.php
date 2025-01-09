@@ -358,11 +358,12 @@ class LedgerStatementController extends Controller
                     $opBalances[] = (object)[
                         'unit' => $unitList[$u]??null,
                         'unit_id' => $u,
-                        'opening_balance' => 0,
+                        'opening_balance' => 0
                     ];
                 }
             }
-            // dd($opBalances);
+            
+            //dd($opBalances);
             if($from <= '2024-11-01'){
                 $from = '2024-11-01';
             }
@@ -395,8 +396,10 @@ class LedgerStatementController extends Controller
                 $unit_closing_balance = 0;
                 $sl = 0;
                 $total_debit = $total_credit = 0;
+                $op_bal = unit_opening_balance($opBalance->unit_id, '', date('Y-m-d', strtotime($from.' -1 days')), $chart_of_account_id, 1)['opening_balance'];
                 foreach($entries1 as $kk => $entry){
-                    if($entry->items[0]->costCentre->hr_unit_id == $opBalance->unit_id) {
+                    //if($entry->items[0]->costCentre->hr_unit_id == $opBalance->unit_id) {
+                    if($entry->unit_id == $opBalance->unit_id) {
                         $debit = $credit = 0;
                         $cost_center = $cost_center_code = "";
                         if($entry->items->where('chart_of_account_id', $chart_of_account_id)->count() > 0){                            
@@ -409,7 +412,8 @@ class LedgerStatementController extends Controller
                         }
 
                         if($sl == 0){
-                            $unit_closing_balance = $opBalance->opening_balance + $debit - $credit;
+                            //$unit_closing_balance = $opBalance->opening_balance + $debit - $credit;
+                            $unit_closing_balance = $op_bal + $debit - $credit;
                         } else {
                             $unit_closing_balance = $unit_closing_balance + $debit - $credit;
                         }
@@ -444,13 +448,16 @@ class LedgerStatementController extends Controller
                 if(count($unit_entries) > 0){
                     $entries[] = (object) [
                         'unit' => $opBalance->unit,
+                        'unit_id' => $opBalance->unit_id,
                         'op_balance' => $opBalance->opening_balance,
+                        'op_bal' => $op_bal,
                         'entries' => $unit_entries,
                         'total_debit' => $total_debit,
                         'total_credit' => $total_credit,
                     ];    
                 }                
             }
+            
             //return $entries;
             if($account->type == 'D' && $grand_closing_balance > 0){
                 $grand_closing_balance += $account->opening_balance;

@@ -6,12 +6,12 @@
     <title>{{ $title }}</title>
     <style>
       @page {
-        margin-top: 1.85in;
-        margin-bottom: 1.25in;
+        margin-top: 1in;
+        margin-bottom: 1.5in;
         header: page-header;
         footer: page-footer;
-        background: url('assets/idcard/letterhead/{{ getUnitCode(0) }}.png') no-repeat 0 0;
-          background-image-resize: 6;
+        /* background: url('assets/idcard/letterhead/{{ getUnitCode(0) }}.png') no-repeat 0 0;
+        background-image-resize: 6; */
       }
 
       html, body, p  {
@@ -103,7 +103,7 @@
   <body>
     <htmlpageheader name="page-header">
       <div class="row mb-3 print-header">
-        <div class="col-md-6" style="width: 50%;float:left;padding-top: 140px">
+        <div class="col-md-6" style="width: 50%;float:left;padding-top: 20px">
           <h2><strong>{{ $title }}</strong></h2>
         </div>
       </div>
@@ -113,7 +113,7 @@
       <table class="table-bordered">
         <tbody>
           <tr>
-            <td colspan="2" style="text-align: center;border: none !important"><br><br>
+            <td colspan="2" style="text-align: center;border: none !important; padding-top: 100px;"><br><br>
                 {{ $title }} Printed by <strong>{{ auth()->user()->name  }} at {{ date('Y-m-d H:i') }}</strong>
             </td>
           </tr>
@@ -140,14 +140,14 @@
       <table class="table table-bordered export-table" id="export_data_excel" border="1">
         <tr>
             <th colspan="3">Group</th>
-            <th colspan="4">Ledger</th>
+            <th colspan="3">Ledger</th>
             <th>From</th>
             <th>To</th>
             <th></th>
         </tr>
         <tr>
             <td colspan="3">{{ '['.$account->accountGroup->code.'] '.$account->accountGroup->name }}</td>
-            <td colspan="4">{{ '['.$account->code.'] '.$account->name }}</td>
+            <td colspan="3">{{ '['.$account->code.'] '.$account->name }}</td>
             <td>{{ $from }}</td>
             <td>{{ $to }}</td>
             <td class="text-right"></td>
@@ -159,13 +159,12 @@
             <td width="300"><strong>Ledger</strong></td>
             <td style="white-space: normal;"><strong>Narration</strong></td>
             <td width="300"><strong>Supplier</strong></td>
-            <td width="75"><strong>Type</strong></td>
             <td class="text-right" width="130"><strong>Debit</strong></td>
             <td class="text-right" width="130"><strong>Credit</strong></td>
             <td class="text-right" width="170"><strong>Closing Balance</strong></td>
         </tr>
         <tr class="bg-lightgreen">   
-            <td colspan="7">            
+            <td colspan="6">            
                 <h4 class="py-2 font-weight-bold">
                     {{ '['.$account->accountGroup->code.'] '.$account->accountGroup->name }}
                     {{ '['.$account->code.'] '.$account->name }}
@@ -181,7 +180,7 @@
         @endphp
         @foreach($entries as $entry)
         <tr class="bg-aliceblue">   
-            <td colspan="7">
+            <td colspan="6">
                 <h4 class="py-2 font-weight-bold">
                     {{ $entry->unit }}
                     <label class="float-right font-weight-bold">Opening Balance</label>
@@ -204,10 +203,9 @@
                 </td>
                 <td>{{ $item->notes }}</td>
                 <td>{{ $item->supplier_info }}</td>
-                <td>{{ $item->entry_type ? $item->entry_type : '' }}</td>
                 <td class="text-right">{{ $item->debit > 0 ? systemMoneyFormat($item->debit) : 0 }}</td>
                 <td class="text-right">{{ $item->credit > 0 ? systemMoneyFormat($item->credit) : 0 }}</td>
-                <td class="text-right">{{ $item->unit_closing_balance > 0 ? systemMoneyFormat($item->unit_closing_balance) : systemMoneyFormat(-$item->unit_closing_balance) }}</td>
+                <td class="text-right">{{ $item->unit_closing_balance > 0 ? systemMoneyFormat($item->unit_closing_balance) : '('.systemMoneyFormat(-$item->unit_closing_balance).')' }}</td>
             </tr>
             @endforeach
         @php 
@@ -216,25 +214,25 @@
         $closing_balance = $entry->op_bal + $entry->total_debit - $entry->total_credit;
         @endphp
         <tr>
-            <td colspan="7" class="text-right"><strong>Closing Balance - [{{ $entry->unit }}]</strong></td>
+            <td colspan="6" class="text-right"><strong>Closing Balance - [{{ $entry->unit }}]</strong></td>
             <td class="text-right" width="150"><strong>{{ systemMoneyFormat($entry->total_debit) }}</strong></td>
             <td class="text-right" width="150"><strong>{{ systemMoneyFormat($entry->total_credit) }}</strong></td>
-            <td class="text-right" width="150"><strong>{{ $closing_balance > 0 ? systemMoneyFormat($closing_balance) : systemMoneyFormat(-$closing_balance) }}</strong></td>
+            <td class="text-right" width="150"><strong>{{ $closing_balance > 0 ? systemMoneyFormat($closing_balance) : '('.systemMoneyFormat(-$closing_balance).')' }}</strong></td>
         </tr>
         @endforeach
         @php
-        $grand_debit += $account->opening_balance > 0 ? $account->opening_balance + $grand_debit : 0;
-        $grand_credit += $account->opening_balance < 0 ? -$account->opening_balance + $grand_credit : 0;
+        $grand_debit = $account->type == 'D' ? $account->opening_balance + $grand_debit : $grand_debit;
+        $grand_credit = $account->type == 'C' ? $account->opening_balance + $grand_credit : $grand_credit;
         $grand_closing_balance1 = $grand_debit - $grand_credit;
         @endphp
         <tr>
-            <td colspan="7" class="text-right"><strong>Grand Total</strong></td>
-            <td class="text-right"><strong>{{ $grand_debit > 0 ? systemMoneyFormat($grand_debit) : 0 }}</strong></td>
-            <td class="text-right"><strong>{{ $grand_credit > 0 ? systemMoneyFormat($grand_credit) : 0 }}</strong></td>
+            <td colspan="6" class="text-right"><strong>Grand Total</strong></td>
+            <td class="text-right"><strong>{{ systemMoneyFormat($grand_debit) }}</strong></td>
+            <td class="text-right"><strong>{{ systemMoneyFormat($grand_credit) }}</strong></td>
             <td></td>
         </tr>
         <tr>
-            <td colspan="7" class="text-right"><strong>Total Closing Balance</strong></td>
+            <td colspan="6" class="text-right"><strong>Total Closing Balance</strong></td>
             <td class="text-right"><strong>{{ $grand_closing_balance1 > 0 ? systemMoneyFormat($grand_closing_balance1) : 0 }}</strong></td>
             <td class="text-right"><strong>{{ $grand_closing_balance1 < 0 ? systemMoneyFormat(-$grand_closing_balance1) : 0 }}</strong></td>
             <td></td>

@@ -265,7 +265,7 @@ class BillAuditController extends Controller
         })
         ->where('supplier_type', 'NOT LIKE', '%TrVehicle%')
         ->where('supplier_id', '>', 0);
-        
+
         if ($request->per_page == 'All' && $qry->count() > 0) {
             $per_page = $qry->count();
         } else if ($request->per_page == 'All' && $qry->count() == 0) {
@@ -727,11 +727,9 @@ class BillAuditController extends Controller
 
                                             $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'COURIER BILL', $item_data, 135, 0, 0, 0, '', $json_data);
                                         } else {
-                                            $not_payable_bill_types = [BillType::BILL_TYPE_SERVICE_N_SUPPORT, 94];
-                                            $entry_cq = Entry::where('subject_id', $billReceive->id)->where('subject_type', 'Bill Payable');
-                                            if(!$entry_cq->exists() && !in_array($billReceive->bill_receive_type, $not_payable_bill_types)){
+                                            if(str_replace('\\', '-', $billReceive->supplier_type) == 'App-Models-Transport-TrVehicle')
+                                            {
                                                 $journal = $this->billTrackingService->payable_create_journal($billReceive);
-                                                //dd($journal);
                                                 if($journal['status'] == false)
                                                 {
                                                     $data['type'] = 'error';
@@ -739,7 +737,22 @@ class BillAuditController extends Controller
                                                     DB::rollback();
                                                     return response()->json($data);
                                                 }
+                                            }else{
+                                                $not_payable_bill_types = [BillType::BILL_TYPE_TRANSPORT,BillType::BILL_TYPE_SERVICE_N_SUPPORT, 94];
+                                                $entry_cq = Entry::where('subject_id', $billReceive->id)->where('subject_type', 'Bill Payable');
+                                                if(!$entry_cq->exists() && !in_array($billReceive->bill_receive_type, $not_payable_bill_types)){
+                                                    $journal = $this->billTrackingService->payable_create_journal($billReceive);
+                                                    //dd($journal);
+                                                    if($journal['status'] == false)
+                                                    {
+                                                        $data['type'] = 'error';
+                                                        $data['message'] = $journal['message'];
+                                                        DB::rollback();
+                                                        return response()->json($data);
+                                                    }
+                                                }
                                             }
+
                                         }
                                     }
                                 }

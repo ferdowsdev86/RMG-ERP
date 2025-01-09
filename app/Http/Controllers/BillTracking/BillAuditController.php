@@ -120,10 +120,9 @@ class BillAuditController extends Controller
                     $qry = BillReceive::find($inp['id']);
                     if ($qry->cost_center != $inp['cost_center']) { 
                         $qry->cost_center = $inp['cost_center'];
-
                         $qry->save();
                     }
-    
+
                     $cq_entry_item = EntryItem::where('source', $inp['id'])->where('type', 'Bill Payable')->where('debit_credit', 'D');
                     if($cq_entry_item->exists()){
                         $entryId = $cq_entry_item->first()->entry_id;
@@ -263,8 +262,10 @@ class BillAuditController extends Controller
         })
         ->when(isset($request->bill_of_date_from) && isset($request->bill_of_date_to) && !empty($request->bill_of_date_from) && !empty($request->bill_of_date_to),function($q) use ($request){
             $q->whereBetween('bill_of_date', [$request->bill_of_date_from, $request->bill_of_date_to]);
-        });
-
+        })
+        ->where('supplier_type', 'NOT LIKE', '%TrVehicle%')
+        ->where('supplier_id', '>', 0);
+        
         if ($request->per_page == 'All' && $qry->count() > 0) {
             $per_page = $qry->count();
         } else if ($request->per_page == 'All' && $qry->count() == 0) {

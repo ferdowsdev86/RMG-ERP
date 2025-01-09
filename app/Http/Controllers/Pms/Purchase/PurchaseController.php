@@ -40,7 +40,7 @@ class PurchaseController extends BaseController
     public function __construct(PurchaseOrderAmend $poAmend)
     {
         $this->model = $poAmend;
-    }
+            }
     public function headerColumns($value='')
     {
         return array(
@@ -205,7 +205,7 @@ class PurchaseController extends BaseController
                     $actions .=' <a target="_blank" href="'.route('pms.billing-audit.po.history',$values->id).'"  title="PO History" class="btn btn-xs btn-info m-1"><i class="las la-user-clock"></i></a>';
                     if($values->service_stage == 0 || $values->service_stage == 1)
                     {
-                        $actions .=' <a href="javascript::void(0);" data-id="'.$values->id.'" data-po="'.$values->reference_no.'" data-status="'.$values->service_stage.'" title="Update Service Status" class="btn btn-xs btn-primary m-1 service_stage"><i class="fa fa-tasks"></i></a>';
+                        $actions .=' <a href="javascript:void(0);" data-id="'.$values->id.'" data-po="'.$values->reference_no.'" data-status="'.$values->service_stage.'" title="Update Service Status" class="btn btn-xs btn-primary m-1 service_stage"><i class="fa fa-tasks"></i></a>';
                     }
                     return $actions;
 
@@ -426,6 +426,28 @@ class PurchaseController extends BaseController
             $data['message'] = $th->getMessage();
         }
         return response()->json($data);
+    }
+
+    public function editModal($id)
+    {
+        $data["title"] = "PO Edit";
+        $data['purchaseOrder'] = PurchaseOrder::with([
+            'Unit',
+            'relPurchaseOrderItems.relReceiveProduct',
+            'relPurchaseOrderItems.relMaterial',
+            'relPurchaseOrderItems.relProduct.category.category',
+            'relPurchaseOrderItems.relProduct.productUnit',
+            'relPurchaseOrderItems.relProduct.attributes.attributeOption.attribute',
+            'relQuotation.relSuppliers',
+            'purchaseOrderRequisitions'
+        ])->findOrFail($id);
+
+        $data['units'] = Unit::select('hr_unit_name', 'hr_unit_id')->where('hr_unit_id','<>',5)->get();
+        $data['users'] = User::with('employee.department')->get();
+        $data['requisition'] = Requisition::with('requisitionItems')->find($data['purchaseOrder']->purchaseOrderRequisitions[0]['requisition_id']);
+        $data['chartOfAccountsOptions'] = chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers());
+
+        return view('pms.backend.pages.purchase.edit-modal', $data);
     }
 
     public function edit($id)

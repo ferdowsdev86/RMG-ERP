@@ -8,8 +8,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td rowspan="2" colspan="2"></td>
             <td colspan="4" style="font-size: larger;"><b>{{ $export['gate']->unit_name }}</b></td>
             <td></td>
-            <td colspan="5"><b>Measurement Complete Date: {{
-                    isset($export['additional_info']->measurement_complete_dt)?date('Y-m-d',strtotime($export['additional_info']->measurement_complete_dt)):null }}</b></td>
+            <td colspan="5"><b>Measurement Complete Date: {{ $export['measurement_date'] }}</b></td>
             <td colspan="4"></td>
             <td colspan="2"><b>Sheet: </b> {{ $export['gate']->shrinkage_sheet }}</td>
             <td colspan="3" style="border: solid;"><b>Max Shrinkage Length(X):</b></td>
@@ -32,13 +31,13 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
         <tr>
             <td colspan="3"><b>Buyer Name: {{ $export['gate']->buyer_name }}</b></td>
             <td></td>
-            <td colspan="8"><b>Package: {{ $export['gate'][0]['package'] }} {{ $export['gate']->pkg_uom_name }}</b></td>
+            <td colspan="8"><b>Package: {{ $export['gate']->packages }} {{ $export['gate']->pkg_uom_name }}</b></td>
             <td colspan="6"></td>
             <td colspan="3" style="border: solid;"><b>Min Shrinkage Width (Y):</b></td>
             <td style="border: solid;"><b>{{ $export['inspection_data']->max('avg_shrinkage_width') }}</b></td>
         </tr>
         <tr>
-            <td colspan="3"><b>Invoice No: {{ $export['gate'][0]['challan_no'] }}</b></td>
+            <td colspan="3"><b>Invoice No: {{ $export['gate']->challan_no }}</b></td>
             <td></td>
             <td colspan="8"><b>Fabric Content: {{ $export['gate']->composition }}</b></td>
             <td colspan="6"></td>

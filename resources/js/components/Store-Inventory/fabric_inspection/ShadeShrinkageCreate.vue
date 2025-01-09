@@ -28,8 +28,12 @@
                                             </table>
                                         </div>
                                         <div class="col-5">
+                                            <!-- <div class="row">
+                                                
+                                            </div> -->
                                             <div class="row">
                                                 <div class="col-4" style="position: relative; padding-bottom: 0;">
+                                                    <button v-if="canAny(['Clear Shade Shrinkage'])" class="btn btn-sm btn-outline-danger" @click="clearShadeShrinkage"><i class="las la-eraser"></i> Clear Shade Shrinkage</button>
                                                     <button v-if="checkedCount > 0" @click="openShadeShrinkageSaveAsFileModal = true" type="button" class="btn btn-info"><i class="las la-save"></i> Save as File</button>
                                                 </div>
                                                 <div class="col-md-1">
@@ -1504,6 +1508,32 @@
             }
         },
         methods: {
+            clearShadeShrinkage() {
+                if (confirm("Are you sure you want to clear shade shrinkage?")) {
+                    this.inspection_data.map((row) => {
+                        // console.log(row)
+                        row.shade = ''
+                        row.shrinkage_group = ''
+                        row.avg_shrinkage_length = ''
+                        row.avg_shrinkage_width = ''
+                        row.wash_data[0].avg_length = ''
+                        row.wash_data[0].avg_width = ''
+
+                        row.wash_data[0].before_wash_length = ''
+                        row.wash_data[0].before_wash_width = ''
+                        row.wash_data[0].length_1 = ''
+                        row.wash_data[0].length_2 = ''
+                        row.wash_data[0].length_3 = ''
+                        row.wash_data[0].width_1 = ''
+                        row.wash_data[0].width_2 = ''
+                        row.wash_data[0].width_3 = ''
+                        row.wash_data[0].shrinkage_length = ''
+                        row.wash_data[0].shrinkage_width = ''
+                    });
+
+                    $.notify("Shade shrinkage data has been cleared!", "success");
+                }
+            },
             closePrint() {
                 this.allPrint = false;
             },

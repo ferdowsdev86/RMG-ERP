@@ -138,12 +138,20 @@ class AppServiceProvider extends ServiceProvider
             PermissionComposer::class
         );
 
+        // View::composer(
+        //     ['store_inventory.index'],
+        //     RoleComposer::class
+        // );
+        // View::composer(
+        //     ['store_inventory.index'],
+        //     PermissionComposer::class
+        // );
         View::composer(
-            ['store_inventory.index'],
+            ['store_inventory.inspection.fabric.shade_shrinkage_create'],
             RoleComposer::class
         );
         View::composer(
-            ['store_inventory.index'],
+            ['store_inventory.inspection.fabric.shade_shrinkage_create'],
             PermissionComposer::class
         );
     }

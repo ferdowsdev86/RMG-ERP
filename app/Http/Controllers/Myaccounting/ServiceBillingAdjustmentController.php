@@ -384,6 +384,7 @@ class ServiceBillingAdjustmentController extends BaseController{
 
     public function billRecieve(Request $request, $id)
     {
+        // dd($request->all());
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -463,10 +464,11 @@ class ServiceBillingAdjustmentController extends BaseController{
                             $billReceive->cheque_amount = $request->cheque_amount ? $request->cheque_amount : 0;
                             $billReceive->receivable_amount = $request->receivable_amount > 0 ? $request->receivable_amount : 0;
                             $billReceive->total_iou_amount = $request->total_iou_amount > 0 ? $request->total_iou_amount : 0;
+                            $billReceive->remarks = $request->comment ?? null;
                             $billReceive->total_paid = $billReceive->total_paid + $request->payable_amount + $request->cheque_amount + $request->receivable_amount + ($request->payment_method == 3 ? $billReceive->amount : 0);
                             $comment = 'Finance Settlement Done';
                             $nextProcess = null;
-                            
+
                             // $due_check = $billReceive->amount - $billReceive->total_paid;
                             // if($due_check > 0){
                             //     $approval->update([
@@ -622,7 +624,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                             $data['message'] = $remove_journal['message'];
                             return response()->json($data);
                         }
-                    }                    
+                    }
                 }else{
                     $data['message'] = 'Failed to update!';
                 }
@@ -630,7 +632,6 @@ class ServiceBillingAdjustmentController extends BaseController{
                 $causer = User::find($approval->causer_id);
                 $data['message'] = 'Bill already '.($approval->status == 1 ? 'approved by' : 'rejected by').' '.$causer->name.'. Please click refresh button.';
             }
-
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

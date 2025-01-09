@@ -494,7 +494,7 @@ class LedgerStatementController extends Controller
             //return $data;
 
             if(request()->has('report_type') && request()->get('report_type') == 'pdf'){
-                return viewMPDF('accounting.backend.pages.reports.ledgerStatements.pdf', $data, $title, $title, 'a4', 'L');
+                return viewMPDF('accounting.backend.pages.reports.ledgerStatements.pdf', $data, $title, $title, 'a4', 'P');
             }
 
             if(request()->has('report_type') && request()->get('report_type') == 'report'){

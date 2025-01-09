@@ -162,12 +162,7 @@
                                                         <span style="float: right;">{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.amount)}}</span>
                                                     </template>
                                                     <template v-else-if="column.key === 'supplier'">
-                                                        <span v-if="row.bill.bill_type == 'Transport'">
-                                                            {{ row.supplier ? row.supplier.vehicle_no : '' }}
-                                                        </span>
-                                                        <span v-else-if="row.bill.bill_type == 'Service & Support'">
-                                                            {{ row.supplier ? row.supplier.name : '' }}
-                                                        </span>
+                                                        {{ row.supplier ? row.supplier.name : '' }}
                                                         
                                                         <!-- <template v-if="row.supplier_id">
                                                             <span v-if="(row.supplier.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ row.supplier?.ship_company_name }}</span>

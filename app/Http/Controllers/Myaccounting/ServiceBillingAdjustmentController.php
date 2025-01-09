@@ -241,13 +241,19 @@ class ServiceBillingAdjustmentController extends BaseController{
         ->when(true, function ($q) {
             $q->where(function ($innerQuery) {
                 $innerQuery->whereHasMorph('subject', [BillReceive::class], function ($u) {
-                    $u->whereIn('bill_receive_type', [1, 58])->where('entry_id', '>', 0);
+                    $u->whereIn('bill_receive_type', [1, 58])
+                    ->where('entry_id', '>', 0);
+                })
+                ->orWhereHasMorph('subject', [BillReceive::class], function ($u) {
+                    $u->whereIn('bill_receive_type', [1, 58])
+                    ->where('supplier_type', 'LIKE', '%TrVehicle%');
                 })
                 ->orWhereHasMorph('subject', [BillReceive::class], function ($u) {
                     $u->whereNotIn('bill_receive_type', [1, 58]);
                 })
                 ->orWhereHasMorph('subject', [BillReceive::class], function ($u) {
-                    $u->whereIn('bill_receive_type', [1, 58])->whereNotIn('status', [9, 16]);
+                    $u->whereIn('bill_receive_type', [1, 58])
+                    ->whereNotIn('status', [9, 16]);
                 });
             });
         });
@@ -561,20 +567,20 @@ class ServiceBillingAdjustmentController extends BaseController{
                         }
 
                         //this code implemented in custom expense process only for 'transport' bill and 'support & service' bill [route: custom-expense-process]
-                        if($billReceive->bill_receive_type == 1)
-                        {
-                            if($billReceive->transport_bill_type == 1)
-                            {
-                                $journal = $this->billTrackingService->payable_create_journal($billReceive);
-                                if($journal['status'] == false)
-                                {
-                                    $data['type'] = 'error';
-                                    $data['message'] = $journal['message'];
-                                    DB::rollback();
-                                    return response()->json($data);
-                                }
-                            }
-                        }
+                        // if($billReceive->bill_receive_type == 1)
+                        // {
+                        //     if($billReceive->transport_bill_type == 1)
+                        //     {
+                        //         $journal = $this->billTrackingService->payable_create_journal($billReceive);
+                        //         if($journal['status'] == false)
+                        //         {
+                        //             $data['type'] = 'error';
+                        //             $data['message'] = $journal['message'];
+                        //             DB::rollback();
+                        //             return response()->json($data);
+                        //         }
+                        //     }
+                        // }
 
                         if($billReceive->bill_receive_type == 115){
                             //Update Courier Sample Document Payment Information

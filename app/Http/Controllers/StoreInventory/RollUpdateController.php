@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
+use Carbon\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade as PDF;
@@ -1820,6 +1821,11 @@ class RollUpdateController extends Controller
 
         $st_inspection_fabric_child = DB::table('mbm_store_inventory.fabric_wash_shrinkages')->whereIn('fcr_id', $data['inspection_data']->pluck('id'))->get();
 
+        $maxCreatedAt = $st_inspection_fabric_child->max('created_at');
+
+        // Format the date
+        $data['measurement_date'] = Carbon::parse($maxCreatedAt)->format('d F, Y');
+
         collect($data['inspection_data'])->map(function ($q) use ($st_inspection_fabric_child, $color) {
             $child = $st_inspection_fabric_child->where('fcr_id', $q->id)->sortBy('serial');
             if ($child->count() == 0) {
@@ -1968,6 +1974,8 @@ class RollUpdateController extends Controller
         if (is_null($unit_data)) {
             throw new UserDisplayableException("You do not have the unit permission to download this Shade Shrinkage Report. Challan: " . $data['gate']->challan_no . " and Color: " . $request->ref_clr_name);
         }
+        $data['gate']->packages = implode(', ', $data['gate']->pluck('package')->unique()->toArray());
+        $data['gate']->challan_no = implode(', ', $data['gate']->pluck('challan_no')->unique()->toArray());
         $data['gate']->unit_name = $unit_data['hr_unit_name'] ?? null;
         $data['gate']->hr_unit_logo = $unit_data['hr_unit_logo'] ?? null;
         $data['gate']->pkg_uom_name = uom_by_id()[$data['gate']->first()['pkg_uom_id']]->measurement_name ?? null;

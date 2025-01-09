@@ -31,6 +31,10 @@ use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\PmsModels\Accounts\ChequeBookPage;
 use App\Models\PmsModels\Accounts\ChequeRegister;
 use App\Models\PmsModels\Accounts\CostCentre;
+use App\Models\PmsModels\FCLCustomer;
+use App\Models\PmsModels\Utilities;
+use App\Models\PmsModels\OfficeFactoryRentSupplier;
+use App\Models\PmsModels\LicenseRenewalSupplier;
 
 class BillTrackingService
 {
@@ -510,6 +514,25 @@ class BillTrackingService
                 }
                 $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Courier ('.$courier->short_name.') Bill Payment', $items,  $exchangeRateId , 0, 0, 0, 0, $json_data);
 
+                if($journal['success'] == true && $billReceive->supplier_id){
+                    $supplier_ledger = (object)[
+                        'supplier_id' => $billReceive->supplier_id,
+                        'date' => date('Y-m-d'),
+                        'debit' => $billReceive->amount,
+                        'credit' => 0,
+                        'payment_type' => self::PAYMENT_TYPE[$billReceive->payment_method],
+                        'payment_details' => $billReceive->bill->bill_type.' Bill Settlement',
+                        'notes' => $billReceive->bill->bill_type." Bill Settlement :: [Bill NO:: ".$billReceive->invoice_no."]",
+                        'bank_account_id' => 0,
+                        'supplier_payment_id' => 0,
+                        'exchange_rate_id' =>  $exchangeRateId,
+                        'supplier_type'=> 4,
+                        'entry_id' => $journal['entry']->id
+                    ];
+                    
+                    $this->financeService->saveSupplierLedger($supplier_ledger, 4);
+                }
+                
                 $debit_acc_id = $courier->payable_account_id;
                 //vat and tax
                 $vat_tax_item = [];
@@ -2082,6 +2105,26 @@ class BillTrackingService
                 $supplier_name = $supplier->sup_name;
                 $credit_account_id = $supplier->payable_account_id;
                 $stype = 10;
+            } elseif ($supplier_type == 11) {
+                $supplier = FCLCustomer::findOrFail($billReceive->supplier_id);
+                $supplier_name = $supplier->name;
+                $credit_account_id = $billType->coa_id;
+                $stype = 11;
+            } elseif ($supplier_type == 12) {
+                $supplier = Utilities::findOrFail($billReceive->supplier_id);
+                $supplier_name = $supplier->name;
+                $credit_account_id = $billType->coa_id;
+                $stype = 12;
+            } elseif ($supplier_type == 13) {
+                $supplier = OfficeFactoryRentSupplier::findOrFail($billReceive->supplier_id);
+                $supplier_name = $supplier->name;
+                $credit_account_id = $billType->coa_id;
+                $stype = 13;
+            } elseif ($supplier_type == 15) {
+                $supplier = LicenseRenewalSupplier::findOrFail($billReceive->supplier_id);
+                $supplier_name = $supplier->name;
+                $credit_account_id = $billType->coa_id;
+                $stype = 15;
             }
         } else if($billReceive->bill_receive_type == 1 && $billReceive->transport_bill_type == 1) {
             $credit_account_id = 183;

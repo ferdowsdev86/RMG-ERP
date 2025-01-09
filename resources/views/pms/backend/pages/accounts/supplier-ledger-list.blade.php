@@ -178,15 +178,80 @@ if(isset($selected_supplier->name)){
 											</tr>
 										</thead>
 										<tbody>
+										@php $sl = 1; @endphp
+										@foreach($ledgers as $keys => $ledger)
+											<tr>
+												<td>{{ $sl++ }}</td>
+												<td>{{ $ledger->date }}</td>
+												<td>
+													@if($ledger->entry_id)
+                                                    <a class="text-primary" onclick="getShortDetails($(this))" data-id="{{ $ledger->entry_id }}" data-entry-type="{{ $ledger->entry_type }}" data-code="{{ $ledger->code }}">
+                                                        {{ $ledger->code }}
+                                                    </a>
+                                                    @endif
+												</td>
+												<td>
+													{{ $ledger->entry_id ? (JOURNAL_SOURCE[$ledger->subject_type] ?? null) : $ledger->entry_id }}
+												</td>
+												<td>
+													
+												</td>
+												<td>{{ $ledger->notes }}</td>
+												<td class="text-right">{{ $ledger->debit }}</td>
+												<td class="text-right">{{ $ledger->credit }}</td>
+												<td class="text-right">{{ $ledger->cb > 0 ? $ledger->cb : '('. -$ledger->cb .')' }}</td>
+											</tr>
+										@endforeach
+										</tbody>
+										<tfoot>
+											<tr>
+												<th></th>
+												<th></th>
+												<th></th>
+												<th></th>
+												<th></th>
+												<th class="text-right">Total</th>
+												<th class="text-right">{{ number_format($total_debit,2) }}</th>
+												<th class="text-right">{{ number_format($total_credit,2) }}</th>
+												<th class="text-right">
+													@if($closing_balance > 0)
+														{{ number_format($closing_balance, 2) }}
+													@else
+														({{ number_format(-$closing_balance, 2) }})
+													@endif
+												</th>
+											</tr>
+											<tr>
+												<th></th>
+												<th></th>
+												<th></th>
+												<th></th>
+												<th></th>
+												<th class="text-right">Closing Balance</th>
+												<th class="text-right">
+													@if($closing_balance > 0)
+														{{ number_format($closing_balance, 2) }}
+													@endif
+												</th>
+												<th class="text-right">
+													@if($closing_balance < 0)
+														({{ number_format(-$closing_balance, 2) }})
+													@endif
+												</th>
+												<th class="text-right"></th>
+											</tr>
+										</tfoot>
+										{{-- 
+										<tbody>
 										@if(count($ledgers) > 0)
 											@php
 											$sl = 1;
 											$total_debit = $total_credit = 0;
 											$cl = 0;
 											@endphp
-											@foreach($ledgers as $key => $ledger)
+											@foreach($ledgers as $keys => $ledger)
 											@php											
-											if($key == 0){
+											if($keys == 0){
 												$cl = $supplier_ob + $ledger->debit - $ledger->credit;
 											} else {
 												$cl += $ledger->debit - $ledger->credit;
@@ -270,7 +335,7 @@ if(isset($selected_supplier->name)){
 												<th class="text-right">{{ $cl_balance < 0 ? number_format(-$cl_balance,2) : 0 }}</th>
 												<th class="text-right"></th>
 											</tr>
-										</tfoot>
+										</tfoot> --}}
 									</table>
 								</div>
 							</div>

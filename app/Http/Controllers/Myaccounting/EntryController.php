@@ -792,8 +792,8 @@ class EntryController extends Controller
                     for($empp = 0; $empp < count($request->employee_id); $empp++) {
                         if($request->employee_id[$empp]){
                             $iou_list = IOUAdjustment::with('debit_coa','employee')
-                            ->where('iou_category', 0)
-                            ->where([['created_by', $request->employee_id[$empp]],['aj_status','<>',2]])
+                            //->where('iou_category', 0)
+                            ->where([['employee_id', $request->employee_id[$empp]],['aj_status','<>',2]])
                             ->whereNotNull('paid_by')
                             ->orderBy('id','asc')
                             ->get();

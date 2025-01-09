@@ -251,7 +251,11 @@
                 // Filter out links that include 'print' in their href
                 Array.from(tempDiv.querySelectorAll('a')).forEach(link => {
                     if (link.href.includes('print')) {
-                        link.remove();
+                        // link.setAttribute('target', '_self');
+                        link.href = link.href + '.pdf';
+                        const parts = link.href.split('/');
+                        const fileName = parts[parts.length - 1];
+                        link.setAttribute('download', `PO_${fileName}`); // set the file name here
                     }
                     if (link.href.includes('edit')) {
                         const parts = link.href.split('/');
@@ -273,7 +277,7 @@
                 buttons.forEach(button => {
                     button.classList.replace('btn-xs', 'btn-lg');
                     button.style.justifySelf = 'stretch';
-                    button.style.width = `calc(90% / ${buttons.length})`;
+                    button.style.width = `calc(88% / ${buttons.length})`;
                 });
                 layoutContainer.appendChild(row5);
                 

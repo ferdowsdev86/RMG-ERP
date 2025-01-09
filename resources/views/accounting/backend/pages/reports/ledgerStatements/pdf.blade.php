@@ -7,15 +7,16 @@
     <style>
       @page {
         margin-top: 1in;
-        margin-bottom: 1.5in;
+        margin-bottom: 1in;
         header: page-header;
         footer: page-footer;
+        font-size: 17px !important;
         /* background: url('assets/idcard/letterhead/{{ getUnitCode(0) }}.png') no-repeat 0 0;
         background-image-resize: 6; */
       }
 
-      html, body, p  {
-        font-size:  11px !important;
+      html, body, p, td, th  {
+        font-size:  17px !important;
         color: #000000;
       }
 
@@ -103,7 +104,7 @@
   <body>
     <htmlpageheader name="page-header">
       <div class="row mb-3 print-header">
-        <div class="col-md-6" style="width: 50%;float:left;padding-top: 20px">
+        <div class="col-md-12">
           <h2><strong>{{ $title }}</strong></h2>
         </div>
       </div>
@@ -113,7 +114,7 @@
       <table class="table-bordered">
         <tbody>
           <tr>
-            <td colspan="2" style="text-align: center;border: none !important; padding-top: 100px;"><br><br>
+            <td colspan="2" style="text-align: center;border: none !important; padding-top: 30px;"><br><br>
                 {{ $title }} Printed by <strong>{{ auth()->user()->name  }} at {{ date('Y-m-d H:i') }}</strong>
             </td>
           </tr>
@@ -126,7 +127,7 @@
             </td>
           </tr>
           <tr>
-            <td colspan="2" style="text-align: right;border: none !important;">
+            <td colspan="2" style="text-align: right;border: none !important;font-size: 15px !important;">
               <small>Page {PAGENO} of {nb}</small>
             </td>
           </tr>

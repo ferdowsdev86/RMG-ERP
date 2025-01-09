@@ -122,7 +122,7 @@ class BillApprovalController extends Controller
         DB::beginTransaction();
         try {
             $approval = MrCommonApproval::with('process_details')->findOrFail($id);
-            //dd($request->status);
+
             if($approval->status == 0)
             {
                 $billReceive = BillReceive::with('bill','subject','tr_bill_type','invoice')->findOrFail($approval->subject_id);
@@ -166,6 +166,7 @@ class BillApprovalController extends Controller
 
                     $request['status'] = $billReceive->status;
                 }else{
+
                     if($billReceive->tt_rtgs == 1)
                     {
                         $getProcess = BillReceive::getBillProcess();
@@ -198,25 +199,25 @@ class BillApprovalController extends Controller
                         $getProcess = BillReceive::getTtRtgsProcess();
                         $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
 
-                        if(auth()->user()->canany(['TT RTGS Level One']) && $billReceive->status == 1)
+                        if(auth()->user()->canany(['TT RTGS Level One']) && $billReceive->status == 1)//HOD Approve
                         {
                             $approval_status = $request->status == 5 ? 1 : 2;
                             $bill_status = $request->status == 5 ? 17 : 2;
                             $comment = $request->status == 5 ? ($request->comment ? $request->comment : 'Approved') : 'Rejected';
                         }
-                        if(auth()->user()->canany(['TT RTGS Level Two']) && $billReceive->status == 17)
+                        if(auth()->user()->canany(['TT RTGS Level Two']) && $billReceive->status == 17)//Merchndising Department Head Approve
                         {
                             $approval_status = $request->status == 5 ? 1 : 2;
                             $bill_status = $request->status == 5 ? 19 : 18;
                             $comment = $request->status == 5 ? ($request->comment ? $request->comment : 'Approved') : 'Rejected';
                         }
-                        if(auth()->user()->canany(['TT RTGS Level Three']) && $billReceive->status == 19)
+                        if(auth()->user()->canany(['TT RTGS Level Three']) && $billReceive->status == 19)//Management Approve
                         {
                             $approval_status = $request->status == 5 ? 1 : 2;
                             $bill_status = $request->status == 5 ? 21 : 20;
                             $comment = $request->status == 5 ? ($request->comment ? $request->comment : 'Approved') : 'Rejected';
                         }
-                        if(auth()->user()->canany(['TT RTGS Level Four']) && in_array($billReceive->status,[19,21]))
+                        if(auth()->user()->canany(['TT RTGS Level Four']) && in_array($billReceive->status,[19,21]))//Commercial Head Approve
                         {
                             $approval_status = $request->status == 5 ? 1 : 2;
                             $bill_status = $request->status == 5 ? 5 : 2;

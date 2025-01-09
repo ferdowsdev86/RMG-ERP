@@ -102,8 +102,9 @@ class TrialBalanceController extends Controller
             )
             ->whereNotNull('coa.code')
             ->whereBetween('e.date', [$startDate, $endDate])            
-            ->when(!empty($unit_id) && $unit_id != -1,function($q) use ($unit_id){
-                $q->where('cc.hr_unit_id',$unit_id);
+            ->when(!empty($unit_id) && $unit_id != -1, function($q) use ($unit_id){
+                $q->where('e.unit_id', $unit_id);
+                //$q->where('cc.hr_unit_id',$unit_id);
             })
             ->groupBy('coa.id', 'coa.name', 'coa.code')
             ->get()

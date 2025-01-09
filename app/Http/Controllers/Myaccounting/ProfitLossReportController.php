@@ -23,6 +23,7 @@ class ProfitLossReportController extends Controller
             $units = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3,8,9,17])->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get()->toArray();
             array_unshift($units, (object) ["hr_unit_id" => -1, "hr_unit_name" => "All", "hr_unit_short_name" => "All"]);
             $data['units']     = $units;
+            $data['exchange_rate_view'] = auth()->user()->hasRole('Super Admin') || auth()->user()->can('Profit Loss Report Exchange Rate') ? true : false;
             return view('accounting.backend.pages.reports.monthly-budget.report', $data);
         }else{
             return $this->backWithError('Unauthorized');

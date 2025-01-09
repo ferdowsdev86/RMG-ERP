@@ -3,7 +3,7 @@
         <div class="col-sm-12">
             <div class="panel panel-info">
                 <div class="panel-body">
-                    
+
                     <div class="row filter-form-custom-container">
                         <div class="col-md-3 pb-0">
                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
@@ -54,9 +54,9 @@
                         </div>
                     </div>
                     <div class="row">
-                        
+
                         <div class="col-sm-12 col-md-10">
-                            
+
                             <div class="btn-group" role="group">
                                 <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm  dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
@@ -67,14 +67,14 @@
                                 <div id="filter-button-div"></div>
                             </div>
                             <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm  ml-2"> <i class="la la-refresh"></i> Refresh </a>
-                            
+
                         </div>
                         <div class="col-sm-12 col-md-2" v-if="bulkApproves && bulkApproves.length > 0">
                             <div class="form-group has-search">
                                 <a href="javascript:void(0)" @click.prevent="actionBulkApprove" class="btn btn-primary btn-sm  ml-2"> <i class="fa fa-paper-plane-o bigger-120"></i> Bulk Approve </a>
                             </div>
                         </div>
-                        
+
                         <!-- <div class="col-sm-12 col-md-2">
                             <div class="form-group has-search">
                                 <span class="fa fa-search form-control-feedback"></span>
@@ -87,8 +87,8 @@
                     <template>
                         <div class="row">
                             <div class="col-sm-12 col-md-12">
-                                <div class="table-container">
-                                    <table v-if="!isMobile" class="table table-bordered table-sm results-data-table" id="app-table">
+                                <div class="table-container table-responsive">
+                                    <table v-if="!isMobile" class="table table-bordered table-sm results-data-table" style="width: 100%;" id="app-table">
                                         <thead>
                                             <tr>
                                                 <th class="text-center table-title" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index" :style="column.type == 'checkbox' ? 'width: 110px;' : ''">
@@ -120,7 +120,7 @@
                                             <loader v-if="options.loader" :columns="options.columns" />
                                             <!-- <template v-else> -->
                                             <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index">
-                                                <td :style="`text-align:${column.textAlign}`" v-for="(column, column_index) in options.columns" :key="column_index">
+                                                <td :style="`text-align:${column.textAlign}`" v-for="(column, column_index) in options.columns" v-if="column.isVisible" :key="column_index">
                                                     <template v-if="column.type === 'sl'">
                                                         {{ (parseInt(options.meta.from) + (parseInt(row_index)+1)) }}
                                                     </template>
@@ -167,6 +167,15 @@
                                                         <template v-else-if="column.key === 'sent_date'">
                                                             {{ dateFormat(row.subject.bill_of_date) }}
                                                         </template>
+                                                        <template v-else-if="column.key === 'buyer_id'">
+                                                                {{ row.subject.buyer_id ? attributes.buyers[row.subject.buyer_id]?.b_name : null }}
+                                                            </template>
+                                                        <template v-else-if="column.key === 'season'">
+                                                                {{ row.subject.season ?? null }}
+                                                            </template>
+                                                        <template v-else-if="column.key === 'dollar_amount'">
+                                                                {{ row.subject.dollar_amount ? '$ '+row.subject.dollar_amount : null }}
+                                                            </template>
                                                         <template v-else-if="column.key === 'supplier'">
                                                             <template v-if="row.subject.supplier_id">
                                                                 <span v-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Merch-Supplier'">{{ row.subject.supplier?.sup_name }}</span>
@@ -207,21 +216,21 @@
                                                 </td>
                                             </tr>
                                             <!-- </template> -->
-                                            
+
                                         </tbody>
                                     </table>
                                     <template v-else v-for="(row, index) in options.responseData" >
-                                        <BillCard 
-                                            :bill="row" 
-                                            :dateFormat="dateFormat" 
-                                            :confirmBillReceive="confirmBillReceive" 
-                                            :viewBillReceive="viewBillReceive" 
-                                            :index= options.responseData.indexOf(row) 
+                                        <BillCard
+                                            :bill="row"
+                                            :dateFormat="dateFormat"
+                                            :confirmBillReceive="confirmBillReceive"
+                                            :viewBillReceive="viewBillReceive"
+                                            :index= options.responseData.indexOf(row)
                                             :key="index"
                                         >
                                         </BillCard>
                                     </template>
-                                    
+
                                 </div>
                             </div>
                         </div>
@@ -516,7 +525,7 @@
                                     <tbody>
                                         <template v-if="viewData.com_invoice.length > 0">
                                             <tr>
-                                                <th class="text-center">Commercial Invoice</th>
+                                                <th class="text-center">{{ parseInt(viewData.bill.section_type) ===  1 ? 'BL No' : 'Commercial Invoice' }}</th>
                                                 <th class="text-center" v-if="viewData.com_invoice.filter(item => item.bill_no !== null).length > 0">Bill No</th>
                                                 <th class="text-center">Date</th>
                                                 <th class="text-center">Amount (BDT)</th>
@@ -532,7 +541,7 @@
                                                 <td class="text-right">{{invoiceInformation.dollar_amount}}</td>
                                             </tr>
                                             <tr>
-                                                <td colspan="3" class="text-right"><b>Total</b></td>
+                                                <td :colspan="viewData.com_invoice.filter(item => item.bill_no !== null).length > 0 ? 3 : 2" class="text-right"><b>Total</b></td>
                                                 <td class="text-right"><b>{{ viewData.amount }}</b></td>
                                                 <td></td>
                                                 <td class="text-right"><b>{{ viewData.dollar_amount }}</b></td>
@@ -679,6 +688,22 @@ import BillCard from "./BillCard.vue";
                             textAlign:'center'
                         },
                         {
+                            title: "Buyer",
+                            type: "text",
+                            key: "buyer_id",
+                            isVisible: this.attributes.custom_column,
+                            orderable: true,
+                            textAlign:'center'
+                        },
+                        {
+                            title: "Season",
+                            type: "text",
+                            key: "season",
+                            isVisible: this.attributes.custom_column,
+                            orderable: true,
+                            textAlign:'center'
+                        },
+                        {
                             title: "Department",
                             type: "text",
                             key: "department",
@@ -714,6 +739,14 @@ import BillCard from "./BillCard.vue";
                             type: "text",
                             key: "amount",
                             isVisible: true,
+                            orderable: true,
+                            textAlign:'center'
+                        },
+                        {
+                            title: "USD Amount",
+                            type: "text",
+                            key: "dollar_amount",
+                            isVisible: this.attributes.custom_column,
                             orderable: true,
                             textAlign:'center'
                         },
@@ -883,7 +916,7 @@ import BillCard from "./BillCard.vue";
                 await axios
                     .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter) })
                     .then((res) => {
-                        
+
                         this.options.responseData = res.data.data.map(_data => {
                             _data.checked = false;
 
@@ -1074,6 +1107,7 @@ import BillCard from "./BillCard.vue";
     };
 </script>
 <style scoped>
+    .results-data-table td{word-wrap: break-word;white-space: nowrap;vertical-align: top !important;}
     .v-tag-custom-style .vue-tags-input .ti-input {
         width: 102% !important;
         border-radius: 6px !important;

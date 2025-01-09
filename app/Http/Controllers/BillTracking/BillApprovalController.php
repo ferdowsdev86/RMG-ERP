@@ -45,6 +45,7 @@ class BillApprovalController extends Controller
         $data['departments'] = HrDepartment::get();
         $data['users'] = User::selectRaw("id,CONCAT(name,' | ',associate_id) as name")->get();
         $data['buyers'] = DB::table('mr_buyer')->selectRaw("b_id,b_name")->get()->keyBy('b_id');
+        $data['custom_column'] = auth()->user()->employee->as_department_id == 53 || auth()->user()->hasRole('Super Admin') ? true : false;
         return view('bill-tracking.bill_approval',compact('data'));
     }
 

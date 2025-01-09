@@ -180,7 +180,7 @@
                                         class="btn btn-success btn-sm ml-2">
                                         <i class="las la-file-excel"></i> Excel
                                     </a>
-                                    
+
                             <a href="javascript:void(0)" @click.prevent="refreshTable"
                                 class="btn btn-primary btn-sm  ml-2"> <i class="la la-refresh"></i> Refresh </a>
                         </div>
@@ -343,13 +343,13 @@
                                     </table>
 
                                     <template v-else v-for="(row, index) in options.responseData" >
-                                        <BillCardAudit 
-                                            :bill="row" 
-                                            :dateFormat="dateFormat" 
-                                            :confirmBillAudit="confirmBillAudit" 
+                                        <BillCardAudit
+                                            :bill="row"
+                                            :dateFormat="dateFormat"
+                                            :confirmBillAudit="confirmBillAudit"
                                             :viewBillAudit="viewBillAudit"
                                             :billReceiveHistory="billReceiveHistory"
-                                            :index= options.responseData.indexOf(row) 
+                                            :index= options.responseData.indexOf(row)
                                             :key="index"
                                         >x``
                                         </BillCardAudit>
@@ -605,12 +605,26 @@
                                     <tbody>
                                         <template v-if="viewData.com_invoice.length > 0">
                                             <tr>
-                                                <th class="text-center">Commercial Invoice</th>
+                                                <th class="text-center">{{ parseInt(viewData.bill.section_type) ===  1 ? 'BL No' : 'Commercial Invoice' }}</th>
+                                                <th class="text-center" v-if="viewData.com_invoice.filter(item => item.bill_no !== null).length > 0">Bill No</th>
                                                 <th class="text-center">Date</th>
+                                                <th class="text-center">Amount (BDT)</th>
+                                                <th class="text-center">Rate</th>
+                                                <th class="text-center">Amount (USD)</th>
                                             </tr>
                                             <tr v-for="(invoiceInformation,i) in viewData.com_invoice" :key="i">
                                                 <td class="text-center">{{invoiceInformation.invoice_no}}</td>
+                                                <td class="text-center" v-if="viewData.com_invoice.filter(item => item.bill_no !== null).length > 0">{{invoiceInformation.bill_no}}</td>
                                                 <td class="text-center">{{invoiceInformation.invoice_date}}</td>
+                                                <td class="text-right">{{invoiceInformation.amount}}</td>
+                                                <td class="text-right">{{invoiceInformation.rate}}</td>
+                                                <td class="text-right">{{invoiceInformation.dollar_amount}}</td>
+                                            </tr>
+                                            <tr>
+                                                <td :colspan="viewData.com_invoice.filter(item => item.bill_no !== null).length > 0 ? 3 : 2" class="text-right"><b>Total</b></td>
+                                                <td class="text-right"><b>{{ viewData.amount }}</b></td>
+                                                <td></td>
+                                                <td class="text-right"><b>{{ viewData.dollar_amount }}</b></td>
                                             </tr>
                                         </template>
                                         <template v-if="viewData.invoice.length > 0">

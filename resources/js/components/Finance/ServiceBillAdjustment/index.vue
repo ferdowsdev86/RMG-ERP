@@ -1060,12 +1060,26 @@
                                     <tbody>
                                         <template v-if="viewData.com_invoice.length > 0">
                                             <tr>
-                                                <th class="text-center">Commercial Invoice</th>
+                                                <th class="text-center">{{ parseInt(viewData.bill.section_type) ===  1 ? 'BL No' : 'Commercial Invoice' }}</th>
+                                                <th class="text-center" v-if="viewData.com_invoice.filter(item => item.bill_no !== null).length > 0">Bill No</th>
                                                 <th class="text-center">Date</th>
+                                                <th class="text-center">Amount (BDT)</th>
+                                                <th class="text-center">Rate</th>
+                                                <th class="text-center">Amount (USD)</th>
                                             </tr>
                                             <tr v-for="(invoiceInformation,i) in viewData.com_invoice" :key="i">
                                                 <td class="text-center">{{invoiceInformation.invoice_no}}</td>
+                                                <td class="text-center" v-if="viewData.com_invoice.filter(item => item.bill_no !== null).length > 0">{{invoiceInformation.bill_no}}</td>
                                                 <td class="text-center">{{invoiceInformation.invoice_date}}</td>
+                                                <td class="text-right">{{invoiceInformation.amount}}</td>
+                                                <td class="text-right">{{invoiceInformation.rate}}</td>
+                                                <td class="text-right">{{invoiceInformation.dollar_amount}}</td>
+                                            </tr>
+                                            <tr>
+                                                <td :colspan="viewData.com_invoice.filter(item => item.bill_no !== null).length > 0 ? 3 : 2" class="text-right"><b>Total</b></td>
+                                                <td class="text-right"><b>{{ viewData.amount }}</b></td>
+                                                <td></td>
+                                                <td class="text-right"><b>{{ viewData.dollar_amount }}</b></td>
                                             </tr>
                                         </template>
                                         <template v-if="viewData.invoice.length > 0">

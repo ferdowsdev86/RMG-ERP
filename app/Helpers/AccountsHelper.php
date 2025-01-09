@@ -788,7 +788,7 @@ function unit_opening_balance($unit_id, $cost_center = null, $date_up_to, $chart
         $qry = $qry->where('unit_id', $unit_id);
     }
     
-    $qry = $qry->where('chart_of_account_id', $chart_of_account_id); //647
+    $qry = $qry->where('chart_of_account_id', $chart_of_account_id);
 
     if($cost_center){
         //ict = 22

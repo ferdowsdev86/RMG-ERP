@@ -1135,7 +1135,7 @@
                 })
             },
             async syncTotal(stockType) {
-                if (this.roll_info.data[stockType].length == 0 && !canAny(['Sync As Zero'])) {
+                if (this.roll_info.data[stockType].length == 0 && !this.canAny(['Sync As Zero'])) {
                     $.notify("You don't have permission to sync as zero!", 'error');
                 } else {
                     let concent = confirm("Are you sure you want to update the " + stockType + " qty?");

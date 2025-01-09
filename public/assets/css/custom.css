@@ -353,6 +353,22 @@ li{
 .w-100{
   width: 100%;
 }
+.w-40{
+  width: 40%;
+  float: left;
+}
+.w-35{
+  width: 35%;
+  float: left;
+}
+.w-30{
+  width: 30%;
+  float: left;
+}
+.w-20{
+  width: 20%;
+  float: left;
+}
 .avatar-130{
 	border-radius: 50%;
     object-fit: cover;

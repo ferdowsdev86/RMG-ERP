@@ -181,7 +181,9 @@ class EntryController extends Controller
     }
 
     public function unit2entries(){
-        $qry = EntryItem::whereNull('unit_id')->latest()->get(['id', 'cost_centre_id', 'entry_id']);
+        $qry = EntryItem::where(function($q){
+            $q->whereNull('unit_id')->orWhere('unit_id', 0);
+        })->latest()->get(['id', 'cost_centre_id', 'entry_id']);
         $effected_rows = 0;
         foreach($qry as $ftc){
             if($ftc->cost_centre_id){

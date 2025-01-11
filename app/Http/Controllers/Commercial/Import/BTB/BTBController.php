@@ -1020,8 +1020,11 @@ class BTBController extends Controller
             });
         })
         ->when($lc_type == 0, function($q) use ($file_id){
-            $q->where('pim.tt_foc_type',0)->whereIn('pim.pi_type',[0,1])
-            ->where([['sc.file_no_id',$file_id],['pim.btb_status','<>',1]]);//0=Regular,1= Direct Pi
+            $q->where([['pim.tt_foc_type',0],['pim.btb_status','<>',1]])
+            ->whereIn('pim.pi_type',[0,1])
+            ->where(function($f) use ($file_id){
+                $f->where('pim.file_id',$file_id)->orWhere('sc.file_no_id',$file_id);
+            });//0=Regular,1= Direct Pi
         })
         ->when($lc_type == 3, function($q) use ($file_id){
             $q->where('pim.tt_foc_type',0)->where('pim.pi_type',2)->where('pim.btb_status','<>',1)
@@ -1167,7 +1170,11 @@ class BTBController extends Controller
             });
         })
         ->when($request->btb_type == 0, function($q) use ($request){
-            $q->where('pim.tt_foc_type',0)->whereIn('pim.pi_type',[0,1])->where('sc.file_no_id',$request->file_id);//0=Regular,1= Direct Pi
+            $q->where('pim.tt_foc_type',0)
+            ->whereIn('pim.pi_type',[0,1])
+            ->where(function($f) use ($request){
+                $f->where('pim.file_id',$request->file_id)->orWhere('sc.file_no_id',$request->file_id);
+            });//0=Regular,1= Direct Pi
         })
         ->when($request->btb_type == 3, function($q) use ($request){
             // $q->where('pim.tt_foc_type',0)->where('pim.pi_type',2)->where('pim.file_id',$request->file_id);//2=Chemical PI

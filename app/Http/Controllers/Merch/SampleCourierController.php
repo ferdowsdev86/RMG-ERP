@@ -817,7 +817,7 @@ class SampleCourierController extends Controller{
             'amount'            => $e->invoice_amount,
             'status'            => 5,
             'remarks'           => $e->comment,
-            'currency'          => $e->currency_id,
+            'currency'          => $e->currency_id ? $e->currency_id : 2,
             'cost_center'       => $cost_center_id,
             'unit_id'           => $e->doc_sub_unit_id,
             'supplier_id'       => $e->doc_sub_courier_id,

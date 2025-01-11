@@ -346,13 +346,13 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     //Profit Loss Report
     Route::get('profit-loss-report','Myaccounting\ProfitLossReportController@index');
-    Route::post('profit-loss-report-data','Myaccounting\ProfitLossReportController@report_data');
+    Route::get('profit-loss-report-data','Myaccounting\ProfitLossReportController@report_data');
 
     Route::resource('monthly-dollar-rate','Myaccounting\MonthlyDollarRateController');
     Route::get('monthly-dollar-rate-datatable','Myaccounting\MonthlyDollarRateController@dataTable');
 
     Route::get('monthly-financial-analysis','Myaccounting\MonthlyFinancialAnalysisController@index');
-    Route::post('monthly-financial-analysis-data','Myaccounting\MonthlyFinancialAnalysisController@report_data');
+
 });
 Route::get('all-supplier-list', 'Myaccounting\VatTaxPaymentController@supplierList');
 

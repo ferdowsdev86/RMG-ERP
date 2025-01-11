@@ -7,6 +7,7 @@ use App\Models\Hr\Unit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use PDF;
 
 class ProfitLossReportController extends Controller
 {
@@ -23,6 +24,7 @@ class ProfitLossReportController extends Controller
             $units = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3,8,9,17])->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get()->toArray();
             array_unshift($units, (object) ["hr_unit_id" => -1, "hr_unit_name" => "All", "hr_unit_short_name" => "All"]);
             $data['units']     = $units;
+            $data['exchange_rate_view'] = auth()->user()->hasRole('Super Admin') || auth()->user()->can('Profit Loss Report Exchange Rate') ? true : false;
             return view('accounting.backend.pages.reports.monthly-budget.report', $data);
         }else{
             return $this->backWithError('Unauthorized');
@@ -250,7 +252,7 @@ class ProfitLossReportController extends Controller
                 'months' => [],
                 'ledgers' => [],
                 'total_expense' => 0,
-                'expand' => $request->show_ledger ?? false
+                'expand' => $request->show_ledger == 'true' ? true : false
             ];
 
             foreach ($months as $month) {
@@ -468,6 +470,13 @@ class ProfitLossReportController extends Controller
         $data['generated_at']           = date('d F, Y h:i: A');
         $data['generated_by']           = auth()->user()->name;
         $data['currency']           = $request->currency;
+        if(isset($request->pdf) && $request->pdf == 'download')
+        {
+            $filename = 'Actual-Profit-And-Loss-Details-Report-' . date('Y-m-d') . '.pdf';
+            $data['unit'] = Unit::find($unit_id != -1 ? $unit_id : 1);
+            $pdf = PDF::loadView('accounting.backend.pages.reports.monthly-budget.pdf', compact('data'));
+            return $pdf->download($filename);
+        }
         return response()->json($data);
     }
 

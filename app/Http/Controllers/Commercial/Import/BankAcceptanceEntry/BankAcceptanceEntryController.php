@@ -490,7 +490,7 @@ class BankAcceptanceEntryController extends Controller
 
                 if($request->reimbursement_charge > 0)
                 {
-                    $json_data->details[] = ['key'=> 'REIMBURSEMENT CHARGE','value'=> 'BDT '.$request->reimbursement_charge];
+                    $json_data->details[] = ['key'=> 'REIMBURSEMENT CHARGE','value'=> 'USD '.$request->reimbursement_charge];
                 }
                 $gain = $loss = 0;
                 if($supplier_payment_loan_amount > 0)

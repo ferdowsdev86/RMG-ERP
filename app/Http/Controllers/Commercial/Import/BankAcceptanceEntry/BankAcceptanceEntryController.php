@@ -26,7 +26,8 @@ class BankAcceptanceEntryController extends Controller
         ini_set('zlib.output_compression', 1);
     }
 
-    public function index(){
+    public function index()
+    {
         try {
             $imports = collect(DB::table('mbmcomm.import_master as im')
             ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
@@ -36,7 +37,7 @@ class BankAcceptanceEntryController extends Controller
             ->whereNotNull('im.cm_bank_acpt_id')
             ->get())->groupBy('cm_bank_acpt_id');
             $data['bank_acceptance'] = collect(DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
-            ->select('acc.*','f.file_no','b.bank_name',
+            ->select('acc.*','f.file_no','b.bank_name','f.hr_unit','btb.bank_id',
             's.sup_name','btb.lc_number',DB::raw("(REPLACE(FORMAT(IFNULL(acc.value,0), 2), ',', '')) AS value"))
             ->join('mbmcomm.btb_master as btb','acc.btb_master_id','=','btb.id')
             ->join('bank as b','btb.bank_id','=','b.id')
@@ -55,6 +56,14 @@ class BankAcceptanceEntryController extends Controller
             $data['currencyList']= Currency::get();
 
             $data['is_admin'] = auth()->user()->hasRole('Super Admin');
+            $data['bank_accounts'] = DB::table('pms.bank_accounts')
+            ->whereIn('bat_id',[1,2,3])
+            ->whereNotNull('bank_id')
+            ->selectRaw("id,bank_id,bank_name, CONCAT(LEFT(number, 3), REPEAT('X', LENGTH(number) - 6), RIGHT(number, 3)) as account_number,
+            bat_id,unit_id,chart_of_account_id as coa_id,CONCAT_WS('_',bank_id,unit_id) as bank_unit")
+            ->get()
+            ->groupBy('bank_unit')
+            ->toArray();
 
             return view('commercial/import/bank-acceptance-entry/index', compact('data'));
         } catch (\Exception $e) {
@@ -68,7 +77,6 @@ class BankAcceptanceEntryController extends Controller
         $data['status'] = false;
         DB::beginTransaction();
         try {
-
             $bank_acceptance = CmBankAcceptanceImp::create(collect($request->validated())->merge([
                 'code' => date('ymdhis'),
                 'created_by' => auth()->user()->id,
@@ -265,7 +273,6 @@ class BankAcceptanceEntryController extends Controller
     {
         DB::beginTransaction();
         try{
-            // dd($request->all());
             $cm_bank_acpt = DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
             ->select('acc.*','f.file_no','u.hr_unit_short_name','u.hr_unit_id','b.bank_name','btb.file_id','btb.bank_id','s.sup_id',
             's.sup_name','s.sup_code','s.advance_account_id','btb.lc_number','btb.lc_status','l.lc_type_name','s.payable_account_id','c.currency_name',
@@ -278,65 +285,63 @@ class BankAcceptanceEntryController extends Controller
             ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
             ->leftJoin('currencies as c','btb.lc_currency','=','c.id')
             ->where('acc.id', $request->id)->first();
-
-
-            $import_master = implode(', ',DB::table('mbmcomm.import_master')->where('cm_bank_acpt_id',$request->id)->pluck('transp_doc_no1')->toArray());
-
-
-            $cost_center = $this->financeService->cost_center_by_unit_dept($cm_bank_acpt->hr_unit_id,56);//56=Commercial Department
-
-            DB::table('mbmcomm.cm_dad')
-            ->updateOrInsert( ['bank_acceptance_id' => $request->id],
-            [
-                'transaction_date' => $request->date,
-                'days_of_int' => $request->days_of_int,
-                'amount' => -$request->dad_amount,
-                'currency_id' => $request->currency_id,
-                'int_rate' => $request->interest_rate,
-                'ex_rate' =>$request->ex_rate,
-                'particular' =>$cm_bank_acpt->file_no.' '.$cm_bank_acpt->lc_number.' [IBPV '.$request->value.' + Int '.($request->interest_amount ?? 0.00).' for days '.$request->days_of_int.' @ '.($request->interest_rate ?? 0).']',
-                'file_id' => $cm_bank_acpt->file_id??null,
-                'bank_id' => $cm_bank_acpt->bank_id??null,
-                'invoice_id' => $request->id,
-                'invoice_type'=>1,
-                'created_at' => date('Y-m-d H:i:s')
-            ]);
-            DB::table('mbmcomm.cm_bank_acceptance_imp')->where('id', $request->id)->update([
-                'dad_date'=>$request->date,
-                'exchange_rate'=>$request->exchange_rate,
-                'days_of_int'=>$request->days_of_int,
-                'interest_rate'=>$request->interest_rate,
-                'interest_amount'=>$request->interest_amount,
-                'dad_amount'=>$request->dad_amount,
-                'currency_id' => $request->currency_id,
-                'dad_status'=>1,
-                'dad_erq'=> $request->dad_erq,
-                'updated_at' => date('Y-m-d H:i:s'),
-                'dad_time' => date('Y-m-d H:i:s'),
-                'dad_user_id' =>  auth()->user()->id
-            ]);
-            $exchange_rate = $this->financeService->current_exchange_rate($cm_bank_acpt->currency_name,$request->date);
-            $bank_coa =  $this->financeService->bank_coa($cm_bank_acpt->bank_id,$cm_bank_acpt->hr_unit_id);
-            $upas_interest_account_id = $bank_coa ? $bank_coa->upas_int_acc_id : null;//UPAS ACCOUNT
-            $upas_interest_payable_account_id = $bank_coa ? $bank_coa->upas_int_payable_acc_id : null;;//UPAS INTEREST ACCOUNT
-
-            $bank_accounts =  $this->financeService->bank_accounts($cm_bank_acpt->bank_id);
-            //1	= CD, 2=ERQ, 3=DAD,4=FCY,5=FDR,6=CD-NONDEG,6=NONE
-            $bank_accounts = !$bank_accounts->isEmpty() ? collect($bank_accounts)->where('unit_id',$cm_bank_acpt->hr_unit_id)->sortBy('bat_id')->groupBy('bat_id')->map(function($q){
-                return collect($q)->first();
-            }) : [];
-            $bank_coa_account = isset($bank_accounts[$request->dad_erq]) ? $bank_accounts[$request->dad_erq]->chart_of_account_id : null;//HSBC
-            $upas_coa_account = $bank_coa ? $bank_coa->upas_acc_id : null;//HSBC UPAS
-            $upas_expense_coa_account = $bank_coa ? $bank_coa->upas_expense_acc_id : null;//UPAS Expense
-            if($bank_coa_account && $upas_coa_account)
+            if($cm_bank_acpt->dad_status != 1)
             {
+                $import_master = implode(', ',DB::table('mbmcomm.import_master')->where('cm_bank_acpt_id',$request->id)->pluck('transp_doc_no1')->toArray());
+
+                $cost_center = $this->financeService->cost_center_by_unit_dept($cm_bank_acpt->hr_unit_id,56);//56=Commercial Department
+
+                DB::table('mbmcomm.cm_dad')
+                ->updateOrInsert( ['bank_acceptance_id' => $request->id],
+                [
+                    'transaction_date' => $request->date,
+                    'days_of_int' => $request->days_of_int,
+                    'amount' => -$request->dad_amount,
+                    'currency_id' => $request->currency_id,
+                    'int_rate' => $request->interest_rate,
+                    'ex_rate' =>$request->ex_rate,
+                    'particular' =>$cm_bank_acpt->file_no.' '.$cm_bank_acpt->lc_number.' [IBPV '.$request->value.' + Int '.($request->interest_amount ?? 0.00).' for days '.$request->days_of_int.' @ '.($request->interest_rate ?? 0).']',
+                    'file_id' => $cm_bank_acpt->file_id??null,
+                    'bank_id' => $cm_bank_acpt->bank_id??null,
+                    'invoice_id' => $request->id,
+                    'invoice_type'=>1,
+                    'created_at' => date('Y-m-d H:i:s')
+                ]);
+                DB::table('mbmcomm.cm_bank_acceptance_imp')->where('id', $request->id)->update([
+                    'dad_date'=>$request->date,
+                    'days_of_int'=>$request->days_of_int,
+                    'interest_rate'=>$request->interest_rate,
+                    'interest_amount'=>$request->interest_amount,
+                    'dad_amount'=>$request->dad_amount,
+                    'currency_id' => $request->currency_id,
+                    'dad_status'=>1,
+                    'dad_erq'=> $request->dad_erq,
+                    'updated_at' => date('Y-m-d H:i:s'),
+                    'dad_time' => date('Y-m-d H:i:s'),
+                    'dad_user_id' =>  auth()->user()->id,
+                    'accounts' => json_encode($request->accounts)
+                ]);
+                $exchange_rate = $this->financeService->current_exchange_rate($cm_bank_acpt->currency_name,$request->date);
+                $bank_coa =  $this->financeService->bank_coa($cm_bank_acpt->bank_id,$cm_bank_acpt->hr_unit_id);
+                $upas_interest_account_id = $bank_coa ? $bank_coa->upas_int_acc_id : null;//UPAS ACCOUNT
+                $upas_interest_payable_account_id = $bank_coa ? $bank_coa->upas_int_payable_acc_id : null;;//UPAS INTEREST ACCOUNT
+
+                // $bank_accounts =  $this->financeService->bank_accounts($cm_bank_acpt->bank_id);
+                //1	= CD, 2=ERQ, 3=DAD,4=FCY,5=FDR,6=CD-NONDEG,6=NONE
+                // $bank_accounts = !$bank_accounts->isEmpty() ? collect($bank_accounts)->where('unit_id',$cm_bank_acpt->hr_unit_id)->sortBy('bat_id')->groupBy('bat_id')->map(function($q){
+                //     return collect($q)->first();
+                // }) : [];
+                // $bank_coa_account = isset($bank_accounts[$request->dad_erq]) ? $bank_accounts[$request->dad_erq]->chart_of_account_id : null;//HSBC
+                $upas_coa_account = $bank_coa ? $bank_coa->upas_acc_id : null;//HSBC UPAS
+                // $upas_expense_coa_account = $bank_coa ? $bank_coa->upas_expense_acc_id : null;//UPAS Expense
+
                 $default_coa = accountDefaultSettings();
                 $buyingRate = $exchange_rate->buying_rate;
-                // $acceptance_value = number_format($request->value * ($request->exchange_rate > 0 ? $request->exchange_rate : $exchange_rate->buying_rate),2,'.','');
-                $total_amount = number_format($request->dad_amount * $buyingRate,2,'.','');
+
+                $total_amount = number_format(collect($request->accounts)->sum('dad_amount') * $buyingRate,2,'.','');
                 $interest_amount = number_format($request->interest_amount * $buyingRate,2,'.','');
                 $acceptance_value = number_format($total_amount - ($interest_amount ?? 0),2,'.','');
-                $paidAmount = number_format($interest_amount + $acceptance_value,2,'.','');
+                $paidAmount = number_format($total_amount,2,'.','');
                 // dd($total_amount,$interest_amount,$acceptance_value);
                 $journal_entries = Entry::where('subject_id',$cm_bank_acpt->id)->whereIn('subject_type',['supplier_payment_loan_creation',
                 'interest_charging','git_bank_acceptane_imp'])->get();
@@ -466,17 +471,21 @@ class BankAcceptanceEntryController extends Controller
                     $totalSum += $supplier_payable_amount;
                     $supplier_paid_amount = $supplier_payable_amount;
                 }
+                $paidAmount = 0;
+                foreach ($request->accounts as $account) {
+                    $bank_paid_amount = number_format($account['dad_amount'] * $buyingRate,2,'.','');
+                    array_push($item_data, [
+                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                        'chart_of_account_id' => $account['coa_id'],
+                        'debit' => 0,
+                        'credit' => (float) $bank_paid_amount,
+                        'narration' => "Settlement Payment :: ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.:: $import_master",
+                        'type' => 'loan_settlement',
+                        'source' => $cm_bank_acpt->id,
+                    ]);
+                    $paidAmount += $bank_paid_amount;
+                }
 
-
-                array_push($item_data, [
-                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                    'chart_of_account_id' => $bank_coa_account,
-                    'debit' => 0,
-                    'credit' => (float) $paidAmount,
-                    'narration' => "Settlement Payment :: ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.:: $import_master",
-                    'type' => 'loan_settlement',
-                    'source' => $cm_bank_acpt->id,
-                ]);
                 $gain = $loss = 0;
                 if($supplier_payment_loan_amount > 0)
                 {
@@ -532,7 +541,7 @@ class BankAcceptanceEntryController extends Controller
                                 'payment_type' => 'bank-transfer',
                                 'payment_details' => 'Supplier Payment',
                                 'notes' =>  'Supplier Payment ::'.$cm_bank_acpt->lc_number.' B/L NO :: '. $import_master,
-                                'bank_account_id' => $bank_coa_account,
+                                'bank_account_id' => 0,
                                 'supplier_payment_id' => 0,
                                 'exchange_rate_id' =>  $exchange_rate->id,
                                 'supplier_type' => 1,
@@ -553,6 +562,10 @@ class BankAcceptanceEntryController extends Controller
                     $data['message'] = 'Journal debit and credit balance mismatch';
                     return $data;
                 }
+            }else{
+                DB::rollback();
+                $data['type'] = 'error';
+                $data['message'] = 'Already paid';
             }
 
         }catch(\Exception $e) {
@@ -560,6 +573,7 @@ class BankAcceptanceEntryController extends Controller
             $data['type'] = 'error';
             $data['message'] = $e->getMessage();
         }
+        $data['accounts'] = json_encode($request->accounts);
         return $data;
     }
 
@@ -790,7 +804,6 @@ class BankAcceptanceEntryController extends Controller
             DB::rollBack();
             return ['status' => false,'message' =>  $th->getMessage()];
         }
-
     }
 
     protected function loan_ledger_data($bank_acceptance,$data)

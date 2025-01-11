@@ -316,6 +316,7 @@ class BankAcceptanceEntryController extends Controller
                     'currency_id' => $request->currency_id,
                     'dad_status'=>1,
                     'dad_erq'=> $request->dad_erq,
+                    'reimbursement_charge'=> $request->reimbursement_charge,
                     'updated_at' => date('Y-m-d H:i:s'),
                     'dad_time' => date('Y-m-d H:i:s'),
                     'dad_user_id' =>  auth()->user()->id,
@@ -361,7 +362,7 @@ class BankAcceptanceEntryController extends Controller
                         ['key'=> 'DOCUMENT VALUE','value'=> $cm_bank_acpt->currency_name.' '.$cm_bank_acpt->value],
                         ['key'=> 'INTEREST RATE (%)','value'=> $request->interest_rate],
                         ['key'=> 'INTEREST VALUE','value'=> $cm_bank_acpt->currency_name.' '.$request->interest_amount],
-                        ['key'=>  ($request->dad_erq == 2 ? 'ERQ' : 'DAD').' VALUE','value'=> $cm_bank_acpt->currency_name.' '.$request->dad_amount],
+                        // ['key'=>  ($request->dad_erq == 2 ? 'ERQ' : 'DAD').' VALUE','value'=> $cm_bank_acpt->currency_name.' '.$request->dad_amount],
 
                     ],
                     'subject_id' => $cm_bank_acpt->id,
@@ -484,8 +485,13 @@ class BankAcceptanceEntryController extends Controller
                         'source' => $cm_bank_acpt->id,
                     ]);
                     $paidAmount += $bank_paid_amount;
+                    $json_data->details[] = ['key'=> ($account['type'] == 1 ? 'CD' : ($account['type'] == 2 ? 'ERQ' : 'DAD')).' VALUE','value'=> $cm_bank_acpt->currency_name.' '.$account['dad_amount']];
                 }
 
+                if($request->reimbursement_charge > 0)
+                {
+                    $json_data->details[] = ['key'=> 'REIMBURSEMENT CHARGE','value'=> 'USD '.$request->reimbursement_charge];
+                }
                 $gain = $loss = 0;
                 if($supplier_payment_loan_amount > 0)
                 {

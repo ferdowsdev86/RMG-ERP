@@ -148,7 +148,7 @@
                                     <th width="180" style="width: 225px;">কর্মী/কর্মচারীদের নাম
                                         <br/> ও যোগদানের তারিখ</th>
                                     <th>আই ডি নং</th>
-                                    <th>মাসিক বেতন/মজুরী</th>
+                                    <th width="150">মাসিক বেতন/মজুরী</th>
                                     <th width="140">হাজিরা দিবস</th>
                                     <th width="180">বেতন হইতে কর্তন </th>
                                     <th width="250">মোট দেয় টাকার পরিমান</th>
@@ -204,8 +204,24 @@
                                                     @if(isset($salaryIncrement[$list->associate_id]) && $salaryIncrement[$list->associate_id] != null)
                                                        <br>
 
-                                                       <p style="font-size:11px;margin:0;padding:0;color:blueviolet">বর্ধিত বেতন:</p>
-                                                        <p style="font-size:11px;margin:0;padding:0;color:blueviolet">
+                                                       <p style="font-size:11px;margin:0;padding:3px;color:blueviolet">
+                                                        @if($list->ot_status == 1 && $input['month_year'] >= date('Y-m', strtotime('2024-12-01')))
+                                                        @php
+                                                            $inc = $salaryIncrement[$list->associate_id]->increment_amount??0;
+                                                            $fivePercentAmount = 0;
+                                                            $fourPercentAmount = 0;
+                                                            if($inc > 0){
+                                                                $preInc = ($list->gross - $inc)-2450;
+                                                                $fivePercentAmount = round($preInc*.05);
+                                                                $fourPercentAmount = round($inc - $fivePercentAmount); 
+                                                            }
+                                                           @endphp
+                                                           গ্যাজেট বিধান মোতাবেক  মূল মজুরির ৫%(৳&nbsp;{{ Custom::engToBnConvert($fivePercentAmount) }}) এবং ত্রিপক্ষীয় সিদ্ধান্ত মোতাবেক ৪%(৳&nbsp;{{ Custom::engToBnConvert($fourPercentAmount) }}) অর্থাৎ সর্বমোট ৯% হিসেবে বর্ধিত বেতনঃ
+                                                        @else
+                                                            বর্ধিত বেতনঃ
+                                                        @endif
+                                                        </p>
+                                                        <p style="font-size:11px;margin:0;padding:3px;color:blueviolet">
                                                             {{ Custom::engToBnConvert($salaryIncrement[$list->associate_id]->increment_amount??'0.00') }}
                                                         </p>
                                                     @endif

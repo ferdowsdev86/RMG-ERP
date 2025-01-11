@@ -78,13 +78,16 @@
                                                         <tr>
                                                             <td style="width: 28%;text-align: left;">
                                                                 <button type="button"
-                                                                    class="btn btn-md btn-warning mr-2 hidden-print"
+                                                                    class="btn btn-sm btn-warning mr-2 hidden-print"
                                                                     @click="printReport"><i
                                                                         class="fa fa-print"></i></button>
                                                                 <button type="button"
-                                                                    class="btn btn-md btn-success mr-2 hidden-print"
+                                                                    class="btn btn-sm btn-success mr-2 hidden-print"
                                                                     @click="excelDownload"><i
                                                                         class="fa fa-file-excel-o"></i></button>
+                                                                <a :href="`/accounting/profit-loss-report-data?${url(this.fields)}&pdf=download`" target="_blank"
+                                                                    class="btn btn-sm btn-danger mr-2 hidden-print"><i
+                                                                        class="fa fa-file-pdf-o"></i></a>
                                                             </td>
                                                             <td colspan="7"
                                                                 style="text-align: center;padding: 0;width: 50%;">
@@ -162,7 +165,7 @@
                                                                 <td style="border-right: none;border-bottom: none;cursor: pointer;" class="text-primary" @click="showLedger(ledger)" :style="i !== 0 ? 'border-top: none;' : ''">{{ ledger.code }}</td>
                                                                 <td style="border-bottom: none;border-left: none;cursor: pointer;" class="text-primary" @click="showLedger(ledger)" :style="i !== 0 ? 'border-top: none;' : ''">{{ ledger.name }}</td>
                                                                 <td style="text-align: right;white-space: nowrap;border-right: none;border-bottom: none;border-top: none;"
-                                                                    v-for="(month,i) in report_data.months" :key="i" :style="i !== 0 ? 'border-left: none;' : ''">
+                                                                    v-for="(month,j) in report_data.months" :key="j" :style="j !== 0 ? 'border-left: none;' : ''">
                                                                     {{ numberFormat(ledger['months'][month.month_year]) }}</td>
                                                                 <td style="text-align: right;white-space: nowrap;border-bottom: none;border-top: none;border-left: none;">
                                                                     {{ numberFormat(ledger.total_amount) }}</td>
@@ -190,7 +193,7 @@
                                                                 <td style="border-right: none;border-bottom: none;cursor: pointer;" class="text-primary" @click="showLedger(ledger)" :style="i !== 0 ? 'border-top: none;' : ''">{{ ledger.code }}</td>
                                                                 <td style="border-bottom: none;border-left: none;cursor: pointer;" class="text-primary" @click="showLedger(ledger)" :style="i !== 0 ? 'border-top: none;' : ''">{{ ledger.name }}</td>
                                                                 <td style="text-align: right;white-space: nowrap;border-right: none;border-bottom: none;border-top: none;"
-                                                                    v-for="(month,i) in report_data.months" :key="i" :style="i !== 0 ? 'border-left: none;' : ''">
+                                                                    v-for="(month,j) in report_data.months" :key="j" :style="j !== 0 ? 'border-left: none;' : ''">
                                                                     {{ numberFormat(ledger['months'][month.month_year]) }}</td>
                                                                 <td style="text-align: right;white-space: nowrap;border-bottom: none;border-top: none;border-left: none;">
                                                                     {{ numberFormat(ledger.total_amount) }}</td>
@@ -361,6 +364,9 @@ export default {
     },
 
     methods: {
+        url(params) {
+            return new URLSearchParams(params).toString();
+        },
         defaultSetValue()
         {
             this.fields.to_date = moment().format('YYYY-MM-DD');
@@ -387,7 +393,7 @@ export default {
                     2000
                 );
                 await axios
-                    .post('/accounting/profit-loss-report-data', this.fields)
+                    .get('/accounting/profit-loss-report-data', {params:this.fields})
                     .then((res) => {
                         this.report_data = res.data;
                         this.loader = false;

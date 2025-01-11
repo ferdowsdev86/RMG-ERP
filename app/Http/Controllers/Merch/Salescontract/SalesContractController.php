@@ -73,12 +73,12 @@ class SalesContractController extends Controller
             $unitName = substr($unitName,0,3);
             if(isset($request->lsa_status) && $request->lsa_status == 1){
                 $lsa = 'ARAL';
-                $replaces = ['LEV',$unitName, date('Y'), $lsa, '/'];
+                $replaces = ['LEV',$unitName, date('Y'), date('Y', strtotime('-1 year')), $lsa, '/'];
             }else{
-                $replaces = ['LEV',$unitName, date('Y'), '/'];
+                $replaces = ['LEV',$unitName, date('Y'), date('Y', strtotime('-1 year')), '/'];
             }
             $repNo = str_replace($replaces, '', $maxLcNo);
-
+            
             if(is_numeric($repNo)){
                 $order = (int)$repNo;
             }else{
@@ -90,6 +90,7 @@ class SalesContractController extends Controller
             ->get();
             $order = $orderList->count();
         }
+        
         $list = $order + $list;
         if (strlen($list) == 1) {
             $list = "0" . $list;

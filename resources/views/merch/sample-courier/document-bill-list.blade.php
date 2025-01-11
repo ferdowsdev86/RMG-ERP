@@ -405,7 +405,7 @@ input::placeholder {
                     </div>
                     <div class="col-lg-3">
                         <input type="number" step="0.01" class="form-control" placeholder="Invoice Amount" name="invoice_amount" id="invoice_amount" required>
-                        <input type="hidden" name="currency_id" id="currency_id">
+                        <input type="hidden" name="currency_id" id="currency_id" value="2">
                         <label class="custom-input-label">Invoice Amount <span class="text-danger">*</span></label>
                     </div>
                 </div>

@@ -131,7 +131,7 @@
                                     <td colspan="2" style="padding: 0px;"><hr style="margin:0px;"></td>
                                 </tr>
                                 <tr>
-                                    <td style="width: 40%;"><b>সর্বমোট বেতন </b></td>
+                                    <td nowrap style="width: 45%;"><b>সর্বমোট বেতন </b></td>
                                     <td><p style="text-align: center; font-weight:bold;"> <span id="grand_total" style=" text-align:right !important;" >{{ eng_to_bn(bn_money($inc->current_salary)) }}/=</span></p></td>
                                 </tr>
                                 
@@ -190,7 +190,7 @@
                                     <td colspan="2" style="padding: 0px;"><hr style="margin:0px;"></td>
                                 </tr>
                                 <tr>
-                                    <td style="width: 40%;"><b>সর্বমোট বেতন </b></td>
+                                    <td nowrap style="width: 45%;"><b>সর্বমোট বেতন </b></td>
                                     <td><p style="text-align:center;font-weight:bold;"> <span id="grand_total" style=" text-align:right !important;" >{{ eng_to_bn(bn_money($inc->current_salary+ $inc->increment_amount)) }}/=</span></p></td>
                                 </tr>
                             </table>

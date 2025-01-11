@@ -7,6 +7,7 @@ use App\Models\Hr\Unit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use PDF;
 
 class ProfitLossReportController extends Controller
 {
@@ -251,7 +252,7 @@ class ProfitLossReportController extends Controller
                 'months' => [],
                 'ledgers' => [],
                 'total_expense' => 0,
-                'expand' => $request->show_ledger ?? false
+                'expand' => $request->show_ledger == 'true' ? true : false
             ];
 
             foreach ($months as $month) {
@@ -469,6 +470,13 @@ class ProfitLossReportController extends Controller
         $data['generated_at']           = date('d F, Y h:i: A');
         $data['generated_by']           = auth()->user()->name;
         $data['currency']           = $request->currency;
+        if(isset($request->pdf) && $request->pdf == 'download')
+        {
+            $filename = 'Actual-Profit-And-Loss-Details-Report-' . date('Y-m-d') . '.pdf';
+            $data['unit'] = Unit::find($unit_id != -1 ? $unit_id : 1);
+            $pdf = PDF::loadView('accounting.backend.pages.reports.monthly-budget.pdf', compact('data'));
+            return $pdf->download($filename);
+        }
         return response()->json($data);
     }
 

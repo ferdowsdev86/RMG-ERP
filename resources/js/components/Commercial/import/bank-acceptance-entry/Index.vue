@@ -893,7 +893,7 @@
                                                     <td>
                                                         <v-select style="width: 200px;"
                                                             v-model="acc.coa_id"
-                                                            :options="bankAccounts"
+                                                            :options="bankAccounts" @input="acc.type = bankAccounts.find(item => parseInt(item.coa_id) == parseInt(acc.coa_id)).bat_id"
                                                             label="account_number"
                                                             :reduce="(coa) => coa.coa_id"
                                                             placeholder="Choose Account..."
@@ -1530,7 +1530,7 @@ export default {
                 bl_no:item.bl_no,
                 sup_name:item.sup_name,
                 reimbursement_charge:item.reimbursement_charge ?? null,
-                accounts: item.accounts ? JSON.parse(item.accounts) : [{coa_id:null,dad_amount:null,interest_include:false}]
+                accounts: item.accounts ? JSON.parse(item.accounts) : [{coa_id:null,dad_amount:null,interest_include:false,type:null}]
 
             };
             this.bill_payment_dialog = true;

@@ -797,11 +797,11 @@
                                     </div>
 
                                     <div class="col-md-3">
-                                        <div class="form-group has-float-label has-required">
+                                        <div class="form-group has-float-label">
                                             <input
                                                 type="number"
                                                 v-model="inputPaymentBillField.days_of_int"
-                                                class="form-control text-right" @input="dadAmountCalculation"
+                                                class="form-control text-right"
                                                 autocomplete="off" :readonly="parseInt(inputPaymentBillField.dad_status) === 1 ? true : false"
                                             />
                                             <label for="int_days">Days Of Int</label>
@@ -821,25 +821,36 @@
                                         </div>
                                     </div>
                                     <div class="col-md-3">
-                                        <div class="form-group has-float-label has-required">
+                                        <div class="form-group has-float-label">
                                             <input
                                                 type="number"
                                                 v-model="inputPaymentBillField.interest_rate"
-                                                class="form-control text-right" @input="dadAmountCalculation"
+                                                class="form-control text-right"
                                                 autocomplete="off" :readonly="parseInt(inputPaymentBillField.dad_status) === 1 ? true : false"
                                             />
                                             <label for="int_rate">Int Rate</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3">
-                                        <div class="form-group has-float-label has-required">
+                                        <div class="form-group has-float-label">
                                             <input
                                                 type="number"
                                                 v-model="inputPaymentBillField.interest_amount"
-                                                class="form-control  text-right" @input="sumTotal"
+                                                class="form-control  text-right"
                                                 autocomplete="off" :readonly="parseInt(inputPaymentBillField.dad_status) === 1 ? true : false"
                                             />
                                             <label for="int_rate">Int Amount</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-group has-float-label">
+                                            <input
+                                                type="number"
+                                                v-model="inputPaymentBillField.reimbursement_charge"
+                                                class="form-control  text-right"
+                                                autocomplete="off" :readonly="parseInt(inputPaymentBillField.dad_status) === 1 ? true : false"
+                                            />
+                                            <label for="int_rate">Reimbursement Charge</label>
                                         </div>
                                     </div>
 
@@ -1518,6 +1529,7 @@ export default {
                 bank_name:item.bank_name,
                 bl_no:item.bl_no,
                 sup_name:item.sup_name,
+                reimbursement_charge:item.reimbursement_charge ?? null,
                 accounts: item.accounts ? JSON.parse(item.accounts) : [{coa_id:null,dad_amount:null,interest_include:false}]
 
             };
@@ -1582,6 +1594,7 @@ export default {
                             this.tableData[this.inputPaymentBillField.index].dad_date = this.inputPaymentBillField.date;
                             this.tableData[this.inputPaymentBillField.index].days_of_int = this.inputPaymentBillField.days_of_int;
                             this.tableData[this.inputPaymentBillField.index].currency_id = this.inputPaymentBillField.currency_id;
+                            this.tableData[this.inputPaymentBillField.index].reimbursement_charge = this.inputPaymentBillField.reimbursement_charge;
                             this.tableData[this.inputPaymentBillField.index].accounts = res.data.accounts;
                             this.bill_payment_dialog = false;
                         }

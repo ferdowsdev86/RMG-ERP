@@ -316,6 +316,7 @@ class BankAcceptanceEntryController extends Controller
                     'currency_id' => $request->currency_id,
                     'dad_status'=>1,
                     'dad_erq'=> $request->dad_erq,
+                    'reimbursement_charge'=> $request->reimbursement_charge,
                     'updated_at' => date('Y-m-d H:i:s'),
                     'dad_time' => date('Y-m-d H:i:s'),
                     'dad_user_id' =>  auth()->user()->id,

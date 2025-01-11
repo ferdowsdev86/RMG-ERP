@@ -154,8 +154,32 @@
                                         @if($list->as_ot>0)
                                         <p>অতিরিক্ত কাজের মজুরী হার </p>
                                         @endif
-                                        @if(isset($salaryIncrement[$list->associate_id]) && $salaryIncrement[$list->associate_id] != null)
+                                        <!-- @if(isset($salaryIncrement[$list->associate_id]) && $salaryIncrement[$list->associate_id] != null)
                                            <p><b>বর্ধিত বেতন </b></p>
+                                        @endif -->
+                                        @if(isset($salaryIncrement[$list->associate_id]) && $salaryIncrement[$list->associate_id] != null)
+                                        @if($list->ot_status == 1 && $input['month_year'] >= date('Y-m', strtotime('2024-12-01')))
+                                            @php
+                                                $inc = $salaryIncrement[$list->associate_id]->increment_amount??0;
+                                                $fivePercentAmount = 0;
+                                                $fourPercentAmount = 0;
+                                                if($inc > 0){
+                                                    $preInc = ($list->gross - $inc)-2450;
+                                                    $fivePercentAmount = round($preInc*.05);
+                                                    $fourPercentAmount = round($inc - $fivePercentAmount); 
+                                                }
+                                            @endphp
+                                           <p><b style="font-size:10px;">গ্যাজেট বিধান মোতাবেক  মূল মজুরির ৫%(৳&nbsp;{{ Custom::engToBnConvert($fivePercentAmount) }}) এবং ত্রিপক্ষীয় সিদ্ধান্ত মোতাবেক ৪%(৳&nbsp;{{ Custom::engToBnConvert($fourPercentAmount) }}) অর্থাৎ সর্বমোট ৯% হিসেবে বর্ধিত বেতন </b></p>
+                                        @else
+                                            <p><b>বর্ধিত বেতন </b></p>
+                                        @endif
+                                        @else
+                                        <p><b>&nbsp;</b></p>
+                                        <p><b>&nbsp;</b></p>
+                                        <p><b>&nbsp;</b></p>
+                                        <p><b>&nbsp;</b></p>
+                                        <p><b>&nbsp;</b></p>
+                                        <p><b>&nbsp;</b></p>
                                         @endif
                                         @if(isset($salaryGazette[$list->associate_id]) && $salaryGazette[$list->associate_id] > 0)
                                            <p><b>সমন্বয় </b></p>

@@ -1064,33 +1064,7 @@ class SalesContractController extends Controller
         ->orderBy('sca.amend_no', 'desc')
         ->first();
 
-// dd($sales_contract);
 
-
-        // $sales_contract = DB::table('cm_sales_contract as sc')
-        //     ->leftJoin('mr_buyer as b','sc.mr_buyer_b_id','b.b_id')
-        //     ->leftJoin('bank_branch AS bb','sc.lc_bank_branch_id','bb.id')
-        //     ->leftJoin('bank AS bn','sc.lc_open_bank_id','bn.id')
-        //     ->leftJoin('cm_file AS f','sc.file_no_id','f.id')
-        //     ->leftJoin('hr_unit AS u','f.hr_unit','u.hr_unit_id')
-        //     ->select('sc.lc_contract_no','sc.file_no_id',DB::raw('DATE_FORMAT(sc.contract_issue_date,"%d-%b-%Y") as contract_date'),
-        //     DB::raw('DATE_FORMAT(sc.lsd,"%d-%b-%Y") as lsd'),
-        //     DB::raw('DATE_FORMAT(sc.close_date,"%d-%b-%Y") as expiry_date'),
-        //     'f.file_no','bn.bank_name',DB::raw("
-        //     CASE
-        //         WHEN bb.address IS NOT NULL THEN STRIP_TAGS(bb.address)
-        //         ELSE NULL
-        //     END as bank_address
-        //     "),'b.b_name','b.b_shortname','u.hr_unit_name',
-        //     'u.hr_unit_short_name','sc.mr_buyer_b_id','u.hr_unit_address','u.hr_unit_telephone','u.hr_unit_logo','sc.lc_contract_type')
-        //     ->where('sc.id',$request->sc_id)
-        //     ->first();
-
-        // $sales_contract_amend = DB::table('cm_sales_contract_amend')
-        // ->selectRaw("amend_no,CASE WHEN lsa_value IS NOT NULL AND lsa_value != 0 THEN lsa_value ELSE contract_value END as contract_value")
-        // ->where([['cm_sales_contract_id',$request->sc_id],['amend_no',$request->amend_list]])
-        // ->orderBy('amend_no','asc')
-        // ->first();
         if($sales_contract->mr_buyer_b_id == 44)
         {
             $sales_contract->contract_value = number_format(($sales_contract->contract_value - ($sales_contract->contract_value * 0.06)),2,'.','');
@@ -1160,6 +1134,7 @@ class SalesContractController extends Controller
             ")
         )
         ->where([['sc.file_no_id', $sales_contract->file_no_id],['sc.mr_buyer_b_id',$sales_contract->mr_buyer_b_id]])
+        ->where('sc.id','<>',$request->sc_id)
         ->whereIn('sca.amend_no', function($query) {
             $query->select(DB::raw('MAX(amend_no)'))
                 ->from('cm_sales_contract_amend')

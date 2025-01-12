@@ -160,9 +160,10 @@
           <td></td>
         </tr>
         @php 
-        $grand_debit = $grand_credit = 0; 
+        $grand_debit = $grand_credit = $unit_ob = 0; 
         @endphp
         @foreach($entries as $entry)
+        @php $unit_ob += $entry->op_bal; @endphp
         <tr class="bg-aliceblue">   
           <td colspan="4">{{ $entry->unit_full_name }}</td>
           <td colspan="2" class="text-right">Opening Balance ({{ $entry->unit }})</td>
@@ -207,8 +208,12 @@
         </tr>
         @endforeach
         @php
+        $grand_debit += $unit_ob > 0 ? $unit_ob : 0;
+        $grand_credit += $unit_ob < 0 ? $unit_ob : 0;
+
         $grand_debit = $account->type == 'D' ? $account->opening_balance + $grand_debit : $grand_debit;
         $grand_credit = $account->type == 'C' ? $account->opening_balance + $grand_credit : $grand_credit;
+        
         $grand_closing_balance1 = $grand_debit - $grand_credit;
         @endphp
         <tr>

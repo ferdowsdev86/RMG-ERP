@@ -1797,7 +1797,10 @@ class BillReceiveController extends Controller
                 'Sub Contract Bill DMD' => 'Bill Sent to DMD',
                 'Sub Contract Bill CEO' => 'Bill Sent to CEO',
                 'Courier Document HOD' => 'HOD Approval',
-                'Courier Document Audit' => 'Document on Audit'
+                'Courier Document Audit' => 'Document on Audit',
+                'Courier Document Finance Approve' => 'Document Finance Approve',
+                'Courier Document Finance Settlement' => 'Document Finance Settlement',
+                'Courier Document Finance Bill Submission' => 'Courier Document Bill Submission'
             ];
 
             foreach ($bill_history as $value) {

@@ -148,30 +148,30 @@
                                             </tr>
                                             <tr>
                                                 <td style="width: 40%;">মূল বেতন </td>
-                                                <td><p style="text-align:center;"> <span id="basic" class="text-right">{{ eng_to_bn(bn_money($preBasic)) }}</span> </p></td>
+                                                <td><p style="text-align:center;"> <span id="basic" class="text-right"> ৳ {{ eng_to_bn(bn_money($preBasic)) }}</span> </p></td>
                                             </tr>
                                             <tr>
                                                 <td style="width: 40%;">বাড়ী ভাড়া </td>
-                                                <td><p style="text-align:center;"> <span id="house_rent" class="text-right">{{ eng_to_bn(bn_money($preHouse)) }}</span></p></td>
+                                                <td><p style="text-align:center;"> <span id="house_rent" class="text-right"> ৳ {{ eng_to_bn(bn_money($preHouse)) }}</span></p></td>
                                             </tr>
                                             <tr>
                                                 <td style="width: 40%;">খাদ্য ভাতা </td>
-                                                <td><p style="text-align:center;"> <span id="food_allowance" class="text-right">{{ eng_to_bn(bn_money($inc->employee->ben_food)) }}</span></p></td>
+                                                <td><p style="text-align:center;"> <span id="food_allowance" class="text-right"> ৳ {{ eng_to_bn(bn_money($inc->employee->ben_food)) }}</span></p></td>
                                             </tr>
                                             <tr>
                                                 <td style="width: 40%;">চিকিৎসা ভাতা </td>
-                                                <td><p style="text-align:center;"> <span id="medical_allowance" class="text-right">{{ eng_to_bn(bn_money($inc->employee->ben_medical)) }}</span></p></td>
+                                                <td><p style="text-align:center;"> <span id="medical_allowance" class="text-right"> ৳ {{ eng_to_bn(bn_money($inc->employee->ben_medical)) }}</span></p></td>
                                             </tr>
                                             <tr>
                                                 <td style="width: 40%;">যাতায়াত ভাতা </td>
-                                                <td><p style="text-align:center;"> <span id="conveyance_allowance" class="text-right">{{ eng_to_bn(bn_money($inc->employee->ben_transport)) }}</span></p></td>
+                                                <td><p style="text-align:center;"> <span id="conveyance_allowance" class="text-right"> ৳ {{ eng_to_bn(bn_money($inc->employee->ben_transport)) }}</span></p></td>
                                             </tr>
                                             <tr>
                                                 <td colspan="2" style="padding: 0px;"><hr style="margin:0px;"></td>
                                             </tr>
                                             <tr>
                                                 <td nowrap style="width: 45%;"><b>সর্বমোট বেতন </b></td>
-                                                <td><p style="text-align: center; font-weight:bold;"> <span id="grand_total" style=" text-align:right !important;" >{{ eng_to_bn(bn_money($inc->current_salary)) }}/=</span></p></td>
+                                                <td><p style="text-align: center; font-weight:bold;"> <span id="grand_total" style=" text-align:right !important;" > ৳ {{ eng_to_bn(bn_money($inc->current_salary)) }}/=</span></p></td>
                                             </tr>
                                             
                                         </table>
@@ -187,16 +187,16 @@
                                                 <td><p style="text-align: center;" class=""> মোট (৯%)</p></td>
                                             </tr>
                                             <tr>
-                                                <td style="height:85px; text-align: center;">{{ eng_to_bn(bn_money($fivePercentAmount)) }}</td>
-                                                <td style="height:85px; text-align: center;">{{ eng_to_bn(bn_money($fourPercentAmount)) }}</td>
-                                                <td style="height:85px; text-align: center;">{{ eng_to_bn(bn_money($inc->increment_amount)) }}/=</td>
+                                                <td style="height:85px; text-align: center;"> ৳ {{ eng_to_bn(bn_money($fivePercentAmount)) }}</td>
+                                                <td style="height:85px; text-align: center;"> ৳ {{ eng_to_bn(bn_money($fourPercentAmount)) }}</td>
+                                                <td style="height:85px; text-align: center;"> ৳ {{ eng_to_bn(bn_money($inc->increment_amount)) }}/=</td>
                                             </tr>
                                             <tr>
                                                 <td colspan="3" style="padding: 0px;"><hr style="margin:0px;"></td>
                                             </tr>
                                             <tr>
                                                 <td nowrap colspan="2" style="width: 40%;"><b>সর্বমোট ইনক্রিমেন্ট  </b></td>
-                                                <td style="text-align: center;"><p style="font-weight:bold;"> <span id="grand_total" style=" text-align:right !important; text-align: center;" >{{ eng_to_bn(bn_money($inc->increment_amount)) }}/=</span></p></td>
+                                                <td style="text-align: center;"><p style="font-weight:bold;"> <span id="grand_total" style=" text-align:right !important; text-align: center;" > ৳ {{ eng_to_bn(bn_money($inc->increment_amount)) }}/=</span></p></td>
                                             </tr>
                                         </table>
                                     </div>
@@ -207,30 +207,30 @@
                                             </tr>
                                             <tr>
                                                 <td style="width: 40%;">মূল বেতন </td>
-                                                <td><p style="text-align:center;"> <span id="basic" class="text-right">{{ eng_to_bn(bn_money($inc->employee->ben_basic)) }}</span> </p></td>
+                                                <td><p style="text-align:center;"> <span id="basic" class="text-right"> ৳ {{ eng_to_bn(bn_money($inc->employee->ben_basic)) }}</span> </p></td>
                                             </tr>
                                             <tr>
                                                 <td style="width: 40%;">বাড়ী ভাড়া </td>
-                                                <td><p style="text-align:center;"> <span id="house_rent" class="text-right">{{ eng_to_bn(bn_money($inc->employee->ben_house_rent)) }}</span></p></td>
+                                                <td><p style="text-align:center;"> <span id="house_rent" class="text-right"> ৳ {{ eng_to_bn(bn_money($inc->employee->ben_house_rent)) }}</span></p></td>
                                             </tr>
                                             <tr>
                                                 <td style="width: 40%;">খাদ্য ভাতা </td>
-                                                <td><p style="text-align:center;"> <span id="food_allowance" class="text-right">{{ eng_to_bn(bn_money($inc->employee->ben_food)) }}</span></p></td>
+                                                <td><p style="text-align:center;"> <span id="food_allowance" class="text-right"> ৳ {{ eng_to_bn(bn_money($inc->employee->ben_food)) }}</span></p></td>
                                             </tr>
                                             <tr>
                                                 <td style="width: 40%;">চিকিৎসা ভাতা </td>
-                                                <td><p style="text-align:center;"> <span id="medical_allowance" class="text-right">{{ eng_to_bn(bn_money($inc->employee->ben_medical)) }}</span></p></td>
+                                                <td><p style="text-align:center;"> <span id="medical_allowance" class="text-right"> ৳ {{ eng_to_bn(bn_money($inc->employee->ben_medical)) }}</span></p></td>
                                             </tr>
                                             <tr>
                                                 <td style="width: 40%;">যাতায়াত ভাতা </td>
-                                                <td><p style="text-align:center;"> <span id="conveyance_allowance" class="text-right">{{ eng_to_bn(bn_money($inc->employee->ben_transport)) }}</span></p></td>
+                                                <td><p style="text-align:center;"> <span id="conveyance_allowance" class="text-right"> ৳ {{ eng_to_bn(bn_money($inc->employee->ben_transport)) }}</span></p></td>
                                             </tr>
                                             <tr>
                                                 <td colspan="2" style="padding: 0px;"><hr style="margin:0px;"></td>
                                             </tr>
                                             <tr>
                                                 <td nowrap style="width: 45%;"><b>সর্বমোট বেতন </b></td>
-                                                <td><p style="text-align:center;font-weight:bold;"> <span id="grand_total" style=" text-align:right !important;" >{{ eng_to_bn(bn_money($inc->current_salary+ $inc->increment_amount)) }}/=</span></p></td>
+                                                <td><p style="text-align:center;font-weight:bold;"> <span id="grand_total" style=" text-align:right !important;" > ৳ {{ eng_to_bn(bn_money($inc->current_salary+ $inc->increment_amount)) }}/=</span></p></td>
                                             </tr>
                                         </table>
                                     </div>

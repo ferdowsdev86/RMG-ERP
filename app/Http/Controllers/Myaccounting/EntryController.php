@@ -829,7 +829,7 @@ class EntryController extends Controller
                                 } else {
                                     $data['message'] = 'No IOU Data Found to Adjust!';
                                     return $data;
-                                }    
+                                }
                             }
 
                             if($iouData){

@@ -838,9 +838,9 @@ class EntryController extends Controller
 
                             EmployeeLedger::create([
                                 'employee_id' => $request->employee_id[$empp],
-                                'date' => date('Y-m-d'),
-                                'debit' => 0,
-                                'credit' => $request->credit[$empp], //$adj_amount->credit,
+                                'date' => date('Y-m-d', strtotime($request->datetime)),
+                                'debit' => $request->debit[$empp] ?? 0,
+                                'credit' => $request->credit[$empp] ?? 0, //$adj_amount->credit,
                                 'payment_type' => 'cash',
                                 'payment_details' => 'IOU Adjustment',
                                 'notes' => "IOU :: $iouData Adjustment",

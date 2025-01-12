@@ -238,8 +238,8 @@ export default {
                     from_unit_name: from_unit.hr_unit_name,
                     from_unit_address: from_unit.hr_unit_address,
                     from_unit_logo: from_unit.hr_unit_logo,
-                    to_unit_name: from_unit.hr_unit_name,
-                    to_unit_address: from_unit.hr_unit_address
+                    to_unit_name: to_unit.hr_unit_name,
+                    to_unit_address: to_unit.hr_unit_address
                 }
             });
     },

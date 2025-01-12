@@ -1731,8 +1731,7 @@ function transactionSource($item){
                 $data['model'] = $item;
                 $source = view('accounting.backend.pages.transanctionSources.commercial', $data)->render();
             }else{
-                //dd($item->source);
-                if($item->type == 'grn' || $item->type == 'grn_pms_expense'){
+                if($item->type == 'grn' || $item->type == 'pms_grn_expense'){                    
                     $model = \App\Models\PmsModels\Grn\GoodsReceivedItemStockIn::findOrFail($item->source);
                 }elseif($item->type == 'product-delivery'){
                     $model = \App\Models\PmsModels\RequisitionDeliveryItem::findOrFail($item->source);
@@ -1758,14 +1757,14 @@ function transactionSource($item){
                 }elseif($item->type == 'disposal'){
                     $model = \App\Models\FixedAssets\FixedAssetBatchItem::where('asset_code', $item->source)->first();
                 }
-                $data['model'] = $model; 
-                
+
+                $data['model'] = $model;
                 $itemType = $item->type;
-                if($item->type == 'grn_pms_expense'){
+                if($item->type == 'pms_grn_expense'){
                     $itemType = 'grn';
                 }
 
-                $source = view('accounting.backend.pages.transanctionSources.'.$itemType, $data)->render();
+                $source = view('accounting.backend.pages.transanctionSources.'.$itemType, $data)->render();                
             }
         }
     } catch (\Throwable $th) {

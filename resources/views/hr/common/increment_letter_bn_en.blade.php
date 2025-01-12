@@ -36,7 +36,11 @@
                     @php
                         $nLakh = new \App\Packages\NumberLakh\NumberLakh;
                         $promotionContent = '';
-                        $pro_head = 'মজুরী বৃদ্ধি প্রসঙ্গে।';
+                        if($inc->increment_type == 2){
+                            $pro_head = 'বাৎসরিক ইনক্রিমেন্ট প্রসংঙ্গে ।';
+                        }else{
+                            $pro_head = 'মজুরী বৃদ্ধি প্রসঙ্গে।';
+                        }
                         $pro_designation = '';
                         if(isset($inc->inc_promotion->designation_id) && $inc->inc_promotion->designation_id != ''){
                             $pro_designation = $inc->inc_promotion->designation_id;
@@ -47,9 +51,14 @@
                                 $pre_desg_name = $designation[$pre_desg]['hr_designation_name_bn']??'';
                                 $cur_desg_name = $designation[$pro_designation]['hr_designation_name_bn']??'';
                                 $promotionContent = '& promotion from '.$pre_desg_name.' to '.$cur_desg_name;
-                                $pro_head = 'বেতন ও পদোন্নতি বৃদ্ধি প্রসঙ্গে ।';
+                                if($inc->increment_type == 2){
+                                    $pro_head = 'বাৎসরিক ইনক্রিমেন্ট ও পদোন্নতি বৃদ্ধি প্রসংঙ্গে ।';
+                                }else{
+                                    $pro_head = 'বেতন ও পদোন্নতি বৃদ্ধি প্রসঙ্গে ।';
+                                }
                             }
                         }
+                        
                     @endphp
                     <table border="0" style="width: 100%;">
                         <tr>
@@ -61,25 +70,25 @@
                             <td colspan="2"><h2><strong>প্রাপক,</strong></h2></td>
                         </tr>
                         <tr>
-                            <td style="width: 20%;line-height: 20px;">নামঃ</td>
+                            <td style="width: 20%;line-height: 18px;">নামঃ</td>
                             <td id="bn_letter_name">
                                 {{ $inc->employee->hr_bn_associate_name }}
                             </td>
                         </tr>
                         <tr>
-                            <td style="width: 20%;line-height: 20px;">পদবীঃ</td>
+                            <td style="width: 20%;line-height: 18px;">পদবীঃ</td>
                             <td id="bn_letter_designation">{{ $designation[$inc->employee->as_designation_id]['hr_designation_name_bn']??'' }}</td>
                             <br> <br>
                         </tr>
                         <tr>
-                            <td style="width: 20%;line-height: 20px;">আইডি নংঃ</td>
+                            <td style="width: 20%;line-height: 18px;">আইডি নংঃ</td>
                             <td id="bn_letter_id">{{ eng_to_bn($inc->employee->associate_id) }} / {{ eng_to_bn($inc->employee->as_oracle_code) }}</td>
                             <br> <br>
                         </tr>
                         <tr>
-                            <td style="width: 20%;line-height: 20px;">সেকশনঃ</td>
+                            <td style="width: 20%;line-height: 18px;">সেকশনঃ</td>
                             <td id="bn_letter_section">{{ $section[$inc->employee->as_section_id]['hr_section_name_bn']??'' }}</td>
-                            <br> <br>
+                            <br>
                         </tr>
                     </table>
                     <h2><strong>বিষয়ঃ  {!! $pro_head !!}</strong></h2>
@@ -95,7 +104,7 @@
                         $fivePercentAmount = round($preBase*.05);
                         $fourPercentAmount = round($incAmt - $fivePercentAmount);
                     @endphp
-                    <p style="text-align: justify;line-height: 20px;">আপনার অবগতির জন্য জানানো যাইতেছে যে, <strong>গত ০৯ ডিসেম্বর ২০২৪ ইং</strong> তারিখে শ্রম ও কর্মসংস্থান মন্ত্রণলয়ে  পোশাক শিল্প সেক্টরে নিম্নতম মজুরি পূনঃ মূল্যায়ন এবং বাৎসরিক ইনক্রিমেন্ট বৃদ্ধি সংক্রান্ত বিষয়ে <strong>’’সক্ষমতা ও করনীয়’’</strong> বিষয়ক কমিটির ৫ম সভার ত্রিপক্ষীয় সিদ্ধান্ত <strong>(বার্ষিক ইনক্রিমেন্ট পাওয়ার যোগ্য তাদের সকলকে বিদ্যমান বিধান মোতাবেক ৫% এবং ত্রিপক্ষীয় কমিটির সিদ্ধান্ত মোতাবেক অতিরিক্ত ৪% অর্থাৎ ৯% হারে ইনক্রিমেন্ট প্রদান করতে হবে)</strong>, শ্রম ও কর্মসংস্থান মন্ত্রণালয়ের মজুরি বোর্ড শাখা কর্তৃক প্রকাশিত গেজেট <strong>(প্রজ্ঞাপন নং- ৪০.০০.০০০০.০১৬.৩২.০২১.১৩.৩০)</strong> এবং বাংলাদেশ পোশাক প্রস্তুতকারক ও রপ্তানীকারক সমিতি (বিজিএমইএ) কর্তৃক ৩০-১২-২০২৪ ইং তারিখে প্রকাশিত বিজ্ঞপ্তি <strong>(বিজ্ঞপ্তি নং- বিজিএ/শ্রম/২০২৪/২২২)</strong> মোতাবেক কর্তৃপক্ষ আপনার পূর্বের মজুরী <strong id="bn_prev_salary">{{ eng_to_bn(bn_money($inc->current_salary)) }}</strong>/= টাকা থেকে ৯% হারে সর্বমোট <strong id="bn_incr">{{ eng_to_bn(bn_money($inc->increment_amount)) }}/= </strong> টাকা (৫% হারে {{ eng_to_bn(bn_money($fivePercentAmount)) }} টাকা + ৪% হারে {{ eng_to_bn(bn_money($fourPercentAmount)) }} টাকা) বৃদ্ধি করেছেন। যাহা  <strong id="bn_effective_date">{{ eng_to_bn(date('d-F-Y', strtotime($inc->effective_date))) }}</strong> ইং তারিখ হইতে কার্যকর হইবে।</p>
+                    <p style="text-align: justify;line-height: 20px;">আপনার অবগতির জন্য জানানো যাইতেছে যে, <strong>গত ০৯ ডিসেম্বর ২০২৪ ইং</strong> তারিখে শ্রম ও কর্মসংস্থান মন্ত্রণালয়ে পোশাক শিল্প সেক্টরে নিম্নতম মজুরি পূনঃ মূল্যায়ন এবং বাৎসরিক ইনক্রিমেন্ট বৃদ্ধি সংক্রান্ত বিষয়ে <strong>’’সক্ষমতা ও করনীয়’’</strong> বিষয়ক কমিটির ৫ম সভার ত্রিপক্ষীয় সিদ্ধান্ত <strong>(বার্ষিক ইনক্রিমেন্ট পাওয়ার যোগ্য তাদের সকলকে বিদ্যমান বিধান মোতাবেক ৫% এবং ত্রিপক্ষীয় কমিটির সুপারিশ মোতাবেক অতিরিক্ত ৪% সহ সর্বমোট ৯% হারে ইনক্রিমেন্ট প্রদান করতে হবে)</strong>, শ্রম ও কর্মসংস্থান মন্ত্রণালয়ের মজুরি বোর্ড শাখা কর্তৃক প্রকাশিত গেজেট <strong>(প্রজ্ঞাপন নং- ৪০.০০.০০০০.০১৬.৯৯.০০৯.২৪.২০৭)</strong> এবং বাংলাদেশ পোশাক প্রস্তুতকারক ও রপ্তানীকারক সমিতি (বিজিএমইএ) কর্তৃক ৩০-১২-২০২৪ ইং তারিখে প্রকাশিত বিজ্ঞপ্তি <strong>(বিজ্ঞপ্তি নং- বিজিএ/শ্রম/২০২৪/২২২)</strong> মোতাবেক কর্তৃপক্ষ আপনার পূর্বের মজুরী <strong id="bn_prev_salary">{{ eng_to_bn(bn_money($inc->current_salary)) }}</strong>/= টাকা থেকে ৯% হারে সর্বমোট <strong id="bn_incr">{{ eng_to_bn(bn_money($inc->increment_amount)) }}/= </strong> টাকা (৫% হারে {{ eng_to_bn(bn_money($fivePercentAmount)) }} টাকা + ৪% হারে {{ eng_to_bn(bn_money($fourPercentAmount)) }} টাকা) বৃদ্ধি করেছেন। যাহা  <strong id="bn_effective_date">{{ eng_to_bn(date('d-F-Y', strtotime($inc->effective_date))) }}</strong> ইং তারিখ হইতে কার্যকর হইবে।</p>
                     @if($promotionContent != '')
                     <p style="text-align: justify;line-height: 22px;" >আরও উল্লেখ থাকে যে, আপনার বর্তমান পদবী <strong id="pre_desg_name_both">{{ $pre_desg_name }}</strong> হইতে পদবী <strong id="cur_desg_name_both">{{ $cur_desg_name }}</strong> করা হইল, যাহা <strong id="bn_effective_date_both1">{{ eng_to_bn(date('d-F-Y', strtotime($inc->effective_date))) }}</strong> তারিখ হইতে কার্যকর হইবে।</p>
                     @endif
@@ -131,7 +140,7 @@
                                     <td colspan="2" style="padding: 0px;"><hr style="margin:0px;"></td>
                                 </tr>
                                 <tr>
-                                    <td style="width: 40%;"><b>সর্বমোট বেতন </b></td>
+                                    <td nowrap style="width: 45%;"><b>সর্বমোট বেতন </b></td>
                                     <td><p style="text-align: center; font-weight:bold;"> <span id="grand_total" style=" text-align:right !important;" >{{ eng_to_bn(bn_money($inc->current_salary)) }}/=</span></p></td>
                                 </tr>
                                 
@@ -190,7 +199,7 @@
                                     <td colspan="2" style="padding: 0px;"><hr style="margin:0px;"></td>
                                 </tr>
                                 <tr>
-                                    <td style="width: 40%;"><b>সর্বমোট বেতন </b></td>
+                                    <td nowrap style="width: 45%;"><b>সর্বমোট বেতন </b></td>
                                     <td><p style="text-align:center;font-weight:bold;"> <span id="grand_total" style=" text-align:right !important;" >{{ eng_to_bn(bn_money($inc->current_salary+ $inc->increment_amount)) }}/=</span></p></td>
                                 </tr>
                             </table>
@@ -249,10 +258,10 @@
                     <p>&nbsp;</p>
                     <p>আপনার বেতনভাতা ও অন্যান্য সুযোগ-সুবিধাদি বর্তমান নিয়ম অনুযায়ী বলবৎ থাকিবে।</p>
                     <p> কর্তৃপক্ষ আশা করে, ভবিষ্যতে আপনি কর্মক্ষেত্রে আরও বেশি দায়িত্বশীল হবেন ও সাথে সাথে কারখানার উন্নয়নে অগ্রণী ভূমিকা পালন করবেন। </p>
-                    <br><br>
-                    <h2><strong>ধন্যবাদান্তে</strong></h2>
                     <br>
-                    <br>
+                    <h2 style="line-height: 16px;text-align: justify;"><strong>ধন্যবাদান্তে,</strong></h2>
+                    <h4 style="line-height: 16px;text-align: justify;">{{ $unit[$inc->employee->as_unit_id]['hr_unit_name_bn'] }} এর পক্ষ্যে</h4>
+                    
                     @if($inc->employee->as_emp_type_id == 3)
                         @php
                             $signature = $unit[$inc->employee->as_unit_id]['hr_unit_authorized_signature2']??'';
@@ -287,7 +296,17 @@
                     <br>
                     <p>অনুলিপিঃ</p>
                     <p>১। মানব সম্পদ ব্যবস্থাপনা বিভাগ</p>
-                    <p>২। ব্যাক্তিগত নথি</p>
+                    <p>২। ব্যক্তিগত নথি</p>
+                    <br>
+                    <div class="footer_section">
+                        <div style="width:80%; float:left;">
+                            <p>আমি অত্র পত্র পাঠ করিয়া ও অবগত হইয়া এই পত্রের ১ টি কপি গ্রহণ করিয়া স্বাক্ষর করিলাম।</p>
+                        </div>
+                        <div style="width:20%; float:left;text-align:center;">
+                            ------------------------
+                            <p style="text-align:center;">শ্রমিকের স্বাক্ষর</p>
+                        </div>
+                    </div>
                 </div>
                 @endforeach
 

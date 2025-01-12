@@ -1721,7 +1721,7 @@ function saveCheque($bank_account_id, $entry_id, $supplier_ledger_id = 0, $datet
 }
 
 function transactionSource($item){
-    // dd($item->type);
+    //dd($item->type);
     $source = '';
     try{
         if(isset($item->type) && !empty($item->type)){
@@ -1731,7 +1731,8 @@ function transactionSource($item){
                 $data['model'] = $item;
                 $source = view('accounting.backend.pages.transanctionSources.commercial', $data)->render();
             }else{
-                if($item->type == 'grn'){
+                //dd($item->source);
+                if($item->type == 'grn' || $item->type == 'grn_pms_expense'){
                     $model = \App\Models\PmsModels\Grn\GoodsReceivedItemStockIn::findOrFail($item->source);
                 }elseif($item->type == 'product-delivery'){
                     $model = \App\Models\PmsModels\RequisitionDeliveryItem::findOrFail($item->source);
@@ -1757,8 +1758,14 @@ function transactionSource($item){
                 }elseif($item->type == 'disposal'){
                     $model = \App\Models\FixedAssets\FixedAssetBatchItem::where('asset_code', $item->source)->first();
                 }
-                $data['model'] = $model;
-                $source = view('accounting.backend.pages.transanctionSources.'.$item->type, $data)->render();
+                $data['model'] = $model; 
+                
+                $itemType = $item->type;
+                if($item->type == 'grn_pms_expense'){
+                    $itemType = 'grn';
+                }
+
+                $source = view('accounting.backend.pages.transanctionSources.'.$itemType, $data)->render();
             }
         }
     } catch (\Throwable $th) {

@@ -181,7 +181,9 @@ class EntryController extends Controller
     }
 
     public function unit2entries(){
-        $qry = EntryItem::whereNull('unit_id')->latest()->get(['id', 'cost_centre_id', 'entry_id']);
+        $qry = EntryItem::where(function($q){
+            $q->whereNull('unit_id')->orWhere('unit_id', 0);
+        })->latest()->get(['id', 'cost_centre_id', 'entry_id']);
         $effected_rows = 0;
         foreach($qry as $ftc){
             if($ftc->cost_centre_id){
@@ -748,8 +750,6 @@ class EntryController extends Controller
             $entry = saveLedgerEntries($entryType->id, $request->datetime, 1, $request->number, $request->notes, $items, getExchangeRates($request->currency_id, date('Y-m-d', strtotime($request->datetime)), date('H:i:s', strtotime($request->datetime)))['rate']->id, 1, $request->advance_category_id, $is_manual, $company->id,$optional_data);
 
             if(isset($entry['success']) && $entry['success']){
-
-
                 if(isset($request->form_type) && $request->form_type == 'with_po'){
                     $purchaseOrder = PurchaseOrder::findOrFail($request->purchase_order_id);
                     $payment = SupplierPayment::create([
@@ -826,10 +826,11 @@ class EntryController extends Controller
                                     $data['message'] = "IOU amount $iouAmount not enough to adjust bill!";
                                     return $data;
                                 }
-                            }else{
-                                $data['message'] = 'No IOU Data Found to Adjust!';
-                                return $data;
                             }
+                            //else{
+                            //     $data['message'] = 'No IOU Data Found to Adjust!';
+                            //     return $data;
+                            //}
 
                             $adj_amount = Entry::find($entry['entry']->id);
                             $adj_amount->notes = $adj_amount->notes ? $adj_amount->notes.", IOU :: $iouData Adjustment" : $adj_amount->notes;
@@ -839,7 +840,7 @@ class EntryController extends Controller
                                 'employee_id' => $request->employee_id[$empp],
                                 'date' => date('Y-m-d'),
                                 'debit' => 0,
-                                'credit' => $adj_amount->credit,
+                                'credit' => $request->credit[$empp], //$adj_amount->credit,
                                 'payment_type' => 'cash',
                                 'payment_details' => 'IOU Adjustment',
                                 'notes' => "IOU :: $iouData Adjustment",

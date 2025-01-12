@@ -89,12 +89,17 @@
                                                     {{ Form::select('files', $singleFiles, 1, ['placeholder'=>'Select File', 'class'=>'form-control capitalize select-search ind_file', 'id'=>'files1', 'required']) }}
                                                       <label for="files1">File</label>
                                                     </div>
+                                                    <div id="inc_month_ind" class="form-group has-float-label has-required hide">
+                                                        <input type="month" id="inc_month_indi" name="year_month" placeholder=" Month-Year" required="required" value="{{ date('Y-m', strtotime('-1 month')) }}" max="{{ date('Y-m') }}" autocomplete="off" class="report_date form-control month-report"> 
+                                                        <label for="inc_month_indi">Month</label>
+                                                    </div>
                                                     
                                                 </div>
+                                                
                                                 <div class="col-sm-2">
                                                     <div id="print_date_ind" class="form-group has-float-label hide">
-                                                          <input type="date" class=" form-control" id="print_date_ind" name="report_print_date"  value="{{date('Y-m-d')}}" autocomplete="off" />
-                                                          <label for="print_date_ind">Report Print Date</label>
+                                                        <input type="date" class=" form-control" id="print_date_indi" name="report_print_date"  value="{{date('Y-m-d')}}" autocomplete="off" />
+                                                        <label for="print_date_indi">Report Print Date</label>
                                                     </div>
                                                 </div>
                                                 <div class="col-sm-2">
@@ -221,7 +226,7 @@
                                                 </div>
                                                 <div id="month-section" class="hide">
                                                     <div class="form-group has-float-label has-required">
-                                                        <input type="month" id="yearMonth" name="year_month" placeholder=" Month-Year" required="required" value="{{ date('Y-m') }}" max="{{ date('Y-m') }}" autocomplete="off" class="report_date form-control month-report"> 
+                                                        <input type="month" id="yearMonth" name="year_month" placeholder=" Month-Year" required="required" value="{{ date('Y-m', strtotime('-1 month')) }}" max="{{ date('Y-m') }}" autocomplete="off" class="report_date form-control month-report"> 
                                                         <label for="yearMonth">Month</label>
                                                     </div>
                                                 </div>
@@ -351,10 +356,15 @@
     $(document).on('change', '.ind_file', function(event) {
         event.preventDefault();
         var type = $(this).val();
-        if(type == 'wages_adjustment'){
+        if(type == 'wages_adjustment' || type == 'increment'){
             $("#print_date_ind").removeClass('hide');
         }else{
             $("#print_date_ind").addClass('hide');
+        }
+        if(type == 'increment'){
+            $("#inc_month_ind").removeClass('hide');
+        }else{
+            $("#inc_month_ind").addClass('hide');
         }
     });
 

@@ -29,6 +29,7 @@ class FileController extends Controller
 	        ];
 	    if(auth()->user()->can('Increment List')){
         	$type['wages_adjustment'] = 'Wages Adjustment';
+        	$type['increment'] = 'Increment';
         }
         $data['files'] = $type;
         if(auth()->user()->can('Increment List')){

@@ -144,6 +144,8 @@ class LedgerStatementController extends Controller
         $cashiers = User::role('Cashier')->get();
         $from = request()->has('from') ? request()->from : date('Y-m-01');
         $to = request()->has('to') ? request()->to : date('Y-m-t');
+        $fdt = request()->has('fdt') ? request()->fdt : date('Y-m-t');
+        $tdt = request()->has('tdt') ? request()->tdt : date('Y-m-t');
         $employee_id = request()->has('employee_id') ? request()->employee_id : '';
         $coa_id = request()->has('coa_id') ? request()->coa_id : '';
         $coa_ids = request()->has('coa_ids') ? request()->coa_ids : '';
@@ -164,21 +166,23 @@ class LedgerStatementController extends Controller
                 }
             }
 
-            $data['date'] = 'From '. date('M d, Y', strtotime($from)).' to '.date('M d, Y', strtotime($to));
-            $data['from'] = $from;
-            $data['to'] = $to;
+            $data['date'] = 'From '. date('M d, Y', strtotime($fdt)).' to '.date('M d, Y', strtotime($tdt));
+            $data['from'] = $fdt;
+            $data['to'] = $tdt;
+            //return $data;
             $data['qry'] = DB::table('pms.entries as e')
             ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
             ->join('pms.chart_of_accounts as coa', 'coa.id', 'ei.chart_of_account_id')
+            ->join('users as u', 'u.id', 'e.prepared_by')
             ->select(
-                'coa.name as coa',
+                'u.name as coa',
                 DB::raw("sum(case when ei.debit_credit = 'D' then amount else 0 end) as dr"),
                 DB::raw("sum(case when ei.debit_credit = 'C' then amount else 0 end) as cr")
             )
             ->where('ei.amount', '>', 0)
-            ->whereBetween('e.date', [$from, $to])
+            ->whereBetween('e.date', [$fdt, $tdt])
             ->whereIn('ei.chart_of_account_id', $acps)
-            ->groupBy('ei.chart_of_account_id')
+            ->groupBy('e.created_by')
             ->get();
 
             if(request()->has('pdf')){
@@ -312,7 +316,7 @@ class LedgerStatementController extends Controller
 
     public function index()
     {
-        $title = 'Report - Ledger Statement';
+        $title = 'Ledger Statement - Report';
 
         $chart_of_account_id = request()->has('chart_of_account_id') ? request()->get('chart_of_account_id') : 0;
         $hr_unit_id = request()->has('hr_unit_id') ? request()->get('hr_unit_id') : 0;
@@ -343,9 +347,9 @@ class LedgerStatementController extends Controller
             $opBalances = DB::table('hr_unit as u')
             ->join('pms.entries as e','e.unit_id', 'u.hr_unit_id')
             ->join('pms.entry_items as ei','ei.entry_id', 'e.id')
-            ->select('u.hr_unit_short_name as unit', 'u.hr_unit_id as unit_id')
+            ->select('u.hr_unit_short_name as unit', 'u.hr_unit_name as unit_full_name', 'u.hr_unit_id as unit_id')
             ->selectRaw('SUM(CASE WHEN ei.debit_credit = "D" THEN ei.amount ELSE -ei.amount END) as opening_balance')
-            ->where('e.date', '<', $from)
+            ->where('e.date', '<=', $from)
             ->where('e.date', '>=', '2024-11-01')
             ->whereIn('e.unit_id', $hr_unit_id)
             ->groupBy('e.unit_id')
@@ -450,6 +454,7 @@ class LedgerStatementController extends Controller
                         'unit' => $opBalance->unit,
                         'unit_id' => $opBalance->unit_id,
                         'op_balance' => $opBalance->opening_balance,
+                        'unit_full_name' => $opBalance->unit_full_name,
                         'op_bal' => $op_bal,
                         'entries' => $unit_entries,
                         'total_debit' => $total_debit,
@@ -494,7 +499,7 @@ class LedgerStatementController extends Controller
             //return $data;
 
             if(request()->has('report_type') && request()->get('report_type') == 'pdf'){
-                return viewMPDF('accounting.backend.pages.reports.ledgerStatements.pdf', $data, $title, $title, 'a4', 'L');
+                return viewMPDF('accounting.backend.pages.reports.ledgerStatements.pdf', $data, $title, $title, 'a4', 'P');
             }
 
             if(request()->has('report_type') && request()->get('report_type') == 'report'){

@@ -82,6 +82,7 @@
 @section('page-script')
 @include('yajra.js')
 <script>
+$('body').addClass('sidebar-main-menu');
 function showGRNPODetails(element) {
     var modalTitle = element.attr('data-title');
     $.ajax({

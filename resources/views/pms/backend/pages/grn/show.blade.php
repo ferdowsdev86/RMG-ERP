@@ -33,7 +33,7 @@
                 </div>
                 <div class="col-4">
                     <ul class="list-unstyled mb0 pull-right">
-                        <li><strong>{{__('Date')}} :</strong> {{date('d-m-Y',strtotime($grn->received_date))}}</li>
+                        <li><strong>{{__('Date')}} :</strong> {{date('d-M-Y',strtotime($grn->created_at))}}</li>
                         <li><strong>{{__('Gate In No')}}:</strong> {{$grn->reference_no}}</li>
                         <li><strong>{{__('Challan No.')}}:</strong> {{$grn->challan}}</li>
                         <li><strong>{{__('Challan Qty.')}}:</strong> {{$grn->relGoodsReceivedItems->sum('challan_qty')}}</li>

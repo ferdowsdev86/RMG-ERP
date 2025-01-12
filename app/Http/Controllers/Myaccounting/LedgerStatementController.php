@@ -349,7 +349,7 @@ class LedgerStatementController extends Controller
             ->join('pms.entry_items as ei','ei.entry_id', 'e.id')
             ->select('u.hr_unit_short_name as unit', 'u.hr_unit_name as unit_full_name', 'u.hr_unit_id as unit_id')
             ->selectRaw('SUM(CASE WHEN ei.debit_credit = "D" THEN ei.amount ELSE -ei.amount END) as opening_balance')
-            ->where('e.date', '<', $from)
+            ->where('e.date', '<=', $from)
             ->where('e.date', '>=', '2024-11-01')
             ->whereIn('e.unit_id', $hr_unit_id)
             ->groupBy('e.unit_id')

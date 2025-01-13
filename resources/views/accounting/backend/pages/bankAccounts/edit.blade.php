@@ -80,7 +80,7 @@
                                                 <div class="input-group input-group-md mb-3 d-">
                                                     <select name="type" id="type" class="form-control rounded">
                                                         @foreach(bankAccountTypes() as $key => $type)
-                                                        <option value="{{ $key }}" {{ $bankAccount->type == $key ? : 'selected' }}>{{ $type['name'] }}</option>
+                                                        <option value="{{ $key }}" {{ $bankAccount->type == $key ? 'selected' : '' }}>{{ $type['name'] }}</option>
                                                         @endforeach
                                                     </select>
                                                 </div>

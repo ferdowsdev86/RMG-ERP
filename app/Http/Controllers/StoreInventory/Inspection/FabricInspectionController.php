@@ -2007,32 +2007,67 @@ class FabricInspectionController extends Controller
 
     public function additional_info_update(Request $request)
     {
+        $requestCollection = collect($request->all());
+        // dd($requestCollection['gate_in_id']);
+        $colorLibs = DB::table("mr_material_color")->whereIn('clr_id', $requestCollection['ref_clr_id'])->get()->keyBy('clr_id');
+        // dd($colorLibs);
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            DB::table('mbm_store_inventory.st_inspection_fabric_additional_info')->updateOrInsert(
-                [
-                    'gate_in_id' => $request->gate_in_id ?? null,
-                    'ref_clr_name' => $request->ref_clr_name ?? null,
-                    'reference_clr_id' => $request->reference_clr_id ?? null,
-                    'reference_clr_code' => $request->reference_clr_code ?? null,
-                    'stl_id' => $request->stl_id ?? null,
-                ],
-                [
-                    'garments_qty' => $request->additional_info_input['garments_qty'],
-                    'group_qty' => $request->additional_info_input['group_qty'],
-                    'ex_factory_dt' => $request->additional_info_input['ex_factory_dt'],
-                    'season' => $request->additional_info_input['season'],
-                    'pc9_or_style' => $request->additional_info_input['pc9_or_style'],
-                    'wash_detail' => $request->additional_info_input['wash_detail'],
-                    'fabric_content' => $request->additional_info_input['fabric_content'],
-                    'fabric_stretchability' => $request->additional_info_input['fabric_stretchability'],
-                    'fabric_weight' => $request->additional_info_input['fabric_weight'],
-                    'measurement_complete_dt' => $request->additional_info_input['measurement_complete_dt'],
+            foreach($requestCollection['gate_in_id'] as $key => $value) {
+                // DB::table('mbm_store_inventory.st_inspection_fabric_additional_info')->updateOrInsert(
+                //     [
+                //         'gate_in_id' => $value ?? null,
+                //         // 'ref_clr_name' => $request->ref_clr_name ?? null,
+                //         'reference_clr_id' => $requestCollection['ref_clr_id'][$key] ?? null,
+                //         // 'reference_clr_code' => $request->reference_clr_code ?? null,
+                //         // 'stl_id' => $request->stl_id ?? null,
+                //         'art_id' => $requestCollection['art_id'][$key] ?? null,
+                //     ],
+                //     [
+                //         'garments_qty' => $request->additional_info_input['garments_qty'],
+                //         'group_qty' => $request->additional_info_input['group_qty'],
+                //         'ex_factory_dt' => $request->additional_info_input['ex_factory_dt'],
+                //         'season' => $request->additional_info_input['season'],
+                //         'pc9_or_style' => $request->additional_info_input['pc9_or_style'],
+                //         'wash_detail' => $request->additional_info_input['wash_detail'],
+                //         'fabric_content' => $request->additional_info_input['fabric_content'],
+                //         'fabric_stretchability' => $request->additional_info_input['fabric_stretchability'],
+                //         'fabric_weight' => $request->additional_info_input['fabric_weight'],
+                //         'measurement_complete_dt' => $request->additional_info_input['measurement_complete_dt'],
+    
+                //         'created_by' => auth()->user()->id,
+                //     ]
+                // );
 
-                    'created_by' => auth()->user()->id,
-                ]
-            );
+                DB::table('mbm_store_inventory.st_inspection_fabric_additional_info')->updateOrInsert(
+                    [
+                        'gate_in_id' => $value ?? null,
+                        'reference_clr_id' => $requestCollection['ref_clr_id'][$key] ?? null,
+                        'art_id' => $requestCollection['art_id'][$key] ?? null,
+                    ],
+                    array_merge(
+                        [
+                            'ref_clr_name' => $colorLibs[$requestCollection['ref_clr_id'][$key]]->clr_name ?? null,
+                            'garments_qty' => $request->additional_info_input['garments_qty'],
+                            'group_qty' => $request->additional_info_input['group_qty'],
+                            'ex_factory_dt' => $request->additional_info_input['ex_factory_dt'],
+                            'season' => $request->additional_info_input['season'],
+                            'pc9_or_style' => $request->additional_info_input['pc9_or_style'],
+                            'wash_detail' => $request->additional_info_input['wash_detail'],
+                            'fabric_content' => $request->additional_info_input['fabric_content'],
+                            'fabric_stretchability' => $request->additional_info_input['fabric_stretchability'],
+                            'fabric_weight' => $request->additional_info_input['fabric_weight'],
+                            'measurement_complete_dt' => $request->additional_info_input['measurement_complete_dt'],
+                        ],
+                        [
+                            // Always update `updated_by`, set `created_by` only if inserting
+                            'created_by' => DB::raw("IFNULL(created_by, " . auth()->user()->id . ")"),
+                            'updated_by' => auth()->user()->id,
+                        ]
+                    )
+                );
+            }
 
             $data['type'] = 'success';
             $data['message'] = 'Successfully Updated Additional Info';
@@ -2104,17 +2139,22 @@ class FabricInspectionController extends Controller
 
     public function additional_info_get(Request $request)
     {
+        $requestCollection = collect($request->all());
+
         $data['type'] = 'error';
         try {
+            DB::enableQueryLog();
             $query = DB::table('mbm_store_inventory.st_inspection_fabric_additional_info');
             $query->select("garments_qty", "group_qty", "ex_factory_dt", "season", "pc9_or_style", "wash_detail", "fabric_content", "fabric_stretchability", "fabric_weight", "measurement_complete_dt");
-            $query = $query->where('gate_in_id', $request->gate_in_id);
+            $query = $query->whereIn('gate_in_id', $requestCollection['gate_in_id']);
             
-            if ($request->has($request->reference_clr_id)) {
-                $query = $query->where('reference_clr_id', $request->reference_clr_id);
-            }
+            // if ($request->has($clrs)) {
+                $query = $query->whereIn('reference_clr_id', $requestCollection['ref_clr_id']);
+            // }
+
+            $query = $query->whereIn('art_id', $requestCollection['art_id']);
             
-            $data['value'] = $query->where('art_id', $request->art_id)->first();
+            $data['value'] = $query->first();
 
             $data['type'] = 'success';
             

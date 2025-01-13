@@ -252,7 +252,8 @@ class BillTrackingService
                         'details' => $json_details,
                         'subject_id' => $billReceive->id,
                         'subject_type' => 'Bill Settlement',
-                        'unit_id' => $billReceive->unit_id
+                        'unit_id' => $billReceive->unit_id,
+                        'random_code' => isset($request->random_code) ? $request->random_code : ""
                     ];
 
                     $item_data = [];
@@ -343,6 +344,7 @@ class BillTrackingService
                     if($journal['success'] == true)
                     {
                         $data['status'] = true;
+                        $data['random_code'] = $journal['random_code'];
                         $data['entry'] = $journal['entry'];
                         $vat_tax_item = [];
                         if($vat_amount > 0 || $tax_amount > 0)
@@ -520,7 +522,8 @@ class BillTrackingService
                     ],
                     'subject_id' => $billReceive->supplier_id,
                     'subject_type' => 'courier-bill-payment',
-                    'unit_id' => $billReceive->unit_id
+                    'unit_id' => $billReceive->unit_id,
+                    'random_code' => isset($request->random_code) ? $request->random_code : ""
                 ];
 
                 $items[] = [
@@ -569,6 +572,8 @@ class BillTrackingService
                     ];
 
                     $this->financeService->saveSupplierLedger($supplier_ledger, 4);
+
+                    $data['random_code'] = $journal['random_code'];
                 }
 
                 $debit_acc_id = $courier->payable_account_id;
@@ -642,6 +647,7 @@ class BillTrackingService
                         'details' => $json_details,
                         'subject_id' => $billReceive->id,
                         'subject_type' => 'Bill Vat & Tax',
+                        'random_code' => isset($request->random_code) ? $request->random_code : ""
                     ];
                     $debitSum = number_format(collect($vat_tax_item)->sum('debit'), 2, '.', '');
                     $creditSum = number_format(collect($vat_tax_item)->sum('credit'), 2, '.', '');
@@ -654,6 +660,7 @@ class BillTrackingService
                     $vat_tax_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Vat & Tax', $vat_tax_item,  $exchangeRateId , 0, 0, 0, 0, $json_data);//LS = Loan Settlement
                     $data['vat_tax_entry'] = $vat_tax_journal['entry'];
                     $data['entry'] = $vat_tax_journal['entry'];
+                    $data['random_code'] = $vat_tax_journal['random_code'];
                 }
 
                 BillReceive::find($billReceive->id)->update([
@@ -716,7 +723,8 @@ class BillTrackingService
                         'details' => $json_details,
                         'subject_id' => $billReceive->id,
                         'subject_type' => 'Bill Settlement',
-                        'unit_id' => $billReceive->unit_id
+                        'unit_id' => $billReceive->unit_id,
+                        'random_code' => isset($request->random_code) ? $request->random_code : ""
                     ];
 
                     $item_data = [];
@@ -813,6 +821,7 @@ class BillTrackingService
 
                     $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement', $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);
                     $data['entry'] = $journal['entry'];
+                    $data['random_code'] = $journal['random_code'];
                     $vat_tax_item = [];
                     if($vat_amount > 0 || $tax_amount > 0)
                     {
@@ -898,7 +907,7 @@ class BillTrackingService
                         }
                         $vat_tax_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Vat & Tax', $vat_tax_item,  $exchangeRateId , 0, 0, 0, 0, $json_data);//LS = Loan Settlement
                         $data['vat_tax_entry'] = $vat_tax_journal['entry'];
-
+                        $data['random_code'] = $vat_tax_journal['random_code'];
                     }
 
                     if($billReceive->supplier_id || $get_employee_id)
@@ -1013,6 +1022,7 @@ class BillTrackingService
                     {
                         $data['status'] = true;
                         $data['entry'] = $journal['entry'];
+                        $data['random_code'] = $journal['random_code'];
                     }else{
                         $data['message'] = 'Failed!';
                     }
@@ -1768,6 +1778,7 @@ class BillTrackingService
                     {
                         $data['status'] = true;
                         $data['entry'] = $journal['entry'];
+                        $data['random_code'] = $journal['random_code'];
                     }else{
                         $data['message'] = 'Failed!';
                     }
@@ -2306,6 +2317,8 @@ class BillTrackingService
             $journal_entries = [];
             $journal_vat_tax_entries = [];
             $entry_ids = [];
+            $last_random_code = "";
+            //dd($request->all());
             foreach ($request->bills as $key => $bill) {
                 $item_data = [];
 
@@ -2400,14 +2413,18 @@ class BillTrackingService
                     ],
                     'subject_id' => $bill['id'],
                     'subject_type' => 'service-bill-supplier-payment',
-                    'unit_id' => $unit_id
+                    'unit_id' => $unit_id,
+                    'random_code' => isset($request->random_code) ? $request->random_code.'-'.$bill['id'] : ""
                 ];
+
                 if($exchange_rate > 1){
                     $json_data->details[] =  ['key'=> 'AMOUNT','value'=> $currency_code.' '.$invoice_amount];
                     $json_data->details[] =  ['key'=> 'EXCHANGE RATE','value'=> $exchange_rate];
                 }
 
+                //dd($json_data);
                 $journal = $this->financeService->saveLedgerEntries(4, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement', $item_data,  $exchange_rate_id , 0, 0, 0, 0, $json_data);
+                
                 if($journal['success'] == true){
                     $entry_ids[] = $journal['entry']->id;
                     $journal_entries[] = $journal['entry'];
@@ -2415,6 +2432,8 @@ class BillTrackingService
                         'entry_id' => $journal['entry']->id,
                         'code' => $journal['entry']->code
                     ];
+                    
+                    $last_random_code = $journal['random_code'];
 
                     $supplier_explode = explode('_',$request->supplier_id);
                     $supplier_ledger = (object)[
@@ -2433,7 +2452,7 @@ class BillTrackingService
                     ];
                     $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,$supplier_explode[1]);
                 }
-
+                
                 //vat tax journal
                 $vat_amount = number_format($bill['vat_amount'] * $exchange_rate,2,'.','');
                 $total_vat_amount += $vat_amount;
@@ -2448,7 +2467,7 @@ class BillTrackingService
                     $vat_acc_id  = $default_coa['vat_payable'];
                     $tax_acc_id  = $default_coa['tax_payable'];
                     $vat_tax_item = [];
-                    $vat_tax_details = [
+                    $vat_tax_details = (object) [
                         'source_point' => 'BILL VAT & TAX',
                         'show_json_data' => 1,
                         'details' => [
@@ -2513,8 +2532,7 @@ class BillTrackingService
                         return $data;
                     }
 
-                    $vat_tax_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Vat & Tax', $vat_tax_item,  $exchange_rate_id , 0, 0, 0, 0, $json_data);
-
+                    $vat_tax_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Vat & Tax', $vat_tax_item,  $exchange_rate_id , 0, 0, 0, 0, $vat_tax_details);
                     if($vat_tax_journal['success'] == true)
                     {
                         $journal_vat_tax_entries[] = $vat_tax_journal['entry'];
@@ -2548,6 +2566,7 @@ class BillTrackingService
             $data['vat_tax_entry'] = [];
             $data['journal_ids'] = $journal_ids;
             $data['entry_ids'] = $entry_ids;
+            $data['random_code'] = $last_random_code;
 
             if(isset($journal_vat_tax_entries[0])){
                 $data['vat_tax_entry'] = $journal_vat_tax_entries;

@@ -2275,8 +2275,7 @@ class BillTrackingService
                 $credit_account_id = $supplier->payable_account_id;
                 $stype = 1;
             }elseif ($billType->supplier_type == 2) {
-
-                if($billReceive->tr_bill_type->ledger_type == 1)
+                if(optional($billReceive->tr_bill_type)->ledger_type == 1)
                 {
                     $transport_supplier = TrVehicle::with('supplier')->findOrFail($billReceive->supplier_id);
                     $supplier_name = $transport_supplier->supplier->name.' ('.$transport_supplier->vehicle_no.')';

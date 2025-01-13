@@ -57,10 +57,10 @@ class BankAcceptanceEntryController extends Controller
 
             $data['is_admin'] = auth()->user()->hasRole('Super Admin');
             $data['bank_accounts'] = DB::table('pms.bank_accounts')
-            ->whereIn('bat_id',[1,2,3])
+            ->whereIn('bat_id',[1,2,3,4])
             ->whereNotNull('bank_id')
             ->selectRaw("id,bank_id,bank_name, CONCAT(LEFT(number, 3), REPEAT('X', LENGTH(number) - 6), RIGHT(number, 3)) as account_number,
-            bat_id,unit_id,chart_of_account_id as coa_id,CONCAT_WS('_',bank_id,unit_id) as bank_unit")
+            CASE WHEN bat_id = 4 THEN 3 ELSE bat_id END as bat_id,unit_id,chart_of_account_id as coa_id,CONCAT_WS('_',bank_id,unit_id) as bank_unit")
             ->get()
             ->groupBy('bank_unit')
             ->toArray();

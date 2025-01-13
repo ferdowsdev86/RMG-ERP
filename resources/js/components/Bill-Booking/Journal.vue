@@ -45,7 +45,7 @@
 
                                             <li class="nav-item" v-for="(entry,i) in journal" :key="i">
                                                 <a class="nav-link" :class="i == 0 ? 'active' : ''" :id="`journal${i}-tab`" data-toggle="tab"
-                                                :href="`#journal${i}`" role="tab" :aria-controls="`journal${i}`" aria-selected="true">{{ entry.subject_type }}</a>
+                                                :href="`#journal${i}`" role="tab" :aria-controls="`journal${i}`" aria-selected="true">{{ types[entry.entry_type_id] }} Voucher</a>
                                             </li>
 
                                         </ul>
@@ -54,9 +54,6 @@
                                         <div class="tab-content" id="myTabContent">
                                             <template v-for="(entry,i) in journal">
                                                 <div class="tab-pane fade" :key="i" :class="i == 0 ? 'show active' : ''" :id="`journal${i}`" role="tabpanel" :aria-labelledby="`journal${i}-tab`">
-
-
-
                                                     <table class="table table-borderless" :key="i+'_1'">
                                                         <tbody>
                                                             <tr>
@@ -192,6 +189,7 @@ export default {
         return {
             loader:false,
             journal:[],
+            types:{ 3: 'Receipt', 4: 'Payment', 5: 'Journal' }
         };
     },
     props: ["item","units"],

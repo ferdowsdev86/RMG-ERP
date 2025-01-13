@@ -607,6 +607,7 @@ class AttendanceRepository
 
 		return collect($this->employees)->map(function($q) use ($present, $absent, $leave, $holiday, $untraced){
 				// update area
+				$q->area_id = (int)$q->as_area_id;
 				if($q->as_area_id == 1){
 					$q->as_area_id = 'Office';
 				}else if($q->as_area_id == 2){
@@ -656,6 +657,7 @@ class AttendanceRepository
 
 		return collect($this->employees)->map(function($q) use ($present, $absent, $leave, $holiday, $untraced){
 				// update area
+				$q->area_id = (int)$q->as_area_id;
 				if($q->as_area_id == 1){
 					$q->as_area_id = 'Office';
 				}else if($q->as_area_id == 2){
@@ -752,7 +754,7 @@ class AttendanceRepository
 	protected function makeGroupedAttendanceBySubsection($att)
 	{
 		return collect($att)->map(function($ot){
-				return collect($ot)->sortBy('as_area_id')->groupBy('as_area_id', true)
+				return collect($ot)->sortBy('area_id')->groupBy('as_area_id', true)
 					->map(function($area){
 						// group by department
 						return collect($area)->sortBy('as_department_id')

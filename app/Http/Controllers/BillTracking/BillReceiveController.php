@@ -1432,8 +1432,8 @@ class BillReceiveController extends Controller
                     'subject_type' => 'App\Models\Commercial\CFImportBillMaster',
                     'exchange_rate' => $input->exchange_rate,
                     'remarks' => $input->remarks,
-                    'supplier_id' => $input->cnf_agent_id,
-                    'supplier_type'=> $input->cnf_agent_id ? 'App\Models\Commercial\Setup\CnfAgent' : '',
+                    'supplier_id' => $input->type == 'Internal' ? null : $input->cnf_agent_id,
+                    'supplier_type'=> $input->type == 'Internal' ? null : ($input->cnf_agent_id ? 'App\Models\Commercial\Setup\CnfAgent' : ''),
                     'status' => 0
                 ];
 

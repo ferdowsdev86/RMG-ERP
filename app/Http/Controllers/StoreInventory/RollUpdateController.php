@@ -1690,6 +1690,7 @@ class RollUpdateController extends Controller
                 // 'f.inv_yds * 0.9144 as inv_mtr',
                 'o.order_code',
                 'f.order_id',
+                'f.gi_order_id',
                 'g.inv_no',
                 's.sup_name',
                 'b.b_name',
@@ -2007,6 +2008,12 @@ class RollUpdateController extends Controller
         $orderIdList = $data['inspection_data']->pluck('order_id')->unique()->values()->toArray();
 
         $orderIdList = null_clean_array($orderIdList);
+        if (count($orderIdList) == 0) {
+            $orderIdList = $data['inspection_data']->pluck('gi_order_id')->unique()->values()->toArray();
+
+            $orderIdList = null_clean_array($orderIdList);
+        }
+        // dd($orderIdList);
 
         // $orderIdList = collect($request->order_clr_info)->pluck('order_id')->unique()->toArray();
         // $orderFromDB = DB::table('mr_order_entry')->select('order_id', 'order_delivery_date')->whereIN('order_id', $orderIdList)->get()->keyBy('order_id')->toArray();
@@ -2051,6 +2058,8 @@ class RollUpdateController extends Controller
                 $data['orders'][] = $order_clr_info[$orderId]['order_code'];
             });
         });
+
+        // dd($poData);
 
         $data['orders'] = implode(', ', null_clean_array(array_unique($data['orders'])));
 

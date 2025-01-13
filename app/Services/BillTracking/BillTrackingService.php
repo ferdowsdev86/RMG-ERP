@@ -506,130 +506,6 @@ class BillTrackingService
                 }else{
                     $data['message'] = 'No Insurance Data Found!';
                 }
-            }elseif ($billReceive->bill_receive_type == 22 && $billReceive->subject->type == 'Internal') {
-
-                $import_bill_master = $billReceive->subject;
-                $import_bill_child  = DB::table('mbmcomm.cf_import_bill_child')
-                ->selectRaw("id,bill_master_id,imp_bill_type_id,amount")
-                ->where('bill_master_id',$billReceive->subject_id)
-                ->get();
-
-                $bill_types = collect(DB::table('mbmcomm.import_bill_category_types as ibct')
-                ->join('pms.chart_of_accounts as coa','ibct.coa_id','coa.id')
-                ->join('pms.chart_of_accounts as pcoa','ibct.payable_coa_id','pcoa.id')
-                ->select('ibct.id','ibct.type_name as name','ibct.coa_id','ibct.payable_coa_id',DB::raw("null as amount"),DB::raw("CONCAT(CONCAT(pcoa.name,' [',pcoa.code),']') as payable_name"))
-                ->where('ibct.provision_status',1)
-                ->get())->map(function($q) use ($import_bill_master,$import_bill_child){
-                    if($q->id == 63)
-                    {
-                        $q->amount = $import_bill_master->total_micellaneous_cost;
-                    }else{
-                        $import_bill = collect($import_bill_child)->where('imp_bill_type_id',$q->id);
-                        $q->amount = $import_bill->count() > 0 ? $import_bill->first()->amount : 0;
-                    }
-                    if($q->amount > 0)
-                    {
-                        return $q;
-                    }
-                    return null;
-                })->filter()->values();
-
-                $import_provision_journal = collect(DB::table('pms.entry_items as ei')
-                ->join('pms.entries as e','ei.entry_id','e.id')
-                ->select('ei.chart_of_account_id','amount','debit_credit')
-                ->where('e.subject_id',$import_bill_master->import_master->id)
-                ->whereIn('ei.chart_of_account_id',collect($bill_types)->pluck('coa_id')->all())
-                ->get())->groupBy('chart_of_account_id')->map(function($q){
-                    return collect($q)->where('debit_credit','D')->sum('amount') - collect($q)->where('debit_credit','C')->sum('amount');
-                })->all();
-
-                foreach ($bill_types as $type) {
-                    if($type->amount > 0 && (isset($type->coa_id) && !empty($type->payable_coa_id)))
-                    {
-                        $provision_cost = isset($import_provision_journal[$type->coa_id]) ? $import_provision_journal[$type->coa_id] : 0;
-                        $misc_cost_diff = $provision_cost > 0 ? $provision_cost - $type->amount : 0;
-
-                        $total_amount = number_format($type->amount,2,'.','');
-                        $json_data = (object)[
-                            'source_point' => "C&F Import Charge (".$type->name.") Settlement",
-                            'show_json_data' => 1,
-                            'details' => [
-                                ['key'=> 'SOURCE','value'=> $type->name],
-                                ['key'=> 'LC NO.','value'=> $import_bill_master->import_master->btb_master->lc_number],
-                                ['key'=> 'B/L NO.','value'=> $import_bill_master->import_master->transp_doc_no1],
-                                ['key'=> 'AMOUNT','value'=> $total_amount],
-                            ],
-                            'subject_id' => $billReceive->id,
-                            'subject_type' => 'pcs_'.str_replace(' ','_',str_replace('&','n',strtolower($type->name))),
-                            'unit_id' => $billReceive->unit_id
-                        ];
-
-                        $item_data = [];
-                        array_push($item_data, [
-                            'cost_centre_id' => $cost_center ? $cost_center : null,
-                            'chart_of_account_id' => $default_coa['pro_lc_cha_acc_id'],
-                            'debit' => $provision_cost,
-                            'credit' => 0,
-                            'narration' => "Provision Charge Settlement :: [B/L NO.: ".$import_bill_master->import_master->transp_doc_no1."] ".$type->name,
-                            'type' => 'pcs',
-                            'source' => $import_bill_master->import_master->id,
-                        ]);
-                        array_push($item_data, [
-                            'cost_centre_id' => $cost_center ? $cost_center : null,
-                            'chart_of_account_id' => $type->payable_coa_id,
-                            'debit' => 0,
-                            'credit' => $total_amount,
-                            'narration' => "Provision Charge Settlement :: [B/L NO.: ".$import_bill_master->import_master->transp_doc_no1."] ".$type->payable_name,
-                            'type' => 'pcs',
-                            'source' => $import_bill_master->import_master->id
-                        ]);
-                        if($misc_cost_diff < 0)
-                        {
-                            array_push($item_data, [
-                                'cost_centre_id' => 2,
-                                'chart_of_account_id' => $default_coa['expense_acc_id'],
-                                'debit' => number_format(str_replace('-','',$misc_cost_diff),2,'.',''),
-                                'credit' => 0,
-                                'narration' => "COGS Manual Charge :: [B/L NO.: ".$import_bill_master->import_master->transp_doc_no1."] ".$type->name,
-                                'type' => 'pcs',
-                                'source' => $import_bill_master->import_master->id,
-                            ]);
-                        }elseif ($misc_cost_diff > 0) {
-                            array_push($item_data, [
-                                'cost_centre_id' => 2,
-                                'chart_of_account_id' => $default_coa['expense_acc_id'],
-                                'debit' => 0,
-                                'credit' => number_format($misc_cost_diff,2,'.',''),
-                                'narration' => "COGS Manual Charge :: [B/L NO.: ".$import_bill_master->import_master->transp_doc_no1."] ".$type->name,
-                                'type' => 'pcs',
-                                'source' => $import_bill_master->import_master->id,
-                            ]);
-                        }
-                        $debitSum = number_format(collect($item_data)->sum('debit'), 2, '.', '');
-                        $creditSum = number_format(collect($item_data)->sum('credit'), 2, '.', '');
-
-                        if ($debitSum != $creditSum) {
-                            $data['status'] = false;
-                            $data['message'] = 'Journal debit and credit balance mismatch, l-402';
-                            return $data;
-                        }
-                        $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'PCS', $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
-
-                        // EmployeeLedger::create([
-                        //     'employee_id' => $user->id,
-                        //     'date' => date('Y-m-d'),
-                        //     'debit' => 0,
-                        //     'credit' => $total_amount,
-                        //     'payment_type' => 'cash',
-                        //     'payment_details' => 'Provision Charge Payable',
-                        //     'notes' => "Provision Charge Payable :: [B/L NO.:$input->bill_no] ".$provision_types[$type->type_id][1]." @ $user->name ($user->associate_id)",
-                        //     'bank_account_id' => 0,
-                        //     'exchange_rate_id' => $exchange_rate->id,
-                        //     'subject_type' => 'App\Models\Commercial\ImportMaster',
-                        //     'subject_id'   => $input->import_master_id
-                        // ]);
-                    }
-                }
             }elseif($billReceive->bill_receive_type == 115){
                 $courier = ShippingCompany::find($billReceive->supplier_id);
                 $json_data = (object)[
@@ -793,8 +669,11 @@ class BillTrackingService
                 $supplier = $this->supplier_info($billReceive);
 
                 $debit_acc_id = $supplier['credit_account_id'];
+                if(optional($billReceive->subject)->type == 'Internal')
+                {
+                    $debit_acc_id = $default_coa['pro_lc_cha_acc_id'];
+                }
                 $credit_acc_id = $bill_rcv_credit_acc_id;
-                //dd($debit_acc_id);
 
                 if($debit_acc_id && $credit_acc_id)
                 {

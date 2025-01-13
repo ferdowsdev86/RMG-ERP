@@ -992,7 +992,7 @@ class EntryController extends Controller
                                             'cost_center'       => $request->cost_centre_id[$gsi],
                                             'unit_id'           => $request->unit_id,
                                             'supplier_id'       => $qry->supplier_id,
-                                            'supplier_type'     => $request->supplier_type[$gsi],
+                                            'supplier_type'     => self::SUPPLIER_TYPE[$request->supplier_type[$gsi]], //$request->supplier_type[$gsi],
                                             'bill_of_date'      => date('Y-m-d'),
                                             'created_by'        => auth()->user()->id,
                                             'author_id'         => auth()->user()->id,

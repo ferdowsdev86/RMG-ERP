@@ -6,7 +6,7 @@
     <thead>
 
         <tr>
-            <td colspan="9" style="font-size: larger; font-size: 20px;">
+            <td colspan="9" style="font-size: larger; font-size: 18px;">
                 <b>{{ $export['gate']->unit_name }}</b>
             </td>
         </tr>
@@ -1100,49 +1100,49 @@
     <tbody>
         @foreach ($export['inspection_data'] as $index => $row)
             <tr>
-                <td style="border:solid; text-align: center; font-size: 20px;">
+                <td style="border:solid; text-align: center; font-size: 18px;">
                     <b>{{ $row->roll_no ?? '' }}</b>
                 </td>
-                <td style="border:solid; text-align: center; font-size: 20px;">
+                <td style="border:solid; text-align: center; font-size: 18px;">
                     <b>{{ $row->challan_no ?? '' }}</b>
                 </td>
-                <td style="border:solid; text-align: center; font-size: 20px;">
+                <td style="border:solid; text-align: center; font-size: 18px;">
                     <b>{{ $row->sup_roll_no ?? '' }}</b>
                 </td>
                 @if (strpos($export['orders'], ',') != false)
-                    <td style="border:solid; text-align: center; font-size: 20px;">
+                    <td style="border:solid; text-align: center; font-size: 18px;">
                         <b>{{ $row->order_code ?? '' }}</b>
                     </td>
                 @endif
-                <td style="border:solid; text-align: center; font-size: 20px;">
+                <td style="border:solid; text-align: center; font-size: 18px;">
                     <b></b>
                 </td>
-                <td style="border:solid; text-align: center; font-size: 20px;">
+                <td style="border:solid; text-align: center; font-size: 18px;">
                     <b>{{ $row->inv_yds }}</b>
                 </td>
-                <td style="border:solid; text-align: center; font-size: 20px;">
+                <td style="border:solid; text-align: center; font-size: 18px;">
                     <b>{{ $row->lot_no }}</b>
                 </td>
-                <td style="border:solid; text-align: center; font-size: 20px;">
+                <td style="border:solid; text-align: center; font-size: 18px;">
                     <b>{{ $row->shade }}</b>
                 </td>
-                <td style="border:solid; text-align: center; font-size: 20px;">
+                <td style="border:solid; text-align: center; font-size: 18px;">
                     <b>{{ $row->shrinkage_group }}</b>
                 </td>
 
-                <td style="border:solid; text-align: center; font-size: 20px;">
+                <td style="border:solid; text-align: center; font-size: 18px;">
                     <b>{{ $row->inv_width }}</b>
                 </td>
-                <td style="border:solid; text-align: center; font-size: 20px;">
+                <td style="border:solid; text-align: center; font-size: 18px;">
                     <b>{{ $row->act_width }}</b>
                 </td>
 
                 @if (isset($with_use_n_use_balance) && $with_use_n_use_balance === true)
-                <td style="border:solid; text-align: center; font-size: 20px;">
+                <td style="border:solid; text-align: center; font-size: 18px;">
                     <b>{{ $row->used }}</b>
                 </td>
 
-                <td style="border:solid; text-align: center; font-size: 20px;">
+                <td style="border:solid; text-align: center; font-size: 18px;">
                     <b>{{ $row->use_balance }}</b>
                 </td>
                 @endif
@@ -1151,26 +1151,26 @@
                     @php
                         $wash = collect($wash);
                     @endphp
-                    <td style="border:solid; text-align: center; font-size: 20px;">
+                    <td style="border:solid; text-align: center; font-size: 18px;">
                         <b>{{ $wash['before_wash_length'] }}</b>
                     </td>
-                    <td style="border:solid; text-align: center; font-size: 20px;">
+                    <td style="border:solid; text-align: center; font-size: 18px;">
                         <b>{{ $wash['before_wash_width'] }}</b>
                     </td>
-                    <td style="border:solid; text-align: center; font-size: 20px;">
+                    <td style="border:solid; text-align: center; font-size: 18px;">
                         <b>{{ $wash['avg_length'] }}</b>
                     </td>
-                    <td style="border:solid; text-align: center; font-size: 20px;">
+                    <td style="border:solid; text-align: center; font-size: 18px;">
                         <b>{{ $wash['avg_width'] }}</b>
                     </td>
                 @endforeach
-                <td style="border:solid; text-align: center; font-size: 20px;">
+                <td style="border:solid; text-align: center; font-size: 18px;">
                     <b>{{ $row->avg_shrinkage_length }}</b>
                 </td>
-                <td style="border:solid; text-align: center; font-size: 20px;">
+                <td style="border:solid; text-align: center; font-size: 18px;">
                     <b>{{ $row->avg_shrinkage_width }}</b>
                 </td>
-                <td style="border:solid; text-align: center; font-size: 20px;">
+                <td style="border:solid; text-align: center; font-size: 18px;">
                     <b>{{ $row->remarks }}</b>
                 </td>
             </tr>

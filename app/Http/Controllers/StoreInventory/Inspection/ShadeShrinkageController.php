@@ -476,7 +476,9 @@ class ShadeShrinkageController extends Controller
             });
         // dd(DB::getQueryLog());
 
-        // dd($data['inspection_data']);
+        $data['gca'] = $data['inspection_data']->groupBy('gca')->map(function($_d) {
+            return ['gate_in_id' => $_d->first()->gate_in_id, 'ref_clr_id' => $_d->first()->aw_clr_id, 'art_id' => $_d->first()->art_id];
+        })->values()->toArray();
 
         $rolls = $data['inspection_data']->pluck('roll_no')->unique()->toArray();
 
@@ -1144,15 +1146,18 @@ class ShadeShrinkageController extends Controller
 
             $filename = 'Ins_PKG_' . $data['gate']->first()['package'] . '_' . str_replace('/', '-', $data['gate']->color);
 
-            $gateInId = collect($request->challan_id)->values()->toArray()[0];
-            $colorId = collect($request->color_id)->values()->toArray()[0];
-            $articleId = collect($request->article_id)->values()->toArray()[0];
+            // $gateInId = collect($request->challan_id)->values()->toArray()[0];
+            // $colorId = collect($request->color_id)->values()->toArray()[0];
+            // $articleId = collect($request->article_id)->values()->toArray()[0];
+            $gateInIds = collect($request->challan_id)->values()->toArray();
+            $colorIds = collect($request->color_id)->values()->toArray();
+            $articleIds = collect($request->article_id)->values()->toArray();
 
             $data['additional_info'] = DB::table("mbm_store_inventory.st_inspection_fabric_additional_info")
                 ->select('gate_in_id', 'ref_clr_name', 'reference_clr_id', 'reference_clr_code', 'stl_id', 'garments_qty', 'group_qty', 'ex_factory_dt', 'season', 'pc9_or_style', 'wash_detail', 'fabric_content', 'fabric_stretchability', 'fabric_weight', 'measurement_complete_dt')
-                ->where('gate_in_id', $gateInId)
-                ->where('reference_clr_id', $colorId)
-                ->where('art_id', $articleId)
+                ->whereIn('gate_in_id', $gateInIds)
+                ->whereIn('reference_clr_id', $colorIds)
+                ->whereIn('art_id', $articleIds)
                 ->get()->first();
 
             if (is_null($data['additional_info'])) {
@@ -1167,17 +1172,17 @@ class ShadeShrinkageController extends Controller
                 return $data;
             }
 
-            if ($request->type == '4') {
+            if ($request->type == FabricWashShrinkage::CEIL_SS_REPORT_EXCEL_MAIN) { // CEIL MAIN
                 $filename .= '.xlsx';
 
                 return Excel::download(new ExportFabricInspectionCutMultiNew($data), $filename);
             }
-            if ($request->type == '2') {
+            if ($request->type == FabricWashShrinkage::MBM_SS_REPROT_EXCEL) { // MBM MAIN
                 $filename .= '.xlsx';
 
                 return Excel::download(new ExportFabricInspectionMultiNew($data,  $request->with_use_n_use_balance), $filename);
             }
-            if ($request->type == '3') {
+            if ($request->type == FabricWashShrinkage::MBM_SS_REPORT_PDF) {
                 $filename .= '.pdf';
                 $export = $data;
                 $export['pivot_data'] = $data['inspection_data']->groupBy(['shrinkage_group', 'shade', 'act_width']);

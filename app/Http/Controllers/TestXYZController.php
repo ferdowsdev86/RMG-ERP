@@ -70,7 +70,20 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        return $this->incrementEntryManual();
+        
+        return $this->buyerSalaryProcess();
+        /*$aduitHistory = [
+          "stage" => 2,
+          "month" => "11",
+          "year" => "2024",
+          "unit_id" => "10",
+          "audit_id" => 176,
+          "status" => "1",
+          "comment" => null,
+          "year_month" => "2024-11"
+        ];
+        $d = $this->salary->makeHrSalaryProvisionJournal($aduitHistory);
+        dd($d);*/
         // $input['from_date'] = date('Y-m-d', strtotime('-1 days'));
         // $input['to_date'] = $input['from_date'];
         // $d = $this->storeService->sendMailReceiveReport($input);
@@ -1437,18 +1450,18 @@ class TestXYZController extends Controller
     }
     public function aqlBillCheck()
     {
-        $date = '2024-11-';
+        $date = '2024-12-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2024-11-01', '2024-11-30'])
+            ->whereBetween('bill_date', ['2024-12-01', '2024-12-31'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
             ->toArray();
         
-        for ($i=01; $i <= 30; $i++) { 
+        for ($i=01; $i <= 31; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_attendance_aql AS m')
@@ -1461,9 +1474,9 @@ class TestXYZController extends Controller
             // })
             ->where('m.in_date', $day)
             // ->where('m.out_time', '>', $addEndDate.' 00:59:59')
-            ->where('m.out_time', '>', $day.' 22:59:59')
-            // ->where('m.out_time', '<=', $day.' 22:59:59')
-            ->where('m.shift_start', '=', $day.' 08:00:00')
+            ->where('m.out_time', '>', $day.' 23:59:59')
+            // ->where('m.out_time', '<=', $day.' 23:59:59')
+            ->where('m.shift_start', '=', $day.' 09:00:00')
             // ->where('s.hr_shift_night_flag', 0)
             ->whereIn('b.as_location', [9])
             //->whereNotIn('b.as_location', [12,13])
@@ -1501,17 +1514,17 @@ class TestXYZController extends Controller
         
     }
     public function ceilBillOld(){
-        $date = '2024-11-';
+        $date = '2024-12-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2024-11-01', '2024-11-30'])
+            ->whereBetween('bill_date', ['2024-12-01', '2024-12-31'])
             ->where('bill_type', 2)
             ->get()
             ->keyBy('asdate')
             ->toArray();
-        for ($i=01; $i <= 30; $i++) { 
+        for ($i=01; $i <= 31; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_attendance_ceil AS m')
@@ -1640,7 +1653,7 @@ class TestXYZController extends Controller
 
     public function ceilBillTiffin(){
         $shiftTime = '11:00:00'; // 06, 07, 08, 11
-        $date = '2024-11-';
+        $date = '2024-12-';
         $startDate = date('Y-m-d', strtotime($date . '01'));
         $endDate = date('Y-m-t', strtotime($startDate));
         $billType = 1; // 1=tiffin, 2=dinner, 5=night
@@ -1747,7 +1760,7 @@ class TestXYZController extends Controller
 
     public function ceilBillNight(){
         $shiftTime = '11:00:00'; // 06, 07, 08, 11
-        $date = '2024-11-';
+        $date = '2024-12-';
         $startDate = date('Y-m-d', strtotime($date . '01'));
         $endDate = date('Y-m-t', strtotime($startDate));
         $billType = 5; // 1=tiffin, 2=dinner, 5=night
@@ -2035,8 +2048,8 @@ class TestXYZController extends Controller
         //->where('b.as_subsection_id', 108)
         ->whereIn('b.as_location', [7])
         //->whereIn('b.as_location', [12,13])
-        ->where('t.bill_date', '>=', '2024-11-01')
-        ->where('t.bill_date', '<=', '2024-11-30')
+        ->where('t.bill_date', '>=', '2024-12-01')
+        ->where('t.bill_date', '<=', '2024-12-31')
         //->where('t.created_at', '>', '2021-06-02 15:00:00')
         //->whereIn('b.as_subsection_id', [185,108])
         //->whereIn('b.as_designation_id', [408,397,218,229,204,211,356,470,407,221,293,375,449,196,454,402,463])
@@ -2051,7 +2064,7 @@ class TestXYZController extends Controller
     }
     public function billUpdate()
     {
-        $date = '2024-11-';
+        $date = '2024-12-';
         $startDate = date('Y-m-d', strtotime($date . '01'));
         $endDate = date('Y-m-t', strtotime($startDate));
         $billType = 1;
@@ -4258,9 +4271,9 @@ class TestXYZController extends Controller
     public function buyerAttProcessWithSalary($value='')
     {
         // 
-        $buyerId = 7; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
+        $buyerId = 5; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
 
-        $start_date = '2024-11-01';
+        $start_date = '2024-12-01';
         // $end_date = '2023-09-30';
         $end_date = date('Y-m-t', strtotime($start_date));
         /*$start_date = '2023-09-26';
@@ -4305,7 +4318,7 @@ class TestXYZController extends Controller
                 $value['in_date'] = date('Y-m-d', strtotime($value['in_date']));
                 $inDate = $value['in_date'];
                 $additional_flag = 0;
-                if($value['att_status'] == 'p'){
+                if(strtolower($value['att_status']) == 'p'){
                     $outDate = $value['in_date'];
                     if($value['night_flag'] == 1){
                         $outDate = date('Y-m-d', strtotime('+1 day', strTotime($outDate)));
@@ -4348,7 +4361,7 @@ class TestXYZController extends Controller
                     'in_date' => $inDate,
                     'in_time' => $in_time,
                     'out_time' => $out_time,
-                    'att_status' => $value['att_status'],
+                    'att_status' => strtolower($value['att_status']),
                     'remarks' => $value['remarks'],
                     'hr_shift_code' => $value['hr_shift_code'],
                     'ot_hour' => $otHour,
@@ -4401,10 +4414,10 @@ class TestXYZController extends Controller
 
 
 
-        $buyerId = 9; //3 = ceil2, 4 = ceil4, 8 =ceil, 9=mbm, 7=aql, 5= cew2
+        $buyerId = 5; //3 = ceil2, 4 = ceil4, 8 =ceil, 9=mbm, 7=aql, 5= cew2
         
-        $insert = [24];
-        $date = '2024-10-01';
+        $insert = [3115,3127];
+        $date = '2024-12-01';
 
         $buyer = DB::table('hr_buyer_template')->where('id', $buyerId)->first();
         // dd($buyer);
@@ -4412,6 +4425,13 @@ class TestXYZController extends Controller
         ->onQueue('buyersalary')
         ->delay(Carbon::now()->addSeconds(2));
         dispatch($queue);
+    }
+
+    public function leftlySalaryProcess($value='')
+    {
+        $employeeList = [];
+        $data = $this->salary->employeeLeftlyMonthlySalaryProcess($employeeList);
+        dd($data);
     }
 
     public function buyerHolidayProcessWithSalary($value='')
@@ -5306,8 +5326,30 @@ class TestXYZController extends Controller
     {
         $data = [];
         $insert = [];
-
-        foreach ($data as $key => $value) {
+        $getIncAp = DB::table('hr_increment_approval as ia')
+            ->select('ia.associate_id', 'ia.id', 'ia.initial_designation_id', 'ia.designation_id')
+            ->leftJoin('hr_as_basic_info as b', 'b.associate_id', 'ia.associate_id')
+            ->where('ia.status', 0)
+            ->where('ia.effective_date', '2024-12-01')
+            ->where('b.as_unit_id', '8')
+            ->whereIn('ia.associate_id', array_keys($data))
+            ->get();
+        foreach ($getIncAp as $key => $value) {
+            if(isset($data[$value->associate_id])){
+                // dd($value, [
+                //         'initial_designation_id' => $data[$value->associate_id]['promotion'],
+                //         'designation_id' => $data[$value->associate_id]['promotion'],
+                //     ]);
+                DB::table('hr_increment_approval')
+                    ->where('id', $value->id)
+                    ->update([
+                        'initial_designation_id' => $data[$value->associate_id]['promotion'],
+                        'designation_id' => $data[$value->associate_id]['promotion'],
+                    ]);
+            }
+        }
+        dd($getIncAp, $data);
+        /*foreach ($data as $key => $value) {
             $insert[] = [
                 'associate_id' => $value,
                 'month' => 'Dec',
@@ -5316,7 +5358,7 @@ class TestXYZController extends Controller
             ];
         }
         DB::table('hr_increment_month')->insertOrIgnore(collect($insert)->toArray());
-        dd($insert);
+        dd($insert);*/
         $designation = collect(designation_by_id())->pluck('hr_designation_id', 'hr_designation_name');
         foreach ($data as $key => $value) {
             $promotion = null;
@@ -5328,10 +5370,10 @@ class TestXYZController extends Controller
                 'current_salary' => $value['current_salary'],
                 'increment_type' => 2,
                 'increment_amount' => $value['increment_amount'],
-                'effective_date' => '2023-11-01',
+                'effective_date' => '2024-12-01',
                 'initial_designation_id' => $promotion,
                 'designation_id' => $promotion,
-                'prepared_by' => 256,
+                'prepared_by' => 236,
             ];
             $insert[] = $d;
         }
@@ -5666,10 +5708,10 @@ class TestXYZController extends Controller
     }
     public function slaryjob()
     {
-        $asId = 8673; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
+        $asId = 35421; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
         $year = 2024;
-        $month = '10';
-        $totalDay = 31;
+        $month = '11';
+        $totalDay = 30;
         // dd($asId, $month, $year, $totalDay);
         $d = $this->salary->employeeMonthlySalaryProcess($asId, $month, $year, $totalDay);
         dd($d);
@@ -8038,7 +8080,7 @@ class TestXYZController extends Controller
         $data = [];
         $unit = 1;
         $tableName = get_att_table($unit);
-        $monthYear = '2024-10';
+        $monthYear = '2024-12';
         $getData = DB::table($tableName)
             ->where('in_date', 'like', $monthYear.'%')
             ->whereIn('as_id', $data)

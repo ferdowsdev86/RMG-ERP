@@ -2092,10 +2092,13 @@ class OrderController extends Controller
                     "hr_designation.hr_designation_name as designation_name",
                     "hr_department.hr_department_name as department_name"
                 )
+                ->whereIn('users.id', [$order->created_by, $order->updated_by])
                 ->get();
-            $order->prepared_by = $user_information
+            
+            $order->prepared_by = collect($user_information)
                 ->where("user_id", $order->created_by)
                 ->first();
+
             if ($order->costing_status == 1) {
                 $approval_history = DB::table("mr_common_approval")
                     ->where("approval_name", "order_costing")
@@ -2103,28 +2106,28 @@ class OrderController extends Controller
                     ->get();
                 if (count($approval_history) == 0) {
                     if (isset($order->updated_by)) {
-                        $order->checked_by = $user_information
+                        $order->checked_by = collect($user_information)
                             ->where("user_id", $order->updated_by)
                             ->first();
-                        $order->approved_by = $user_information
+                        $order->approved_by = collect($user_information)
                             ->where("user_id", $order->updated_by)
                             ->first();
                     } else {
-                        $order->checked_by = $user_information
+                        $order->checked_by = collect($user_information)
                             ->where("user_id", $order->created_by)
                             ->first();
-                        $order->approved_by = $user_information
+                        $order->approved_by = collect($user_information)
                             ->where("user_id", $order->created_by)
                             ->first();
                     }
                 } else {
-                    $order->checked_by = $user_information
+                    $order->checked_by = collect($user_information)
                         ->where(
                             "user_id",
                             $approval_history->first()->causer_id
                         )
                         ->first();
-                    $order->approved_by = $user_information
+                    $order->approved_by = collect($user_information)
                         ->where("user_id", $approval_history->last()->causer_id)
                         ->first();
                 }
@@ -2139,13 +2142,18 @@ class OrderController extends Controller
                 ->get();
             
             // pi
-            $getPI = DB::table('cm_pi_details as pd')
-                ->select('pd.pi_qty', 'pd.pi_value', 'pd.mr_order_bom_costing_booking_id as bom_id', 'pd.consumption', 'pm.pi_no', 'pm.id')
+            $getPiData = DB::table('cm_pi_details as pd')
+                ->select('pd.pi_qty', 'pd.pi_value', 'pd.mr_order_bom_costing_booking_id as bom_id', 'pd.consumption', 'pm.pi_no', 'pm.id', 'pm.ref_pi_id')
                 ->leftJoin('cm_pi_master as pm', 'pd.pi_id', 'pm.id')
                 ->where('pd.order_id', $id)
                 ->where('pd.pi_value', '>', 0)
-                ->get()
-                ->groupBy('bom_id', true);
+                ->get();
+            $piRefId = collect($getPiData)->pluck('ref_pi_id')->unique()->filter()->values();
+            if(count($piRefId) > 0){
+                $getPiData = collect($getPiData)->whereNotIn('id', $piRefId)->all();
+            }
+            $getPI = collect($getPiData)->groupBy('bom_id', true);
+
             // sales contract and file
             $getSCF = DB::table('cm_sales_contract as sc')
                 ->select('sc.lc_contract_no', 'cm.file_no')

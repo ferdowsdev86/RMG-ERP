@@ -3,9 +3,10 @@
 namespace App\Http\Controllers\Hr\Employee;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\Hr\Unit;
 use Carbon\Carbon;
 use DB;
+use Illuminate\Http\Request;
 
 class FileController extends Controller
 {
@@ -155,7 +156,8 @@ class FileController extends Controller
 		    $data['employees'] = $emp->get();
 		    
 			// dd($increment_details);
-	        $data['unit'] = unit_by_id();
+			$data['unit'] = Unit::get()->keyBy('hr_unit_id')->toArray();
+	        // $data['unit'] = unit_by_id();
             $data['line'] = line_by_id();
             $data['floor'] = floor_by_id();
             $data['department'] = department_by_id();
@@ -341,7 +343,6 @@ class FileController extends Controller
 
 	public function getMultiIncrement($data, $input)
 	{
-		// dd($input);
 		$getEmployee = collect($data['employees'])->keyBy('associate_id');
 		// dd($getEmployee);
 		$startDate = date('Y-m-d', strtotime($input['year_month'].'-01'));

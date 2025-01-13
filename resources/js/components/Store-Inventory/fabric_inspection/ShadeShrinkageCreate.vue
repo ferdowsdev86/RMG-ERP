@@ -1659,16 +1659,22 @@
                 this.additional_info_input.fabric_stretchability = null;
                 this.additional_info_input.fabric_weight = null;
                 this.additional_info_input.measurement_complete_dt = null;
+
+                // Construct query parameters
+                const gateInUrlParams = this.attributes.gca.map(item => `gate_in_id[]=${item.gate_in_id}`).join("&");
+                const refClrUrlParams = this.attributes.gca.map(item => `ref_clr_id[]=${item.ref_clr_id}`).join("&");
+                const artUrlParams = this.attributes.gca.map(item => `art_id[]=${item.art_id}`).join("&");
+
                 axios
                     .get(
-                        "/store_inventory/inspection/fabric-inspection-additional-info-get",
-                        {
-                            params: {
-                                reference_clr_id: this.inspection_data[0].aw_clr_id,
-                                gate_in_id: this.inspection_data[0].gate_in_id,
-                                art_id: this.inspection_data[0].art_id
-                            },
-                        }
+                        `/store_inventory/inspection/fabric-inspection-additional-info-get?${gateInUrlParams}&${refClrUrlParams}&${artUrlParams}`,
+                        // {
+                        //     params: {
+                        //         reference_clr_id: this.inspection_data[0].aw_clr_id,
+                        //         gate_in_id: this.inspection_data[0].gate_in_id,
+                        //         art_id: this.inspection_data[0].art_id
+                        //     },
+                        // }
                     )
                     .then((response) => {
                         if (response.data.type === "success" && response.data.value) {
@@ -1688,16 +1694,19 @@
             },
             additional_info_update_or_create() {
                 this.additionalInfoBtnLoader = true;
+                const gateInUrlParams = this.attributes.gca.map(item => `gate_in_id[]=${item.gate_in_id}`).join("&");
+                const refClrUrlParams = this.attributes.gca.map(item => `ref_clr_id[]=${item.ref_clr_id}`).join("&");
+                const artUrlParams = this.attributes.gca.map(item => `art_id[]=${item.art_id}`).join("&");
                 axios
                     .post(
-                        "/store_inventory/inspection/fabric-inspection-additional-info-update",
+                        `/store_inventory/inspection/fabric-inspection-additional-info-update?${gateInUrlParams}&${refClrUrlParams}&${artUrlParams}`,
                         {
-                            gate_in_id: this.inspection_data[0].gate_in_id,
-                            ref_clr_name: this.inspection_data[0].aw_clr_name,
-                            reference_clr_id: this.inspection_data[0].aw_clr_id,
-                            reference_clr_code: this.inspection_data[0].aw_clr_code,
-                            art_id: this.inspection_data[0].art_id,
-                            stl_id: this.inspection_data[0].stl_id,
+                            // gate_in_id: this.inspection_data[0].gate_in_id,
+                            // ref_clr_name: this.inspection_data[0].aw_clr_name,
+                            // reference_clr_id: this.inspection_data[0].aw_clr_id,
+                            // reference_clr_code: this.inspection_data[0].aw_clr_code,
+                            // art_id: this.inspection_data[0].art_id,
+                            // stl_id: this.inspection_data[0].stl_id,
                             additional_info_input: this.additional_info_input,
                         },
                     )

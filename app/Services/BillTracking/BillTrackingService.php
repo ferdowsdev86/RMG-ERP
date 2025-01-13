@@ -669,7 +669,7 @@ class BillTrackingService
                 $supplier = $this->supplier_info($billReceive);
 
                 $debit_acc_id = $supplier['credit_account_id'];
-                if($billReceive->subject->type == 'Internal')
+                if(optional($billReceive->subject)->type == 'Internal')
                 {
                     $debit_acc_id = $default_coa['pro_lc_cha_acc_id'];
                 }

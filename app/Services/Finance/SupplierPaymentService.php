@@ -23,7 +23,11 @@ class SupplierPaymentService
 {
     public function index()
     {
-        $suppliers = Suppliers::where('status', 'Active')->has('relPayments')->selectRaw("id,CONCAT(name,' | ',code) as name")->get()->toArray();
+        $suppliers = Suppliers::where('status', 'Active')
+            //->has('relPayments') //this option has been hidden as oracle reference have not previous payment history
+            ->selectRaw("id,CONCAT(name,' | ',code) as name")
+            ->get()
+            ->toArray();
         $data['shipping_companies'] = ShippingCompany::select('id', 'ship_company_name as name')->get()->toArray();
         $data['sub_contract_suppliers'] = SubContractSupplier::select('id', 'sup_name as name')->get()->toArray();
         $data['OfficeFactoryRentSupplier'] = OfficeFactoryRentSupplier::all();
@@ -126,9 +130,9 @@ class SupplierPaymentService
                     $bill->cost_center_id =  $item->costcenter->id;
                     $bill->invoice_no =  $item->invoice_no;
                     $bill->amount = $item->amount;
-                    $bill->vat_amount = $item->vat_amount;
-                    $bill->tax_amount = $item->tax_amount;
-                    $bill->tax_pct = null;
+                    $bill->vat_amount = $item->vat_amount ?? 0;
+                    $bill->tax_amount = $item->tax_amount ?? 0;
+                    $bill->tax_pct = $item->tax_pct ?? 0;
                     $bill->po_amount =  $item->amount;
                     $bill->payable_amount = $item->amount;
                     $bill->bill_amount = $item->amount;
@@ -138,8 +142,12 @@ class SupplierPaymentService
                     $bill->sub_contract_code = @$item->subContractInv[0]->sc_order->sub_contract->contract_no;
                     $bill->checked = false;
                     $bill->sub_total_amount = $item->amount;
-                    $bill->paid_amount = 0;
+                    $bill->paid_amount = $item->total_paid ?? 0;
                     $bill->adjustment = 0;
+
+                    $bill->due_amount = $item->amount - ($item->total_paid + $bill->vat_amount + $bill->tax_amount);
+                    $bill->payable_amount = $item->amount - $item->vat_amount - $item->tax_amount - $item->total_paid;
+
                     $data[] = $bill;
                 }
             }

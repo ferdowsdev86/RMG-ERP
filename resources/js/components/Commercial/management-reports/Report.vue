@@ -3187,7 +3187,7 @@
                                     </table>
                                 </div>
                                 <div class="report-section-fixed">
-                                    <table class="table table-bordered table-sm custom-table" style="width:100%;margin:0 !important;">
+                                    <table class="table table-bordered table-sm custom-table" border="1" style="width:100%;margin:0 !important;">
                                         <thead>
                                             <tr>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;white-space:nowrap;">UNIT</th>

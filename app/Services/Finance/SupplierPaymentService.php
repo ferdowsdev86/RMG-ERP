@@ -23,7 +23,11 @@ class SupplierPaymentService
 {
     public function index()
     {
-        $suppliers = Suppliers::where('status', 'Active')->has('relPayments')->selectRaw("id,CONCAT(name,' | ',code) as name")->get()->toArray();
+        $suppliers = Suppliers::where('status', 'Active')
+            //->has('relPayments') //this option has been hidden as oracle reference have not previous payment history
+            ->selectRaw("id,CONCAT(name,' | ',code) as name")
+            ->get()
+            ->toArray();
         $data['shipping_companies'] = ShippingCompany::select('id', 'ship_company_name as name')->get()->toArray();
         $data['sub_contract_suppliers'] = SubContractSupplier::select('id', 'sup_name as name')->get()->toArray();
         $data['OfficeFactoryRentSupplier'] = OfficeFactoryRentSupplier::all();

@@ -2156,7 +2156,7 @@
                                                                 ${{ parseFloat(inv.value).toLocaleString('en-US') }}
                                                             </td>
                                                             <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.po_ex_fty }}</td>
-                                                            <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.invoice_ex_fty }}</td>
+                                                            <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.ex_factory_date }}</td>
                                                             <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_expected_dt }}</td>
                                                             <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_date }}</td>
                                                             <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>

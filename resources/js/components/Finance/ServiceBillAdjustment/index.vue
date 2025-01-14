@@ -1249,7 +1249,8 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     cnf_bank_id: null,
                     cnf_charges: null,
                     cnf_amount_paid: null,
-                    employee_id: ''
+                    employee_id: '',
+                    random_code: this.attributes.random_code
                 },
                 search_params: {
                     unit: [],
@@ -1421,6 +1422,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
             this.fieldsConfirm.tax_amount = 0;
             this.vat_apply_checked = false;
             this.tax_apply_checked = false;
+            console.log(this.attributes.random_code);
             // console.log(window.location.origin);
         },
         mounted() {
@@ -1648,7 +1650,8 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     bank_ledger_id: null,
                     //cash_ledger_id:null,
                     cheque_type:null,
-                    remarks:null
+                    remarks:null,
+                    random_code: this.attributes.random_code
                 };
                 this.inputFields.bills = this.options.responseData.filter(item => this.settlementIds.includes(item.id)).map(item => ({
                     id:item.subject_id,
@@ -1788,6 +1791,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                         this.btnLoader = this.btnDisable = false;
                         $.notify(response.data.message,response.data.status);
                         if (response.data.status === 'success') {
+                            console.log(response.data);
                             this.journal_data = response.data.entry;
                             this.entry_ids = response.data.entry_ids;
                             this.vat_tax_journal_data = response.data.vat_tax_entry ?? 0;
@@ -1797,9 +1801,10 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                             this.inputFields = {};
                             this.settlementIds = [];
                             this.cheque_number = "";
-
-                            console.log(this.journal_data);
-                            console.log(this.vat_tax_journal_data);
+                            this.fieldsConfirm.random_code = response.data.random_code;
+                            console.log(this.fieldsConfirm.random_code);
+                            // console.log(this.journal_data);
+                            // console.log(this.vat_tax_journal_data);
                         }
                     });
                 }
@@ -2224,7 +2229,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     this.btnDisable = true;
                     this.btnLoader = true;
                     axios.patch("/accounting/bill-finance/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
-                        //console.log(response);
+                        console.log(response);
                         this.btnLoader = false;
                         this.btnDisable = false;
                         $.notify(response.data.message,response.data.type);
@@ -2243,6 +2248,8 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                             this.cheque_number = "";
                             this.closeButton();
                             this.fieldsConfirm.employee_id = "";
+                            this.fieldsConfirm.random_code = response.data.random_code;
+                            console.log(this.fieldsConfirm.random_code);
                         }
 
                     });

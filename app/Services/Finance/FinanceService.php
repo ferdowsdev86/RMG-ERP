@@ -32,75 +32,100 @@ class FinanceService
                 {
                     $code = entryUniqueCode(strlen($entryType->prefix)+12, $entryType->prefix.'-'.date('ymd', strtotime($datetime)).'-', 'pms.entries', 'code');
                 }
-                $entry = Entry::create([
-                    'code' => $code,
-                    'fiscal_year_id' => 6, //@$fiscalYear->id,
-                    'entry_type_id' => $entryType->id,
-                    'tag_id' => $tag_id,
-                    'number' => (empty($number) ? $code : $number),
-                    'date' => date('Y-m-d', strtotime($datetime)),
-                    'time' => date('H:i:s', strtotime($datetime)),
-                    'exchange_rate_id' => $exchange_rate_id,
-                    'debit' => collect($items)->sum('debit'),
-                    'credit' => collect($items)->sum('credit'),
-                    'is_advance' => $is_advance,
-                    'advance_category_id' => $advance_category_id,
-                    'notes' => (empty($notes) ? $code : $notes),
-                    'is_manual' => $is_manual,
-                    'is_reversed' => isset($json_data->is_reversed) ? $json_data->is_reversed : 0,
-                    'subject_id' => $json_data->subject_id,
-                    'subject_type' => $json_data->subject_type,
-                    'source_point' => $json_data->source_point,
-                    'show_json_data' => $json_data->show_json_data,
-                    'json_details' => $json_data->details,
-                    'unit_id' => isset($json_data->unit_id) ? $json_data->unit_id : null,
-                    'meta' => $meta,
-                    'prepared_by' => @auth()->user()->id
-                ]);
 
-                // if($scheduler == ''){
-                //     reviewStatus($entry, true);
-                // }
-
-                // $unit_id = NULL;
-                foreach($items as $key => $item){
-                    // if(isset($item['cost_centre_id'])){
-                    //     $unit_id = CostCentre::find($item['cost_centre_id'])->hr_unit_id;
-                    // }
-                    if($item['debit'] > 0 || $item['credit'] > 0){
-                        EntryItem::create([
-                            'entry_id' => $entry->id,
-                            'cost_centre_id' => isset($item['cost_centre_id']) ? $item['cost_centre_id'] : 0,
-                            'sub_cost_center_id' => isset($item['sub_cost_center_id']) ? $item['sub_cost_center_id'] : 0,
-                            'chart_of_account_id' => $item['chart_of_account_id'],
-                            'amount' => ($item['debit'] > 0 ? $item['debit'] : $item['credit']),
-                            'debit_credit' => ($item['debit'] > 0 ? 'D' : 'C'),
-                            'narration' => isset($item['narration']) ? $item['narration'] : '',
-                            'type' => isset($item['type']) ? $item['type'] : '',
-                            'source' => isset($item['source']) ? $item['source'] : '',
-                            'unit_id' => isset($json_data->unit_id) ? $json_data->unit_id : null,
-                        ]);
-                    }
+                $entry_check = false;
+                $random_code = isset($json_data->random_code) ? $json_data->random_code : NULL;
+                if(isset($json_data->random_code)){
+                    $entry_check = Entry::whereRandomCode($json_data->random_code)->exists();
                 }
 
-                // Entry::where('id', $entry->id)->update([
-                //     'unit_id' => $unit_id
-                // ]);
+                //dd($json_data);
 
-                // if($entry->is_reviewed == 'pending'){
-                //     $reviewer = User::role('Accounts-Reviewer')->first();
-                //     if(isset($reviewer->id)){
-                //         $message = '<span class="notification-links" data-title="Waiting for Review">A New '.$entryType->name.' Entry with code #'.$entry->code.' has been submitted and waiting for review</span>';
-                //         CreateOrUpdateNotification('', $reviewer->id, $message, 'unread', 'accounting-review');
-                //     }
-                // }
+                if(!$entry_check){
+                    $entry = Entry::create([
+                        'code' => $code,
+                        'fiscal_year_id' => 6, //@$fiscalYear->id,
+                        'entry_type_id' => $entryType->id,
+                        'tag_id' => $tag_id,
+                        'number' => (empty($number) ? $code : $number),
+                        'date' => date('Y-m-d', strtotime($datetime)),
+                        'time' => date('H:i:s', strtotime($datetime)),
+                        'exchange_rate_id' => $exchange_rate_id,
+                        'debit' => collect($items)->sum('debit'),
+                        'credit' => collect($items)->sum('credit'),
+                        'is_advance' => $is_advance,
+                        'advance_category_id' => $advance_category_id,
+                        'notes' => (empty($notes) ? $code : $notes),
+                        'is_manual' => $is_manual,
+                        'is_reversed' => isset($json_data->is_reversed) ? $json_data->is_reversed : 0,
+                        'subject_id' => isset($json_data->subject_id) ? $json_data->subject_id : '',
+                        'subject_type' => isset($json_data->subject_type) ? $json_data->subject_type : '',
+                        'source_point' => isset($json_data->source_point) ? $json_data->source_point : '',
+                        'show_json_data' => isset($json_data->show_json_data) ? $json_data->show_json_data : '',
+                        'json_details' => isset($json_data->details) ? $json_data->details : '',
+                        'unit_id' => isset($json_data->unit_id) ? $json_data->unit_id : null,
+                        'meta' => $meta,
+                        'prepared_by' => @auth()->user()->id,
+                        'reviewed_by' => @auth()->user()->id,
+                        'assessed_by' => @auth()->user()->id,
+                        'approved_by' => @auth()->user()->id,
+                        'is_reviewed' => 'approved',
+                        'is_assessed' => 'approved',
+                        'is_approved' => 'approved',
+                        'random_code' => $random_code
+                    ]);
 
-                DB::commit();
-                return [
-                    'success' => true,
-                    'message' => "Entry Has been saved successfully.",
-                    'entry' => $entry
-                ];
+                    // if($scheduler == ''){
+                    //     reviewStatus($entry, true);
+                    // }
+
+                    // $unit_id = NULL;
+                    foreach($items as $key => $item){
+                        // if(isset($item['cost_centre_id'])){
+                        //     $unit_id = CostCentre::find($item['cost_centre_id'])->hr_unit_id;
+                        // }
+                        if($item['debit'] > 0 || $item['credit'] > 0){
+                            EntryItem::create([
+                                'entry_id' => $entry->id,
+                                'cost_centre_id' => isset($item['cost_centre_id']) ? $item['cost_centre_id'] : 0,
+                                'sub_cost_center_id' => isset($item['sub_cost_center_id']) ? $item['sub_cost_center_id'] : 0,
+                                'chart_of_account_id' => $item['chart_of_account_id'],
+                                'amount' => ($item['debit'] > 0 ? $item['debit'] : $item['credit']),
+                                'debit_credit' => ($item['debit'] > 0 ? 'D' : 'C'),
+                                'narration' => isset($item['narration']) ? $item['narration'] : '',
+                                'type' => isset($item['type']) ? $item['type'] : '',
+                                'source' => isset($item['source']) ? $item['source'] : '',
+                                'unit_id' => isset($json_data->unit_id) ? $json_data->unit_id : null,
+                            ]);
+                        }
+                    }
+
+                    // Entry::where('id', $entry->id)->update([
+                    //     'unit_id' => $unit_id
+                    // ]);
+
+                    // if($entry->is_reviewed == 'pending'){
+                    //     $reviewer = User::role('Accounts-Reviewer')->first();
+                    //     if(isset($reviewer->id)){
+                    //         $message = '<span class="notification-links" data-title="Waiting for Review">A New '.$entryType->name.' Entry with code #'.$entry->code.' has been submitted and waiting for review</span>';
+                    //         CreateOrUpdateNotification('', $reviewer->id, $message, 'unread', 'accounting-review');
+                    //     }
+                    // }
+
+                    DB::commit();
+                    return [
+                        'success' => true,
+                        'message' => "Entry Has been saved successfully.",
+                        'entry' => $entry,
+                        'random_code' => auth()->user()->id . '-'. date('ymdHis') . '-'. rand(1000, 9999) . '-'. uniqid()
+                    ];    
+                } else {
+                    DB::rollback();
+                    return [
+                        'success' => false,
+                        'message' => 'Something wrong. l-124'
+                    ]; 
+                }
             } catch (\Exception $th) {
                 DB::rollback();
                 return [

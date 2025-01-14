@@ -16,7 +16,7 @@
 
         <div class="report-section bg-white" id="report-section-container" style="min-height: 500px;">
             <div class="row px-3">
-                <div class="col-md-2 pb-0" v-if="!(['cash_incentive_monitoring','fund_position_summary','overdue_monitoring','import_payment_history']).includes(fields.report_type)">
+                <div class="col-md-2 pb-0" v-if="!(['cash_incentive_monitoring','fund_position_summary','overdue_monitoring','import_payment_history','file_wise_bank_account']).includes(fields.report_type)">
                     <div class="form-group has-float-label select-search-group">
                         <v-select
                             v-model="fields.unit_id"
@@ -68,7 +68,7 @@
                         <label for="buyer">File No. </label>
                     </div>
                 </div>
-                <div class="col-md-2 pb-0" v-if="['cash_incentive_monitoring','import_payment_history'].includes(fields.report_type)">
+                <div class="col-md-2 pb-0" v-if="['cash_incentive_monitoring','import_payment_history','file_wise_bank_account'].includes(fields.report_type)">
                     <div class="form-group has-float-label select-search-group">
                         <v-select
                             v-model="fields.file_id" multiple
@@ -108,7 +108,7 @@
                     </div>
                 </div>
 
-                <div class="col-md-2 pb-0" v-if="!(['monthly_payable_monitoring','fund_position_summary','import_payment_history']).includes(fields.report_type)">
+                <div class="col-md-2 pb-0" v-if="!(['monthly_payable_monitoring','fund_position_summary','import_payment_history','file_wise_bank_account']).includes(fields.report_type)">
                     <div class="form-group has-float-label select-search-group">
                         <v-select
                             v-model="fields.buyers" multiple
@@ -301,9 +301,10 @@ export default {
                 { key: "Monthly Plan", value: "monthly_plan" },
                 { key: "Monthly Receivable As Per Plan", value: "monthly_receivable_as_per_plan" },
                 { key: "Receivable VS Shipped", value: "receivable_vs_shipped" },
+                { key: "File Wise Bank Account", value: "file_wise_bank_account" },
             ],
             static_layout_reports:['sales_contract_monitoring','monthly_payable_monitoring','monthly_receivable_monitoring','import_payment_history',
-            'cash_incentive_monitoring','fund_position_summary','overdue_monitoring','monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped'],
+            'cash_incentive_monitoring','fund_position_summary','overdue_monitoring','monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped','file_wise_bank_account'],
             dynamic_layout_reports:[]
         };
     },
@@ -325,6 +326,9 @@ export default {
             }else if((['import_payment_history']).includes(this.fields.report_type))
             {
                 gnrtBtnClass = 'col-md-12 pb-0';
+            }else if((['file_wise_bank_account']).includes(this.fields.report_type))
+            {
+                gnrtBtnClass = 'col-md-10 pb-0';
             }else{
                 gnrtBtnClass = 'col-md-8 pb-0';
             }
@@ -375,7 +379,10 @@ export default {
             let data = $.param(this.fields);
             let flag = true;
 
-
+            if(this.fields.report_type == 'file_wise_bank_account' && this.fields.file_id.length == 0)
+            {
+                flag  = false;
+            }
             if (flag) {
                 this.reportShow = true;
                 this.$router.push({
@@ -395,6 +402,7 @@ export default {
             this.fields.files=[];
             this.fields.file_id=[];
             this.fields.bank_id=[];
+
 
             if(this.static_layout_reports.includes(this.fields.report_type))
             {

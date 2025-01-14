@@ -103,6 +103,7 @@ class ServiceBillingAdjustmentController extends BaseController{
         $data['cost_centers'] = unitWiseCostCenters(0,'yes');
         $data['sub_cost_centers'] = unitWiseCostCenters(0,'no');
         $data['suppliers'] = $suppliers;
+        $data['random_code'] = auth()->user()->id . '-'. date('ymdHis') . '-'. rand(1000, 9999) . '-'. uniqid();
         return view('accounting.backend.pages.service-bill-adjustment.index', compact('data'));
     }
 
@@ -621,6 +622,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                             $data['entry'] = $journal['entry'];
                         }
 
+                        $data['random_code'] = isset($journal) ? $journal['random_code'] : '';
                         $data['entry'] = isset($journal) ? $journal['entry'] : '';
                     }elseif (in_array($billReceive->status,[8,15])) {
                         $remove_journal = $this->billTrackingService->remove_previous_journal($billReceive);

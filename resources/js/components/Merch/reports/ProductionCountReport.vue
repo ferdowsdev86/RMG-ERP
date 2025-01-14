@@ -217,7 +217,7 @@
                                         <td>{{ po.po_cutting }}</td>
                                         <td>{{ po.cutting_wip }}</td>
                                         <td>
-                                            <a v-if="po.po_sewing > po.po_cutting" class="text-red fwb" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" :data-original-title="'Sewing Qty('+po.po_sewing+') is more than Cutting Qty('+po.po_cutting+')'">
+                                            <a v-if="parseInt(po.po_sewing) > parseInt(po.po_cutting)" class="text-red fwb" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" :data-original-title="'Sewing Qty('+po.po_sewing+') is more than Cutting Qty('+po.po_cutting+')'">
                                                 {{ po.po_sewing }}
                                             </a>
                                             <p v-else>
@@ -227,7 +227,7 @@
                                         </td>
                                         <td>{{ po.sewing_wip }}</td>
                                         <td>
-                                            <a v-if="po.po_wash > po.po_sewing" class="text-red fwb" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" :data-original-title="'Wash Qty('+po.po_wash+') is more than Sewing Qty('+po.po_sewing+')'">
+                                            <a v-if="parseInt(po.po_wash) > parseInt(po.po_sewing)" class="text-red fwb" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" :data-original-title="'Wash Qty('+po.po_wash+') is more than Sewing Qty('+po.po_sewing+')'">
                                                 {{ po.po_wash }}
                                             </a>
                                             <p v-else>
@@ -236,7 +236,7 @@
                                         </td>
                                         <td>{{ po.wash_wip }}</td>
                                         <td>
-                                            <a v-if="po.po_finishing > po.po_wash" class="text-red fwb" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" :data-original-title="'Finishing Qty('+po.po_finishing+') is more than Wash Qty ('+po.po_wash+')'">
+                                            <a v-if="parseInt(po.po_finishing) > parseInt(po.po_wash)" class="text-red fwb" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" :data-original-title="'Finishing Qty('+po.po_finishing+') is more than Wash Qty ('+po.po_wash+')'">
                                                 {{ po.po_finishing }}
                                             </a>
                                             <p v-else>
@@ -245,7 +245,7 @@
                                         </td>
                                         <td>{{ po.finishing_wip }}</td>
                                         <td>
-                                            <a v-if="po.po_packing > po.po_finishing" class="text-red fwb" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" :data-original-title="'Packing Qty('+po.po_packing+') is more than Finishing Qty ('+po.po_finishing+')'">
+                                            <a v-if="parseInt(po.po_packing) > parseInt(po.po_finishing)" class="text-red fwb" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" :data-original-title="'Packing Qty('+po.po_packing+') is more than Finishing Qty ('+po.po_finishing+')'">
                                                 {{ po.po_packing }}
                                             </a>
                                             <p v-else>
@@ -253,7 +253,7 @@
                                             </p>
                                         </td>
                                         <td>
-                                            <a v-if="po.po_ship_qty > po.po_packing" class="text-red fwb" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" :data-original-title="'Shipment Qty('+po.po_ship_qty+') is more than Packing Qty ('+po.po_packing+')'">
+                                            <a v-if="parseInt(po.po_ship_qty) > parseInt(po.po_packing)" class="text-red fwb" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" :data-original-title="'Shipment Qty('+po.po_ship_qty+') is more than Packing Qty ('+po.po_packing+')'">
                                                 {{ po.po_ship_qty }}
                                             </a>
                                             <p v-else>

@@ -3117,6 +3117,112 @@
             </div>
             <!-- End ::  Monthly Receivable As Per Plan Report -->
 
+            <!-- Start :: Monthly Receivable As Per Plan Report -->
+            <div v-else-if="fields.report_type === 'file_wise_bank_account'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row">
+                    <div class="col-sm-12 pt-0" id="printArea">
+                        <div class="panel">
+                            <div class="panel-body pt-0" id="report-section">
+                                <div class="col-md-12 pb-0" style="width:100%;">
+                                    <table class="table table-borderless" style="width:100%;margin:0 !important;">
+                                        <tbody>
+                                            <tr>
+                                                <td width="20%">
+                                                    <button
+                                                        type="button"
+                                                        class="btn btn-sm btn-warning hidden-print"
+                                                        @click="printCustomReport()"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Print Report"
+                                                        style="font-size: 14px"
+                                                    >
+                                                        <i class="las la-print"></i>
+                                                    </button>
+                                                    <button type="button" class="btn btn-sm btn-success hidden-print"
+                                            @click="excel2Download()" data-toggle="tooltip" data-placement="top" title="Download Details"
+                                            data-original-title="Excel Download" style="font-size: 14px">
+                                            <i class="fa fa-file-excel-o"></i>
+                                        </button>
+                                                </td>
+                                                <td width="60%" style="text-align:center;" class="report-head">
+                                                    <h5 class="report-title"
+                                                    style="
+                                                        margin: 0;
+                                                        font-weight: bold;
+                                                        text-align: center;
+                                                        text-transform: uppercase;
+                                                    "
+                                                >
+                                                    {{ reportName }} Report
+                                                </h5>
+                                                </td>
+                                                <td width="20%"></td>
+                                            </tr>
+                                            <tr>
+                                                <td width="100%" colspan="3"><b>Run Time:</b> {{resultData.run_time}}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="report-section-fixed">
+                                    <table class="table table-bordered table-sm custom-table" style="width:100%;margin:0 !important;">
+                                        <thead>
+                                            <tr>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;white-space:nowrap;">UNIT</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;white-space:nowrap;">FILE NO</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;white-space:nowrap;">BANK</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;white-space:nowrap;" v-for="(acc,i) in resultData.accounts" :key="i">($) {{acc}}</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;white-space:nowrap;">($) TOTAL</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template v-id="Object.values(resultData.master_data).length > 0">
+                                                <tr v-for="(file,i) in Object.values(resultData.master_data)" :key="i">
+                                                   <td style="text-align: center;">{{ file.unit }}</td>
+                                                   <td style="text-align: center;">{{ file.file_no }}</td>
+                                                   <td style="text-align: center;">{{ file.bank }}</td>
+                                                   <td style="text-align: right;" v-for="(acc,i) in resultData.accounts" :key="i">{{ numberFormat(file['accounts'][i]) }}</td>
+                                                   <td style="text-align: right;">{{ numberFormat(file.total_amount) }}</td>
+                                                </tr>
+                                            </template>
+
+                                            <tr class="bg-primary text-white table-footer">
+                                                <th colspan="3" style="text-align:right;"><b>Total</b></th>
+                                                <th style="text-align:right;" v-for="(acc,i) in resultData.accounts" :key="i">{{numberFormat(resultData['accounts_total'][i])}}</th>
+                                                <th style="text-align:right;">{{numberFormat(resultData.total_amount)}}</th>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End ::  Monthly Receivable As Per Plan Report -->
+
             <!-- Start :: Dynamic Report Builder (Arman)-->
             <div v-else>
                 <div class="row" v-if="loader">
@@ -3917,6 +4023,16 @@ export default {
             a.click();
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },
+        excel2Download() {
+            var myBlob =  new Blob( [$("#printArea").html()] , {type:'application/vnd.ms-excel'});
+            var url = window.URL.createObjectURL(myBlob);
+            var a = document.createElement("a");
+            document.body.appendChild(a);
+            a.href = url;
+            a.download = "file_wise_bank_account_report.xls";
+            a.click();
+            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+        },
         excelNotShippedDownload(report_title) {
             var myBlob =  new Blob( [$("#printArea").html()] , {type:'application/vnd.ms-excel'});
             var url = window.URL.createObjectURL(myBlob);
@@ -3961,7 +4077,11 @@ export default {
 
             $("#bankSummaryModal").modal('show');
             // console.log(types);
-        }
+        },
+        numberFormat(value)
+        {
+            return new Intl.NumberFormat('en-IN').format(value);
+        },
     },
     mounted() {
         this.loader = true;

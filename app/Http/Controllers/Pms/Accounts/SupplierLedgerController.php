@@ -291,10 +291,10 @@ class SupplierLedgerController extends Controller
                     'credit' => $ledger->credit,
                     'entry_id' => $ledger->entry_id,
                     'notes' => $ledger->notes,
-                    'code' => $ledger->entry->code,
-                    'subject_type' => $ledger->entry->subject_type,
-                    'json_details' => $ledger->entry->json_details,                    
-                    'entry_type' => $ledger->entry->entryType ? $ledger->entry->entryType->name : '',
+                    'code' => $ledger->entry ? $ledger->entry->code : '',
+                    'subject_type' => $ledger->entry ? $ledger->entry->subject_type : '',
+                    'json_details' => $ledger->entry ? $ledger->entry->json_details : '',                    
+                    'entry_type' => isset($ledger->entry->entryType) ? $ledger->entry->entryType->name : '',
                     'cb' => $cb
                 ];
             }

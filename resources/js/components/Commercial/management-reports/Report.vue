@@ -2695,7 +2695,7 @@
                                         <a style="float:left;" data-toggle="tooltip" data-dismiss="modal" data-placement="top"
                                             title="" data-original-title="Back" class="view prev_btn"
                                             @click="showMonthWiseBuyerReceivable=false;"><i class="las la-chevron-left"></i></a>
-                                        <h5 style="float:left;" id="modal-title-right" class="modal-title right-modal-title text-center font-weightr-bold">Month Wise Buyer Receivable Summary</h5>
+                                        <h5 style="float:left;" id="modal-title-right" class="modal-title right-modal-title text-center font-weightr-bold">Buyer Month Wise Receivable Summary</h5>
                                     </div>
                                     <div class="col-md-4 text-right">
                                         <button

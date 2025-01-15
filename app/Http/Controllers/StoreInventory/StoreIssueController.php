@@ -2652,7 +2652,7 @@ class StoreIssueController extends Controller
             // roll data group unit, order, clr, art
             $stockKeys = collect($rollsData)->pluck('stock_key')->unique()->values();
             $stockData = DB::table('mbm_store_inventory.st_stocks')
-                ->select('id', 'qty', 'stock', 'leftover_qty', 
+                ->select('id', 'qty', 'stock', 'leftover_qty', 'issued_qty', 'issued_stock',
                     DB::raw("CONCAT_WS('-', unit_id, order_id, clr_id, art_id) as stock_keys")
                 )
                 ->whereIn(DB::raw("CONCAT_WS('-', unit_id, order_id, clr_id, art_id)"), $stockKeys)
@@ -2671,6 +2671,8 @@ class StoreIssueController extends Controller
                             'qty' => $stData->qty - ($rollStageWise[1]??0),
                             'stock' => $stData->stock - ($rollStageWise[2]??0),
                             'leftover_qty' => $stData->leftover_qty - ($rollStageWise[3]??0),
+                            'issued_qty' => $stData->issued_qty + ($rollStageWise[1]??0),
+                            'issued_stock' => $stData->issued_stock + ($rollStageWise[2]??0),
                         ]);
                 }else{
                     DB::rollback();

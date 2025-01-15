@@ -338,7 +338,7 @@ class DayEfficiencyController extends Controller
                 'iron_man' => $request->iron_man ?? null,
             ];
             $line = DB::table('pt_sewing_daily_line_targets as pt')->where('id',$request->id)->first()->hr_line_id;
-            if ((int)$line == Line::PROTECTED_LINE_ID && !auth()->user()->hasAnyRole(['Super Admin', 'Developer'])) { // only developer can insert and update this roles
+            if ((int)$line == Line::PROTECTED_LINE_ID && !auth()->user()->hasAnyRole(['Super Admin', 'Developer', 'Update PLMH'])) { // only developer can insert and update this roles
                 if (isset($dataValue['total_man_hrs'])) unset($dataValue['total_man_hrs']);
                 if (isset($dataValue['mo'])) unset($dataValue['mo']);
                 if (isset($dataValue['helper'])) unset($dataValue['helper']);

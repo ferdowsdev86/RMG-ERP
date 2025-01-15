@@ -4065,8 +4065,8 @@ class ManagementReportBuilderController extends Controller
                     ->get();
 
                 // dd(array_intersect(collect($master_data)->pluck('po_id')->all(),collect($master_invoice_data)->pluck('po_id')->all()));
-        // $master_data = collect($master_data)->merge($master_data_overdue)->merge($master_invoice_data)->merge($master_invoice_data_overdue);
-        $master_data = collect($master_data)->merge($master_invoice_data);
+        $master_data = collect($master_data)->merge($master_data_overdue)->merge($master_invoice_data)->merge($master_invoice_data_overdue);
+        // $master_data = collect($master_data)->merge($master_invoice_data);
         $order_data = DB::table('mr_order_entry as o')
             ->join('mr_order_bom_other_costing as boc','o.order_id','boc.mr_order_entry_order_id')
             ->leftJoin('hr_unit as u','o.unit_id','u.hr_unit_id')
@@ -4436,7 +4436,7 @@ class ManagementReportBuilderController extends Controller
 
         $noExportQty = collect($data['master_data'])->whereNull('invoice_ex_fty')->sum('qty')??0;
 
-        $remainingPoData = collect($data['master_data'])->where('sample_courier_document','<>',1)->where('export_status',2)->whereBetween('expected_dt',[$from_date,$to_date]);
+        $remainingPoData = collect($data['master_data'])->where('sample_courier_document','<>',1)->whereIn('export_status',[2])->whereBetween('expected_dt',[$from_date,$to_date]);
 
         $remainingPoQty = $remainingPoData->sum('qty')??0;
         $remainingPoValue = $remainingPoData->sum('po_value')??0;

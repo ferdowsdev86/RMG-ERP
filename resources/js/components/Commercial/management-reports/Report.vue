@@ -1800,10 +1800,9 @@
                                                             <b>{{ parseInt(resultData.summary.invoice_stage_qty) + parseInt(resultData.summary.bl_stage_qty) + parseInt(resultData.summary.export_receive_qty) }}</b>
                                                             &nbsp; &nbsp;
                                                             <a @click="onClickBankDetails(['invoice', 'bl', 'received'], 'PO & Invoice Details', 'po')" class="btn btn-success btn-xs">Bank Details</a>
-                                                            <a @click="showMonthWiseBuyerReceivable = true" class="btn btn-primary btn-xs pull-right" >Buyer Details</a>
                                                         </td>
                                                         <td class="text-right" style="cursor:pointer;">
-                                                            <b>${{ parseFloat(resultData.summary.invoice_stage_value + resultData.summary.bl_stage_value + resultData.summary.export_receive_value).toLocaleString('en-US') }}</b>
+                                                            <b class="text-primary" @click="showMonthWiseBuyerReceivable = true">${{ parseFloat(resultData.summary.invoice_stage_value + resultData.summary.bl_stage_value + resultData.summary.export_receive_value).toLocaleString('en-US') }}</b>
                                                         </td>
 
                                                         <!-- <td class="text-center">
@@ -2700,17 +2699,17 @@
                                     </div>
                                     <div class="col-md-4 text-right">
                                         <button
-                                            type="button"
-                                            class="btn btn-sm btn-warning hidden-print"
-                                            @click="printMonthlyReceivedReport()"
-                                            data-toggle="tooltip"
-                                            data-placement="top"
-                                            title=""
-                                            data-original-title="Print Report"
-                                            style="font-size: 14px"
-                                        >
-                                            <i class="las la-print"></i>
-                                        </button>
+                                                        type="button"
+                                                        class="btn btn-sm btn-warning hidden-print"
+                                                        @click="printMonthlyReceivedReport()"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Print Report"
+                                                        style="font-size: 14px"
+                                                    >
+                                                        <i class="las la-print"></i>
+                                                    </button>
                                         <button type="button" class="btn btn-sm btn-success hidden-print"
                                             @click="excelOutsideInvoiceDownload" data-toggle="tooltip" data-placement="top" title="Download Details"
                                             data-original-title="Excel Download" style="font-size: 14px">

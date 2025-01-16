@@ -1804,10 +1804,6 @@
                                                         <td class="text-right" style="cursor:pointer;">
                                                             <b class="text-primary" @click="showMonthWiseBuyerReceivable = true">${{ parseFloat(resultData.summary.invoice_stage_value + resultData.summary.bl_stage_value + resultData.summary.export_receive_value).toLocaleString('en-US') }}</b>
                                                         </td>
-
-                                                        <!-- <td class="text-center">
-
-                                                        </td> -->
                                                     </tr>
 
                                                     <tr>

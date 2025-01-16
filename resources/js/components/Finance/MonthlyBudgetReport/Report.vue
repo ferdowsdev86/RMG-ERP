@@ -10,7 +10,7 @@
                                 <div class="custom-input-div">
                                     <template v-for="(unit,i) in units">
                                         <input type="radio" :id="`unit_${i}`" :style="i !== 0 ? 'margin-left:7px;margin-right:2px;' : 'margin-right:2px;'"
-                                            v-model="fields.unit_id" :value="unit.hr_unit_id" :key="`unit_${i}`">
+                                            v-model="fields.unit_id" :value="unit.hr_unit_id"  @change="fields.sub_unit_id = null" :key="`unit_${i}`">
                                         {{ unit.hr_unit_short_name }}
                                     </template>
                                 </div>
@@ -94,15 +94,35 @@
                                                                 <template v-if="report_data.unit_id">
                                                                     <h4 class="unit_name"
                                                                         style="font-weight:bold;margin: 0;"
-                                                                        v-if="report_data.unit_id === -1">All Unit</h4>
-                                                                    <h4 class="unit_name"
-                                                                        style="font-weight:bold;margin: 0;" v-else>
-                                                                        {{ report_data.unit_id ? units.find(item => item.hr_unit_id == report_data.unit_id).hr_unit_name : '' }}
+                                                                        v-if="report_data.unit_id === '-1'">All Unit</h4>
+
+                                                                    <h4 class="unit_name" style="font-weight:bold;margin: 0;" v-else>
+                                                                        <template v-if="report_data.unit_id === '-2'">
+                                                                            <template v-if="report_data.sub_unit_id">
+                                                                                {{ report_data.sub_unit_id === '8' ? 'CUTTING EDGE INDUSTRIES LTD. (WASHING PLANT UNIT-1)' : 'CUTTING EDGE INDUSTRIES LTD. (WASHING PLANT UNIT-2)'}}
+                                                                            </template>
+                                                                            <template v-else>{{ report_data.unit_id ? units.find(item => item.hr_unit_id == report_data.unit_id).hr_unit_name : '' }}</template>
+                                                                        </template>
+                                                                        <template v-else>{{ report_data.unit_id ? units.find(item => item.hr_unit_id == report_data.unit_id).hr_unit_name : '' }}</template>
                                                                     </h4>
                                                                 </template>
 
                                                             </td>
-                                                            <td style="width: 22%;"></td>
+                                                            <td style="width: 22%;">
+                                                                <template v-if="report_data.unit_id === '-2'">
+                                                                    <div class="hidden-print d-flex">
+                                                                        <label v-for="option in options" :key="option.id" class="checkbox-container mr-3">
+                                                                        <input
+                                                                            type="checkbox"
+                                                                            :value="option.id"
+                                                                            :checked="fields.sub_unit_id === option.id"
+                                                                            @change="selectOption(option.id)"
+                                                                        />
+                                                                        {{ option.name }}
+                                                                        </label>
+                                                                    </div>
+                                                                </template>
+                                                            </td>
                                                         </tr>
                                                         <tr>
                                                             <td></td>
@@ -346,13 +366,18 @@ export default {
             report_data:{},
             fields:{
                 unit_id:'',
+                sub_unit_id:'',
                 from_date:'',
                 to_date:'',
                 currency:'',
                 show_ledger:false
             },
             ledgerData:{},
-            month:null
+            month:null,
+            options:[
+                { id: 8, name: "CEW-1" },
+                { id: 17, name: "CEW-2" }
+            ]
         };
     },
     props: ['units','exchange_rate_view'],
@@ -364,6 +389,10 @@ export default {
     },
 
     methods: {
+        selectOption(optionId) {
+            this.fields.sub_unit_id = this.fields.sub_unit_id === optionId ? null : optionId;
+            this.getData();
+        },
         url(params) {
             return new URLSearchParams(params).toString();
         },
@@ -515,4 +544,8 @@ th, td{
     border: 1px solid #888;
 }
 .ledger-text{cursor: pointer;}
+.checkbox-container {
+  display: block;
+  margin-bottom: 10px;
+}
 </style>

@@ -85,7 +85,7 @@
                                                                     class="btn btn-sm btn-success mr-2 hidden-print"
                                                                     @click="excelDownload"><i
                                                                         class="fa fa-file-excel-o"></i></button>
-                                                                <a :href="`/accounting/profit-loss-report-data?${url(this.fields)}&pdf=download`" target="_blank"
+                                                                <a :href="`/accounting/profit-loss-report-data?${url()}&pdf=download`" target="_blank"
                                                                     class="btn btn-sm btn-danger mr-2 hidden-print"><i
                                                                         class="fa fa-file-pdf-o"></i></a>
                                                             </td>
@@ -110,7 +110,7 @@
                                                             </td>
                                                             <td style="width: 22%;">
                                                                 <template v-if="report_data.unit_id === '-2'">
-                                                                    <div class="hidden-print d-flex">
+                                                                    <div class="hidden-print d-flex justify-content-end">
                                                                         <label v-for="option in options" :key="option.id" class="checkbox-container mr-3">
                                                                         <input
                                                                             type="checkbox"
@@ -393,8 +393,15 @@ export default {
             this.fields.sub_unit_id = this.fields.sub_unit_id === optionId ? null : optionId;
             this.getData();
         },
-        url(params) {
-            return new URLSearchParams(params).toString();
+        url() {
+            // return new URLSearchParams(params).toString();
+            const params = new URLSearchParams();
+            Object.entries(this.fields).forEach(([key, value]) => {
+                if (value !== null && value !== undefined) { // Exclude null or undefined
+                    params.append(key, value);
+                }
+            });
+            return params.toString();
         },
         defaultSetValue()
         {

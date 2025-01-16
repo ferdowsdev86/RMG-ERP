@@ -1802,8 +1802,9 @@
                                                             <a @click="onClickBankDetails(['invoice', 'bl', 'received'], 'PO & Invoice Details', 'po')" class="btn btn-success btn-xs">Bank Details</a>
                                                             <a @click="showMonthWiseBuyerReceivable = true" class="btn btn-primary btn-xs pull-right" >Buyer Details</a>
                                                         </td>
-                                                        <td class="text-right" style="cursor:pointer;">
-                                                            <b>${{ parseFloat(resultData.summary.invoice_stage_value + resultData.summary.bl_stage_value + resultData.summary.export_receive_value).toLocaleString('en-US') }}</b>
+
+                                                        <td class="text-right">
+                                                            <b class="text-dark">${{ parseFloat(resultData.summary.invoice_stage_value + resultData.summary.bl_stage_value + resultData.summary.export_receive_value).toLocaleString('en-US') }}</b>
                                                         </td>
                                                     </tr>
 

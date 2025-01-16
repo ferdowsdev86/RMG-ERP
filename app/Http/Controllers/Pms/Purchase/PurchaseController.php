@@ -1301,7 +1301,7 @@ class PurchaseController extends BaseController
             $amends = PurchaseOrderAmend::whereIn('id',$request->ids)->get();
 
             foreach ($amends as $amend) {
-                $history = $amend->history ? $amend->history : [];
+                $history = $amend->history ? json_decode($amend->history) : [];
                 if(auth()->user()->can('PO Amend Management Approve'))
                 {
                     $approval_status = $request->approval_status == 1 ? 5 : 6;
@@ -1352,7 +1352,6 @@ class PurchaseController extends BaseController
             }else{
                 $data['message'] = 'Failed';
             }
-
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

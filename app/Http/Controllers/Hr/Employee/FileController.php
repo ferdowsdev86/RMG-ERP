@@ -386,6 +386,7 @@ class FileController extends Controller
 			if($employee != ''){
 				$gross = $q->current_salary + $q->increment_amount;
 				$q->emp_type = $employee->as_emp_type_id;
+				$q->temp_id = $employee->temp_id;
 				$q->employee = $employee;
 				if($salaryStru != ''){
 					$q->employee->ben_basic = ceil(($gross-$salaryStru->others)/$salaryStru->basic);
@@ -400,7 +401,7 @@ class FileController extends Controller
 				return $q;
 			}
 			return null;
-		});
+		})->sortBy('temp_id');
 		unset($data['employees'], $data['line'], $data['floor']);
 		$getIncrement = array_filter($getIncrement->toArray());
 		$data['incrementWorker'] = collect($getIncrement)->where('emp_type', 3);

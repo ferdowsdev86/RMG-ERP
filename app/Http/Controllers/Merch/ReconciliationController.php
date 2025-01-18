@@ -55,7 +55,7 @@ class ReconciliationController extends Controller
             $input = $request->all();
             // calculator cm
             $input['order_ids'] = array_unique($input['order_ids']);
-            $orderList = DB::table('mr_order_entry as o')
+            /*$orderList = DB::table('mr_order_entry as o')
                 ->select('o.order_id', 'oc.id as other_costing_id', 'oc.cm', 
                     // 'oc.post_cm'
                 )
@@ -143,7 +143,7 @@ class ReconciliationController extends Controller
                         ->bulkup($update);
                     }
                 }
-            }
+            }*/
             // update order status
             if(count($input['order_ids']) > 0){
                 DB::table('mr_order_entry')->whereIn('order_id', $input['order_ids'])->update(['order_status' => $request->activity_status]);
@@ -290,7 +290,7 @@ class ReconciliationController extends Controller
                 $q->product_class = $productType[$q->prd_type_id]->prd_type_name??'';
                 $q->garment_type = $gmtType[$q->gmt_id]->gmt_name??'';
                 $q->total_fob = $q->unit_fob;
-                $q->total_order_fob = $q->order_qty * $q->total_fob;
+                $q->total_order_fob = round($q->order_qty * $q->total_fob, 2);
                 $q->cm = $q->unit_pre_cm;
                 $q->total_order_cm = round($q->order_qty * $q->cm, 2);
                 $q->month_year = $q->month.'-'.$q->year;
@@ -334,7 +334,7 @@ class ReconciliationController extends Controller
                 $q->button = $button;
                 return $q;
             })->keyBy('order_id');
-            
+            // dd($orderData);
             if(isset($request->mode) && $request->mode == 'list'){
                 $orderId = collect($orderData)->pluck('order_id')->unique()->filter()->toArray();
                 $prodData = DB::table('daily_productions as d')
@@ -388,6 +388,7 @@ class ReconciliationController extends Controller
                             }elseif($p->unit_id == 1){
                                 $p->cpm_ww = 0.05;
                             }
+                            $sah = 0;
                             if($p->man_hours > 0 && $p->man_power > 0){
                                 $p->working_hour = round($p->man_hours/$p->man_power, 2);
                                 $p->production_cost = round(($p->man_hours*60)*$p->cpm_ww, 2);
@@ -400,7 +401,6 @@ class ReconciliationController extends Controller
                                         $p->day_eff = round((($sah/$p->man_hours)*100), 2);
                                     }
                                 }
-                                
                             }
                             $p->produced_hour = round($sah)??0;
                             $p->profit_loss = round($p->total_post_cm-$p->production_cost, 2);

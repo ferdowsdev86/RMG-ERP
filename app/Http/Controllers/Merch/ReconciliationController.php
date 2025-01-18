@@ -388,6 +388,7 @@ class ReconciliationController extends Controller
                             }elseif($p->unit_id == 1){
                                 $p->cpm_ww = 0.05;
                             }
+                            $sah = 0;
                             if($p->man_hours > 0 && $p->man_power > 0){
                                 $p->working_hour = round($p->man_hours/$p->man_power, 2);
                                 $p->production_cost = round(($p->man_hours*60)*$p->cpm_ww, 2);
@@ -400,7 +401,6 @@ class ReconciliationController extends Controller
                                         $p->day_eff = round((($sah/$p->man_hours)*100), 2);
                                     }
                                 }
-                                
                             }
                             $p->produced_hour = round($sah)??0;
                             $p->profit_loss = round($p->total_post_cm-$p->production_cost, 2);

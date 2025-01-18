@@ -78,12 +78,14 @@
                             <th class="sticky-head table-bg-primary" style="text-align:center;">Produced Hour</th>
                             <th class="sticky-head table-bg-primary" style="text-align:center;">Man Hours</th>
                             <th class="sticky-head table-bg-primary" style="text-align:center;">Day Eff%</th>
-                            <th class="sticky-head table-bg-primary" style="text-align:center;">FOB/Unit ($)</th>
+                          </template>
+                            <th class="sticky-head table-bg-primary" style="text-align:center;">FOB&nbsp;Unit ($)</th>
                             <th class="sticky-head table-bg-primary" style="text-align:center;">Total&nbsp;FOB ($)</th>
                             <th class="sticky-head table-bg-primary" style="text-align:center;">Pre&nbsp;Cost&nbsp;CM/Unit ($)</th>
-                            <th class="sticky-head table-bg-primary" style="text-align:center;">Total&nbsp;Pre&nbsp;Cost CM ($)</th>
+                            <th v-if="params.mode == 'list'" class="sticky-head table-bg-primary" style="text-align:center;">Total&nbsp;Pre&nbsp;Cost CM ($)</th>
                             <th class="sticky-head table-bg-primary" style="text-align:center;">Post&nbsp;CM/Unit ($)</th>
-                            <th class="sticky-head table-bg-primary" style="text-align:center;">Total&nbsp;Post&nbsp;CM ($)</th>
+                            <th v-if="params.mode == 'list'" class="sticky-head table-bg-primary" style="text-align:center;">Total&nbsp;Post&nbsp;CM ($)</th>
+                          <template v-if="params.mode == 'list'">
                             <th class="sticky-head table-bg-primary" style="text-align:center;">CPM&nbsp;WM</th>
                             <th class="sticky-head table-bg-primary" style="text-align:center;">Cost&nbsp;Unit ($)</th>
                             <th class="sticky-head table-bg-primary" style="text-align:center;">Profit & Loss ($)</th>
@@ -96,7 +98,7 @@
                           <template v-for="(order,i) in result_data">
                             <tr :style="order.bg_color">
                               <td class="text-center" v-if="params.mode !== 'list'">
-                                  <input type="checkbox" v-model="order_ids" :id="'checkbox_'+i" :value="order.order_id" @change='updateCheckall($event, order.order_id)'>
+                                  <input v-if="parseFloat(order.unit_post_cm) != 0" type="checkbox" v-model="order_ids" :id="'checkbox_'+i" :value="order.order_id" @change='updateCheckall($event, order.order_id)'>
                               </td>
                               <td style="text-align:center;">{{ order.unit }}</td>
                               <td style="text-align:center;" v-if="params.mode == 'list'">{{ order.production_date }}</td>
@@ -123,7 +125,7 @@
                               <td style="text-align:center;">{{ order.brand }}</td>
                               <td style="text-align:center;">{{ order.season }}</td>
                               <td style="text-align:center;">{{ order.gender }}</td>
-                              <template  v-if="params.mode == 'list'">
+                              <template v-if="params.mode == 'list'">
                                 <td style="text-align:center;">{{ order.po_no }}</td>
                                 <td style="text-align:center;">{{ order.clr_name }}</td>
                                 <td style="text-align:center;">{{ order.sewing_smv }}</td>
@@ -132,14 +134,17 @@
                                 <td style="text-align:center;">{{ order.produced_hour }}</td>
                                 <td style="text-align:center;">{{ order.man_hours }}</td>
                                 <td style="text-align:center;">{{ order.day_eff }}</td>
+                              </template>
                                 <td style="text-align:center;">{{ order.unit_fob }}</td>
-                                <td style="text-align:center;">{{ order.total_fob }}</td>
+                                <td style="text-align:center;">{{ order.total_order_fob }}</td>
                                 <td style="text-align:center;">{{ order.unit_pre_cm }}</td>
-                                <td style="text-align:center;">{{ order.total_pre_cm }}</td>
+                                <td v-if="params.mode == 'list'" style="text-align:center;">{{ order.total_pre_cm }}</td>
                                 <td style="text-align:center;">
-                                  <a :class="order.unit_post_cm >= 0?'text-success':'text-red'" target="_blank" :href="url+'/merch/orders/costingView/'+order.order_id+'/view'">{{ order.unit_post_cm }}</a>
+                                  <!-- <a :class="order.unit_post_cm >= 0?'text-success':'text-red'" target="_blank" :href="url+'/merch/orders/costingView/'+order.order_id+'/view'">{{ order.unit_post_cm }}</a> -->
+                                  <a :class="order.unit_post_cm >= 0?'text-success':'text-red'"  @click="ordPostCmModal(order)">{{ order.unit_post_cm }}</a>
                                 </td>
-                                <td style="text-align:center;">{{ order.total_post_cm }}</td>
+                                <td v-if="params.mode == 'list'" style="text-align:center;">{{ order.total_post_cm }}</td>
+                              <template  v-if="params.mode == 'list'">
                                 <td style="text-align:center;">{{ order.cpm_ww }}</td>
                                 <td style="text-align:center;">{{ order.unit_cost }}</td>
                                 <td style="text-align:center;">{{ order.profit_loss }}</td>
@@ -150,7 +155,7 @@
                         </template>
                         </template>
                         <template v-else>
-                            <tr><td style="text-align:center;" :colspan="params.mode === 'close_open' ? 14 : 34">No Data Found!</td></tr>
+                            <tr><td style="text-align:center;" :colspan="params.mode === 'close_open' ? 18 : 34">No Data Found!</td></tr>
                         </template>
                       </tbody>
                     </table>
@@ -184,11 +189,18 @@
             :item="invoice_data"
             @hideModal="orderSummaryFlag = false"
         />
+        <OrderReconciliationBomModal
+            v-if="reconciliationBomFlag"
+            :order="order_data"
+            @hideModal="reconciliationBomFlag = false"
+            @reportPreview="reportPreview"
+        />
 	</div>
 </template>
 
 <script>
     import OrderSummaryModal from "./../reports/OrderSummaryModal.vue";
+    import OrderReconciliationBomModal from "./BomCosting.vue";
     export default {
         name: "ReconciliationReport",
         data() {
@@ -196,15 +208,20 @@
             url: window.location.origin,
             loader:true,
             orderSummaryFlag: false,
+            reconciliationBomFlag: false,
             result_data:[],
             isCheckAll: false,
             invoice_data:{},
+            order_data:{},
             order_ids:[],
             activity_status:null,
             statusList:['Active','Closed']
           }
         },
-        components:{OrderSummaryModal},
+        components:{
+          OrderSummaryModal,
+          OrderReconciliationBomModal
+        },
         props:['params', 'attributes'],
         created(){
           this.reportPreview();
@@ -235,7 +252,9 @@
               this.isCheckAll = true;
               if(this.result_data.length > 0){
                   Object.values(this.result_data).forEach((item) => {
-                    this.order_ids.push(item.order_id);
+                    if(parseFloat(item.unit_post_cm) != 0){
+                      this.order_ids.push(item.order_id);
+                    }
                   });
               }
             }else {
@@ -298,6 +317,10 @@
           orderHistory(data){
             this.invoice_data = data;
             this.orderSummaryFlag = true;
+          },
+          ordPostCmModal(data){
+            this.order_data = data;
+            this.reconciliationBomFlag = true;
           },
           excelDownload() {
             var myBlob =  new Blob( [$("#report-section").html()] , {type:'application/vnd.ms-excel'});

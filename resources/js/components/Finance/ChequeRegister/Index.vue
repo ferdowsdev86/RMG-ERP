@@ -27,7 +27,7 @@
                             </div>
                         </div>
 
-                        <div class="col-md-2 pb-0">
+                        <div class="col-md-3 pb-0">
                             <div class="form-group has-required has-float-label">
                                 <label>Create Date</label>
                                 <div class="custom-input-div">
@@ -36,7 +36,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-2 pb-0">
+                        <div class="col-md-3 pb-0">
                             <div class="form-group has-required has-float-label">
                                 <label>Cheque Date</label>
                                 <div class="custom-input-div">
@@ -65,13 +65,13 @@
                                 <label for="cheque_amount">Cheque Amount</label>
                             </div>
                         </div>
-                        <div class="col-md-1">
+                        <div class="col-md-1 pr-0">
                             <div class="form-group has-float-label">
                                 <input type="text" id="tax_amount" v-model="options.filter.tax_amount" class="form-control">
                                 <label for="tax_amount">Tax Amount</label>
                             </div>
                         </div>
-                        <div class="col-md-1">
+                        <div class="col-md-1 pr-0">
                             <div class="form-group has-float-label">
                                 <input type="text" id="vat_amount" v-model="options.filter.vat_amount" class="form-control">
                                 <label for="vat_amount">VAT Amount</label>

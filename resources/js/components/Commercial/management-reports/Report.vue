@@ -1769,7 +1769,7 @@
                                                             <br>
                                                             <span style="font-size:11px;">(PO: {{ resultData.summary.invoice_stage_without_excess_qty }} + Excess: {{ resultData.summary.invoice_stage_excess_qty}},&nbsp;Short:&nbsp;{{ resultData.summary.po_stage_short_qty }})</span>
                                                         </td>
-                                                        <td class="text-left">
+                                                        <td class="text-right">
                                                             ${{ parseFloat(resultData.summary.invoice_stage_value).toLocaleString('en-US') }}
                                                         </td>
                                                     </tr>
@@ -1778,7 +1778,7 @@
                                                         <td>
                                                             {{ resultData.summary.bl_stage_qty }}
                                                         </td>
-                                                        <td class="text-left">
+                                                        <td class="text-right">
                                                             ${{ parseFloat(resultData.summary.bl_stage_value).toLocaleString('en-US') }}
                                                         </td>
 
@@ -1788,7 +1788,7 @@
                                                         <td>
                                                             {{ resultData.summary.export_receive_qty }}
                                                         </td>
-                                                        <td class="text-left">
+                                                        <td class="text-right">
                                                             ${{ parseFloat(resultData.summary.export_receive_value).toLocaleString('en-US') }}
                                                         </td>
 
@@ -1800,14 +1800,12 @@
                                                             <b>{{ parseInt(resultData.summary.invoice_stage_qty) + parseInt(resultData.summary.bl_stage_qty) + parseInt(resultData.summary.export_receive_qty) }}</b>
                                                             &nbsp; &nbsp;
                                                             <a @click="onClickBankDetails(['invoice', 'bl', 'received'], 'PO & Invoice Details', 'po')" class="btn btn-success btn-xs">Bank Details</a>
-                                                        </td>
-                                                        <td class="text-left">
-                                                            <b>${{ parseFloat(resultData.summary.invoice_stage_value + resultData.summary.bl_stage_value + resultData.summary.export_receive_value).toLocaleString('en-US') }}</b>
+                                                            <a @click="showMonthWiseBuyerReceivable = true" class="btn btn-primary btn-xs pull-right" >Buyer Details</a>
                                                         </td>
 
-                                                        <!-- <td class="text-center">
-
-                                                        </td> -->
+                                                        <td class="text-right">
+                                                            <b class="text-dark">${{ parseFloat(resultData.summary.invoice_stage_value + resultData.summary.bl_stage_value + resultData.summary.export_receive_value).toLocaleString('en-US') }}</b>
+                                                        </td>
                                                     </tr>
 
                                                     <tr>
@@ -1823,7 +1821,7 @@
                                                             <button v-else class="btn btn-xs btn-secondary">Deviation: 0</button>
                                                         </td>
 
-                                                        <td class="text-left ">
+                                                        <td class="text-right ">
                                                             ${{ parseFloat(resultData.summary.po_stage_current_value).toLocaleString('en-US') }}
                                                         </td>
                                                     </tr>
@@ -1841,13 +1839,13 @@
 
                                                         </td>
 
-                                                        <td class="text-left ">
+                                                        <td class="text-right ">
                                                             ${{ parseFloat(resultData.summary.order_stage_value).toLocaleString('en-US') }}
                                                         </td>
                                                     </tr>
                                                     <tr>
                                                         <td colspan="2" class="text-center"><b>Grand Total</b></td>
-                                                        <td class="text-left">
+                                                        <td class="text-right">
                                                             <a class="cursor-pointer fwb" @click="onClickBankDetails([], 'Shipment Plan', 'exfactory_month')">{{ parseInt(resultData.summary.order_stage_qty) + parseInt(resultData.summary.po_stage_current_qty) + parseInt(resultData.summary.invoice_stage_qty) + parseInt(resultData.summary.bl_stage_qty) + parseInt(resultData.summary.export_receive_qty) }}</a>
                                                         </td>
                                                         <td></td>
@@ -1869,29 +1867,29 @@
 
                                                     <tr>
                                                         <td class="text-left" > Received</td>
-                                                        <td class="text-left">${{ parseFloat(resultData.summary.total_rim_received_value).toLocaleString('en-US') }}</td>
+                                                        <td class="text-right">${{ parseFloat(resultData.summary.total_rim_received_value).toLocaleString('en-US') }}</td>
                                                     </tr>
                                                     <tr>
                                                         <td class="text-left" > Receivable (Confirm)</td>
-                                                        <td class="text-left">${{ parseFloat(resultData.summary.invoice_bl_value).toLocaleString('en-US') }}</td>
+                                                        <td class="text-right">${{ parseFloat(resultData.summary.invoice_bl_value).toLocaleString('en-US') }}</td>
                                                     </tr>
                                                     <tr>
                                                         <td class="text-left" >Receivable (Not&nbsp;Yet&nbsp;Ship)</td>
-                                                        <td class="text-left">${{ parseFloat(resultData.summary.po_stage_current_value).toLocaleString('en-US') }}</td>
+                                                        <td class="text-right">${{ parseFloat(resultData.summary.po_stage_current_value).toLocaleString('en-US') }}</td>
                                                     </tr>
                                                     <tr>
                                                         <td class="text-left" >Receivable (Not&nbsp;Yet&nbsp;PO)</td>
-                                                        <td class="text-left">${{ parseFloat(resultData.summary.order_stage_value).toLocaleString('en-US') }}</td>
+                                                        <td class="text-right">${{ parseFloat(resultData.summary.order_stage_value).toLocaleString('en-US') }}</td>
                                                     </tr>
                                                     <tr>
                                                         <td class="text-left" >Overdue</td>
-                                                        <td class="text-left text-primary" @click="showOverDueDetails" style="cursor:pointer">
+                                                        <td class="text-right text-primary" @click="showOverDueDetails" style="cursor:pointer">
                                                             ${{ parseFloat(resultData.summary.overdue_value).toLocaleString('en-US') }}
                                                         </td>
                                                     </tr>
                                                     <tr>
                                                         <td class="text-left" ><b>Grant Total</b></td>
-                                                        <td class="text-left"><b>${{ parseFloat(resultData.summary.total_rim_received_value + resultData.summary.invoice_bl_value + resultData.summary.po_stage_current_value + resultData.summary.order_stage_value + resultData.summary.overdue_value).toLocaleString('en-US') }}</b></td>
+                                                        <td class="text-right"><b>${{ parseFloat(resultData.summary.total_rim_received_value + resultData.summary.invoice_bl_value + resultData.summary.po_stage_current_value + resultData.summary.order_stage_value + resultData.summary.overdue_value).toLocaleString('en-US') }}</b></td>
                                                     </tr>
 
                                                 </table>
@@ -1917,20 +1915,20 @@
                                                                 (Base of current month receivable invoice)
                                                             </span>
                                                         </td>
-                                                        <td class="text-left">${{ parseFloat(resultData.summary.received_stage_value + resultData.summary.current_rim_value).toLocaleString('en-US') }}</td>
+                                                        <td class="text-right">${{ parseFloat(resultData.summary.received_stage_value + resultData.summary.current_rim_value).toLocaleString('en-US') }}</td>
                                                     </tr>
                                                     <tr>
                                                         <td class="text-left" > Due Received (overdue)</td>
-                                                        <td class="text-left">${{ parseFloat(resultData.summary.due_rim_value).toLocaleString('en-US') }}</td>
+                                                        <td class="text-right">${{ parseFloat(resultData.summary.due_rim_value).toLocaleString('en-US') }}</td>
                                                     </tr>
                                                     <tr>
                                                         <td class="text-left" >Advance Received</td>
-                                                        <td class="text-left">${{ parseFloat(resultData.summary.advance_rim_value).toLocaleString('en-US') }}</td>
+                                                        <td class="text-right">${{ parseFloat(resultData.summary.advance_rim_value).toLocaleString('en-US') }}</td>
                                                     </tr>
 
                                                     <tr>
                                                         <td class="text-left" ><b>Grant Total</b></td>
-                                                        <td class="text-left"><b>${{ parseFloat(resultData.summary.received_stage_value + resultData.summary.current_rim_value + resultData.summary.due_rim_value + resultData.summary.advance_rim_value).toLocaleString('en-US') }}</b></td>
+                                                        <td class="text-right"><b>${{ parseFloat(resultData.summary.received_stage_value + resultData.summary.current_rim_value + resultData.summary.due_rim_value + resultData.summary.advance_rim_value).toLocaleString('en-US') }}</b></td>
                                                     </tr>
 
                                                 </table>
@@ -2055,11 +2053,13 @@
                                             <div class="col-3">
                                                 <b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="confirm_extend_status = !confirm_extend_status" :class="confirm_extend_status ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>Confirm Stage Details</b>
                                             </div>
-                                            <div class="col-7">
+                                            <div class="col-5">
 
                                             </div>
-                                            <div class="col-2">
+                                            <div class="col-4 text-right">
+
                                                 <button v-if="confirm_extend_status" type="button" class="btn btn-xs btn-outline-success pull-right" @click="onClickExcel('result-section-Confirm')"> <i class="fa fa-file-excel-o"></i> Confirm Excel</button>
+
                                             </div>
                                         </div>
 
@@ -2683,6 +2683,82 @@
                     </div>
                 </div>
                 <!-- End:: overdue Details Modal-->
+                <!-- Start:: Outside PO Details Modal-->
+                <div id="right_modal_item" v-if="showMonthWiseBuyerReceivable" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+                    <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 940% !important;">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <div class="row w-100">
+                                    <div class="col-md-8">
+                                        <a style="float:left;" data-toggle="tooltip" data-dismiss="modal" data-placement="top"
+                                            title="" data-original-title="Back" class="view prev_btn"
+                                            @click="showMonthWiseBuyerReceivable=false;"><i class="las la-chevron-left"></i></a>
+                                        <h5 style="float:left;" id="modal-title-right" class="modal-title right-modal-title text-center font-weightr-bold">Buyer Month Wise Receivable Summary</h5>
+                                    </div>
+                                    <div class="col-md-4 text-right">
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-warning hidden-print"
+                                            @click="printMonthlyReceivedReport()"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title=""
+                                            data-original-title="Print Report"
+                                            style="font-size: 14px"
+                                        >
+                                            <i class="las la-print"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-success hidden-print"
+                                            @click="excelOutsideInvoiceDownload" data-toggle="tooltip" data-placement="top" title="Download Details"
+                                            data-original-title="Excel Download" style="font-size: 14px">
+                                            <i class="fa fa-file-excel-o"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-body">
+                                <div class="col-md-12 p-0" id="printAreaOutside">
+                                    <div class="panel">
+                                        <div class="panel-body pt-0" id="monthlyBuyerWiseReceivable" style="height:90vh;overflow-y:scroll;">
+                                            <table class="table table-borderless" style="width:100%;">
+                                                <tbody>
+                                                    <tr><td style="text-align:center;"><h3 style="font-weight:bold;margin:0;">Buyer Month Wise Receivable Summary</h3></td></tr>
+                                                    <tr><td style="text-align:center;"><h5 style="font-weight:bold;margin:0;">Generated At: {{ resultData.run_time }}</h5></td></tr>
+                                                </tbody>
+                                            </table>
+                                            <table class="table table-bordered table-sm outside-po" border="1" style="margin: 0 auto;width:80%;">
+                                                <thead>
+                                                    <tr class="sticky-head">
+                                                        <th style="text-align: center;">Buyer</th>
+                                                        <th style="text-align: center;" v-for="(month_year,j) in outsideInvoice.month_years" :key="j"><i class="fa fa-calendar text-success" aria-hidden="true"></i> {{ month_year }}</th>
+                                                        <th style="text-align: center;"><i class="fa fa-usd text-white bg-warning" style="padding: 3px 6px;border-radius: 50%;" aria-hidden="true"></i> Total</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <template v-for="(buyer,i) in outsideInvoice.buyers">
+                                                        <tr :key="i">
+                                                            <td style="text-align: center;">{{ buyer }}</td>
+                                                            <td style="text-align: right;" v-for="(month_year,j) in outsideInvoice.month_years" :key="i+'_'+j">${{ numberFormat(outsideInvoice.buyer_month_wise_Data[buyer][month_year]||0) }}</td>
+                                                            <td style="text-align: right;">${{ numberFormat(Object.values(outsideInvoice.buyer_month_wise_Data[buyer]).reduce((total,value) => parseFloat(total)+parseFloat(value||0),0)) }}</td>
+                                                        </tr>
+                                                    </template>
+                                                </tbody>
+                                                <tfoot>
+                                                    <tr>
+                                                        <td style="text-align: right;"><b>Total</b></td>
+                                                        <td style="text-align: right;" v-for="(month_year,j) in outsideInvoice.month_years" :key="j"><b>${{ numberFormat(outsideInvoice.month_wise_value[month_year]||0) }}</b></td>
+                                                        <td style="text-align: right;"><b>${{ numberFormat(outsideInvoice.grand_total) }}</b></td>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- End:: Outside PO Details Modal-->
                 <!-- start:: summary modal -->
                 <div class="modal fade apps-modal apps-data-modal" id="bankSummaryModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
                     <div class="modal-dialog modal-dialog-centered" role="document">
@@ -3518,6 +3594,7 @@ export default {
             order_extend_status: false,
             PO_extend_status: false,
             confirm_extend_status: false,
+            showMonthWiseBuyerReceivable: false,
             search:{
                 b_name:'',
                 bnk:'',
@@ -3678,6 +3755,90 @@ export default {
         {
             return this.invoiceList.length > 0 ? this.numberFormat(this.invoiceList.reduce((total,{value}) => parseFloat(total) + parseFloat(value||0),0)) : 0;
         },
+
+        outsideInvoice() {
+            if (this.fields.report_type === 'monthly_receivable_as_per_plan') {
+                const monthNames = [
+                    "JAN", "FEB", "MAR", "APR", "MAY", "JUN",
+                    "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"
+                ];
+
+                const formatMonthYear = (date) => moment(date).format('MMM-YYYY').toUpperCase();
+
+                // Process BL invoices
+                const blInvoices = Object.values(this.resultData.details_data.invoice_bl_stage_data).map(po => ({
+                    buyer: po.buyer,
+                    expectedDate: po.po_ex_fty,
+                    value: parseFloat(po.value),
+                    monthYear: formatMonthYear(po.po_ex_fty)
+                }));
+
+                // Process RIM invoices
+                const rimInvoices = Object.values(this.resultData.details_data.received_rim_stage_data).flatMap(inv =>
+                    inv.po_data.slice(0, 1).map(po => ({
+                        buyer: po.buyer,
+                        expectedDate: po.po_ex_fty,
+                        value: parseFloat(inv.value),
+                        monthYear: formatMonthYear(po.po_ex_fty)
+                    }))
+                );
+
+                const allInvoices = [...blInvoices, ...rimInvoices];
+
+                // Extract unique buyers and months
+                const buyers = [...new Set(allInvoices.map(po => po.buyer))];
+                const monthYears = [...new Set(allInvoices.map(po => po.monthYear))]
+                    .sort((a, b) => {
+                        const [monthA, yearA] = a.split("-");
+                        const [monthB, yearB] = b.split("-");
+                        return parseInt(yearA) - parseInt(yearB) || monthNames.indexOf(monthA) - monthNames.indexOf(monthB);
+                    });
+
+                // Group data by buyer and calculate totals
+                const dataByBuyer = allInvoices.reduce((acc, po) => {
+                    const { buyer, monthYear, value } = po;
+
+                    if (!acc[buyer]) {
+                        acc[buyer] = { months: {}, total: 0 };
+                    }
+
+                    acc[buyer].months[monthYear] = (acc[buyer].months[monthYear] || 0) + value;
+                    acc[buyer].total += value;
+                    acc.grandTotal += value;
+
+                    return acc;
+                }, { grandTotal: 0 });
+
+                // Extract month-wise totals
+                const monthWiseTotals = monthYears.reduce((acc, month) => {
+                    acc[month] = buyers.reduce((sum, buyer) => sum + (dataByBuyer[buyer]?.months[month] || 0), 0);
+                    return acc;
+                }, {});
+
+                // Prepare buyer month-wise data
+                const buyerMonthWiseData = Object.fromEntries(
+                    buyers.map(buyer => [buyer, dataByBuyer[buyer]?.months || {}])
+                );
+
+                return {
+                    buyers,
+                    month_years: monthYears,
+                    month_wise_value: monthWiseTotals,
+                    buyer_month_wise_Data: buyerMonthWiseData,
+                    grand_total: dataByBuyer.grandTotal
+                };
+            }
+
+            // Default return structure when conditions aren't met
+            return {
+                buyers: [],
+                month_years: [],
+                month_wise_value: {},
+                buyer_month_wise_Data: {},
+                grand_total: 0
+            };
+        }
+
     },
 
     methods: {
@@ -3882,7 +4043,7 @@ export default {
 
                 this.received_data.data = response.data;
 
-                console.log(this.received_data);
+                // console.log(this.received_data);
 
             })
             .catch((error) => {
@@ -3899,6 +4060,17 @@ export default {
             });
 
             print.render(document.getElementById("report-section"));
+        },
+        printMonthlyReceivedReport()
+        {
+            var base_url = window.location.origin;
+            var print = new SimplePrint({
+                styles: [
+                    base_url + "/assets/css/print/commercial/dynamic-report.css",
+                ],
+            });
+
+            print.render(document.getElementById("monthlyBuyerWiseReceivable"));
         },
         countDays(exp_date)
         {
@@ -4033,6 +4205,16 @@ export default {
             a.click();
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },
+        excelOutsideInvoiceDownload() {
+            var myBlob =  new Blob( [$("#printAreaOutside").html()] , {type:'application/vnd.ms-excel'});
+            var url = window.URL.createObjectURL(myBlob);
+            var a = document.createElement("a");
+            document.body.appendChild(a);
+            a.href = url;
+            a.download = "buyer-month-wise-receivable.xls";
+            a.click();
+            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+        },
         excelNotShippedDownload(report_title) {
             var myBlob =  new Blob( [$("#printArea").html()] , {type:'application/vnd.ms-excel'});
             var url = window.URL.createObjectURL(myBlob);
@@ -4076,6 +4258,7 @@ export default {
             }
 
             $("#bankSummaryModal").modal('show');
+
             // console.log(types);
         },
         numberFormat(value)
@@ -4085,7 +4268,7 @@ export default {
     },
     mounted() {
         this.loader = true;
-        console.log(this.fields);
+        // console.log(this.fields);
         this.reportPreview();
     },
 };
@@ -4270,4 +4453,5 @@ export default {
 #poTable th,#poTable td{
     font-size: 10px !important;
 }
+.outside-po th,.outside-po td{white-space: nowrap;}
 </style>

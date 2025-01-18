@@ -252,7 +252,7 @@ class AjaxSearchController extends Controller
     {
         $data = [];
         if ($request->has('keyword')) {
-            $search = $request->keyword;
+            $search = trim($request->keyword);
             $data = DB::table('mr_order_entry')
                 ->select("order_id", 'order_code')
                 ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())

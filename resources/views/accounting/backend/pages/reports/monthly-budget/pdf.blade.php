@@ -85,13 +85,29 @@
 <!-- Main content area -->
 <table style="width: 100%;" border="0">
     <tr>
-        <td style="width: 20%;"></td>
+        <td style="width: 15%;"></td>
         <td style="width: 60%;text-align:center;">
-            <h3 style="text-text-transform: uppercase;">{{$data['unit_id'] != -1 ? $data['unit']->hr_unit_name : 'ALL UNIT'}}</h3>
-            <h4 style="text-text-transform: uppercase;">Actual Profit And Loss Details Report</h4>
-            <h5 style="text-text-transform: uppercase;">{{$data['month']}}</h5>
+            <h3 style="text-text-transform: uppercase;font-size:14px;">
+                @if($data['unit_id'] == 1)
+                {{'ALL UNIT'}}
+                @else
+                    @if ($data['unit_id'] == -2)
+                        @if (!empty($data['sub_unit_id']))
+                            {{$data['sub_unit_id'] == 8 ? 'CUTTING EDGE INDUSTRIES LTD. (WASHING PLANT UNIT-1)' : 'CUTTING EDGE INDUSTRIES LTD. (WASHING PLANT UNIT-2)'}}
+                        @else
+                            {{'CUTTING EDGE WASH'}}
+                        @endif
+                    @else
+                    {{$data['unit']->hr_unit_name}}
+                    @endif
+                @endif
+            </h3>
+            <h4 style="text-text-transform: uppercase;font-size:13px;">Actual Profit And Loss Details Report</h4>
+            <h5 style="text-text-transform: uppercase;font-size:12px;">{{$data['month']}}</h5>
         </td>
-        <td style="width: 20%;"></td>
+        <td style="width: 15%;text-align:right;">
+            {{-- <img src="{{asset($data['unit']->hr_unit_logo)}}" style="height:70px;" /> --}}
+        </td>
     </tr>
 </table>
 <table class="table table-bordered table-hover table-head" style="width:100%;margin-top:20px;margin-bottom:0;font-size:14px;text-align:left" cellpadding="5">

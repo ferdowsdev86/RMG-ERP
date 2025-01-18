@@ -40,7 +40,7 @@ class AttSalTransferController extends Controller
         // $endDate = date('Y-m-t', strtotime($startDate));
         $getSalary = HrMonthlySalary::select($select)
             ->where('year', 2024)
-            ->where('month', '11')
+            ->where('month', '12')
             ->whereIn('unit_id', [2])
             // ->where('ot_status', 0)
             ->get()
@@ -79,8 +79,8 @@ class AttSalTransferController extends Controller
     public function dataModify()
     {
         $shift_out_limit = 6;
-        $startDate = date('Y-m-d', strtotime('2024-11-16'));
-        $endDate = date('Y-m-d', strtotime('2024-11-30'));
+        $startDate = date('Y-m-d', strtotime('2024-12-16'));
+        $endDate = date('Y-m-d', strtotime('2024-12-31'));
         // $endDate = date('Y-m-t', strtotime($startDate));
         $tableName = 'hr_attendance_ceil';
         $getAttendance = DB::table($tableName)
@@ -137,8 +137,12 @@ class AttSalTransferController extends Controller
             if($shift_out_limit == 0){
                 $f_out_time = Carbon::parse($outTime)->format('Y-m-d H:i:s');
             }else{
-                $f_out_time = Carbon::parse($outTime)->addHours($shift_out_limit)->format('Y-m-d H:i:s');
+                $f_out_time = Carbon::parse($outTime)
+                    ->addHours($shift_out_limit)
+                    ->subMinutes(3)
+                    ->format('Y-m-d H:i:s');
             }
+
             // dd($extra_break);
             if($extra_break != '' && $inDate >= $extra_break->start_date && $inDate <= $extra_break->end_date){
                 $extra_start = $outDate.' '.$extra_break->hr_break_start_time;
@@ -157,7 +161,6 @@ class AttSalTransferController extends Controller
                 $addMin = Carbon::parse($f_out_time)->subSeconds(rand(0,539))->format('Y-m-d H:i:s');
                 $q->o_time = $q->out_time;
                 $q->out_time = $addMin;
-
                 // $q->new_ot = 8;
 
                 if($q->ot_hour > 0){
@@ -211,7 +214,7 @@ class AttSalTransferController extends Controller
             }
         }
         $hour_diff = collect($hour_diff)->sortByDesc('as_id');
-        // dd($data);
+        
         // return (new FastExcel(collect($hour_diff)))->download('att-issue.xlsx');
         $chunked = array_chunk($data, 500);
         foreach ($chunked as $key => $update) {

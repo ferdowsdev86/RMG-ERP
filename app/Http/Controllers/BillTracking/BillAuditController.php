@@ -495,23 +495,23 @@ class BillAuditController extends Controller
     {
         $name = '';
         if(str_replace('\\', '-', $value->subject->supplier_type) == 'App-Models-Merch-Supplier'){
-            $name = $value->subject->supplier->sup_name;
+            $name = optional(optional($value->subject)->supplier)->sup_name;
         }elseif(str_replace('\\', '-', $value->subject->supplier_type) == 'App-Models-Transport-TrVehicle'){
-            $name = $value->subject->supplier->vehicle_no;
+            $name = optional(optional($value->subject)->supplier)->vehicle_no;
         }elseif(str_replace('\\', '-', $value->subject->supplier_type) == 'App-Models-Transport-TrSupplier'){
-            $name = $value->subject->supplier->name;
+            $name = optional(optional($value->subject)->supplier)->name;
         }elseif(str_replace('\\', '-', $value->subject->supplier_type) == 'App-Models-Commercial-Setup-ShippingCompany'){
-            $name = $value->subject->supplier->ship_company_name;
+            $name = optional(optional($value->subject)->supplier)->ship_company_name;
         }elseif(str_replace('\\', '-', $value->subject->supplier_type) == 'App-Models-Commercial-Setup-ExportForwarder'){
-            $name = $value->subject->supplier->name;
+            $name = optional(optional($value->subject)->supplier)->name;
         }elseif(str_replace('\\', '-', $value->subject->supplier_type) == 'App-Models-Commercial-Setup-InsuranceCompanyName'){
-            $name = $value->subject->supplier->company_name;
+            $name = optional(optional($value->subject)->supplier)->company_name;
         }elseif(str_replace('\\', '-', $value->subject->supplier_type) == 'App-Models-Commercial-Setup-CnfAgent'){
-            $name = $value->subject->supplier->agent_name;
+            $name = optional(optional($value->subject)->supplier)->agent_name;
         }elseif(str_replace('\\', '-', $value->subject->supplier_type) == 'App-Models-Merch-SubContractSupplier'){
-            $name = $value->subject->supplier->sup_name;
+            $name = optional(optional($value->subject)->supplier)->sup_name;
         }else{
-            $name = $value->subject->supplier->name;
+            $name = $value->subject->supplier_name;
         }
         return $name;
     }

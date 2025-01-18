@@ -23,7 +23,7 @@ class OrderEntry extends Model
     protected static $costing_process = ['module'=>'Merchandising', 'name'=>'Order Costing Approval'];
 
     protected static $logAttributes = ['res_id', 'unit_id', 'prod_unit', 'order_month', 'order_year', 'order_qty','order_delivery_date','pcd', 'unit_change_status',
-    'changed_unit_id','costing_status','lsa_status','bulk_consumption', 'order_status'];
+    'changed_unit_id','costing_status','lsa_status','bulk_consumption', 'order_status', 'order_type'];
     protected static $logName = 'order';
     protected static $logOnlyDirty = true;
 

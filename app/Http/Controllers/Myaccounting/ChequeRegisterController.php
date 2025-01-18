@@ -107,7 +107,16 @@ class ChequeRegisterController extends Controller
             $q->where('narration','LIKE',"%".$request->narration."%");
         })
         ->when(isset($request->cheque_amount) && !empty($request->cheque_amount),function($q) use ($request){
-            $q->where('amount', $request->cheque_amount);
+            $q->where('amount', 'LIKE',"%".$request->cheque_amount."%");
+        })
+        ->when(isset($request->tax_amount) && !empty($request->tax_amount),function($q) use ($request){
+            $q->where('tax', 'LIKE',"%".$request->tax_amount."%");
+        })
+        ->when(isset($request->vat_amount) && !empty($request->vat_amount),function($q) use ($request){
+            $q->where('vat', 'LIKE',"%".$request->vat_amount."%");
+        })
+        ->when(isset($request->journal_code) && !empty($request->journal_code),function($q) use ($request){
+            $q->where('json_journal', 'LIKE',"%".$request->journal_code."%");
         })
         ->when(count($created_by) > 0,function($q) use ($created_by){
             $q->whereIn('created_by',$created_by);

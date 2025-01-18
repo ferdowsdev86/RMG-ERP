@@ -511,7 +511,7 @@ class BillAuditController extends Controller
         }elseif(str_replace('\\', '-', $value->subject->supplier_type) == 'App-Models-Merch-SubContractSupplier'){
             $name = $value->subject->supplier->sup_name;
         }else{
-            $name = $value->subject->supplier->name;
+            $name = $value->subject->supplier_name;
         }
         return $name;
     }

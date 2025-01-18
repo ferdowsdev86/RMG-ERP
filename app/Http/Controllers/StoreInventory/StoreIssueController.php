@@ -1675,7 +1675,7 @@ class StoreIssueController extends Controller
                 $q->clr_name = $clr_name;
                 $q->uom_name = $q->uom_id !=null && $q->uom_id != '0'?$uoms[$q->uom_id]->measurement_name:'';
                 // $art_name = $q->art_id !=null?$articles[$q->art_id]->art_name:'';
-                $q->art_name = $q->art_id !=null?$articles[$q->art_id]->art_name:'';
+                $q->art_name = $q->art_id !=null && (int)$q->art_id > 0 && isset($articles[$q->art_id]) ? $articles[$q->art_id]->art_name:'';
                 $q->shade_name = $q->shade_id !=null?', #shade-'.$shades[$q->shade_id]->shade_name:'';
                 $q->tex_name = $q->tex_id !=null?', #tex-'.$texs[$q->tex_id]->tex_name:'';
                 $q->tape_name = $q->tape_id !=null?', #tape-'.$tapes[$q->tape_id]->tape_color:'';
@@ -1775,10 +1775,13 @@ class StoreIssueController extends Controller
             // dd($getItems);
             $data['value'] = collect($getItems)->toArray();
             $data['type'] = 'success';
+            $statusCode = 200;
         } catch (\Exception $e) {
+            $statusCode = 400;
             $data['message'] = $e->getMessage();
         }
-        return response()->json($data);
+
+        return response()->json($data, $statusCode);
     }
 
     public function manualStore(Request $request)

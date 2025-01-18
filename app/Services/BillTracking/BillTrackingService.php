@@ -108,6 +108,7 @@ class BillTrackingService
 
     public function journal($billReceive, $approval, $cheque_type = null, $get_employee_id = null, $request)
     {
+        //dd($request->all());
         //dd($get_employee_id['id']);
         $data['status'] = false;
         DB::beginTransaction();
@@ -469,6 +470,10 @@ class BillTrackingService
                                         $narration = $approval->comment;
                                         $supplier_id = $billReceive->supplier_id;
                                         $supplier_type = self::SUPPLIER_TYPE[$supplier['supplier_type']];
+                                    }
+
+                                    if($request->beneficiary){
+                                        $get_supplier_name = $request->beneficiary;
                                     }
 
                                     $register = ChequeRegister::create([
@@ -971,6 +976,10 @@ class BillTrackingService
                                         $narration = $approval->comment;
                                         $supplier_id = $billReceive->supplier_id;
                                         $supplier_type = self::SUPPLIER_TYPE[$supplier['supplier_type']];
+                                    }
+
+                                    if($request->beneficiary){
+                                        $get_supplier_name = $request->beneficiary;
                                     }
 
                                     $register = ChequeRegister::create([
@@ -2589,6 +2598,11 @@ class BillTrackingService
                         if($cheque_book_page)
                         {
                             $cheque_type = $request->cheque_type;
+                            $beneficiary = $request->supplier_name;
+                            if($request->beneficiary){
+                                $beneficiary = $request->beneficiary;
+                            }
+
                             $register = ChequeRegister::create([
                                 'bank_account_id' => $request->bank_id,
                                 'json_journal' => json_encode($journal_ids),
@@ -2601,7 +2615,7 @@ class BillTrackingService
                                 'cheque_book_page_id' => $cheque_book_page->id,
                                 'subject_type' => $supplier_types[$supplier_explode[1]],
                                 'subject_id' => $request->supplier_id,
-                                'beneficiary' => $cheque_type == 'cash' ? 'CASH' : $request->supplier_name,
+                                'beneficiary' => $cheque_type == 'cash' ? 'CASH' : $beneficiary,
                                 'tax' => $total_tax_amount,
                                 'vat' => $total_vat_amount
                             ]);

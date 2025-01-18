@@ -60,17 +60,35 @@ class ServiceBillingAdjustmentController extends BaseController{
         ini_set('max_execution_time', 5000);
     }
 
-    protected const SUPPLIER_TYPE = [
-        1 => 'App\Models\Merch\Supplier',
-        2 => 'App\Models\Transport\TrSupplier',
-        3 => 'App\Models\Commercial\Setup\ShippingCompany',
-        4 => 'App\Models\Commercial\Setup\ExportForwarder',
-        5 => 'App\Models\Commercial\Setup\InsuranceCompanyName',
-        6 => 'App\Models\PmsModels\Suppliers',
-        7 => 'App\Models\Commercial\Setup\CnfAgent',
-        10 => 'App\Models\Merch\SubContractSupplier'
-    ];
+    // protected const SUPPLIER_TYPE = [
+    //     1 => 'App\Models\Merch\Supplier',
+    //     2 => 'App\Models\Transport\TrSupplier',
+    //     3 => 'App\Models\Commercial\Setup\ShippingCompany',
+    //     4 => 'App\Models\Commercial\Setup\ExportForwarder',
+    //     5 => 'App\Models\Commercial\Setup\InsuranceCompanyName',
+    //     6 => 'App\Models\PmsModels\Suppliers',
+    //     7 => 'App\Models\Commercial\Setup\CnfAgent',
+    //     10 => 'App\Models\Merch\SubContractSupplier'
 
+    // ];
+
+    protected const SUPPLIER_TYPE = [
+        0 => 'App\User',
+        1 => 'App\Models\Merch\Supplier',
+        2 => 'App\Models\PmsModels\Suppliers',
+        3 => 'App\Models\Transport\TrSupplier',
+        4 => 'App\Models\Commercial\Setup\ShippingCompany',
+        5 => 'App\Models\Commercial\Setup\ExportForwarder',
+        6 => 'App\Models\Commercial\Setup\InsuranceCompanyName',
+        7 => 'App\Models\Transport\TrVehicle',
+        8 => 'App\Models\Commercial\Setup\CnfAgent',
+        9 => 'App\Models\Commercial\MrBuyer',
+        10 => 'App\Models\Merch\SubContractSupplier',
+        11 => 'App\Models\PmsModels\FCLCustomer',
+        12 => 'App\Models\PmsModels\Utilities',
+        13 => 'App\Models\PmsModels\OfficeFactoryRentSupplier',
+        15 => 'App\Models\PmsModels\LicenseRenewalSupplier',
+    ];
     public function index()
     {
         $data['billType'] = BillType::select('id', 'bill_type', 'supplier_type','coa_id','section_type')->get();
@@ -88,12 +106,13 @@ class ServiceBillingAdjustmentController extends BaseController{
                 ->get();
         $data['cash_ledgers'] = get_cash_ledgers();
         $merchant_supplier = Supplier::select("sup_id as id","sup_name as name","payable_account_id",DB::raw("'1' as st"),DB::raw("CONCAT_WS('_',sup_id,1) as sup_group"))->addSelect(DB::raw("'App\\\\Models\\\\Merch\\\\Supplier' as subject_type"))->where('status',1)->get()->toArray();
-        $transport_suppliers = TrSupplier::where('status',1)->selectRaw("id,name,payable_account_id,'App\\\\Models\\\\Transport\\\\TrSupplier' as subject_type,'2' as st,CONCAT_WS('_',id,2) as sup_group")->get()->toArray();
-        $shipping_supplier = ShippingCompany::select('id', 'ship_company_name as name','payable_account_id',DB::raw("'3' as st"),DB::raw("CONCAT_WS('_',id,3) as sup_group"))->addSelect(DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ShippingCompany' as subject_type"))->get()->toArray();
-        $export_forwarder = ExportForwarder::select('id', 'name','payable_account_id',DB::raw("'4' as st"),DB::raw("CONCAT_WS('_',id,4) as sup_group"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ExportForwarder' as subject_type"))->get()->toArray();
-        $insurance_companies = InsuranceCompanyName::select('id', 'company_name as name','payable_account_id',DB::raw("'5' as st"),DB::raw("CONCAT_WS('_',id,5) as sup_group"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\InsuranceCompanyName' as subject_type"))->get()->toArray();
-        $pms_supplier = Suppliers::select('id', 'name','payable_account_id',DB::raw("'6' as st"),DB::raw("CONCAT_WS('_',id,6) as sup_group"), DB::raw("'App\\\\Models\\\\PmsModels\\\\Suppliers' as subject_type"))->get()->toArray();
-        $cnf_agents = CnfAgent::select('id','agent_name as name','payable_account_id',DB::raw("'7' as st"),DB::raw("CONCAT_WS('_',id,7) as sup_group"),DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\CnfAgent' as subject_type"))->get()->toArray();
+        $pms_supplier = Suppliers::select('id', 'name','payable_account_id',DB::raw("'2' as st"),DB::raw("CONCAT_WS('_',id,2) as sup_group"), DB::raw("'App\\\\Models\\\\PmsModels\\\\Suppliers' as subject_type"))->get()->toArray();
+        $transport_suppliers = TrSupplier::where('status',1)->selectRaw("id,name,payable_account_id,'App\\\\Models\\\\Transport\\\\TrSupplier' as subject_type,'3' as st,CONCAT_WS('_',id,3) as sup_group")->get()->toArray();
+        $shipping_supplier = ShippingCompany::select('id', 'ship_company_name as name','payable_account_id',DB::raw("'4' as st"),DB::raw("CONCAT_WS('_',id,4) as sup_group"))->addSelect(DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ShippingCompany' as subject_type"))->get()->toArray();
+        $export_forwarder = ExportForwarder::select('id', 'name','payable_account_id',DB::raw("'5' as st"),DB::raw("CONCAT_WS('_',id,5) as sup_group"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ExportForwarder' as subject_type"))->get()->toArray();
+        $insurance_companies = InsuranceCompanyName::select('id', 'company_name as name','payable_account_id',DB::raw("'6' as st"),DB::raw("CONCAT_WS('_',id,6) as sup_group"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\InsuranceCompanyName' as subject_type"))->get()->toArray();
+
+        $cnf_agents = CnfAgent::select('id','agent_name as name','payable_account_id',DB::raw("'8' as st"),DB::raw("CONCAT_WS('_',id,8) as sup_group"),DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\CnfAgent' as subject_type"))->get()->toArray();
         $SubContractSuppliers = SubContractSupplier::select('id', 'sup_name as name','payable_account_id', DB::raw("'10' as st"),
         DB::raw("CONCAT_WS('_',id,10) as sup_group"), DB::raw("'App\\\\Models\\\\Merch\\\\SubContractSupplier' as subject_type"))->get()->toArray();
         $suppliers = array_merge($merchant_supplier,$shipping_supplier,$export_forwarder,$transport_suppliers,$insurance_companies,$pms_supplier,$cnf_agents,$SubContractSuppliers);

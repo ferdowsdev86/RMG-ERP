@@ -2284,16 +2284,16 @@ class BillTrackingService
         DB::beginTransaction();
         try {
             //dd($request->bills);
-            $supplier_types = [
-                1 => 'App\Models\Merch\Supplier',
-                2 => 'App\Models\Transport\TrSupplier',
-                3 => 'App\Models\Commercial\Setup\ShippingCompany',
-                4 => 'App\Models\Commercial\Setup\ExportForwarder',
-                5 => 'App\Models\Commercial\Setup\InsuranceCompanyName',
-                6 => 'App\Models\PmsModels\Suppliers',
-                7 => 'App\Models\Commercial\Setup\CnfAgent',
-                10 => 'App\Models\Merch\SubContractSupplier'
-            ];
+            // $supplier_types = [
+            //     1 => 'App\Models\Merch\Supplier',
+            //     2 => 'App\Models\Transport\TrSupplier',
+            //     3 => 'App\Models\Commercial\Setup\ShippingCompany',
+            //     4 => 'App\Models\Commercial\Setup\ExportForwarder',
+            //     5 => 'App\Models\Commercial\Setup\InsuranceCompanyName',
+            //     6 => 'App\Models\PmsModels\Suppliers',
+            //     7 => 'App\Models\Commercial\Setup\CnfAgent',
+            //     10 => 'App\Models\Merch\SubContractSupplier'
+            // ];
 
             // $currency_code = $request->bills[0]['currency'];
             // $currency_id = $request->bills[0]['currency_id'];
@@ -2424,7 +2424,7 @@ class BillTrackingService
 
                 //dd($json_data);
                 $journal = $this->financeService->saveLedgerEntries(4, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement', $item_data,  $exchange_rate_id , 0, 0, 0, 0, $json_data);
-                
+
                 if($journal['success'] == true){
                     $entry_ids[] = $journal['entry']->id;
                     $journal_entries[] = $journal['entry'];
@@ -2432,7 +2432,7 @@ class BillTrackingService
                         'entry_id' => $journal['entry']->id,
                         'code' => $journal['entry']->code
                     ];
-                    
+
                     $last_random_code = $journal['random_code'];
 
                     $supplier_explode = explode('_',$request->supplier_id);
@@ -2452,7 +2452,7 @@ class BillTrackingService
                     ];
                     $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,$supplier_explode[1]);
                 }
-                
+
                 //vat tax journal
                 $vat_amount = number_format($bill['vat_amount'] * $exchange_rate,2,'.','');
                 $total_vat_amount += $vat_amount;
@@ -2599,7 +2599,7 @@ class BillTrackingService
                                 'amount' => $request->total_bank_amount > 0 ? number_format($request->total_bank_amount * $exchange_rate,2,'.','') : $total_paid_amount,
                                 'narration' => $request->remarks,
                                 'cheque_book_page_id' => $cheque_book_page->id,
-                                'subject_type' => $supplier_types[$supplier_explode[1]],
+                                'subject_type' => self::SUPPLIER_TYPE[$supplier_explode[1]],
                                 'subject_id' => $request->supplier_id,
                                 'beneficiary' => $cheque_type == 'cash' ? 'CASH' : $request->supplier_name,
                                 'tax' => $total_tax_amount,
@@ -2660,7 +2660,6 @@ class BillTrackingService
                 $data['message'] = 'Failed to create payment journal';
                 return $data;
             }
-
             DB::commit();
         } catch (\Exception $th) {
             DB::rollBack();

@@ -401,7 +401,7 @@ class LedgerStatementController extends Controller
                 $unit_closing_balance = 0;
                 $sl = 0;
                 $total_debit = $total_credit = 0;
-                $op_bal = unit_opening_balance($opBalance->unit_id, '', date('Y-m-d', strtotime($from.' -1 days')), $chart_of_account_id, 1)['opening_balance'];
+                $op_bal = unit_opening_balance($opBalance->unit_id, '', date('Y-m-d', strtotime($from)), $chart_of_account_id, 1)['opening_balance'];
                 foreach($entries1 as $kk => $entry){
                     //if($entry->items[0]->costCentre->hr_unit_id == $opBalance->unit_id) {
                     if($entry->unit_id == $opBalance->unit_id) {

@@ -236,7 +236,7 @@
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td colspan="8"></td>
+                                    <td colspan="9"></td>
                                     <td>Total</td>
                                     <td>{{ total_shift_qty }}</td>
                                     <td></td>

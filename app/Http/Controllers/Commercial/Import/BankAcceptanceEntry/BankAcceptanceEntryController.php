@@ -339,7 +339,7 @@ class BankAcceptanceEntryController extends Controller
                 $default_coa = accountDefaultSettings();
                 $buyingRate = $exchange_rate->buying_rate;
 
-                $total_amount = number_format(collect($request->accounts)->sum('dad_amount') * $buyingRate,2,'.','');
+                $total_amount = number_format($request->dad_amount * $buyingRate,2,'.','');
                 $interest_amount = number_format($request->interest_amount * $buyingRate,2,'.','');
                 $acceptance_value = number_format($total_amount - ($interest_amount ?? 0),2,'.','');
                 $paidAmount = number_format($total_amount,2,'.','');

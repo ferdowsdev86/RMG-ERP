@@ -24,7 +24,7 @@
                                         <div class="row fixed-a4-height">
                                             <div class="col-12 mt-3">
 
-                                                <h5 class="text-center" style="font-weight: bold !important;">{{ item.subject.company_name }}</h5>
+                                                <h5 class="text-center" style="font-weight: bold !important;">{{ item.supplier.company_name }}</h5>
                                                 <h6 class="text-center" style="font-weight: bold !important;">INSURANCE SUBMISSION REPORT</h6>
                                                 <h6 class="text-center" style="font-weight: bold !important;">DATE : {{dateFormat(item.bill_of_date)}}</h6>
 

@@ -906,7 +906,9 @@
                                             </tbody>
                                             <tfoot>
                                                 <tr>
-                                                    <td colspan="3"></td>
+                                                    <td class="text-right"><b>Total</b></td>
+                                                    <td class="text-right"><b>{{ inputPaymentBillField.dad_amount }}</b></td>
+                                                    <td></td>
                                                     <td class="text-center"><button type="button" class="btn btn-sm btn-success" @click="inputPaymentBillField.accounts.push({coa_id:null,dad_amount:null,interest_include:false})"><i class="fa fa-plus-square"></i></button></td>
                                                 </tr>
                                             </tfoot>
@@ -1197,6 +1199,7 @@ export default {
         removeDadAmountComma(acc)
         {
             acc.dad_amount = acc.dad_amount.replace(/,/g,"");
+            this.inputPaymentBillField.dad_amount = this.inputPaymentBillField.accounts.reduce((total,{dad_amount}) => parseFloat(total) + parseFloat(dad_amount||0),0);
         },
         findBestCombination() {
             // Call the function when the button is clicked
@@ -1518,7 +1521,7 @@ export default {
                 interest_rate: item.interest_rate ? item.interest_rate : 0,
                 interest_amount: item.interest_amount ? item.interest_amount : 0,
                 value:item.value,
-                dad_amount: item.dad_amount ? item.dad_amount : item.value,
+                dad_amount: item.dad_amount ? item.dad_amount : 0,
                 index:index,
                 currency_id: item.currency_id ? parseInt(item.currency_id) : 1,
                 dad_status:item.dad_status ? parseInt(item.dad_status) : 0,

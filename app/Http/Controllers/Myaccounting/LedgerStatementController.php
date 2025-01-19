@@ -362,6 +362,7 @@ class LedgerStatementController extends Controller
                     $opBalances[] = (object)[
                         'unit' => $unitList[$u]??null,
                         'unit_id' => $u,
+                        'unit_full_name' => $unitList[$u] ?? null,
                         'opening_balance' => 0
                     ];
                 }

@@ -37,6 +37,7 @@ class ProcessOraSynStlOrd implements ShouldQueue
         $styleService->styleOrcSynUpdate();
         // $this->orderDataSyn();
         $this->orderDataSynUpdate();
+        $this->orderDataSynDelete();
     }
 
     public function orderDataSyn()
@@ -171,6 +172,37 @@ class ProcessOraSynStlOrd implements ShouldQueue
                 ->table('mbm_order')
                 ->where('erp_id', $value['ERP_ID'])
                 ->update($value);
+            }
+            return "success";
+        } catch (\Exception $e) {
+            DB::table('error_ora_syn')->insert(['msg'=> 'Oracle order Update auto issue  '.$e->getMessage()]);
+            return 'error';
+        }
+    }
+
+    public function orderDataSynDelete()
+    {
+        try {
+            $oracleDB = oracle_db();
+            $getOrder = DB::table('mr_order_entry')
+                ->select('order_id')
+                ->where('order_year', '>', 2022)
+                ->whereNotIn('order_type', [1,3,5])
+                ->pluck('order_id');
+
+            $getOrcOrder = $oracleDB
+                    ->table('mbm_order')
+                    ->select('mbm_order')
+                    ->whereIn('erp_id', $getOrder)
+                    ->pluck('mbm_order');
+            if(count($getOrcOrder) > 0){
+                $deleteOrder = json_encode($getOrcOrder);
+                $getOrcOrder = $oracleDB
+                    ->table('mbm_order')
+                    ->whereIn('erp_id', $getOrder)
+                    ->delete();
+                    
+                DB::table('error_ora_syn')->insert(['msg'=> 'sample order delete '.$deleteOrder]);
             }
             return "success";
         } catch (\Exception $e) {

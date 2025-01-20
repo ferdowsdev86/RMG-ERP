@@ -109,6 +109,7 @@ class ManagementReportBuilderController extends Controller
                 'c.stl_no',
                 'c.stl_img_link',
                 'c.gender',
+                'c.prd_type_id',
                 'b.order_month as month',
                 'b.order_year',
                 'b.pcd as pcd_date',
@@ -119,6 +120,7 @@ class ManagementReportBuilderController extends Controller
                 'b.mr_style_stl_id as stl_id',
                 'b.order_delivery_date',
                 'b.order_qty',
+                'b.mr_season_se_id',
                 'a.po_no',
                 'a.po_id',
                 'a.clr_id',
@@ -189,6 +191,7 @@ class ManagementReportBuilderController extends Controller
                 'b.order_id',
                 'b.order_delivery_date',
                 'b.order_qty',
+                'b.mr_season_se_id',
                 'a.po_no',
                 'a.po_id',
                 'a.clr_id',
@@ -246,6 +249,16 @@ class ManagementReportBuilderController extends Controller
         }
             
         $prodPo = $prodPoQuery->groupBy('a.po_id')->get();
+        $getStlIds = collect($prodPo)->pluck('stl_id')->unique()->values();
+        if(count($getStlIds) > 0){
+            $getStlProd = DB::table('mr_style')
+                ->select('stl_id', 'prd_type_id')
+                ->whereIn('stl_id', $getStlIds)
+                ->pluck('prd_type_id', 'stl_id');
+        }else{
+            $getStlProd = [];
+        }
+        
         
         if(count($nonProdPO) > 0 && count($prodPo) > 0) {
             $prodPo = array_merge($nonProdPO->toArray(), $prodPo->toArray());
@@ -268,7 +281,7 @@ class ManagementReportBuilderController extends Controller
 
             return $row;
         })->toArray();
-        // end of get and stuffing ref po
+        // end of get and stuffing ref po
 
         // $prodPo = collect($prodPo)->sortBy('po_ex_fty');
         $ordIds = collect($prodPo)->pluck('order_id')->unique()->values();
@@ -295,18 +308,28 @@ class ManagementReportBuilderController extends Controller
         $units = unit_by_id();
         $buyers = buyer_by_id();
         $colors = material_color_by_id();
+        $getSeason = season_by_id();
+        $getProductType = product_type_by_id();
         $sevenDayBefore = date('Y-m-d',strtotime($from_date. ' -7 days'));
-        $prodPo = collect($prodPo)->sortBy('po_ex_fty')->groupBy('order_id')->map(function($q)use($units, $buyers, $colors, $st_issue, $pi_data, $sevenDayBefore, $todayProdPo, $countries){
+        $prodPo = collect($prodPo)->sortBy('po_ex_fty')->groupBy('order_id')->map(function($q)use($units, $buyers, $colors, $st_issue, $pi_data, $sevenDayBefore, $todayProdPo, $countries,$getSeason, $getProductType, $getStlProd){
             $order_data = collect($q)->first();
             $order = (object)[];
             $order->stl_flag = $order_data->stl_flag;
             $order->gender = $order_data->stl_flag == 1?$order_data->gender:'';
             if($order_data->stl_flag == 1 && file_exists( public_path().$order_data->stl_img_link)){
                 $order->stl_img_link = $order_data->stl_img_link;
+                $order->product_type =  $getProductType[$order_data->prd_type_id]->prd_type_name??null;
             } else{
                 $order->stl_img_link = '/assets/files/style/placeholder.png';
+                $prodId = $getStlProd[$order_data->stl_id]??null;
+                $order->product_type = null;
+                if($prodId > 0){
+                    $order->product_type = $getProductType[$prodId]->prd_type_name??null;
+                }
             }
             $order->month = $order_data->month;
+            
+            $order->season_name =  $getSeason[$order_data->mr_season_se_id]->se_name??null;
             $order->order_year = $order_data->order_year;
             $order->pcd_date = $order_data->pcd_date;
             $order->unit = $units[$order_data->unit_id]['hr_unit_short_name']??'';

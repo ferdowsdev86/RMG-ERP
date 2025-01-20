@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers\Commercial\Import\BTB;
 
+use App\User;
 use stdClass;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -11,15 +12,17 @@ use Illuminate\Support\Facades\File;
 use App\Models\Commercial\BTBChildPI;
 use App\Models\Commercial\CmPiMaster;
 use App\Models\GlobalSetting\BankCoa;
+use App\Models\Commercial\Bank\CmFile;
+use App\Models\Merch\MrCommonApproval;
+use App\Models\BillTracking\BillReceive;
 use App\Models\Commercial\SalesContract;
 use App\Services\Finance\FinanceService;
 use App\Models\Commercial\BTBChildInsurance;
+use App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\Commercial\cmSalesContractOrder;
 use App\Http\Requests\Commercial\BTBFormRequest;
 use App\Models\Commercial\Setup\InsuranceCompanyName;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use App\Models\Commercial\Bank\CmFile;
-use App\Models\PmsModels\Accounts\EntryItem;
 
 class BTBController extends Controller
 {
@@ -236,55 +239,55 @@ class BTBController extends Controller
                             }
 
                             //Insurance Charge Journal Create
-                            if(count($btb_child_insurance) > 0)
-                            {
-                                foreach ($btb_child_insurance as $insurance) {
-                                    if($insurance['insurance_charge'] > 0 && $btb_master->insurance_company_id && $insurance['marine_cover_date'] && $insurance['marine_cover_no'] && !empty($default_coa['git_ins_pre_acc_id']) && !empty($default_coa['pro_lc_cha_acc_id']))
-                                    {
-                                        $total_amount = number_format($insurance['insurance_charge'],2,'.','');
-                                        $json_data = (object)[
-                                            'source_point' => 'GIT INSURANCE PREMIUM',
-                                            'show_json_data' => 1,
-                                            'details' => [
-                                                ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
-                                                ['key'=> 'FOREIGN/LOCAL','value'=> strtoupper($btb_master->lc_status)],
-                                                ['key'=> 'L/C TYPE','value'=> $lc_type],
-                                                ['key'=> 'MARINE COVER NO.','value'=> $insurance['mc_prefix_code']],
-                                                ['key'=> 'INSURANCE COMPANY','value'=> $insurance_company->company_name],
-                                                ['key'=> 'AMOUNT','value'=> $total_amount],
-                                                ['key'=> 'DATE','value'=> date('d-M-y',strtotime($insurance['marine_cover_date']))],
-                                                ['key'=> 'GIT','value'=> 'YES'],
-                                            ],
-                                            'subject_id' => $btb_master->id,
-                                            'subject_type' => 'lc_insurance',
-                                            'unit_id' => $fileInfo->hr_unit,
-                                        ];
+                            // if(count($btb_child_insurance) > 0)
+                            // {
+                            //     foreach ($btb_child_insurance as $insurance) {
+                            //         if($insurance['insurance_charge'] > 0 && $btb_master->insurance_company_id && $insurance['marine_cover_date'] && $insurance['marine_cover_no'] && !empty($default_coa['git_ins_pre_acc_id']) && !empty($default_coa['pro_lc_cha_acc_id']))
+                            //         {
+                            //             $total_amount = number_format($insurance['insurance_charge'],2,'.','');
+                            //             $json_data = (object)[
+                            //                 'source_point' => 'GIT INSURANCE PREMIUM',
+                            //                 'show_json_data' => 1,
+                            //                 'details' => [
+                            //                     ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
+                            //                     ['key'=> 'FOREIGN/LOCAL','value'=> strtoupper($btb_master->lc_status)],
+                            //                     ['key'=> 'L/C TYPE','value'=> $lc_type],
+                            //                     ['key'=> 'MARINE COVER NO.','value'=> $insurance['mc_prefix_code']],
+                            //                     ['key'=> 'INSURANCE COMPANY','value'=> $insurance_company->company_name],
+                            //                     ['key'=> 'AMOUNT','value'=> $total_amount],
+                            //                     ['key'=> 'DATE','value'=> date('d-M-y',strtotime($insurance['marine_cover_date']))],
+                            //                     ['key'=> 'GIT','value'=> 'YES'],
+                            //                 ],
+                            //                 'subject_id' => $btb_master->id,
+                            //                 'subject_type' => 'lc_insurance',
+                            //                 'unit_id' => $fileInfo->hr_unit,
+                            //             ];
 
-                                        $item_data = [];
+                            //             $item_data = [];
 
-                                        array_push($item_data, [
-                                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                            'chart_of_account_id' => $default_coa['git_ins_pre_acc_id'],
-                                            'debit' => $total_amount,
-                                            'credit' => 0,
-                                            'narration' => "GIT :: L/C NO.: $btb_master->lc_number Marine Cover No ".$insurance['mc_prefix_code']." Insurance Premium",
-                                            'type' => 'git_lc_insurance',
-                                            'source' => $insurance['id'],
+                            //             array_push($item_data, [
+                            //                 'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                            //                 'chart_of_account_id' => $default_coa['git_ins_pre_acc_id'],
+                            //                 'debit' => $total_amount,
+                            //                 'credit' => 0,
+                            //                 'narration' => "GIT :: L/C NO.: $btb_master->lc_number Marine Cover No ".$insurance['mc_prefix_code']." Insurance Premium",
+                            //                 'type' => 'git_lc_insurance',
+                            //                 'source' => $insurance['id'],
 
-                                        ]);
-                                        array_push($item_data, [
-                                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                            'chart_of_account_id' => $default_coa['pro_lc_cha_acc_id'],
-                                            'debit' => 0,
-                                            'credit' => $total_amount,
-                                            'narration' => "GIT :: ".$insurance_company->company_name." Insurance Premium for L/C NO.: $btb_master->lc_number Marine Cover No ".$insurance['mc_prefix_code'],
-                                            'type' => 'git_lc_insurance',
-                                            'source' => $insurance['id']
-                                        ]);
-                                        $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($insurance['marine_cover_date'])), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
-                                    }
-                                }
-                            }
+                            //             ]);
+                            //             array_push($item_data, [
+                            //                 'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                            //                 'chart_of_account_id' => $default_coa['pro_lc_cha_acc_id'],
+                            //                 'debit' => 0,
+                            //                 'credit' => $total_amount,
+                            //                 'narration' => "GIT :: ".$insurance_company->company_name." Insurance Premium for L/C NO.: $btb_master->lc_number Marine Cover No ".$insurance['mc_prefix_code'],
+                            //                 'type' => 'git_lc_insurance',
+                            //                 'source' => $insurance['id']
+                            //             ]);
+                            //             $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($insurance['marine_cover_date'])), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+                            //         }
+                            //     }
+                            // }
 
                         }
 
@@ -376,6 +379,7 @@ class BTBController extends Controller
 
     public function update(BTBFormRequest $request)
     {
+
         $data['status']=false;
 
         DB::beginTransaction();
@@ -385,8 +389,7 @@ class BTBController extends Controller
             {
                 $data['message'] = 'This LC Number is already used!';
             }else{
-
-                $collection = collect($request->validated())->only(["lc_number","lc_date","lc_status",
+                $collection = collect($request->all())->only(["lc_number","lc_date","lc_status",
                     "lc_currency","lc_period","from_date_id","interest_type","lc_type_id","supplier_period","remarks","bbk_reference_no",
                     "cancel_amount","cancel_date","close_date","total_amend_amount","lc_open_charge","stamp_charge","credit_report_charge",
                     "vat_on_credit_report_charge","lc_clause_charge","dc_amendment_charge","minimum_charge","insurance_company_id",
@@ -449,10 +452,11 @@ class BTBController extends Controller
                                 }
                                 $amend->update(collect($value)->except(['id','pi_id','btb_master_id'])
                                 ->merge(['lc_charge'=>$lc_charge,'updated_by'=>auth()->user()->id])->all());//Amend Update
-                                $btb_child_insurance = [];
+                                $btb_child_old_insurance_ids = !$amend->amend_insurance->isEmpty() ? collect($amend->amend_insurance)->pluck('id')->all() : [];
+                                $new_insurance_ids = collect($value['insurance'])->pluck('id')->all();
+                                $removedInsuranceIds = array_diff($btb_child_old_insurance_ids,$new_insurance_ids);
                                 if(count($value['insurance']) > 0 && $insurance_company)
                                 {
-
                                     $removedID = array_diff(collect($amend->amend_insurance)->pluck('id')->all(),collect($value['insurance'])->pluck('id')->filter()->all());
                                     $removed_insurance = collect($removed_insurance)->merge($removedID);
                                     // dd(collect($amend->amend_insurance)->pluck('id')->all(),collect($value['insurance'])->pluck('id')->filter()->all(),$removedID,$removed_insurance);
@@ -460,6 +464,113 @@ class BTBController extends Controller
                                     foreach ($value['insurance'] as $insurance) {
                                         if($insurance['marine_cover_no'])
                                         {
+
+                                            $mc_no = ($value['amend_no'] == 0 ? 'MC' : 'ADDN').'-'.$insurance['marine_cover_no'];
+                                            if(isset($insurance['bill_rcv_id']) && !empty($insurance['bill_rcv_id']))
+                                            {
+                                                $billReceive = BillReceive::findOrFail($insurance['bill_rcv_id']);
+                                            }else{
+                                                $billReceive = BillReceive::where('invoice_no',$mc_no)->first();
+                                            }
+
+                                            if(!$billReceive)
+                                            {
+                                                $billReceive = BillReceive::create([
+                                                    'code' => 'BL'.date('ymdHis'),
+                                                    'invoice_no' => $mc_no,
+                                                    'bill_receive_type' => 13,//Insurance charge (import)
+                                                    'transport_bill_type' => null,
+                                                    'service_support_bill_type' => null,
+                                                    'department_id' => 56,//Commercial
+                                                    'amount' => $insurance['insurance_charge'],
+                                                    'rate' => null,
+                                                    'dollar_amount' => null,
+                                                    'buyer_id' => null,
+                                                    'import_supplier' => null,
+                                                    'remarks' => null,
+                                                    'currency' => 2,//BDT
+                                                    'cost_center' => $cost_center->id ?? null,
+                                                    'sub_cost_center_id' => null,
+                                                    'unit_id' => $file_info->hr_unit,
+                                                    'supplier_id' => $btb_master->insurance_company_id,
+                                                    'subject_id' =>null,
+                                                    'supplier_name' => null,
+                                                    'season' => null,
+                                                    'status' => 1,
+                                                    'supplier_type' => 'App\Models\Commercial\Setup\InsuranceCompanyName',
+                                                    'bill_of_date' => $insurance['marine_cover_date'],
+                                                    'created_by' => auth()->user()->id,
+                                                    'author_id' => auth()->user()->id,
+                                                    'tt_rtgs' => 1,
+                                                    'is_draft' =>  2
+                                                ]);
+                                                $approval_name = 'bill_approval';
+                                                $getProcess = BillReceive::getBillProcess();
+                                                $firstStage = $getProcess->active_process[0];
+                                                $users = User::with('employee')->permission($firstStage->permission)->whereHas('employee',function($q) use ($billReceive){
+                                                    $q->where('as_department_id',$billReceive->department_id);
+                                                })->get();
+                                                $description = 'Bill';
+                                                $approval = [
+                                                    'process_id' => $firstStage->id,
+                                                    'approval_name' => $approval_name,
+                                                    'description' => $description,
+                                                    'subject_type' => 'App\Models\BillTracking\BillReceive',
+                                                    'subject_id' => $billReceive->id,
+                                                    'causer_type' => 'App\User',
+                                                    'position' => 1,
+                                                    'notified_id' => implode(",",collect($users)->pluck('id')->all()),
+                                                    'stage_status' => $firstStage->serial,
+                                                    'permission' => $firstStage->permission,
+                                                    'created_by' => auth()->user()->id,
+                                                    'created_at' => date('Y-m-d H:i:s')
+                                                ];
+                                                if(!MrCommonApproval::where('approval_name',$approval_name)
+                                                ->where('permission',$firstStage->permission)
+                                                ->where('status',0)
+                                                ->where('subject_id',$billReceive->id)->exists())
+                                                {
+                                                    MrCommonApproval::insertOrIgnore($approval);
+                                                }
+                                            }
+                                            $file_path = 0;
+
+                                            if (isset($insurance['file']) && !empty($insurance['file']) && $insurance['file'] != "null") {
+                                                $bill_files = DB::table('mbm_bt.bill_receive_file')->where('bill_receive_id',$billReceive->id)->get();
+                                                if(count($bill_files) > 0)
+                                                {
+                                                    foreach ($bill_files as $key => $file) {
+                                                        if(!empty($file->file_path) && file_exists(public_path($file->file_path))){
+                                                            unlink(public_path($file->file_path));
+                                                            DB::table('mbm_bt.bill_receive_file')->where('id',$file->id)->delete();
+                                                        }
+                                                    }
+                                                }
+                                                $bill_receive_file = [];
+                                                $file = $insurance['file'];
+                                                $filename = time() . "-" . preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName());
+                                                $directory = 'assets/files/BillTracking/BillReceive/' . date('ymdHis') . '/';
+                                                if (!is_dir($directory)) {
+                                                    mkdir($directory, 0755, true);
+                                                }
+
+                                                $file->move(public_path($directory), $filename);
+                                                $dir = $directory . $filename;
+                                                $bill_receive_file[] = [
+                                                    'bill_receive_id' => $billReceive->id,
+                                                    'file_path' => $dir,
+                                                    'file_name' => preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName()),
+                                                    'extension' => $file->getClientOriginalExtension()
+                                                ];
+                                                DB::table('mbm_bt.bill_receive_file')->insert($bill_receive_file);
+
+                                                if(DB::table('mbm_bt.bill_receive_file')->where('bill_receive_id',$billReceive->id)->count() > 0)
+                                                {
+                                                    BillReceive::findOrFail($billReceive->id)->update(['file_path'=>1]);
+                                                    $file_path = 1;
+                                                }
+                                            }
+
                                             if(isset($insurance['id']) && !empty($insurance['id']))
                                             {
                                                 $insuranceData = BTBChildInsurance::find($insurance['id']);
@@ -467,19 +578,17 @@ class BTBController extends Controller
                                                 {
                                                     $insuranceData->update([
                                                         "marine_cover_no" => $insurance['marine_cover_no'],
-                                                        "mc_prefix_code" => ($value['amend_no'] == 0 ? 'MC' : 'ADDN').'-'.$insurance['marine_cover_no'],
+                                                        "mc_prefix_code" => $mc_no,
                                                         "marine_cover_date" => $insurance['marine_cover_date'],
                                                         "receipt_no" => $insurance['receipt_no'],
-                                                        "insurance_charge" => $insurance['insurance_charge']
+                                                        "insurance_charge" => $insurance['insurance_charge'],
+                                                        'bill_rcv_id' => $billReceive->id,
+                                                        'file_path'=> $insuranceData->file_path ? $insuranceData->file_path : $file_path
                                                     ]);
-
-                                                    $old_insurance_charge = collect($amend->amend_insurance)->where('id',$insurance['id'])->first()->insurance_charge;
-                                                    $btb_child_insurance[] = collect($insuranceData)->merge(['old_insurance_charge' => $old_insurance_charge]);
-                                                    // dd($btb_child_insurance);
                                                 }
 
                                             }else{
-                                                $btb_child_insurance[] = BTBChildInsurance::create([
+                                                $insuranceData = BTBChildInsurance::create([
                                                     'btb_master_id' => $btb_master->id,
                                                     'btb_child_id' => $value['id'],
                                                     'mc_code' => $mc_code,
@@ -488,13 +597,32 @@ class BTBController extends Controller
                                                     "mc_prefix_code" => ($value['amend_no'] == 0 ? 'MC' : 'ADDN').'-'.$insurance['marine_cover_no'],
                                                     "marine_cover_date" => $insurance['marine_cover_date'],
                                                     "receipt_no" => $insurance['receipt_no'],
-                                                    "insurance_charge" => $insurance['insurance_charge']
+                                                    "insurance_charge" => $insurance['insurance_charge'],
+                                                    'bill_rcv_id' => $billReceive->id,
+                                                    'file_path'=> $file_path
                                                 ]);
                                             }
 
+                                            BillReceive::findOrFail($billReceive->id)->update(['subject_id'=>$insuranceData->id]);
                                         }
 
                                     }
+                                }
+
+                                if(count($removedInsuranceIds) > 0)
+                                {
+                                    $billIds = BillReceive::whereIn('subject_id', $removedInsuranceIds)
+                                                        ->where('bill_receive_type', 13)
+                                                        ->pluck('id');
+
+                                    if ($billIds->isNotEmpty()) {
+                                        MrCommonApproval::where('approval_name', 'bill_approval')
+                                                        ->whereIn('subject_id', $billIds)
+                                                        ->delete();
+                                                        // Bulk delete BillReceive and BTBChildInsurance records
+                                        BillReceive::whereIn('id', $billIds)->delete();
+                                    }
+                                    BTBChildInsurance::whereIn('id', $removedInsuranceIds)->delete();
                                 }
 
                                  //L/C Charge Journal Update If Previous Value Mismatched
@@ -573,124 +701,7 @@ class BTBController extends Controller
                                     }
                                 }
 
-                                //Insurance Charge Journal Update If Previous Value Mismatched
-                                if(count($btb_child_insurance) > 0)
-                                {
-                                    foreach ($btb_child_insurance as $insurance) {
-                                        if($insurance['insurance_charge'] > 0 && $btb_master->insurance_company_id && $insurance['marine_cover_date'] && $insurance['marine_cover_no'] && !empty($default_coa['git_ins_pre_acc_id']) && !empty($default_coa['pro_lc_cha_acc_id']))
-                                        {
-                                            if(isset($insurance['old_insurance_charge']))
-                                            {
-                                                if($insurance['old_insurance_charge'] != $insurance['insurance_charge'])
-                                                {
 
-                                                    $insurance_charge = $insurance['insurance_charge'] > ($insurance['old_insurance_charge'] ?? 0) ? ($insurance['insurance_charge'] - ($insurance['old_insurance_charge'] ?? 0)) : (($insurance['old_insurance_charge'] ?? 0) - $insurance['insurance_charge']);
-                                                    $total_amount = number_format($insurance_charge,2,'.','');
-                                                    $json_data = (object)[
-                                                        'source_point' => 'GIT INSURANCE PREMIUM',
-                                                        'show_json_data' => 1,
-                                                        'details' => [
-                                                            ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
-                                                            ['key'=> 'MARINE COVER NO.','value'=> $insurance['mc_prefix_code']],
-                                                            ['key'=> 'INSURANCE COMPANY','value'=> $insurance_company->company_name],
-                                                            ['key'=> 'AMOUNT','value'=> $total_amount],
-                                                            ['key'=> 'DATE','value'=> date('d-M-y',strtotime($insurance['marine_cover_date']))],
-                                                            ['key'=> 'GIT','value'=> 'YES'],
-                                                        ],
-                                                        'subject_id' => $btb_master->id,
-                                                        'subject_type' => 'lc_insurance',
-                                                        'unit_id' => optional($btb_master->file)->hr_unit,
-                                                    ];
-                                                    $item_data = [];
-                                                    if($insurance['insurance_charge'] > ($insurance['old_insurance_charge'] ?? 0))
-                                                    {
-                                                        $ins_amount = $insurance['insurance_charge'] - $insurance['old_insurance_charge'];
-                                                        array_push($item_data, [
-                                                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                                            'chart_of_account_id' => $default_coa['git_ins_pre_acc_id'],
-                                                            'debit' => $ins_amount,
-                                                            'credit' => 0,
-                                                            'narration' => "GIT :: L/C NO.: $btb_master->lc_number Marine Cover No ".$insurance['mc_prefix_code']." Insurance Premium",
-                                                            'type' => 'git_lc_insurance',
-                                                            'source' => $insurance['id'],
-
-                                                        ]);
-                                                        array_push($item_data, [
-                                                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                                            'chart_of_account_id' => $default_coa['pro_lc_cha_acc_id'],
-                                                            'debit' => 0,
-                                                            'credit' => $ins_amount,
-                                                            'narration' => "GIT :: ".$insurance_company->company_name." Insurance Premium for L/C NO.: $btb_master->lc_number Marine Cover No ".$insurance['mc_prefix_code'],
-                                                            'type' => 'git_lc_insurance',
-                                                            'source' => $insurance['id']
-                                                        ]);
-                                                    }else{
-                                                        $ins_amount = $insurance['old_insurance_charge'] - $insurance['insurance_charge'];
-                                                        array_push($item_data, [
-                                                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                                            'chart_of_account_id' => $default_coa['pro_lc_cha_acc_id'],
-                                                            'debit' => $ins_amount,
-                                                            'credit' => 0,
-                                                            'narration' => "GIT :: ".$insurance_company->company_name." Insurance Premium for L/C NO.: $btb_master->lc_number Marine Cover No ".$insurance['mc_prefix_code'],
-                                                            'type' => 'git_lc_insurance',
-                                                            'source' => $insurance['id']
-                                                        ]);
-                                                        array_push($item_data, [
-                                                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                                            'chart_of_account_id' => $default_coa['git_ins_pre_acc_id'],
-                                                            'debit' => 0,
-                                                            'credit' => $ins_amount,
-                                                            'narration' => "GIT :: L/C NO.: $btb_master->lc_number Marine Cover No ".$insurance['mc_prefix_code']." Insurance Premium",
-                                                            'type' => 'git_lc_insurance',
-                                                            'source' => $insurance['id'],
-                                                        ]);
-
-                                                    }
-                                                    $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($insurance['marine_cover_date'])), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
-                                                }
-                                            }else{
-                                                $total_amount = number_format($insurance['insurance_charge'],2,'.','');
-                                                $json_data = (object)[
-                                                    'source_point' => 'GIT INSURANCE PREMIUM',
-                                                    'show_json_data' => 1,
-                                                    'details' => [
-                                                        ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
-                                                        ['key'=> 'MARINE COVER NO.','value'=> $insurance['mc_prefix_code']],
-                                                        ['key'=> 'INSURANCE COMPANY','value'=> $insurance_company->company_name],
-                                                        ['key'=> 'AMOUNT','value'=> $total_amount],
-                                                        ['key'=> 'DATE','value'=> date('d-M-y',strtotime($insurance['marine_cover_date']))],
-                                                        ['key'=> 'GIT','value'=> 'YES'],
-                                                    ],
-                                                    'subject_id' => $btb_master->id,
-                                                    'subject_type' => 'lc_insurance',
-                                                    'unit_id' => optional($btb_master->file)->hr_unit,
-                                                ];
-
-                                                $item_data = [];
-                                                array_push($item_data, [
-                                                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                                    'chart_of_account_id' => $default_coa['git_ins_pre_acc_id'],
-                                                    'debit' => $total_amount,
-                                                    'credit' => 0,
-                                                    'narration' => "GIT :: L/C NO.: $btb_master->lc_number Marine Cover No ".$insurance['mc_prefix_code']." Insurance Premium",
-                                                    'type' => 'git_lc_insurance',
-                                                    'source' => $insurance['id'],
-
-                                                ]);
-                                                array_push($item_data, [
-                                                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                                    'chart_of_account_id' => $default_coa['pro_lc_cha_acc_id'],
-                                                    'debit' => 0,
-                                                    'credit' => $total_amount,
-                                                    'narration' => "GIT :: ".$insurance_company->company_name." Insurance Premium for L/C NO.: $btb_master->lc_number Marine Cover No ".$insurance['mc_prefix_code'],
-                                                    'type' => 'git_lc_insurance',
-                                                    'source' => $insurance['id']
-                                                ]);
-                                                $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($insurance['marine_cover_date'])), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
-                                            }
-                                        }
-                                    }
-                                }
                             }else{
                                 // $amend_amount = number_format($value['amount'] * $exchange_rate->rate,2,'.','');
                                 // $lc_charge = number_format($amend_amount * ($bank_coa->lc_commission/100),2,'.','');
@@ -767,52 +778,7 @@ class BTBController extends Controller
                                     $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($value['lc_charge_date'])), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, 0, $json_data);
                                 }
                                 //Insurance Charge Journal Create
-                                if(count($btb_child_insurance) > 0)
-                                {
-                                    foreach ($btb_child_insurance as $insurance) {
-                                        if($insurance['insurance_charge'] > 0 && $btb_master->insurance_company_id && $insurance['marine_cover_date'] && $insurance['marine_cover_no'] && !empty($default_coa['git_ins_pre_acc_id']) && !empty($default_coa['pro_lc_cha_acc_id']))
-                                        {
-                                            $total_amount = number_format($insurance['insurance_charge'],2,'.','');
-                                            $json_data = (object)[
-                                                'source_point' => 'GIT INSURANCE PREMIUM',
-                                                'show_json_data' => 1,
-                                                'details' => [
-                                                    ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
-                                                    ['key'=> 'MARINE COVER NO.','value'=> $insurance['mc_prefix_code']],
-                                                    ['key'=> 'INSURANCE COMPANY','value'=> $insurance_company->company_name],
-                                                    ['key'=> 'AMOUNT','value'=> $total_amount],
-                                                    ['key'=> 'DATE','value'=> date('d-M-y',strtotime($insurance['marine_cover_date']))],
-                                                    ['key'=> 'GIT','value'=> 'YES'],
-                                                ],
-                                                'subject_id' => $btb_master->id,
-                                                'subject_type' => 'lc_insurance',
-                                                'unit_id' => optional($btb_master->file)->hr_unit,
-                                            ];
 
-                                            $item_data = [];
-                                            array_push($item_data, [
-                                                'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                                'chart_of_account_id' => $default_coa['pro_lc_cha_acc_id'],
-                                                'debit' => $total_amount,
-                                                'credit' => 0,
-                                                'narration' => "GIT :: L/C NO.: $btb_master->lc_number Marine Cover No ".$insurance['mc_prefix_code']." Insurance Premium",
-                                                'type' => 'git_lc_insurance',
-                                                'source' => $insurance['id'],
-
-                                            ]);
-                                            array_push($item_data, [
-                                                'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                                'chart_of_account_id' => $default_coa['git_ins_pre_acc_id'],
-                                                'debit' => 0,
-                                                'credit' => $total_amount,
-                                                'narration' => "GIT :: ".$insurance_company->company_name." Insurance Premium for L/C NO.: $btb_master->lc_number Marine Cover No ".$insurance['mc_prefix_code'],
-                                                'type' => 'git_lc_insurance',
-                                                'source' => $insurance['id']
-                                            ]);
-                                            $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($insurance['marine_cover_date'])), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
-                                        }
-                                    }
-                                }
                             }
                             if(count($value['pi_id']) > 0){
                                 $btb_child_pi = [];

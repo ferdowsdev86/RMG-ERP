@@ -15,7 +15,7 @@
         @if(isset(request()->query()['referrer']) && request()->query()['referrer'] == 'FCL')
         @php
             try {
-                $response = Http::get('https://needleapi.fcltdbd.com/api/fcl-menus/');
+                $response = Http::get('https://python.mbm.group/api/fcl-menus/');
                 $other_menus = $response->json();
             } catch (\Exception $e) {
                 $other_menus = [];
@@ -32,6 +32,7 @@
                 $otherMenu['url'] = str_replace('https://erp.mbm.group', url('/'), $otherMenu['url']);
             }
         @endphp
+        @if($otherMenu['sub_menu'] == false)
         <li class="@if($checkSegment == request()->fullUrl()) active @endif">
             @if($checkSegment == request()->fullUrl())
             <a class="iq-waves-effect"><i class="{{ $otherMenu['icon'] }}"></i><span>{{ $otherMenu['title'] }}</span></a>
@@ -39,6 +40,31 @@
             <a href="{{ $otherMenu['url'] }}" class="iq-waves-effect"><i class="{{ $otherMenu['icon'] }}"></i><span>{{ $otherMenu['title'] }}</span></a>
             @endif
         </li>
+        @else
+        <li class="@if($checkSegment == request()->fullUrl()) active @endif">
+            <a href="#{{ $otherMenu['id'] }}" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="{{ $otherMenu['icon'] }}"></i><span>{{ $otherMenu['title'] }}</span><i class="las la-angle-right iq-arrow-right"></i></a>
+            <ul id="{{ $otherMenu['id'] }}" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @foreach($otherMenu['items'] as $menuItem)
+                    @php
+                        $checkSegment = $menuItem['url'];
+                        $menuItem['url'] = $menuItem['url'];
+                        if(strpos($checkSegment, 'erp.mbm.group') == false){
+                            $menuItem['url'] = $menuItem['url'].'?referrer=ERP&associateID='.auth()->user()->associate_id.'&name='.auth()->user()->name.'&photo='.url('/').auth()->user()->employee->as_pic;
+                        }else{
+                            $menuItem['url'] = str_replace('https://erp.mbm.group', url('/'), $menuItem['url']);
+                        }
+                    @endphp
+                    <li class="@if($checkSegment == request()->fullUrl()) active @endif">
+                        @if($checkSegment == request()->fullUrl())
+                        <a class="iq-waves-effect"><i class="{{ $menuItem['icon'] }}"></i><span>{{ $menuItem['title'] }}</span></a>
+                        @else
+                        <a href="{{ $menuItem['url'] }}" class="iq-waves-effect"><i class="{{ $menuItem['icon'] }}"></i><span>{{ $menuItem['title'] }}</span></a>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        </li>
+        @endif
         @endforeach
         @endif
         @else

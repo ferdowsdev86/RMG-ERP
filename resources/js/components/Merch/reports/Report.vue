@@ -3316,6 +3316,8 @@
                                         <th class="sticky-head bg-primary" style="text-align:center;">Unit</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Buyer</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Style</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Product</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Season</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Order No.</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Order Delivery Date</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Order Qty</th>
@@ -3339,6 +3341,8 @@
                                                     <td style="text-align:center;">{{ order.unit }}</td>
                                                     <td style="text-align:center;">{{ order.buyer }}</td>
                                                     <td>{{ order.stl_no }}</td>
+                                                    <td>{{ order.product_type }}</td>
+                                                    <td>{{ order.season_name }}</td>
                                                     <td style="text-align:center;">{{ order.order_no }}</td>
                                                     <td style="text-align:center;">{{ order.order_delivery_date }}</td>
                                                     <td style="text-align:center;">{{ order.order_qty }}</td>
@@ -3357,6 +3361,9 @@
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.unit }}</td>
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.buyer }}</td>
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;">{{ order.stl_no }}</td>
+                                                    <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;">{{ order.product_type }}</td>
+                                                    <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;">{{ order.season_name }}</td>
+                                                    
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.order_no }}</td>
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.order_delivery_date }}</td>
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.order_qty }}</td>
@@ -3378,7 +3385,7 @@
 
                                     </template>
                                     <template v-else>
-                                        <tr><td style="text-align:center;" :colspan="resultData.category === '1' ? 11 : 12">No Data Found</td></tr>
+                                        <tr><td style="text-align:center;" :colspan="resultData.category === '1' ? 13 : 14">No Data Found</td></tr>
                                     </template>
                                 </tbody>
                             </table>

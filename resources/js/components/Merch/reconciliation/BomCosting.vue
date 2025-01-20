@@ -169,7 +169,7 @@
                                                 <td>
                                                     <input type="text" class="form-control" @input="onChangeCorrection(bom)" v-model="bom.post_price" style="width:100px;">
                                                 </td>
-                                                <td>{{ bom.price_diff }}</td>
+                                                <td :class="parseFloat(bom.price_diff) < 0?'text-red':''">{{ bom.price_diff }}</td>
                                                 <td>{{ bom.pi_value }}</td>
                                                 <td>
                                                     <p class="nowrap" v-for="pi in bom.pi_info">
@@ -189,7 +189,7 @@
                                     <div style="display: flex; justify-content: center;">
                                         <div class="info-box1 has-float-text">
                                             <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Order CM"  class="number fwb">{{ order.cm }}</a>
-                                            <p><b>CM</b></p>
+                                            <p><b>Pre CM</b></p>
                                         </div>
                                         <div class="info-box1 has-float-text">
                                             <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Post CM"  class="number fwb">{{ post_cm }}</a>

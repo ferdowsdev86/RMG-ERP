@@ -31,7 +31,7 @@
                                               <div class="row py-3">
                                                     <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
-                                                            <v-select disabled id="btb_type" v-model="fields.btb_type" @input="setLCType" :options="btb_types" label="key" :reduce="btb_type=>btb_type.value">
+                                                            <v-select disabled id="btb_type" v-model="fields.btb_type" :options="btb_types" label="key" :reduce="btb_type=>btb_type.value">
 
                                                             </v-select>
                                                             <label for="btb_type" >BTB Type</label>
@@ -475,6 +475,7 @@
                                                 <th class="text-center font-weight-bold">Marine Cover Date</th>
                                                 <th class="text-center font-weight-bold">Receipt No</th>
                                                 <th class="text-center font-weight-bold">Premium (BDT)</th>
+                                                <th class="text-center font-weight-bold">File</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -492,11 +493,20 @@
                                                 <td class="text-right">
                                                     <input type="number" :id="`insurance_charge_${i}}`" min="0" class="form-control text-right" v-model="value.insurance_charge" autocomplete="off" />
                                                 </td>
+                                                <td>
+
+                                                    <div class="d-flex flex-wrap">
+                                                        <input type="file" :id="`insurance_file_${i}}`"  :ref="`fileInput_${i}`" class="file-btn"  @change="onFileChange($event, i)" />
+                                                        <button type="button" @click="removeFile(i)" class="btn btn-sm btn-outline-danger ml-2"><i class="fa fa-window-close"></i></button>
+                                                        <button type="button" class="btn btn-sm btn-outline-success ml-2" @click="downloadFile(value.bill_rcv_id)" v-if="parseInt(value.file_path) === 1"><i class="fa fa-cloud-download"></i></button>
+                                                    </div>
+                                                </td>
                                             </tr>
                                             <tr>
                                                 <td class="text-center"><button @click="editRowData.insurance.push({id:'',marine_cover_no:'',marine_cover_date:'',receipt_no:'',insurance_charge:''})" type="button" class="btn btn-sm btn-success text-center"><i class="fa fa-plus-circle"></i></button></td>
                                                 <td class="text-right font-weight-bold" colspan="3">Total</td>
                                                 <td class="text-right font-weight-bold">{{ parseFloat(editRowData.insurance.reduce((total,mc) => parseFloat(total) + parseFloat(mc.insurance_charge || 0),0)).toFixed(2) }}</td>
+                                                <td></td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -951,22 +961,36 @@
             }
         },
         methods:{
-            async filePercentage()
-         {
-            if(this.fields.file_id)
-            {
-                this.warning_msg = '';
-                await axios
-                .get('/commercial/import/btb_list/file-percentage/'+this.fields.file_id)
-                .then((res) => {
-                    this.warning_msg = res.data > 0 ? `This file ${this.fields.file_no} has a total usage of  ${res.data}%` : null;
-                })
-                .catch((err) => {
-                    console.log(err);
-                });
-            }
+            onFileChange(event, index) {
+                const file = event.target.files[0];
+                if (file) {
+                    this.editRowData.insurance[index].file = file;
+                }
+            },
 
-         },
+            removeFile(index) {
+                this.editRowData.insurance[index].file = null;
+                const fileInputElement = this.$refs[`fileInput_${index}`][0];
+                if (fileInputElement) {
+                    fileInputElement.value = '';
+                }
+            },
+            async filePercentage()
+            {
+                if(this.fields.file_id)
+                {
+                    this.warning_msg = '';
+                    await axios
+                    .get('/commercial/import/btb_list/file-percentage/'+this.fields.file_id)
+                    .then((res) => {
+                        this.warning_msg = res.data > 0 ? `This file ${this.fields.file_no} has a total usage of  ${res.data}%` : null;
+                    })
+                    .catch((err) => {
+                        console.log(err);
+                    });
+                }
+
+            },
             showAmendPIList(index)
             {
                 this.amend_pi_list = [];
@@ -1202,7 +1226,49 @@
             },
             updateData(){
                 this.btnLoader = true;
-                axios.post('btb/update',this.fields)
+                const contentType = {
+                    headers: {
+                    'Content-Type': 'multipart/form-data'
+                    }
+                };
+                const formData = new FormData();
+
+                // Append main fields
+                for (const [key, value] of Object.entries(this.fields)) {
+                    if (key !== 'btb_child') {
+                        formData.append(key, value === null ? '' : value);
+                    }
+                }
+
+                // Append btb_child array
+                this.fields.btb_child.forEach((child, childIndex) => {
+                    for (const [key, value] of Object.entries(child)) {
+                        if (key !== 'insurance' && key !== 'pi_id') {
+                            formData.append(`btb_child[${childIndex}][${key}]`, value === null ? '' : value);
+                        }
+                    }
+
+                    // Append insurance details
+                    child.insurance.forEach((insurance, insuranceIndex) => {
+                        for (const [key, value] of Object.entries(insurance)) {
+                            if (key === 'file' && value) {
+                                formData.append(`btb_child[${childIndex}][insurance][${insuranceIndex}][file]`, value);
+                            } else {
+                                formData.append(`btb_child[${childIndex}][insurance][${insuranceIndex}][${key}]`, value === null ? '' : value);
+                            }
+                        }
+                    });
+
+                    // Append PI details
+                    child.pi_id.forEach((pi, piIndex) => {
+                        for (const [key, value] of Object.entries(pi)) {
+                            formData.append(`btb_child[${childIndex}][pi_id][${piIndex}][${key}]`, value === null ? '' : value);
+                        }
+                    });
+                });
+
+
+                axios.post('btb/update',formData,contentType)
                 .then(res => {
                     this.btnLoader = false;
                     $.notify(res.data.message,res.data.status === true ? 'success' : 'error');
@@ -1236,6 +1302,9 @@
                 //     $.notify('Fill up amendmend information first!','error');
                 // }
 
+            },
+            downloadFile(bill_id) {
+                window.open('/billReceive/zipDownload/' + bill_id, '_blank');
             },
             updateRowData()
             {
@@ -1399,5 +1468,12 @@
   }
   .form-group{
       margin-bottom: 0px !important;
+  }
+  .file-btn{
+    border: 1px solid #d7dbda;
+    width: 180px;
+    margin: 1px;
+    padding: 3px;
+    border-radius: 7px;
   }
   </style>

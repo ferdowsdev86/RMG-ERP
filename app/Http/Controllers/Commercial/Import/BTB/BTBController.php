@@ -714,25 +714,28 @@ class BTBController extends Controller
                                 $btb_child = BTBChild::create(collect($value)->except(['id','pi_id'])->merge(['btb_master_id' => $request->id,'lc_charge'=>$lc_charge,'created_by'=>auth()->user()->id])->all());//Amend Create
                                 $amend     = BTBChild::with('amend_pi')->find($btb_child->id);
                                 $btb_child_insurance = [];
-                                if(count($value['insurance']) > 0 && $insurance_company)
+                                if(isset($value['insurance']))
                                 {
-                                    $mc_code = $value['amend_no'] == 0 ? $insurance_company->mc_code : $insurance_company->mc_code.'/ADDN';
-                                    foreach ($value['insurance'] as $insurance) {
-                                        if($insurance['marine_cover_no'])
-                                        {
-                                            $btb_child_insurance[] = BTBChildInsurance::create([
-                                                'btb_master_id' => $btb_master->id,
-                                                'btb_child_id' => $btb_child->id,
-                                                'mc_code' => $mc_code,
-                                                'mc_prefix' => $value['amend_no'] == 0 ? 'MC' : 'ADDN',
-                                                "marine_cover_no" => $insurance['marine_cover_no'],
-                                                "mc_prefix_code" => ($value['amend_no'] == 0 ? 'MC' : 'ADDN').'-'.$insurance['marine_cover_no'],
-                                                "marine_cover_date" => $insurance['marine_cover_date'],
-                                                "receipt_no" => $insurance['receipt_no'],
-                                                "insurance_charge" => $insurance['insurance_charge']
-                                            ]);
-                                        }
+                                    if(count($value['insurance']) > 0 && $insurance_company)
+                                    {
+                                        $mc_code = $value['amend_no'] == 0 ? $insurance_company->mc_code : $insurance_company->mc_code.'/ADDN';
+                                        foreach ($value['insurance'] as $insurance) {
+                                            if($insurance['marine_cover_no'])
+                                            {
+                                                $btb_child_insurance[] = BTBChildInsurance::create([
+                                                    'btb_master_id' => $btb_master->id,
+                                                    'btb_child_id' => $btb_child->id,
+                                                    'mc_code' => $mc_code,
+                                                    'mc_prefix' => $value['amend_no'] == 0 ? 'MC' : 'ADDN',
+                                                    "marine_cover_no" => $insurance['marine_cover_no'],
+                                                    "mc_prefix_code" => ($value['amend_no'] == 0 ? 'MC' : 'ADDN').'-'.$insurance['marine_cover_no'],
+                                                    "marine_cover_date" => $insurance['marine_cover_date'],
+                                                    "receipt_no" => $insurance['receipt_no'],
+                                                    "insurance_charge" => $insurance['insurance_charge']
+                                                ]);
+                                            }
 
+                                        }
                                     }
                                 }
                                 //  L/C Charge Journal Create

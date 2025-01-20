@@ -6380,6 +6380,8 @@ class ReportBuilderController extends Controller
                     }
                     return $p;
                 })->values();
+            $order->po_qty = collect($q)->sum('po_qty')??0;
+            $order->po_count = collect($q)->count()??0;
             $order->order_cutting =  collect($q)->sum('po_cutting');
             $order->order_sewing =  collect($q)->sum('po_sewing');
             $order->order_wash =  collect($q)->sum('po_wash');

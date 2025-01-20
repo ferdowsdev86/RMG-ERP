@@ -6296,6 +6296,8 @@ class ReportBuilderController extends Controller
             'b.unit_id',
             'b.mr_buyer_b_id as b_id',
             'c.stl_id',
+            'c.prd_type_id',
+            'b.mr_season_se_id',
             'b.order_id',
             'a.po_id',
             'a.po_ex_fty',
@@ -6345,13 +6347,16 @@ class ReportBuilderController extends Controller
         }else{
             $master_data->orderBy('a.po_ex_fty','asc');
         }
-
-        $master_data = collect($master_data->get())->groupBy('order_id')->map(function($q){
+        $getSeason = season_by_id();
+        $getProductType = product_type_by_id();
+        $master_data = collect($master_data->get())->groupBy('order_id')->map(function($q)use($getSeason, $getProductType){
             $order_data = collect($q)->first();
             $order = (object)[];
             $order->unit =  $order_data->unit;
             $order->buyer =  $order_data->buyer;
             $order->stl_no =  $order_data->stl_no;
+            $order->product_type =  $getProductType[$order_data->prd_type_id]->prd_type_name??null;
+            $order->season_name =  $getSeason[$order_data->mr_season_se_id]->se_name??null;
             $order->order_no =  $order_data->order_no;
             $order->order_delivery_date =  $order_data->order_delivery_date;
             $order->order_qty =  $order_data->order_qty;

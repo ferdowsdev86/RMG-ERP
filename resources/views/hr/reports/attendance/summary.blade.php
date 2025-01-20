@@ -411,7 +411,9 @@
 							</tr>
 						@endif
 					@endforeach
-					
+					@php
+						$dtperot = round(($dab/($dotu == 0?1:$dotu))*100,2);
+					@endphp
 					<tr class="table-info">
 						<td colspan="2" class="text-center fwb">Total</td>
 						<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libDepartment[$key2]['hr_department_name']??''}} department's employees" onclick="fetchEmployeeList('department',{{$key2}},{{$key}})">{{ $dt }}</td>
@@ -420,8 +422,8 @@
 						<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libDepartment[$key2]['hr_department_name']??''}} department's absent employees" onclick="fetchEmployeeList('department',{{$key2}},{{$key}}, 'A')">{{$dab}}</td>
 						<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libDepartment[$key2]['hr_department_name']??''}} department's holiday employees" onclick="fetchEmployeeList('department',{{$key2}},{{$key}},'H')">{{$dh}}</td>
 						<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libDepartment[$key2]['hr_department_name']??''}} department's on leave employees" onclick="fetchEmployeeList('department',{{$key2}},{{$key}},'L')">{{$dl}}</td>
-						<td >
-							
+						<td class="center @if($dtperot > 80)bg-danger @elseif($dtperot > 50)bg-warning @elseif($dtperot > 0)bg-shadow @endif ">
+								{{$dtperot}}
 						</td>
 					</tr>
 				@endforeach

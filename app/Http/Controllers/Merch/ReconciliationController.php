@@ -273,7 +273,14 @@ class ReconciliationController extends Controller
                 ->orderBy('a.order_year', 'desc')
                 ->orderBy('a.order_month', 'desc');
             $erpOrders = $queryOrder->get();
-            // dd($erpOrders);
+            $getOrdIds = collect($erpOrders)->pluck('order_id')->unique()->values();
+            if(count($getOrdIds) > 0){
+                $exportOrdIds = DB::table('mbmcomm.export_child_po_info')
+                    ->whereIn('mr_order_entry_order_id', $getOrdIds)
+                    ->pluck('mr_order_entry_order_id')->unique()->values();
+                $erpOrders = collect($erpOrders)->whereIn('order_id', $exportOrdIds)->all();
+            }
+            
             $orderData = collect($erpOrders)->map(function ($q) use ($input,$units,$brands,$buyers,$seasons, $productType, $gmtType) {
                 $q->unit_id = $q->unit;
                 $q->unit = isset($units[$q->unit]) ? $units[$q->unit]['hr_unit_short_name'] : $q->unit;

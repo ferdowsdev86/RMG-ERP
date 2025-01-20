@@ -47,6 +47,8 @@
                                         <th class="sticky-head bg-primary" style="text-align:center;">Unit</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">&nbsp;Buyer&nbsp;</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">&nbsp;&nbsp;&nbsp;&nbsp;Style&nbsp;Number&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Product</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Season</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Order No</th>
                                         <!-- <th class="sticky-head bg-primary" style="text-align:center;">Order Delivery Date</th> -->
                                         <th class="sticky-head bg-primary" style="text-align:center;">Order&nbsp;Qty</th>
@@ -80,6 +82,8 @@
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.unit }}</td>
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.buyer }}</td>
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;">{{ order.stl_no }}</td>
+                                                    <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;">{{ order.product_type }}</td>
+                                                    <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;">{{ order.season_name }}</td>
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center; cursor:pointer" class="text-success" @click="orderHistory(order)">
                                                         <a data-toggle="tooltip" data-placement="top" title="Order Details" data-original-title="">
                                                             {{ order.order_no }}
@@ -155,7 +159,7 @@
                                         </template>
                                     </template>
                                     <template v-else>
-                                        <tr><td style="text-align:center;" :colspan="result_data.category === '1' ? 11 : 24">No Data Found</td></tr>
+                                        <tr><td style="text-align:center;" :colspan="result_data.category === '1' ? 13 : 26">No Data Found</td></tr>
                                     </template>
                                 </tbody>
                             </table>

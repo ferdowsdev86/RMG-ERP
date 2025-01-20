@@ -3321,7 +3321,7 @@
                                         <th class="sticky-head bg-primary" style="text-align:center;">Order No.</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Order Delivery Date</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Order Qty</th>
-                                        <th class="sticky-head bg-primary" style="text-align:center;">PO Qty</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Total&nbsp;PO Qty</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">No&nbsp;of PO</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;" v-if="resultData.category === '2'">PO No.</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;" v-if="resultData.category === '2'">PO Ex-Fty Date</th>
@@ -3334,7 +3334,6 @@
                                         <th class="sticky-head bg-primary" style="text-align:center;">Ship</th>
                                 </thead>
                                 <tbody>
-
 
                                     <template v-if="resultData.master_data.length > 0">
                                         <template v-if="parseInt(resultData.category) === 1">

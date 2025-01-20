@@ -452,177 +452,180 @@ class BTBController extends Controller
                                 }
                                 $amend->update(collect($value)->except(['id','pi_id','btb_master_id'])
                                 ->merge(['lc_charge'=>$lc_charge,'updated_by'=>auth()->user()->id])->all());//Amend Update
-                                $btb_child_old_insurance_ids = !$amend->amend_insurance->isEmpty() ? collect($amend->amend_insurance)->pluck('id')->all() : [];
-                                $new_insurance_ids = collect($value['insurance'])->pluck('id')->all();
-                                $removedInsuranceIds = array_diff($btb_child_old_insurance_ids,$new_insurance_ids);
-                                if(count($value['insurance']) > 0 && $insurance_company)
+                                if(isset($value['insurance']))
                                 {
-                                    $removedID = array_diff(collect($amend->amend_insurance)->pluck('id')->all(),collect($value['insurance'])->pluck('id')->filter()->all());
-                                    $removed_insurance = collect($removed_insurance)->merge($removedID);
-                                    // dd(collect($amend->amend_insurance)->pluck('id')->all(),collect($value['insurance'])->pluck('id')->filter()->all(),$removedID,$removed_insurance);
-                                    $mc_code = $value['amend_no'] == 0 ? $insurance_company->mc_code : $insurance_company->mc_code.'/ADDN';
-                                    foreach ($value['insurance'] as $insurance) {
-                                        if($insurance['marine_cover_no'])
-                                        {
-
-                                            $mc_no = ($value['amend_no'] == 0 ? 'MC' : 'ADDN').'-'.$insurance['marine_cover_no'];
-                                            if(isset($insurance['bill_rcv_id']) && !empty($insurance['bill_rcv_id']))
+                                    $btb_child_old_insurance_ids = !$amend->amend_insurance->isEmpty() ? collect($amend->amend_insurance)->pluck('id')->all() : [];
+                                    $new_insurance_ids = collect($value['insurance'])->pluck('id')->all();
+                                    $removedInsuranceIds = array_diff($btb_child_old_insurance_ids,$new_insurance_ids);
+                                    if(count($value['insurance']) > 0 && $insurance_company)
+                                    {
+                                        $removedID = array_diff(collect($amend->amend_insurance)->pluck('id')->all(),collect($value['insurance'])->pluck('id')->filter()->all());
+                                        $removed_insurance = collect($removed_insurance)->merge($removedID);
+                                        // dd(collect($amend->amend_insurance)->pluck('id')->all(),collect($value['insurance'])->pluck('id')->filter()->all(),$removedID,$removed_insurance);
+                                        $mc_code = $value['amend_no'] == 0 ? $insurance_company->mc_code : $insurance_company->mc_code.'/ADDN';
+                                        foreach ($value['insurance'] as $insurance) {
+                                            if($insurance['marine_cover_no'])
                                             {
-                                                $billReceive = BillReceive::findOrFail($insurance['bill_rcv_id']);
-                                            }else{
-                                                $billReceive = BillReceive::where('invoice_no',$mc_no)->first();
-                                            }
 
-                                            if(!$billReceive)
-                                            {
-                                                $billReceive = BillReceive::create([
-                                                    'code' => 'BL'.date('ymdHis'),
-                                                    'invoice_no' => $mc_no,
-                                                    'bill_receive_type' => 13,//Insurance charge (import)
-                                                    'transport_bill_type' => null,
-                                                    'service_support_bill_type' => null,
-                                                    'department_id' => 56,//Commercial
-                                                    'amount' => $insurance['insurance_charge'],
-                                                    'rate' => null,
-                                                    'dollar_amount' => null,
-                                                    'buyer_id' => null,
-                                                    'import_supplier' => null,
-                                                    'remarks' => null,
-                                                    'currency' => 2,//BDT
-                                                    'cost_center' => $cost_center->id ?? null,
-                                                    'sub_cost_center_id' => null,
-                                                    'unit_id' => $file_info->hr_unit,
-                                                    'supplier_id' => $btb_master->insurance_company_id,
-                                                    'subject_id' =>null,
-                                                    'supplier_name' => null,
-                                                    'season' => null,
-                                                    'status' => 1,
-                                                    'supplier_type' => 'App\Models\Commercial\Setup\InsuranceCompanyName',
-                                                    'bill_of_date' => $insurance['marine_cover_date'],
-                                                    'created_by' => auth()->user()->id,
-                                                    'author_id' => auth()->user()->id,
-                                                    'tt_rtgs' => 1,
-                                                    'is_draft' =>  2
-                                                ]);
-                                                $approval_name = 'bill_approval';
-                                                $getProcess = BillReceive::getBillProcess();
-                                                $firstStage = $getProcess->active_process[0];
-                                                $users = User::with('employee')->permission($firstStage->permission)->whereHas('employee',function($q) use ($billReceive){
-                                                    $q->where('as_department_id',$billReceive->department_id);
-                                                })->get();
-                                                $description = 'Bill';
-                                                $approval = [
-                                                    'process_id' => $firstStage->id,
-                                                    'approval_name' => $approval_name,
-                                                    'description' => $description,
-                                                    'subject_type' => 'App\Models\BillTracking\BillReceive',
-                                                    'subject_id' => $billReceive->id,
-                                                    'causer_type' => 'App\User',
-                                                    'position' => 1,
-                                                    'notified_id' => implode(",",collect($users)->pluck('id')->all()),
-                                                    'stage_status' => $firstStage->serial,
-                                                    'permission' => $firstStage->permission,
-                                                    'created_by' => auth()->user()->id,
-                                                    'created_at' => date('Y-m-d H:i:s')
-                                                ];
-                                                if(!MrCommonApproval::where('approval_name',$approval_name)
-                                                ->where('permission',$firstStage->permission)
-                                                ->where('status',0)
-                                                ->where('subject_id',$billReceive->id)->exists())
+                                                $mc_no = ($value['amend_no'] == 0 ? 'MC' : 'ADDN').'-'.$insurance['marine_cover_no'];
+                                                if(isset($insurance['bill_rcv_id']) && !empty($insurance['bill_rcv_id']))
                                                 {
-                                                    MrCommonApproval::insertOrIgnore($approval);
+                                                    $billReceive = BillReceive::findOrFail($insurance['bill_rcv_id']);
+                                                }else{
+                                                    $billReceive = BillReceive::where('invoice_no',$mc_no)->first();
                                                 }
-                                            }
-                                            $file_path = 0;
 
-                                            if (isset($insurance['file']) && !empty($insurance['file']) && $insurance['file'] != "null") {
-                                                $bill_files = DB::table('mbm_bt.bill_receive_file')->where('bill_receive_id',$billReceive->id)->get();
-                                                if(count($bill_files) > 0)
+                                                if(!$billReceive)
                                                 {
-                                                    foreach ($bill_files as $key => $file) {
-                                                        if(!empty($file->file_path) && file_exists(public_path($file->file_path))){
-                                                            unlink(public_path($file->file_path));
-                                                            DB::table('mbm_bt.bill_receive_file')->where('id',$file->id)->delete();
-                                                        }
+                                                    $billReceive = BillReceive::create([
+                                                        'code' => 'BL'.date('ymdHis'),
+                                                        'invoice_no' => $mc_no,
+                                                        'bill_receive_type' => 13,//Insurance charge (import)
+                                                        'transport_bill_type' => null,
+                                                        'service_support_bill_type' => null,
+                                                        'department_id' => 56,//Commercial
+                                                        'amount' => $insurance['insurance_charge'],
+                                                        'rate' => null,
+                                                        'dollar_amount' => null,
+                                                        'buyer_id' => null,
+                                                        'import_supplier' => null,
+                                                        'remarks' => null,
+                                                        'currency' => 2,//BDT
+                                                        'cost_center' => $cost_center->id ?? null,
+                                                        'sub_cost_center_id' => null,
+                                                        'unit_id' => $file_info->hr_unit,
+                                                        'supplier_id' => $btb_master->insurance_company_id,
+                                                        'subject_id' =>null,
+                                                        'supplier_name' => null,
+                                                        'season' => null,
+                                                        'status' => 1,
+                                                        'supplier_type' => 'App\Models\Commercial\Setup\InsuranceCompanyName',
+                                                        'bill_of_date' => $insurance['marine_cover_date'],
+                                                        'created_by' => auth()->user()->id,
+                                                        'author_id' => auth()->user()->id,
+                                                        'tt_rtgs' => 1,
+                                                        'is_draft' =>  2
+                                                    ]);
+                                                    $approval_name = 'bill_approval';
+                                                    $getProcess = BillReceive::getBillProcess();
+                                                    $firstStage = $getProcess->active_process[0];
+                                                    $users = User::with('employee')->permission($firstStage->permission)->whereHas('employee',function($q) use ($billReceive){
+                                                        $q->where('as_department_id',$billReceive->department_id);
+                                                    })->get();
+                                                    $description = 'Bill';
+                                                    $approval = [
+                                                        'process_id' => $firstStage->id,
+                                                        'approval_name' => $approval_name,
+                                                        'description' => $description,
+                                                        'subject_type' => 'App\Models\BillTracking\BillReceive',
+                                                        'subject_id' => $billReceive->id,
+                                                        'causer_type' => 'App\User',
+                                                        'position' => 1,
+                                                        'notified_id' => implode(",",collect($users)->pluck('id')->all()),
+                                                        'stage_status' => $firstStage->serial,
+                                                        'permission' => $firstStage->permission,
+                                                        'created_by' => auth()->user()->id,
+                                                        'created_at' => date('Y-m-d H:i:s')
+                                                    ];
+                                                    if(!MrCommonApproval::where('approval_name',$approval_name)
+                                                    ->where('permission',$firstStage->permission)
+                                                    ->where('status',0)
+                                                    ->where('subject_id',$billReceive->id)->exists())
+                                                    {
+                                                        MrCommonApproval::insertOrIgnore($approval);
                                                     }
                                                 }
-                                                $bill_receive_file = [];
-                                                $file = $insurance['file'];
-                                                $filename = time() . "-" . preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName());
-                                                $directory = 'assets/files/BillTracking/BillReceive/' . date('ymdHis') . '/';
-                                                if (!is_dir($directory)) {
-                                                    mkdir($directory, 0755, true);
+                                                $file_path = 0;
+
+                                                if (isset($insurance['file']) && !empty($insurance['file']) && $insurance['file'] != "null") {
+                                                    $bill_files = DB::table('mbm_bt.bill_receive_file')->where('bill_receive_id',$billReceive->id)->get();
+                                                    if(count($bill_files) > 0)
+                                                    {
+                                                        foreach ($bill_files as $key => $file) {
+                                                            if(!empty($file->file_path) && file_exists(public_path($file->file_path))){
+                                                                unlink(public_path($file->file_path));
+                                                                DB::table('mbm_bt.bill_receive_file')->where('id',$file->id)->delete();
+                                                            }
+                                                        }
+                                                    }
+                                                    $bill_receive_file = [];
+                                                    $file = $insurance['file'];
+                                                    $filename = time() . "-" . preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName());
+                                                    $directory = 'assets/files/BillTracking/BillReceive/' . date('ymdHis') . '/';
+                                                    if (!is_dir($directory)) {
+                                                        mkdir($directory, 0755, true);
+                                                    }
+
+                                                    $file->move(public_path($directory), $filename);
+                                                    $dir = $directory . $filename;
+                                                    $bill_receive_file[] = [
+                                                        'bill_receive_id' => $billReceive->id,
+                                                        'file_path' => $dir,
+                                                        'file_name' => preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName()),
+                                                        'extension' => $file->getClientOriginalExtension()
+                                                    ];
+                                                    DB::table('mbm_bt.bill_receive_file')->insert($bill_receive_file);
+
+                                                    if(DB::table('mbm_bt.bill_receive_file')->where('bill_receive_id',$billReceive->id)->count() > 0)
+                                                    {
+                                                        BillReceive::findOrFail($billReceive->id)->update(['file_path'=>1]);
+                                                        $file_path = 1;
+                                                    }
                                                 }
 
-                                                $file->move(public_path($directory), $filename);
-                                                $dir = $directory . $filename;
-                                                $bill_receive_file[] = [
-                                                    'bill_receive_id' => $billReceive->id,
-                                                    'file_path' => $dir,
-                                                    'file_name' => preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName()),
-                                                    'extension' => $file->getClientOriginalExtension()
-                                                ];
-                                                DB::table('mbm_bt.bill_receive_file')->insert($bill_receive_file);
-
-                                                if(DB::table('mbm_bt.bill_receive_file')->where('bill_receive_id',$billReceive->id)->count() > 0)
+                                                if(isset($insurance['id']) && !empty($insurance['id']))
                                                 {
-                                                    BillReceive::findOrFail($billReceive->id)->update(['file_path'=>1]);
-                                                    $file_path = 1;
-                                                }
-                                            }
+                                                    $insuranceData = BTBChildInsurance::find($insurance['id']);
+                                                    if($insuranceData)
+                                                    {
+                                                        $insuranceData->update([
+                                                            "marine_cover_no" => $insurance['marine_cover_no'],
+                                                            "mc_prefix_code" => $mc_no,
+                                                            "marine_cover_date" => $insurance['marine_cover_date'],
+                                                            "receipt_no" => $insurance['receipt_no'],
+                                                            "insurance_charge" => $insurance['insurance_charge'],
+                                                            'bill_rcv_id' => $billReceive->id,
+                                                            'file_path'=> $insuranceData->file_path ? $insuranceData->file_path : $file_path
+                                                        ]);
+                                                    }
 
-                                            if(isset($insurance['id']) && !empty($insurance['id']))
-                                            {
-                                                $insuranceData = BTBChildInsurance::find($insurance['id']);
-                                                if($insuranceData)
-                                                {
-                                                    $insuranceData->update([
+                                                }else{
+                                                    $insuranceData = BTBChildInsurance::create([
+                                                        'btb_master_id' => $btb_master->id,
+                                                        'btb_child_id' => $value['id'],
+                                                        'mc_code' => $mc_code,
+                                                        'mc_prefix' => $value['amend_no'] == 0 ? 'MC' : 'ADDN',
                                                         "marine_cover_no" => $insurance['marine_cover_no'],
-                                                        "mc_prefix_code" => $mc_no,
+                                                        "mc_prefix_code" => ($value['amend_no'] == 0 ? 'MC' : 'ADDN').'-'.$insurance['marine_cover_no'],
                                                         "marine_cover_date" => $insurance['marine_cover_date'],
                                                         "receipt_no" => $insurance['receipt_no'],
                                                         "insurance_charge" => $insurance['insurance_charge'],
                                                         'bill_rcv_id' => $billReceive->id,
-                                                        'file_path'=> $insuranceData->file_path ? $insuranceData->file_path : $file_path
+                                                        'file_path'=> $file_path
                                                     ]);
                                                 }
 
-                                            }else{
-                                                $insuranceData = BTBChildInsurance::create([
-                                                    'btb_master_id' => $btb_master->id,
-                                                    'btb_child_id' => $value['id'],
-                                                    'mc_code' => $mc_code,
-                                                    'mc_prefix' => $value['amend_no'] == 0 ? 'MC' : 'ADDN',
-                                                    "marine_cover_no" => $insurance['marine_cover_no'],
-                                                    "mc_prefix_code" => ($value['amend_no'] == 0 ? 'MC' : 'ADDN').'-'.$insurance['marine_cover_no'],
-                                                    "marine_cover_date" => $insurance['marine_cover_date'],
-                                                    "receipt_no" => $insurance['receipt_no'],
-                                                    "insurance_charge" => $insurance['insurance_charge'],
-                                                    'bill_rcv_id' => $billReceive->id,
-                                                    'file_path'=> $file_path
-                                                ]);
+                                                BillReceive::findOrFail($billReceive->id)->update(['subject_id'=>$insuranceData->id]);
                                             }
 
-                                            BillReceive::findOrFail($billReceive->id)->update(['subject_id'=>$insuranceData->id]);
                                         }
-
                                     }
-                                }
 
-                                if(count($removedInsuranceIds) > 0)
-                                {
-                                    $billIds = BillReceive::whereIn('subject_id', $removedInsuranceIds)
-                                                        ->where('bill_receive_type', 13)
-                                                        ->pluck('id');
+                                    if(count($removedInsuranceIds) > 0)
+                                    {
+                                        $billIds = BillReceive::whereIn('subject_id', $removedInsuranceIds)
+                                                            ->where('bill_receive_type', 13)
+                                                            ->pluck('id');
 
-                                    if ($billIds->isNotEmpty()) {
-                                        MrCommonApproval::where('approval_name', 'bill_approval')
-                                                        ->whereIn('subject_id', $billIds)
-                                                        ->delete();
-                                                        // Bulk delete BillReceive and BTBChildInsurance records
-                                        BillReceive::whereIn('id', $billIds)->delete();
+                                        if ($billIds->isNotEmpty()) {
+                                            MrCommonApproval::where('approval_name', 'bill_approval')
+                                                            ->whereIn('subject_id', $billIds)
+                                                            ->delete();
+                                                            // Bulk delete BillReceive and BTBChildInsurance records
+                                            BillReceive::whereIn('id', $billIds)->delete();
+                                        }
+                                        BTBChildInsurance::whereIn('id', $removedInsuranceIds)->delete();
                                     }
-                                    BTBChildInsurance::whereIn('id', $removedInsuranceIds)->delete();
                                 }
 
                                  //L/C Charge Journal Update If Previous Value Mismatched

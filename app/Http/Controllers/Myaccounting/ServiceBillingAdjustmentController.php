@@ -278,7 +278,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                 })
                 ->orWhereHasMorph('subject', [BillReceive::class], function ($u) {
                     $u->whereIn('bill_receive_type', [1, 58])
-                    ->where('supplier_type', 'LIKE', '%TrVehicle%');
+                    ->where('supplier_type', 'NOT LIKE', '%TrSupplier%');
                 })
                 ->orWhereHasMorph('subject', [BillReceive::class], function ($u) {
                     $u->whereNotIn('bill_receive_type', [1, 58]);

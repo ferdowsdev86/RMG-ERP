@@ -193,8 +193,8 @@ class BillAuditController extends Controller
                         $journal = $this->financeService->saveLedgerEntries(5, $journalDateTime, 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);
 
                         $supplier_type = '';
-                        if($qry->supplier_type == 'App\Models\Transport\TrVehicle'){
-                            $supplier_type = 7;
+                        if($qry->supplier_type == 'App\Models\Transport\TrSupplier'){
+                            $supplier_type = 3;
                         } else if($qry->supplier_type == 'App\Models\PmsModels\Suppliers'){
                             $supplier_type = 2;
                         }

@@ -509,7 +509,7 @@ class EntryController extends Controller
 
         try{
             $mr_suppliers = MrSupplier::select('sup_id as id', 'sup_code as code', 'sup_name as name')->selectRaw("'1' AS supplier_type")->get()->toArray();
-            $pms_suppliers = Suppliers::where('status', 'Active')->select('id', 'name', 'code')->selectRaw("'2' AS supplier_type")->get()->toArray();
+            $pms_suppliers = Suppliers::where('status', 'Active')->whereIn('approved_by',['purchase-approved','management-approved'])->select('id', 'name', 'code')->selectRaw("'2' AS supplier_type")->get()->toArray();
             $transport_supplier = TrSupplier::where('status', 1)->select('id', 'name', 'code')->selectRaw("'3' AS supplier_type")->get()->toArray();
             $shipping_supplier = ShippingCompany::select('id', 'short_name as name', DB::raw("null as code"))->selectRaw("'4' AS supplier_type")->get()->toArray();
             $export_forwarder = ExportForwarder::select('id', DB::raw("null as code"), 'name')->selectRaw("'5' AS supplier_type")->get()->toArray();
@@ -798,7 +798,7 @@ class EntryController extends Controller
                                 ->whereNotNull('paid_by')
                                 ->orderBy('id','asc')
                                 ->get();
-                                
+
                                 if(!$iou_list->isEmpty()){
                                     $iouAmount = collect($iou_list)->map(function($i){
                                         return $i->total_amount - ($i->total_rcvd_amount ?? 0);
@@ -836,7 +836,7 @@ class EntryController extends Controller
                                 $d = Entry::find($entry['entry']->id);
                                 $d->notes = $d->notes ? $d->notes.", IOU :: $iouData Adjustment" : $d->notes;
                                 $d->save();
-                            }                            
+                            }
 
                             EmployeeLedger::create([
                                 'employee_id' => $request->employee_id[$empp],

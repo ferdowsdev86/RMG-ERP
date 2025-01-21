@@ -894,28 +894,31 @@ class BTBController extends Controller
                                 //Insurance Charge Journal Create
 
                             }
-                            if(count($value['pi_id']) > 0){
-                                $btb_child_pi = [];
-                                foreach ($value['pi_id'] as $pi) {
-                                    if($pi['checked'] == true){
-                                        $btb_child_pi[$pi['pi_id']] = [
-                                            'btb_master_id' => $request->id,
-                                            'total_pi_qty' => $pi['total_pi_qty'],
-                                            'total_pi_value' => $pi['pi_value'],
-                                            'status' => $pi['tt_foc_type'] == 2 ? 1 : $pi['id_status'],
-                                        ];
-                                        if(in_array($pi['id_status'],[2,3,4])){
-                                            $new_increased_decreased_pi[] = $pi['pi_id'];
-                                        }
-                                        if($pi['ref_pi_id'])
-                                        {
-                                            $ref_pi_id[] = $pi['ref_pi_id'];
+                            if(isset($value['pi_id']))
+                            {
+                                if(count($value['pi_id']) > 0){
+                                    $btb_child_pi = [];
+                                    foreach ($value['pi_id'] as $pi) {
+                                        if($pi['checked'] == true){
+                                            $btb_child_pi[$pi['pi_id']] = [
+                                                'btb_master_id' => $request->id,
+                                                'total_pi_qty' => $pi['total_pi_qty'],
+                                                'total_pi_value' => $pi['pi_value'],
+                                                'status' => $pi['tt_foc_type'] == 2 ? 1 : $pi['id_status'],
+                                            ];
+                                            if(in_array($pi['id_status'],[2,3,4])){
+                                                $new_increased_decreased_pi[] = $pi['pi_id'];
+                                            }
+                                            if($pi['ref_pi_id'])
+                                            {
+                                                $ref_pi_id[] = $pi['ref_pi_id'];
+                                            }
                                         }
                                     }
-                                }
-                                if(count($btb_child_pi) > 0)
-                                {
-                                    $amend->amend_pi()->sync($btb_child_pi);
+                                    if(count($btb_child_pi) > 0)
+                                    {
+                                        $amend->amend_pi()->sync($btb_child_pi);
+                                    }
                                 }
                             }
                         }

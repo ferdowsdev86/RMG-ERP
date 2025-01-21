@@ -102,7 +102,7 @@ class BillReceiveController extends Controller
         $shipping_supplier = ShippingCompany::select('id', 'ship_company_name as name',DB::raw("'3' as st"),DB::raw("CONCAT_WS('_',id,3) as sup_group"))->addSelect(DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ShippingCompany' as subject_type"))->get()->toArray();
         $export_forwarder = ExportForwarder::select('id', 'name',DB::raw("'4' as st"),DB::raw("CONCAT_WS('_',id,4) as sup_group"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ExportForwarder' as subject_type"))->get()->toArray();
         $insurance_companies = InsuranceCompanyName::select('id', 'company_name as name',DB::raw("'5' as st"),DB::raw("CONCAT_WS('_',id,5) as sup_group"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\InsuranceCompanyName' as subject_type"))->get()->toArray();
-        $pms_supplier = Suppliers::select('id', 'name',DB::raw("'6' as st"),DB::raw("CONCAT_WS('_',id,6) as sup_group"), DB::raw("'App\\\\Models\\\\PmsModels\\\\Suppliers' as subject_type"))->get()->toArray();
+        $pms_supplier = Suppliers::select('id', 'name',DB::raw("'6' as st"),DB::raw("CONCAT_WS('_',id,6) as sup_group"), DB::raw("'App\\\\Models\\\\PmsModels\\\\Suppliers' as subject_type"))->whereIn('approved_by',['purchase-approved','management-approved'])->get()->toArray();
         $cnf_agents = CnfAgent::select('id', 'agent_name as name',DB::raw("'7' as st"),DB::raw("CONCAT_WS('_',id,7) as sup_group"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\CnfAgent' as subject_type"))->get()->toArray();
         $suppliers = array_merge($merchant_supplier,$shipping_supplier,$export_forwarder,$transport_suppliers,$insurance_companies,$pms_supplier,$cnf_agents);
 
@@ -569,7 +569,7 @@ class BillReceiveController extends Controller
 
         if($billType->section_type != 3)
         {
-            if(count($input->commercial_invoice) == 0 && !in_array($input->bill_receive_type,[1,13]))
+            if(count($input->commercial_invoice) == 0 && !in_array($input->bill_receive_type,[1,13,14]))
             {
                 $data["message"][] = $billType->section_type == 2 ? 'Commercial Invoice Is Required' : 'Commercial BL No Is Required';
                 return response()->json($data);
@@ -1046,7 +1046,7 @@ class BillReceiveController extends Controller
 
         if($billType->section_type != 3)
         {
-            if(count($input->commercial_invoice) == 0 && !in_array($input->bill_receive_type,[1,13]))
+            if(count($input->commercial_invoice) == 0 && !in_array($input->bill_receive_type,[1,13,14]))
             {
                 $data["message"][] = $billType->section_type == 2 ? 'Commercial Invoice Is Required' : 'Commercial BL No Is Required';
                 return response()->json($data);

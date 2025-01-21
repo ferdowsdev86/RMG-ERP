@@ -16,6 +16,7 @@
                                 <label for="unit">Unit </label>
                             </div>
                         </div>
+
                         <div class='col-sm-2 p-0'>
                             <div class="form-group has-float-label has-required mb-0">
                                 <v-select v-model="fields.buyer_id" :options="attributes.buyer" label="b_name" :reduce="b_name=>b_name.b_id" placeholder="Choose Buyer..." id="buyer">
@@ -308,10 +309,13 @@
                 <div class="page-content content-show table-section-content">
                     <div v-if="Object.keys(singleBom).length && (singleBom[0].item_name === 'Thread' || singleBom[0].item_name === 'D-CORE')">
                         <div class="panel panel-info border-panel">
-                            <div class="panel-heading">Order Booking For</div>
+                            <div class="panel-heading d-flex justify-content-between">
+                                <h4>Order Booking For</h4>
+                                <button type="button" class="btn btn-sm btn-outline-primary" @click="fetchThreadLibraryData"><i v-if="btnReloader" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-refresh"></i>Refresh Library</button>
+                            </div>
                             <div class="panel-body">
                                 <ThreadComponent v-if="parseInt(fields.library_type) == 1" :singleBoms="singleBom" :shades="shades" :thread_brands="thread_brands"
-                                                 :fields="fields" @submitForm="submitFormData"/>
+                                                 :fields="fields" @submitForm="submitFormData" ref="threadCild"/>
                                 <ThreadComponentManual v-else :singleBoms="singleBom" :shades="shades" :texes="texes" :thread_brands="thread_brands"
                                                  :fields="fields" @submitForm="submitFormData"/>
                             </div>
@@ -669,6 +673,7 @@
                 dataLoading: false,
                 itemLoading: false,
                 libraryType: false,
+                btnReloader:false,
                 fields: {
                     unit_id: '',
                     buyer_id: '',
@@ -682,7 +687,7 @@
                     zipper_uom:'',
                     auto_pi:'',
                     all_checked:[],
-                    library_type:1
+                    library_type:1,
                 },
                 inputs: {
                     total_booking_qty: 0,
@@ -868,6 +873,10 @@
             this.fields.library_type = 1;
         },
         methods:{
+            fetchThreadLibraryData()
+            {
+                this.$refs.threadCild.fetchLibraryData();
+            },
             bookingFilter(){
                 let flag = 0;
                 let message = 'Something wrong, please try again!';
@@ -1157,6 +1166,7 @@
                 this.fields.data = bookingInfo.singleBoms;
                 this.fields.shipment_date = bookingInfo.shipment_date;
                 this.fields.remarks = bookingInfo.remarks;
+                this.fields.notify_unit_id = bookingInfo?.notify_unit_id;
                 // this.fields.total_garment_qty = bookingInfo.totalGarmentQty
                 this.fields.total_booking_qty = bookingInfo.totalBookingQty
                 this.fields.total_booking_require_qty = bookingInfo.totalBookingRequireQty
@@ -1218,7 +1228,7 @@
             },
             zipperOnLoadComponentCalcultation() {
                 this.singleBom.map((single_bom, index) => {
-                    console.log(index);
+                    // console.log(index);
                     let total_booking_consumption = 0;
                     let total_booking_price = 0;
                     let total_unit_price = 0;
@@ -1305,10 +1315,10 @@
 
                     if(document.getElementById(x) != null)
                     {
-                        console.log(value.item_name);
+                        // console.log(value.item_name);
                         if(document.getElementById(x).checked == false && document.getElementById(x).disabled == false)
                         {
-                            console.log(1);
+                            // console.log(1);
                             checkAll = true;
                         }
                     }

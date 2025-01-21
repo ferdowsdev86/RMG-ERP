@@ -187,6 +187,9 @@
                                                                      style="border-bottom:1px solid #eee;">
                                                                     <b>Tex: {{ t.tex_name }}</b>
                                                                 </div>
+                                                                <div class="col-md-12 font-weight-bold alert alert-danger" role="alert" v-if="alert_msg" style="border-radius: 5px !important;">
+                                                                    <i class="fa fa-exclamation-circle fa-2x mr-2" aria-hidden="true"></i> {{ alert_msg }}
+                                                                </div>
                                                                 <div class="col-md-12 px-0">
                                                                     <table class="table table-bordered">
                                                                         <tbody>
@@ -228,7 +231,7 @@
                                                                                 <input type="text"
                                                                                        :id="`unit_consumption-${sIndx+tIndx}`"
                                                                                        v-model="t.unit_consumption"
-                                                                                       @input="unitConsumption(t,d.qty)"
+                                                                                       @input="unitConsumption(singleBom,t,d.qty)"
                                                                                        class="form-control text-right bg-white">
                                                                             </td>
                                                                             <td class="text-right"
@@ -236,7 +239,7 @@
                                                                                 <input type="text"
                                                                                        :id="`price-${sIndx+tIndx}`"
                                                                                        v-model="t.price"
-                                                                                       @input="conePrice(t,d.qty)"
+                                                                                       @input="conePrice(singleBom,t,d.qty)"
                                                                                        class="form-control text-right bg-white">
                                                                             </td>
                                                                             <td class="text-right"
@@ -244,7 +247,7 @@
                                                                                 <input type="text"
                                                                                        :id="`req_qty-${sIndx+tIndx}`"
                                                                                        v-model="t.req_qty"
-                                                                                       @input="coneConsumption(t,d.qty)"
+                                                                                       @input="coneConsumption(singleBom,t,d.qty)"
                                                                                        class="form-control text-right bg-white">
                                                                             </td>
                                                                             <td class="text-right">
@@ -265,7 +268,7 @@
                                                                         </button>
                                                                         <button type="button"
                                                                                 class="btn btn-sm btn-success"
-                                                                                @click="confirmTexData(t,s,d,orderDeta)">
+                                                                                @click="confirmTexData(singleBom,t,s,d,orderDeta)">
                                                                             Confirm
                                                                         </button>
                                                                     </div>
@@ -361,10 +364,22 @@
                 <div class="form-group has-float-label has-required mb-0">
                     <input type="date" class="form-control" id="piDate" placeholder=" Shipment Date"
                            v-model="bookingInfo.shipment_date" required/>
-                    <label for="piDate"> Shipment Date</label>
+                    <label for="piDate">Shipment Date</label>
                 </div>
             </div>
-            <div class="col-xs-12 col-sm-2 pr0">
+            <div class="col-sm-2">
+                <div class="form-group has-float-label has-required mb-0">
+                    <v-select v-model="bookingInfo.notify_unit_id" :options="$parent.attributes.unit" label="hr_unit_short_name" :reduce="hr_unit_short_name=>hr_unit_short_name.hr_unit_id" placeholder="Choose Unit..." id="unit">
+                        <template slot="option.hr_unit_id" slot-scope="option">
+                            <div style="display: flex; align-items: baseline">
+                            <p>{{ option.hr_unit_short_name }}</p>
+                            </div>
+                        </template>
+                    </v-select>
+                    <label for="unit">Notify Unit </label>
+                </div>
+            </div>
+            <div class="col-xs-12 col-sm-12 pr0 text-right">
                 <div class="submit-invoice invoice-save-btn pull-right">
                     <button type="button" class="btn btn-outline-success" @click="submitForm()"><i
                         class="fa fa-save"></i> Update
@@ -378,7 +393,7 @@
 <script>
 export default {
     name: "ThreadEditComponent",
-    props: ['singleBoms', 'shades', 'thread_brands', 'fields'],
+    props: ['singleBoms', 'shades', 'thread_brands', 'fields','booking_master'],
     data() {
         return {
             brand: '',
@@ -391,12 +406,24 @@ export default {
             bookingInfo: {},
             totalGarmentQty: 0,
             final_total_booking_value: null,
+            gstar_range:[
+                {min:1,max:500,pct:0.35},
+                {min:501,max:1000,pct:0.25},
+                {min:1001,max:2000,pct:0.22},
+                {min:2001,max:3000,pct:0.20},
+                {min:3001,max:5000,pct:0.18},
+                {min:5001,max:null,pct:0.18},
+            ],
+            alert_msg:null,
+            alert_flag:false
         }
     },
     created() {
         setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
         this.bookingInfo.shipment_date = this.fields.shipment_date;
         this.bookingInfo.remarks = this.fields.remarks;
+        this.bookingInfo.notify_unit_id = this.booking_master.notify_unit_id ? parseInt(this.booking_master.notify_unit_id)  : null;
+
         // this.totalGarmentsQty();
         this.onLoadTotalCalculation();
         setTimeout(() => {
@@ -411,12 +438,58 @@ export default {
             if (this.qtyFlag) {
                 $.notify("Booking garments quantity must less than or equal order garments quantity!", 'error');
             } else {
-                this.bookingInfo.totalBookingQty = this.totalBookingQty
-                this.bookingInfo.totalBookingRequireQty = this.totalBookingRequireQty
-                this.bookingInfo.totalBookingValue = this.final_total_booking_value
-                this.bookingInfo.singleBoms = this.singleBoms
-                this.bookingInfo.zipper_uom = this.fields.zipper_uom
-                this.$emit("submitForm", this.bookingInfo);
+                let flag = 0;
+                if(!this.bookingInfo.notify_unit_id)
+                {
+                    $.notify("Please seelct notify unit", 'error');
+                    flag = 1;
+                }
+                this.singleBoms.forEach(singleBom => {
+                    singleBom.orderDetails.forEach(orderDetail => {
+                        orderDetail.orderPo.forEach(po => {
+                            po.shades.forEach(shade => {
+
+                                shade.tex.forEach(t => {
+                                    if(parseFloat(t.price) > 0 && parseFloat(t.req_qty) > 0)
+                                    {
+                                        let price = 0;
+                                        let alertFlag = false;
+                                        let alertMsg = null;
+                                        if(singleBom.uom === 'Cone')
+                                        {
+                                            price = t.price;
+                                            alertFlag = this.calculateGapPercentage(parseFloat(price), parseFloat(singleBom.precost_unit_price)) > 15  ? true : false;
+                                            alertMsg = alertFlag ? `Costing UOM is ${singleBom.uom}, unit price ${singleBom.precost_unit_price} and ${t.tex_name} current unit price ${parseFloat(price)} has a difference` : null;
+                                        }else if(singleBom.uom === 'Meter')
+                                        {
+                                            price = parseFloat(t.price)/parseInt(t.length);
+                                            alertFlag = this.calculateGapPercentage(parseFloat(price),parseFloat(singleBom.precost_unit_price)) > 15  ? true : false;
+                                            alertMsg = alertFlag ? `Costing UOM is ${singleBom.uom} which may be incorrect beacuse costing unit price ${singleBom.precost_unit_price} and ${t.tex_name} current per ${singleBom.uom} price ${parseFloat(price).toFixed(8)} has a difference` : null;
+                                        }else{
+                                            price = (parseFloat(t.price)/parseInt(t.length)) * parseFloat(t.unit_consumption||0);
+                                            alertFlag = this.calculateGapPercentage(parseFloat(price),parseFloat(singleBom.precost_unit_price)) ? true : false;
+                                            alertMsg = alertFlag ? `Costing UOM is ${singleBom.uom} which may be incorrect beacuse costing unit price ${singleBom.precost_unit_price} and ${t.tex_name} current per ${singleBom.uom} price ${parseFloat(price).toFixed(8)} has a difference` : null;
+                                        }
+                                        if(alertFlag)
+                                        {
+                                            $.notify(alertMsg,'error');
+                                            flag = 1;
+                                        }
+                                    }
+                                });
+                            });
+                        });
+                    });
+                });
+
+                if(flag === 0){
+                    this.bookingInfo.totalBookingQty = this.totalBookingQty
+                    this.bookingInfo.totalBookingRequireQty = this.totalBookingRequireQty
+                    this.bookingInfo.totalBookingValue = this.final_total_booking_value
+                    this.bookingInfo.singleBoms = this.singleBoms
+                    this.bookingInfo.zipper_uom = this.fields.zipper_uom
+                    this.$emit("submitForm", this.bookingInfo);
+                }
             }
 
         },
@@ -679,7 +752,38 @@ export default {
 
             }
         },
-        unitConsumption(t, qty) {
+        calculateGapPercentage(value1, value2) {
+            const largerValue = Math.max(value1, value2);
+            const smallerValue = Math.min(value1, value2);
+            if (largerValue === 0) {
+                return 0;
+            }
+            const gapPercentage = ((largerValue - smallerValue) / largerValue) * 100;
+            return gapPercentage;
+        },
+        priceAlert(singleBom,t)
+        {
+            this.alert_flag = false;
+            this.alert_msg = null;
+            let price = 0;
+            if(singleBom.uom === 'Cone')
+            {
+                price = t.price;
+                this.alert_flag = this.calculateGapPercentage(parseFloat(price), parseFloat(singleBom.precost_unit_price)) > 15  ? true : false;
+                this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom}, unit price ${singleBom.precost_unit_price} and current unit price ${parseFloat(price)} has a difference` : null;
+            }else if(singleBom.uom === 'Meter')
+            {
+                price = parseFloat(t.price)/parseInt(t.length);
+                this.alert_flag = this.calculateGapPercentage(parseFloat(price),parseFloat(singleBom.precost_unit_price)) > 15  ? true : false;
+                this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom} which may be incorrect beacuse costing unit price ${singleBom.precost_unit_price} and current per ${singleBom.uom} price ${parseFloat(price).toFixed(8)} has a difference` : null;
+            }else{
+                price = (parseFloat(t.price)/parseInt(t.length)) * parseFloat(t.unit_consumption||0);
+                this.alert_flag = this.calculateGapPercentage(parseFloat(price),parseFloat(singleBom.precost_unit_price)) ? true : false;
+                this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom} which may be incorrect beacuse costing unit price ${singleBom.precost_unit_price} and current per ${singleBom.uom} price ${parseFloat(price).toFixed(8)} has a difference` : null;
+            }
+
+        },
+        unitConsumption(singleBom,t, qty) {
             if (isNaN(t.unit_consumption) || parseFloat(t.unit_consumption) < 0) {
                 t.unit_consumption = '';
                 $.notify("Booking consumption must be numeric value and greater than 0!", 'error');
@@ -687,6 +791,16 @@ export default {
             } else {
                 let len = parseInt(t.length);
                 let cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
+                if(parseFloat(t.price) > 0)
+                {
+                   this.priceAlert(singleBom,t);
+                }
+                if (this.fields.buyer_id === '49') {
+                    qty = qty + 100;
+                    const pct = this.gstar_range.find(r => qty >= r.min && (r.max === null || qty <= r.max))?.pct || 0;
+                    qty = Math.round(qty + (qty * pct));
+                }
+
                 let bk_qty = (qty * cons) / len;
                 t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
                 // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
@@ -695,7 +809,7 @@ export default {
             }
 
         },
-        conePrice(t, qty) {
+        conePrice(singleBom,t, qty) {
             if (isNaN(t.price) || parseFloat(t.price) < 0) {
                 t.price = '';
                 $.notify("Booking cone price must be numeric value and greater than 0!", 'error');
@@ -703,7 +817,16 @@ export default {
             } else {
                 let len = parseInt(t.length);
                 let cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
+                if(parseFloat(t.price) > 0)
+                {
+                   this.priceAlert(singleBom,t);
+                }
                 if (!t.req_qty) {
+                    if (this.fields.buyer_id === '49') {
+                        qty = qty + 100;
+                        const pct = this.gstar_range.find(r => qty >= r.min && (r.max === null || qty <= r.max))?.pct || 0;
+                        qty = Math.round(qty + (qty * pct));
+                    }
                     let bk_qty = (qty * cons) / len;
                     t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
                 }
@@ -714,15 +837,19 @@ export default {
             }
 
         },
-        coneConsumption(t, qty) {
+        coneConsumption(singleBom,t, qty) {
             if (isNaN(t.req_qty) || parseFloat(t.req_qty) < 0) {
                 t.req_qty = '';
                 $.notify("Booking cone quantity must be numeric value and greater than 0!", 'error');
 
             } else {
-                let len = parseInt(t.length);
-                let cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
-                let bk_qty = Math.round((qty * cons) / len);
+                if(parseFloat(t.price) > 0)
+                {
+                   this.priceAlert(singleBom,t);
+                }
+                // let len = parseInt(t.length);
+                // let cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
+                // let bk_qty = Math.round((qty * cons) / len);
                 // t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
                 // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
                 t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(2);
@@ -780,7 +907,15 @@ export default {
             }, 200);
 
         },
-        confirmTexData(t, s, d, orderDeta) {
+        confirmTexData(singleBom,t, s, d, orderDeta) {
+            if(parseFloat(t.price) > 0)
+            {
+                this.priceAlert(singleBom,t);
+            }
+            if(this.alert_flag)
+            {
+                return;
+            }
             if (t.brand) {
                 if (t.unit_consumption || parseFloat(t.unit_consumption) == 0) {
 
@@ -858,6 +993,8 @@ export default {
                 let total_booking_value = 0;
                 let total_garments_qty = 0;
                 Object.values(singleBom.orderDetails[0].orderPo).forEach((po) => {
+                    console.log(po.checked);
+
                     if (po.checked) {
                         if (parseFloat(po.qty) > 0 && po.color_name) {
                             total_garments_qty += parseFloat(po.qty);
@@ -894,28 +1031,18 @@ export default {
                             }
                         });
                     }
-
+                    console.log(`total_garments_qty: ${total_garments_qty}`);
                 });
                 if (parseFloat(total_garments_qty) > parseFloat(singleBom.garments_qty)) {
                     $.notify("Booking garments quantity must less than or equal order garments quantity!", 'error');
                 }
                 singleBom.total_garments_qty = total_garments_qty;
-                // this.singleBom.orderDetails[0].orderBom.total_booking_price = parseFloat(total_booking_price).toFixed(4);
                 singleBom.orderDetails[0].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
                 singleBom.orderDetails[0].orderBom.total_booking_value = parseFloat(total_booking_value);
-                this.totalGarmentQty += parseInt(singleBom.total_garments_qty)
+                this.totalGarmentQty += parseFloat(total_garments_qty||0);
+                console.log(`totalGarmentQty: ${this.totalGarmentQty}`);
 
-                // this.totalBookingValue += parseFloat(singleBom.orderDetails[0].orderBom.total_booking_value)
-
-                // this.singleBom.orderDetails[0].orderBom.total_booking_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_price) * parseInt(this.singleBom.orderDetails[0].orderBom.total_booking_qty)).toFixed(4);
-                // if(parseFloat(total_booking_price) > parseFloat(total_order_price))
-                // {
-                //     this.priceFlag = true;
-                //     $.notify("Order total booking price must be less than or equal to order total price!", 'error');
-                // }else{
-                //     this.priceFlag = false;
-                // }
-            })
+            });
         },
 
         setSameTexValue(t, d, orderDeta) {

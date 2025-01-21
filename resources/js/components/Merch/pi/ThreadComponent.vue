@@ -594,11 +594,11 @@ export default {
                                         {
                                             price = parseFloat(t.pi_price)/parseInt(t.length);
                                             alertFlag = this.calculateGapPercentage(parseFloat(price),parseFloat(singleBom.precost_unit_price)) > 15  ? true : false;
-                                            alertMsg = alertFlag ? `Costing UOM is ${singleBom.uom} which may be incorrect beacuse costing unit price ${singleBom.precost_unit_price} and ${t.tex_name} current unit price ${parseFloat(price).toFixed(8)} has a difference` : null;
+                                            alertMsg = alertFlag ? `Costing UOM is ${singleBom.uom} which may be incorrect beacuse costing unit price ${singleBom.precost_unit_price} and ${t.tex_name} current per ${singleBom.uom} price ${parseFloat(price).toFixed(8)} has a difference` : null;
                                         }else{
                                             price = (parseFloat(t.pi_price)/parseInt(t.length)) * parseFloat(t.unit_consumption||0);
                                             alertFlag = this.calculateGapPercentage(parseFloat(price),parseFloat(singleBom.precost_unit_price)) ? true : false;
-                                            alertMsg = alertFlag ? `Costing UOM is ${singleBom.uom} which may be incorrect beacuse costing unit price ${singleBom.precost_unit_price} and ${t.tex_name} current unit price ${parseFloat(price).toFixed(8)} has a difference` : null;
+                                            alertMsg = alertFlag ? `Costing UOM is ${singleBom.uom} which may be incorrect beacuse costing unit price ${singleBom.precost_unit_price} and ${t.tex_name} current per ${singleBom.uom} price ${parseFloat(price).toFixed(8)} has a difference` : null;
                                         }
                                         if(alertFlag)
                                         {
@@ -883,11 +883,11 @@ export default {
             {
                 price = parseFloat(t.pi_price)/parseInt(t.length);
                 this.alert_flag = this.calculateGapPercentage(parseFloat(price),parseFloat(singleBom.precost_unit_price)) > 15  ? true : false;
-                this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom} which may be incorrect beacuse costing unit price ${singleBom.precost_unit_price} and current unit price ${parseFloat(price).toFixed(8)} has a difference` : null;
+                this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom} which may be incorrect beacuse costing unit price ${singleBom.precost_unit_price} and current per ${singleBom.uom} price ${parseFloat(price).toFixed(8)} has a difference` : null;
             }else{
                 price = (parseFloat(t.pi_price)/parseInt(t.length)) * parseFloat(t.unit_consumption||0);
                 this.alert_flag = this.calculateGapPercentage(parseFloat(price),parseFloat(singleBom.precost_unit_price)) ? true : false;
-                this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom} which may be incorrect beacuse costing unit price ${singleBom.precost_unit_price} and current unit price ${parseFloat(price).toFixed(8)} has a difference` : null;
+                this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom} which may be incorrect beacuse costing unit price ${singleBom.precost_unit_price} and current per ${singleBom.uom} price ${parseFloat(price).toFixed(8)} has a difference` : null;
             }
 
         },

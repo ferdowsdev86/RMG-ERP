@@ -307,7 +307,8 @@ class BookingPiService
                 "sc_amend_id" => $scAmendId,
                 "pi_status" => "Active",
                 'created_by' => auth()->id(),
-                'library_type' => $library_type
+                'library_type' => $library_type,
+                'notify_unit_id' => $input->booking_master->notify_unit_id
                 ])->all();
             // dd($pi_master);
             // process pi master
@@ -403,7 +404,8 @@ class BookingPiService
                                     foreach ($po->shades as $key => $shade) {
 
                                         if (!empty($shade->shade_id)) {
-                                            foreach ($shade->tex as $key => $value) {
+                                            $texes = collect($shade->tex)->where('pi_qty','>',0);
+                                            foreach ($texes as $key => $value) {
 
                                                 if (!empty($value->pi_unit_consumption) && !empty($value->pi_price) && !empty($value->pi_qty)) {
                                                     DB::table('cm_pi_size_details')
@@ -2375,7 +2377,7 @@ class BookingPiService
         ->whereIn('id',collect($details)->pluck('mr_order_bom_costing_booking_id')->unique()->all())
         ->selectRaw("id,REPLACE(FORMAT(consumption + (consumption * (extra_percent / 100)), 4), '', '.') as consumption,precost_req_qty,precost_value")
         ->get()->keyBy('id');
-        
+
         $piData = DB::table('cm_pi_details as cpd')
         ->join('cm_pi_master as cpm','cpd.pi_id','cpm.id')
         ->whereIn('cpd.mr_order_bom_costing_booking_id',collect($details)->pluck('mr_order_bom_costing_booking_id')->unique()->all())

@@ -1,5 +1,5 @@
 <div class="row fs-10">
-    
+
     <div class="col-md-12">
         <table class="table table-bordered" style="width:100%;">
                 <tr>
@@ -7,9 +7,9 @@
                     <td>{{$pIMaster->first()->hr_unit_name??''}}</td>
                     <td><b>Sales Contract No:</b></td>
                     <td>{{$pIMaster->first()->lc_contract_no??''}}</td>
-                    
+
                 </tr>
-                
+
                 <tr>
                     <td><b>Buyer </b></td>
                     <td>{{ $pIMaster->first()->b_name??'' }}</td>
@@ -21,14 +21,14 @@
                     <td>{{ $pIMaster->first()->sup_name??''}}</td>
                     <td><b>Booking No:</b></td>
                     <td>{{ $booking_no??'' }}</td>
-                    
-                    
+
+
                 </tr>
-                
+
                 <tr>
                     <td><b>Style:</b></td>
                     <td>{{ $stl_no??'' }}</td>
-                    
+
                     <td><b>PI No:</b></td>
                     <td>{{ $pIMaster->first()->pi_no??'' }}</td>
                 </tr>
@@ -37,23 +37,23 @@
                     <td>{{ $season??'' }}</td>
                     <td><b>Pi Quantity</b></td>
                     <td>{{ $pIMaster->first()->total_pi_qty??'' }}</td>
-                    
+
                 </tr>
                 <tr>
                     <td><b>Garment Qty:</b></td>
                     <td>{{ $greige_order_qty??'' }}</td>
-                    
-                    
+
+
                     <td><b>Pi Value:</b></td>
                     <td>{{ $pIMaster->first()->total_pi_value??'' }}</td>
-                    
+
                 </tr>
                 <tr>
                     <td><b>Garment Ex factory</b></td>
                     <td>{{ $garment_exfactory_date != ''?date('d-M-y',strtotime($garment_exfactory_date??'')):'' }}</td>
                     <td><b>PI Date</b></td>
                     <td>{{ date('d-M-y',strtotime($pIMaster->first()->pi_date??'')) }}</td>
-                    
+
                 </tr>
                 @if(isset($pIMaster->first()->block_pi_id))
                     <tr>
@@ -88,12 +88,16 @@
                 @if (isset($reportType) && ($reportType == 'Zipper' || $reportType == 'Thread') && isset($piOrders) && count($piOrders) > 0)
                 <tr>
                     <td><b>Orders</b></td>
-                    <td colspan="3">
+                    <td colspan="{{ $reportType == 'Thread' ? 1 : 3}}">
                         @foreach ($piOrders as $order)
                             <span class="badge badge-info pi_order comma-separator" id="pi_{{ $order['id'] }}" data-pi-id="{{ $order['id'] }}"
                                 style="cursor: pointer; font-size: 14px;" class="mr-2">{{ $order['order'] }}</span>
                         @endforeach
                     </td>
+                    @if($reportType == 'Thread')
+                    <td><b>Notify Unit</b></td>
+                    <td>{{$pIMaster->first()->notify_unit}}</td>
+                    @endif
                 </tr>
                 @endif
         </table>

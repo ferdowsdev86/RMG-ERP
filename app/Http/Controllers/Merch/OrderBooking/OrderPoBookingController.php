@@ -1229,7 +1229,7 @@ class OrderPoBookingController extends Controller
         $uniqueBooking = $data["uniqueBooking"];
         $orderQty = $data["orderQty"];
         $export = $request->export;
-
+        $notify_unit = $bookingMaster[0]->notify_unit_id ? DB::table('hr_unit')->where('hr_unit_id',$bookingMaster[0]->notify_unit_id)->first() : [];
         $bookingMasterInformation = view(
             "merch.order_booking.order_po_booking.get_other_booking_master_information",
             compact(
@@ -1245,7 +1245,8 @@ class OrderPoBookingController extends Controller
                 "order_ref_no",
                 "garment_exfactory_date",
                 "season",
-                "stl_no"
+                "stl_no",
+                'notify_unit'
             )
         )->render();
 
@@ -1262,7 +1263,6 @@ class OrderPoBookingController extends Controller
                 // }
                 break;
             case 'Thread':
-
                 $reportDetails = view('merch.order_booking.order_po_booking.get_thread_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex', 'getShade', 'booking_category', 'brandList', 'getSeason', 'color', 'buyer_id', 'article', 'greige_order_qty', 'total_booking_qty_master', 'thread_brand','mr_booking_garment_qty'))->render();
                 break;
             default:
@@ -1416,6 +1416,7 @@ class OrderPoBookingController extends Controller
             );
         }
 
+
         return view(
             "merch.order_booking.order_po_booking.order_po_booking_report",
             compact(
@@ -1437,7 +1438,7 @@ class OrderPoBookingController extends Controller
         $data = [];
         $bookingMaster = DB::table("mr_booking_masters as a")
             ->select([
-                "a.*",
+                "a.*",'nu.hr_unit_name as notify_unit',
                 "b.sup_id",
                 "b.sup_name",
                 "mscpi.scp_details",
@@ -1455,6 +1456,7 @@ class OrderPoBookingController extends Controller
             )
             ->leftJoin("mr_buyer as c", "a.mr_buyer_b_id", "c.b_id")
             ->leftJoin("hr_unit as d", "a.unit_id", "d.hr_unit_id")
+            ->leftJoin("hr_unit as nu", "a.notify_unit_id", "nu.hr_unit_id")
             ->where("a.mr_booking_id", $booking_id)
             ->get();
 

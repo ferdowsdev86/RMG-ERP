@@ -29,15 +29,13 @@ class BTBFormRequest extends CustomFormRequest
             "lc_currency" => 'required',
             "lc_period" => 'required',
             "from_date_id" => 'required',
-            // "bl_date" => 'nullable',
-            // "airway_bl_date" => 'nullable',
             "btb_type" => 'required',
             "interest_type" => 'required',
             "lc_type_id" => 'required',
             "supplier_period" => 'required',
             "remarks" => 'nullable',
             "bbk_reference_no" => 'nullable',
-            "cancel_amount" => 'nullable|numeric',
+            "cancel_amount" => 'nullable',
             "cancel_date" => 'nullable',
             "close_date" => 'nullable',
             "insurance_company_id" => 'nullable',
@@ -58,10 +56,11 @@ class BTBFormRequest extends CustomFormRequest
         {
             $this->rules['insurance_company_id'] = "required";
         }
-        if(request()->id)
-        {
-            $this->rules['lc_number'] = "required";//|unique:mysql_commercial.mbmcomm.btb_master,lc_number,".request()->id
-        }
+
+        // if(request()->id)
+        // {
+        //     $this->rules['lc_number'] = "required";//|unique:mysql_commercial.mbmcomm.btb_master,lc_number,".request()->id
+        // }
 
         $this->messages = [
             "file_id.required" => "The file no. is required",

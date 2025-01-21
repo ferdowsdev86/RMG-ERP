@@ -3320,6 +3320,7 @@ class ManagementReportBuilderController extends Controller
 
     public function monthly_receivable_as_per_plan_report($input)
     {
+        try {
         $unit_id = isset($input['unit_id']) ? $input['unit_id'] : null;
         $buyer_ids = isset($input['buyers']) ? $input['buyers'] : [];
         $from_date = isset($input['from_date']) ? $input['from_date'] : date('Y-m-01');
@@ -4117,8 +4118,13 @@ class ManagementReportBuilderController extends Controller
                 ELSE mb.b_shortname END) as buyer,o.order_code,o.order_id,
                 REPLACE(FORMAT(o.order_qty * boc.agent_fob,2),',','') as value, REPLACE(FORMAT(o.order_qty * boc.agent_fob,2),',','') as po_value,o.order_delivery_date as po_ex_fty,mb.ageing as buyer_ageing,
                 (DATE_ADD(o.order_delivery_date, INTERVAL (10 + mb.ageing) DAY)) as actual_expected_dt,
-               DATE_ADD(o.order_delivery_date, INTERVAL (10 + mb.ageing + DATEDIFF(CURDATE(), DATE_ADD(o.order_delivery_date,
-                INTERVAL (10 + mb.ageing) DAY))) DAY) as expected_dt")
+               DATE_ADD(
+            o.order_delivery_date,
+            INTERVAL LEAST(3650, GREATEST(0, 10 + IFNULL(mb.ageing, 0) + DATEDIFF(
+                CURDATE(),
+                DATE_ADD(o.order_delivery_date, INTERVAL LEAST(3650, GREATEST(0, 10 + IFNULL(mb.ageing, 0))) DAY)
+            ))) DAY
+        ) as expected_dt")
             ->whereRaw("(DATE_ADD(o.order_delivery_date, INTERVAL (10 + mb.ageing) DAY)) BETWEEN ? AND ?",[date('Y-m-d',strtotime($from_date.' -6 month')),$from_date])
             ->where([['o.order_qty', '>', 0],['o.sample_courier_document','<>',1]])
             ->when($unit_id != '',function($q) use ($unit_id){
@@ -4260,8 +4266,8 @@ class ManagementReportBuilderController extends Controller
             $q->old_qty = isset($orderHistory[$q->order_id]) ? (json_decode($orderHistory[$q->order_id]->properties)->old->order_qty ?? 0) : 0;
             $q->change_date = isset($orderHistory[$q->order_id]) ? $orderHistory[$q->order_id]->created_at : null;
             $q->changed_qty = $q->changed_status == 1 ? ($q->order_qty - $q->old_qty) : 0;
-            $q->old_value = number_format($q->old_qty * $q->selling_fob);
-            $q->changed_value = number_format($q->changed_qty * $q->selling_fob);
+            $q->old_value = number_format($q->old_qty * $q->selling_fob,2,'.','');
+            $q->changed_value = number_format($q->changed_qty * $q->selling_fob,2,'.','');
             return $q;
         });
 
@@ -4302,8 +4308,8 @@ class ManagementReportBuilderController extends Controller
             $po_data->old_qty = isset($poHistory[$po->po_id]) ? (json_decode($poHistory[$po->po_id]->properties)->attributes->po_qty ?? 0) : 0;
             $po_data->change_date = isset($poHistory[$po->po_id]) ? $poHistory[$po->po_id]->created_at : null;
             $po_data->changed_qty = $po_data->changed_status == 1 ? ($po_data->qty - $po_data->old_qty) : 0;
-            $po_data->old_value = number_format($po_data->old_qty * $po->selling_fob);
-            $po_data->changed_value = number_format($po_data->changed_qty * $po_data->selling_fob);
+            $po_data->old_value = number_format($po_data->old_qty * $po->selling_fob,2,'.','');
+            $po_data->changed_value = number_format($po_data->changed_qty * $po_data->selling_fob,2,'.','');
 
             $po_data->po_qty = $po->export_master_id != 0 ? $po->inv_qty : 0; // export qty
             $po_data->expected_dt = $po->expected_dt;
@@ -4629,6 +4635,7 @@ class ManagementReportBuilderController extends Controller
                 $po['serial'] = $totalInvBlCount++;
                 $poDetails[] = $po;
             }
+
             $po_unit = collect($poDetails)->first()['unit'];
             $po_file_unit = collect($poDetails)->first()['file_unit'];
             $po_bank = collect($poDetails)->first()['bank'];
@@ -4835,6 +4842,7 @@ class ManagementReportBuilderController extends Controller
             $this->summaryExfactoryData(collect($invoiceBlStageData)->unique('po_id'), 'po_qty', 'po_value')->toArray() ?? [],
             $this->summaryExfactoryData(collect($received_data), 'inv_qty', 'inv_value')->toArray() ?? []
         );
+
         // dd(collect($data['po_ex_factory_data'])->sortBy('po_id')->pluck('actual_po_qty','po_no')->all());
         // dd(collect($receivableSummary)->sortBy('month')->all());
         $monthWisePoExFtyData = collect($poExFtyData)->groupBy('month');
@@ -5097,6 +5105,9 @@ class ManagementReportBuilderController extends Controller
         $data['run_time']   = date('l, M d Y').' '.date('h:i A');
         $data['from_date'] = $from_date;
         $data['to_date'] = $to_date;
+    } catch (\Exception $th) {
+        dd($th->getMessage());
+    }
         return $data;
     }
 

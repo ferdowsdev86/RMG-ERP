@@ -21,7 +21,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\File;
 use Rap2hpoutre\FastExcel\FastExcel;
-
+use PDF;
 class ProformaInvoiceController extends Controller
 {
     private $replace_key = [
@@ -2762,7 +2762,7 @@ class ProformaInvoiceController extends Controller
         $data = [];
         $pIMaster = DB::table("cm_pi_master as a")
             ->select([
-                "a.*",
+                "a.*","nu.hr_unit_name as notify_unit",
                 DB::raw("DATE_FORMAT(a.last_shipment_date,'%d-%b-%y') as last_shipment_date"),
                 "b.sup_id",
                 "b.sup_name",
@@ -2787,6 +2787,7 @@ class ProformaInvoiceController extends Controller
             ->leftJoin("cm_file as g", "f.file_no_id", "g.id")
             ->leftJoin("mbmcomm.elc", "a.elc_id", "elc.id")
             ->leftJoin("cm_file as efile", "elc.file_id", "efile.id")
+            ->leftJoin("hr_unit as nu", "a.notify_unit_id", "nu.hr_unit_id")
             ->where("a.id", $pi_id)
             ->get();
         // dd($pIMaster);

@@ -216,17 +216,21 @@
                     <div class="panel-body" id="PrintArea">
                         <div class="row">
                             <div class="col-sm-12 text-center page-header" style="margin-bottom: 15px;position: relative;">
-                                <div style="position: absolute;top:25px;left:15px;">
-                                    <img src="{{ asset($pIMaster->first()->hr_unit_logo) }}" alt="{{ $pIMaster->first()->hr_unit_name }}" style="max-height:70px;" />
-                                </div>
+                            
                                 <table class="table table-borderless" >
                                     <tr>
-                                        <td style="text-align:center;"><h3 style="margin:0;text-align:center;font-weight:600">{{ $pIMaster->first()->hr_unit_name??'' }}</h3></td></tr>
-                                    <tr><td style="text-align:center;"><h6 style="margin:0;text-align:center;font-weight:600">
-                                        {{ $pIMaster->first()->hr_unit_address??'' }} </h6></tr>
-                                    <tr><td style="text-align:center;"><h6 style="margin:0;text-align:center;font-weight:600"> Email:
+                                        <td width="15%">
+                                            <img src="{{ asset($pIMaster->first()->hr_unit_logo) }}" alt="{{ $pIMaster->first()->hr_unit_name }}" style="max-height:60px;" />
+                                        </td>
+                                        <td width="70%" style="text-align:center;">
+                                            <h4 style="margin:0;text-align:center;font-weight:600">{{ $pIMaster->first()->hr_unit_name??'' }}</h4>
+                                        <p style="margin:0;text-align:center;font-weight:600">
+                                        {{ $pIMaster->first()->hr_unit_address??'' }} </p>
+                                    <p style="margin:0;text-align:center;font-weight:600"> Email:
                                         support@mbmdhaka.com.com ; Tel : {{ $pIMaster->first()->hr_unit_telephone??'' }}
-                                    </h6></td></tr>
+                                    </p></td>
+                                    <td  width="15%"></td>
+                                </tr>
                                 </table>
 
                             </div>
@@ -252,7 +256,7 @@
                                     @if ($block_child_pi->count()==0)
                                     <tr>
                                         <th colspan="4" scope="row">No Data Found</th>
-                                        
+
                                     </tr>
                                     @else
                                     @php
@@ -267,7 +271,7 @@
                                         </tr>
                                     @endforeach
                                     @endif
-                                    
+
                                 </tbody>
                             </table>
                         </div>
@@ -328,7 +332,7 @@ function excelDownload() {
 
     $(document).on('click', '.pi_order', function() {
         $("#audit-modal-body").html('<div class="loading-select left"><img src="{{ asset("images/loader.gif")}}" /></div>');
-        
+
         $("#audit-modal").modal('show')
 
         // $.notify("Requesting to the server ...", "info");
@@ -348,7 +352,7 @@ function excelDownload() {
 
                     $("#audit-modal-body").html('<table class="table table-bordered"><thead><tr><th>Item</th><th>Order</th><th>Order Qty.</th><th>Costing Consumption</th><th>Costing Price</th><th>Booking Qty.</th><th>Booking Consumption</th><th>Booking Price</th><th>UOM</th></tr></thead><tbody><tr><td>'+_data.item+'</td><td>'+_data.order+'</td><td>'+_data.order_qty+'</td><td>'+_data.unit_consumption+'</td><td>'+_data.costing_price+'</td><td>'+_data.booking_qty+'</td><td>'+_data.booking_consumption+'</td><td>'+_data.booking_unit_price+'</td><td>'+_data.costing_uom+'</td></tr></tbody><table>');
 
-                    
+
                 }
             },
             error: function( jqXHR, textStatus, errorThrown ) {

@@ -144,6 +144,7 @@ export default {
                 total_pi_value: 0,
                 pi_per_unit_price: 0,
                 last_shipment_date: '',
+                notify_unit_id:''
             },
             pi_categories: ['Foreign', 'Local'],
             attachments:"",

@@ -770,7 +770,7 @@ Route::group(['middleware' => 'permission:Manage Employee|Assign Benifit'], func
 	Route::get('hr/payroll/employee-benefit','Hr\Recruitment\BenefitController@benefits');
 	Route::post('hr/recruitment/operation/benefits','Hr\Recruitment\BenefitController@benefitStore');
 	Route::get('hr/recruitment/get_benefit_by_id','Hr\Recruitment\BenefitController@getBenefitByID');
-	Route::post('hr/payroll/employee-benefit/excel_data_upload','BenefitController@excelDataUpload')->name('exceldataupload');
+	Route::post('hr/payroll/employee-benefit/excel_data_upload','Hr\Recruitment\BenefitController@excelDataUpload')->name('exceldataupload');
 
 });
 // production bonus section
@@ -1303,9 +1303,9 @@ Route::get('hr/operation/complain-data-top', 'Hr\Operation\ComplainController@li
 Route::get('hr/operation/update-complain-status/{complainId}/{status}', 'Api\HRController@updateComplainStatus');
 Route::get('hr/operation/complain-status-send/{complainId}', 'Hr\Operation\ComplainController@sendTopManagement');
 
-Route::get('hr/operation/announcement', 'Hr\Operation\announcementController@index');
-Route::post('hr/operation/announcement', 'Hr\Operation\announcementController@store');
-Route::get('hr/operation/announcement-data', 'Hr\Operation\announcementController@list');
+Route::get('hr/operation/announcement', 'Hr\Operation\AnnouncementController@index');
+Route::post('hr/operation/announcement', 'Hr\Operation\AnnouncementController@store');
+Route::get('hr/operation/announcement-data', 'Hr\Operation\AnnouncementController@list');
 
 Route::get('hr/reports/warning-notices', 'Hr\Operation\WarningNoticeController@list');
 Route::get('hr/reports/warning-notice-data', 'Hr\Operation\WarningNoticeController@listData');

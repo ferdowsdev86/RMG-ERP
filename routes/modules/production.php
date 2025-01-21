@@ -94,7 +94,7 @@ Route::group(['prefix' => 'production'], function () {
         });
     });
 
-    Route::resource('wash-sample-po', 'WashSamplePOController');
+    // Route::resource('wash-sample-po', 'WashSamplePOController');
 
 
     Route::resource('wash-balance', 'ProductionTracking\WashBalanceController');

@@ -858,8 +858,9 @@ if(!function_exists('cache_att_all_mbm')){
     {
         return DB::table('hr_attendance_mbm as m')
         ->select('m.as_id', 'm.in_date')
-        ->whereMonth('m.in_date',date('m'))
-        ->whereYear('m.in_date',date('Y'))
+        // ->whereMonth('m.in_date',date('m'))
+        // ->whereYear('m.in_date',date('Y'))
+        ->whereBetween('m.in_date', [date('Y-m-d'), date('Y-m-t')])
         ->get()
         ->groupBy('in_date')->toArray();
     }
@@ -870,8 +871,9 @@ if(!function_exists('cache_att_mbm')){
     {
         return DB::table('hr_attendance_mbm as m')
         ->select('b.as_id', 'm.in_date')
-        ->whereMonth('m.in_date',date('m'))
-        ->whereYear('m.in_date',date('Y'))
+        // ->whereMonth('m.in_date',date('m'))
+        // ->whereYear('m.in_date',date('Y'))
+        ->whereBetween('m.in_date', [date('Y-m-d'), date('Y-m-t')])
         ->leftJoin('hr_as_basic_info as b','b.as_id','m.as_id')
         ->where('b.as_unit_id', 1)
         ->get()
@@ -884,8 +886,9 @@ if(!function_exists('cache_att_mbm2')){
     {
         return DB::table('hr_attendance_mbm as m')
         ->select('b.as_id', 'm.in_date')
-        ->whereMonth('m.in_date',date('m'))
-        ->whereYear('m.in_date',date('Y'))
+        // ->whereMonth('m.in_date',date('m'))
+        // ->whereYear('m.in_date',date('Y'))
+        ->whereBetween('m.in_date', [date('Y-m-d'), date('Y-m-t')])
         ->leftJoin('hr_as_basic_info as b','b.as_id','m.as_id')
         ->where('b.as_unit_id', 5)
         ->get()
@@ -898,8 +901,9 @@ if(!function_exists('cache_att_mfw')){
     {
         return DB::table('hr_attendance_mbm as m')
         ->select('b.as_id', 'm.in_date')
-        ->whereMonth('m.in_date',date('m'))
-        ->whereYear('m.in_date',date('Y'))
+        // ->whereMonth('m.in_date',date('m'))
+        // ->whereYear('m.in_date',date('Y'))
+        ->whereBetween('m.in_date', [date('Y-m-d'), date('Y-m-t')])
         ->leftJoin('hr_as_basic_info as b','b.as_id','m.as_id')
         ->where('b.as_unit_id', 4)
         ->get()
@@ -912,8 +916,9 @@ if(!function_exists('cache_att_aql')){
     {
         return DB::table('hr_attendance_aql')
             ->select('as_id', 'in_date')
-            ->whereMonth('in_date',date('m'))
-            ->whereYear('in_date',date('Y'))
+            // ->whereMonth('in_date',date('m'))
+            // ->whereYear('in_date',date('Y'))
+            ->whereBetween('in_date', [date('Y-m-d'), date('Y-m-t')])
             ->get()
             ->groupBy('in_date')->toArray();
     }
@@ -924,8 +929,9 @@ if(!function_exists('cache_att_ceil')){
     {
         return DB::table('hr_attendance_ceil')
             ->select('as_id', 'in_date')
-            ->whereMonth('in_date',date('m'))
-            ->whereYear('in_date',date('Y'))
+            // ->whereMonth('in_date',date('m'))
+            // ->whereYear('in_date',date('Y'))
+            ->whereBetween('in_date', [date('Y-m-d'), date('Y-m-t')])
             ->get()
             ->groupBy('in_date')->toArray();
     }
@@ -936,8 +942,9 @@ if(!function_exists('cache_att_cew')){
     {
         return DB::table('hr_attendance_cew')
             ->select('as_id', 'in_date')
-            ->whereMonth('in_date',date('m'))
-            ->whereYear('in_date',date('Y'))
+            // ->whereMonth('in_date',date('m'))
+            // ->whereYear('in_date',date('Y'))
+            ->whereBetween('in_date', [date('Y-m-d'), date('Y-m-t')])
             ->get()
             ->groupBy('in_date')->toArray();
     }

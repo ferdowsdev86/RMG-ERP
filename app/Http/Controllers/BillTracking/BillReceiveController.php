@@ -1046,7 +1046,7 @@ class BillReceiveController extends Controller
 
         if($billType->section_type != 3)
         {
-            if(count($input->commercial_invoice) == 0 && !in_array($input->bill_receive_type,[1,13]))
+            if(count($input->commercial_invoice) == 0 && !in_array($input->bill_receive_type,[1,13,14]))
             {
                 $data["message"][] = $billType->section_type == 2 ? 'Commercial Invoice Is Required' : 'Commercial BL No Is Required';
                 return response()->json($data);

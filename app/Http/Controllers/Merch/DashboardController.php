@@ -1092,7 +1092,7 @@ class DashboardController extends Controller
                     ->leftJoin('mr_country as des', 'e.country_id', '=', 'des.cnt_id')
 
                     ->select( 'f.file_no as fno','h.hr_unit_short_name as unit_name','e.id','e.invoice_no as invno',
-                    'e.invoice_date as invdt','mr_buyer.b_shortname as buyer','mr_buyer.b_id',
+                    'e.invoice_date as invdt','mr_buyer.b_shortname as buyer','mr_buyer.b_id','e.statement_date',
                     DB::raw("(CASE WHEN COALESCE(b.short_code,leanb.short_code)='DBL' THEN 'DBM' WHEN COALESCE(b.short_code,leanb.short_code)='HSBC' THEN 'HBC' ELSE COALESCE(b.short_code,leanb.short_code) END) as bnk"),
                     DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),'e.ex_factory_date as exp_fty_date','e.bl_date as bl_date',
                     'e.bank_sub_date as bsd','po.po_no','epo.unit_price',
@@ -1134,6 +1134,7 @@ class DashboardController extends Controller
                 $invoice->bsd = $invData->bsd;
                 $invoice->cnt_name = $invData->cnt_name;
                 $invoice->expected_dt = $invData->expected_dt;
+                $invoice->statement_date = $invData->statement_date;
                 $invoice->po_list = $i->map(function($p){
                     return collect($p)->only(['po_no','unit_price','qty','po_value','order_code','stl_no'])->all();
                 })->values()->all();

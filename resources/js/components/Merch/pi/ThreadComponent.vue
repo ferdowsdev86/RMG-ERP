@@ -502,7 +502,7 @@ export default {
     },
     created() {
         setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
-
+        this.inputs.notify_unit_id = this.booking_master.notify_unit_id ? parseInt(this.booking_master.notify_unit_id) : null;
         // this.totalGarmentsQty();
         this.onLoadTotalCalculation();
         // this.inputs.tt_foc_type = 0;

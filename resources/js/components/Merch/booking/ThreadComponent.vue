@@ -368,14 +368,15 @@
             </div>
             <div class="col-sm-2">
                 <div class="form-group has-float-label has-required mb-0">
-                    <v-select v-model="bookingInfo.notify_unit_id" :options="$parent.attributes.unit" label="hr_unit_short_name" :reduce="hr_unit_short_name=>hr_unit_short_name.hr_unit_id" placeholder="Choose Unit..." id="unit">
+                    <v-select v-model="bookingInfo.notify_unit_id" :options="$parent.attributes.unit" label="hr_unit_short_name"
+                     :reduce="hr_unit_short_name=>hr_unit_short_name.hr_unit_id" placeholder="Choose Unit..." id="notify_unit_id">
                         <template slot="option.hr_unit_id" slot-scope="option">
                             <div style="display: flex; align-items: baseline">
                             <p>{{ option.hr_unit_short_name }}</p>
                             </div>
                         </template>
                     </v-select>
-                    <label for="unit">Notify Unit </label>
+                    <label for="notify_unit_id">Notify Unit </label>
                 </div>
             </div>
             <div class='col-sm-3 pt-3' v-if="typeof fields.supplier_type != 'undefined' && fields.supplier_type == 'Local'">
@@ -532,26 +533,30 @@ export default {
                                     if(parseFloat(t.price) > 0 && parseFloat(t.req_qty) > 0)
                                     {
                                         let price = 0;
-                                        let alertFlag = false;
-                                        let alertMsg = null;
+                                        this.alert_flag = false;
+                                        this.alert_msg = null;
                                         if(singleBom.uom === 'Cone')
                                         {
                                             price = t.price;
-                                            alertFlag = this.calculateGapPercentage(parseFloat(price), parseFloat(singleBom.precost_unit_price)) > 15  ? true : false;
-                                            alertMsg = alertFlag ? `Costing UOM is ${singleBom.uom}, unit price ${singleBom.precost_unit_price} and ${t.tex_name} current  price ${parseFloat(price)} has a difference` : null;
+                                            if(parseFloat(price) > parseFloat(singleBom.precost_unit_price))
+                                            {
+                                                this.alert_flag = this.calculateGapPercentage(parseFloat(price), parseFloat(singleBom.precost_unit_price)) > 15  ? true : false;
+                                                this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom}, unit price ${singleBom.precost_unit_price} and ${t.tex_name} current  price ${parseFloat(price)} has a difference` : null;
+                                            }
+
                                         }else if(singleBom.uom === 'Meter')
                                         {
                                             price = parseFloat(t.price)/parseInt(t.length);
-                                            alertFlag = this.calculateGapPercentage(parseFloat(price),parseFloat(singleBom.precost_unit_price)) > 15  ? true : false;
-                                            alertMsg = alertFlag ? `Costing UOM is ${singleBom.uom} which may be incorrect beacuse costing unit price ${singleBom.precost_unit_price} and ${t.tex_name} current per ${singleBom.uom} price ${parseFloat(price).toFixed(8)} has a difference` : null;
+                                            this.alert_flag = this.calculateGapPercentage(parseFloat(price),parseFloat(singleBom.precost_unit_price)) > 15  ? true : false;
+                                            this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom} which may be incorrect beacuse costing unit price ${singleBom.precost_unit_price} and ${t.tex_name} current per ${singleBom.uom} price ${parseFloat(price).toFixed(8)} has a difference` : null;
                                         }else{
                                             price = (parseFloat(t.price)/parseInt(t.length)) * parseFloat(t.unit_consumption||0);
-                                            alertFlag = this.calculateGapPercentage(parseFloat(price),parseFloat(singleBom.precost_unit_price)) ? true : false;
-                                            alertMsg = alertFlag ? `Costing UOM is ${singleBom.uom} which may be incorrect beacuse costing unit price ${singleBom.precost_unit_price} and ${t.tex_name} current per ${singleBom.uom} price ${parseFloat(price).toFixed(8)} has a difference` : null;
+                                            this.alert_flag = this.calculateGapPercentage(parseFloat(price),parseFloat(singleBom.precost_unit_price)) ? true : false;
+                                            this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom} which may be incorrect beacuse costing unit price ${singleBom.precost_unit_price} and ${t.tex_name} current per ${singleBom.uom} price ${parseFloat(price).toFixed(8)} has a difference` : null;
                                         }
-                                        if(alertFlag)
+                                        if(this.alert_flag)
                                         {
-                                            $.notify(alertMsg,'error');
+                                            $.notify(this.alert_msg,'error');
                                             flag = 1;
                                         }
                                     }
@@ -995,8 +1000,11 @@ export default {
             if(singleBom.uom === 'Cone')
             {
                 price = t.price;
-                this.alert_flag = this.calculateGapPercentage(parseFloat(price), parseFloat(singleBom.precost_unit_price)) > 15  ? true : false;
-                this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom}, unit price ${singleBom.precost_unit_price} and current unit price ${parseFloat(price)} has a difference` : null;
+                if(parseFloat(price) > parseFloat(singleBom.precost_unit_price))
+                {
+                    this.alert_flag = this.calculateGapPercentage(parseFloat(price), parseFloat(singleBom.precost_unit_price)) > 15  ? true : false;
+                    this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom}, unit price ${singleBom.precost_unit_price} and ${t.tex_name} current  price ${parseFloat(price)} has a difference` : null;
+                }
             }else if(singleBom.uom === 'Meter')
             {
                 price = parseFloat(t.price)/parseInt(t.length);

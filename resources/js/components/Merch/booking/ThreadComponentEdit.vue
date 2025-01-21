@@ -421,7 +421,7 @@ export default {
         setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
         this.bookingInfo.shipment_date = this.fields.shipment_date;
         this.bookingInfo.remarks = this.fields.remarks;
-
+        this.bookingInfo.notify_unit_id = this.booking_master.notify_unit_id ? parseInt(this.booking_master.notify_unit_id) : null;
 
         // this.totalGarmentsQty();
         this.onLoadTotalCalculation();
@@ -433,7 +433,7 @@ export default {
         // }
     },
     mounted() {
-        this.bookingInfo.notify_unit_id = this.booking_master.notify_unit_id ? parseInt(this.booking_master.notify_unit_id)  : null;
+        this.bookingInfo.notify_unit_id = this.booking_master.notify_unit_id ? parseInt(this.booking_master.notify_unit_id) : null;
     },
     methods: {
         submitForm() {

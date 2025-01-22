@@ -4086,7 +4086,6 @@ class ManagementReportBuilderController extends Controller
                 WHEN mb.b_shortname = 'K&F' THEN 'KNF'
                 ELSE mb.b_shortname END) as buyer,o.order_code,o.order_id,
                 REPLACE(FORMAT(o.order_qty * boc.agent_fob,2),',','') as value, REPLACE(FORMAT(o.order_qty * boc.agent_fob,2),',','') as po_value,o.order_delivery_date as po_ex_fty,mb.ageing as buyer_ageing,
-
                 (DATE_ADD(o.order_delivery_date, INTERVAL (10 + mb.ageing) DAY)) as expected_dt")
             ->whereRaw("(DATE_ADD(o.order_delivery_date, INTERVAL (10 + mb.ageing) DAY)) BETWEEN ? AND ?",[$from_date,$to_date])
             ->where([['o.order_qty', '>', 0],['o.sample_courier_document','<>',1]])
@@ -4136,7 +4135,7 @@ class ManagementReportBuilderController extends Controller
             ->whereIn('o.order_type', [1,3])
             ->whereNull('x.po_id')
             ->get();
-        $order_data = collect($order_data)->merge($order_data_overdue);
+        $order_data = collect($order_data)->merge($order_data_overdue)->whereBetween('expected_dt',[$from_date,$to_date]);
         $erp_overdue_po = DB::table('mbmcomm.export_child_po_info as epo')
             ->join('mr_purchase_order as po','epo.mr_purchase_order_id','po.po_id')
             ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')

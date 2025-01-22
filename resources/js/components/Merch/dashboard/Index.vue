@@ -3,7 +3,7 @@
         <div class="panel">
             <div class="panel-body">
                 <div class="d-flex flex-wrap justify-content-start">
-                    <POShipmentDateFailed />
+                    <POShipmentDateFailed :action_perform="attributes.action_perform" />
                     <PaymentOverDue />
                     <div class="card border flex-grow-1 m-2" style="min-width: 300px;">
                         <div class="card-header bg-primary" style="position: relative;">
@@ -47,7 +47,7 @@
                             </table>
                         </div>
                     </div>
-                    <div class="card border flex-grow-1 m-2" style="min-width: 300px;">
+                    <div class="card border flex-grow-1 m-2" style="max-width: 300px;">
                         <div class="card-header bg-primary">
                             <h5 class="font-weight-bold text-white">Stock Report</h5>
                         </div>

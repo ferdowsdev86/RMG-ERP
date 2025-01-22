@@ -128,7 +128,7 @@
          @endif
          @if(auth()->user()->module_permission('Needle'))
          <li>
-            <a href="https://erpreport.fcltdbd.com/needle/dashboard/?referrer=ERP&associateID={{ auth()->user()->associate_id }}&name={{ auth()->user()->name }}&photo={{ url('/') }}{{ auth()->user()->employee->as_pic??'' }}" class="iq-waves-effect"><i class="las la-pencil-alt"></i><span>Needle</span></a>
+            <a href="https://erpreport.fcltdbd.com/needle/dashboard/?referrer=ERP&associateID={{ auth()->user()->associate_id }}&name={{ auth()->user()->name }}&photo={{ url('/') }}{{ auth()->user()->employee->as_pic??'/assets/images/user/09.jpg' }}" class="iq-waves-effect"><i class="las la-pencil-alt"></i><span>Needle</span></a>
          </li>
          @endif
 

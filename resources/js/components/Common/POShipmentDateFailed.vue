@@ -1,5 +1,5 @@
 <template>
-    <div  style="width: 100% !important;">
+    <div>
         <div class="card border flex-grow-1 m-2">
             <div class="card-header bg-primary">
                 <h5 class="font-weight-bold text-white">Order & PO Shipment Date Failed {{ Array.isArray(buyerData?.buyers) && buyerData.buyers.length > 0 ? `(${buyerData?.from_date} To ${buyerData?.to_date})` : '' }}</h5>
@@ -9,7 +9,7 @@
                     <div style="width:100%;margin: 0 auto;text-align: center;"><i class="fa fa-spinner fa-spin fa-3x fa-fw text-primary"></i></div>
             </template>
             <template v-else>
-                    <table class="table table-bordered table-sm" style="width: 100%;">
+                    <table class="table table-bordered table-sm summary-table" style="width: 100%;">
                         <thead>
                             <tr>
                                 <th class="text-center" rowspan="2">Buyer</th>
@@ -17,9 +17,9 @@
                                 <th class="text-center" :colspan="buyerData.months.length+1">PO/Month</th>
                             </tr>
                             <tr>
-                                <th class="text-center" v-for="(month,i) in buyerData.months" :key="i+'_order'">{{ month.month_year }}</th>
+                                <th class="text-center" v-for="(month,i) in buyerData.months" :key="i+'_order'">{{ month.short_name }}</th>
                                 <th class="text-center">Total</th>
-                                <th class="text-center" v-for="(month,i) in buyerData.months" :key="i+'_po'">{{ month.month_year }}</th>
+                                <th class="text-center" v-for="(month,i) in buyerData.months" :key="i+'_po'">{{ month.short_name }}</th>
                                 <th class="text-center">Total</th>
                             </tr>
                         </thead>
@@ -27,10 +27,10 @@
                             <template v-if="buyerData.buyers.length > 0">
                                 <tr v-for="(buyer,i) in buyerData.buyers" :key="i">
                                     <td class="text-center font-weight-bold">{{ buyer.b_name }}</td>
-                                    <td class="text-center text-primary" v-for="(month,i) in buyerData.months" :key="i+'_order'" @click="showDetails(buyer,month,'order','no')">{{ buyer.months[month.month_year].order_list.length }}</td>
-                                    <td class="text-center font-weight-bold text-primary" @click="showDetails(buyer,null,'order','yes')">{{ buyer.total_order }}</td>
-                                    <td class="text-center text-primary" v-for="(month,i) in buyerData.months" :key="i+'_po'" @click="showDetails(buyer,month,'po','no')">{{ buyer.months[month.month_year].po_list.length }}</td>
-                                    <td class="text-center font-weight-bold text-primary" @click="showDetails(buyer,null,'po','yes')">{{ buyer.total_po }}</td>
+                                    <td class="text-center" v-for="(month,i) in buyerData.months" :key="i+'_order'" @click="showDetails(buyer,month,'order','no')" :class="buyer.months[month.month_year].order_list.length > 0 ? 'table-success cursor-pointer' : ''">{{ buyer.months[month.month_year].order_list.length > 0 ? buyer.months[month.month_year].order_list.length : null }}</td>
+                                    <td class="text-center font-weight-bold text-primary cursor-pointer" @click="showDetails(buyer,null,'order','yes')">{{ buyer.total_order }}</td>
+                                    <td class="text-center" v-for="(month,i) in buyerData.months" :key="i+'_po'" @click="showDetails(buyer,month,'po','no')" :class=" buyer.months[month.month_year].po_list.length > 0 ? 'table-success cursor-pointer' : ''">{{ buyer.months[month.month_year].po_list.length > 0 ? buyer.months[month.month_year].po_list.length : null }}</td>
+                                    <td class="text-center font-weight-bold text-primary cursor-pointer" @click="showDetails(buyer,null,'po','yes')">{{ buyer.total_po }}</td>
                                 </tr>
                                 <tr>
                                     <td class="text-center"><b>Total</b></td>
@@ -172,12 +172,15 @@
                                                     <td class="text-center" v-if="subject === 'po'">{{po.po_no}}</td>
                                                     <td class="text-center" v-if="subject === 'po'">{{po.cnt_name}}</td>
                                                     <td class="text-center" v-if="subject === 'po'">{{po.clr_name}}</td>
-                                                    <td class="text-center">{{po.ex_fty_dt}}</td>
+                                                    <td class="text-center">
+                                                        <input type="date" v-model="po.ex_fty_dt" :id="`ex_fty_dt_${i}`" class="form-control">
+                                                    </td>
                                                     <td class="text-center">{{po.qty}}</td>
                                                     <td class="text-right">{{po.selling_fob}}</td>
                                                     <td class="text-right">{{po.value}}</td>
                                                     <td class="text-center">
-                                                        <button type="button" class="btn btn-sm btn-outline-success" @click="closeData(po,i)"><i :class="i === close_index ? 'fa fa-spinner fa-spin' : 'fa fa-check-circle'"></i>Close</button>
+                                                        <button type="button" class="btn btn-sm btn-outline-primary mr-2" @click="updateData(po,i)"><i :class="i === update_index ? 'fa fa-spinner fa-spin' : 'fa fa-save'"></i>Save</button>
+                                                        <button type="button" class="btn btn-sm btn-outline-danger" @click="closeData(po,i)"><i :class="i === close_index ? 'fa fa-spinner fa-spin' : 'fa fa-check-circle'"></i>Close</button>
                                                     </td>
                                                 </tr>
                                             </template>
@@ -209,6 +212,7 @@ export default {
             detailsModal:false,
             loader:false,
             subject:null,
+            update_index:null,
             close_index:null,
             search:{
                 b_name:'',
@@ -286,6 +290,8 @@ export default {
         },
         showDetails(buyer,month = null,type,full='no')
         {
+            this.update_index  = null;
+            this.close_index  = null;
             this.subject = type;
             this.buyerDetails =  full === 'no' ? buyer.months[month.month_year][`${this.subject}_list`] : Object.values(buyer.months).flatMap(item => item[`${this.subject}_list`]);
             this.detailsModal = true;
@@ -304,6 +310,26 @@ export default {
                         this.fetchPOShipmentFailedData();
                     }
                     this.close_index  = null;
+                })
+                .catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                });
+            }
+        },
+        async updateData(po,index)
+        {
+            if(confirm(`Are you sure to update this ${this.subject} ${this.subject === 'order' ? po.order_code : po.po_no}?`))
+            {
+                this.update_index = index;
+                await axios.post(`/dashboard/order-po-date-update`,{id:po.id,date:po.ex_fty_dt,subject:this.subject})
+                .then((response) => {
+                    $.notify(response.data.message,response.data.status);
+                    if(response.data.status === 'success')
+                    {
+                        this.fetchPOShipmentFailedData();
+                    }
+                    this.update_index  = null;
                 })
                 .catch((error) => {
                     console.log(error);
@@ -366,4 +392,7 @@ export default {
     z-index: 999;
     background: white;
 }
+.summary-table th,
+.summary-table td{font-size:11px !important;}
+.cursor-pointer{cursor: pointer;font-weight: 500;}
 </style>

@@ -158,7 +158,7 @@
                                                 <th class="text-center font-weight-bold">Qty</th>
                                                 <th class="text-center font-weight-bold">Price ($)</th>
                                                 <th class="text-center font-weight-bold">Value ($)</th>
-                                                <th class="text-center font-weight-bold">Action</th>
+                                                <th class="text-center font-weight-bold" v-if="action_perform">Action</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -168,6 +168,7 @@
                                                 <td class="text-center"><b>{{ totalQty }}</b></td>
                                                 <td></td>
                                                 <td class="text-right"><b>{{ totalValue }}</b></td>
+                                                <td v-if="action_perform"></td>
                                             </tr>
                                             <template v-if="poList.length > 0">
                                                 <tr v-for="(po,i) in poList" :key="i">
@@ -185,7 +186,7 @@
                                                     <td class="text-center">{{po.qty}}</td>
                                                     <td class="text-right">{{po.selling_fob}}</td>
                                                     <td class="text-right">{{po.value}}</td>
-                                                    <td class="text-center">
+                                                    <td class="text-center" v-if="action_perform">
                                                         <button type="button" class="btn btn-sm btn-outline-primary mr-2" @click="updateData(po,i)"><i :class="i === update_index ? 'fa fa-spinner fa-spin' : 'fa fa-save'"></i>Save</button>
                                                         <button type="button" class="btn btn-sm btn-outline-danger" @click="closeData(po,i)"><i :class="i === close_index ? 'fa fa-spinner fa-spin' : 'fa fa-check-circle'"></i>Close</button>
                                                     </td>
@@ -234,6 +235,7 @@ export default {
             }
         }
     },
+    props:['action_perform'],
     mounted() {
         this.fetchPOShipmentFailedData();
     },
@@ -402,4 +404,7 @@ export default {
 .summary-table th,
 .summary-table td{font-size:11px !important;}
 .cursor-pointer{cursor: pointer;font-weight: 500;}
+.table-success, .table-success > th, .table-success > td {
+    background-color: #c7eed8 !important;
+}
 </style>

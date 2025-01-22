@@ -336,6 +336,9 @@ export default {
                     $.notify(response.data.message,response.data.status);
                     if(response.data.status === 'success')
                     {
+                        if (new Date(this.buyerData.to_date) < new Date(po.ex_fty_dt)) {
+                            this.buyerDetails.splice(this.buyerDetails.findIndex(item => parseInt(item.id) === parseInt(po.id)),1);
+                        }
                         this.fetchPOShipmentFailedData();
                     }
                     this.update_index  = null;

@@ -34,6 +34,7 @@
                                 </tr>
                                 <tr>
                                     <td class="text-center"><b>Total</b></td>
+                                    <td :colspan="buyerData.months.length"></td>
                                     <td class="text-center"><b>{{ Object.values(buyerData.buyers).reduce((total,{total_order}) => parseInt(total)+parseInt(total_order||0),0)}}</b></td>
                                     <td :colspan="buyerData.months.length"></td>
                                     <td class="text-center"><b>{{ Object.values(buyerData.buyers).reduce((total,{total_po}) => parseInt(total)+parseInt(total_po||0),0)}}</b></td>

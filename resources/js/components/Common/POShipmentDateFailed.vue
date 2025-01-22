@@ -12,13 +12,16 @@
                     <table class="table table-bordered table-sm summary-table" style="width: 100%;">
                         <thead>
                             <tr>
-                                <th class="text-center" rowspan="2">Buyer</th>
+                                <th class="text-center" rowspan="2" style="vertical-align: middle;">Buyer</th>
+                                <th style="width:2px;border-top: none;border-bottom: none;" rowspan="2"></th>
                                 <th class="text-center" :colspan="buyerData.months.length+1">Order/Month</th>
+                                <th style="width:2px;border-top: none;border-bottom: none;"></th>
                                 <th class="text-center" :colspan="buyerData.months.length+1">PO/Month</th>
                             </tr>
                             <tr>
                                 <th class="text-center" v-for="(month,i) in buyerData.months" :key="i+'_order'">{{ month.short_name }}</th>
                                 <th class="text-center">Total</th>
+                                <th style="width:2px;border-top: none;border-bottom: none;"></th>
                                 <th class="text-center" v-for="(month,i) in buyerData.months" :key="i+'_po'">{{ month.short_name }}</th>
                                 <th class="text-center">Total</th>
                             </tr>
@@ -27,15 +30,19 @@
                             <template v-if="buyerData.buyers.length > 0">
                                 <tr v-for="(buyer,i) in buyerData.buyers" :key="i">
                                     <td class="text-center font-weight-bold">{{ buyer.b_name }}</td>
+                                    <td style="width:2px;border-top: none;border-bottom: none;"></td>
                                     <td class="text-center" v-for="(month,i) in buyerData.months" :key="i+'_order'" @click="showDetails(buyer,month,'order','no')" :class="buyer.months[month.month_year].order_list.length > 0 ? 'table-success cursor-pointer' : ''">{{ buyer.months[month.month_year].order_list.length > 0 ? buyer.months[month.month_year].order_list.length : null }}</td>
                                     <td class="text-center font-weight-bold text-primary cursor-pointer" @click="showDetails(buyer,null,'order','yes')">{{ buyer.total_order }}</td>
+                                    <td style="width: 2px;border-top: none;border-bottom: none;"></td>
                                     <td class="text-center" v-for="(month,i) in buyerData.months" :key="i+'_po'" @click="showDetails(buyer,month,'po','no')" :class=" buyer.months[month.month_year].po_list.length > 0 ? 'table-success cursor-pointer' : ''">{{ buyer.months[month.month_year].po_list.length > 0 ? buyer.months[month.month_year].po_list.length : null }}</td>
                                     <td class="text-center font-weight-bold text-primary cursor-pointer" @click="showDetails(buyer,null,'po','yes')">{{ buyer.total_po }}</td>
                                 </tr>
                                 <tr>
                                     <td class="text-center"><b>Total</b></td>
+                                    <td style="width:2px;border-top: none;border-bottom: none;"></td>
                                     <td :colspan="buyerData.months.length"></td>
                                     <td class="text-center"><b>{{ Object.values(buyerData.buyers).reduce((total,{total_order}) => parseInt(total)+parseInt(total_order||0),0)}}</b></td>
+                                    <td style="width: 2px;border-top: none;border-bottom: none;"></td>
                                     <td :colspan="buyerData.months.length"></td>
                                     <td class="text-center"><b>{{ Object.values(buyerData.buyers).reduce((total,{total_po}) => parseInt(total)+parseInt(total_po||0),0)}}</b></td>
                                 </tr>

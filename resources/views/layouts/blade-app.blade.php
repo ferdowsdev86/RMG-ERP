@@ -23,29 +23,29 @@
     <link rel="stylesheet" href="{{ asset('assets/css/responsive.css?v=2.3') }}">
     <script src="{{ asset('assets/js/jquery.min.js') }}"></script>
     <script>
-        var count = 0;
-        var refreshIntervalId =setInterval(function(){
-            count++;
-            jQuery(document).ready(function() {
-                clearInterval(refreshIntervalId);
-                jQuery("#load").fadeOut();
-                jQuery("#loading").fadeOut("");
+        // var count = 0;
+        // var refreshIntervalId =setInterval(function(){
+        //     count++;
+        //     jQuery(document).ready(function() {
+        //         clearInterval(refreshIntervalId);
+        //         jQuery("#load").fadeOut();
+        //         jQuery("#loading").fadeOut("");
 
-            });
-            if( count == 5){
-                clearInterval(refreshIntervalId);
-                jQuery("#load").fadeOut();
-                jQuery("#loading").fadeOut("");
-            }
-        }, 300);
+        //     });
+        //     if( count == 5){
+        //         clearInterval(refreshIntervalId);
+        //         jQuery("#load").fadeOut();
+        //         jQuery("#loading").fadeOut("");
+        //     }
+        // }, 300);
     </script>
 </head>
 <body>
     <!-- loader Start -->
-    <div id="loading">
+    <!-- <div id="loading">
         <div id="loading-center">
         </div>
-    </div>
+    </div> -->
     <div id="main"></div>
     <!-- loader END -->
     <div id="app">
@@ -56,7 +56,7 @@
               <input type="hidden" value="{{ url('/') }}" id="base_url">
                 <div class="iq-sidebar-logo d-flex justify-content-between">
                    <a href="{{ url('/') }}">
-                   <img src="{{ asset('images/MBM Group.png') }}" class="img-fluid" alt="MBM" style="width: 120px; height: auto;">
+                   <img src="{{ asset('images/company-logo.png') }}" class="img-fluid" alt="MBM" style="width: 120px; height: auto;">
                    {{-- <span>MBM</span> --}}
                    </a>
                    <div class="iq-menu-bt-sidebar">
@@ -220,7 +220,6 @@
     @include('hr.modal-menu')
     <script src="{{ asset('assets/js/popper.min.js') }}"></script>
     <script src="{{ asset('assets/js/bootstrap.min.js') }}"></script>
-    {{-- <script src="{{ asset('assets/js/jquery-ui-1.8.js') }}"></script> --}}
     <script src="{{asset('assets/js/all.js')}}"></script>
     <!-- Custom JavaScript -->
     @stack('js')
@@ -233,7 +232,6 @@
       var loaderContent = '<div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>';
     </script>
     <script src="{{ asset('assets/js/custom.js') }}"></script>
-    {{-- <script src="{{ asset('js/custom.js') }}"></script> --}}
    @php
       if (config('app.env') == 'local' && auth()->user()->hasAnyRole(['Developer', 'Super Admin'])) {
          $database = 'LIVE';

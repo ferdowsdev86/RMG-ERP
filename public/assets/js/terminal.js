@@ -50,9 +50,18 @@ function processGenerate(keyword){
 }
 
 // voice system
+let recognition;
 try {
-    var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    var recognition = new SpeechRecognition();
+
+    if ('webkitSpeechRecognition' in window) {
+        recognition = new webkitSpeechRecognition();
+    } else if ('SpeechRecognition' in window) {
+        recognition = new SpeechRecognition();
+    } else {
+        console.log("Speech Recognition API is not supported in this browser.");
+    }
+    // var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    // var recognition = new SpeechRecognition();
 }
 catch(e) {
     console.log(e);
@@ -68,76 +77,77 @@ var noteContent = '';
 // If false, the recording will stop after a few seconds of silence.
 // When true, the silence period is longer (about 15 seconds),
 // allowing us to keep recording even when the user pauses. 
-recognition.continuous = true;
+if(recognition){
+    recognition.continuous = true;
 
-// This block is called every time the Speech APi captures a line. 
-recognition.onresult = function(event) {
-    // event is a SpeechRecognitionEvent object.
-    // It holds all the lines we have captured so far. 
-    // We only need the current one.
-    var current = event.resultIndex;
+    // This block is called every time the Speech APi captures a line. 
+    recognition.onresult = function(event) {
+        // event is a SpeechRecognitionEvent object.
+        // It holds all the lines we have captured so far. 
+        // We only need the current one.
+        var current = event.resultIndex;
 
-    // Get a transcript of what was said.
-    var transcript = event.results[current][0].transcript;
+        // Get a transcript of what was said.
+        var transcript = event.results[current][0].transcript;
 
-    // Add the current transcript to the contents of our Note.
-    // There is a weird bug on mobile, where everything is repeated twice.
-    // There is no official solution so far so we have to handle an edge case.
-    var mobileRepeatBug = (current == 1 && transcript == event.results[0][0].transcript);
-    if(!mobileRepeatBug) {
-        noteContent = transcript;
-        if(noteContent !== "I don't understand what you mean"){
-            voiceText.val(noteContent);
-            processGenerate(noteContent);
+        // Add the current transcript to the contents of our Note.
+        // There is a weird bug on mobile, where everything is repeated twice.
+        // There is no official solution so far so we have to handle an edge case.
+        var mobileRepeatBug = (current == 1 && transcript == event.results[0][0].transcript);
+        if(!mobileRepeatBug) {
+            noteContent = transcript;
+            if(noteContent !== "I don't understand what you mean"){
+                voiceText.val(noteContent);
+                processGenerate(noteContent);
+            }
+            
         }
-        
+    };
+
+    recognition.onstart = function() { 
+      $.notify('Voice recognition activated. Try speaking into the microphone.', 'success');
     }
-};
 
-recognition.onstart = function() { 
-  $.notify('Voice recognition activated. Try speaking into the microphone.', 'success');
-}
+    recognition.onspeechend = function() {
+        // start = 0;
+        // $('#microphone').click();
+        $("#microphone").removeClass('active');
+      //$.notify('You were quiet for a while so voice recognition turned itself off.', 'warning');
+    }
 
-recognition.onspeechend = function() {
-    // start = 0;
-    // $('#microphone').click();
-    $("#microphone").removeClass('active');
-  //$.notify('You were quiet for a while so voice recognition turned itself off.', 'warning');
-}
+    recognition.onerror = function(event) {
+      if(event.error == 'no-speech') {
+        recognition.stop();
+        setTimeout(function(){
+            start = 0;
+            $('#microphone').click();
+        }, 400)
+        $("#microphone").removeClass('active');
+        $.notify('No speech was detected. Try again.', 'error'); 
+      };
+    }
 
-recognition.onerror = function(event) {
-  if(event.error == 'no-speech') {
-    recognition.stop();
-    setTimeout(function(){
+    /*-----------------------------
+          ON OFF buttons and input 
+    ------------------------------*/
+
+    $('#microphone').on('click', function(e) {
+      if(start === 0){
+        $("#microphone").addClass('active');
+        start = 1;
+        recognition.start();
+      }else{
         start = 0;
-        $('#microphone').click();
-    }, 400)
-    $("#microphone").removeClass('active');
-    $.notify('No speech was detected. Try again.', 'error'); 
-  };
+        $("#microphone").removeClass('active');
+        recognition.stop();
+      }
+    });
+
+    // Sync the text inside the text area with the noteContent variable.
+    voiceText.on('input', function() {
+      noteContent = $(this).val();
+    });
 }
-
-/*-----------------------------
-      ON OFF buttons and input 
-------------------------------*/
-
-$('#microphone').on('click', function(e) {
-  if(start === 0){
-    $("#microphone").addClass('active');
-    start = 1;
-    recognition.start();
-  }else{
-    start = 0;
-    $("#microphone").removeClass('active');
-    recognition.stop();
-  }
-});
-
-// Sync the text inside the text area with the noteContent variable.
-voiceText.on('input', function() {
-  noteContent = $(this).val();
-});
-
 // 
 window.addEventListener("offline", function() {
   $.notify('Oops! You are offline now!', 'error');

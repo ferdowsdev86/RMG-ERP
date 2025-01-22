@@ -55,11 +55,11 @@ class InitialInventoryController extends Controller
     {
         $result['type'] = 'error';
         try {
-            if (!auth()->user()->hasAnyRole(['Super Admin', 'Developer'])) {
-                $message = "You don't have permission to Access this page.";
-                $result['message'] = $message;
-                return response()->json($result);
-            }
+            // if (!auth()->user()->hasAnyRole(['Super Admin', 'Developer'])) {
+            //     $message = "You don't have permission to Access this page.";
+            //     $result['message'] = $message;
+            //     return response()->json($result);
+            // }
             $data['supplier'] = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
             $data['uom'] = collect(uom_by_id())->pluck('measurement_short_name', 'id');
             $data['colors'] = DB::table('mr_material_color')->where('status', 1)->get()->map(function ($color) {
@@ -69,12 +69,12 @@ class InitialInventoryController extends Controller
 
                 return $color;
             });
-
-            $data['received_by_gate_in_id'] = DB::table('mbm_store_inventory.st_inspection_fabric as sif')
+            $data['received_by_gate_in_id'] = [];
+            /*$data['received_by_gate_in_id'] = DB::table('mbm_store_inventory.st_inspection_fabric as sif')
                 ->selectRaw('sim.gi_id, ROUND(SUM(sif.inv_yds), 2) as total_inv_yds')
                 ->leftJoin('mbm_store_inventory.st_inspection_master as sim', 'sim.id', '=', 'sif.inspection_id')
                 ->groupBy('sim.gi_id')
-                ->pluck('total_inv_yds', 'gi_id');
+                ->pluck('total_inv_yds', 'gi_id');*/
             $data['acc_received_by_gate_in_id'] = DB::table('mbm_store_inventory.st_accessories_details as sad')
                 ->selectRaw('sad.gate_in_id, ROUND(SUM(sad.receive_qty), 2) as total_inv_yds')
                 ->groupBy('sad.gate_in_id')
@@ -113,7 +113,7 @@ class InitialInventoryController extends Controller
                     )
                     ->leftJoin('mbmcomm.import_master AS im', 'im.id', 'gi.import_master_id')
                     ->where('gi.status', '>', 0)
-                    ->where('gi.mr_cat_id','<>', 1)
+                    ->where('gi.mr_cat_id', '!=', 1)
                     ->when($request->filled('search'), function ($q) use ($request) {
                         $q->where(function ($q) use ($request) {
                             $q->where('gi.gate_in_code', 'like', "%{$request->search}%")
@@ -153,27 +153,27 @@ class InitialInventoryController extends Controller
 
         $gateInIds = $query->pluck('gate_in_id');
 
-        $rollCounts = DB::table('mbm_store_inventory.st_inspection_fabric as f')
-                            ->select('g.id', DB::raw('COUNT(f.id) as roll_count'))
-                            ->leftJoin('mbm_store_inventory.st_inspection_master as m', 'm.id', 'f.inspection_id')
-                            ->leftJoin('mbm_store_inventory.gate_in as g', 'g.id', 'm.gi_id')
-                            ->whereIn('g.id', $gateInIds->toArray())
-                            ->groupBy('g.id')
-                            ->get()->keyBy('id')->map(function ($count) {
-                                return collect($count)->toArray();
-                            })->toArray();
+        // $rollCounts = DB::table('mbm_store_inventory.st_inspection_fabric as f')
+        //                     ->select('g.id', DB::raw('COUNT(f.id) as roll_count'))
+        //                     ->leftJoin('mbm_store_inventory.st_inspection_master as m', 'm.id', 'f.inspection_id')
+        //                     ->leftJoin('mbm_store_inventory.gate_in as g', 'g.id', 'm.gi_id')
+        //                     ->whereIn('g.id', $gateInIds->toArray())
+        //                     ->groupBy('g.id')
+        //                     ->get()->keyBy('id')->map(function ($count) {
+        //                         return collect($count)->toArray();
+        //                     })->toArray();
             // dd($rollCounts);
         $filename = 'Initial-Inventory-List.xlsx';
         $uom = collect(uom_by_id())->pluck('measurement_short_name', 'id');
         $supplier = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
-        $received_by_gate_in_id = DB::table('mbm_store_inventory.st_inspection_fabric as sif')
-                                    ->selectRaw('sim.gi_id, ROUND(SUM(sif.inv_yds), 2) as total_inv_yds')
-                                    ->leftJoin('mbm_store_inventory.st_inspection_master as sim', 'sim.id', '=', 'sif.inspection_id')
-                                    ->groupBy('sim.gi_id')
-                                    ->pluck('total_inv_yds', 'gi_id');
+        // $received_by_gate_in_id = DB::table('mbm_store_inventory.st_inspection_fabric as sif')
+        //         ->selectRaw('sim.gi_id, ROUND(SUM(sif.inv_yds), 2) as total_inv_yds')
+        //         ->leftJoin('mbm_store_inventory.st_inspection_master as sim', 'sim.id', '=', 'sif.inspection_id')
+        //         ->groupBy('sim.gi_id')
+        //         ->pluck('total_inv_yds', 'gi_id');
 
         if($request->export == 'excel') {
-            $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($uom, $supplier, $received_by_gate_in_id) {
+            $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($uom, $supplier) {
                 return [
                     'Invoice No' => $row->inv_no,
                     'Gate In No' => $row->gate_in_code,
@@ -184,7 +184,7 @@ class InitialInventoryController extends Controller
                     'BL No' => $row->transp_doc_no1,
                     'BL Date' => $row->transp_doc_date,
                     'Supplier' => $supplier[$row->mr_supplier_id] ?? "",
-                    'Received Qty' => $received_by_gate_in_id[$row->gate_in_id] ?? "",
+                    // 'Received Qty' => $received_by_gate_in_id[$row->gate_in_id] ?? "",
                 ];
             });
             $explodedPath = explode('/', $exportedFilePath);
@@ -206,13 +206,16 @@ class InitialInventoryController extends Controller
         }
 
         $paginator = new Paginator();
-        $data = $paginator->paginateWithCallback($request, $query, url()->current(), function ($items) use ($rollCounts) {
-            return $items->map(function ($item) use ($rollCounts) {
-                $item->roll_count = isset($rollCounts[$item->gate_in_id]) ? $rollCounts[$item->gate_in_id]['roll_count'] : 0;
+        // $data = $paginator->paginateWithCallback($request, $query, url()->current(), function ($items) use ($rollCounts) {
+        //     return $items->map(function ($item) use ($rollCounts) {
+        //         $item->roll_count = isset($rollCounts[$item->gate_in_id]) ? $rollCounts[$item->gate_in_id]['roll_count'] : 0;
 
-                return $item;
-            });
+        //         return $item;
+        //     });
 
+        // });
+        $data = $paginator->paginateWithCallback($request, $query, url()->current(), function ($items) {
+            return $items;
         });
 
         $data = $paginator->extract_paginated_response($data->toArray());

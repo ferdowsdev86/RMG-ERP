@@ -690,6 +690,10 @@
                                                 <input type="radio" id="range_issue_type" class=" custom-control-input" v-model="fields.range_type" value="issue" />
                                                 <label class="custom-control-label cursor-pointer" for="range_issue_type"> Issue </label>
                                             </div>
+                                            <div class="custom-control custom-radio custom-control-inline" v-if="fields.report_type === 'cutting_to_ship'">
+                                                <input type="radio" id="range_issue_type" class=" custom-control-input" v-model="fields.range_type" value="export-po" />
+                                                <label class="custom-control-label cursor-pointer" for="range_issue_type"> Export PO </label>
+                                            </div>
                                         </div>
                                     </div>
                                     <div class="row" id="range-form">

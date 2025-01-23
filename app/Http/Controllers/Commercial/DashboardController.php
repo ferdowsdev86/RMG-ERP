@@ -15,7 +15,7 @@ class DashboardController extends Controller
             'six_month_received_paid' => auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Top Management') || auth()->user()->canany(['Six Month Received Vs Paid']),
             'shipment_date_failed' => auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Top Management') || auth()->user()->canany(['Shipment Date Failed']),
             'payment_overdue' => auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Top Management') || auth()->user()->canany(['Payment Overdue']),
-            'action_perform' => auth()->user()->employee->hr_department_id == 53 || auth()->user()->hasRole('Super Admin') ? true : false
+            'action_perform' => auth()->user()->employee->hr_department_id == 53 || auth()->user()->hasRole('Super Admin') ||  auth()->user()->hasRole('Top Management')  ? true : false
         ];
     	return view('commercial.dashboard',compact('data'));
     }

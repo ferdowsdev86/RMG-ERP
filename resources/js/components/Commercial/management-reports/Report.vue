@@ -1994,7 +1994,7 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    <tr v-for="(po,i) in Object.values(received_plan.data)" :key="i" :style="`background:${po.bg};`" class="table-body">
+                                                    <tr v-for="(po,i) in Object.values(received_plan.data)" :key="i" :style="`background:${po.shipment_failed ? '#f7c6c5' : po.bg};`" class="table-body">
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ i+1 }}</td>
                                                         <td style="text-align: center;font-size:11px;">{{ po.unit }}</td>
                                                         <td style="text-align: center;font-size:11px;">{{ po.buyer }}</td>

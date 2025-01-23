@@ -1004,17 +1004,17 @@ export default {
                 price = t.price;
                 if(parseFloat(price) > parseFloat(singleBom.precost_unit_price))
                 {
-                    this.alert_flag = this.calculateGapPercentage(parseFloat(price), parseFloat(singleBom.precost_unit_price)) > 15  ? true : false;
+                    this.alert_flag = this.calculateGapPercentage(parseFloat(price), parseFloat(singleBom.precost_unit_price)) > 30  ? true : false;
                     this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom}, unit price ${singleBom.precost_unit_price} and ${t.tex_name} current  price ${parseFloat(price)} has a difference` : null;
                 }
             }else if(singleBom.uom === 'Meter')
             {
                 price = parseFloat(t.price)/parseInt(t.length);
-                this.alert_flag = this.calculateGapPercentage(parseFloat(price),parseFloat(singleBom.precost_unit_price)) > 15  ? true : false;
+                this.alert_flag = this.calculateGapPercentage(parseFloat(price),parseFloat(singleBom.precost_unit_price)) > 30  ? true : false;
                 this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom} which may be incorrect beacuse costing unit price ${singleBom.precost_unit_price} and current per ${singleBom.uom} price ${parseFloat(price).toFixed(8)} has a difference` : null;
             }else{
                 price = (parseFloat(t.price)/parseInt(t.length)) * parseFloat(t.unit_consumption||0);
-                this.alert_flag = this.calculateGapPercentage(parseFloat(price),parseFloat(singleBom.precost_unit_price)) ? true : false;
+                this.alert_flag = this.calculateGapPercentage(parseFloat(price),parseFloat(singleBom.precost_unit_price)) > 30 ? true : false;
                 this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom} which may be incorrect beacuse costing unit price ${singleBom.precost_unit_price} and current per ${singleBom.uom} price ${parseFloat(price).toFixed(8)} has a difference` : null;
             }
 

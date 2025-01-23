@@ -4447,7 +4447,7 @@ class ManagementReportBuilderController extends Controller
 
         $noExportQty = collect($data['master_data'])->whereNull('invoice_ex_fty')->sum('qty')??0;
 
-        $remainingPoData = collect($data['master_data'])->where('sample_courier_document','<>',1)->whereIn('export_status',[2])->whereBetween('expected_dt',[$from_date,$to_date]);
+        $remainingPoData = collect($data['master_data'])->where('sample_courier_document','<>',1)->whereIn('export_status',[2,3])->whereBetween('expected_dt',[$from_date,$to_date]);
 
         $remainingPoQty = $remainingPoData->sum('qty')??0;
         $remainingPoValue = $remainingPoData->sum('po_value')??0;

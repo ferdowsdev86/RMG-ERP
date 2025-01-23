@@ -150,14 +150,13 @@ class DashboardController extends Controller
     //   $arr['unitWiseReservation'] = collect($monthlyOrder)->map(function($q){
     //     return collect($q)->pluck('reservation');
     //   })->toArray();
-
         $data = ['current_month' => date('Y-m'),
             'current_month_text'=> date('M-Y'),
             'from_date'=> date('Y-m-d'),
             'to_date'=> date('Y-m-t'),
             'month_first_date'=> date('Y-m-01'),
             'units' => collect(unit_by_id())->whereIn('hr_unit_id',[1,2,3,16])->all(),
-            'action_perform' => auth()->user()->employee->hr_department_id == 53 || auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Top Management')  ? true : false
+            'action_perform' => auth()->user()->employee->as_department_id == 53 || auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Top Management')  ? true : false
         ];
         return view('merch.dashboard.index',compact('data'));
 

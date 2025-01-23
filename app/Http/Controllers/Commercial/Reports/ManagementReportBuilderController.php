@@ -4258,7 +4258,78 @@ class ManagementReportBuilderController extends Controller
             ->get()
             ->keyBy('subject_id');
 
-        $order_data = collect($order_data)->map(function($q) use ($banks,$files,$order_sales_contracts,$units,$orderHistory){
+
+
+        $currentMonthStart  = new DateTime('first day of this month');
+        $sixMonthsAgoStart  = new DateTime('first day of -6 months');
+        $toDate             = date('Y-m-d', strtotime(date('Y-m-d') . ' -1 day'));
+        $fromDate           = $sixMonthsAgoStart->format('Y-m-d');
+
+        $shipment_failed_order_list = DB::table('mr_order_entry as o')
+        ->join('mr_order_bom_other_costing as boc','o.order_id','boc.mr_order_entry_order_id')
+        ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+        ->join('hr_unit as u','o.unit_id','u.hr_unit_id')
+        ->join('mr_buyer as b', 'o.mr_buyer_b_id','b.b_id')
+        ->join('mr_brand as br', 'o.mr_brand_br_id', 'br.br_id')
+        ->leftJoin('mr_purchase_order as x','o.order_id','x.mr_order_entry_order_id')
+        ->selectRaw("u.hr_unit_short_name as unit,
+        o.order_id as id,'order' as subject,
+        o.order_code,
+        o.lsa_status,
+        s.stl_no,
+        b.b_shortname as b_name,
+        b.b_id,
+        br.br_name,
+        o.order_qty as qty,
+        CASE WHEN o.lsa_status = 'LSA' THEN  REPLACE(FORMAT((boc.agent_fob - (boc.agent_fob * 0.03)),2),',','') ELSE boc.agent_fob END selling_fob,
+        REPLACE(FORMAT(o.order_qty * (CASE WHEN o.lsa_status = 'LSA' THEN (boc.agent_fob - (boc.agent_fob * 0.03)) ELSE boc.agent_fob END),2),',','') as value,
+        o.order_delivery_date as ex_fty_dt,
+        DATE_FORMAT(o.order_delivery_date, '%b-%Y') as month_year,
+        b.ageing as buyer_ageing,null as cnt_name,null as clr_name")
+        ->whereRaw("(DATE_ADD(o.order_delivery_date, INTERVAL 7 DAY)) BETWEEN ? AND ?",[$fromDate,$toDate])
+        ->where([['o.order_qty', '>', 0],['o.sample_courier_document','<>',1],['o.is_closed','<>',1]])
+        ->whereIn('o.order_type', [1,3])
+        ->whereNull('x.po_id')
+        ->get();
+
+        $shipment_failed_po_list = DB::table('mr_purchase_order as po')
+        ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', 'o.order_id') // Corrected table name
+        ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+        ->join('mr_buyer as b', 'o.mr_buyer_b_id', 'b.b_id')
+        ->join('hr_unit as u', 'o.unit_id', 'u.hr_unit_id')
+        ->join('mr_country as c', 'po.po_delivery_country', 'c.cnt_id')
+        ->join('mr_material_color as cl', 'po.clr_id', 'cl.clr_id')
+        ->join('mr_brand as br', 'o.mr_brand_br_id', 'br.br_id')
+        ->selectRaw(
+            "u.hr_unit_short_name as unit,
+            o.order_code,'po' as subject,
+            s.stl_no,
+            b.b_shortname as b_name,
+            b.b_id,
+            po.po_id as id,
+            po.po_no,
+            po.po_qty as qty,
+            CASE WHEN o.lsa_status = 'LSA' THEN  REPLACE(FORMAT((po.selling_fob - (po.selling_fob * 0.03)),2),',','') ELSE po.selling_fob END selling_fob,
+            REPLACE(FORMAT(po.po_qty * (CASE WHEN o.lsa_status = 'LSA' THEN (po.selling_fob - (po.selling_fob * 0.03)) ELSE po.selling_fob END),2),',','') as value,
+            po.po_ex_fty as ex_fty_dt,
+            DATE_FORMAT( po.po_ex_fty, '%b-%Y') as month_year,
+            br.br_name,o.lsa_status,
+            c.cnt_name,
+            (CASE WHEN cl.clr_addt_name IS NOT NULL THEN CONCAT(CONCAT(cl.clr_name, ' (',cl.clr_addt_name),')') ELSE cl.clr_name END) as clr_name"
+        )
+        ->where([['po.export_status', 3],['po.po_qty','>',0],['po.sample_courier_document','<>',1],['po.is_closed','<>',1]])
+        ->whereIn('o.order_type',[1,3,5])
+        ->whereRaw("DATE_ADD(po.po_ex_fty,INTERVAL 7 DAY) BETWEEN ? AND ?", [$fromDate, $toDate])
+        ->whereNotExists(function($query) {
+            $query->select(DB::raw(1))
+                ->from('mbmcomm.export_child_po_info as ecpi')
+                ->whereColumn('ecpi.mr_purchase_order_id', 'po.po_id')
+                ->where('ecpi.export_master_id', '<>',0);
+        })
+        ->get();
+        $shipment_failed_order_ids = $shipment_failed_order_list->pluck('id')->all();
+        $shipment_failed_po_ids = $shipment_failed_po_list->pluck('id')->all();
+        $order_data = collect($order_data)->map(function($q) use ($banks,$files,$order_sales_contracts,$units,$orderHistory,$shipment_failed_order_ids){
             $contract_no = isset($order_sales_contracts[$q->order_id]) ? $order_sales_contracts[$q->order_id][0]->lc_contract_no : null;
             $file_id = isset($order_sales_contracts[$q->order_id]) ? $order_sales_contracts[$q->order_id][0]->file_id : null;
             $file_unit_id = $file_id && isset($files[$file_id]) ? $files[$file_id]->hr_unit : null;
@@ -4273,11 +4344,12 @@ class ManagementReportBuilderController extends Controller
             $q->changed_qty = $q->changed_status == 1 ? ($q->order_qty - $q->old_qty) : 0;
             $q->old_value = number_format($q->old_qty * $q->selling_fob,2,'.','');
             $q->changed_value = number_format($q->changed_qty * $q->selling_fob,2,'.','');
+            $q->shipment_failed = in_array($q->order_id,$shipment_failed_order_ids) ? true  : false;
             return $q;
         });
 
         $data['master_data'] = collect($master_data)->groupBy('po_id')->map(function($q) use ($banks,$files,$order_sales_contracts,$units,
-        $from_date, $to_date,$poHistory){
+        $from_date, $to_date,$poHistory,$shipment_failed_po_ids){
             $po = $q->first();
             $contract_no = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->lc_contract_no : null;
             $file_id = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->file_id : null;
@@ -4299,6 +4371,7 @@ class ManagementReportBuilderController extends Controller
             $po_data->po_ex_fty = $po->po_ex_fty;
             $po_data->buyer_ageing = $po->buyer_ageing;
             $po_data->sample_courier_document = $po->sample_courier_document;
+            $po_data->shipment_failed = in_array($po->po_id,$shipment_failed_po_ids) ? true  : false;
 
             $po_data->file_no = $file_id ? ($files[$file_id]->file_no ?? null) : null;
             $po_data->bank = $bank_id && isset($banks[$bank_id]) ? $banks[$bank_id] : null;

@@ -11,6 +11,8 @@ use App\Models\Merch\OrderTNAction;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Merch\Carbon;
 use App\Models\Commercial\Bank\BankAcceptanceImport;
+use App\Models\Inventory\MrOrderEntry;
+use App\Models\Merch\MrPurchaseOrder;
 use Dotenv\Result\Success;
 
 class DashboardController extends Controller
@@ -154,7 +156,8 @@ class DashboardController extends Controller
             'from_date'=> date('Y-m-d'),
             'to_date'=> date('Y-m-t'),
             'month_first_date'=> date('Y-m-01'),
-            'units' => collect(unit_by_id())->whereIn('hr_unit_id',[1,2,3,16])->all()
+            'units' => collect(unit_by_id())->whereIn('hr_unit_id',[1,2,3,16])->all(),
+            'action_perform' => auth()->user()->employee->hr_department_id == 53 || auth()->user()->hasRole('Super Admin') ? true : false
         ];
         return view('merch.dashboard.index',compact('data'));
 
@@ -1038,11 +1041,13 @@ class DashboardController extends Controller
             $end_of_month = date('Y-m',strtotime($start_of_month)) == date('Y-m') ? date('Y-m-d') : date('Y-m-t', strtotime($current_date));    // End of the month
             $month_year = date('M-Y',strtotime($start_of_month));
             $month_name = date('F',strtotime($start_of_month));
+            $short_name = date('M-y',strtotime($start_of_month));
             $months[] = [
                 'start' => $start_of_month,
                 'end' => $end_of_month,
                 'month_year' => $month_year,
                 'month_name' => $month_name,
+                'short_name' => $short_name,
             ];
             $current_date = date('Y-m-01', strtotime($current_date . ' +1 month'));
         }
@@ -1161,6 +1166,25 @@ class DashboardController extends Controller
             $data = [
                 'status' => $closed ? 'success' : 'error',
                 'message' => $closed ? 'Closed successfully' : 'Failed to close!'
+            ];
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+    public function orderPoDateUpdate(Request $request)
+    {
+        $data['status'] = 'error';
+        try {
+            $commonData = [($request->subject === 'order' ? 'order_delivery_date' : 'po_ex_fty') => $request->date];
+            $table = $request->subject === 'order' ? 'mr_order_entry' : 'mr_purchase_order';
+            $idField = $request->subject === 'order' ? 'order_id' : 'po_id';
+            $updated = DB::table($table)
+                ->where($idField, $request->id)
+                ->update($commonData);
+            $data = [
+                'status' => $updated ? 'success' : 'error',
+                'message' => $updated ? 'Updated successfully' : 'Failed to update!'
             ];
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();

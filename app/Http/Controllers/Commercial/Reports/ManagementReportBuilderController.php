@@ -3597,6 +3597,7 @@ class ManagementReportBuilderController extends Controller
                     })
                     ->whereIn('o.order_type', [1,3])
                     ->whereBetween("x.po_ex_fty",[$from_date,$to_date])
+                    ->where([['x.is_closed','<>',1],['x.close_type','<>',1]])
                     ->orderBy('x.po_ex_fty','asc')
                     ->get())->whereBetween('expected_dt',[$from_date,$to_date]);
         // dd(collect($po_exfactory_data)->groupBy('po_id')->map(function($q){
@@ -3732,6 +3733,7 @@ class ManagementReportBuilderController extends Controller
                     $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
                 })
                 ->whereIn('o.order_type', [1,3])
+                ->where([['x.is_closed','<>',1],['x.close_type','<>',1]])
                 ->whereRaw("(CASE
                 WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN x.po_ex_fty
                 WHEN mb.b_shortname = 'LEVIS' AND (
@@ -3827,6 +3829,7 @@ class ManagementReportBuilderController extends Controller
                     $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
                 })
                 ->whereIn('o.order_type', [1,3])
+                ->where([['x.is_closed','<>',1],['x.close_type','<>',1]])
                 ->whereNull('e.id')
                 ->where([['x.po_qty','>',0],['x.po_ex_fty','>','2000-01-01'],['x.is_closed','<>',1]])
                 ->whereNotIn('x.po_id',collect($master_data)->pluck('po_id')->all())
@@ -4097,6 +4100,7 @@ class ManagementReportBuilderController extends Controller
             })
             ->whereIn('o.order_type', [1,3])
             ->whereNull('x.po_id')
+            ->where('o.is_closed','<>',1)
             ->get();
         $order_data_overdue = DB::table('mr_order_entry as o')
             ->join('mr_order_bom_other_costing as boc','o.order_id','boc.mr_order_entry_order_id')
@@ -4134,8 +4138,9 @@ class ManagementReportBuilderController extends Controller
             })
             ->whereIn('o.order_type', [1,3])
             ->whereNull('x.po_id')
+            ->where('o.is_closed','<>',1)
             ->get();
-        $order_data = collect($order_data)->merge($order_data_overdue)->whereBetween('expected_dt',[$from_date,$to_date]);
+        $order_data = collect($order_data)->merge($order_data_overdue)->whereBetween('expected_dt',[$from_date,$to_date])->where('po_value','>',0);
         $erp_overdue_po = DB::table('mbmcomm.export_child_po_info as epo')
             ->join('mr_purchase_order as po','epo.mr_purchase_order_id','po.po_id')
             ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
@@ -4167,6 +4172,7 @@ class ManagementReportBuilderController extends Controller
             ->whereNotNull('e.bl_date')
             ->where('e.dad_status',2)
             ->whereIn('e.lc_type',[1,2])
+            ->where([['po.is_closed','<>',1],['po.close_type','<>',1]])
             ->whereRaw("(CASE WHEN mr_buyer.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN DATE_ADD(e.bl_date,INTERVAL 7 DAY)
             WHEN mr_buyer.b_shortname = 'LEVIS' AND des.cnt_name IN ('Turkey','Pakistan','Brazil','BRASIL','Egypt','Lebanon','Monaco','China','Algeria',
             'United Arab Emirates', 'Saudi Arabia','Guam','Libya','Singapore','Vietnam', 'Qatar', 'Iraq') THEN DATE_ADD(e.bl_date,INTERVAL 97 DAY)
@@ -4441,7 +4447,7 @@ class ManagementReportBuilderController extends Controller
 
         $noExportQty = collect($data['master_data'])->whereNull('invoice_ex_fty')->sum('qty')??0;
 
-        $remainingPoData = collect($data['master_data'])->where('sample_courier_document','<>',1)->whereIn('export_status',[2])->whereBetween('expected_dt',[$from_date,$to_date]);
+        $remainingPoData = collect($data['master_data'])->where('sample_courier_document','<>',1)->whereIn('export_status',[2,3])->whereBetween('expected_dt',[$from_date,$to_date]);
 
         $remainingPoQty = $remainingPoData->sum('qty')??0;
         $remainingPoValue = $remainingPoData->sum('po_value')??0;

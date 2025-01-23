@@ -1029,7 +1029,7 @@ class DashboardController extends Controller
     public function poShipmentDateFailedList()
     {
         $currentMonthStart            = new DateTime('first day of this month');
-        $sixMonthsAgoStart          = new DateTime('first day of -6 months');
+        $sixMonthsAgoStart          = new DateTime('first day of -12 months');
         $toDate   = date('Y-m-d', strtotime(date('Y-m-d') . ' -1 day'));
         $fromDate = $sixMonthsAgoStart->format('Y-m-d');
 
@@ -1114,6 +1114,13 @@ class DashboardController extends Controller
         })
         ->get();
 
+        $po_ids = $po_list->pluck('id')->all();
+
+        $challan_po_list = DB::table('mbm_production.pr_challan_child')
+        ->whereIn('po_id',$po_ids)
+        ->pluck('po_id')
+        ->toArray();
+
         $buyers = array_values(array_unique(array_merge(
             $order_list->pluck('b_name')->unique()->all(),
             $po_list->pluck('b_name')->unique()->all()
@@ -1140,6 +1147,7 @@ class DashboardController extends Controller
         }
         $data['buyers'] = $buyer_Data;
         $data['months'] = $months;
+        $data['challan_po_list'] = $challan_po_list;
         $data['from_date'] = date('d-M-Y',strtotime($fromDate));
         $data['to_date'] = date('d-M-Y',strtotime($toDate));
         return response()->json($data);

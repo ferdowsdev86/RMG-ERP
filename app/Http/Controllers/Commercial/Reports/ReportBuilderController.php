@@ -3106,11 +3106,7 @@ class ReportBuilderController extends Controller
     public function export_history_report($input)
     {
 
-        $exp_po = DB::table('mbmcomm.export_child_po_info')
-            ->select('cbm', 'gross_weight', 'net_weight','net_net_weight',
-                'carton_qty', 'hs_code_id','export_master_id')
-            ->where('export_master_id','<>',0)
-            ->get()->groupBy('export_master_id');
+
 
         $hs_codes = DB::table('mbmcomm.garment_hs_code')->select('id','hs_code')->get();
 
@@ -3215,9 +3211,17 @@ class ReportBuilderController extends Controller
                     });
                 }
             }
+            $exp_po = DB::table('mbmcomm.export_child_po_info')
+            ->select('cbm', 'gross_weight', 'net_weight','net_net_weight',
+                'carton_qty', 'hs_code_id','export_master_id','lsa_status','actual_unit_price','inv_qty',DB::raw("(actual_unit_price*inv_qty) as actual_value"))
+            ->where('export_master_id','<>',0)
+            ->whereIn('export_master_id',$exports->pluck('id')->all())
+            ->get()->groupBy('export_master_id');
+
             $exports = collect($exports->orderBy('e.id','asc')
             ->get())->map(function($p) use ($exp_po,$hs_codes,$buyers,$banks,$units,$shipping_modes,$shipping_companies){
                     $po_list = isset($exp_po[$p->id]) ?  $exp_po[$p->id] : [];
+                    $actual_value = number_format(collect($po_list)->where('lsa_status','LSA')->sum('actual_value'),2,'.','');
                     $p->hs_code = "";
                     $p->gross_weight = 0;
                     $p->net_weight = 0;
@@ -3238,6 +3242,7 @@ class ReportBuilderController extends Controller
                         $p->cbm = number_format(collect($po_list)->sum('cbm'),2,'.','');
                     }
                     $p->shipping_mode = str_replace(['/Ship', 'Land/'], ['', ''], $p->shipping_mode);
+                    $p->actual_value = $actual_value;
                     return $p;
                 });
         return $exports;

@@ -920,6 +920,7 @@ class RollUpdateController extends Controller
                 $ordPiData = $orderWisePi->get($order->order_id, collect());
                 $piData = collect($ordPiData)->whereNotIn('clr_id', [0,'']);
                 if ($poData == '') {
+                    $piClr = collect($piData)->pluck('clr_id')->unique()->values();
                     $order->clr_data = collect($piData)->groupBy('clr_id', true)
                         ->map(function ($c) use ($getColor) {
                             $clr = (object)[];
@@ -932,23 +933,30 @@ class RollUpdateController extends Controller
                             $clr->consumption = $c->where('consumption', '>', 0)->avg('consumption') ?? 0;
                             return $clr;
                         })->values();
-                    if(count($order->clr_data) == 0){
-                        $stlClrData = $stlColors[$order->stl_id]??null;
-                        if($stlClrData != null){
-                            $order->clr_data = collect($stlClrData)->groupBy('clr_id', true)
-                                ->map(function ($c) use ($getColor, $order, $pi, $ordPiData) {
-                                    $clr = (object)[];
-                                    $clr->clr_id = $c->first()->clr_id;
-                                    $clr->clr_name = $getColor[$clr->clr_id]->clr_name ?? null;
-                                    $clr->clr_addt_name = $getColor[$clr->clr_id]->clr_addt_name ?? null;
-                                    $clr->color = $clr->clr_name;
-                                    $clr->clr_name = $clr->clr_name . ' - ' . $clr->clr_addt_name;
-                                    $clr->clr_qty = $order->order_qty ?? 0;
-                                    $clr->consumption = collect($ordPiData)->max('consumption') ?? collect($pi)->max('consumption');
-                                    return $clr;
-                                })->values();
+                    $stlClrData = $stlColors[$order->stl_id]??null;
+                    if(count($piClr) > 0 && $stlClrData != null){
+                        $stlClrData = collect($stlClrData)->whereNotIn('clr_id', $piClr);
+                    }
+                    
+                    if($stlClrData != null){
+                        // $order->clr_data = collect($stlClrData)->groupBy('clr_id', true)
+                        $styleClrData = collect($stlClrData)->groupBy('clr_id', true)
+                            ->map(function ($c) use ($getColor, $order, $pi, $ordPiData) {
+                                $clr = (object)[];
+                                $clr->clr_id = $c->first()->clr_id;
+                                $clr->clr_name = $getColor[$clr->clr_id]->clr_name ?? null;
+                                $clr->clr_addt_name = $getColor[$clr->clr_id]->clr_addt_name ?? null;
+                                $clr->color = $clr->clr_name;
+                                $clr->clr_name = $clr->clr_name . ' - ' . $clr->clr_addt_name;
+                                $clr->clr_qty = $order->order_qty ?? 0;
+                                $clr->consumption = collect($ordPiData)->max('consumption') ?? collect($pi)->max('consumption');
+                                return $clr;
+                            })->values();
+                        if(count($order->clr_data) > 0 && count($styleClrData) > 0){
+                            $order->clr_data = collect($order->clr_data)->merge($styleClrData);
+                        }else{
+                            $order->clr_data = $styleClrData;
                         }
-                        
                     }
                 } else {
                     $clrPidata = collect($piData)->pluck('consumption', 'clr_id');

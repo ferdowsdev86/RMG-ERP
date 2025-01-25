@@ -11,7 +11,9 @@ use App\Models\Merch\OrderTNAction;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Merch\Carbon;
 use App\Models\Commercial\Bank\BankAcceptanceImport;
-
+use App\Models\Inventory\MrOrderEntry;
+use App\Models\Merch\MrPurchaseOrder;
+use Dotenv\Result\Success;
 
 class DashboardController extends Controller
 {
@@ -148,13 +150,13 @@ class DashboardController extends Controller
     //   $arr['unitWiseReservation'] = collect($monthlyOrder)->map(function($q){
     //     return collect($q)->pluck('reservation');
     //   })->toArray();
-
         $data = ['current_month' => date('Y-m'),
             'current_month_text'=> date('M-Y'),
             'from_date'=> date('Y-m-d'),
             'to_date'=> date('Y-m-t'),
             'month_first_date'=> date('Y-m-01'),
-            'units' => collect(unit_by_id())->whereIn('hr_unit_id',[1,2,3,16])->all()
+            'units' => collect(unit_by_id())->whereIn('hr_unit_id',[1,2,3,16])->all(),
+            'action_perform' => auth()->user()->employee->as_department_id == 53 || auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Top Management')  ? true : false
         ];
         return view('merch.dashboard.index',compact('data'));
 
@@ -1027,11 +1029,56 @@ class DashboardController extends Controller
     public function poShipmentDateFailedList()
     {
         $currentMonthStart            = new DateTime('first day of this month');
-        $threeMonthsAgoStart          = new DateTime('first day of -6 months');
-        $currentMonthStartFormatted   = date('Y-m-d', strtotime(date('Y-m-d') . ' -1 day'));
-        $threeMonthsAgoStartFormatted = $threeMonthsAgoStart->format('Y-m-d');
+        $sixMonthsAgoStart          = new DateTime('first day of -12 months');
+        $toDate   = date('Y-m-d', strtotime(date('Y-m-d') . ' -1 day'));
+        $fromDate = $sixMonthsAgoStart->format('Y-m-d');
 
-        $po_list = collect(DB::table('mr_purchase_order as po')
+        $months = [];
+        $current_date = $fromDate;
+        while (strtotime($current_date) <= strtotime($toDate)) {
+            $start_of_month = date('Y-m-01', strtotime($current_date)); // Start of the month
+            $end_of_month = date('Y-m',strtotime($start_of_month)) == date('Y-m') ? date('Y-m-d') : date('Y-m-t', strtotime($current_date));    // End of the month
+            $month_year = date('M-Y',strtotime($start_of_month));
+            $month_name = date('F',strtotime($start_of_month));
+            $short_name = date('M-y',strtotime($start_of_month));
+            $months[] = [
+                'start' => $start_of_month,
+                'end' => $end_of_month,
+                'month_year' => $month_year,
+                'month_name' => $month_name,
+                'short_name' => $short_name,
+            ];
+            $current_date = date('Y-m-01', strtotime($current_date . ' +1 month'));
+        }
+
+        $order_list = DB::table('mr_order_entry as o')
+        ->join('mr_order_bom_other_costing as boc','o.order_id','boc.mr_order_entry_order_id')
+        ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+        ->join('hr_unit as u','o.unit_id','u.hr_unit_id')
+        ->join('mr_buyer as b', 'o.mr_buyer_b_id','b.b_id')
+        ->join('mr_brand as br', 'o.mr_brand_br_id', 'br.br_id')
+        ->leftJoin('mr_purchase_order as x','o.order_id','x.mr_order_entry_order_id')
+        ->selectRaw("u.hr_unit_short_name as unit,
+        o.order_id as id,'order' as subject,
+        o.order_code,
+        o.lsa_status,
+        s.stl_no,
+        b.b_shortname as b_name,
+        b.b_id,
+        br.br_name,
+        o.order_qty as qty,
+        CASE WHEN o.lsa_status = 'LSA' THEN  REPLACE(FORMAT((boc.agent_fob - (boc.agent_fob * 0.03)),2),',','') ELSE boc.agent_fob END selling_fob,
+        REPLACE(FORMAT(o.order_qty * (CASE WHEN o.lsa_status = 'LSA' THEN (boc.agent_fob - (boc.agent_fob * 0.03)) ELSE boc.agent_fob END),2),',','') as value,
+        o.order_delivery_date as ex_fty_dt,
+        DATE_FORMAT(o.order_delivery_date, '%b-%Y') as month_year,
+        b.ageing as buyer_ageing,null as cnt_name,null as clr_name")
+        ->whereRaw("(DATE_ADD(o.order_delivery_date, INTERVAL 7 DAY)) BETWEEN ? AND ?",[$fromDate,$toDate])
+        ->where([['o.order_qty', '>', 0],['o.sample_courier_document','<>',1],['o.is_closed','<>',1]])
+        ->whereIn('o.order_type', [1,3])
+        ->whereNull('x.po_id')
+        ->get();
+
+        $po_list = DB::table('mr_purchase_order as po')
         ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', 'o.order_id') // Corrected table name
         ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
         ->join('mr_buyer as b', 'o.mr_buyer_b_id', 'b.b_id')
@@ -1039,39 +1086,117 @@ class DashboardController extends Controller
         ->join('mr_country as c', 'po.po_delivery_country', 'c.cnt_id')
         ->join('mr_material_color as cl', 'po.clr_id', 'cl.clr_id')
         ->join('mr_brand as br', 'o.mr_brand_br_id', 'br.br_id')
-        ->select(
-            'u.hr_unit_short_name as unit',
-            'o.order_code',
-            's.stl_no',
-            'b.b_shortname as b_name','b.b_id',
-            'po.po_id',
-            'po.po_no',
-            'po.po_qty',
-            'po.selling_fob','po.po_ex_fty','br.br_name','o.lsa_status',
-            'c.cnt_name',
-            DB::raw("(CASE WHEN cl.clr_addt_name IS NOT NULL THEN CONCAT(CONCAT(cl.clr_name, ' (',cl.clr_addt_name),')') ELSE cl.clr_name END) as clr_name")
+        ->selectRaw(
+            "u.hr_unit_short_name as unit,
+            o.order_code,'po' as subject,
+            s.stl_no,
+            b.b_shortname as b_name,
+            b.b_id,
+            po.po_id as id,
+            po.po_no,
+            po.po_qty as qty,
+            CASE WHEN o.lsa_status = 'LSA' THEN  REPLACE(FORMAT((po.selling_fob - (po.selling_fob * 0.03)),2),',','') ELSE po.selling_fob END selling_fob,
+            REPLACE(FORMAT(po.po_qty * (CASE WHEN o.lsa_status = 'LSA' THEN (po.selling_fob - (po.selling_fob * 0.03)) ELSE po.selling_fob END),2),',','') as value,
+            po.po_ex_fty as ex_fty_dt,
+            DATE_FORMAT( po.po_ex_fty, '%b-%Y') as month_year,
+            br.br_name,o.lsa_status,
+            c.cnt_name,
+            (CASE WHEN cl.clr_addt_name IS NOT NULL THEN CONCAT(CONCAT(cl.clr_name, ' (',cl.clr_addt_name),')') ELSE cl.clr_name END) as clr_name"
         )
-        ->where([['po.export_status', 3],['po.po_qty','>',0],['po.sample_courier_document','<>',1]])
+        ->where([['po.export_status', 3],['po.po_qty','>',0],['po.sample_courier_document','<>',1],['po.is_closed','<>',1]])
         ->whereIn('o.order_type',[1,3,5])
-        ->whereRaw("DATE_ADD(po.po_ex_fty,INTERVAL 7 DAY) BETWEEN ? AND ?", [$threeMonthsAgoStartFormatted, $currentMonthStartFormatted])
+        ->whereRaw("DATE_ADD(po.po_ex_fty,INTERVAL 7 DAY) BETWEEN ? AND ?", [$fromDate, $toDate])
         ->whereNotExists(function($query) {
             $query->select(DB::raw(1))
                 ->from('mbmcomm.export_child_po_info as ecpi')
                 ->whereColumn('ecpi.mr_purchase_order_id', 'po.po_id')
                 ->where('ecpi.export_master_id', '<>',0);
         })
-        ->get())->groupBy('b_id')->map(function($q){
-            return (Object)[
-                'b_name' => $q->first()->b_name,
-                'total_po' => count($q),
-                'po_list' => collect($q)->sortBy('po_ex_fty')->map(function($q){
-                    $q->selling_fob = $q->lsa_status == 'LSA' ? number_format(($q->selling_fob - ($q->selling_fob*0.03)),2,'.','') : number_format($q->selling_fob,2,'.','');
-                    $q->value = number_format($q->selling_fob * $q->po_qty,2,'.','');
-                    return $q;
-                })->values()
+        ->get();
+
+        $po_ids = $po_list->pluck('id')->all();
+
+        $challan_po_list = DB::table('mbm_production.pr_challan_child')
+        ->whereIn('po_id',$po_ids)
+        ->pluck('po_id')
+        ->toArray();
+
+        $buyers = array_values(array_unique(array_merge(
+            $order_list->pluck('b_name')->unique()->all(),
+            $po_list->pluck('b_name')->unique()->all()
+        )));
+        $order_list = $order_list->groupBy(['b_name','month_year'])->toArray();
+        $po_list = $po_list->groupBy(['b_name','month_year'])->toArray();
+        $buyer_Data = [];
+        foreach ($buyers as $key => $bname) {
+            $buyer = [
+                'b_name' => $bname,
+                'months' => [],
+                'total_order' => 0,
+                'total_po' => 0,
             ];
-        })->sortByDesc('total_po')->values();
-        return response()->json($po_list);
+            foreach ($months as $m => $month) {
+                $buyer['months'][$month['month_year']] = [
+                    'order_list' => $order_list[$bname][$month['month_year']] ?? [],
+                    'po_list' => $po_list[$bname][$month['month_year']] ?? []
+                ];
+                $buyer['total_order'] += count($buyer['months'][$month['month_year']]['order_list']);
+                $buyer['total_po'] += count($buyer['months'][$month['month_year']]['po_list']);
+            }
+            $buyer_Data[] = $buyer;
+        }
+        $data['buyers'] = $buyer_Data;
+        $data['months'] = $months;
+        $data['challan_po_list'] = $challan_po_list;
+        $data['from_date'] = date('d-M-Y',strtotime($fromDate));
+        $data['to_date'] = date('d-M-Y',strtotime($toDate));
+        return response()->json($data);
+    }
+
+    public function orderPoClosed(Request $request)
+    {
+        $data['status'] = 'error';
+        try {
+            $commonData = [
+                'is_closed' => 1,
+                'closed_by' => auth()->user()->id,
+                'closing_date' => date('Y-m-d')
+            ];
+            if ($request->subject !== 'order') {
+                $commonData['close_type'] = 1;
+            }
+            $table = $request->subject === 'order' ? 'mr_order_entry' : 'mr_purchase_order';
+            $idField = $request->subject === 'order' ? 'order_id' : 'po_id';
+            $closed = DB::table($table)
+                ->where($idField, $request->id)
+                ->update($commonData);
+            $data = [
+                'status' => $closed ? 'success' : 'error',
+                'message' => $closed ? 'Closed successfully' : 'Failed to close!'
+            ];
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+    public function orderPoDateUpdate(Request $request)
+    {
+        $data['status'] = 'error';
+        try {
+            $commonData = [($request->subject === 'order' ? 'order_delivery_date' : 'po_ex_fty') => $request->date];
+            $table = $request->subject === 'order' ? 'mr_order_entry' : 'mr_purchase_order';
+            $idField = $request->subject === 'order' ? 'order_id' : 'po_id';
+            $updated = DB::table($table)
+                ->where($idField, $request->id)
+                ->update($commonData);
+            $data = [
+                'status' => $updated ? 'success' : 'error',
+                'message' => $updated ? 'Updated successfully' : 'Failed to update!'
+            ];
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
     }
 
     public function buyerPaymentOverdue()
@@ -1092,7 +1217,7 @@ class DashboardController extends Controller
                     ->leftJoin('mr_country as des', 'e.country_id', '=', 'des.cnt_id')
 
                     ->select( 'f.file_no as fno','h.hr_unit_short_name as unit_name','e.id','e.invoice_no as invno',
-                    'e.invoice_date as invdt','mr_buyer.b_shortname as buyer','mr_buyer.b_id',
+                    'e.invoice_date as invdt','mr_buyer.b_shortname as buyer','mr_buyer.b_id','e.statement_date',
                     DB::raw("(CASE WHEN COALESCE(b.short_code,leanb.short_code)='DBL' THEN 'DBM' WHEN COALESCE(b.short_code,leanb.short_code)='HSBC' THEN 'HBC' ELSE COALESCE(b.short_code,leanb.short_code) END) as bnk"),
                     DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),'e.ex_factory_date as exp_fty_date','e.bl_date as bl_date',
                     'e.bank_sub_date as bsd','po.po_no','epo.unit_price',
@@ -1134,6 +1259,7 @@ class DashboardController extends Controller
                 $invoice->bsd = $invData->bsd;
                 $invoice->cnt_name = $invData->cnt_name;
                 $invoice->expected_dt = $invData->expected_dt;
+                $invoice->statement_date = $invData->statement_date;
                 $invoice->po_list = $i->map(function($p){
                     return collect($p)->only(['po_no','unit_price','qty','po_value','order_code','stl_no'])->all();
                 })->values()->all();

@@ -15,7 +15,7 @@
                                 <label for="unit_id">Unit</label>
                             </div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-2">
                             <div class="form-group has-float-label">
                                 <v-select multiple
                                     :options="attributes.banks"
@@ -45,6 +45,12 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="col-md-2">
+                            <div class="form-group has-float-label">
+                                <input type="text" id="journal_code" v-model="options.filter.journal_code" class="form-control">
+                                <label for="journal_code">Journal No</label>
+                            </div>
+                        </div>
                     </div>
                     <div class="row mt-3 filter-form-custom-container">
                         <div class="col-md-2">
@@ -57,6 +63,18 @@
                             <div class="form-group has-float-label">
                                 <input type="text" id="cheque_amount" v-model="options.filter.cheque_amount" class="form-control">
                                 <label for="cheque_amount">Cheque Amount</label>
+                            </div>
+                        </div>
+                        <div class="col-md-1 pr-0">
+                            <div class="form-group has-float-label">
+                                <input type="text" id="tax_amount" v-model="options.filter.tax_amount" class="form-control">
+                                <label for="tax_amount">Tax Amount</label>
+                            </div>
+                        </div>
+                        <div class="col-md-1 pr-0">
+                            <div class="form-group has-float-label">
+                                <input type="text" id="vat_amount" v-model="options.filter.vat_amount" class="form-control">
+                                <label for="vat_amount">VAT Amount</label>
                             </div>
                         </div>
                         <div class="col-md-2">
@@ -172,7 +190,12 @@
                                                            {{ row.creator.name }}
                                                         </template>
                                                         <template v-else-if="column.key === 'is_journal'">
-                                                            <a class="text-primary" @click="journalView(row.entry)" v-if="row.is_journal == 1">{{ row.entry ? row.entry.code : '' }}</a>
+                                                            <a v-if="row.entry_id" class="text-primary" @click="journalView(row.entry.id)">{{ row.entry.code }}</a>
+                                                            <template v-else>
+                                                                <label v-for="(jc, jci) in JSON.parse(row.json_journal)" :key="jci">
+                                                                    <a class="text-primary" @click="journalView(jc.entry_id)">{{ jc.code }}</a>, &nbsp;&nbsp;
+                                                                </label>
+                                                            </template>                                                            
                                                         </template>
                                                         <template v-else-if="column.key === 'created_at'">
                                                            {{ dateFormat(row.created_at) }}
@@ -597,7 +620,7 @@
         </div>
         <!-- End :: All Approval/Reject Modal -->
 
-        <PaymentJournal v-if="paymentJournalModal" :item="journal_data" :vat_tax="vat_tax_journal_data" @hideModal="paymentJournalModal = false" />
+        <PaymentJournal v-if="paymentJournalModal" :item="journal_data" :entry_ids="entry_ids" :vat_tax="vat_tax_journal_data" @hideModal="paymentJournalModal = false" />
     </div>
 </template>
 
@@ -624,6 +647,7 @@ export default {
             paymentJournalModal:false,
             journal_data:{},
             vat_tax_journal_data:{},
+            entry_ids: [],
 
             damage_reason:'',
             modalType:'Print',
@@ -784,9 +808,8 @@ export default {
                         key: "is_journal",
                         isVisible: true,
                         orderable: false,
-                        textAlign:'center'
+                        textAlign:'left'
                     },
-
                     {
                         title: "Action",
                         type: "action",
@@ -885,6 +908,15 @@ export default {
         "options.filter.narration": function () {
             this.getListData();
         },
+        "options.filter.tax_amount": function () {
+            this.getListData();
+        },
+        "options.filter.vat_amount": function () {
+            this.getListData();
+        },
+        "options.filter.journal_code": function () {
+            this.getListData();
+        },
         "options.filter.to_date": function () {
             if (this.options.filter.from_date && this.options.filter.to_date) {
                 if (Date.parse(this.options.filter.from_date) > Date.parse(this.options.filter.to_date)) {
@@ -910,10 +942,10 @@ export default {
 
     methods: {
         journalView(data){
-            this.journal_data = data;
+            this.entry_ids = [data];
             this.vat_tax_journal_data = 0;
             this.paymentJournalModal = true;
-            console.log(this.journal_data+', '+this.vat_tax_journal_data+', '+this.paymentJournalModal);
+            this.journal_data = data;
         },
         getChequeNumber(){
             this.cheque_number = "<i class='fa fa-spin fa-spinner'></i>";

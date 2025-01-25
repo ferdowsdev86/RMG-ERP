@@ -84,7 +84,13 @@
                                                     </th>
                                                     <th class="text-center table-title" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index">
                                                         <template v-if="column.orderable && index == 1">
-                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.order_code" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                            <v-select v-model="options.filter.unit_id"
+                                                                :options="Object.values(attributes.units)"
+                                                                label="hr_unit_short_name"
+                                                                :reduce="(u) => u.hr_unit_id" id="unit_id"
+                                                                placeholder="Unit"
+                                                                style="font-weight: normal;color: #758489;width: 100px;height: 39px;padding: 0;">
+                                                            </v-select>
                                                             <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
                                                             </span>
@@ -96,7 +102,7 @@
                                                             </span>
                                                         </template>
                                                         <template v-else-if="column.orderable && index == 2">
-                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.b_name" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.order_code" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
                                                             <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
                                                             </span>
@@ -108,7 +114,7 @@
                                                             </span>
                                                         </template>
                                                         <template v-else-if="column.orderable && index == 3">
-                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.stl_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.b_name" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
                                                             <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
                                                             </span>
@@ -120,7 +126,7 @@
                                                             </span>
                                                         </template>
                                                         <template v-else-if="column.orderable && index == 4">
-                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.order_qty" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.stl_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
                                                             <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
                                                             </span>
@@ -132,6 +138,18 @@
                                                             </span>
                                                         </template>
                                                         <template v-else-if="column.orderable && index == 5">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.order_qty" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                            <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                                &#8595;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                                &#8593;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
+                                                                &#8593; &#8595;
+                                                            </span>
+                                                        </template>
+                                                        <template v-else-if="column.orderable && index == 6">
                                                             <input type="text" name="filter" id="filter_category" v-model="options.filter.clr_name" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
                                                             <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
@@ -143,7 +161,7 @@
                                                                 &#8593; &#8595;
                                                             </span>
                                                         </template>
-                                                        <template v-else-if="column.orderable && index == 8">
+                                                        <template v-else-if="column.orderable && index == 9">
                                                             <v-select v-model="options.filter.cut_status"
                                                                 :options="cut_status"
                                                                 label="key"
@@ -316,6 +334,14 @@
                             textAlign: "center",
                         },
                         {
+                            title: "Unit",
+                            type: "text",
+                            key: "unit",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
+                        {
                             title: "Order",
                             type: "text",
                             key: "order_code",
@@ -401,6 +427,7 @@
                         stl_no: "",
                         order_qty: "",
                         clr_name: "",
+                        unit_id:'',
                     },
                 },
                 tableData: [],
@@ -422,6 +449,9 @@
                 this.getListData();
             },
             "options.filter.order_code": function () {
+                this.getListData();
+            },
+            "options.filter.unit_id": function () {
                 this.getListData();
             },
             "options.filter.b_name": function () {

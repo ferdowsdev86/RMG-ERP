@@ -184,10 +184,10 @@ class PIController extends Controller
             ->get();
 
         $supplier_texes = DB::table('mr_tex_count')
-            ->select('id', 'supplier_id', 'tex_name', 'length', 'price', DB::raw("'' as brand"),
+            ->select('id','tex_type', 'supplier_id', 'tex_name', 'length', 'price', DB::raw("'' as brand"),
                 DB::raw("'' as unit_consumption"), DB::raw("'0' as req_qty"), DB::raw("'0' as booking_qty"),
                 DB::raw("'0' as booking_price"), DB::raw("'' as price_difference"), DB::raw("'0' as total_value"))
-            ->where('supplier_id', $pi_master->mr_supplier_sup_id)
+            ->where([['supplier_id',$pi_master->mr_supplier_sup_id],['b_id',$pi_master->mr_buyer_b_id]])
             ->get();
 
         $pi_size_details = DB::table('cm_pi_size_details as sd')
@@ -281,11 +281,11 @@ class PIController extends Controller
                     })->values();
                 } elseif ($q->item_name == 'Thread' || $q->item_name == 'D-CORE') {
                     $details = collect([]);
-
+                    $supTexes = collect($supplier_texes)->where('tex_type',$q->item_name);
                     $size_details = isset($pi_size_details[$q->id]) ? $pi_size_details[$q->id] : [];
                     $with_color = collect($size_details)->where('clr_id', '<>', 0);
                     if (count($with_color) > 0) {
-                        $with_color = collect($with_color)->groupBy('clr_id')->map(function ($q) use ($supplier_texes,$pi_master) {
+                        $with_color = collect($with_color)->groupBy('clr_id')->map(function ($q) use ($supTexes,$pi_master) {
                             $sd = (object)[];
                             $sd->clr_id = collect($q)->first()->clr_id;
                             $sd->clr_name = collect($q)->first()->clr_name;
@@ -295,13 +295,14 @@ class PIController extends Controller
                                 $sd->shades = collect($q)->map(function ($sd) {
                                     $sd->shade_text = $sd->shade_id . '_' . $sd->remarks;
                                     return $sd;
-                                })->groupBy('shade_text')->map(function ($sd) use ($supplier_texes) {
+                                })->groupBy('shade_text')->map(function ($sd) use ($supTexes) {
                                     $shade = (object)[];
                                     $shade->shade_id = collect($sd)->first()->shade_id;
                                     $shade->shade_name = collect($sd)->first()->shade_name;
                                     $shade->remarks = collect($sd)->first()->remarks;
-                                    if (count($supplier_texes) > 0) {
-                                        foreach ($supplier_texes as $index => $tex) {
+
+                                    if (count($supTexes) > 0) {
+                                        foreach ($supTexes as $index => $tex) {
                                             $pi_tex = collect($sd)->where('tex_id', $tex->id)->first();
 
                                             $t = (object)[];
@@ -332,7 +333,7 @@ class PIController extends Controller
 
                     $without_color = collect($size_details)->where('clr_id', 0);
                     if (count($without_color) > 0) {
-                        $without_color = collect($without_color)->groupBy('garment_qty')->map(function ($q) use ($supplier_texes,$pi_master) {
+                        $without_color = collect($without_color)->groupBy('garment_qty')->map(function ($q) use ($supTexes,$pi_master) {
                             $sd = (object)[];
                             $sd->clr_id = '';
                             $sd->clr_name = '';
@@ -342,13 +343,13 @@ class PIController extends Controller
                                 $sd->shades = collect($q)->map(function ($sd) {
                                     $sd->shade_text = $sd->shade_id . '_' . $sd->remarks;
                                     return $sd;
-                                })->groupBy('shade_text')->map(function ($sd) use ($supplier_texes) {
+                                })->groupBy('shade_text')->map(function ($sd) use ($supTexes) {
                                     $shade = (object)[];
                                     $shade->shade_id = collect($sd)->first()->shade_id;
                                     $shade->shade_name = collect($sd)->first()->shade_name;
                                     $shade->remarks = collect($sd)->first()->remarks;
-                                    if (count($supplier_texes) > 0) {
-                                        foreach ($supplier_texes as $index => $tex) {
+                                    if (count($supTexes) > 0) {
+                                        foreach ($supTexes as $index => $tex) {
                                             $pi_tex = collect($sd)->where('tex_id', $tex->id)->first();
 
                                             $t = (object)[];

@@ -888,6 +888,12 @@ class RollUpdateController extends Controller
 
             $piIds = collect($orderInfo)->pluck('pi_id')->unique()->values();
             $itemIds = collect($orderInfo)->pluck('item_id')->unique()->values();
+            $stlIds = collect($getOrder)->pluck('stl_id')->unique()->values();
+            $stlColors = DB::table('mr_style_color')
+                ->select('stl_id', 'clr_id')
+                ->whereIn('stl_id', $stlIds)
+                ->get()
+                ->groupBy('stl_id', true);
 
             $pi = DB::table('cm_pi_master as p')
                 ->select(
@@ -909,11 +915,12 @@ class RollUpdateController extends Controller
                 ->whereIn('pd.order_id', $ordIds)
                 ->get();
             $orderWisePi = collect($pi)->groupBy('order_id', true);
-
-            $orderPoData = collect($getOrder)->map(function ($order) use ($getPO, $orderWisePi, $getColor, $pi) {
+            $orderPoData = collect($getOrder)->map(function ($order) use ($getPO, $orderWisePi, $getColor, $pi, $stlColors) {
                 $poData = $getPO[$order->order_id] ?? '';
-                $piData = $orderWisePi->get($order->order_id, collect());
+                $ordPiData = $orderWisePi->get($order->order_id, collect());
+                $piData = collect($ordPiData)->whereNotIn('clr_id', [0,'']);
                 if ($poData == '') {
+                    $piClr = collect($piData)->pluck('clr_id')->unique()->values();
                     $order->clr_data = collect($piData)->groupBy('clr_id', true)
                         ->map(function ($c) use ($getColor) {
                             $clr = (object)[];
@@ -926,6 +933,31 @@ class RollUpdateController extends Controller
                             $clr->consumption = $c->where('consumption', '>', 0)->avg('consumption') ?? 0;
                             return $clr;
                         })->values();
+                    $stlClrData = $stlColors[$order->stl_id]??null;
+                    if(count($piClr) > 0 && $stlClrData != null){
+                        $stlClrData = collect($stlClrData)->whereNotIn('clr_id', $piClr);
+                    }
+                    
+                    if($stlClrData != null){
+                        // $order->clr_data = collect($stlClrData)->groupBy('clr_id', true)
+                        $styleClrData = collect($stlClrData)->groupBy('clr_id', true)
+                            ->map(function ($c) use ($getColor, $order, $pi, $ordPiData) {
+                                $clr = (object)[];
+                                $clr->clr_id = $c->first()->clr_id;
+                                $clr->clr_name = $getColor[$clr->clr_id]->clr_name ?? null;
+                                $clr->clr_addt_name = $getColor[$clr->clr_id]->clr_addt_name ?? null;
+                                $clr->color = $clr->clr_name;
+                                $clr->clr_name = $clr->clr_name . ' - ' . $clr->clr_addt_name;
+                                $clr->clr_qty = $order->order_qty ?? 0;
+                                $clr->consumption = collect($ordPiData)->max('consumption') ?? collect($pi)->max('consumption');
+                                return $clr;
+                            })->values();
+                        if(count($order->clr_data) > 0 && count($styleClrData) > 0){
+                            $order->clr_data = collect($order->clr_data)->merge($styleClrData);
+                        }else{
+                            $order->clr_data = $styleClrData;
+                        }
+                    }
                 } else {
                     $clrPidata = collect($piData)->pluck('consumption', 'clr_id');
                     $clrFirstCon = collect($piData)->max('consumption') ?? collect($pi)->max('consumption');
@@ -953,7 +985,7 @@ class RollUpdateController extends Controller
                 $order->clr_qty = $order->clr_data->sum('clr_qty') ?? 0;
                 return $order;
             })->keyBy('order_id');
-
+            
             // Retrieve order IDs and related data
             $getOrdIds = $rolls->pluck('order_id')->unique();
             $getArticle = article_by_id();

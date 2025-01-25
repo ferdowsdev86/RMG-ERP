@@ -14,8 +14,9 @@
                         </div>
                     </div>
                     <SixMonthReceivedPaid  v-if="permission.six_month_received_paid" />
-                    <POShipmentDateFailed v-if="permission.shipment_date_failed" />
                     <PaymentOverDue v-if="permission.payment_overdue" />
+                    <POShipmentDateFailed v-if="permission.shipment_date_failed" :action_perform="permission.action_perform" />
+
                 </div>
             </div>
         </div>

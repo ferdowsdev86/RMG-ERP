@@ -61,272 +61,277 @@
                 </div>
             </div>
             <div class='row'>
-                <table class="table table-bordered table-fixed table-head table-quick" :id="`itemList-${singleBom.id}-${index}`">
+                <div class="col-md-12 table-responsive">
+                    <table class="table table-bordered table-fixed table-head table-quick" :id="`itemList-${singleBom.id}-${index}`">
 
-                    <tbody class="xyz-body" v-for="(orderDeta, k) in singleBom.orderDetails" style="position:relative;">
-                    <tr class="active">
-                        <td class="sticky-heading table-warning" style="width:200px;">
-                            <v-select v-model="singleBom.brand" :options="thread_brands" label="name"
-                                      :reduce="(brand) => brand.id" @input="setTexBrand(singleBom,orderDeta)"
-                                      placeholder="Choose Brand..." :id="`item-thread-brand-${singleBom.id}-${index}-${k}`"
-                                      style="width:200px;background:white;">
+                        <tbody class="xyz-body" v-for="(orderDeta, k) in singleBom.orderDetails" style="position:relative;">
+                        <tr class="active">
+                            <td class="sticky-heading table-warning" style="width:200px;">
+                                <v-select v-model="singleBom.brand" :options="thread_brands" @open="fetchBrands()" label="name"
+                                        :reduce="(brand) => brand.id" @input="setTexBrand(singleBom,orderDeta)"
+                                        placeholder="Choose Brand..." :id="`item-thread-brand-${singleBom.id}-${index}-${k}`"
+                                        style="width:200px;background:white;">
 
-                            </v-select>
-                        </td>
-                        <td class="text-center">
-                            <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title=""
-                               data-original-title="Total Garments Quantity"> {{ parseInt(singleBom.garments_qty) }}</a>
-                        </td>
-                        <td></td>
-                        <td></td>
-                        <td class="text-center sticky-heading"
-                            :colspan="singleBom.orderDetails[0].orderPo[0].totalTexCount">
-                            <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title=""
-                               data-original-title="Unit Consumption">
-                                {{ parseFloat(singleBom.consumption) + parseFloat(singleBom.extra_qty) }}</a>
-                        </td>
-                        <td class="text-center sticky-heading"></td>
+                                </v-select>
+                            </td>
+                            <td class="text-center">
+                                <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title=""
+                                data-original-title="Total Garments Quantity"> {{ parseInt(singleBom.garments_qty) }}</a>
+                            </td>
+                            <td></td>
+                            <td></td>
+                            <td class="text-center sticky-heading"
+                                :colspan="singleBom.orderDetails[0].orderPo[0].totalTexCount">
+                                <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title=""
+                                data-original-title="Unit Consumption">
+                                    {{ parseFloat(singleBom.consumption) + parseFloat(singleBom.extra_qty) }}</a>
+                            </td>
+                            <td class="text-center sticky-heading"></td>
 
-                    </tr>
-                    <tr class="bg-primary">
-                        <td class="text-center font-weight-bold sticky-heading">Color</td>
-                        <td class="text-center font-weight-bold sticky-heading" style="width:110px;">Garment Qty</td>
-                        <td class="text-center font-weight-bold sticky-heading">Shade</td>
-                        <td class="text-center font-weight-bold sticky-heading" style="width:150px;">Remarks</td>
-                        <td class="text-center font-weight-bold sticky-heading"
-                            :colspan="singleBom.orderDetails[0].orderPo[0].totalTexCount">Tex
-                        </td>
-                        <td class="text-center font-weight-bold sticky-heading">Total Value</td>
-                    </tr>
+                        </tr>
+                        <tr class="bg-primary">
+                            <td class="text-center font-weight-bold sticky-heading">Color</td>
+                            <td class="text-center font-weight-bold sticky-heading" style="width:110px;">Garment Qty</td>
+                            <td class="text-center font-weight-bold sticky-heading">Shade</td>
+                            <td class="text-center font-weight-bold sticky-heading" style="width:150px;">Remarks</td>
+                            <td class="text-center font-weight-bold sticky-heading"
+                                :colspan="singleBom.orderDetails[0].orderPo[0].totalTexCount">Tex
+                            </td>
+                            <td class="text-center font-weight-bold sticky-heading">Total Value</td>
+                        </tr>
 
-                    <template v-for="(d, dIndx) in orderDeta.orderPo">
-                        <template v-if="d.checked">
-                            <template v-for="(s, sIndx) in d.shades">
-                                <tr v-for="(m, mIndx) in texCountArray">
-                                    <td v-if="sIndx == 0 && mIndx == 0" :rowspan="Object.values(d.shades).length * 2">
-                                        <p v-if="d.color_name">
-                                            <span v-if="fields.buyer_id === '68'">{{ d.color_name }} | {{ d.remarks }} | {{
-                                                    d.additional_color
-                                                }}</span>
-                                            <span v-else>{{ d.color_name }}</span>
-                                        </p>
-                                        <p v-else>
-                                            <a data-toggle="tooltip" data-placement="top" title=""
-                                               data-original-title="Remove" @click="removeRow(singleBom,index,dIndx)">
-                                                <i class="fa fa-minus-square text-danger"
-                                                   style="float:left;font-size:20px;"></i>
-                                            </a>
-                                        </p>
-
-                                    </td>
-                                    <td v-if="sIndx == 0 && mIndx == 0" :rowspan="Object.values(d.shades).length * 2"
-                                        class="text-center" :class="d.qty ? 'table-warning' : 'table-danger'">
-                                        <input type="text" v-model="d.qty" class="form-control text-center bg-white"
-                                               :id="`garment_qty_${dIndx}`" style="width:100px;"
-                                               @input="threadGarmentQty(singleBom,d,orderDeta)">
-                                    </td>
-                                    <td :class="s.shade_id ? 'table-warning' : 'table-danger'" v-if="mIndx == 0"
-                                        :rowspan="texCountArray.length"
-                                        style="position:relative;padding-left:25px;width:170px;">
-                                        <a v-if="parseInt(sIndx) === 0" data-toggle="tooltip" data-placement="top"
-                                           title="" data-original-title="Add More Shade"
-                                           @click="addMoreShade(singleBom,d)">
-                                            <i class="fa fa-plus-circle text-success add-more-icon"></i>
-                                        </a>
-                                        <a v-if="parseInt(sIndx) !== 0" data-toggle="tooltip" data-placement="top"
-                                           title="" data-original-title="Remove" @click="removeShade(d,sIndx)">
-                                            <i class="fa fa-minus-circle text-danger add-more-icon"></i>
-                                        </a>
-                                        <v-select v-model="s.shade_id" :disabled="!d.qty" :options="shades"
-                                                  @input="d.clr_id ? getShadeTexPreviousConsumption(singleBom,d,s) : getAdditionalShadeTexPreviousConsumption(singleBom, index,d,s)"
-                                                  label="shade_name" :reduce="shade => shade.id"
-                                                  placeholder="Choose Shade..." :id="`item-thread-shade-${singleBom.id}-${index}-${dIndx}`"
-                                                  style="width:150px;background:white;">
-
-                                        </v-select>
-                                    </td>
-                                    <td v-if="mIndx == 0" :rowspan="texCountArray.length">
-                                        <input type="text" v-model="s.remarks" class="form-control text-left bg-white"
-                                               :id="`remarks_${singleBom.id}-${index}-${k}`" style="width:150px;">
-                                    </td>
-                                    <template v-if="mIndx == 0">
-                                        <template v-for="(t, tIndx) in s.tex">
-                                            <td class="text-center tex-head">
+                        <template v-for="(d, dIndx) in orderDeta.orderPo">
+                            <template v-if="d.checked">
+                                <template v-for="(s, sIndx) in d.shades">
+                                    <tr v-for="(m, mIndx) in texCountArray">
+                                        <td v-if="sIndx == 0 && mIndx == 0" :rowspan="Object.values(d.shades).length * 2">
+                                            <p v-if="d.color_name">
+                                                <span v-if="fields.buyer_id === '68'">{{ d.color_name }} | {{ d.remarks }} | {{
+                                                        d.additional_color
+                                                    }}</span>
+                                                <span v-else>{{ d.color_name }}</span>
+                                            </p>
+                                            <p v-else>
                                                 <a data-toggle="tooltip" data-placement="top" title=""
-                                                   :data-original-title="`Brand: ${t.brand ? t.brand : ''}, Length: ${t.length}, Consumption: ${t.unit_consumption ? t.unit_consumption : 0}, Price: ${t.price}, Total Value: ${t.total_value ? t.total_value : 0}`">{{
-                                                        t.tex_name
-                                                    }}</a>
-                                            </td>
+                                                data-original-title="Remove" @click="removeRow(singleBom,index,dIndx)">
+                                                    <i class="fa fa-minus-square text-danger"
+                                                    style="float:left;font-size:20px;"></i>
+                                                </a>
+                                            </p>
+
+                                        </td>
+                                        <td v-if="sIndx == 0 && mIndx == 0" :rowspan="Object.values(d.shades).length * 2"
+                                            class="text-center" :class="d.qty ? 'table-warning' : 'table-danger'">
+                                            <input type="text" v-model="d.qty" class="form-control text-center bg-white"
+                                                :id="`garment_qty_${dIndx}`" style="width:100px;"
+                                                @input="threadGarmentQty(singleBom,d,orderDeta)">
+                                        </td>
+                                        <td :class="s.shade_id ? 'table-warning' : 'table-danger'" v-if="mIndx == 0"
+                                            :rowspan="texCountArray.length"
+                                            style="position:relative;padding-left:25px;width:170px;">
+                                            <a v-if="parseInt(sIndx) === 0" data-toggle="tooltip" data-placement="top"
+                                            title="" data-original-title="Add More Shade"
+                                            @click="addMoreShade(singleBom,d)">
+                                                <i class="fa fa-plus-circle text-success add-more-icon"></i>
+                                            </a>
+                                            <a v-if="parseInt(sIndx) !== 0" data-toggle="tooltip" data-placement="top"
+                                            title="" data-original-title="Remove" @click="removeShade(d,sIndx)">
+                                                <i class="fa fa-minus-circle text-danger add-more-icon"></i>
+                                            </a>
+                                            <v-select v-model="s.shade_id" :disabled="!d.qty" :options="shades" @open="fetchShades"
+                                                    @input="d.clr_id ? getShadeTexPreviousConsumption(singleBom,d,s) : getAdditionalShadeTexPreviousConsumption(singleBom, index,d,s)"
+                                                    label="shade_name" :reduce="shade => shade.id"
+                                                    placeholder="Choose Shade..." :id="`item-thread-shade-${singleBom.id}-${index}-${dIndx}`"
+                                                    style="width:150px;background:white;">
+
+                                            </v-select>
+                                        </td>
+                                        <td v-if="mIndx == 0" :rowspan="texCountArray.length">
+                                            <input type="text" v-model="s.remarks" class="form-control text-left bg-white"
+                                                :id="`remarks_${singleBom.id}-${index}-${k}`" style="width:150px;">
+                                        </td>
+                                        <template v-if="mIndx == 0">
+                                            <template v-for="(t, tIndx) in s.tex">
+                                                <td class="text-center tex-head">
+                                                    <a data-toggle="tooltip" data-placement="top" title=""
+                                                    :data-original-title="`Brand: ${t.brand ? thread_brands.find(tb => parseInt(tb.id) === parseInt(t.brand))?.name : ''}, Length: ${t.length}, Consumption: ${t.unit_consumption ? t.unit_consumption : 0}, Price: ${t.price}, Total Value: ${t.total_value ? t.total_value : 0}`">{{
+                                                            t.tex_name
+                                                        }}</a>
+                                                </td>
+                                            </template>
                                         </template>
-                                    </template>
-                                    <template v-if="mIndx == 1">
+                                        <template v-if="mIndx == 1">
 
-                                        <td v-for="(t, tIndx) in s.tex"
-                                            class="tax-input text-center tooltip-wrapper"
-                                            :id="`style-${index}-${k}-${dIndx}-${sIndx}-${tIndx}`"
-                                            style="position:relative;cursor:pointer;">
-                                            <!-- <button type="button" hidden=""
-                                                    :id="`modal-btn-${index}-${k}-${dIndx}-${sIndx}-${tIndx}`"
-                                                    class="btn btn-primary" data-toggle="modal"
-                                                    :data-target="`#tax-modal-${index}-${k}-${dIndx}-${sIndx}-${tIndx}`">
-                                            </button> -->
-                                            <div class="modal fade"
-                                                 :id="`tax-modal-${index}-${k}-${dIndx}-${sIndx}-${tIndx}`"
-                                                 data-backdrop="static" data-keyboard="false" tabindex="-1"
-                                                 :aria-labelledby="`staticBackdropLabel-${index}-${k}-${dIndx}-${sIndx}-${tIndx}`" aria-hidden="true">
-                                                <div class="modal-dialog" style="min-width: 65%">
-                                                    <div class="modal-content">
-                                                        <button hidden="" type="button" class="modal-close"
-                                                                data-dismiss="modal" aria-label="Close">x
-                                                        </button>
-                                                        <div class="col-md-12 tex-modal">
+                                            <td v-for="(t, tIndx) in s.tex"
+                                                class="tax-input text-center tooltip-wrapper"
+                                                :id="`style-${index}-${k}-${dIndx}-${sIndx}-${tIndx}`"
+                                                style="position:relative;cursor:pointer;">
+                                                <!-- <button type="button" hidden=""
+                                                        :id="`modal-btn-${index}-${k}-${dIndx}-${sIndx}-${tIndx}`"
+                                                        class="btn btn-primary" data-toggle="modal"
+                                                        :data-target="`#tax-modal-${index}-${k}-${dIndx}-${sIndx}-${tIndx}`">
+                                                </button> -->
+                                                <div class="modal fade"
+                                                    :id="`tax-modal-${index}-${k}-${dIndx}-${sIndx}-${tIndx}`"
+                                                    data-backdrop="static" data-keyboard="false" tabindex="-1"
+                                                    :aria-labelledby="`staticBackdropLabel-${index}-${k}-${dIndx}-${sIndx}-${tIndx}`" aria-hidden="true">
+                                                    <div class="modal-dialog" style="min-width: 65%">
+                                                        <div class="modal-content">
+                                                            <button hidden="" type="button" class="modal-close"
+                                                                    data-dismiss="modal" aria-label="Close">x
+                                                            </button>
+                                                            <div class="col-md-12 tex-modal">
 
-                                                            <div class="row p-2">
-                                                                <div class="col-md-12 text-center p-2 mb-3"
-                                                                     style="border-bottom:1px solid #eee;">
-                                                                    <b>Tex: {{ t.tex_name }}</b>
-                                                                </div>
-                                                                <div class="col-md-12 px-0">
-                                                                    <table class="table table-bordered">
-                                                                        <tbody>
-                                                                        <tr class="bg-primary">
-                                                                            <td class="text-center"
-                                                                                style="width:200px;">Brand
-                                                                            </td>
-                                                                            <td class="text-center">Length</td>
-                                                                            <td class="text-center"
-                                                                                style="width:170px;">
-                                                                                Consumption (Meter)
-                                                                            </td>
-                                                                            <td class="text-center">Unit Price</td>
-                                                                            <td class="text-center"
-                                                                                style="width:115px;">Cone
-                                                                                Quantity
-                                                                            </td>
-                                                                            <td class="text-center"
-                                                                                style="width:100px;">Total
-                                                                                Value
-                                                                            </td>
-                                                                        </tr>
-                                                                        <tr>
-                                                                            <td class="text-center"
-                                                                                :class="t.brand ? 'table-warning' : 'table-danger'">
-                                                                                <v-select v-model="t.brand"
-                                                                                          :options="thread_brands"
-                                                                                          label="name"
-                                                                                          :reduce="(_brand) => _brand.id"
-                                                                                          placeholder="Choose Brand..."
-                                                                                          :id="`item-thread-brand-${singleBom.id}-${index}-${tIndx}`"
-                                                                                          class="bg-white">
+                                                                <div class="row p-2">
+                                                                    <div class="col-md-12 text-center p-2 mb-3"
+                                                                        style="border-bottom:1px solid #eee;">
+                                                                        <b>Tex: {{ t.tex_name }}</b>
+                                                                    </div>
+                                                                    <div class="col-md-12 font-weight-bold alert alert-danger" role="alert" v-if="alert_msg" style="border-radius: 5px !important;">
+                                                                        <i class="fa fa-exclamation-circle fa-2x mr-2" aria-hidden="true"></i> {{ alert_msg }}
+                                                                    </div>
+                                                                    <div class="col-md-12 px-0">
+                                                                        <table class="table table-bordered">
+                                                                            <tbody>
+                                                                            <tr class="bg-primary">
+                                                                                <td class="text-center"
+                                                                                    style="width:200px;">Brand
+                                                                                </td>
+                                                                                <td class="text-center">Length</td>
+                                                                                <td class="text-center"
+                                                                                    style="width:170px;">
+                                                                                    Consumption (Meter)
+                                                                                </td>
+                                                                                <td class="text-center">Unit Price</td>
+                                                                                <td class="text-center"
+                                                                                    style="width:115px;">Cone
+                                                                                    Quantity
+                                                                                </td>
+                                                                                <td class="text-center"
+                                                                                    style="width:100px;">Total
+                                                                                    Value
+                                                                                </td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-center"
+                                                                                    :class="t.brand ? 'table-warning' : 'table-danger'">
+                                                                                    <v-select v-model="t.brand"
+                                                                                            :options="thread_brands"  @open="fetchBrands()"
+                                                                                            label="name"
+                                                                                            :reduce="(_brand) => _brand.id"
+                                                                                            placeholder="Choose Brand..."
+                                                                                            :id="`item-thread-brand-${singleBom.id}-${index}-${tIndx}`"
+                                                                                            class="bg-white">
 
-                                                                                </v-select>
-                                                                            </td>
-                                                                            <td class="text-center">{{ t.length }}</td>
-                                                                            <td class="text-center"
-                                                                                :class="t.unit_consumption ? 'table-warning' : 'table-danger'">
-                                                                                <input type="text"
-                                                                                       :id="`unit_consumption-${sIndx+tIndx}`"
-                                                                                       v-model="t.unit_consumption"
-                                                                                       @input="unitConsumption(t,d.qty)"
-                                                                                       class="form-control text-right bg-white">
-                                                                            </td>
-                                                                            <td class="text-right"
-                                                                                :class="t.price ? 'table-warning' : 'table-danger'">
-                                                                                <input type="text"
-                                                                                       :id="`price-${sIndx+tIndx}`"
-                                                                                       v-model="t.price"
-                                                                                       @input="conePrice(t,d.qty)"
-                                                                                       class="form-control text-right bg-white">
-                                                                            </td>
-                                                                            <td class="text-right"
-                                                                                :class="t.req_qty ? 'table-warning' : 'table-danger'">
-                                                                                <input type="text"
-                                                                                       :id="`req_qty-${sIndx+tIndx}`"
-                                                                                       v-model="t.req_qty"
-                                                                                       @input="coneConsumption(t,d.qty)"
-                                                                                       class="form-control text-right bg-white">
-                                                                            </td>
-                                                                            <td class="text-right">
-                                                                                {{
-                                                                                    parseFloat(t.total_value).toFixed(2)
-                                                                                }}
-                                                                            </td>
-                                                                        </tr>
-                                                                        </tbody>
-                                                                    </table>
-                                                                </div>
-                                                                <div class="col-md-12">
-                                                                    <div class="form-group text-right">
-                                                                        <button type="button"
-                                                                                class="btn btn-sm btn-danger mr-3"
-                                                                                @click="closeTexModal(t,s,orderDeta)">
-                                                                            Cancel
-                                                                        </button>
-                                                                        <button type="button"
-                                                                                class="btn btn-sm btn-success"
-                                                                                @click="confirmTexData(t,s,d,orderDeta)">
-                                                                            Confirm
-                                                                        </button>
+                                                                                    </v-select>
+                                                                                </td>
+                                                                                <td class="text-center">{{ t.length }}</td>
+                                                                                <td class="text-center"
+                                                                                    :class="t.unit_consumption ? 'table-warning' : 'table-danger'">
+                                                                                    <input type="text"
+                                                                                        :id="`unit_consumption-${sIndx+tIndx}`"
+                                                                                        v-model="t.unit_consumption"
+                                                                                        @input="unitConsumption(singleBom,t,d.qty)"
+                                                                                        class="form-control text-right bg-white">
+                                                                                </td>
+                                                                                <td class="text-right"
+                                                                                    :class="t.price ? 'table-warning' : 'table-danger'">
+                                                                                    <input type="text"
+                                                                                        :id="`price-${sIndx+tIndx}`"
+                                                                                        v-model="t.price"
+                                                                                        @input="conePrice(singleBom,t,d.qty)"
+                                                                                        class="form-control text-right bg-white">
+                                                                                </td>
+                                                                                <td class="text-right"
+                                                                                    :class="t.req_qty ? 'table-warning' : 'table-danger'">
+                                                                                    <input type="text"
+                                                                                        :id="`req_qty-${sIndx+tIndx}`"
+                                                                                        v-model="t.req_qty"
+                                                                                        @input="coneConsumption(singleBom,t,d.qty)"
+                                                                                        class="form-control text-right bg-white">
+                                                                                </td>
+                                                                                <td class="text-right">
+                                                                                    {{
+                                                                                        parseFloat(t.total_value).toFixed(2)
+                                                                                    }}
+                                                                                </td>
+                                                                            </tr>
+                                                                            </tbody>
+                                                                        </table>
+                                                                    </div>
+                                                                    <div class="col-md-12">
+                                                                        <div class="form-group text-right">
+                                                                            <button type="button"
+                                                                                    class="btn btn-sm btn-danger mr-3"
+                                                                                    @click="closeTexModal(t,s,orderDeta)">
+                                                                                Cancel
+                                                                            </button>
+                                                                            <button type="button"
+                                                                                    class="btn btn-sm btn-success"
+                                                                                    @click="confirmTexData(singleBom,t,s,d,orderDeta)">
+                                                                                Confirm
+                                                                            </button>
+                                                                        </div>
                                                                     </div>
                                                                 </div>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
-                                            </div>
-                                            <a class="d-block"
-                                               @click="showTexModal(s,index,k,dIndx,sIndx,tIndx)">{{ t.req_qty }}</a>
+                                                <a class="d-block"
+                                                @click="showTexModal(s,index,k,dIndx,sIndx,tIndx)">{{ t.req_qty }}</a>
+                                            </td>
+                                        </template>
+                                        <!-- <td v-if="mIndx == 0" :rowspan="texCountArray.length" class="text-right">
+                                            {{ parseFloat(s.total_price).toFixed(4) }}
+                                        </td> -->
+                                        <td v-if="mIndx == 0" :rowspan="texCountArray.length" class="text-right">
+                                            {{ parseFloat(s.total_value).toFixed(2) }}
                                         </td>
-                                    </template>
-                                    <!-- <td v-if="mIndx == 0" :rowspan="texCountArray.length" class="text-right">
-                                        {{ parseFloat(s.total_price).toFixed(4) }}
-                                    </td> -->
-                                    <td v-if="mIndx == 0" :rowspan="texCountArray.length" class="text-right">
-                                        {{ parseFloat(s.total_value).toFixed(2) }}
-                                    </td>
-                                </tr>
+                                    </tr>
 
+                                </template>
                             </template>
                         </template>
-                    </template>
-                    <tr class="text-center active">
-                        <td>
-                            <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title=""
-                               data-original-title="Add More" @click="addMoreRow(singleBom,index)">
-                                <i class="fa fa-plus-square text-primary" style="float:left;font-size:20px;"></i>
-                            </a>
-                            <b style="float:right;">Total</b>
-                        </td>
+                        <tr class="text-center active">
+                            <td>
+                                <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title=""
+                                data-original-title="Add More" @click="addMoreRow(singleBom,index)">
+                                    <i class="fa fa-plus-square text-primary" style="float:left;font-size:20px;"></i>
+                                </a>
+                                <b style="float:right;">Total</b>
+                            </td>
 
-                        <td class="text-center">
-                            <a class="font-weight-bold"
-                               :class="parseFloat(singleBom.total_garments_qty) > parseFloat(singleBom.garments_qty) ? 'text-danger' : 'text-dark'"
-                               data-toggle="tooltip" data-placement="top" title=""
-                               data-original-title="Booking Garments Quantity">
-                                {{ parseInt(singleBom.total_garments_qty) }}</a>
-                        </td>
-                        <td></td>
-                        <td></td>
-                        <td class="text-center" :colspan="singleBom.orderDetails[0].orderPo[0].totalTexCount">
-                            <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title=""
-                               data-original-title="Total Booking Cone Quantity">
-                                {{ parseInt(orderDeta.orderBom.total_booking_qty) }}</a>
-                        </td>
+                            <td class="text-center">
+                                <a class="font-weight-bold"
+                                :class="parseFloat(singleBom.total_garments_qty) > parseFloat(singleBom.garments_qty) ? 'text-danger' : 'text-dark'"
+                                data-toggle="tooltip" data-placement="top" title=""
+                                data-original-title="Booking Garments Quantity">
+                                    {{ parseInt(singleBom.total_garments_qty) }}</a>
+                            </td>
+                            <td></td>
+                            <td></td>
+                            <td class="text-center" :colspan="singleBom.orderDetails[0].orderPo[0].totalTexCount">
+                                <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title=""
+                                data-original-title="Total Booking Cone Quantity">
+                                    {{ parseInt(orderDeta.orderBom.total_booking_qty) }}</a>
+                            </td>
 
-                        <!-- <td class="text-right">
-                            <a class="font-weight-bold" :class="parseFloat(orderDeta.orderBom.total_price) < parseFloat(orderDeta.orderBom.total_booking_price) ? 'text-danger' : ' text-dark'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Price" > {{ parseFloat(orderDeta.orderBom.total_booking_price).toFixed(4) }}</a>
-                        </td> -->
-                        <td class="text-right">
-                            <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title=""
-                               data-original-title="Total Booking Value">
-                                {{ parseFloat(orderDeta.orderBom.total_booking_value).toFixed(2) }}</a>
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
+                            <!-- <td class="text-right">
+                                <a class="font-weight-bold" :class="parseFloat(orderDeta.orderBom.total_price) < parseFloat(orderDeta.orderBom.total_booking_price) ? 'text-danger' : ' text-dark'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Price" > {{ parseFloat(orderDeta.orderBom.total_booking_price).toFixed(4) }}</a>
+                            </td> -->
+                            <td class="text-right">
+                                <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title=""
+                                data-original-title="Total Booking Value">
+                                    {{ parseFloat(orderDeta.orderBom.total_booking_value).toFixed(2) }}</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
-        <div class="row pt-5">
+        <div class="row py-5">
             <div class="col-xs-12 col-sm-2 pr0">
                 <div class="form-group has-float-label mb-0">
                     <textarea v-model="bookingInfo.remarks" id="remarks" class="form-control" rows="1"></textarea>
@@ -363,13 +368,26 @@
                     <label for="piDate"> Shipment Date</label>
                 </div>
             </div>
-            <div class='col-sm-2' v-if="typeof fields.supplier_type != 'undefined' && fields.supplier_type == 'Local'">
+            <div class="col-sm-2">
+                <div class="form-group has-float-label has-required mb-0">
+                    <v-select v-model="bookingInfo.notify_unit_id" :options="$parent.attributes.unit" label="hr_unit_short_name"
+                     :reduce="hr_unit_short_name=>hr_unit_short_name.hr_unit_id" placeholder="Choose Unit..." id="notify_unit_id">
+                        <template slot="option.hr_unit_id" slot-scope="option">
+                            <div style="display: flex; align-items: baseline">
+                            <p>{{ option.hr_unit_short_name }}</p>
+                            </div>
+                        </template>
+                    </v-select>
+                    <label for="notify_unit_id">Notify Unit </label>
+                </div>
+            </div>
+            <div class='col-sm-3 pt-3' v-if="typeof fields.supplier_type != 'undefined' && fields.supplier_type == 'Local'">
                 <div class="custom-control custom-checkbox custom-control-inline move-checkbox" >
                     <input type="checkbox" class="custom-control-input" id="auto-pi-create" v-model="fields.auto_pi">
                     <label class="custom-control-label control-labelbox text-red" for="auto-pi-create" style="padding-left:22px;">Generate auto PI & send to store</label>
                 </div>
             </div>
-            <div class="pr0" :class="typeof fields.supplier_type != 'undefined' && fields.supplier_type == 'Local'?'col-sm-12 pull-right':'col-sm-2'">
+            <div class="pr0" :class="typeof fields.supplier_type != 'undefined' && fields.supplier_type == 'Local'?'col-sm-9 pull-right':'col-sm-2'">
                 <div class="submit-invoice invoice-save-btn pull-right">
                     <button type="button" class="btn btn-outline-success" @click="submitForm()"><i
                         class="fa fa-save"></i> Save
@@ -381,6 +399,8 @@
 </template>
 
 <script>
+import axios from 'axios';
+
 export default {
     name: "ThreadComponent",
     props: ['singleBoms', 'shades', 'thread_brands', 'fields'],
@@ -393,13 +413,24 @@ export default {
             garments_qty: 0,
             bookingInfo: {},
             totalGarmentQty: 0,
-            final_total_booking_value: null
+            final_total_booking_value: null,
+            gstar_range:[
+                {min:1,max:500,pct:0.35},
+                {min:501,max:1000,pct:0.25},
+                {min:1001,max:2000,pct:0.22},
+                {min:2001,max:3000,pct:0.20},
+                {min:3001,max:5000,pct:0.18},
+                {min:5001,max:null,pct:0.18},
+            ],
+            alert_msg:null,
+            alert_flag:false
         }
     },
     created() {
         setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
         this.bookingInfo.shipment_date = this.fields.shipment_date;
         this.bookingInfo.remarks = this.fields.remarks;
+
         // this.totalGarmentsQty();
         this.onLoadTotalCalculation();
         if (this.fields.buyer_id === '68') {
@@ -408,6 +439,72 @@ export default {
 
     },
     methods: {
+        async fetchShades()
+        {
+            await
+            axios.post('/merch/thread-library-data',{supplier_id:this.fields.booking_supplier_id,buyer_id:this.fields.buyer_id})
+            .then(response => {
+                const shade_list = Array.isArray(response.data.shades) ? response.data.shades : [];
+                const existingShadeIds = new Set(this.shades.map(shade => shade.id));
+                this.shades.push(...shade_list.filter(shade => !existingShadeIds.has(shade.id)));
+            })
+            .catch(error => {
+                console.error('Error fetching library data:', error);
+            });
+        },
+        async fetchBrands()
+        {
+            await
+            axios.post('/merch/thread-library-data',{supplier_id:this.fields.booking_supplier_id,buyer_id:this.fields.buyer_id})
+            .then(response => {
+                const brand_list = Array.isArray(response.data.thread_brands) ? response.data.thread_brands : [];
+                const existingBrandIds = new Set(this.thread_brands.map(brand => brand.id));
+                this.thread_brands.push(...brand_list.filter(brand => !existingBrandIds.has(brand.id)));
+            })
+            .catch(error => {
+                console.error('Error fetching library data:', error);
+            });
+        },
+        async fetchLibraryData()
+        {
+            this.$parent.btnReloader = true;
+            await
+            axios.post('/merch/thread-library-data',{supplier_id:this.fields.booking_supplier_id,buyer_id:this.fields.buyer_id})
+            .then(response => {
+                const shade_list = Array.isArray(response.data.shades) ? response.data.shades : [];
+                const existingShadeIds = new Set(this.shades.map(shade => shade.id));
+                this.shades.push(...shade_list.filter(shade => !existingShadeIds.has(shade.id)));
+
+                const brand_list = Array.isArray(response.data.thread_brands) ? response.data.thread_brands : [];
+                const existingBrandIds = new Set(this.thread_brands.map(brand => brand.id));
+                this.thread_brands.push(...brand_list.filter(brand => !existingBrandIds.has(brand.id)));
+
+                const texes = response.data.texes || {};
+                this.singleBoms.forEach(singleBom => {
+                    const texCategory = singleBom.item_name === 'Thread' ? 'Thread' : 'D-CORE';
+                    const texList = texes[texCategory] || [];
+                    singleBom.orderDetails.forEach(orderDetail => {
+                        orderDetail.orderPo.forEach(po => {
+                            po.shades.forEach(shade => {
+                                const existingTexIds = new Set(shade.tex.map(tex => tex.id));
+                                shade.tex.push(...texList.filter(tex => !existingTexIds.has(tex.id)));
+                            });
+                            const existingTexCountsIds = new Set(po.texCount.map(tex => tex.id));
+                            po.texCount.push(...texList.filter(tex => !existingTexCountsIds.has(tex.id)));
+                            po.totalTexCount = po.shades[0].tex.length;
+                        });
+
+                    });
+                });
+
+
+
+                this.$parent.btnReloader = false;
+            })
+            .catch(error => {
+                console.error('Error fetching library data:', error);
+            });
+        },
         submitForm() {
             if (this.qtyFlag) {
                 $.notify("Booking garments quantity must less than or equal order garments quantity!", 'error');
@@ -422,6 +519,55 @@ export default {
                         }
                     }
                 }
+
+                if(!this.bookingInfo.notify_unit_id)
+                {
+                    $.notify("Please seelct notify unit", 'error');
+                    flag = 1;
+                }
+
+                this.singleBoms.forEach(singleBom => {
+                    singleBom.orderDetails.forEach(orderDetail => {
+                        orderDetail.orderPo.forEach(po => {
+                            Object.values(po.shades).forEach(shade => {
+
+                                Object.values(shade.tex).forEach(t => {
+                                    if(parseFloat(t.price) > 0 && parseFloat(t.req_qty) > 0)
+                                    {
+                                        let price = 0;
+                                        this.alert_flag = false;
+                                        this.alert_msg = null;
+                                        if(singleBom.uom === 'Cone')
+                                        {
+                                            price = t.price;
+                                            if(parseFloat(price) > parseFloat(singleBom.precost_unit_price))
+                                            {
+                                                this.alert_flag = this.calculateGapPercentage(parseFloat(price), parseFloat(singleBom.precost_unit_price)) > 15  ? true : false;
+                                                this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom}, unit price ${singleBom.precost_unit_price} and ${t.tex_name} current  price ${parseFloat(price)} has a difference` : null;
+                                            }
+
+                                        }else if(singleBom.uom === 'Meter')
+                                        {
+                                            price = parseFloat(t.price)/parseInt(t.length);
+                                            this.alert_flag = this.calculateGapPercentage(parseFloat(price),parseFloat(singleBom.precost_unit_price)) > 15  ? true : false;
+                                            this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom} which may be incorrect beacuse costing unit price ${singleBom.precost_unit_price} and ${t.tex_name} current per ${singleBom.uom} price ${parseFloat(price).toFixed(8)} has a difference` : null;
+                                        }else{
+                                            price = (parseFloat(t.price)/parseInt(t.length)) * parseFloat(t.unit_consumption||0);
+                                            this.alert_flag = this.calculateGapPercentage(parseFloat(price),parseFloat(singleBom.precost_unit_price)) ? true : false;
+                                            this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom} which may be incorrect beacuse costing unit price ${singleBom.precost_unit_price} and ${t.tex_name} current per ${singleBom.uom} price ${parseFloat(price).toFixed(8)} has a difference` : null;
+                                        }
+                                        if(this.alert_flag)
+                                        {
+                                            $.notify(this.alert_msg,'error');
+                                            flag = 1;
+                                        }
+                                    }
+                                });
+                            });
+                        });
+                    });
+                });
+
                 if(flag === 0){
                     this.bookingInfo.totalBookingQty = this.totalBookingQty
                     this.bookingInfo.totalBookingRequireQty = this.totalBookingRequireQty
@@ -429,10 +575,8 @@ export default {
                     this.bookingInfo.singleBoms = this.singleBoms
                     this.bookingInfo.zipper_uom = this.fields.zipper_uom
                     this.$emit("submitForm", this.bookingInfo);
-                }else{
-                    $.notify("Something wrong, please try again", 'error');
                 }
-                
+
             }
 
         },
@@ -737,12 +881,22 @@ export default {
             $('.tooltip').remove();
         },
         showTexModal(s, bomIndx, odIndx, dIndx, sIndx, tIndx) {
-            // this.texModal = '';
+            this.alert_flag = false;
+            this.alert_msg = null;
             if (s.shade_id) {
-                // $(`#modal-btn-${bomIndx}-${odIndx}-${dIndx}-${sIndx}-${tIndx}`).click()
-                $(`#tax-modal-${bomIndx}-${odIndx}-${dIndx}-${sIndx}-${tIndx}`).appendTo("body").modal('show');
-                $('.tax-input').removeClass('bg-yellow')
-                $(`#style-${bomIndx}-${odIndx}-${dIndx}-${sIndx}-${tIndx}`).addClass('bg-yellow')
+                axios.get(`/merch/thread-tex-data/${s.tex[tIndx].id}`)
+                .then(response => {
+                    s.tex[tIndx].tex_name = response.data.tex_name;
+                    s.tex[tIndx].length = response.data.length;
+                    s.tex[tIndx].price = response.data.price;
+                    $(`#tax-modal-${bomIndx}-${odIndx}-${dIndx}-${sIndx}-${tIndx}`).appendTo("body").modal('show');
+                    $('.tax-input').removeClass('bg-yellow');
+                    $(`#style-${bomIndx}-${odIndx}-${dIndx}-${sIndx}-${tIndx}`).addClass('bg-yellow');
+                })
+                .catch(error => {
+                    console.error('Error fetching tex data:', error);
+                });
+
             } else {
                 $.notify("Please select shade first!", 'error');
                 $('.modal-close').click()
@@ -829,26 +983,68 @@ export default {
                 });
                 this.onLoadTotalCalculation();
 
-
             }
         },
-        unitConsumption(t, qty) {
+        calculateGapPercentage(value1, value2) {
+            const largerValue = Math.max(value1, value2);
+            const smallerValue = Math.min(value1, value2);
+            if (largerValue === 0) {
+                return 0;
+            }
+            const gapPercentage = ((largerValue - smallerValue) / largerValue) * 100;
+            return gapPercentage;
+        },
+        priceAlert(singleBom,t)
+        {
+            this.alert_flag = false;
+            this.alert_msg = null;
+            let price = 0;
+            if(singleBom.uom === 'Cone')
+            {
+                price = t.price;
+                if(parseFloat(price) > parseFloat(singleBom.precost_unit_price))
+                {
+                    this.alert_flag = this.calculateGapPercentage(parseFloat(price), parseFloat(singleBom.precost_unit_price)) > 30  ? true : false;
+                    this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom}, unit price ${singleBom.precost_unit_price} and ${t.tex_name} current  price ${parseFloat(price)} has a difference` : null;
+                }
+            }else if(singleBom.uom === 'Meter')
+            {
+                price = parseFloat(t.price)/parseInt(t.length);
+                this.alert_flag = this.calculateGapPercentage(parseFloat(price),parseFloat(singleBom.precost_unit_price)) > 30  ? true : false;
+                this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom} which may be incorrect beacuse costing unit price ${singleBom.precost_unit_price} and current per ${singleBom.uom} price ${parseFloat(price).toFixed(8)} has a difference` : null;
+            }else{
+                price = (parseFloat(t.price)/parseInt(t.length)) * parseFloat(t.unit_consumption||0);
+                this.alert_flag = this.calculateGapPercentage(parseFloat(price),parseFloat(singleBom.precost_unit_price)) > 30 ? true : false;
+                this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom} which may be incorrect beacuse costing unit price ${singleBom.precost_unit_price} and current per ${singleBom.uom} price ${parseFloat(price).toFixed(8)} has a difference` : null;
+            }
+
+        },
+        unitConsumption(singleBom,t, qty) {
             if (isNaN(t.unit_consumption) || parseFloat(t.unit_consumption) < 0) {
                 t.unit_consumption = '';
                 $.notify("Booking consumption must be numeric value and greater than 0!", 'error');
-
             } else {
                 let len = parseInt(t.length);
                 let cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
+                this.alert_flag = false;
+                this.alert_msg = null;
+                if(parseFloat(t.price) > 0)
+                {
+                   this.priceAlert(singleBom,t);
+                }
+
+                if (this.fields.buyer_id === '49') {
+                    qty = qty + 100;
+                    const pct = this.gstar_range.find(r => qty >= r.min && (r.max === null || qty <= r.max))?.pct || 0;
+                    qty = Math.round(qty + (qty * pct));
+                }
                 let bk_qty = (qty * cons) / len;
-                t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
-                // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
+                t.req_qty = bk_qty > 0 && bk_qty < 1 ? 1 : Math.round(bk_qty);
                 t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(2);
-                // console.log(t);
             }
 
         },
-        conePrice(t, qty) {
+        conePrice(singleBom,t, qty) {
             if (isNaN(t.price) || parseFloat(t.price) < 0) {
                 t.price = '';
                 $.notify("Booking cone price must be numeric value and greater than 0!", 'error');
@@ -856,26 +1052,40 @@ export default {
             } else {
                 let len = parseInt(t.length);
                 let cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
+                this.alert_flag = false;
+                this.alert_msg = null;
+                if(parseFloat(t.price) > 0)
+                {
+                    this.priceAlert(singleBom,t);
+                }
                 if (!t.req_qty) {
+                    if (this.fields.buyer_id === '49') {
+                        qty = qty + 100;
+                        const pct = this.gstar_range.find(r => qty >= r.min && (r.max === null || qty <= r.max))?.pct || 0;
+                        qty = Math.round(qty + (qty * pct));
+                    }
                     let bk_qty = (qty * cons) / len;
                     t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
                 }
 
-                // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
-                t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(2);
-                // console.log(t);
+               t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(2);
             }
 
         },
-        coneConsumption(t, qty) {
+        coneConsumption(singleBom,t, qty) {
             if (isNaN(t.req_qty) || parseFloat(t.req_qty) < 0) {
                 t.req_qty = '';
                 $.notify("Booking cone quantity must be numeric value and greater than 0!", 'error');
 
             } else {
-                let len = parseInt(t.length);
-                let cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
-                let bk_qty = Math.round((qty * cons) / len);
+
+                if(parseFloat(t.price) > 0)
+                {
+                    this.priceAlert(singleBom,t);
+                }
+                // let len = parseInt(t.length);
+                // let cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
+                // let bk_qty = Math.round((qty * cons) / len);
                 // t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
                 // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
                 t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(2);
@@ -933,7 +1143,15 @@ export default {
             }, 200);
 
         },
-        confirmTexData(t, s, d, orderDeta) {
+        confirmTexData(singleBom,t, s, d, orderDeta) {
+            if(parseFloat(t.price) > 0)
+            {
+                this.priceAlert(singleBom,t);
+            }
+            if(this.alert_flag)
+            {
+                return;
+            }
             if (t.brand) {
                 if (t.unit_consumption || parseFloat(t.unit_consumption) == 0) {
 
@@ -989,7 +1207,7 @@ export default {
                     //     this.priceFlag = false;
                     setTimeout(() => {
                         this.onLoadTotalCalculation();
-                        $('.modal-close').click()
+                        $('.modal-close').click();
                         $('.tax-input').removeClass('bg-yellow')
                     }, 200);
                     // }
@@ -1000,8 +1218,6 @@ export default {
                 $.notify("Please select brand!", 'error');
 
             }
-
-
         },
         onLoadTotalCalculation() {
             this.totalGarmentQty = 0

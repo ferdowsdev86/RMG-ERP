@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Merch;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\Hr\Unit;
 use App\Models\Merch\BomCosting;
 use App\Models\Merch\BomOtherCosting;
 use App\Models\Merch\MrCommonApproval;
@@ -22,10 +23,11 @@ use App\Models\Merch\StyleSizeGroup;
 use App\Models\Merch\TnaLibrary;
 use App\Notifications\Merch\OrderUnitApprovalNotification;
 use App\Notifications\Merch\PlannerNotification;
+use App\Packages\QueryExtra\QueryExtra;
 use App\Services\Merch\OrderService;
 use App\Services\Merch\StyleService;
-use App\Models\Hr\Unit;
 use App\User;
+use Carbon\Carbon;
 use DB, Validator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -34,7 +36,6 @@ use PDF;
 use Rap2hpoutre\FastExcel\FastExcel;
 use Response;
 use Yajra\DataTables\DataTables;
-use Carbon\Carbon;
 
 class OrderController extends Controller
 {
@@ -2092,10 +2093,13 @@ class OrderController extends Controller
                     "hr_designation.hr_designation_name as designation_name",
                     "hr_department.hr_department_name as department_name"
                 )
+                ->whereIn('users.id', [$order->created_by, $order->updated_by])
                 ->get();
-            $order->prepared_by = $user_information
+            
+            $order->prepared_by = collect($user_information)
                 ->where("user_id", $order->created_by)
                 ->first();
+
             if ($order->costing_status == 1) {
                 $approval_history = DB::table("mr_common_approval")
                     ->where("approval_name", "order_costing")
@@ -2103,28 +2107,28 @@ class OrderController extends Controller
                     ->get();
                 if (count($approval_history) == 0) {
                     if (isset($order->updated_by)) {
-                        $order->checked_by = $user_information
+                        $order->checked_by = collect($user_information)
                             ->where("user_id", $order->updated_by)
                             ->first();
-                        $order->approved_by = $user_information
+                        $order->approved_by = collect($user_information)
                             ->where("user_id", $order->updated_by)
                             ->first();
                     } else {
-                        $order->checked_by = $user_information
+                        $order->checked_by = collect($user_information)
                             ->where("user_id", $order->created_by)
                             ->first();
-                        $order->approved_by = $user_information
+                        $order->approved_by = collect($user_information)
                             ->where("user_id", $order->created_by)
                             ->first();
                     }
                 } else {
-                    $order->checked_by = $user_information
+                    $order->checked_by = collect($user_information)
                         ->where(
                             "user_id",
                             $approval_history->first()->causer_id
                         )
                         ->first();
-                    $order->approved_by = $user_information
+                    $order->approved_by = collect($user_information)
                         ->where("user_id", $approval_history->last()->causer_id)
                         ->first();
                 }
@@ -2139,13 +2143,18 @@ class OrderController extends Controller
                 ->get();
             
             // pi
-            $getPI = DB::table('cm_pi_details as pd')
-                ->select('pd.pi_qty', 'pd.pi_value', 'pd.mr_order_bom_costing_booking_id as bom_id', 'pd.consumption', 'pm.pi_no', 'pm.id')
+            $getPiData = DB::table('cm_pi_details as pd')
+                ->select('pd.pi_qty', 'pd.pi_value', 'pd.mr_order_bom_costing_booking_id as bom_id', 'pd.consumption', 'pm.pi_no', 'pm.id', 'pm.ref_pi_id')
                 ->leftJoin('cm_pi_master as pm', 'pd.pi_id', 'pm.id')
                 ->where('pd.order_id', $id)
                 ->where('pd.pi_value', '>', 0)
-                ->get()
-                ->groupBy('bom_id', true);
+                ->get();
+            $piRefId = collect($getPiData)->pluck('ref_pi_id')->unique()->filter()->values();
+            if(count($piRefId) > 0){
+                $getPiData = collect($getPiData)->whereNotIn('id', $piRefId)->all();
+            }
+            $getPI = collect($getPiData)->groupBy('bom_id', true);
+
             // sales contract and file
             $getSCF = DB::table('cm_sales_contract as sc')
                 ->select('sc.lc_contract_no', 'cm.file_no')
@@ -2293,6 +2302,181 @@ class OrderController extends Controller
             // dd($data);
             return "error";
         }
+    }
+
+    public function bomCostingData(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            // $order = OrderEntry::orderInfoWithStyle($request->order_id);
+            $ordId = $request->order_id;
+            $ordQty = $request->order_qty;
+            $pagesize = "";
+            // bom and costing information;
+            $poBomNCosting = DB::table("mr_order_bom_costing_booking as bom")
+                ->where("order_id", $ordId)
+                ->get();
+            
+            // pi
+            $getPiData = DB::table('cm_pi_details as pd')
+                ->select('pd.id as pi_details_id', 'pd.pi_qty', 'pd.pi_value', 'pd.mr_order_bom_costing_booking_id as bom_id', 'pd.consumption', 'pd.uom', 'pm.pi_no', 'pm.id', 'pm.ref_pi_id')
+                ->leftJoin('cm_pi_master as pm', 'pd.pi_id', 'pm.id')
+                ->where('pd.order_id', $ordId)
+                ->where('pd.pi_value', '>', 0)
+                ->get();
+            $getConePi = collect($getPiData)->where('uom', 8)->pluck('pi_details_id')->unique(); // 8 for cone
+            $getConePiDetails = [];
+            if(count($getConePi) > 0){
+                $getDetails = DB::table('cm_pi_size_details as psd')
+                    ->select('psd.cm_pi_details_id', 'tc.length', 'psd.pi_price', 'pd.mr_order_bom_costing_booking_id as bom_id', 'psd.pi_unit_consumption as consumption', 'psd.pi_qty', DB::raw('psd.pi_price / tc.length as unit_price'), DB::raw('(psd.pi_price / tc.length) * psd.pi_unit_consumption as t_price'))
+                    ->leftJoin('cm_pi_details as pd', 'psd.cm_pi_details_id', 'pd.id')
+                    ->leftJoin('mr_tex_count as tc', 'psd.tex_id', 'tc.id')
+                    ->whereIn('psd.cm_pi_details_id', $getConePi)
+                    ->get();
+                
+                $getConePiDetails = collect($getDetails)->groupBy('bom_id', true)
+                    ->map(function($q, $bomKey){
+                        $p = (object)[];
+                        return [
+                            'unit_price' => collect($q)->sum('unit_price')??0,
+                            'total_price' => collect($q)->sum('t_price')??0,
+                        ];
+                    });
+
+            }
+            
+            $piRefId = collect($getPiData)->pluck('ref_pi_id')->unique()->filter()->values();
+            if(count($piRefId) > 0){
+                $getPiData = collect($getPiData)->whereNotIn('id', $piRefId)->all();
+            }
+            $getPI = collect($getPiData)->groupBy('bom_id', true);
+
+            $materialCategory = collect(item_category_by_id());
+            $catItem = collect(item_by_id());
+            $supplier = collect(supplier_by_id());
+            $article = collect(article_by_id());
+            $materialColor = collect(material_color_by_id());
+            $poBomNCosting = collect($poBomNCosting)->map(function ($item) use ($ordQty, $materialCategory, $catItem, $supplier, $article, $materialColor, $getPI, $getConePiDetails) {
+                $q = collect($item)->toArray();
+                $q["mcat_id"] = $materialCategory[$q["mr_material_category_mcat_id"]]
+                    ->mcat_id ?? "0";
+                $q["mcat_name"] = $materialCategory[$q["mr_material_category_mcat_id"]]
+                    ->mcat_name ?? "";
+                $q["item_name"] = $catItem[$q["mr_cat_item_id"]]->item_name ?? "";
+                $q["item_code"] = $catItem[$q["mr_cat_item_id"]]->item_code ?? "";
+                $q["dependent_on"] = $catItem[$q["mr_cat_item_id"]]->dependent_on ?? "";
+                $q["mr_material_sub_cat_id"] = $catItem[$q["mr_cat_item_id"]]->mr_material_sub_cat_id ?? "";
+                $q["description"] = $catItem[$q["mr_cat_item_id"]]->description ?? "";
+                $q["tab_index"] = $catItem[$q["mr_cat_item_id"]]->tab_index ?? "";
+
+                $q["sup_id"] = $supplier[$q["mr_supplier_sup_id"]]->sup_id ?? "";
+                $q["cnt_id"] = $supplier[$q["mr_supplier_sup_id"]]->cnt_id ?? "";
+                $q["sup_name"] = $supplier[$q["mr_supplier_sup_id"]]->sup_name ?? "";
+                $q["sup_address"] = $supplier[$q["mr_supplier_sup_id"]]->sup_address ?? "";
+                $q["sup_type"] = $supplier[$q["mr_supplier_sup_id"]]->sup_type ?? "";
+                $q["status"] = $supplier[$q["mr_supplier_sup_id"]]->status ?? "";
+                $q["unit_id"] = $supplier[$q["mr_supplier_sup_id"]]->unit_id ?? "";
+                $extraQty = ($q['consumption'] * $q['extra_percent'])/100;
+                $unit_consumption = number_format((float)$extraQty + $q['consumption'], 4, '.', '');
+                $q['total_price'] = number_format((float)($unit_consumption * $q['precost_unit_price']), 4, '.', '');
+                $q['precost_req_qty'] = round($unit_consumption * $ordQty, 2);
+                $q['precost_value'] = round($q['precost_req_qty'] * $q['precost_unit_price'], 2);
+                $q["art_name"] = $article[$q["mr_article_id"]]->art_name ?? "";
+                $q["composition"] = $article[$q["mr_article_id"]]->composition ?? "";
+                $q["construction"] = $article[$q["mr_article_id"]]->construction ?? "";
+
+                $q["clr_name"] = $materialColor[$q["clr_id"]]->clr_name ?? "";
+                $q["clr_code"] = $materialColor[$q["clr_id"]]->clr_code ?? "";
+                $q["clr_description"] = $materialColor[$q["clr_id"]]->clr_description ?? "";
+                $q['pi_value'] = isset($getPI[$q['id']])?$getPI[$q['id']]->sum('pi_value'):0;
+                $q['pi_qty'] = isset($getPI[$q['id']])?round($getPI[$q['id']]->sum('pi_qty'),2):0;
+                $q['pi_consumption'] = isset($getPI[$q['id']])?$getPI[$q['id']]->avg('consumption'):0;
+                $q['pi_unit_price'] = 0;
+                $q['pi_total_price'] = 0;
+                if(isset($getPI[$q['id']])){
+                    $piCount = count($getPI[$q['id']]);
+                    $totalPrice = 0;
+                    foreach ($getPI[$q['id']] as $key => $pi) {
+                        $totalPrice += ($pi->pi_value/$pi->pi_qty);
+                    }
+                    if($totalPrice > 0){
+                        $q['pi_unit_price'] = number_format($totalPrice/$piCount, 4, '.', '');
+                        if($q['pi_consumption'] > 0){
+                            $q['pi_total_price'] = number_format($q['pi_unit_price']*$q['pi_consumption'], 4, '.', '')??0;
+                        }else{
+                            $q['pi_total_price'] = number_format($q['pi_unit_price'], 4, '.', '')??0;
+                        }
+
+                        if((int)collect($getPI[$q['id']])->pluck('uom')->first() == 16){
+                            $q['pi_total_price'] = number_format($q['pi_unit_price']/144, 4, '.', '')??0;
+                        }
+                        if((int)collect($getPI[$q['id']])->pluck('uom')->first() == 8){
+                            if(isset($getConePiDetails[$q['id']])){
+                                $q['pi_unit_price'] = number_format($getConePiDetails[$q['id']]['unit_price']??0, 4, '.', '')??0;
+                                $q['pi_total_price'] = number_format($getConePiDetails[$q['id']]['total_price']??0, 4, '.', '')??0;
+                            }
+                        }
+                    }
+                }
+                $q['post_price'] = $q['pi_total_price'];
+                $q['price_diff'] = round($q['total_price'] - $q['post_price'], 2);
+                $q['pi_info'] = $getPI[$q['id']]??[];
+                return $q;
+            })->sortBy('mr_material_category_mcat_id');
+            
+            $data["type"] = "success";
+            $data['values'] = $poBomNCosting;
+        } catch (\Exception $e) {
+            $data["type"] = "error";
+            $data["message"] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function bomCostingUpdate(Request $request)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            // other bom costing
+            $d = DB::table('mr_order_bom_other_costing')
+                ->where('mr_order_entry_order_id', $request->order_id)
+                ->update([
+                    'post_cm' => $request->post_cm,
+                    'updated_by' => auth()->user()->id
+                ]);
+            
+            // bom post unit
+            $updateBom = [];
+            foreach ($request->bom as $key => $bom) {
+                $updateBom[] = [
+                    'data' => [
+                        'post_price' => $bom['post_price']
+                    ],
+                    'keyval' => $bom['id']
+                ];
+            }
+
+            if(count($updateBom) > 0){
+                $chunked = array_chunk($updateBom, 100);
+                foreach ($chunked as $key => $update) {
+                    if(count($update) > 0){
+                        (new QueryExtra)
+                        ->table('mr_order_bom_costing_booking')
+                        ->whereKey('id')
+                        ->bulkup($update);
+                    }
+                }
+            }
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully updated';
+        } catch (\Exception $e) {
+            DB::rollBack();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
     }
 
     public function unlockOrder(int $order_id)

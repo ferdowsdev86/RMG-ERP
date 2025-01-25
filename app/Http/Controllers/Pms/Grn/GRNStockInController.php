@@ -198,7 +198,7 @@ class GRNStockInController extends Controller
             ['PO_reference', 'PO_reference', 'text-center'],
             ['GRN_reference', 'GRN_reference', 'text-center'],
             ['gate_in_reference', 'gate_in_reference', 'text-center'],
-            ['gate_in_date', 'gate_in_date', 'text-center'],
+            ['grn_date', 'grn_date', 'text-center'],
             ['gate_in_qty', 'gate_in_qty', 'text-right'],
             ['approved_qty', 'approved_qty', 'text-right'],
             ['return_qty', 'return_qty', 'text-right'],
@@ -206,7 +206,7 @@ class GRNStockInController extends Controller
             ['received_status', 'received_status', 'text-center'],
             ['slip', 'slip','text-center'],
             ['challan_file', 'challan_file','text-center'],
-            ['journal', 'journal','text-center'],
+            // ['journal', 'journal','text-center'],
             ['action', 'action', 'text-center']
         ];
 
@@ -276,7 +276,7 @@ class GRNStockInController extends Controller
                     'supplier_type'=> 2,
                     'entry_id' => $entry['entry']->id
                 ];
-                $this->financeService->saveSupplierLedger($supplier_ledger, 2); 
+                $this->financeService->saveSupplierLedger($supplier_ledger, 2);
             }
 
             if($entry['success'] == true){
@@ -357,19 +357,19 @@ class GRNStockInController extends Controller
             'et.name as entry_type',
             'e.id as entry_id',
             'e.code as jcode',
-            'e.created_at', 
-            'e.date', 
+            'e.created_at',
+            'e.date',
             'e.time',
             'ei.amount',
             'ei.debit_credit',
             'ag.code as group_code',
             'ag.name as group',
-            'coa.code', 
+            'coa.code',
             'coa.name',
         )
         ->where('e.notes', 'GRN Expense');
         //->whereDate('e.created_at', '>', '2024-10-31')
-        
+
         if(request()->has('po') && request()->po){
             $qry = $qry->where('po.reference_no', request()->po);
         }
@@ -381,7 +381,7 @@ class GRNStockInController extends Controller
         if(request()->has('grn_date') && request()->grn_date){
             $qry = $qry->where('grn.grn_date', request()->grn_date);
         }
-        
+
         $qry = $qry->orderBy('e.created_at', 'desc')
         ->orderBy('ei.id', 'desc')
         ->paginate(25);
@@ -395,8 +395,8 @@ class GRNStockInController extends Controller
             // $bill = DB::table('mbm_bt.bill_receive as br')
             // ->join('pms.entry_items as ei', 'ei.source', 'br.id')
             // ->select(
-            //     'br.id', 
-            //     'br.cost_center as br_cc', 
+            //     'br.id',
+            //     'br.cost_center as br_cc',
             //     'ei.cost_centre_id as ei_cc',
             //     ''
             // )
@@ -619,7 +619,7 @@ class GRNStockInController extends Controller
                 if(isset($stockIns[0])){
                     foreach($stockIns as $key => $item){
                         $cost_centre_id = $item->relGoodsReceivedItems->relGoodsReceivedNote->relPurchaseOrder->cost_centre_id;
-    
+
                         $debit_account = accountDefaultSettings()['inventory_account'];
                         if(isset($item->relGoodsReceivedItems->relProduct->id)){
                             if($item->relGoodsReceivedItems->relProduct->is_service == 1){
@@ -656,7 +656,7 @@ class GRNStockInController extends Controller
                                 'type' => 'grn',
                                 'source' => $item->id
                             ]);
-        
+
                             array_push($items, [
                                 'cost_centre_id' => $cost_centre_id,
                                 'chart_of_account_id' => accountDefaultSettings()['grir_account'],
@@ -666,11 +666,11 @@ class GRNStockInController extends Controller
                                 'type' => 'grn',
                                 'source' => $item->id
                             ]);
-        
+
                             $amount_n += $item->total_amount;
                         }
-                        
-    
+
+
                     }
                     if(count($items) > 0){
                         $json_data = (object)[
@@ -691,11 +691,11 @@ class GRNStockInController extends Controller
                             ++$sssl;
                         } else {
                              ++$no;
-                        }  
+                        }
                     }
-                      
-                }        
-                
+
+                }
+
                 //return 'v:'.$value.',y: '.$sssl.', no: '.$no;
             }
             return $sssl.', no: '.$no;
@@ -722,7 +722,7 @@ class GRNStockInController extends Controller
         // 'cost_centers'      => $cost_centers,
 
         // $qry = DB::select(
-        //     "SELECT 
+        //     "SELECT
         //     g.id as grn_id,x.id as grisi_id,
         //     g.grn_reference_no,
         //     g.grn_date,
@@ -739,11 +739,11 @@ class GRNStockInController extends Controller
         // INNER JOIN pms.goods_received_notes AS g ON i.goods_received_note_id = g.id
         // INNER JOIN pms.products AS p ON i.product_id = p.id
         // INNER JOIN pms.entry_items AS ei ON x.id = ei.source AND ei.type = 'grn' AND ei.debit_credit = 'D'
-        // INNER JOIN pms.chart_of_accounts as coa ON ei.chart_of_account_id = coa.id 
+        // INNER JOIN pms.chart_of_accounts as coa ON ei.chart_of_account_id = coa.id
         // INNER JOIN pms.account_groups as ag ON coa.account_group_id  = ag.id
         // WHERE g.grn_date BETWEEN '".$fdt." 23:59:59' AND '".$tdt." 23:59:59'
         // AND x.is_grn_complete = 'yes' AND g.grn_expense_entry IS NULL AND ag.code NOT LIKE '5%' ORDER BY g.grn_date DESC");
-        
+
         // return $qry;
 
         $arr = GoodsReceivedNote::with([
@@ -802,17 +802,17 @@ class GRNStockInController extends Controller
                         'good_rcv_item_id'  => $item->id,
                         'item_id'           => $item->product_id,
                         'item_name'         => $item->relProduct->name,
-                        'price'             => $item->total_amount, 
+                        'price'             => $item->total_amount,
                         'coa'               => $item->itemStockIn->entry_item->chartOfAccount->name,
                         'coa_code'          => $item->itemStockIn->entry_item->chartOfAccount->code,
                         'coa_id'            => $item->itemStockIn->entry_item->chartOfAccount->id,
                         'stock_in_id'       => $item->itemStockIn->id,
                         'inventory_account_id'   => $item->relProduct->inventory_account_id,
                         'expense_head_id'   => $item->relProduct->expense_account_id
-                    ];    
+                    ];
                 }
             }
-            
+
             $cost_centers = CostCentre::where('hr_unit_id', $ftc->relPurchaseOrder->hr_unit_id)->orderBy('name', 'asc')->get(['id', 'name']);
             $qry[] = (object) [
                 'grn_ref'           => $ftc->grn_reference_no,
@@ -916,14 +916,14 @@ class GRNStockInController extends Controller
                     ->orderColumn('gate_in_reference', function ($query, $order) {
                         return $query->orderBy('reference_no', $order);
                     })
-                    ->addColumn('gate_in_date', function($grn){
-                        return date('Y-m-d', strtotime($grn->received_date));
+                    ->addColumn('grn_date', function($grn){
+                        return date('Y-M-d', strtotime($grn->grn_date));
                     })
-                    ->filterColumn('gate_in_date', function ($query, $keyword) {
-                        $query->where('received_date', 'LIKE', '%'.$keyword.'%');
+                    ->filterColumn('grn_date', function ($query, $keyword) {
+                        $query->where('created_date', 'LIKE', '%'.$keyword.'%');
                     })
-                    ->orderColumn('gate_in_date', function ($query, $order) {
-                        return $query->orderBy('received_date', $order);
+                    ->orderColumn('grn_date', function ($query, $order) {
+                        return $query->orderBy('created_date', $order);
                     })
                     ->addColumn('gate_in_qty', function($grn){
                         return $grn->relGoodsReceivedItems->sum('qty');
@@ -1307,7 +1307,7 @@ class GRNStockInController extends Controller
                     'narration' => 'GRN :: GR/IR Credit',
                     'type' => 'grn',
                     'source' => $item->id
-                ]);                
+                ]);
 
                 // array_push($items, [
                 //     'cost_centre_id' => 2,
@@ -1344,7 +1344,7 @@ class GRNStockInController extends Controller
                 'supplier_type'=> 2,
                 'entry_id' => $journal['entry']->id
             ];
-            $this->financeService->saveSupplierLedger($supplier_ledger, 2); 
+            $this->financeService->saveSupplierLedger($supplier_ledger, 2);
         }
 
         return $journal;

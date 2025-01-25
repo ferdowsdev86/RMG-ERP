@@ -3,9 +3,10 @@
 namespace App\Http\Controllers\Hr\Employee;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\Hr\Unit;
 use Carbon\Carbon;
 use DB;
+use Illuminate\Http\Request;
 
 class FileController extends Controller
 {
@@ -29,6 +30,7 @@ class FileController extends Controller
 	        ];
 	    if(auth()->user()->can('Increment List')){
         	$type['wages_adjustment'] = 'Wages Adjustment';
+        	$type['increment'] = 'Increment';
         }
         $data['files'] = $type;
         if(auth()->user()->can('Increment List')){
@@ -154,7 +156,8 @@ class FileController extends Controller
 		    $data['employees'] = $emp->get();
 		    
 			// dd($increment_details);
-	        $data['unit'] = unit_by_id();
+			$data['unit'] = Unit::get()->keyBy('hr_unit_id')->toArray();
+	        // $data['unit'] = unit_by_id();
             $data['line'] = line_by_id();
             $data['floor'] = floor_by_id();
             $data['department'] = department_by_id();
@@ -340,7 +343,6 @@ class FileController extends Controller
 
 	public function getMultiIncrement($data, $input)
 	{
-		// dd($input);
 		$getEmployee = collect($data['employees'])->keyBy('associate_id');
 		// dd($getEmployee);
 		$startDate = date('Y-m-d', strtotime($input['year_month'].'-01'));
@@ -384,6 +386,7 @@ class FileController extends Controller
 			if($employee != ''){
 				$gross = $q->current_salary + $q->increment_amount;
 				$q->emp_type = $employee->as_emp_type_id;
+				$q->temp_id = $employee->temp_id;
 				$q->employee = $employee;
 				if($salaryStru != ''){
 					$q->employee->ben_basic = ceil(($gross-$salaryStru->others)/$salaryStru->basic);
@@ -398,7 +401,7 @@ class FileController extends Controller
 				return $q;
 			}
 			return null;
-		});
+		})->sortBy('temp_id');
 		unset($data['employees'], $data['line'], $data['floor']);
 		$getIncrement = array_filter($getIncrement->toArray());
 		$data['incrementWorker'] = collect($getIncrement)->where('emp_type', 3);

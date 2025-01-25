@@ -17,6 +17,7 @@ use \App\Models\PmsModels\Purchase\PurchaseOrderItem;
 use \App\Models\PmsModels\Purchase\PurchaseOrderEntry;
 use \App\Models\PmsModels\Accounts\AccountDefaultSettings;
 use App\Models\PmsModels\Accounts\UnrealizedCurrencyEventSetting;
+use App\Models\PmsModels\CoaOb;
 
 function get_cash_ledgers(){
     $groups = AccountGroup::whereIn('id', [221,222])->get();
@@ -811,8 +812,17 @@ function unit_opening_balance($unit_id, $cost_center = null, $date_up_to, $chart
     $ob = DB::table('pms.chart_of_accounts')->find($chart_of_account_id);
     
     if($ledgerStatement){
+        $CoaOb = CoaOb::where('unit_id', $unit_id)->where('coa_id', $chart_of_account_id)->first();
+        $op_balance = $qry->op_balance;
+        if($CoaOb){
+            if($CoaOb->balance_type == 'D'){
+                $op_balance += $CoaOb->amount;
+            } else if($CoaOb->balance_type == 'C'){
+                $op_balance -= $CoaOb->amount;
+            }
+        }
         return [
-            'opening_balance' => $qry->op_balance
+            'opening_balance' => $op_balance
         ];    
     }
 
@@ -1721,7 +1731,7 @@ function saveCheque($bank_account_id, $entry_id, $supplier_ledger_id = 0, $datet
 }
 
 function transactionSource($item){
-    // dd($item->type);
+    //dd($item->type);
     $source = '';
     try{
         if(isset($item->type) && !empty($item->type)){
@@ -1731,7 +1741,7 @@ function transactionSource($item){
                 $data['model'] = $item;
                 $source = view('accounting.backend.pages.transanctionSources.commercial', $data)->render();
             }else{
-                if($item->type == 'grn'){
+                if($item->type == 'grn' || $item->type == 'pms_grn_expense'){                    
                     $model = \App\Models\PmsModels\Grn\GoodsReceivedItemStockIn::findOrFail($item->source);
                 }elseif($item->type == 'product-delivery'){
                     $model = \App\Models\PmsModels\RequisitionDeliveryItem::findOrFail($item->source);
@@ -1757,8 +1767,14 @@ function transactionSource($item){
                 }elseif($item->type == 'disposal'){
                     $model = \App\Models\FixedAssets\FixedAssetBatchItem::where('asset_code', $item->source)->first();
                 }
+
                 $data['model'] = $model;
-                $source = view('accounting.backend.pages.transanctionSources.'.$item->type, $data)->render();
+                $itemType = $item->type;
+                if($item->type == 'pms_grn_expense'){
+                    $itemType = 'grn';
+                }
+
+                $source = view('accounting.backend.pages.transanctionSources.'.$itemType, $data)->render();                
             }
         }
     } catch (\Throwable $th) {

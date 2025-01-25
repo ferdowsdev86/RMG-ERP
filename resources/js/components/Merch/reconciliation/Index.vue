@@ -244,6 +244,7 @@
             },
             onSearchOrder(search, loading) {
                 if (search.length) {
+                    search = search.trim()
                     clearTimeout(this.delayTimeout);
                     this.delayTimeout = setTimeout(() => {
                         loading(true);

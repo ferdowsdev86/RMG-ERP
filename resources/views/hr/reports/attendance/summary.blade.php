@@ -344,13 +344,31 @@
 					<tr >
 						<td colspan="9" class="dept-title cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libDepartment[$key2]['hr_department_name']??''}} department's employees" onclick="fetchEmployeeList('department',{{$key2}},{{$key}})"> {{$libDepartment[$key2]['hr_department_name']??''}}</td>
 					</tr>
+					@php
+						$dt = 0;
+						$dp = 0;
+						$dh = 0;
+						$dl = 0;
+						$du = 0;
+						$dab = 0;
+						$dotu = 0;
+						$dtperot = 0;
+					@endphp
 					@foreach($department as $key3 => $section)
 						<tr >
 							<td rowspan="@if(count($section) > 1){{count($section) + 2}}@else {{count($section) + 1}} @endif " class="cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libSection[$key3]['hr_section_name']??''}} section's employees" onclick="fetchEmployeeList('section',{{$key3}},{{$key}})"> 
 								{{$libSection[$key3]['hr_section_name']??''}}
 							</td>
 						</tr>
-
+						@php
+							$dt += $section->sum('t');
+							$dp += $section->sum('p');
+							$dh += $section->sum('h');
+							$dl += $section->sum('l');
+							$du += $section->sum('u');
+							$dab += $section->sum('a');
+							$dotu += ((int)$section->sum('t') - (int)$section->sum('u'));
+						@endphp
 						@foreach($section as $key4 => $subsection)
 						<tr class="subsection-row">
 							@php 
@@ -393,6 +411,21 @@
 							</tr>
 						@endif
 					@endforeach
+					@php
+						$dtperot = round(($dab/($dotu == 0?1:$dotu))*100,2);
+					@endphp
+					<tr class="table-info">
+						<td colspan="2" class="text-center fwb">Total</td>
+						<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libDepartment[$key2]['hr_department_name']??''}} department's employees" onclick="fetchEmployeeList('department',{{$key2}},{{$key}})">{{ $dt }}</td>
+						<td class="center">{{$dotu}}</td>
+						<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libDepartment[$key2]['hr_department_name']??''}} department's present employees" onclick="fetchEmployeeList('department',{{$key2}},{{$key}}, 'P')">{{$dp}}</td>
+						<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libDepartment[$key2]['hr_department_name']??''}} department's absent employees" onclick="fetchEmployeeList('department',{{$key2}},{{$key}}, 'A')">{{$dab}}</td>
+						<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libDepartment[$key2]['hr_department_name']??''}} department's holiday employees" onclick="fetchEmployeeList('department',{{$key2}},{{$key}},'H')">{{$dh}}</td>
+						<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libDepartment[$key2]['hr_department_name']??''}} department's on leave employees" onclick="fetchEmployeeList('department',{{$key2}},{{$key}},'L')">{{$dl}}</td>
+						<td class="center @if($dtperot > 80)bg-danger @elseif($dtperot > 50)bg-warning @elseif($dtperot > 0)bg-shadow @endif ">
+								{{$dtperot}}
+						</td>
+					</tr>
 				@endforeach
 			@endforeach
 		</table>

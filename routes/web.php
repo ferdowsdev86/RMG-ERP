@@ -248,7 +248,7 @@ Route::group(['middleware' => 'auth'], function(){
     Route::get('/department-sections', 'Hr\Adminstrator\UserController@departmentSections')->name('department-sections');
 
 	// Administrator
-	Route::group(['prefix' => 'adminstrator','namespace' => 'Adminstrator'], function(){
+	Route::group(['prefix' => 'adminstrator','namespace' => 'Hr\Adminstrator'], function(){
 		Route::get('users', 'UserController@index');
 		Route::post('user/list', 'UserController@getUserList');
 		Route::get('user/create', 'UserController@create');

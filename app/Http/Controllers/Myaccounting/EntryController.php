@@ -181,7 +181,9 @@ class EntryController extends Controller
     }
 
     public function unit2entries(){
-        $qry = EntryItem::whereNull('unit_id')->latest()->get(['id', 'cost_centre_id', 'entry_id']);
+        $qry = EntryItem::where(function($q){
+            $q->whereNull('unit_id')->orWhere('unit_id', 0);
+        })->latest()->get(['id', 'cost_centre_id', 'entry_id']);
         $effected_rows = 0;
         foreach($qry as $ftc){
             if($ftc->cost_centre_id){
@@ -507,7 +509,7 @@ class EntryController extends Controller
 
         try{
             $mr_suppliers = MrSupplier::select('sup_id as id', 'sup_code as code', 'sup_name as name')->selectRaw("'1' AS supplier_type")->get()->toArray();
-            $pms_suppliers = Suppliers::where('status', 'Active')->select('id', 'name', 'code')->selectRaw("'2' AS supplier_type")->get()->toArray();
+            $pms_suppliers = Suppliers::where('status', 'Active')->whereIn('approved_by',['purchase-approved','management-approved'])->select('id', 'name', 'code')->selectRaw("'2' AS supplier_type")->get()->toArray();
             $transport_supplier = TrSupplier::where('status', 1)->select('id', 'name', 'code')->selectRaw("'3' AS supplier_type")->get()->toArray();
             $shipping_supplier = ShippingCompany::select('id', 'short_name as name', DB::raw("null as code"))->selectRaw("'4' AS supplier_type")->get()->toArray();
             $export_forwarder = ExportForwarder::select('id', DB::raw("null as code"), 'name')->selectRaw("'5' AS supplier_type")->get()->toArray();
@@ -748,8 +750,6 @@ class EntryController extends Controller
             $entry = saveLedgerEntries($entryType->id, $request->datetime, 1, $request->number, $request->notes, $items, getExchangeRates($request->currency_id, date('Y-m-d', strtotime($request->datetime)), date('H:i:s', strtotime($request->datetime)))['rate']->id, 1, $request->advance_category_id, $is_manual, $company->id,$optional_data);
 
             if(isset($entry['success']) && $entry['success']){
-
-
                 if(isset($request->form_type) && $request->form_type == 'with_po'){
                     $purchaseOrder = PurchaseOrder::findOrFail($request->purchase_order_id);
                     $payment = SupplierPayment::create([
@@ -791,55 +791,58 @@ class EntryController extends Controller
                 if(count($request->employee_id) > 0){
                     for($empp = 0; $empp < count($request->employee_id); $empp++) {
                         if($request->employee_id[$empp]){
-                            $iou_list = IOUAdjustment::with('debit_coa','employee')
-                            //->where('iou_category', 0)
-                            ->where([['employee_id', $request->employee_id[$empp]],['aj_status','<>',2]])
-                            ->whereNotNull('paid_by')
-                            ->orderBy('id','asc')
-                            ->get();
-                            //dd($iou_list);
+                            if($request->credit[$empp] && $request->credit[$empp] > 0){
+                                $iou_list = IOUAdjustment::with('debit_coa','employee')
+                                //->where('iou_category', 0)
+                                ->where([['employee_id', $request->employee_id[$empp]],['aj_status','<>',2]])
+                                ->whereNotNull('paid_by')
+                                ->orderBy('id','asc')
+                                ->get();
 
-                            if(!$iou_list->isEmpty()){
-                                $iouAmount = collect($iou_list)->map(function($i){
-                                    return $i->total_amount - ($i->total_rcvd_amount ?? 0);
-                                })->sum();
+                                if(!$iou_list->isEmpty()){
+                                    $iouAmount = collect($iou_list)->map(function($i){
+                                        return $i->total_amount - ($i->total_rcvd_amount ?? 0);
+                                    })->sum();
 
-                                if(($iouAmount) >= $billAmount)
-                                {
-                                    $total_aj_amount = 0;
-                                    foreach ($iou_list as $key => $iou) {
-                                        if($billAmount > 0){
-                                            $iou_data = IOUAdjustment::find($iou->id);
-                                            $iou_total_aj_amount = 0;
-                                            $iou_due_amount = $iou_data->total_amount - ($iou_data->total_rcvd_amount ?? 0);
-                                            $adjusted_amount = $iou_due_amount == $billAmount ? $billAmount : ($iou_due_amount > $billAmount ? $billAmount : $iou_due_amount);
-                                            $billAmount -= $adjusted_amount;
-                                            $iou_data->total_rcvd_amount += $adjusted_amount;
-                                            $iou_total_aj_amount += $adjusted_amount;
-                                            $total_aj_amount += $adjusted_amount;
-                                            $iou_data->aj_status = $iou_data->total_rcvd_amount == $iou_data->total_amount ? 2 : 1;//1=Partial,2=Full
-                                            $iou_data->update();
-                                            $iouData .= $iou_data->iou_code.', ';
+                                    if(($iouAmount) >= $billAmount)
+                                    {
+                                        $total_aj_amount = 0;
+                                        foreach ($iou_list as $key => $iou) {
+                                            if($billAmount > 0){
+                                                $iou_data = IOUAdjustment::find($iou->id);
+                                                $iou_total_aj_amount = 0;
+                                                $iou_due_amount = $iou_data->total_amount - ($iou_data->total_rcvd_amount ?? 0);
+                                                $adjusted_amount = $iou_due_amount == $billAmount ? $billAmount : ($iou_due_amount > $billAmount ? $billAmount : $iou_due_amount);
+                                                $billAmount -= $adjusted_amount;
+                                                $iou_data->total_rcvd_amount += $adjusted_amount;
+                                                $iou_total_aj_amount += $adjusted_amount;
+                                                $total_aj_amount += $adjusted_amount;
+                                                $iou_data->aj_status = $iou_data->total_rcvd_amount == $iou_data->total_amount ? 2 : 1;//1=Partial,2=Full
+                                                $iou_data->update();
+                                                $iouData .= $iou_data->iou_code.', ';
+                                            }
                                         }
+                                    }else{
+                                        $data['message'] = "IOU amount $iouAmount not enough to adjust bill!";
+                                        return $data;
                                     }
-                                }else{
-                                    $data['message'] = "IOU amount $iouAmount not enough to adjust bill!";
+                                } else {
+                                    $data['message'] = 'No IOU Data Found to Adjust!';
                                     return $data;
                                 }
-                            }else{
-                                $data['message'] = 'No IOU Data Found to Adjust!';
-                                return $data;
                             }
 
-                            $adj_amount = Entry::find($entry['entry']->id);
-                            $adj_amount->notes = $adj_amount->notes ? $adj_amount->notes.", IOU :: $iouData Adjustment" : $adj_amount->notes;
-                            $adj_amount->save();
+                            if($iouData){
+                                $d = Entry::find($entry['entry']->id);
+                                $d->notes = $d->notes ? $d->notes.", IOU :: $iouData Adjustment" : $d->notes;
+                                $d->save();
+                            }
 
                             EmployeeLedger::create([
                                 'employee_id' => $request->employee_id[$empp],
-                                'date' => date('Y-m-d'),
-                                'debit' => 0,
-                                'credit' => $adj_amount->credit,
+                                'date' => date('Y-m-d', strtotime($request->datetime)),
+                                'debit' => $request->debit[$empp] ?? 0,
+                                'credit' => $request->credit[$empp] ?? 0, //$adj_amount->credit,
                                 'payment_type' => 'cash',
                                 'payment_details' => 'IOU Adjustment',
                                 'notes' => "IOU :: $iouData Adjustment",
@@ -989,7 +992,7 @@ class EntryController extends Controller
                                             'cost_center'       => $request->cost_centre_id[$gsi],
                                             'unit_id'           => $request->unit_id,
                                             'supplier_id'       => $qry->supplier_id,
-                                            'supplier_type'     => $request->supplier_type[$gsi],
+                                            'supplier_type'     => self::SUPPLIER_TYPE[$request->supplier_type[$gsi]], //$request->supplier_type[$gsi],
                                             'bill_of_date'      => date('Y-m-d'),
                                             'created_by'        => auth()->user()->id,
                                             'author_id'         => auth()->user()->id,
@@ -1364,6 +1367,16 @@ class EntryController extends Controller
                     ]);
                 }
             }
+
+            EmployeeLedger::where('entry_id', $id)->update([
+                'date' => $request->date,
+                'updated_by' => auth()->user()->id
+            ]);
+
+            SupplierLedgers::where('entry_id', $id)->update([
+                'date' => $request->date,
+                'updated_by' => auth()->user()->id
+            ]);
 
             // DB::commit();
             // return response()->json([

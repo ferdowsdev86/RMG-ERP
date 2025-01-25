@@ -10,6 +10,8 @@ Route::group(['prefix' => 'merchandising', 'namespace' => 'Merch'], function () 
     // Route::get('/', 'DashboardController@barChart');
 });
 Route::get('dashboard/po-shipment-date-failed','Merch\DashboardController@poShipmentDateFailedList');
+Route::post('dashboard/order-po-closed','Merch\DashboardController@orderPoClosed');
+Route::post('dashboard/order-po-date-update','Merch\DashboardController@orderPoDateUpdate');
 Route::get('dashboard/buyer-payment-overdue','Merch\DashboardController@buyerPaymentOverdue');
 Route::get('dashboard/receivable-payable-monitoring','Merch\DashboardController@receivable_and_payable_monitoring');
 Route::get('dashboard/current-month-received-paid','Merch\DashboardController@current_month_received_and_paid');
@@ -165,6 +167,8 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::get('orders/unlock-order/{order_id}', 'OrderController@unlockOrder');
     Route::get('orders_new', 'OrderController@indexNew');
     Route::get('orders/costingView/{id}/{view_type}', 'OrderController@costingView');
+    Route::get('order-bom-pre-costing-data', 'OrderController@bomCostingData');
+    Route::post('order-bom-pre-costing-data-update', 'OrderController@bomCostingUpdate');
     Route::get('orders/bom-generate/{id}/{view_type}', 'OrderController@bomView');
     Route::post('orders/sizeGroupAdd', 'OrderController@sizeGroupAdd');
     Route::get('monthReservatiionCheck', 'OrderController@monthReservatiionCheck');
@@ -869,6 +873,9 @@ Route::post('merch/costing/list-data', 'Merch\Costing\CostingController@listData
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('order-booking', 'OrderBookingController');
     Route::get('order-booking-get-item', 'OrderBookingController@getItem');
+    // Route::post('thread-stock-data', 'OrderBookingController@threadStockData');
+    Route::post('thread-library-data', 'OrderBookingController@fetchThreadLibraryData');
+    Route::get('thread-tex-data/{id}', 'OrderBookingController@fetchThreadTexData');
     Route::post('selected-order-item-booking', 'OrderBookingController@seletedItem');
     Route::post('selected-order-item-details', 'OrderBookingController@seletedItemDetails');
     Route::post('selected-order-group-item-booking', 'OrderBookingController@seletedGroupItem');
@@ -1222,7 +1229,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::get('/sub-contract/get-invoices', 'SubContractController@getInvoices');
     Route::post('/sub-contract/get-invoice-list', 'SubContractController@getInvoiceList');
     Route::get('/sub-contract/get-invoice-wise-contract-list/{invoice_no}', 'SubContractController@getContractList');
-    Route::resource('/sub-contract', 'SubContractController');    
+    Route::resource('/sub-contract', 'SubContractController');
     Route::get('/sub-contract-data', 'SubContractController@dataTable');
     Route::get('/get-supplier-contract-list/{supplier_id}', 'SubContractController@supplierContractList');
     Route::get('/sub-contract-audit/{id}', 'SubContractController@sendToAudit');

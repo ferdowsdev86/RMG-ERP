@@ -6,7 +6,7 @@
     <div class="main-content-inner">
 
         @include('inc/message')
-        <profit-loss-report :units="{{ json_encode($units) }}"  />
+        <profit-loss-report :units="{{ json_encode($units) }}" :exchange_rate_view="{{ json_encode($exchange_rate_view) }}"  />
 
     </div>
 </div>

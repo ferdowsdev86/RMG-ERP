@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
 use \App\Models\PmsModels\Accounts\Company;
+use App\Models\PmsModels\CoaOb;
 use \App\Models\PmsModels\Accounts\AccountGroup;
 use \App\Models\PmsModels\Accounts\ChartOfAccount;
 use \App\Models\PmsModels\Accounts\CurrencyType;
@@ -131,7 +132,8 @@ class ChartOfAccountsController extends Controller
 
     public function edit($id)
     {
-        $account = ChartOfAccount::findOrFail($id);
+        $account = ChartOfAccount::with(['openingBalances'])->findOrFail($id);
+        //return $account->openingBalances;
         $data = [
             'title' => 'Edit Ledger',
             'currencyTypes' => CurrencyType::all(),
@@ -145,6 +147,7 @@ class ChartOfAccountsController extends Controller
 
     public function update(Request $request, $id)
     {
+        //dd($request->all());
         $request->validate([
             'account_group_id' => 'required',
             'code' => 'required|unique:pms.chart_of_accounts,code,'.$id,
@@ -159,13 +162,36 @@ class ChartOfAccountsController extends Controller
 
         DB::beginTransaction();
         try{
+            $unit_id = $request->unit_id;
+            $type = $request->type;
+            $coaob = $request->opening_balance;
             $request['depreciation_rate'] = $request->depreciation_rate / 100;
             $account = ChartOfAccount::find($id);
             $account->fill($request->all());
             $account->bank_or_cash = isset($request->bank_or_cash) ? 1 : 0;
             $account->reconciliation = isset($request->reconciliation) ? 1 : 0;
             $account->exchange_rate_id = getExchangeRates($request->currency_id, $request->date, $request->time)['rate']->id;
+            $account->opening_balance = count($coaob) > 0 ? array_sum($coaob) : 0;
             $account->save();
+            
+            if(count($unit_id) > 0){
+                $ob_ck = CoaOb::where('coa_id', $id);
+                if($ob_ck->exists()){
+                    $ob_ck->delete();
+                }
+
+                for($i = 0; $i < count($unit_id); $i++){
+                    if($unit_id[$i]){
+                        $cob = new CoaOb;
+                        $cob->coa_id = $id;
+                        $cob->balance_type = $type[$i];
+                        $cob->unit_id = $unit_id[$i];
+                        $cob->amount = $coaob[$i];
+                        $cob->created_by = auth()->user()->id;
+                        $cob->save();
+                    }
+                }
+            }
 
             reviewStatus($account);
 

@@ -1255,7 +1255,14 @@
                                     <tbody>
                                         <template v-if="viewData.com_invoice.length > 0">
                                             <tr>
-                                                <th class="text-center">Commercial Invoice</th>
+                                                <th class="text-center">
+                                                    <template v-if="parseInt(billTypeList.find(item => parseInt(item.id) === parseInt(viewData.bill_receive_type)).section_type) === 1">
+                                                        BL No
+                                                    </template>
+                                                    <template v-else>
+                                                        Commercial Invoice
+                                                    </template>
+                                                </th>
                                                 <th class="text-center" v-if="viewData.com_invoice.filter(item => item.bill_no !== null).length > 0">Bill No</th>
                                                 <th class="text-center">Date</th>
                                                 <th class="text-center">Amount (BDT)</th>
@@ -1638,6 +1645,7 @@ export default {
             },
             delayTimeout:null,
             commercial_invoice_list:[],
+            billTypeList:[]
         };
     },
 

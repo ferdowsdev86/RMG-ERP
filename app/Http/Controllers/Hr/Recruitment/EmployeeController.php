@@ -1226,7 +1226,7 @@ class EmployeeController extends Controller
                 }
                 
             }
-            $salaryFlag = false;
+            // $salaryFlag = false;
             $incrementStatus = collect($increments)->where('incrementShow', false)->isEmpty();
 
             $educations = DB::table('hr_education AS e')

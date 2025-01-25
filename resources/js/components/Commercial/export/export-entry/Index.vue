@@ -3981,7 +3981,7 @@ export default {
             let sc_export_value = this.sc_export_value;
             let sc_tolerance_value = parseFloat(sc_value) + parseFloat(sc_value * 0.05);
             let total_sc_export_value = this.fields.id ? parseFloat(sc_export_value) : (parseFloat(sc_export_value) + parseFloat(this.fields.total_invoice_value));
-            console.log('sc_value'+sc_value,'sc_export_value'+sc_export_value,'total_sc_export_value'+total_sc_export_value, 'sc_tolerance_value'+sc_tolerance_value);
+            // console.log('sc_value'+sc_value,'sc_export_value'+sc_export_value,'total_sc_export_value'+total_sc_export_value, 'sc_tolerance_value'+sc_tolerance_value);
             if(parseFloat(total_sc_export_value) > parseFloat(sc_tolerance_value))
             {
                 this.sc_msg = `Your total export value $${parseFloat(total_sc_export_value).toFixed(2)} crossing the sales contract exportable value. Your sales contract current exportable value with 5% tolerance is $${parseFloat(sc_tolerance_value).toFixed(2)}.`;
@@ -4074,11 +4074,7 @@ export default {
             this.fields.total_invoice_qty = total_invoice_qty;
             this.fields.pli_discount_amount = (parseFloat(this.fields.invoice_value) * parseFloat(pli_discount)).toFixed(2);
             this.fields.spl_discount_amount = (parseFloat(this.fields.invoice_value) * parseFloat(spl_discount)).toFixed(2);
-            if(this.fields.pli_discount_amount > 0 || this.fields.spl_discount_amount > 0)
-            {
-                this.fields.total_discount_amount = (parseFloat(this.fields.pli_discount_amount) + parseFloat(this.fields.spl_discount_amount)).toFixed(2);
-            }
-
+            this.fields.total_discount_amount = (parseFloat(this.fields.pli_discount_amount||0) + parseFloat(this.fields.spl_discount_amount||0)).toFixed(2);
             if(parseInt(this.fields.buyer_id) === 171)
             {
                 this.fields.discount_remarks = "Less 5.0% Bonus";
@@ -4086,7 +4082,8 @@ export default {
                 this.fields.prc_remarks = "1.1% PRC";
                 this.fields.total_prc_amount = parseFloat(parseFloat(this.fields.invoice_value) * 0.011).toFixed(2);
             }
-            // this.calculateTransportCost();
+            console.log(this.fields.invoice_value,this.fields.total_discount_amount,this.fields.total_prc_amount,this.fields.transport_value);
+
             this.fields.total_invoice_value = (parseFloat(this.fields.invoice_value) - (parseFloat(this.fields.total_discount_amount || 0) + parseFloat(this.fields.total_prc_amount||0)) + parseFloat(this.fields.transport_value||0)).toFixed(2);
             console.log(this.fields.total_invoice_value);
 

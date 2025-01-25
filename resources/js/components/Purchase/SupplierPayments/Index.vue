@@ -491,8 +491,8 @@ export default {
                 cheque_type:'',
                 notes:'',
                 sub_total_amount:'',
-                vat_amount:'',
-                tax_amount:'',
+                vat_amount: 0,
+                tax_amount: 0,
                 total_amount:'',
                 cash_amount:'',
                 cheque_amount:'',   
@@ -671,25 +671,26 @@ export default {
 
         setTax(payment)
         {
+            console.log(payment);
             let stotal = payment.due_amount - parseFloat(payment.vat_amount);//sub_total_amount;
             if(payment.bill_type == 'PO Advance' || payment.bill_type == 'Sub Contract' || payment.bill_type == 'Oracle Reference'){
-                stotal = parseFloat(payment.sub_total_amount) - parseFloat(payment.vat_amount);
+                stotal = parseFloat(payment.due_amount) - parseFloat(payment.vat_amount); //sub_total_amount > due_amount
             }
             
             payment.tax_amount = parseFloat(payment.tax_pct) > 0 ? Math.ceil(parseFloat(stotal) * parseFloat(payment.tax_pct/100)) : 0;
             console.log(payment.vat_amount);
             payment.payable_amount = parseFloat(payment.due_amount) - parseFloat(payment.vat_amount) - parseFloat(payment.tax_amount);
             this.calculateAll();
-            console.log('1: '+stotal+', '+payment.tax_pct+', '+parseFloat(payment.payable_amount));
+            console.log('1: t: '+stotal+', tp: '+payment.tax_pct+', ta: '+payment.tax_amount+', va: '+payment.vat_amount+', pa: '+parseFloat(payment.payable_amount));
         },
         setTaxAmount(payment)
         {
-            let stotal2 = payment.due_amount;
+            let stotal2 = payment.due_amount - parseFloat(payment.vat_amount);
             if(payment.bill_type == 'PO Advance' || payment.bill_type == 'Sub Contract' || payment.bill_type == 'Oracle Reference'){
                 stotal2 = parseFloat(payment.due_amount) - parseFloat(payment.vat_amount);
             }
-
-            payment.payable_amount = parseFloat(payment.tax_amount) > 0 ? parseFloat(stotal2) - parseFloat(payment.tax_amount) - parseFloat(payment.vat_amount) : 0;
+ 
+            payment.payable_amount = parseFloat(payment.tax_amount) > 0 ? parseFloat(stotal2) - parseFloat(payment.tax_amount) : 0;
             console.log('1: '+payment.payable_amount);
             this.calculateAll();
             payment.tax_pct = 0;

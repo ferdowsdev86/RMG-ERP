@@ -823,6 +823,139 @@ class SalaryRepository implements SalaryInterface
         }
     }
 
+    public function employeeLeftlyMonthlySalaryProcess($associateIds)
+    {
+        $data['type'] = 'error';
+        $getEmployees = DB::table('hr_as_basic_info as b')
+            ->leftJoin('hr_all_given_benefits as agb', 'b.associate_id', 'agb.associate_id')
+            ->whereIn('b.associate_id', $associateIds)
+            ->whereNotIn('b.as_status', [1,6])
+            ->select('b.as_id', 'b.as_doj', 'b.as_unit_id', 'b.associate_id', 'b.as_status_date', 'b.as_ot', 'b.shift_roaster_status', 'b.as_emp_type_id', 'b.as_designation_id', 'b.as_subsection_id', 'b.as_location', 'b.as_status', 'b.as_gender', 'b.as_status_date', 'agb.benefit_on', 'agb.salary_date', 'agb.status_date')
+            ->get();
+        $msg = [];
+        foreach ($getEmployees as $key => $getEmployee) {
+            $row = [];
+            $day = date('d', strtotime($getEmployee->as_status_date));
+            if((int)$day == 1){
+                $msg[] = $getEmployee->associate_id.' - leftly date issue '.$getEmployee->salary_date;
+                continue;
+            }
+            
+            $row['month'] = date('m', strtotime($getEmployee->salary_date));
+            $row['year'] = date('Y', strtotime($getEmployee->salary_date));
+            $row['yearMonth'] = date('Y-m', strtotime($getEmployee->salary_date));
+            $row['totalDay'] = (int)date('d', strtotime($getEmployee->salary_date));
+            $row['tableName'] = get_att_table($getEmployee->as_unit_id);
+            $row['unit_id'] = $getEmployee->as_unit_id;
+            $month = $row['month'];
+            $year = $row['year'];
+            // check lock month
+            
+            // get employee benefit
+            $getBenefit = Benefits::getEmployeeAssIdwise($getEmployee->associate_id);
+            if($getBenefit == null){
+                $msg[] = $getEmployee->associate_id.' - No benefit found!';
+                continue;
+            }
+ 
+            $row = array_merge($row, (array)$getEmployee);
+            // employee basic info
+            $startNendInfo = $this->attProcess->getEmployeeMonthStartNEndInfo($row);
+            
+            $row = array_merge($row, $startNendInfo);
+            if($getEmployee->as_ot == 1){
+               $rosterPlanner = $this->attProcess->getEmployeeRosterPlannerDateWithKey($row, [0,1,2,'festival']);
+                $presentOtDate = [];
+                $festivalDate = [];
+                $master = '';
+
+                if((isset($rosterPlanner['presentOt']) && count($rosterPlanner['presentOt']) > 0) || (isset($rosterPlanner['festival']) && count($rosterPlanner['festival']) > 0)){
+                    $master = SalaryAdjustMaster::firstOrNew([
+                        'associate_id' => $getEmployee->associate_id,
+                        'month' => $month,
+                        'year' => $year
+                    ]);
+                    $master->save();
+                    $oneGross = ($getBenefit->ben_current_salary/30);
+                    $oneBasic = ($getBenefit->ben_basic/30);
+                    
+                    // festival holiday payment
+                    if(isset($rosterPlanner['festival']) && count($rosterPlanner['festival']) > 0){
+                        $festivalDate = $rosterPlanner['festival'];
+                        // dd($presentOtDate);
+                        $twoBasic = ($oneBasic*2);
+                        foreach($rosterPlanner['festival'] as $fdate){
+                            
+                            SalaryAdjustDetails::updateOrCreate(
+                            [
+                                'salary_adjust_master_id' => $master->id,
+                                'date' => $fdate,
+                                'type' => 2
+                            ],
+                            [
+                                'amount' => number_format((float)$twoBasic, 2, '.', ''),
+                                'comment' => 'festival'
+                            ]);
+
+                        }
+                    }
+                }
+                
+                if($master != null){
+                    
+                    $typeTwoDateM = array_merge($presentOtDate, $festivalDate);
+                    $typeTwoDate = array_unique($typeTwoDateM);
+                    
+                    //remove another date salary adjust
+                    SalaryAdjustDetails::
+                    join('hr_salary_adjust_master', 'hr_salary_adjust_details.salary_adjust_master_id', 'hr_salary_adjust_master.id')
+                    ->where('hr_salary_adjust_master.associate_id', $getEmployee->associate_id)
+                    ->where('hr_salary_adjust_master.month', $month)
+                    ->where('hr_salary_adjust_master.year', $year)
+                    ->where('hr_salary_adjust_details.type', 2)
+                    ->whereNotIn('hr_salary_adjust_details.date', $typeTwoDate)
+                    ->delete();
+                }else{
+                    SalaryAdjustDetails::
+                    join('hr_salary_adjust_master', 'hr_salary_adjust_details.salary_adjust_master_id', 'hr_salary_adjust_master.id')
+                    ->where('hr_salary_adjust_master.associate_id', $getEmployee->associate_id)
+                    ->where('hr_salary_adjust_master.month', $month)
+                    ->where('hr_salary_adjust_master.year', $year)
+                    ->where('hr_salary_adjust_details.type', 2)
+                    ->delete();
+                } 
+            }else{    
+                //remove another date salary adjust
+                SalaryAdjustDetails::
+                join('hr_salary_adjust_master', 'hr_salary_adjust_details.salary_adjust_master_id', 'hr_salary_adjust_master.id')
+                ->where('hr_salary_adjust_master.associate_id', $getEmployee->associate_id)
+                ->where('hr_salary_adjust_master.month', $month)
+                ->where('hr_salary_adjust_master.year', $year)
+                ->where('hr_salary_adjust_details.type', 2)
+                ->delete();  
+            }
+            
+            // attendance count like - present, holiday, leave, absent, late etc.
+            $attCount = $this->attProcess->makeEmployeeAttendanceCount($row);
+            $row = array_merge($row, $getBenefit->toArray(), $attCount);
+
+            if(($row['leaveCount'] + $row['holidayCount'] + $row['presentCount'] + $row['absentCount']) > $row['totalDay']){
+                $msg[] = $getEmployee->associate_id.' - total day less than job card count '.($row['leaveCount'] + $row['holidayCount'] + $row['presentCount'] + $row['absentCount']).' - '.$row['totalDay'];
+                continue;
+            }
+            // all benefit calculate for pay
+            $benefit = $this->makeEmployeeBenefitValue($row);
+            // dd($benefit);
+            // salary store
+            $salaryInfo = $this->slaryStore($benefit);
+
+            $msg[] = $salaryInfo;
+        }
+        dd($msg);
+        dd($getEmployee);
+        
+    }
+
     public function makeHrSalaryProvisionJournal($request='')
     {
         $getSalary = $this->getSalaryByMonthForUnitJournal($request);

@@ -340,8 +340,7 @@
                             <a class="view prev_btn-job text-white" @click="dialog = false" title="Hide Modal">
                                 <i class="las la-chevron-left"></i>
                             </a>
-                            <h5 class="modal-title right-modal-title text-center capitalize text-white"
-                                id="modal-title-right">Supplier Payment</h5>
+                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Supplier Payment</h5>
                         </div>
                         <div class="col-md-7 text-right">
                             <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
@@ -408,16 +407,25 @@
                                     <label class="font-weight-bold mb-0" v-html="cheque_number"></label>
                                 </div>
 
-                                <div class="col-2" v-if="([2,4]).includes(parseInt(inputFields.payment_method))">
-                                    <div class="form-group has-float-label mb-0 has-required">
-                                        <v-select
-                                            v-model="inputFields.cheque_type"
-                                            :options="cheque_types" label="key" :reduce="(t) => t.value"
-                                            placeholder="Select Please..."
-                                        ></v-select>
-                                        <label for="cheque_type">Cheque Type</label>
+                                <template v-if="([2,4]).includes(parseInt(inputFields.payment_method))">
+                                    <div class="col-2">
+                                        <div class="form-group has-float-label has-required mb-0">
+                                            <v-select
+                                                v-model="inputFields.cheque_type"
+                                                :options="cheque_types" label="key" :reduce="(t) => t.value"
+                                                placeholder="Select Please..."
+                                            ></v-select>
+                                            <label for="cheque_type">Cheque Type</label>
+                                        </div>
                                     </div>
-                                </div>
+                                    <div class="col-4">
+                                        <div class="form-group has-float-label mb-0">
+                                            <input type="text" v-model="inputFields.beneficiary" class="form-control" placeholder="Beneficiary" id="mb_beneficiary">
+                                            <label for="mb_beneficiary">Beneficiary</label>
+                                        </div>
+                                    </div>
+                                </template>
+                                
 
                                 <div class="col-md-12 table-responsive mt-0 pt-0" style="max-height: 500px;overflow: scroll;">
                                     <table class="table table-sm table-bordered" style="width: 100%;">
@@ -609,17 +617,25 @@
                                                 <label for="cash_ledger">Cash Ledger</label>
                                             </div>
                                         </div> -->
-
-                                        <div class="col-12" v-if="parseFloat(fieldsConfirm.payment_method) == 2 || parseFloat(fieldsConfirm.payment_method) == 4">
-                                            <div class="form-group has-float-label mb-0">
-                                                <v-select
-                                                    v-model="fieldsConfirm.cheque_type"
-                                                    :options="cheque_types" label="key" :reduce="(t) => t.value"
-                                                    placeholder="Select Please..."
-                                                ></v-select>
-                                                <label for="cheque_type">Cheque Type</label>
+                                        <template v-if="([2,4]).includes(parseInt(fieldsConfirm.payment_method))">
+                                            <div class="col-12">
+                                                <div class="form-group has-float-label mb-0">
+                                                    <v-select
+                                                        v-model="fieldsConfirm.cheque_type"
+                                                        :options="cheque_types" label="key" :reduce="(t) => t.value"
+                                                        placeholder="Select Please..."
+                                                    ></v-select>
+                                                    <label for="cheque_type">Cheque Type</label>
+                                                </div>
                                             </div>
-                                        </div>
+                                            <div class="col-12">
+                                                <div class="form-group has-float-label mb-0">
+                                                    <input type="text" v-model="fieldsConfirm.beneficiary" class="form-control" placeholder="Beneficiary" id="sb_beneficiary">
+                                                    <label for="sb_beneficiary">Beneficiary</label>
+                                                </div>
+                                            </div>
+                                        </template>
+                                        
 
                                         <template v-if="fieldsConfirm.payment_method === 3">
                                             <div class="col-12 pb-0">
@@ -833,9 +849,8 @@
                                                 </tbody>
                                             </table>
                                         </div>
-
                                     </template>
-
+                                    
                                     <div class="col-12 mt-2">
                                         <div class="form-group has-float-label mb-0">
                                             <textarea class="form-control" rows="2" v-model="fieldsConfirm.comment" id="comment"></textarea>
@@ -1060,12 +1075,26 @@
                                     <tbody>
                                         <template v-if="viewData.com_invoice.length > 0">
                                             <tr>
-                                                <th class="text-center">Commercial Invoice</th>
+                                                <th class="text-center">{{ parseInt(viewData.bill.section_type) ===  1 ? 'BL No' : 'Commercial Invoice' }}</th>
+                                                <th class="text-center" v-if="viewData.com_invoice.filter(item => item.bill_no !== null).length > 0">Bill No</th>
                                                 <th class="text-center">Date</th>
+                                                <th class="text-center">Amount (BDT)</th>
+                                                <th class="text-center">Rate</th>
+                                                <th class="text-center">Amount (USD)</th>
                                             </tr>
                                             <tr v-for="(invoiceInformation,i) in viewData.com_invoice" :key="i">
                                                 <td class="text-center">{{invoiceInformation.invoice_no}}</td>
+                                                <td class="text-center" v-if="viewData.com_invoice.filter(item => item.bill_no !== null).length > 0">{{invoiceInformation.bill_no}}</td>
                                                 <td class="text-center">{{invoiceInformation.invoice_date}}</td>
+                                                <td class="text-right">{{invoiceInformation.amount}}</td>
+                                                <td class="text-right">{{invoiceInformation.rate}}</td>
+                                                <td class="text-right">{{invoiceInformation.dollar_amount}}</td>
+                                            </tr>
+                                            <tr>
+                                                <td :colspan="viewData.com_invoice.filter(item => item.bill_no !== null).length > 0 ? 3 : 2" class="text-right"><b>Total</b></td>
+                                                <td class="text-right"><b>{{ viewData.amount }}</b></td>
+                                                <td></td>
+                                                <td class="text-right"><b>{{ viewData.dollar_amount }}</b></td>
                                             </tr>
                                         </template>
                                         <template v-if="viewData.invoice.length > 0">
@@ -1235,7 +1264,9 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     cnf_bank_id: null,
                     cnf_charges: null,
                     cnf_amount_paid: null,
-                    employee_id: ''
+                    employee_id: '',
+                    random_code: this.attributes.random_code,
+                    beneficiary: ''
                 },
                 search_params: {
                     unit: [],
@@ -1407,6 +1438,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
             this.fieldsConfirm.tax_amount = 0;
             this.vat_apply_checked = false;
             this.tax_apply_checked = false;
+            console.log(this.attributes.random_code);
             // console.log(window.location.origin);
         },
         mounted() {
@@ -1634,7 +1666,9 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     bank_ledger_id: null,
                     //cash_ledger_id:null,
                     cheque_type:null,
-                    remarks:null
+                    remarks:null,
+                    random_code: this.attributes.random_code,
+                    beneficiary: this.supplier_list.find(item => parseInt(item.id) === this.options.filter.supplier_index)?.name
                 };
                 this.inputFields.bills = this.options.responseData.filter(item => this.settlementIds.includes(item.id)).map(item => ({
                     id:item.subject_id,
@@ -1774,6 +1808,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                         this.btnLoader = this.btnDisable = false;
                         $.notify(response.data.message,response.data.status);
                         if (response.data.status === 'success') {
+                            console.log(response.data);
                             this.journal_data = response.data.entry;
                             this.entry_ids = response.data.entry_ids;
                             this.vat_tax_journal_data = response.data.vat_tax_entry ?? 0;
@@ -1783,9 +1818,11 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                             this.inputFields = {};
                             this.settlementIds = [];
                             this.cheque_number = "";
-
-                            console.log(this.journal_data);
-                            console.log(this.vat_tax_journal_data);
+                            this.fieldsConfirm.random_code = response.data.random_code;
+                            this.inputFields.beneficiary = "";
+                            //console.log(this.fieldsConfirm.random_code);
+                            // console.log(this.journal_data);
+                            // console.log(this.vat_tax_journal_data);
                         }
                     });
                 }
@@ -2210,7 +2247,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     this.btnDisable = true;
                     this.btnLoader = true;
                     axios.patch("/accounting/bill-finance/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
-                        //console.log(response);
+                        console.log(response);
                         this.btnLoader = false;
                         this.btnDisable = false;
                         $.notify(response.data.message,response.data.type);
@@ -2229,6 +2266,9 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                             this.cheque_number = "";
                             this.closeButton();
                             this.fieldsConfirm.employee_id = "";
+                            this.fieldsConfirm.random_code = response.data.random_code;
+                            this.fieldsConfirm.beneficiary = "";
+                            console.log(this.fieldsConfirm.random_code);
                         }
 
                     });

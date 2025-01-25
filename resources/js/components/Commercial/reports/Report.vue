@@ -2271,6 +2271,7 @@
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>BL DATE</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>INVOICE QTY</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>INVOICE VALUE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>INVOICE ACTUAL VALUE</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>RDT</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>RAM</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>EXCHANGE RATE</b></td>
@@ -2302,6 +2303,7 @@
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;text-transform:uppercase;">{{ invoice.bl_date }}</td>
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;">{{ invoice.qty }}</td>
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:right;">{{ invoice.value }}</td>
+                                                        <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:right;">{{ invoice.actual_value }}</td>
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;text-transform:uppercase;">{{ invoice.rdt }}</td>
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:right;">{{ invoice.ram ? invoice.ram : '0.00' }}</td>
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:right;">{{ invoice.ex_rate ? invoice.ex_rate : '0.00' }}</td>
@@ -2314,7 +2316,7 @@
                                                 </template>
                                             </template>
                                             <template v-else>
-                                                <td colspan="21" style="border:1px solid black;">
+                                                <td colspan="22" style="border:1px solid black;">
                                                     <p class="text-center">
                                                         No Data Found!
                                                     </p>
@@ -4309,7 +4311,7 @@ export default {
             getData: [],
             numeric_columns:['ship_qty','ship_value','po_qty','po_value','excess_short','excess_short_value','actual_fob',
             'discount_fob','pkg','qty','gross_weight','net_weight','cbm','value','ram','epp_charge','insurance_charge',
-            'fc_amount','cd_amount','fcy_amount','fcc_charge','ex_rate','lc_value','consignment_value','acceptance_value','paid_amount'],
+            'fc_amount','cd_amount','fcy_amount','fcc_charge','ex_rate','lc_value','consignment_value','acceptance_value','paid_amount','actual_value'],
             center_columns:['file_no','buyer','invoice_no','ex_fty','bl_date','production_unit','bank','invoice_date',
             'exp_date','shipping_mode','ex_factory_date','vessel_sail','staffing_date','eta_bd','etd_bd','examine_date',
             'assessment_date','bl_date','etd_hub','eta_dest','cus_noting','vessel_berth','ship_bill_date','fcr_date',

@@ -152,6 +152,7 @@
                                                 <th class="text-center font-weight-bold">Country</th>
                                                 <th class="text-center font-weight-bold">BL Date</th>
                                                 <th class="text-center font-weight-bold">Expected Rcv. Date</th>
+                                                <th class="text-center font-weight-bold">Statement Date</th>
                                                 <th class="text-center font-weight-bold">Overdue Days</th>
                                                 <th class="text-center font-weight-bold">Style</th>
                                                 <th class="text-center font-weight-bold">Order</th>
@@ -164,7 +165,7 @@
                                         </thead>
                                         <tbody>
                                             <tr class="sticky-head3">
-                                                <td colspan="17" style="text-align: right;"><b>Total</b></td>
+                                                <td colspan="18" style="text-align: right;"><b>Total</b></td>
                                                 <td class="text-right"><b>{{ totalValue }}</b></td>
                                             </tr>
                                             <template v-if="invoiceList.length > 0">
@@ -180,6 +181,7 @@
                                                         <td v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.cnt_name}}</td>
                                                         <td v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.bl_date}}</td>
                                                         <td v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.expected_dt}}</td>
+                                                        <td v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.statement_date}}</td>
                                                         <td v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center" :class="parseInt(invoice.overdue_days) > 15 ? 'text-danger' : ''">{{invoice.overdue_days}}</td>
                                                         <td class="text-center">{{po.stl_no}}</td>
                                                         <td class="text-center">{{po.order_code}}</td>

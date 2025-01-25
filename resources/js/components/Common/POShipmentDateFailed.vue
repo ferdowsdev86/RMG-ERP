@@ -1,30 +1,50 @@
 <template>
     <div>
-        <div class="card border flex-grow-1 m-2" style="min-width: 300px;">
+        <div class="card border flex-grow-1 m-2">
             <div class="card-header bg-primary">
-                <h5 class="font-weight-bold text-white">PO Shipment Date Failed (Last 6 Month)</h5>
+                <h5 class="font-weight-bold text-white">Order & PO Shipment Date Failed {{ Array.isArray(buyerData?.buyers) && buyerData.buyers.length > 0 ? `(${buyerData?.from_date} To ${buyerData?.to_date})` : '' }}</h5>
             </div>
             <div class="card-body" style="align-items: center;display: flex;justify-content: center;">
             <template v-if="loader">
                     <div style="width:100%;margin: 0 auto;text-align: center;"><i class="fa fa-spinner fa-spin fa-3x fa-fw text-primary"></i></div>
             </template>
             <template v-else>
-                    <table class="table table-bordered table-sm" style="width: 100%;">
+                    <table class="table table-bordered table-sm summary-table" style="width: 100%;">
                         <thead>
                             <tr>
-                                <th class="text-center">Buyer</th>
-                                <th class="text-center">Total PO</th>
+                                <th class="text-center" rowspan="2" style="vertical-align: middle;">Buyer</th>
+                                <th style="width:2px;border-top: none;border-bottom: none;" rowspan="2"></th>
+                                <th class="text-center" :colspan="buyerData.months.length+1">Order/Month</th>
+                                <th style="width:2px;border-top: none;border-bottom: none;"></th>
+                                <th class="text-center" :colspan="buyerData.months.length+1">PO/Month</th>
+                            </tr>
+                            <tr>
+                                <th class="text-center" v-for="(month,i) in buyerData.months" :key="i+'_order'">{{ month.short_name }}</th>
+                                <th class="text-center">Total</th>
+                                <th style="width:2px;border-top: none;border-bottom: none;"></th>
+                                <th class="text-center" v-for="(month,i) in buyerData.months" :key="i+'_po'">{{ month.short_name }}</th>
+                                <th class="text-center">Total</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <template v-if="buyerData.length > 0">
-                                <tr v-for="(buyer,i) in buyerData" :key="i">
-                                    <td class="text-center">{{ buyer.b_name }}</td>
-                                    <td class="text-center text-primary" style="cursor: pointer;" @click="showDetails(buyer,1)">{{ buyer.po_list.length }}</td>
+                            <template v-if="buyerData.buyers.length > 0">
+                                <tr v-for="(buyer,i) in buyerData.buyers" :key="i">
+                                    <td class="text-center font-weight-bold">{{ buyer.b_name }}</td>
+                                    <td style="width:2px;border-top: none;border-bottom: none;"></td>
+                                    <td class="text-center" v-for="(month,i) in buyerData.months" :key="i+'_order'" @click="showDetails(buyer,month,'order','no')" :class="buyer.months[month.month_year].order_list.length > 0 ? 'table-success cursor-pointer' : ''">{{ buyer.months[month.month_year].order_list.length > 0 ? buyer.months[month.month_year].order_list.length : null }}</td>
+                                    <td class="text-center font-weight-bold text-primary cursor-pointer" @click="showDetails(buyer,null,'order','yes')">{{ buyer.total_order }}</td>
+                                    <td style="width: 2px;border-top: none;border-bottom: none;"></td>
+                                    <td class="text-center" v-for="(month,i) in buyerData.months" :key="i+'_po'" @click="showDetails(buyer,month,'po','no')" :class=" buyer.months[month.month_year].po_list.length > 0 ? 'table-success cursor-pointer' : ''">{{ buyer.months[month.month_year].po_list.length > 0 ? buyer.months[month.month_year].po_list.length : null }}</td>
+                                    <td class="text-center font-weight-bold text-primary cursor-pointer" @click="showDetails(buyer,null,'po','yes')">{{ buyer.total_po }}</td>
                                 </tr>
                                 <tr>
-                                    <td class="text-center font-weight-bold">Total</td>
-                                    <td class="text-center text-primary font-weight-bold" style="cursor: pointer;" @click="showDetails(buyerData,2)">{{ buyerData.reduce((total,b) => parseInt(total)+parseInt(b.po_list.length),0) }}</td>
+                                    <td class="text-center"><b>Total</b></td>
+                                    <td style="width:2px;border-top: none;border-bottom: none;"></td>
+                                    <td :colspan="buyerData.months.length"></td>
+                                    <td class="text-center"><b>{{ Object.values(buyerData.buyers).reduce((total,{total_order}) => parseInt(total)+parseInt(total_order||0),0)}}</b></td>
+                                    <td style="width: 2px;border-top: none;border-bottom: none;"></td>
+                                    <td :colspan="buyerData.months.length"></td>
+                                    <td class="text-center"><b>{{ Object.values(buyerData.buyers).reduce((total,{total_po}) => parseInt(total)+parseInt(total_po||0),0)}}</b></td>
                                 </tr>
                             </template>
                         </tbody>
@@ -43,7 +63,7 @@
                                 <a style="float:left;" data-toggle="tooltip" data-dismiss="modal" data-placement="top"
                                     title="" data-original-title="Back" class="view prev_btn"
                                     @click="detailsModal=false;"><i class="las la-chevron-left"></i></a>
-                                <h5 style="float:left;" id="modal-title-right" class="modal-title right-modal-title text-center">PO List</h5>
+                                <h5 style="float:left;text-transform: uppercase;" id="modal-title-right" class="modal-title right-modal-title text-center">{{ subject }} List</h5>
                             </div>
                             <div class="col-md-4 text-right">
                                 <button type="button" class="btn btn-sm btn-success hidden-print"
@@ -82,19 +102,19 @@
                                         <label>Order No.</label>
                                     </div>
                                 </div>
-                                <div class="col pb-2">
+                                <div class="col pb-2" v-if="subject !== 'order'">
                                     <div class="form-group mb-0 has-float-label">
                                         <input type="text" v-model="search.po_no" class="form-control">
                                         <label>PO No.</label>
                                     </div>
                                 </div>
-                                <div class="col pb-2">
+                                <div class="col pb-2" v-if="subject !== 'order'">
                                     <div class="form-group mb-0 has-float-label">
                                         <input type="text" v-model="search.cnt_name" class="form-control">
                                         <label>Country</label>
                                     </div>
                                 </div>
-                                <div class="col pb-2">
+                                <div class="col pb-2" v-if="subject !== 'order'">
                                     <div class="form-group mb-0 has-float-label">
                                         <input type="text" v-model="search.clr_name" class="form-control">
                                         <label>Color</label>
@@ -103,13 +123,13 @@
                                 <div class="col pb-2">
                                     <div class="form-group mb-0 has-float-label">
                                         <input type="date" v-model="search.po_from_ex_fty" class="form-control mr-3">
-                                        <label>From Ex-Fty Date</label>
+                                        <label>{{subject === 'order' ? 'From Ex-Fty Date' : 'From Delivery Date'}}</label>
                                     </div>
                                 </div>
                                 <div class="col pb-2">
                                     <div class="form-group mb-0 has-float-label">
                                         <input type="date" v-model="search.po_to_ex_fty" class="form-control">
-                                        <label>To Ex-Fty Date</label>
+                                        <label>{{subject === 'order' ? 'To Ex-Fty Date' : 'To Delivery Date'}}</label>
                                     </div>
                                 </div>
                                 <div class="col pb-2">
@@ -131,22 +151,26 @@
                                                 <th class="text-center font-weight-bold">Brand</th>
                                                 <th class="text-center font-weight-bold">Style</th>
                                                 <th class="text-center font-weight-bold">Order</th>
-                                                <th class="text-center font-weight-bold">PO NO.</th>
-                                                <th class="text-center font-weight-bold">Country</th>
-                                                <th class="text-center font-weight-bold">Color</th>
-                                                <th class="text-center font-weight-bold">PO Ex-Fty</th>
-                                                <th class="text-center font-weight-bold">PO Qty</th>
+                                                <th class="text-center font-weight-bold" v-if="subject === 'po'">PO NO.</th>
+                                                <th class="text-center font-weight-bold" v-if="subject === 'po'">Country</th>
+                                                <th class="text-center font-weight-bold" v-if="subject === 'po'">Color</th>
+                                                <th class="text-center font-weight-bold">{{subject === 'order' ? 'Delivery Date' : 'Ex-Fty Date'}}</th>
+                                                <th class="text-center font-weight-bold">Qty</th>
                                                 <th class="text-center font-weight-bold">Price ($)</th>
                                                 <th class="text-center font-weight-bold">Value ($)</th>
+                                                <th class="text-center font-weight-bold" v-if="subject === 'po'">Status</th>
+                                                <th class="text-center font-weight-bold" v-if="action_perform">Action</th>
                                             </tr>
                                         </thead>
                                         <tbody>
 
                                             <tr class="sticky-head2">
-                                                <td colspan="9" class="text-right"><b>Total</b></td>
+                                                <td :colspan="subject === 'po' ? 9 : 6" class="text-right"><b>Total</b></td>
                                                 <td class="text-center"><b>{{ totalQty }}</b></td>
                                                 <td></td>
                                                 <td class="text-right"><b>{{ totalValue }}</b></td>
+                                                <td></td>
+                                                <td v-if="action_perform"></td>
                                             </tr>
                                             <template v-if="poList.length > 0">
                                                 <tr v-for="(po,i) in poList" :key="i">
@@ -155,13 +179,20 @@
                                                     <td class="text-center">{{po.br_name}}</td>
                                                     <td class="text-center">{{po.stl_no}}</td>
                                                     <td class="text-center">{{po.order_code}}</td>
-                                                    <td class="text-center">{{po.po_no}}</td>
-                                                    <td class="text-center">{{po.cnt_name}}</td>
-                                                    <td class="text-center">{{po.clr_name}}</td>
-                                                    <td class="text-center">{{po.po_ex_fty}}</td>
-                                                    <td class="text-center">{{po.po_qty}}</td>
+                                                    <td class="text-center" v-if="subject === 'po'">{{po.po_no}}</td>
+                                                    <td class="text-center" v-if="subject === 'po'">{{po.cnt_name}}</td>
+                                                    <td class="text-center" v-if="subject === 'po'">{{po.clr_name}}</td>
+                                                    <td class="text-center">
+                                                        <input type="date" v-model="po.ex_fty_dt" :id="`ex_fty_dt_${i}`" class="form-control">
+                                                    </td>
+                                                    <td class="text-center">{{po.qty}}</td>
                                                     <td class="text-right">{{po.selling_fob}}</td>
                                                     <td class="text-right">{{po.value}}</td>
+                                                    <td class="text-center font-weight-bold" v-if="subject === 'po'">{{buyerData.challan_po_list.includes(po.id) ? 'HUB' : ''}}</td>
+                                                    <td class="text-center" v-if="action_perform">
+                                                        <button type="button" class="btn btn-sm btn-outline-primary mr-2" @click="updateData(po,i)"><i :class="i === update_index ? 'fa fa-spinner fa-spin' : 'fa fa-save'"></i>Save</button>
+                                                        <button type="button" class="btn btn-sm btn-outline-danger" @click="closeData(po,i)"><i :class="i === close_index ? 'fa fa-spinner fa-spin' : 'fa fa-check-circle'"></i>Close</button>
+                                                    </td>
                                                 </tr>
                                             </template>
                                         </tbody>
@@ -182,10 +213,19 @@ export default {
     name:"BuyerWisePOShipmentDateFailed",
     data() {
         return {
-            buyerData:[],
+            buyerData:{
+                buyers:[],
+                months:[],
+                challan_po_list:[],
+                from_date:null,
+                to_date:null
+            },
             buyerDetails:[],
             detailsModal:false,
             loader:false,
+            subject:null,
+            update_index:null,
+            close_index:null,
             search:{
                 b_name:'',
                 stl_no:'',
@@ -199,6 +239,7 @@ export default {
             }
         }
     },
+    props:['action_perform'],
     mounted() {
         this.fetchPOShipmentFailedData();
     },
@@ -222,8 +263,8 @@ export default {
                         (!this.search.po_no || po.po_no.includes(this.search.po_no)) &&
                         (!this.search.cnt_name || po.cnt_name.includes(this.search.cnt_name)) &&
                         (!this.search.clr_name || po.clr_name.includes(this.search.clr_name)) &&
-                        (!this.search.po_from_ex_fty || new Date(po.po_ex_fty) >= new Date(this.search.po_from_ex_fty)) &&
-                        (!this.search.po_to_ex_fty || new Date(po.po_ex_fty) <= new Date(this.search.po_to_ex_fty))
+                        (!this.search.po_from_ex_fty || new Date(po.ex_fty_dt) >= new Date(this.search.po_from_ex_fty)) &&
+                        (!this.search.po_to_ex_fty || new Date(po.ex_fty_dt) <= new Date(this.search.po_to_ex_fty))
                         );
 
                         if (!matchesFields) {
@@ -239,7 +280,7 @@ export default {
         },
         totalQty()
         {
-            return this.poList.length > 0 ? this.numberFormat(this.poList.reduce((total,{po_qty}) => parseInt(total) + parseInt(po_qty||0),0)) : 0;
+            return this.poList.length > 0 ? this.numberFormat(this.poList.reduce((total,{qty}) => parseInt(total) + parseInt(qty||0),0)) : 0;
         },
         totalValue()
         {
@@ -260,15 +301,57 @@ export default {
                     this.errors = true;
                 });
         },
-        showDetails(b_data,type)
+        showDetails(buyer,month = null,type,full='no')
         {
-            if(type === 1)
-            {
-                this.buyerDetails = b_data.po_list;
-            }else{
-                this.buyerDetails = b_data.flatMap(item => item.po_list);
-            }
+            this.update_index  = null;
+            this.close_index  = null;
+            this.subject = type;
+            this.buyerDetails =  full === 'no' ? buyer.months[month.month_year][`${this.subject}_list`] : Object.values(buyer.months).flatMap(item => item[`${this.subject}_list`]);
             this.detailsModal = true;
+        },
+        async closeData(po,index)
+        {
+            if(confirm(`Are you sure to close this ${this.subject} ${this.subject === 'order' ? po.order_code : po.po_no}?`))
+            {
+                this.close_index = index;
+                await axios.post(`/dashboard/order-po-closed`,{id:po.id,subject:this.subject})
+                .then((response) => {
+                    $.notify(response.data.message,response.data.status);
+                    if(response.data.status === 'success')
+                    {
+                        this.buyerDetails.splice(this.buyerDetails.findIndex(item => parseInt(item.id) === parseInt(po.id)),1);
+                        this.fetchPOShipmentFailedData();
+                    }
+                    this.close_index  = null;
+                })
+                .catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                });
+            }
+        },
+        async updateData(po,index)
+        {
+            if(confirm(`Are you sure to update this ${this.subject} ${this.subject === 'order' ? po.order_code : po.po_no}?`))
+            {
+                this.update_index = index;
+                await axios.post(`/dashboard/order-po-date-update`,{id:po.id,date:po.ex_fty_dt,subject:this.subject})
+                .then((response) => {
+                    $.notify(response.data.message,response.data.status);
+                    if(response.data.status === 'success')
+                    {
+                        if (new Date(this.buyerData.to_date) < new Date(po.ex_fty_dt)) {
+                            this.buyerDetails.splice(this.buyerDetails.findIndex(item => parseInt(item.id) === parseInt(po.id)),1);
+                        }
+                        this.fetchPOShipmentFailedData();
+                    }
+                    this.update_index  = null;
+                })
+                .catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                });
+            }
         },
         resetAll(){
             this.search={
@@ -292,7 +375,7 @@ export default {
             var a = document.createElement("a");
             document.body.appendChild(a);
             a.href = url;
-            a.download = "po-shipment-date-failed-report.xls";
+            a.download = subject+"-shipment-date-failed-report.xls";
             a.click();
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },
@@ -324,5 +407,11 @@ export default {
     top: 65px;
     z-index: 999;
     background: white;
+}
+.summary-table th,
+.summary-table td{font-size:11px !important;}
+.cursor-pointer{cursor: pointer;font-weight: 500;}
+.table-success, .table-success > th, .table-success > td {
+    background-color: #c7eed8 !important;
 }
 </style>

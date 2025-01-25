@@ -136,7 +136,7 @@
                                         <tr>
                                             <td style="width: 20%">Date</td>
                                             <td style="width: 80%">
-                                                {{date('d-m-Y',strtotime($note->received_date))}}
+                                                {{date('d-M-Y',strtotime($note->grn_date))}}
                                             </td>
                                         </tr>
                                         <tr>

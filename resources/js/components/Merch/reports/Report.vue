@@ -3316,9 +3316,13 @@
                                         <th class="sticky-head bg-primary" style="text-align:center;">Unit</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Buyer</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Style</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Product</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Season</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Order No.</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Order Delivery Date</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Order Qty</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Total&nbsp;PO Qty</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">No&nbsp;of PO</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;" v-if="resultData.category === '2'">PO No.</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;" v-if="resultData.category === '2'">PO Ex-Fty Date</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;" v-if="resultData.category === '2'">PO Qty</th>
@@ -3331,7 +3335,6 @@
                                 </thead>
                                 <tbody>
 
-
                                     <template v-if="resultData.master_data.length > 0">
                                         <template v-if="parseInt(resultData.category) === 1">
                                             <template v-for="(order,i) in resultData.master_data">
@@ -3339,9 +3342,13 @@
                                                     <td style="text-align:center;">{{ order.unit }}</td>
                                                     <td style="text-align:center;">{{ order.buyer }}</td>
                                                     <td>{{ order.stl_no }}</td>
+                                                    <td>{{ order.product_type }}</td>
+                                                    <td>{{ order.season_name }}</td>
                                                     <td style="text-align:center;">{{ order.order_no }}</td>
                                                     <td style="text-align:center;">{{ order.order_delivery_date }}</td>
                                                     <td style="text-align:center;">{{ order.order_qty }}</td>
+                                                    <td style="text-align:center;">{{ order.po_qty }}</td>
+                                                    <td style="text-align:center;">{{ order.po_count }}</td>
                                                     <td style="text-align:center;">{{ order.order_cutting > 0 ? order.order_cutting : 0 }}</td>
                                                     <td style="text-align:center;">{{ order.order_sewing > 0 ? order.order_sewing : 0 }}</td>
                                                     <td style="text-align:center;">{{ order.order_wash > 0 ? order.order_wash : 0 }}</td>
@@ -3357,9 +3364,14 @@
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.unit }}</td>
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.buyer }}</td>
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;">{{ order.stl_no }}</td>
+                                                    <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;">{{ order.product_type }}</td>
+                                                    <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;">{{ order.season_name }}</td>
+                                                    
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.order_no }}</td>
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.order_delivery_date }}</td>
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.order_qty }}</td>
+                                                    <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.po_qty }}</td>
+                                                    <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.po_count }}</td>
                                                     <td style="text-align:center;" :style="po.bg_color">{{ po.po_no }}</td>
                                                     <td style="text-align:center;" :style="po.bg_color">
                                                         {{ po.po_ex_fty }}
@@ -3378,7 +3390,7 @@
 
                                     </template>
                                     <template v-else>
-                                        <tr><td style="text-align:center;" :colspan="resultData.category === '1' ? 11 : 12">No Data Found</td></tr>
+                                        <tr><td style="text-align:center;" :colspan="resultData.category === '1' ? 15 : 16">No Data Found</td></tr>
                                     </template>
                                 </tbody>
                             </table>

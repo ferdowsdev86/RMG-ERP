@@ -1571,14 +1571,14 @@ export default {
                         isFilter: true,
                         orderable: true
                     },
-                    {
-                        title: 'Roll Qty',
-                        type: 'text',
-                        key: 'roll_count',
-                        isVisible: true,
-                        isFilter: false,
-                        orderable: false,
-                    },
+                    // {
+                    //     title: 'Roll Qty',
+                    //     type: 'text',
+                    //     key: 'roll_count',
+                    //     isVisible: true,
+                    //     isFilter: false,
+                    //     orderable: false,
+                    // },
                     {
                         title: 'PKG Uom',
                         type: 'custom-html',

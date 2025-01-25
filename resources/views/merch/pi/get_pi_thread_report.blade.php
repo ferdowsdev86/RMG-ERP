@@ -21,25 +21,28 @@
 <div class="row fs-10 print-thread">
     <div class="col-sm-12 table-responsive">
         <table class="table table-bordered" style="width: 100%;">
+           <thead>
             <tr class="text-center">
-                <th width="2%">SL</th>
-                <th width="5%">Item</th>
+                <td style="font-weight: bold;">SL</td>
+                <td style="font-weight: bold;">Item</td>
 
 
                 @if ($buyer_id == 47)
-                    <th width="10%">Garment Color</th>
+                    <td style="font-weight: bold;">Garment Color</td>
                 @else
-                    <th width="10%">Color</th>
+                    <td style="font-weight: bold;">Color</td>
                 @endif
-                <th width="5%">Shade</th>
-                <th width="5%">Remarks</th>
-                <th width="5%">Thread Brand</th>
-                <th width="10%">Tex</th>
-                <th width="5%">PI QTY (in cone)</th>
-                <th width="5%">PI Price</th>
-                <th width="5%">PI Value</th>
+                <td style="font-weight: bold;">Shade</td>
+                <td style="font-weight: bold;">Remarks</td>
+                <td style="font-weight: bold;">Thread Brand</td>
+                <td style="font-weight: bold;">Tex</td>
+                <td style="font-weight: bold;">PI QTY (in cone)</td>
+                <td style="font-weight: bold;">PI Price</td>
+                <td style="font-weight: bold;">PI Value</td>
 
             </tr>
+           </thead>
+           <tbody>
             @if (count($getDetails) > 0)
                 @foreach ($getDetails as $items)
                     @foreach ($items as $colorWise)
@@ -99,7 +102,7 @@
 
 
             </tr>
-
+        </tbody>
         </table>
 
 

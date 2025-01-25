@@ -41,7 +41,7 @@
         <td colspan="3" style="font-size: 11px; border: 1px solid black;">{{ ucfirst($userName) }}</td>
         <td colspan="2" style="font-size: 11px; border: 1px solid black;"><b>Ref No:</b></td>
         <td colspan="3"
-            style="font-size: 11px; border: 1px solid black;">' {{ $bookingMaster[0]->mr_booking_id??'' }}</td>
+            style="font-size: 11px; border: 1px solid black;">{{ $bookingMaster[0]->mr_booking_id??'' }}</td>
     </tr>
     <tr>
         <td colspan="2" style="font-size: 11px; border: 1px solid black;"><b>Subject:</b></td>
@@ -62,6 +62,10 @@
         <td colspan="3" style="font-size: 11px; border: 1px solid black;"><b>{{ $styleWash }}</b></td>
         <td colspan="2" style="font-size: 11px; border: 1px solid black;"><b>Order Ref No:</b></td>
         <td colspan="3" style="font-size: 11px; border: 1px solid black;">{{ $order_ref_no }}</td>
+    </tr>
+    <tr>
+        <td colspan="2"><b>Notify Unit:</b></td>
+        <td colspan="5">{{$bookingMaster[0]->notify_unit}}</td>
     </tr>
 </table>
 

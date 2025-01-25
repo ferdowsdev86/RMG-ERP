@@ -223,6 +223,7 @@
                 // this.fields.total_garment_qty = bookingInfo.totalGarmentQty
                 this.fields.data = bookingInfo.singleBoms;
                 this.fields.shipment_date = bookingInfo.shipment_date;
+                this.fields.notify_unit_id = bookingInfo.notify_unit_id;
                 this.fields.remarks = bookingInfo.remarks;
                 this.fields.total_booking_qty = bookingInfo.totalBookingQty
                 this.fields.total_booking_require_qty = bookingInfo.totalBookingRequireQty

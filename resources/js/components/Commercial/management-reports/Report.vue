@@ -1762,7 +1762,7 @@
                                                     </tr> -->
 
                                                     <tr>
-                                                        <td class="text-center" rowspan="4"><b>Confirm</b></td>
+                                                        <td class="text-center" rowspan="5"><b>Confirm</b></td>
                                                         <td class="text-center">Invoice</td>
                                                         <td>
                                                             {{ resultData.summary.invoice_stage_qty }}
@@ -1793,18 +1793,29 @@
                                                         </td>
 
                                                     </tr>
+                                                    <tr>
+                                                        <td class="text-center">Courier</td>
+                                                        <td>
+                                                            {{ parseInt(resultData.summary.courier_stage_po_qty) + parseInt(resultData.summary.courier_stage_order_qty) }}
+                                                        </td>
+                                                        <td class="text-right">
+                                                            ${{ parseFloat(resultData.summary.courier_stage_po_value+resultData.summary.courier_stage_order_value).toLocaleString('en-US') }}
+                                                        </td>
+
+                                                    </tr>
 
                                                     <tr>
                                                         <td class="text-center"><b>Total</b></td>
                                                         <td>
-                                                            <b>{{ parseInt(resultData.summary.invoice_stage_qty) + parseInt(resultData.summary.bl_stage_qty) + parseInt(resultData.summary.export_receive_qty) }}</b>
+                                                            <b>{{ parseInt(resultData.summary.invoice_stage_qty) + parseInt(resultData.summary.bl_stage_qty) + parseInt(resultData.summary.export_receive_qty)
+                                                             + parseInt(resultData.summary.courier_stage_po_qty) + parseInt(resultData.summary.courier_stage_order_qty) }}</b>
                                                             &nbsp; &nbsp;
                                                             <a @click="onClickBankDetails(['invoice', 'bl', 'received'], 'PO & Invoice Details', 'po')" class="btn btn-success btn-xs">Bank Details</a>
                                                             <a @click="showMonthWiseBuyerReceivable = true" class="btn btn-primary btn-xs pull-right" >Buyer Details</a>
                                                         </td>
 
                                                         <td class="text-right">
-                                                            <b class="text-dark">${{ parseFloat(resultData.summary.invoice_stage_value + resultData.summary.bl_stage_value + resultData.summary.export_receive_value).toLocaleString('en-US') }}</b>
+                                                            <b class="text-dark">${{ parseFloat(resultData.summary.invoice_stage_value + resultData.summary.bl_stage_value + resultData.summary.export_receive_value + resultData.summary.courier_stage_po_value + resultData.summary.courier_stage_order_value).toLocaleString('en-US') }}</b>
                                                         </td>
                                                     </tr>
 
@@ -2098,7 +2109,7 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    <tr v-for="(po,i) in Object.values(resultData.details_data.invoice_bl_stage_data)" :key="i"  class="table-body">
+                                                    <tr v-for="(po,i) in Object.values(resultData.details_data.invoice_bl_stage_data)" :key="i+'_bl'"  class="table-body">
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ i+1 }}</td>
                                                         <td style="text-align: center;font-size:11px;">{{ po.unit }}</td>
                                                         <td style="text-align: center;font-size:11px;">{{ po.buyer }}</td>
@@ -2134,7 +2145,7 @@
                                                         </td>
                                                     </tr>
                                                     <template v-for="(inv, invk) in Object.values(resultData.details_data.received_rim_stage_data)">
-                                                        <tr v-for="(po, i) in inv.po_data">
+                                                        <tr v-for="(po, i) in inv.po_data" :key="i+'_'+invk+'_rim'">
                                                             <td class="text-center" style="text-align: center;font-size:11px;">
                                                                 {{ po.serial }}
                                                             </td>
@@ -2172,13 +2183,81 @@
                                                             <td class="text-center" style="text-align: center;font-size:11px;">Received</td>
                                                         </tr>
                                                     </template>
+                                                    <template v-if="Object.values(resultData.details_data.sample_courier_po_stage_data).length > 0">
+                                                        <tr v-for="(po, i) in Object.values(resultData.details_data.sample_courier_po_stage_data)" :key="i+'_courier'">
+                                                            <td class="text-center" style="text-align: center;font-size:11px;">
+                                                                {{ po.serial }}
+                                                            </td>
+                                                            <td style="text-align: center;font-size:11px;">{{ po.unit }}</td>
+                                                            <td style="text-align: center;font-size:11px;">{{ po.buyer }}</td>
+                                                            <td style="text-align: center;font-size:11px;">{{ po.bank }}</td>
+                                                            <td style="text-align: center;font-size:11px;">{{ po.file_no }}</td>
+                                                            <td style="text-align: center;font-size:11px;">{{ po.file_unit }}</td>
+                                                            <td style="text-align: center;font-size:11px;">{{ po.contract_no }}</td>
+                                                            <td style="text-align: center;font-size:11px;">{{ po.order_code }}</td>
+                                                            <td style="text-align: center;font-size:11px;">{{ po.po_no }}</td>
+                                                            <td style="text-align: center;font-size:11px;">{{ po.cnt_name }}</td>
+                                                            <td style="text-align: center;font-size:11px;">{{ po.actual_po_qty }}</td>
+                                                            <td style="text-align: center;font-size:11px;">{{ po.qty }}</td>
+                                                            <td style="text-align: center;font-size:11px;">{{ (po.actual_po_qty - po.qty) > 0?(po.actual_po_qty - po.qty):0 }}</td>
+                                                            <td style="text-align: center;font-size:11px;">{{ (po.qty - po.actual_po_qty) > 0?(po.qty - po.actual_po_qty):0 }}</td>
+                                                            <td style="text-align:right;font-size:11px;">${{ po.selling_fob }}</td>
+                                                            <td style="text-align:right;font-size:11px;">
+                                                                ${{ parseFloat(po.po_value).toLocaleString('en-US') }}
+                                                            </td>
+                                                            <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.po_ex_fty }}</td>
+                                                            <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.ex_factory_date }}</td>
+                                                            <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.expected_dt }}</td>
+                                                            <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_date }}</td>
+                                                            <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>
+                                                            <td class="text-center" style="text-align: center;font-size:11px;">
+                                                                {{ po.invoice_no }}
+                                                            </td>
+                                                            <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
+                                                            <td class="text-center" style="text-align: center;font-size:11px;">Courier</td>
+                                                        </tr>
+                                                    </template>
+                                                    <template v-if="Object.values(resultData.details_data.sample_courier_order_stage_data).length > 0">
+                                                        <tr v-for="(po, i) in Object.values(resultData.details_data.sample_courier_order_stage_data)" :key="i+'_courier'">
+                                                            <td class="text-center" style="text-align: center;font-size:11px;">
+                                                                {{ po.serial }}
+                                                            </td>
+                                                            <td style="text-align: center;font-size:11px;">{{ po.unit }}</td>
+                                                            <td style="text-align: center;font-size:11px;">{{ po.buyer }}</td>
+                                                            <td style="text-align: center;font-size:11px;">{{ po.bank }}</td>
+                                                            <td style="text-align: center;font-size:11px;">{{ po.file_no }}</td>
+                                                            <td style="text-align: center;font-size:11px;">{{ po.file_unit }}</td>
+                                                            <td style="text-align: center;font-size:11px;">{{ po.contract_no }}</td>
+                                                            <td style="text-align: center;font-size:11px;">{{ po.order_code }}</td>
+                                                            <td style="text-align: center;font-size:11px;">{{ po.po_no }}</td>
+                                                            <td style="text-align: center;font-size:11px;">{{ po.cnt_name }}</td>
+                                                            <td style="text-align: center;font-size:11px;">{{ po.actual_po_qty }}</td>
+                                                            <td style="text-align: center;font-size:11px;">{{ po.order_qty }}</td>
+                                                            <td style="text-align: center;font-size:11px;">{{ (po.actual_po_qty - po.order_qty) > 0?(po.actual_po_qty - po.order_qty):0 }}</td>
+                                                            <td style="text-align: center;font-size:11px;">{{ (po.order_qty - po.actual_po_qty) > 0?(po.order_qty - po.actual_po_qty):0 }}</td>
+                                                            <td style="text-align:right;font-size:11px;">${{ po.selling_fob }}</td>
+                                                            <td style="text-align:right;font-size:11px;">
+                                                                ${{ parseFloat(po.po_value).toLocaleString('en-US') }}
+                                                            </td>
+                                                            <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.po_ex_fty }}</td>
+                                                            <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.ex_factory_date }}</td>
+                                                            <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.expected_dt }}</td>
+                                                            <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_date }}</td>
+                                                            <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>
+                                                            <td class="text-center" style="text-align: center;font-size:11px;">
+                                                                {{ po.invoice_no }}
+                                                            </td>
+                                                            <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
+                                                            <td class="text-center" style="text-align: center;font-size:11px;">Courier</td>
+                                                        </tr>
+                                                    </template>
                                                     <tr class="bg-primary text-white table-footer">
                                                         <th colspan="10" style="text-align:right;"><b>Total</b></th>
                                                         <th></th>
-                                                        <th style="text-align:center;">{{parseFloat(resultData.summary.invoice_bl_qty + resultData.summary.export_receive_qty).toLocaleString('en-US')}}</th>
+                                                        <th style="text-align:center;">{{parseFloat(resultData.summary.invoice_bl_qty + resultData.summary.export_receive_qty + resultData.summary.courier_stage_po_qty + resultData.summary.courier_stage_order_qty).toLocaleString('en-US')}}</th>
                                                         <th colspan="2"></th>
                                                         <th></th>
-                                                        <th style="text-align:right;">${{parseFloat(resultData.summary.invoice_bl_value + resultData.summary.export_receive_value).toLocaleString('en-US')}}</th>
+                                                        <th style="text-align:right;">${{parseFloat(resultData.summary.invoice_bl_value + resultData.summary.export_receive_value + resultData.summary.courier_stage_po_value + resultData.summary.courier_stage_order_value).toLocaleString('en-US')}}</th>
                                                         <th colspan="8"></th>
                                                     </tr>
                                                 </tbody>

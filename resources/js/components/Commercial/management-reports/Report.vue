@@ -1697,6 +1697,8 @@
                                                         <span>Partial Received</span>
                                                         <span style="width:15px;height:15px;background:#fff;margin-left:10px;margin-right:5px;box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.5);"></span>
                                                         <span>Receivable</span>
+                                                        <span style="width:15px;height:15px;background:#f7c6c5;margin-left:10px;margin-right:5px;box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.5);"></span>
+                                                        <span>Shipment Failed</span>
                                                     </div>
                                                 </td>
                                                 <td></td>

@@ -4109,7 +4109,7 @@ class ManagementReportBuilderController extends Controller
             ->leftJoin('mr_purchase_order as x','o.order_id','x.mr_order_entry_order_id')
             ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
             ->selectRaw("o.unit_id, u.hr_unit_short_name as unit, o.mr_style_stl_id as stl_id, o.order_qty,o.order_qty as actual_po_qty,mb.b_id,boc.agent_fob as selling_fob,
-                DATE_FORMAT(o.order_delivery_date, '%Y-%m') as po_ex_month,
+                DATE_FORMAT(o.order_delivery_date, '%Y-%m') as po_ex_month,o.sample_courier_document,
             (CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
                 WHEN mb.b_shortname = 'H&M' THEN 'HNM'
                 WHEN mb.b_shortname = 'G-STAR' THEN 'GST'
@@ -4141,8 +4141,8 @@ class ManagementReportBuilderController extends Controller
             ->whereNull('x.po_id')
             ->where('o.is_closed','<>',1)
             ->get();
-        $courier_order_data = collect($order_data)->where('sample_courier_document',1)->whereBetween('expected_dt',[$from_date,$to_date])->where('po_value','>',0);
-        $order_data = collect($order_data)->merge($order_data_overdue)->where('sample_courier_document','<>',1)->whereBetween('expected_dt',[$from_date,$to_date])->where('po_value','>',0);
+
+        $order_data = collect($order_data)->merge($order_data_overdue)->whereBetween('expected_dt',[$from_date,$to_date])->where('po_value','>',0);
 
 
         $erp_overdue_po = DB::table('mbmcomm.export_child_po_info as epo')
@@ -4352,6 +4352,8 @@ class ManagementReportBuilderController extends Controller
             return $q;
         });
 
+        $courier_order_data = collect($order_data)->where('sample_courier_document',1);
+        $order_data = collect($order_data)->where('sample_courier_document','<>',1);
         $data['master_data'] = collect($master_data)->groupBy('po_id')->map(function($q) use ($banks,$files,$order_sales_contracts,$units,
         $from_date, $to_date,$poHistory,$shipment_failed_po_ids){
             $po = $q->first();

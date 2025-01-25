@@ -6332,15 +6332,24 @@ class ReportBuilderController extends Controller
         })
         ->when(isset($input['po_no']) && $input['po_no'] != '', function ($q) use ($input) {
             $q->where('a.po_no', $input['po_no']);
-        })
-        ->when($from_date && $to_date, function ($q) use ($from_date, $to_date, $input) {
-            if(isset($input['range_type']) && $input['range_type'] == 'order'){
-                $q->whereBetween('b.order_delivery_date', [$from_date, $to_date]);
-            }else{
-                $q->whereBetween('a.po_ex_fty', [$from_date, $to_date]);
-            }
-        })
-        ->orderBy('b.unit_id','asc');
+        });
+        if(isset($input['range_type']) && $input['range_type'] == 'export-po'){
+            $master_data->leftJoin('mbmcomm.export_child_po_info as ecpi', 'a.po_id', '=', 'ecpi.mr_purchase_order_id')
+            ->leftJoin('mbmcomm.export_master as em', 'ecpi.export_master_id', '=', 'em.id')
+            ->when($from_date && $to_date, function ($q) use ($from_date, $to_date) {
+                $q->whereBetween('em.ex_factory_date', [$from_date, $to_date]);
+            });
+        }else{
+            $master_data->when($from_date && $to_date, function ($q) use ($from_date, $to_date, $input) {
+                if(isset($input['range_type']) && $input['range_type'] == 'order'){
+                    $q->whereBetween('b.order_delivery_date', [$from_date, $to_date]);
+                }else{
+                    $q->whereBetween('a.po_ex_fty', [$from_date, $to_date]);
+                }
+            });
+        }
+        
+        $master_data->orderBy('b.unit_id','asc')->get();
         if($input['cutting_to_ship_type'] == 1)
         {
             $master_data->orderBy('b.order_delivery_date','asc');
@@ -6349,7 +6358,8 @@ class ReportBuilderController extends Controller
         }
         $getSeason = season_by_id();
         $getProductType = product_type_by_id();
-        $master_data = collect($master_data->get())->groupBy('order_id')->map(function($q)use($getSeason, $getProductType){
+        
+        $master_data = collect($master_data->groupBy('a.po_id')->get())->groupBy('order_id')->map(function($q)use($getSeason, $getProductType){
             $order_data = collect($q)->first();
             $order = (object)[];
             $order->unit =  $order_data->unit;

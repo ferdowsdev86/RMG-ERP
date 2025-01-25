@@ -4339,7 +4339,7 @@ class ManagementReportBuilderController extends Controller
             $file_unit_id = $file_id && isset($files[$file_id]) ? $files[$file_id]->hr_unit : null;
             $bank_id = isset($order_sales_contracts[$q->order_id]) ? $order_sales_contracts[$q->order_id][0]->bank_id : null;
             $q->file_no = $file_id ? ($files[$file_id]->file_no ?? null) : null;
-            $q->bank = $bank_id && isset($banks[$bank_id]) ? $banks[$bank_id] : null;
+            $q->bank = $bank_id && isset($banks[$bank_id]) ? $banks[$bank_id] : 'No Bank';
             $q->contract_no = $contract_no;
             $q->file_unit = $file_unit_id ?  ($units[$file_unit_id] ?? null) : null;
             $q->changed_status = isset($orderHistory[$q->order_id]) ? 1 : 0;
@@ -4380,7 +4380,7 @@ class ManagementReportBuilderController extends Controller
             $po_data->shipment_failed = in_array($po->po_id,$shipment_failed_po_ids) ? true  : false;
 
             $po_data->file_no = $file_id ? ($files[$file_id]->file_no ?? null) : null;
-            $po_data->bank = $bank_id && isset($banks[$bank_id]) ? $banks[$bank_id] : null;
+            $po_data->bank = $bank_id && isset($banks[$bank_id]) ? $banks[$bank_id] : 'No Bank';
             $po_data->unit = $units[$po_data->unit_id] ?? null;
             $po_data->contract_no = $contract_no;
             $po_data->file_unit = $file_unit_id ?  ($units[$file_unit_id] ?? null) : null;
@@ -4698,7 +4698,7 @@ class ManagementReportBuilderController extends Controller
                 $file_unit_id = $file_id && isset($files[$file_id]) ? $files[$file_id]->hr_unit : null;
                 $bank_id = isset($order_sales_contracts[$po['order_id']]) ? $order_sales_contracts[$po['order_id']][0]->bank_id : null;
                 $po['file_no'] = $file_id ? ($files[$file_id]->file_no ?? null) : null;
-                $po['bank'] = $bank_id && isset($banks[$bank_id]) ? $banks[$bank_id] : null;
+                $po['bank'] = $bank_id && isset($banks[$bank_id]) ? $banks[$bank_id] : 'No Bank';
                 $po['unit'] = $units[$po['unit_id']] ?? null;
                 $po['contract_no'] = $contract_no;
                 $po['file_unit'] = $file_unit_id ?  ($units[$file_unit_id] ?? null) : null;
@@ -4757,12 +4757,17 @@ class ManagementReportBuilderController extends Controller
         $invoiceBankSummary = $this->summarizeData($invCurrentData, 'file_unit', 'value');
         $blBankSummary = $this->summarizeData($blCurrentData, 'file_unit', 'value');
         $receivedBankSummary = $this->summarizeData($exportSummary, 'file_unit', 'value');
+        $courierPoDataSummary = $this->summarizeData($sampleCourierPoData, 'unit', 'po_value');
+        $courierOrderDataSummary = $this->summarizeData($courier_order_data, 'unit', 'po_value');
 
         // Aggregate unit and bank data in a concise manner
+        // $this->populateUnitBankData($sampleCourierPoData);
         $unitBankData = array_merge(
             $this->populateUnitBankData($invoiceBankSummary, collect($invCurrentData)->pluck('file_unit')->unique(), collect($invCurrentData)->pluck('bank')->unique(), 'invoice')->toArray() ?? [],
             $this->populateUnitBankData($blBankSummary, collect($blCurrentData)->pluck('file_unit')->unique(), collect($blCurrentData)->pluck('bank')->unique(), 'bl')->toArray() ?? [],
-            $this->populateUnitBankData($receivedBankSummary, collect($exportSummary)->pluck('file_unit')->unique(), collect($exportSummary)->pluck('bank')->unique(), 'received')->toArray() ?? []
+            $this->populateUnitBankData($receivedBankSummary, collect($exportSummary)->pluck('file_unit')->unique(), collect($exportSummary)->pluck('bank')->unique(), 'received')->toArray() ?? [],
+            $this->populateUnitBankData($courierPoDataSummary, collect($sampleCourierPoData)->pluck('unit')->unique(), collect($sampleCourierPoData)->pluck('bank')->unique(), 'sample_courier')->toArray() ?? [],
+            $this->populateUnitBankData($courierOrderDataSummary, collect($courier_order_data)->pluck('unit')->unique(), collect($courier_order_data)->pluck('bank')->unique(), 'sample_courier')->toArray() ?? []
         );
 
         // Group and summarize final data for each unit
@@ -4781,11 +4786,12 @@ class ManagementReportBuilderController extends Controller
                 'data' => $keySummary,
                 'summary' => collect($unitData)->groupBy('stage', true)->map->sum('value'),
                 'total' => collect($keySummary)->sum('total_value') ?? 0,
-                'count' => collect($keySummary)->count() ?? 1
+                'count' => collect($keySummary)->count() ?? 1,
+                'serial' => $unitName == 'MBM' ? 1 : ($unitName == 'CEIL' ? 2 : ($unitName == 'AQL' ? 3 : 4))
             ];
 
             return $summary;
-        });
+        })->sortBy('serial');
 
         // total receivable summary month wise
 
@@ -5252,7 +5258,7 @@ class ManagementReportBuilderController extends Controller
             return (object)[
                 'data' => collect($group)->groupBy('bank', true)->map(function($bankGroup, $bank) use ($sumField) {
                     return [
-                        'bank' => $bank,
+                        'bank' => $bank ?? 'No Bank',
                         'value' => $bankGroup->sum($sumField) ?? 0
                     ];
                 }),
@@ -5270,7 +5276,7 @@ class ManagementReportBuilderController extends Controller
                     return [
                         'stage' => $stage,
                         'unit' => $unit,
-                        'bank' => $bank,
+                        'bank' => $bank ?? 'No Bank',
                         'value' => $unitSummary->data[$bank]['value'],
                         'key' => $unit . '-' . $bank
                     ];

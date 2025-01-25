@@ -153,12 +153,14 @@
           <th class="text-right" width="130"><strong>Credit</strong></th>
           <th class="text-right" width="170"><strong>Closing Balance</strong></th>
         </tr>
-        <tr class="bg-lightgreen">
+        {{--<tr class="bg-lightgreen">
           <td colspan="6" class="text-right">Opening Balance ({{ '['.$account->code.'] '.$account->name }})</td>
-          <td class="text-right" width="150">{{ $account->type == 'D' ? systemMoneyFormat($account->opening_balance) : 0 }}</td>
-          <td class="text-right" width="150">{{ $account->type == 'C' ? systemMoneyFormat($account->opening_balance) : 0 }}</td>
+          <!-- <td class="text-right" width="150">{{ $account->type == 'D' ? systemMoneyFormat($account->opening_balance) : 0 }}</td>
+          <td class="text-right" width="150">{{ $account->type == 'C' ? systemMoneyFormat($account->opening_balance) : 0 }}</td> -->
+          <td class="text-right" width="150">{{ $coa_ob > 0 ? systemMoneyFormat($coa_ob) : 0 }}</td>
+          <td class="text-right" width="150">{{ $coa_ob < 0 ? systemMoneyFormat(-$coa_ob) : 0 }}</td>
           <td></td>
-        </tr>
+        </tr>--}}
         @php 
         $grand_debit = $grand_credit = $unit_ob = 0; 
         @endphp
@@ -211,8 +213,9 @@
         </tr>
         @endforeach
         @php
-        $grand_debit = $account->type == 'D' ? $account->opening_balance + $grand_debit : $grand_debit;
-        $grand_credit = $account->type == 'C' ? $account->opening_balance + $grand_credit : $grand_credit;
+        $grand_debit = $coa_ob > 0 ? $coa_ob + $grand_debit : $grand_debit;
+        $grand_credit = $coa_ob < 0 ? -$coa_ob + $grand_credit : $grand_credit;
+        
         $grand_closing_balance1 = $grand_debit - $grand_credit;
         @endphp
         <tr>

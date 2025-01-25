@@ -1228,6 +1228,13 @@ class StoreReturnController extends Controller
             // $issueId = 1;
             $requisitionRolls = [];
             $updateInv = [];
+            if($input['type'] == 'leftover'){
+                $rollStage = 3;
+            }else if($input['type'] == 'stock'){
+               $rollStage = 2;
+            }else{
+                $rollStage = 1;
+            }
             foreach ($requestRolls as $key => $roll) {
                 $requisitionRolls[] = [
                     'roll_no' => $roll['roll_no'],
@@ -1235,7 +1242,7 @@ class StoreReturnController extends Controller
                 ];
                 // update inventory
                 $updateInv[] = [
-                    'data' => ['laysheet_remaining_qty' => 0, 'remaining_qty' => $roll['qty']],
+                    'data' => ['laysheet_remaining_qty' => 0, 'remaining_qty' => $roll['qty'], 'roll_stage' => $rollStage],
                     'keyval' => $roll['inv_id'],
                 ];
             }

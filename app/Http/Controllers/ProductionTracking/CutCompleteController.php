@@ -15,6 +15,7 @@ class CutCompleteController extends Controller
     public function index()
     {
         $data['permission'] = auth()->user()->canany(['Cut Complete Status']);
+        $data['units'] = unit_by_id();
         return view('production.cut-complete.index',compact('data'));
     }
 
@@ -26,8 +27,9 @@ class CutCompleteController extends Controller
         ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
         ->join('mr_buyer as b','o.mr_buyer_b_id','b.b_id')
         ->join('mr_material_color as c','sid.clr_id','c.clr_id')
+        ->join('hr_unit as u','si.unit_id','u.hr_unit_id')
         // ->join('mr_purchase_order as po','c.clr_id','po.clr_id')
-        ->selectRaw("o.order_id,o.order_code,o.order_qty,o.order_delivery_date,s.stl_no,b.b_name,c.clr_id,
+        ->selectRaw("o.order_id,o.order_code,o.order_qty,o.order_delivery_date,s.stl_no,b.b_name,c.clr_id,si.unit_id,u.hr_unit_short_name as unit,
         CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')') ELSE c.clr_name END as clr_name,
         (SELECT SUM(prod_qty) FROM daily_productions as dp WHERE dp.order_id = o.order_id AND dp.clr_id = c.clr_id AND mr_operation_type_id = 1) as cut_qty,
        (
@@ -44,6 +46,7 @@ class CutCompleteController extends Controller
         ) as cut_status")
          ->where('o.order_qty','>',0)
          ->where('si.issue_date','>=','2024-09-01')
+         ->whereIn('si.unit_id',collect(unit_by_id())->pluck('hr_unit_id')->all())
         ->orderBy('si.id', 'desc')
         ->orderBy('c.clr_id', 'asc')
         ->orderBy('o.order_delivery_date', 'desc')
@@ -61,6 +64,9 @@ class CutCompleteController extends Controller
         })
         ->when(isset($request->order_code) && !empty($request->order_code), function ($q) use ($request) {
             $q->where('o.order_code', 'like', "%{$request->order_code}%");
+        })
+        ->when(isset($request->unit_id) && !empty($request->unit_id), function ($q) use ($request) {
+            $q->where('si.unit_id', $request->unit_id);
         })
         ->when(isset($request->b_name) && !empty($request->b_name), function ($q) use ($request) {
             $q->where('b.b_name', 'like', "%{$request->b_name}%");

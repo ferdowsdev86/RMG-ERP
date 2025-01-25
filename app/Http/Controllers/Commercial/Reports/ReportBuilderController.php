@@ -2944,7 +2944,9 @@ class ReportBuilderController extends Controller
         ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
         ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
         ->leftJoin('mr_country as des', 'po.po_delivery_country','des.cnt_id')
-        ->select('po.po_no','po.po_qty','s.stl_no','epo.inv_qty', 'epo.value','epo.export_master_id',DB::raw("(CASE WHEN mb.b_shortname = 'LEVIS' AND (
+        ->select('po.po_no','po.po_qty','s.stl_no','epo.inv_qty', 'epo.value','epo.export_master_id',
+        'epo.lsa_status',DB::raw("(epo.actual_unit_price * epo.inv_qty) as actual_value"),
+        DB::raw("(CASE WHEN mb.b_shortname = 'LEVIS' AND (
             des.cnt_name = 'Turkey'
             OR des.cnt_name = 'India'
             OR des.cnt_name = 'Pakistan'
@@ -2977,6 +2979,7 @@ class ReportBuilderController extends Controller
 
         $exports = collect($exports)->map(function($p) use ($exp_po){
             $p->po_list = isset($exp_po[$p->id]) ?  $exp_po[$p->id] : [];
+            $p->actual_value = number_format(collect($p->po_list)->where('lsa_status','LSA')->sum('actual_value'),2,'.','');
             $p->rowspan = count($p->po_list);
             $p->buyer = str_replace('&','&amp;',$p->buyer);
             $p->elc_no = str_replace('&','&amp;',$p->elc_no);
@@ -3087,6 +3090,7 @@ class ReportBuilderController extends Controller
 
             $oracle_invoices = collect($oracle_invoices)->map(function($q) use ($oracle_po,$incentives){
                 $q->pct = isset($incentives[$q->invoice_no]) ? $incentives[$q->invoice_no]->pct : 1;
+                $q->actual_value = '0.00';
                 $q->po_list = isset($oracle_po[$q->invoice_no]) ? $oracle_po[$q->invoice_no] : [];
                 $q->rowspan = count($q->po_list);
                 $q->buyer = str_replace('&','&amp;',$q->buyer);
@@ -3106,11 +3110,7 @@ class ReportBuilderController extends Controller
     public function export_history_report($input)
     {
 
-        $exp_po = DB::table('mbmcomm.export_child_po_info')
-            ->select('cbm', 'gross_weight', 'net_weight','net_net_weight',
-                'carton_qty', 'hs_code_id','export_master_id')
-            ->where('export_master_id','<>',0)
-            ->get()->groupBy('export_master_id');
+
 
         $hs_codes = DB::table('mbmcomm.garment_hs_code')->select('id','hs_code')->get();
 
@@ -3215,9 +3215,17 @@ class ReportBuilderController extends Controller
                     });
                 }
             }
+            $exp_po = DB::table('mbmcomm.export_child_po_info')
+            ->select('cbm', 'gross_weight', 'net_weight','net_net_weight',
+                'carton_qty', 'hs_code_id','export_master_id','lsa_status','actual_unit_price','inv_qty',DB::raw("(actual_unit_price*inv_qty) as actual_value"))
+            ->where('export_master_id','<>',0)
+            ->whereIn('export_master_id',$exports->pluck('id')->all())
+            ->get()->groupBy('export_master_id');
+
             $exports = collect($exports->orderBy('e.id','asc')
             ->get())->map(function($p) use ($exp_po,$hs_codes,$buyers,$banks,$units,$shipping_modes,$shipping_companies){
                     $po_list = isset($exp_po[$p->id]) ?  $exp_po[$p->id] : [];
+                    $actual_value = number_format(collect($po_list)->where('lsa_status','LSA')->sum('actual_value'),2,'.','');
                     $p->hs_code = "";
                     $p->gross_weight = 0;
                     $p->net_weight = 0;
@@ -3238,6 +3246,7 @@ class ReportBuilderController extends Controller
                         $p->cbm = number_format(collect($po_list)->sum('cbm'),2,'.','');
                     }
                     $p->shipping_mode = str_replace(['/Ship', 'Land/'], ['', ''], $p->shipping_mode);
+                    $p->actual_value = $actual_value;
                     return $p;
                 });
         return $exports;

@@ -150,14 +150,13 @@ class DashboardController extends Controller
     //   $arr['unitWiseReservation'] = collect($monthlyOrder)->map(function($q){
     //     return collect($q)->pluck('reservation');
     //   })->toArray();
-
         $data = ['current_month' => date('Y-m'),
             'current_month_text'=> date('M-Y'),
             'from_date'=> date('Y-m-d'),
             'to_date'=> date('Y-m-t'),
             'month_first_date'=> date('Y-m-01'),
             'units' => collect(unit_by_id())->whereIn('hr_unit_id',[1,2,3,16])->all(),
-            'action_perform' => auth()->user()->employee->hr_department_id == 53 || auth()->user()->hasRole('Super Admin') ? true : false
+            'action_perform' => auth()->user()->employee->as_department_id == 53 || auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Top Management')  ? true : false
         ];
         return view('merch.dashboard.index',compact('data'));
 
@@ -1030,7 +1029,7 @@ class DashboardController extends Controller
     public function poShipmentDateFailedList()
     {
         $currentMonthStart            = new DateTime('first day of this month');
-        $sixMonthsAgoStart          = new DateTime('first day of -6 months');
+        $sixMonthsAgoStart          = new DateTime('first day of -12 months');
         $toDate   = date('Y-m-d', strtotime(date('Y-m-d') . ' -1 day'));
         $fromDate = $sixMonthsAgoStart->format('Y-m-d');
 
@@ -1115,6 +1114,13 @@ class DashboardController extends Controller
         })
         ->get();
 
+        $po_ids = $po_list->pluck('id')->all();
+
+        $challan_po_list = DB::table('mbm_production.pr_challan_child')
+        ->whereIn('po_id',$po_ids)
+        ->pluck('po_id')
+        ->toArray();
+
         $buyers = array_values(array_unique(array_merge(
             $order_list->pluck('b_name')->unique()->all(),
             $po_list->pluck('b_name')->unique()->all()
@@ -1141,6 +1147,7 @@ class DashboardController extends Controller
         }
         $data['buyers'] = $buyer_Data;
         $data['months'] = $months;
+        $data['challan_po_list'] = $challan_po_list;
         $data['from_date'] = date('d-M-Y',strtotime($fromDate));
         $data['to_date'] = date('d-M-Y',strtotime($toDate));
         return response()->json($data);

@@ -158,6 +158,7 @@
                                                 <th class="text-center font-weight-bold">Qty</th>
                                                 <th class="text-center font-weight-bold">Price ($)</th>
                                                 <th class="text-center font-weight-bold">Value ($)</th>
+                                                <th class="text-center font-weight-bold" v-if="subject === 'po'">Status</th>
                                                 <th class="text-center font-weight-bold" v-if="action_perform">Action</th>
                                             </tr>
                                         </thead>
@@ -168,6 +169,7 @@
                                                 <td class="text-center"><b>{{ totalQty }}</b></td>
                                                 <td></td>
                                                 <td class="text-right"><b>{{ totalValue }}</b></td>
+                                                <td></td>
                                                 <td v-if="action_perform"></td>
                                             </tr>
                                             <template v-if="poList.length > 0">
@@ -186,6 +188,7 @@
                                                     <td class="text-center">{{po.qty}}</td>
                                                     <td class="text-right">{{po.selling_fob}}</td>
                                                     <td class="text-right">{{po.value}}</td>
+                                                    <td class="text-center font-weight-bold" v-if="subject === 'po'">{{buyerData.challan_po_list.includes(po.id) ? 'HUB' : ''}}</td>
                                                     <td class="text-center" v-if="action_perform">
                                                         <button type="button" class="btn btn-sm btn-outline-primary mr-2" @click="updateData(po,i)"><i :class="i === update_index ? 'fa fa-spinner fa-spin' : 'fa fa-save'"></i>Save</button>
                                                         <button type="button" class="btn btn-sm btn-outline-danger" @click="closeData(po,i)"><i :class="i === close_index ? 'fa fa-spinner fa-spin' : 'fa fa-check-circle'"></i>Close</button>
@@ -213,6 +216,7 @@ export default {
             buyerData:{
                 buyers:[],
                 months:[],
+                challan_po_list:[],
                 from_date:null,
                 to_date:null
             },

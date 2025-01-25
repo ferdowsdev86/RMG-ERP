@@ -1,6 +1,7 @@
 <table>
     <thead>
         <tr>
+            <th style="text-align: center;border:1px solid #ccc;white-space:nowrap;">Unit</th>
             <th style="text-align: center;border:1px solid #ccc;white-space:nowrap;">Order</th>
             <th style="text-align: center;border:1px solid #ccc;white-space:nowrap;">Buyer</th>
             <th style="text-align: center;border:1px solid #ccc;white-space:nowrap;">Style</th>
@@ -14,6 +15,7 @@
     <tbody>
         @foreach($data as $d)
             <tr>
+                <td style="text-align: center;border:1px solid #ccc;white-space:nowrap;">{{ $d->unit }}</td>
                 <td style="text-align: center;border:1px solid #ccc;white-space:nowrap;">{{ $d->order_code }}</td>
                 <td style="text-align: center;border:1px solid #ccc;white-space:nowrap;">{{ $d->b_name }}</td>
                 <td style="text-align: center;border:1px solid #ccc;white-space:nowrap;">{{ $d->stl_no }}</td>

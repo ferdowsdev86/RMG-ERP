@@ -76,7 +76,7 @@
                                 </div>
                             </div> --}}
                             <div class="col-md-7">
-                                <div class="row">
+                                <div class="row mb-3">
                                     <div class="col-md-3">
                                         <label for="currency_id"><strong>{{ __('Opening Balance Currency') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                         <div class="input-group input-group-md mb-3 d-">
@@ -113,34 +113,93 @@
                                         <input type="time" name="opening_balance_time" value="{{ $account->opening_balance_time ? $account->opening_balance_time : date('H:i') }}" class="form-control">
                                     </div>
                                 </div>
+                                <div id="ob_content">
+                                    @if(count($account->openingBalances) > 0)
+                                    @foreach($account->openingBalances as $obs)
+                                    <div class="row ob_content_row align-items-center mb-4">
+                                        <div class="col-md-1 text-right pr-0">
+                                            <a href="javascript:" class="btn btn-sm btn-danger remove_ob_content">
+                                                <i class="fa fa-times-circle"></i>
+                                            </a>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="custom-input-label">
+                                                <strong>{{ __('Balance Type') }}:<span class="text-danger">&nbsp;*</span></strong>
+                                            </label>
+                                            <div class="input-group input-group-md d-">
+                                                <select name="type[]" class="form-control rounded">
+                                                    <option value="D" {{ $obs->balance_type == "D" ? 'selected' : '' }}>Debit</option>
+                                                    <option value="C" {{ $obs->balance_type == "C" ? 'selected' : '' }}>Credit</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="custom-input-label"><strong>Opening Balance</strong></label>
+                                            <div class="input-group input-group-md d-">
+                                                <input type="number" step="0.01" name="opening_balance[]" value="{{ $obs->amount }}" class="form-control text-right rounded">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="custom-input-label"><strong>{{ __('Unit') }}:</strong></label>
+                                            <div class="input-group input-group-md d-">
+                                                <select name="unit_id[]" class="form-control rounded">
+                                                    <option value="">Select Please</option>
+                                                    @if(count($units) > 0)
+                                                    @foreach($units as $unit)
+                                                    <option value="{{ $unit['hr_unit_id'] }}" {{ $obs->unit_id == $unit['hr_unit_id'] ? 'selected' : '' }}>{{ $unit['hr_unit_short_name'] }}</option>
+                                                    @endforeach
+                                                    @endif
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @endforeach
+                                    @else
+                                    <div class="row ob_content_row align-items-center mb-4">
+                                        <div class="col-md-1 text-right pr-0">
+                                            <a href="javascript:" class="btn btn-sm btn-danger remove_ob_content">
+                                                <i class="fa fa-times-circle"></i>
+                                            </a>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="custom-input-label">
+                                                <strong>{{ __('Balance Type') }}:<span class="text-danger">&nbsp;*</span></strong>
+                                            </label>
+                                            <div class="input-group input-group-md d-">
+                                                <select name="type[]" class="form-control rounded">
+                                                    <option value="D" {{ $account->type == "D" ? 'selected' : '' }}>Debit</option>
+                                                    <option value="C" {{ $account->type == "C" ? 'selected' : '' }}>Credit</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="custom-input-label"><strong>Opening Balance</strong></label>
+                                            <div class="input-group input-group-md d-">
+                                                <input type="number" step="0.01" name="opening_balance[]" value="{{ old('opening_balance', $account->opening_balance) }}" class="form-control text-right rounded">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="custom-input-label"><strong>{{ __('Unit') }}:</strong></label>
+                                            <div class="input-group input-group-md d-">
+                                                <select name="unit_id[]" class="form-control rounded">
+                                                    <option value="">Select Please</option>
+                                                    @if(count($units) > 0)
+                                                    @foreach($units as $unit)
+                                                    <option value="{{ $unit['hr_unit_id'] }}" {{ $account->unit_id == $unit['hr_unit_id'] ? 'selected' : '' }}>{{ $unit['hr_unit_short_name'] }}</option>
+                                                    @endforeach
+                                                    @endif
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @endif
+                                </div>
+                                
                                 <div class="row">
-                                    <div class="col-md-4">
-                                        <label for="type"><strong>{{ __('Opening Balance Type') }}:<span class="text-danger">&nbsp;*</span></strong></label>
-                                        <div class="input-group input-group-md mb-3 d-">
-                                            <select name="type" id="type" class="form-control rounded">
-                                                <option value="D" {{ $account->type == "D" ? 'selected' : '' }}>Debit</option>
-                                                <option value="C" {{ $account->type == "C" ? 'selected' : '' }}>Credit</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label for="opening_balance"><strong>Opening Balance</strong></label>
-                                        <div class="input-group input-group-md mb-3 d-">
-                                            <input type="number" step="0.01" name="opening_balance" id="opening_balance" value="{{ old('opening_balance', $account->opening_balance) }}" class="form-control text-right rounded">
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label for="unit_id"><strong>{{ __('Unit') }}:</strong></label>
-                                        <div class="input-group input-group-md mb-3 d-">
-                                            <select name="unit_id" id="unit_id" class="form-control rounded">
-                                                <option value="">Select Please</option>
-                                                @if(count($units) > 0)
-                                                @foreach($units as $unit)
-                                                <option value="{{ $unit['hr_unit_id'] }}" {{ $account->unit_id == $unit['hr_unit_id'] ? 'selected' : '' }}>{{ $unit['hr_unit_name'] }}</option>
-                                                @endforeach
-                                                @endif
-                                            </select>
-                                        </div>
+                                    <div class="col-md-11 ml-auto">
+                                        <a href="javascript:" class="text-primary add_ob_content">
+                                            <i class="fa fa-plus-circle"></i> Add More
+                                        </a>
                                     </div>
                                 </div>
                             </div>
@@ -167,17 +226,73 @@
 </div>
 @endsection
 @section('page-script')
+<style>
+.custom-input-label{
+    position: absolute;
+    top: -10px;
+    left: 25px;
+    z-index: 9;
+    background: #FFF;    
+}
+</style>
 <script type="text/javascript">
-    //getCode();
-    function getCode() {
-        $.ajax({
-            url: '{{ url('accounting/chart-of-accounts') }}/'+$('#account_group_id').val()+"?account_id={{ $account->id }}",
-            type: 'GET',
-            data: {},
-        })
-        .done(function(code) {
-            $('#code').val(code);
-        });
+//getCode();
+function getCode() {
+    $.ajax({
+        url: '{{ url('accounting/chart-of-accounts') }}/'+$('#account_group_id').val()+"?account_id={{ $account->id }}",
+        type: 'GET',
+        data: {},
+    })
+    .done(function(code) {
+        $('#code').val(code);
+    });
+}
+
+$(document).on('click', '.remove_ob_content', function(){
+    if($(".remove_ob_content").length == 1){
+        return;
     }
+
+    $(this).parents('.ob_content_row').remove();
+});
+
+$(document).on('click', '.add_ob_content', function(){
+    var ob_content = '<div class="row ob_content_row align-items-center mb-4">\
+        <div class="col-md-1 text-right pr-0">\
+            <a href="javascript:" class="btn btn-sm btn-danger remove_ob_content">\
+                <i class="fa fa-times-circle"></i>\
+            </a>\
+        </div>\
+        <div class="col-md-3">\
+            <label class="custom-input-label"><strong>Balance Type:<span class="text-danger">&nbsp;*</span></strong></label>\
+            <div class="input-group input-group-md d-">\
+                <select name="type[]" class="form-control rounded">\
+                    <option value="D">Debit</option>\
+                    <option value="C">Credit</option>\
+                </select>\
+            </div>\
+        </div>\
+        <div class="col-md-4">\
+            <label class="custom-input-label"><strong>Opening Balance</strong></label>\
+            <div class="input-group input-group-md d-">\
+                <input type="number" step="0.01" name="opening_balance[]" class="form-control text-right rounded">\
+            </div>\
+        </div>\
+        <div class="col-md-4">\
+            <label class="custom-input-label"><strong>Unit:</strong></label>\
+            <div class="input-group input-group-md d-">\
+                <select name="unit_id[]" class="form-control rounded">\
+                    <option value="">Select Please</option>\
+                    @if(count($units) > 0)\
+                    @foreach($units as $unit)\
+                    <option value="{{ $unit['hr_unit_id'] }}">{{ $unit['hr_unit_short_name'] }}</option>\
+                    @endforeach\
+                    @endif\
+                </select>\
+            </div>\
+        </div>\
+    </div>';
+    $("#ob_content").append(ob_content);
+});
 </script>
 @endsection

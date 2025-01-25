@@ -17,6 +17,7 @@ use \App\Models\PmsModels\Purchase\PurchaseOrderItem;
 use \App\Models\PmsModels\Purchase\PurchaseOrderEntry;
 use \App\Models\PmsModels\Accounts\AccountDefaultSettings;
 use App\Models\PmsModels\Accounts\UnrealizedCurrencyEventSetting;
+use App\Models\PmsModels\CoaOb;
 
 function get_cash_ledgers(){
     $groups = AccountGroup::whereIn('id', [221,222])->get();
@@ -811,8 +812,17 @@ function unit_opening_balance($unit_id, $cost_center = null, $date_up_to, $chart
     $ob = DB::table('pms.chart_of_accounts')->find($chart_of_account_id);
     
     if($ledgerStatement){
+        $CoaOb = CoaOb::where('unit_id', $unit_id)->where('coa_id', $chart_of_account_id)->first();
+        $op_balance = $qry->op_balance;
+        if($CoaOb){
+            if($CoaOb->balance_type == 'D'){
+                $op_balance += $CoaOb->amount;
+            } else if($CoaOb->balance_type == 'C'){
+                $op_balance -= $CoaOb->amount;
+            }
+        }
         return [
-            'opening_balance' => $qry->op_balance
+            'opening_balance' => $op_balance
         ];    
     }
 

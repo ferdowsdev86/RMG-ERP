@@ -5121,14 +5121,15 @@ class ManagementReportBuilderController extends Controller
             'received_stage_data' => $rdtPo,
             'invoice_bl_stage_data' => $invoiceBlStageData,
             'received_rim_stage_data' => $exportReceiveData,
-            'sample_courier_po_stage_data' => $sampleCourierPoData->map(function($q) use (&$serial){
-                $q->serial = ++$serial;
+            'sample_courier_po_stage_data' => count($sampleCourierPoData) > 0 ? $sampleCourierPoData->map(function($q) use (&$serial){
+                $q->serial = $serial++;
                 return $q;
-            }),
-            'sample_courier_order_stage_data' => $courier_order_data->map(function($q) use (&$serial){
-                $q->serial = ++$serial;
+            }) : [],
+            'sample_courier_order_stage_data' => count($courier_order_data) > 0 ? $courier_order_data->map(function($q) use (&$serial){
+
+                $q->serial = $serial++;
                 return $q;
-            }),
+            }) : [],
             'overdue_data' => $overDueData,
         ];
         $data['summary'] = [

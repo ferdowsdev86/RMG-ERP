@@ -22,6 +22,7 @@ use App\Models\Hr\Unit;
 use App\User;
 use App\Models\PmsModels\Accounts\CostCentre;
 use Illuminate\Support\Facades\Auth;
+use App\Models\PmsModels\CoaOb;
 
 class LedgerStatementController extends Controller
 {
@@ -450,7 +451,7 @@ class LedgerStatementController extends Controller
                 //return $unit_entries;
                 $sl = 0;
 
-                if(count($unit_entries) > 0){
+                //if(count($unit_entries) > 0){
                     $entries[] = (object) [
                         'unit' => $opBalance->unit,
                         'unit_id' => $opBalance->unit_id,
@@ -461,7 +462,7 @@ class LedgerStatementController extends Controller
                         'total_debit' => $total_debit,
                         'total_credit' => $total_credit,
                     ];    
-                }                
+                //}                
             }
             
             //return $entries;
@@ -476,6 +477,11 @@ class LedgerStatementController extends Controller
             }
         }
 
+        $coa_ob = collect(CoaOb::where('coa_id', $chart_of_account_id)->get());
+        $dr_coa_ob = $coa_ob->where('balance_type', 'D')->sum('amount');
+        $cr_coa_ob = $coa_ob->where('balance_type', 'C')->sum('amount');
+        $coa_opb = $dr_coa_ob - $cr_coa_ob;
+
         try {
             $data = [
                 'title' => $title,
@@ -484,6 +490,7 @@ class LedgerStatementController extends Controller
                 'to' => $to,
                 'accountDefaultSettings' => accountDefaultSettings(),
                 'account' => $account,
+                'coa_ob' => 0,//$coa_opb,
                 'currency' => Currency::find($currency_id),
                 'currencyTypes' => CurrencyType::with(['currencies'])->get(),
                 'entries' => $entries,

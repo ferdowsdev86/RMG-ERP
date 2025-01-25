@@ -1368,6 +1368,16 @@ class EntryController extends Controller
                 }
             }
 
+            EmployeeLedger::where('entry_id', $id)->update([
+                'date' => $request->date,
+                'updated_by' => auth()->user()->id
+            ]);
+
+            SupplierLedgers::where('entry_id', $id)->update([
+                'date' => $request->date,
+                'updated_by' => auth()->user()->id
+            ]);
+
             // DB::commit();
             // return response()->json([
             //     'success' => true,

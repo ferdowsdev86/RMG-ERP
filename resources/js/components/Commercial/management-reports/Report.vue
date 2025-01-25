@@ -1812,7 +1812,7 @@
                                                             <b>{{ parseInt(resultData.summary.invoice_stage_qty) + parseInt(resultData.summary.bl_stage_qty) + parseInt(resultData.summary.export_receive_qty)
                                                              + parseInt(resultData.summary.courier_stage_po_qty) + parseInt(resultData.summary.courier_stage_order_qty) }}</b>
                                                             &nbsp; &nbsp;
-                                                            <a @click="onClickBankDetails(['invoice', 'bl', 'received'], 'PO & Invoice Details', 'po')" class="btn btn-success btn-xs">Bank Details</a>
+                                                            <a @click="onClickBankDetails(['invoice', 'bl', 'received','sample_courier'], 'PO & Invoice Details', 'po')" class="btn btn-success btn-xs">Bank Details</a>
                                                             <a @click="showMonthWiseBuyerReceivable = true" class="btn btn-primary btn-xs pull-right" >Buyer Details</a>
                                                         </td>
 
@@ -2842,7 +2842,7 @@
                 <!-- End:: Outside PO Details Modal-->
                 <!-- start:: summary modal -->
                 <div class="modal fade apps-modal apps-data-modal" id="bankSummaryModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
-                    <div class="modal-dialog modal-dialog-centered" role="document">
+                    <div class="modal-dialog modal-dialog-centered" role="document" style="left:10% !important;">
                         <div class="modal-content" style="height:auto;left:0%;width: 100% !important; border-radius: 10px;min-height: 100px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
                             <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
                             <div class="content-area p-4">
@@ -2932,42 +2932,42 @@
                                 </div>
                                 <div v-else class="item_section row">
                                     <div class='col quick-bom-table table-custom-scrollbar' id="po-list-section" style="height:500px;">
-                                        <table class="table table-bordered table-hover table-fixed modal-table" id="itemList">
-                                            <tr class="bg-primary sticky-head-with-bg">
+                                        <table class="table table-bordered table-hover table-fixed modal-table" id="itemList" style="width:70%;margin:0 auto;">
+                                            <tr class="bg-primary sticky-head-with-bg text-center">
                                                 <!-- <th>Stage</th> -->
                                                 <th width="20px">Unit</th>
                                                 <th>Bank</th>
-                                                <th v-for="col in bank_details.columns" class="text-capitalize">{{ col }}</th>
+                                                <th v-for="col in bank_details.columns" class="text-capitalize">{{ col.replace(/_/g, " ") }}</th>
                                                 <th>Total</th>
                                             </tr>
                                             <template v-for="(unit_data, uk) in bank_details.data">
                                                 <tr v-for="(bank_data, ubk) in unit_data.data">
-                                                    <td v-if="ubk === 0" :rowspan="unit_data.count" class="vertical-align"> {{ bank_data.unit }} </td>
-                                                    <td> {{ bank_data.bank }} </td>
-                                                    <td v-for="col in bank_details.columns">
+                                                    <td v-if="ubk === 0" :rowspan="unit_data.count" class="vertical-align text-center"> {{ bank_data.unit }} </td>
+                                                    <td class="text-center"> {{ bank_data.bank }} </td>
+                                                    <td v-for="col in bank_details.columns" class="text-right">
                                                         {{ bank_data.data[col]?parseFloat(bank_data.data[col]).toFixed(2):0 }}
                                                     </td>
-                                                    <td>
+                                                    <td class="text-right">
                                                         {{ parseFloat(bank_data.total_value).toFixed(2) }}
                                                     </td>
                                                 </tr>
                                                 <tr class="table-active">
-                                                    <td><b>Sub&nbsp;Total</b></td>
+                                                    <td class="text-right"><b>Sub&nbsp;Total</b></td>
                                                     <td></td>
-                                                    <td v-for="unit_col in bank_details.columns">
+                                                    <td v-for="unit_col in bank_details.columns"  class="text-right">
                                                         <b>{{ unit_data.summary[unit_col]?parseFloat(unit_data.summary[unit_col]).toFixed(2):0}}</b>
                                                     </td>
 
-                                                    <td><b>{{ parseFloat(unit_data.total).toFixed(2) }}</b></td>
+                                                    <td class="text-right"><b>{{ parseFloat(unit_data.total).toFixed(2) }}</b></td>
                                                 </tr>
                                             </template>
                                             <tr class="table-success">
-                                                <td><b>Grand&nbsp;Total</b></td>
+                                                <td class="text-right"><b>Grand&nbsp;Total</b></td>
                                                 <td></td>
-                                                <td v-for="t_col in bank_details.columns">
+                                                <td v-for="t_col in bank_details.columns"  class="text-right">
                                                     <b>{{ bank_details.summary[t_col]?parseFloat(bank_details.summary[t_col]).toFixed(2):0}}</b>
                                                 </td>
-                                                <td>
+                                                <td  class="text-right">
                                                     <b>{{ bank_details.total_value }}</b>
                                                 </td>
                                             </tr>
@@ -3864,7 +3864,24 @@ export default {
                     }))
                 );
 
-                const allInvoices = [...blInvoices, ...rimInvoices];
+                // Process Sample Courier PO Stage
+                const sampleCourierPoStage = Object.values(this.resultData.details_data.sample_courier_po_stage_data).map(po => ({
+                    buyer: po.buyer,
+                    expectedDate: po.po_ex_fty,
+                    value: parseFloat(po.po_value),
+                    monthYear: formatMonthYear(po.po_ex_fty)
+                }));
+
+                // Process Sample Courier Order Stage
+                const sampleCourierOrderStage = Object.values(this.resultData.details_data.sample_courier_order_stage_data).map(po => ({
+                    buyer: po.buyer,
+                    expectedDate: po.po_ex_fty,
+                    value: parseFloat(po.po_value),
+                    monthYear: formatMonthYear(po.po_ex_fty)
+                }));
+
+
+                const allInvoices = [...blInvoices, ...rimInvoices, ...sampleCourierPoStage, ...sampleCourierOrderStage];
 
                 // Extract unique buyers and months
                 const buyers = [...new Set(allInvoices.map(po => po.buyer))];
@@ -4333,8 +4350,9 @@ export default {
                         'invoice': parseFloat(this.resultData.summary.invoice_stage_value).toFixed(2),
                         'bl': parseFloat(this.resultData.summary.bl_stage_value).toFixed(2),
                         'received': parseFloat(this.resultData.summary.export_receive_value).toFixed(2),
+                        'sample_courier': parseFloat(this.resultData.summary.courier_stage_po_value+this.resultData.summary.courier_stage_order_value).toFixed(2),
                     }
-                    this.bank_details.total_value = parseFloat(this.resultData.summary.invoice_stage_value + this.resultData.summary.bl_stage_value + this.resultData.summary.export_receive_value).toFixed(2);
+                    this.bank_details.total_value = parseFloat(this.resultData.summary.invoice_stage_value + this.resultData.summary.bl_stage_value + this.resultData.summary.export_receive_value+this.resultData.summary.courier_stage_po_value+this.resultData.summary.courier_stage_order_value).toFixed(2);
                 }
             }
 

@@ -110,6 +110,24 @@ class BillReceiveController extends Controller
         $data['insurance_companies'] = InsuranceCompanyName::select('id','company_name')->get();
         $data['vehicles'] = TrVehicle::select('id','vehicle_no')->get();
         $data['transport_bill_types'] = TrBillType::select('id','name','ledger_type')->get();
+        $data['freight_modes'] = [
+            [
+                'label' => '(None)',
+                'value' =>BillReceive::FREIGHT_BILL_MODE_NONE,
+            ],
+            [
+                'label' => 'Ocean',
+                'value' =>BillReceive::FREIGHT_BILL_MODE_OCEAN,
+            ],
+            [
+                'label' => 'Air',
+                'value' =>BillReceive::FREIGHT_BILL_MODE_AIR,
+            ],
+            [
+                'label' => 'Ocean/ Air',
+                'value' =>BillReceive::FREIGHT_BILL_MODE_OCEAN_AIR,
+            ]
+        ];
         $data['service_support_bill_types'] = ServiceSupportBillType::select('id','name')->get();
         $data['departments'] = HrDepartment::select('hr_department_id','hr_department_name')->get();
         $data['epzs'] = DB::table('mbmcomm.cm_epz')->select('id','name')->get();
@@ -617,7 +635,7 @@ class BillReceiveController extends Controller
                 'created_by' => auth()->user()->id,
                 'author_id' => $input->is_draft == 2 ? auth()->user()->id : null,
                 'tt_rtgs' => $input->tt_rtgs,
-                'is_draft' => $input->is_draft ? $input->is_draft : 2
+                'is_draft' => $input->is_draft ? $input->is_draft : 2,
             ];
 
             if($input->bill_receive_type == 13)//Insurance Charge Import
@@ -626,6 +644,12 @@ class BillReceiveController extends Controller
                 $billReceive['subject_id'] = $input->insurance_company_id;
                 $billReceive['supplier_id'] = $input->insurance_company_id;
             }
+
+            if(in_array($input->bill_receive_type, [BillReceive::BILL_TYPE_FREIGHT_CHARGE_EXPROT, BillReceive::BILL_TYPE_FREIGHT_CHARGE_IMPORT]))//Insurance Charge Import
+            {
+                $billReceive['freight_mode'] = $input->freight_mode;
+            }
+            
             $result = BillReceive::create($billReceive);
 
             BillReceiveHistory::create([
@@ -1064,7 +1088,7 @@ class BillReceiveController extends Controller
                 $supplierType = empty($input->supplier_name) ? self::SUPPLIER_TYPE[$billType->supplier_type] : '';
             }
             $billReceive = BillReceive::findOrFail($id);
-            $collection = collect($input)->only(['bill_receive_type','amount','rate','buyer_id','dollar_amount','import_supplier','currency','unit_id','remarks','invoice_no','bill_of_date','iou_id','iou_adjust'])
+            $collection = collect($input)->only(['bill_receive_type','amount','rate','buyer_id','dollar_amount','import_supplier','currency','unit_id','remarks','invoice_no','bill_of_date','iou_id','iou_adjust', 'freight_mode'])
             ->merge([
                 'department_id' => $departmentId,
                 'cost_center' => $cost_center ? $cost_center->id : null,

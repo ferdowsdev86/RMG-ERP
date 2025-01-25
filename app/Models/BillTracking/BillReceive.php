@@ -33,12 +33,27 @@ class BillReceive extends Model
         'created_at', 'updated_at'
     ];
 
+    const FREIGHT_BILL_MODE_NONE = 0;
+    const FREIGHT_BILL_MODE_OCEAN = 1;
+    const FREIGHT_BILL_MODE_AIR = 2;
+    const FREIGHT_BILL_MODE_OCEAN_AIR = 3;
+    const BILL_TYPE_FREIGHT_CHARGE_EXPROT = 9;
+    const BILL_TYPE_FREIGHT_CHARGE_IMPORT = 10;
+
     protected static $cf_bill_process = ['module'=>'Bill-Tracking', 'name'=>'Cost and Freight Bill'];
     protected static $bill_process = ['module'=>'Bill-Tracking', 'name'=>'Bill Approval'];
     protected static $sub_contract_bill_process = ['module'=>'Merchandising', 'name'=>'Sub Contract Bill'];
     protected static $tt_rtgs_process = ['module'=>'Bill-Tracking', 'name'=>'TT RTGS'];
 
     protected $with = ['bill','tr_bill_type','ss_bill_type','unit','supplier', 'bill_receive_file', 'invoice', 'com_invoice','insurance_list','costcenter','department','currencyData','submitted_by','author'];
+
+    public static $status = [
+        'Initial', 'Sent to HOD', 'HOD Rejected', 'Sent to Merchant', 'Merchant Rejected', 'Sent to Audit', 'Audit Rejected', 'Sent to Finance', 'Finance Rejected', 'Finance Approved', 'Sent Bill Reveiwer', 'Bill Reviewer Accept', 'Bill Reviewer Reject', 'Audit Review', 'Finance Reviewer','Finance Rejected', 'Complete', 'Sent to CEO', 'Sent to DMD'
+    ];
+
+    public static $freightModes = [
+        'None', 'Ocean', 'Air', 'Ocean/ Air',
+    ];
 
     public static $grp_user = [
         212, 501, 511, 538
@@ -47,6 +62,16 @@ class BillReceive extends Model
     const STATUS_AUDIT_APPROVED = 7;
     const STATUS_SENT_TO_FINANCE = 7;
     const STATUS_AUDIT_REJECTED = 6;
+
+    public static function getStatusNameByKey($key)
+    {
+        return isset(self::$status[$key]) ? self::$status[$key] : null;
+    }
+
+    public static function getFreightModeByKey($key)
+    {
+        return isset(self::$freightModes[$key]) ? self::$freightModes[$key] : null;
+    }
 
     public function subject()
     {

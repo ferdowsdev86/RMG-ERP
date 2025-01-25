@@ -1,10 +1,12 @@
 <?php
 namespace App\Http\Controllers\BillTracking\Reports;
 
-use DB, Excel, PDF;
+use Excel, PDF;
 use Illuminate\Http\Request;
 use App\Models\Merch\Supplier;
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Models\BillTracking\BillReceive;
 use App\Models\BillTracking\Setup\BillType;
 use App\Exports\BillReceive\ReportBuilderExport;
 use App\Models\BillTracking\Setup\TransportName;
@@ -24,22 +26,129 @@ class ReportBuilderController extends Controller
         $data['suppliers'] = collect(supplier_by_id())->where('status', 1)->values();
         $data['transportName'] = TransportName::get();
         $data['department'] = collect(department_by_id())->values();
+        $data['freight_bills'] = [
+            [
+                'label' => 'IMPORT',
+                'value' =>BillReceive::BILL_TYPE_FREIGHT_CHARGE_IMPORT,
+            ],
+            [
+                'label' => 'EXPORT',
+                'value' =>BillReceive::BILL_TYPE_FREIGHT_CHARGE_EXPROT,
+            ],
+        ];
+        $data['freight_modes'] = [
+            [
+                'label' => '(None)',
+                'value' =>BillReceive::FREIGHT_BILL_MODE_NONE,
+            ],
+            [
+                'label' => 'Ocean',
+                'value' =>BillReceive::FREIGHT_BILL_MODE_OCEAN,
+            ],
+            [
+                'label' => 'Air',
+                'value' =>BillReceive::FREIGHT_BILL_MODE_AIR,
+            ],
+            [
+                'label' => 'Ocean/ Air',
+                'value' =>BillReceive::FREIGHT_BILL_MODE_OCEAN_AIR,
+            ]
+        ];
+        
         return view('bill-tracking.reports.index', compact('data'));
     }
 
+    private function _freightReport($input) 
+    {
+        $group_mode = DB::table('mbm_bt.bill_receive as b')
+            ->select('u.hr_unit_name as unit', 'de.hr_department_name as department', 'b.bill_receive_type as bill_type', 'b.invoice_no', 'b.amount', 'b.bill_of_date as bill_date', 'b.status', 'b.freight_mode')
+            ->leftJoin('hr_unit as u', 'u.hr_unit_id', 'b.unit_id')
+            ->leftJoin('hr_department as de','b.department_id','=','de.hr_department_id')
+            ->leftJoin('mr_supplier as s','b.supplier_id','=','s.sup_id')
+            ->leftJoin('bill_type as bt','b.bill_receive_type','=','bt.id')
+            // ->whereIn('bill_receive_type', $input['freight_bill'])
+            // ->whereIn('b.freight_mode', $input['freight_modes'])
+            ->whereIn('bill_receive_type', [9, 10])
+            ->whereIn('b.freight_mode', [1, 2, 3])
+            ->get()->map(function ($item) {
+                $item->status = BillReceive::getStatusNameByKey($item->status);
+                $item->freight_mode = BillReceive::getFreightModeByKey($item->freight_mode);
+
+                if ((int)$item->bill_type == 9) {
+                    $item->bill_type = 'Freight charge Export  (Ocean & Air)';
+                }
+                if ((int)$item->bill_type == 10) {
+                    $item->bill_type = 'Freight charge Import (Ocean & Air)';
+                }
+
+                return $item;
+            })
+            ->groupBy(['unit', 'bill_type', 'freight_mode', 'status'])
+            ->map(function ($unitLevel, $unitKey) {
+
+                $unit_mode = $unitLevel->map(function ($billLevel, $billKey) {
+                    $bill_mode = $billLevel->map(function ($modeLevel, $modeKey) {
+                        
+                        $mode_level = $modeLevel->map(function ($statusLevel, $statusKey) {
+                            return [
+                                'details' => $statusLevel,
+                                'key' => $statusKey,
+                                'row_count' => $statusLevel->count(),
+                                'total' => $statusLevel->sum('amount'),
+                            ];
+                        })->values();
+
+                        return [
+                            'details' => $mode_level,
+                            'key' => $modeKey,
+                            'row_count' => $mode_level->sum('row_count'),
+                            'total' => $mode_level->sum('total'),
+                        ];
+                    })->values();
+
+                    return [
+                        'details' => $bill_mode,
+                        'key' => $billKey,
+                        'row_count' => $bill_mode->sum('row_count'),
+                        'total' => $bill_mode->sum('total'),
+                    ];
+                })->values();
+
+                return [
+                    'details' => $unit_mode,
+                    'key' => $unitKey,
+                    'row_count' => $unit_mode->sum('row_count'),
+                    'total' => $unit_mode->sum('total'),
+                ];
+
+            })->values();
+
+        return [
+            'details' => $group_mode,
+            'row_count' => $group_mode->sum('row_count'),
+            'total' => $group_mode->sum('total'),
+        ];
+
+    }
 
     public function report_data(Request $request)
     {
         $result['type'] = 'success';
         $input = $request->all();
+
         try {
 
-            if ($input['report_type'] == 'bill_receive')
-            {
+            if ($input['report_type'] == 'bill_receive' && (!isset($input['is_freight']) || $input['is_freight'] == 'false')) {
                 $bills = $this->bill_receive_report($input);
                 $result['data']     = $bills['bills'];
                 $result['total_amount']     = $bills['total_amount'];
                 $result['date']     = $bills['date'];
+            }
+
+            if ($input['report_type'] == 'bill_receive' && isset($input['is_freight']) && $input['is_freight'] == 'true') {
+                $result['data'] = $this->_freightReport($input);
+
+                return response()->json($result, 200);
             }
 
             $urldata = http_build_query($input) . "\n";
@@ -50,18 +159,19 @@ class ReportBuilderController extends Controller
             if (isset($input['export']) && $input['export'] == 'excel') {
                 $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
                 $filename .= '.xlsx';
+
                 return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
             }
         } catch (\Exception $e) {
             $result['type'] = 'error';
             $result['message'] = $e->getMessage();
         }
+
         return response()->json($result);
     }
 
     public function bill_receive_report($input)
     {
-        dd($input);
         $from_date = $to_date = '';
         if(isset($input['from_bill_date']) && !empty($input['from_bill_date']))
         {

@@ -24,7 +24,7 @@
 
 
             <!-- Start :: Dynamic Report Builder (Arman)-->
-            <div  v-if="fields.report_type === 'bill_receive'">
+            <div v-if="fields.report_type === 'bill_receive' && (fields.is_freight == undefined || fields.is_freight == false)">
                 <div class="row" v-if="loader">
                     <div class="col">
                         <div class="panel">
@@ -258,6 +258,114 @@
                 </div>
             </div>
 
+            <!-- <div v-else-if="fields.report_type == 'bill_receive' && fields.is_freight == 'true'">
+                <table class="table table-sm table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Unit</th>
+                            <th>Bill Type</th>
+                            <th>Mode</th>
+                            <th>Status</th>
+                            <th>Bill Date</th>
+                            <th>Invoice No</th>
+                            <th>Department</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template v-for="(unitData, uk) in resultData">
+                            <tr></tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div> -->
+
+            <div v-else-if="fields.report_type == 'bill_receive' && fields.is_freight == true">
+                <table class="table table-sm table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Unit</th>
+                            <th>Bill Type</th>
+                            <th>Mode</th>
+                            <th>Status</th>
+                            <th>Bill Date</th>
+                            <th>Invoice No</th>
+                            <th>Department</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Loop through each unit -->
+                        <template v-for="(unitData, unitKey) in resultData.details">
+                            <template v-for="(billData, billKey) in unitData.details">
+                                <template v-for="(modeData, modeKey) in billData.details">
+                                    <template v-for="(statusData, statusKey) in modeData.details">
+                                        <template v-for="(detail, detailKey) in statusData.details">
+
+                                            <tr :key="`${unitKey}_${billKey}_${modeKey}_${statusKey}_${detailKey}`">
+                                                <!-- Unit level rowspan -->
+                                                <td v-if="billKey === 0 && modeKey === 0 && statusKey === 0 && detailKey === 0" :rowspan="unitData.row_count+unitData.details.length+(unitData.details.reduce((total,billData) => parseInt(total)+parseInt(billData.details.reduce((total,modeData) => parseInt(total)+parseInt(modeData.details.length),0)),0))+unitData.details.reduce((total,billData) => parseInt(total) +  parseInt(billData.details.length),0)" style="writing-mode: sideways-lr; text-align: center;">
+                                                    {{ unitData.key }}  
+                                                </td>
+
+                                                <!-- Bill Type level rowspan -->
+                                                <td v-if="modeKey === 0 && statusKey === 0 && detailKey === 0" :rowspan="billData.row_count+billData.details.length+billData.details.reduce((total,modeData) => parseInt(total)+parseInt(modeData.details.length),0)" style="writing-mode: sideways-lr; text-align: center;">
+                                                    {{ billData.key }}
+                                                </td>
+
+                                                <!-- Mode level rowspan -->
+                                                <td v-if="statusKey === 0 && detailKey === 0" :rowspan="modeData.row_count+modeData.details.length">
+                                                    {{ modeData.key }}
+                                                </td>
+
+                                                <!-- Status level rowspan -->
+                                                <td v-if="detailKey === 0" :rowspan="statusData.row_count">
+                                                    {{ statusData.key }}
+                                                </td>
+
+                                                <!-- Details for this status -->
+                                                <td>{{ statusData.details[0].bill_date }}</td>
+                                                <td>{{ statusData.details[0].invoice_no }}</td>
+                                                <td>{{ statusData.details[0].department }}</td>
+                                                <td class="text-right">{{ statusData.details[0].amount }}</td>
+                                            </tr>
+                                            
+                                        </template>
+                                        <tr>
+                                            <th colspan="4"><b>Total ({{ statusData.key }})</b></th>
+                                            <th><b>{{ statusData.total }}</b></th>
+                                        </tr>
+                                        <!-- First row for this group -->
+                                       
+                                        
+                                    </template>
+                                    <tr>
+                                        <th colspan="5">Total ({{ modeData.key }})</th>
+                                        <th class="text-right">{{ modeData.total }}</th>
+                                    </tr>
+                                </template>
+
+                                <tr>
+                                    <th colspan="6">Total ({{ billData.key }})</th>
+                                    <th class="text-right">{{ billData.total }}</th>
+                                </tr>
+                            </template>
+
+                            <tr>
+                                <th colspan="7">Total ({{ unitData.key }})</th>
+                                <th class="text-right">{{ unitData.total }}</th>
+                            </tr>
+                        </template>
+
+                        <tr>
+                            <th colspan="7">Grand Total</th>
+                            <th class="text-right">{{ this.numberFormat(resultData.total, 2, '.' , ',') }}</th>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+
             <div v-else-if="fields.report_type === 'trial_balance'">
                 <Trial_balance_Report
                     :data="getData.data"
@@ -378,14 +486,14 @@ export default {
                             self.loader = false;
                             self.dataCount = self.dataLimit;
 
-                            if (
-                                self.staticReports.includes(
-                                    self.getData.input.report_type
-                                )
-                            ) {
+                            // if (
+                            //     self.staticReports.includes(
+                            //         self.getData.input.report_type
+                            //     )
+                            // ) {
                                 //Check report name exist
                                 $(".app-loader").hide();
-                            }
+                            // }
                         }, 1000);
                     } else {
                         $.notify(response.data.message, response.data.type);

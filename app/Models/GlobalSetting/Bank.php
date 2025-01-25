@@ -19,6 +19,9 @@ class Bank extends Model
         'created_at', 'updated_at'
     ];
 
+    const BANK_PREMIER = 71;
+    const BANK_MIDLAND = 72;
+
     public static function checkUniqueBank($value)
     {
     	return DB::table('bank')

@@ -218,7 +218,20 @@
                                                             {{ (parseInt(options.meta.from) + (parseInt(row_index)+1)) }}
                                                         </template>
                                                         <template v-else-if="column.key === 'bill_type'">
-                                                            {{ row.bill?.bill_type+ (row.tr_bill_type !== null ? ' ('+row.tr_bill_type?.name+')' : '')+(([2,3]).includes(parseInt(row.tt_rtgs)) ? (parseInt(row.tt_rtgs) === 2 ? ' (TT Payment)' : ' (RTGS Payment)') : '') }}
+                                                            {{
+                                                                row.bill?.bill_type +
+                                                                (row.tr_bill_type
+                                                                ? ` (${row.tr_bill_type?.name})`
+                                                                : '') +
+                                                                ([2, 3].includes(parseInt(row.tt_rtgs))
+                                                                ? parseInt(row.tt_rtgs) === 2
+                                                                    ? ' (TT Payment)'
+                                                                    : ' (RTGS Payment)'
+                                                                : '') +
+                                                                (parseInt(row.freight_mode) > 0
+                                                                ? getFreightMode(row.freight_mode)
+                                                                : '')
+                                                            }}
                                                         </template>
                                                         <template v-else-if="column.type === 'text'">
                                                             <template v-if="column.key === 'bill_no'">
@@ -400,6 +413,14 @@
                                                 label="name" :reduce="(bill_type) => bill_type.id"
                                                 placeholder="Choose Bill Name..."></v-select>
                                     <label :for="'transport_bill_type'">Bill Name</label>
+                                </div>
+                            </div>
+                            <div class="col-2 pb-0" v-if="[9, 10].includes(parseInt(fields.bill_receive_type))"> <!-- 9 => FREIGHT CHARGE IMPORT, 10 => FREIGHT CHARGE EXPORT -->
+                                <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                    <v-select v-model="fields.freight_mode" id="freight_mode" :options="attributes.freight_modes"
+                                                label="label" :reduce="(item) => item.value"
+                                                placeholder="Choose Freight Mode..."></v-select>
+                                    <label :for="'freight_mode'">Freight Mode</label>
                                 </div>
                             </div>
                             <div class="col-2 pb-0" v-if="parseInt(fields.bill_receive_type) === 58">
@@ -1436,7 +1457,8 @@ export default {
                 tt_rtgs:1,
                 is_draft:2,
                 cost_center_id:'',
-                sub_cost_center_id:''
+                sub_cost_center_id:'',
+                freight_mode: 0,
             },
             fieldsEdit: {
                 id: "",
@@ -1790,6 +1812,11 @@ export default {
         }
     },
     methods: {
+        getFreightMode(freightMode) {
+            const mode = this.attributes.freight_modes.find(mode => parseInt(mode.value) === parseInt(freightMode));
+
+            return mode.label ? ' - ' + mode.label : '';
+        },
         async getCostCenter(){
             console.log(this.fields.unit_id);
             this.cost_center_list = [];
@@ -2084,6 +2111,7 @@ export default {
             this.fields.import_supplier = data.import_supplier;
             this.fields.season = data.season;
             this.fields.index = k;
+            this.fields.freight_mode = parseInt(data.freight_mode);
 
             this.custom_supplier = this.fields.supplier_name ? true : false;
             this.btnLoader = false;

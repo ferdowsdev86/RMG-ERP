@@ -141,7 +141,7 @@
                                     
                                     <div 
                                         class="responsive-section" 
-                                        :style="`padding-top: ${premier_bank_form === '21.4mm' ? '38mm' : '36mm'}`"
+                                        :style="`padding-top: ${premier_bank_form === '21.4mm' ? '38mm' : '37mm'}`"
                                     >
                                         <div class="content" style="flex: 0 0 66.6667%; max-width: 66.6667%; padding: 0 15mm; font-size: 10px;">
                                             <span style="font-size: 10px; line-height: 12px; font-weight: 900; text-transform: uppercase;">
@@ -157,7 +157,7 @@
                                             &nbsp;
                                         </div>
                                     </div>
-                                    <div style="display: flex; flex-wrap: wrap; margin-top: 12mm; margin-right: -15px; margin-left: -15px;">
+                                    <div style="display: flex; flex-wrap: wrap; margin-top: 8mm; margin-right: -15px; margin-left: -15px;">
                                         <div style="padding-right: 0; flex: 0 0 50%; max-width: 50%; position: relative; width: 100%; padding-left: 15mm; font-size: 10px; line-height: 12px;">
                                             {{ data.unit.hr_unit_name }}
                                             <br />
@@ -170,14 +170,14 @@
                                     </div>
                                     <div style="display: flex; flex-wrap: wrap; margin-right: -15px; margin-left: -15px;">
                                         <div style="flex: 0 0 66.66666667%; max-width: 66.66666667%; position: relative; width: 100%; padding-right: 15px; padding-left: 15px;"></div>
-                                        <div style="flex: 0 0 33.33333333%; max-width: 33.33333333%; position: relative; width: 100%; padding-top: 8mm; padding-right: 15px; padding-left: 80px; font-size: 10px;">
+                                        <div style="flex: 0 0 33.33333333%; max-width: 33.33333333%; position: relative; width: 100%; padding-top: 5mm; padding-right: 15px; padding-left: 80px; font-size: 10px;">
                                             US$ {{ data.total_amend_amount }}
                                         </div>
                                     </div>
                                     <div style="display: flex; flex-wrap: wrap; margin-top: 0.1in; margin-right: -15px; margin-left: -15px;">
                                      
                                         <textarea class="form-control" style="padding-right: 0; flex: 0 0 50%; max-width: 50%;position: relative; width: 100%; padding-top: 6mm; padding-left: 15mm; line-height: 12px;" v-if="editButton" v-model="lc_des">{{ lc_des }}</textarea>
-                                        <div v-else style="padding-right: 0; flex: 0 0 50%; max-width: 50%;position: relative; width: 100%; padding-top: 6mm; padding-left: 15mm; line-height: 12px; border: 1px solid red; height: 73px;" :style="`font-size: ${lc_des.length <= 196 ? '10px' : '9px'}`" ref="lc_description">
+                                        <div v-else style="padding-right: 0; flex: 0 0 50%; max-width: 50%;position: relative; width: 100%; padding-top: 6mm; padding-left: 15mm; line-height: 12px; height: 73px;" :style="`font-size: ${lc_des.length <= 196 ? '10px' : '9px'}`" ref="lc_description">
                                             {{ lc_des }}
                                         </div>
                                         <div style="flex: 0 0 50%; max-width: 50%;position: relative; width: 100%; padding-left: 15px; font-size: 10px; line-height: 12px;">

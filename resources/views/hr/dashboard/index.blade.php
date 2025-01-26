@@ -27,7 +27,7 @@
       <div class="col-md-6">
          <div class="panel iq-card-block iq-card-stretch iq-card-height">
             <div class="panel-heading d-flex justify-content-between">
-                  <h6>Today's Attendance</h6>
+                  <h6>Today's Attendance <a href="{{ url('hr/attendance-sync') }}" class="btn btn-xs btn-outline-primary"><i class="fa fa-refresh"></i></a></h6>
             </div>
             <div class="iq-card-body text-center">
                 @if($today_att_chart['present'] > 0 )
@@ -194,7 +194,6 @@
       <script src="{{ asset('assets/js/animated.js') }}"></script>
       <script src="{{ asset('assets/js/highcharts.js')}}"></script>
       <!-- Chart Custom JavaScript -->
-      
 
       <script type="text/javascript">
 

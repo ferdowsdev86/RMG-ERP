@@ -2033,7 +2033,7 @@
                                                         </td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.po_ex_fty }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.invoice_ex_fty }}</td>
-                                                        <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.expected_dt }}</td>
+                                                        <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;" :title="po.shipment_failed ? 'Actual Expected Date: '+po.actual_expected_dt : null">{{ po.expected_dt }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_date }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.invoice_no }}</td>
@@ -2111,7 +2111,7 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    <tr v-for="(po,i) in Object.values(resultData.details_data.invoice_bl_stage_data)" :key="i+'_bl'"  class="table-body">
+                                                    <tr v-for="(po,i) in Object.values(resultData.details_data.invoice_bl_stage_data)" :key="i+'_bl'" :style="`background:${po.shipment_failed ? '#f7c6c5' : po.bg};`"  class="table-body">
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ i+1 }}</td>
                                                         <td style="text-align: center;font-size:11px;">{{ po.unit }}</td>
                                                         <td style="text-align: center;font-size:11px;">{{ po.buyer }}</td>
@@ -2132,7 +2132,7 @@
                                                         </td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.po_ex_fty }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.invoice_ex_fty }}</td>
-                                                        <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_date ? po.bl_expected_dt : po.invoice_expected_dt }}</td>
+                                                        <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;" :title="po.shipment_failed ? 'Actual Expected Date: '+po.actual_invoice_expected_dt : null">{{ po.bl_date ? po.bl_expected_dt : po.invoice_expected_dt }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_date }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.invoice_no }}</td>
@@ -2847,6 +2847,11 @@
                             <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
                             <div class="content-area p-4">
                                 <h4 class="font-weight-bold text-center"> {{ bank_details.title }}</h4>
+                                <button type="button" class="btn btn-sm btn-success hidden-print"
+                                            @click="excelSummaryDownload()" data-toggle="tooltip" data-placement="top" title="Download Details"
+                                            data-original-title="Excel Download" style="font-size: 14px">
+                                            <i class="fa fa-file-excel-o"></i>
+                                        </button>
                                 <hr>
                                 <div v-if="bank_details.category == 'exfactory_month'" class="item_section row">
                                     <!-- <div class="col-2"></div>
@@ -2932,12 +2937,12 @@
                                 </div>
                                 <div v-else class="item_section row">
                                     <div class='col quick-bom-table table-custom-scrollbar' id="po-list-section" style="height:500px;">
-                                        <table class="table table-bordered table-hover table-fixed modal-table" id="itemList" style="width:70%;margin:0 auto;">
+                                        <table class="table table-bordered table-hover table-fixed modal-table" border="1r" id="itemList" style="width:70%;margin:0 auto;">
                                             <tr class="bg-primary sticky-head-with-bg text-center">
                                                 <!-- <th>Stage</th> -->
                                                 <th width="20px">Unit</th>
                                                 <th>Bank</th>
-                                                <th v-for="col in bank_details.columns" class="text-capitalize">{{ col.replace(/_/g, " ") }}</th>
+                                                <th v-for="col in bank_details.columns" style="text-transform: capitalize;">{{ col.replace(/_/g, " ") }}</th>
                                                 <th>Total</th>
                                             </tr>
                                             <template v-for="(unit_data, uk) in bank_details.data">
@@ -4310,6 +4315,16 @@ export default {
             document.body.appendChild(a);
             a.href = url;
             a.download = "buyer-month-wise-receivable.xls";
+            a.click();
+            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+        },
+        excelSummaryDownload() {
+            var myBlob =  new Blob( [$("#po-list-section").html()] , {type:'application/vnd.ms-excel'});
+            var url = window.URL.createObjectURL(myBlob);
+            var a = document.createElement("a");
+            document.body.appendChild(a);
+            a.href = url;
+            a.download = "unit-wise-bank-summary.xls";
             a.click();
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },

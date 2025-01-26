@@ -528,12 +528,30 @@ export default {
                 return (item.isVisible = true);
             });
         },
+        // filter(name, value) {
+        //     // console.log(name, value);
+        //     if (!this.options.request.filter) {
+        //         this.options.request.filter = {};
+        //     }
+        //     this.options.request.filter[name] = value;
+        //     clearTimeout(this.delayTimeout);
+        //     this.delayTimeout = setTimeout(() => {
+        //         this.getListData();
+        //     }, 1000);
+        // },
         filter(name, value) {
-            // console.log(name, value);
-            if (!this.options.request.filter) {
-                this.options.request.filter = {};
+            if(name){
+                if (!this.options.request.filter) {
+                    this.options.request.filter = {};
+                }
+                this.options.request.filter[name] = value;
+            }else{
+                this.options.request.filter = value;
             }
-            this.options.request.filter[name] = value;
+            // console.log( this.options.request.filter);
+            // console.log( value);
+
+        //    alert('ss');
             clearTimeout(this.delayTimeout);
             this.delayTimeout = setTimeout(() => {
                 this.getListData();

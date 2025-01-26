@@ -9,4 +9,4 @@ Vue.component('day-efficiency-list', require('../components/Machine-Inventory/da
 Vue.component('top-sheet-list', require('../components/Machine-Inventory/top-sheet/index.vue').default);
 Vue.component('line-wise-efficiency-list', require('../components/Machine-Inventory/line-wise-efficiency/index.vue').default);
 Vue.component('line-efficiency-analysis', require('../components/Machine-Inventory/line-efficiency-analysis/index.vue').default);
-
+Vue.component('skill-matrix-new', require('../components/Machine-Inventory/SkillMatrix/IndexNew.vue').default);

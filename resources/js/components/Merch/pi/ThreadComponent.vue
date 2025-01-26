@@ -576,46 +576,46 @@ export default {
                 $.notify("The PI Payment Type is Required!", 'error');
                 flag = 1;
             }
-            this.singleBoms.forEach(singleBom => {
-                    singleBom.orderDetails.forEach(orderDetail => {
-                        orderDetail.orderPo.forEach(po => {
-                            Object.values(po.shades).forEach(shade => {
+            // this.singleBoms.forEach(singleBom => {
+            //         singleBom.orderDetails.forEach(orderDetail => {
+            //             orderDetail.orderPo.forEach(po => {
+            //                 Object.values(po.shades).forEach(shade => {
 
-                                Object.values(shade.tex).forEach(t => {
-                                    if(parseFloat(t.price) > 0 && parseFloat(t.req_qty) > 0)
-                                    {
-                                        let price = 0;
-                                        this.alert_flag = false;
-                                        this.alert_msg = null;
-                                        if(singleBom.uom === 'Cone')
-                                        {
-                                            price = t.pi_price;
-                                            if(parseFloat(price) > parseFloat(singleBom.precost_unit_price))
-                                            {
-                                                this.alert_flag = this.calculateGapPercentage(parseFloat(price), parseFloat(singleBom.precost_unit_price)) > 15  ? true : false;
-                                                this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom}, unit price ${singleBom.precost_unit_price} and ${t.tex_name} current unit price ${parseFloat(price)} has a difference` : null;
-                                            }
-                                        }else if(singleBom.uom === 'Meter')
-                                        {
-                                            price = parseFloat(t.pi_price)/parseInt(t.length);
-                                            this.alert_flag = this.calculateGapPercentage(parseFloat(price),parseFloat(singleBom.precost_unit_price)) > 15  ? true : false;
-                                            this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom} which may be incorrect beacuse costing unit price ${singleBom.precost_unit_price} and ${t.tex_name} current per ${singleBom.uom} price ${parseFloat(price).toFixed(8)} has a difference` : null;
-                                        }else{
-                                            price = (parseFloat(t.pi_price)/parseInt(t.length)) * parseFloat(t.unit_consumption||0);
-                                            this.alert_flag = this.calculateGapPercentage(parseFloat(price),parseFloat(singleBom.precost_unit_price)) ? true : false;
-                                            this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom} which may be incorrect beacuse costing unit price ${singleBom.precost_unit_price} and ${t.tex_name} current per ${singleBom.uom} price ${parseFloat(price).toFixed(8)} has a difference` : null;
-                                        }
-                                        if(this.alert_flag)
-                                        {
-                                            $.notify(this.alert_msg,'error');
-                                            flag = 1;
-                                        }
-                                    }
-                                });
-                            });
-                        });
-                    });
-                });
+            //                     Object.values(shade.tex).forEach(t => {
+            //                         if(parseFloat(t.price) > 0 && parseFloat(t.req_qty) > 0)
+            //                         {
+            //                             let price = 0;
+            //                             this.alert_flag = false;
+            //                             this.alert_msg = null;
+            //                             if(singleBom.uom === 'Cone')
+            //                             {
+            //                                 price = t.pi_price;
+            //                                 if(parseFloat(price) > parseFloat(singleBom.precost_unit_price))
+            //                                 {
+            //                                     this.alert_flag = this.calculateGapPercentage(parseFloat(price), parseFloat(singleBom.precost_unit_price)) > 15  ? true : false;
+            //                                     this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom}, unit price ${singleBom.precost_unit_price} and ${t.tex_name} current unit price ${parseFloat(price)} has a difference` : null;
+            //                                 }
+            //                             }else if(singleBom.uom === 'Meter')
+            //                             {
+            //                                 price = parseFloat(t.pi_price)/parseInt(t.length);
+            //                                 this.alert_flag = this.calculateGapPercentage(parseFloat(price),parseFloat(singleBom.precost_unit_price)) > 15  ? true : false;
+            //                                 this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom} which may be incorrect beacuse costing unit price ${singleBom.precost_unit_price} and ${t.tex_name} current per ${singleBom.uom} price ${parseFloat(price).toFixed(8)} has a difference` : null;
+            //                             }else{
+            //                                 price = (parseFloat(t.pi_price)/parseInt(t.length)) * parseFloat(t.unit_consumption||0);
+            //                                 this.alert_flag = this.calculateGapPercentage(parseFloat(price),parseFloat(singleBom.precost_unit_price)) ? true : false;
+            //                                 this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom} which may be incorrect beacuse costing unit price ${singleBom.precost_unit_price} and ${t.tex_name} current per ${singleBom.uom} price ${parseFloat(price).toFixed(8)} has a difference` : null;
+            //                             }
+            //                             if(this.alert_flag)
+            //                             {
+            //                                 $.notify(this.alert_msg,'error');
+            //                                 flag = 1;
+            //                             }
+            //                         }
+            //                     });
+            //                 });
+            //             });
+            //         });
+            //     });
             if (flag === 0 && parseInt(this.totalPiQty) > 0) {
                 let formData = new FormData();
                 let files = this.attachments;
@@ -908,10 +908,10 @@ export default {
             } else {
                 let len = parseInt(t.length);
                 let cons = t.pi_unit_consumption ? parseFloat(t.pi_unit_consumption) : 0;
-                if(parseFloat(t.pi_price) > 0)
-                {
-                   this.priceAlert(singleBom,t);
-                }
+                // if(parseFloat(t.pi_price) > 0)
+                // {
+                //    this.priceAlert(singleBom,t);
+                // }
                 if (this.booking_master.mr_buyer_b_id === '49') {
                     qty = qty + 100;
                     const pct = this.gstar_range.find(r => qty >= r.min && (r.max === null || qty <= r.max))?.pct || 0;
@@ -933,10 +933,10 @@ export default {
             } else {
                 let len = parseInt(t.length);
                 let cons = t.pi_unit_consumption ? parseFloat(t.pi_unit_consumption) : 0;
-                if(parseFloat(t.pi_price) > 0)
-                {
-                   this.priceAlert(singleBom,t);
-                }
+                // if(parseFloat(t.pi_price) > 0)
+                // {
+                //    this.priceAlert(singleBom,t);
+                // }
                 if (this.booking_master.mr_buyer_b_id === '49') {
                     qty = qty + 100;
                     const pct = this.gstar_range.find(r => qty >= r.min && (r.max === null || qty <= r.max))?.pct || 0;
@@ -961,10 +961,10 @@ export default {
             } else {
                 let len = parseInt(t.length);
                 let cons = t.pi_unit_consumption ? parseFloat(t.pi_unit_consumption) : 0;
-                if(parseFloat(t.pi_price) > 0)
-                {
-                   this.priceAlert(singleBom,t);
-                }
+                // if(parseFloat(t.pi_price) > 0)
+                // {
+                //    this.priceAlert(singleBom,t);
+                // }
                 if (this.booking_master.mr_buyer_b_id === '49') {
                     qty = qty + 100;
                     const pct = this.gstar_range.find(r => qty >= r.min && (r.max === null || qty <= r.max))?.pct || 0;
@@ -1029,14 +1029,14 @@ export default {
             }, 200);
         },
         confirmTexData(singleBom,t, s, d, orderDeta) {
-            if(parseFloat(t.pi_price) > 0)
-            {
-                this.priceAlert(singleBom,t);
-            }
-            if(this.alert_flag)
-            {
-                return;
-            }
+            // if(parseFloat(t.pi_price) > 0)
+            // {
+            //     this.priceAlert(singleBom,t);
+            // }
+            // if(this.alert_flag)
+            // {
+            //     return;
+            // }
             if (t.brand) {
                 if (t.unit_consumption || parseFloat(t.unit_consumption) == 0) {
                     let shade_booking_price = 0;

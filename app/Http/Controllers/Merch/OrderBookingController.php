@@ -11,6 +11,7 @@ use App\Models\Merch\MrBookingDetail;
 use App\Models\Merch\MrBookingMaster;
 use App\Models\Merch\MrSupplierShade;
 use App\Models\Merch\TexCount;
+use App\Models\StoreInventory\StockBooking;
 use App\Services\Merch\BookingPiService;
 use App\Repository\Merch\BookingPiRepository;
 use App\Models\StoreInventory\StStocks;
@@ -260,26 +261,52 @@ class OrderBookingController extends Controller
                                         foreach ($po['shades'] as $key => $shade) {
 
                                             if (!empty($shade['shade_id'])) {
-                                                $texes = collect($shade['tex'])->where('req_qty','>',0)->where('unit_consumption','>',0);
+                                                $texes = collect($shade['tex'])->filter(function ($item) {
+                                                    return $item['req_qty'] > 0 || $item['stock_booking_qty'] > 0;
+                                                });
                                                 foreach ($texes as $key => $value) {
-                                                    if (!empty($value['unit_consumption']) && !empty($value['price']) && !empty($value['req_qty'])) {
+
+                                                    if (!empty($value['req_qty']) || $value['stock_booking_qty'] > 0) {
                                                         $poids[] = $po['po_id'];
-                                                        DB::table('mr_booking_details')
-                                                            ->insert([
-                                                                'booking_id' => $id,
-                                                                'po_id' => $po['po_id'],
-                                                                'crl_id' => $po['clr_id'],
-                                                                'shade_id' => $shade['shade_id'],
-                                                                'unit_consumption' => $value['unit_consumption'],
-                                                                'tex_id' => $value['id'],
-                                                                'brand' => $value['brand'],
-                                                                'size_length' => $value['length'],
-                                                                'qty' => $value['req_qty'],
-                                                                'garment_qty' => $po['qty'],
-                                                                'price' => $value['price'],
-                                                                'remarks' => $shade['remarks'],
-                                                                'description' => $item_description,
+                                                        $booking_details = MrBookingDetail::create([
+                                                            'booking_id' => $id,
+                                                            'po_id' => $po['po_id'],
+                                                            'crl_id' => $po['clr_id'],
+                                                            'shade_id' => $shade['shade_id'],
+                                                            'unit_consumption' => $value['unit_consumption'],
+                                                            'tex_id' => $value['id'],
+                                                            'brand' => $value['brand'],
+                                                            'size_length' => $value['length'],
+                                                            'qty' => $value['req_qty'],
+                                                            'garment_qty' => $po['qty'],
+                                                            'price' => $value['price'],
+                                                            'remarks' => $shade['remarks'],
+                                                            'description' => $item_description,
+                                                            'stock_id' => $value['stock_id'],
+                                                            'stock_booking_qty' => $value['stock_booking_qty'],
+                                                        ]);
+                                                        if($value['stock_booking_qty'] > 0 && !empty($value['stock_id']))
+                                                        {
+                                                            StockBooking::create([
+                                                                'st_stock_id' => $value['stock_id'],
+                                                                'order_id' => $bookingdetail['order_id'],
+                                                                'bom_id' => $bookingdetail['id'],
+                                                                'booking_type' => $bookingdetail['booking_type'],
+                                                                'subject_id' => $booking_details->id,
+                                                                'subject_type' => 'App\Models\Merch\MrBookingDetail',
+                                                                'booking_qty' => $value['stock_booking_qty'],
+                                                                'created_by' => auth()->user()->id
                                                             ]);
+
+                                                            $stockData = StStocks::findOrFail($value['stock_id']);
+                                                            if($stockData)
+                                                            {
+                                                                $stockData->stock = $stockData->stock - $value['stock_booking_qty'];
+                                                                $stockData->booking_qty = ($stockData->booking_qty??0) + $value['stock_booking_qty'];
+                                                                $stockData->update();
+                                                            }
+                                                        }
+
                                                         if(isset($pi_master_id)){
                                                             DB::table('cm_pi_size_details')
                                                             ->insert([
@@ -2037,7 +2064,8 @@ class OrderBookingController extends Controller
                         $getTexCount = DB::table('mr_tex_count')
                             ->select('id', 'supplier_id', 'b_id','tex_name', 'length', 'price', 'tex_type', DB::raw("'' as brand"),
                                 DB::raw("'' as unit_consumption"), DB::raw("'0' as req_qty"), DB::raw("'0' as booking_qty"),
-                                DB::raw("'0' as booking_price"), DB::raw("'' as price_difference"), DB::raw("'0' as total_value"))
+                                DB::raw("'0' as booking_price"), DB::raw("'' as price_difference"), DB::raw("'0' as total_value"),DB::raw("null as stock_id"),
+                                DB::raw("null as order_code"),DB::raw("'0' as stock_qty"),DB::raw("'0' as stock_booking_qty"))
                             ->where('tex_type', $tex_type)
                             ->where('b_id', $booking_buyer_id)
                             ->get()
@@ -2315,6 +2343,10 @@ class OrderBookingController extends Controller
                                                             $t_e_x->price = $tx->price;
                                                             $t_e_x->brand = $bd->thread_brand == 'D-CORE' ? 'D-CORE' : ($tex ? $tex->brand : '');
                                                             $t_e_x->unit_consumption = $tex ? $tex->unit_consumption : 0;
+                                                            $t_e_x->order_code = null;
+                                                            $t_e_x->stock_id = null;
+                                                            $t_e_x->stock_qty = 0;
+                                                            $t_e_x->stock_booking_qty = 0;
                                                             $bk_qty = ($qty * ($tex ? $tex->unit_consumption : 0)) / $tx->length;
 
                                                             if ($bk_qty <= 0) {
@@ -2325,7 +2357,6 @@ class OrderBookingController extends Controller
                                                                 } else {
                                                                     $t_e_x->req_qty = round($bk_qty);
                                                                 }
-
                                                             }
                                                             // dd($qty,$q->unit_consumption,$q->length,$bk_qty,$q->req_qty);
                                                             $t_e_x->total_value = number_format(($t_e_x->req_qty > 0 ? $t_e_x->req_qty : 0) * ($t_e_x->price > 0 ? $t_e_x->price : 0), 2, '.', '');
@@ -2391,6 +2422,10 @@ class OrderBookingController extends Controller
 
                                                             $t_e_x->brand = $bd->thread_brand == 'D-CORE' ? 'D-CORE' : ($tex ? $tex->brand : '');
                                                             $t_e_x->unit_consumption = $tex ? $tex->unit_consumption : 0;
+                                                            $t_e_x->order_code = null;
+                                                            $t_e_x->stock_id = null;
+                                                            $t_e_x->stock_qty = 0;
+                                                            $t_e_x->stock_booking_qty = 0;
                                                             $bk_qty = ($qty * ($tex ? $tex->unit_consumption : 0)) / $tx->length;
 
                                                             if ($bk_qty <= 0) {
@@ -2453,6 +2488,10 @@ class OrderBookingController extends Controller
                                                             $t_e_x->price = $tx->price;
                                                             $t_e_x->brand = $bd->thread_brand == 'D-CORE' ? 'D-CORE' : ($tex ? $tex->brand : '');
                                                             $t_e_x->unit_consumption = $tex ? $tex->unit_consumption : 0;
+                                                            $t_e_x->order_code = null;
+                                                            $t_e_x->stock_id = null;
+                                                            $t_e_x->stock_qty = 0;
+                                                            $t_e_x->stock_booking_qty = 0;
                                                             $bk_qty = ($qty * ($tex ? $tex->unit_consumption : 0)) / $tx->length;
 
                                                             if ($bk_qty <= 0) {
@@ -2517,6 +2556,10 @@ class OrderBookingController extends Controller
                                                             $t_e_x->price = $tx->price;
                                                             $t_e_x->brand = $bd->thread_brand == 'D-CORE' ? 'D-CORE' : ($tex ? $tex->brand : '');
                                                             $t_e_x->unit_consumption = $tex ? $tex->unit_consumption : 0;
+                                                            $t_e_x->order_code = null;
+                                                            $t_e_x->stock_id = null;
+                                                            $t_e_x->stock_qty = 0;
+                                                            $t_e_x->stock_booking_qty = 0;
                                                             $bk_qty = ($qty * ($tex ? $tex->unit_consumption : 0)) / $tx->length;
 
                                                             if ($bk_qty <= 0) {
@@ -2568,6 +2611,10 @@ class OrderBookingController extends Controller
                                             'req_qty' => '',
                                             'price' => '',
                                             'total_value' => 0,
+                                            'order_code' => null,
+                                            'stock_id' => null,
+                                            'stock_qty' => 0,
+                                            'stock_booking_qty' => 0,
                                         ];
                                         $cs->additional_texes[] = [
                                             'brand' => '',
@@ -2579,6 +2626,10 @@ class OrderBookingController extends Controller
                                             'req_qty' => '',
                                             'price' => '',
                                             'total_value' => 0,
+                                            'order_code' => null,
+                                            'stock_id' => null,
+                                            'stock_qty' => 0,
+                                            'stock_booking_qty' => 0,
                                         ];
                                     }
                                     // dd($cs);
@@ -6388,6 +6439,27 @@ class OrderBookingController extends Controller
     public function fetchThreadTexData(int $id)
     {
         $data = DB::table('mr_tex_count')->where('id',$id)->first();
+        return response()->json($data);
+    }
+
+    public function threadStockData(Request $request)
+    {
+        $stockData = DB::table('mbm_store_inventory.st_stocks as ss')
+        ->join('mr_order_entry as o','ss.order_id','o.order_id')
+        ->where([
+            'o.mr_buyer_b_id' => $request->buyer_id,
+            'ss.clr_id' => $request->clr_id,
+            'ss.shade_id' => $request->shade_id,
+            'ss.tex_id' => $request->tex_id,
+            'ss.thread_brand' => $request->thread_brand_id,
+        ])
+        ->selectRaw('ss.id,ss.stock,o.order_code')
+        ->first();
+        $data = [
+            'order_code' => $stockData->order_code ?? null,
+            'stock_id' => $stockData->id ?? null,
+            'stock_qty' => $stockData->stock ?? 0,
+        ];
         return response()->json($data);
     }
 }

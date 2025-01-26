@@ -61,7 +61,7 @@
                 </div>
             </div>
             <div class='row'>
-                <div class="col-md-12 table-responsive">
+                <div class="col-md-12">
                     <table class="table table-bordered table-fixed table-head table-quick" :id="`itemList-${singleBom.id}-${index}`">
 
                         <tbody class="xyz-body" v-for="(orderDeta, k) in singleBom.orderDetails" style="position:relative;">
@@ -211,12 +211,25 @@
                                                                                     style="width:100px;">Total
                                                                                     Value
                                                                                 </td>
+                                                                                <!-- <td class="text-center"
+                                                                                    style="width:100px;">
+                                                                                    Stock Available Qty
+                                                                                </td>
+                                                                                <td class="text-center"
+                                                                                    style="width:100px;">
+                                                                                    Stock Order No
+                                                                                </td>
+                                                                                <td class="text-center"
+                                                                                    style="width:100px;">
+                                                                                    Stock Booking Qty
+                                                                                </td> -->
+
                                                                             </tr>
                                                                             <tr>
                                                                                 <td class="text-center"
                                                                                     :class="t.brand ? 'table-warning' : 'table-danger'">
-                                                                                    <v-select v-model="t.brand"
-                                                                                            :options="thread_brands"  @open="fetchBrands()"
+                                                                                    <v-select v-model="t.brand" style="width: 150px;"
+                                                                                            :options="thread_brands"  @open="fetchBrands(d,s,t)" @input="fetchTexStockData(d,s,t)"
                                                                                             label="name"
                                                                                             :reduce="(_brand) => _brand.id"
                                                                                             placeholder="Choose Brand..."
@@ -255,6 +268,15 @@
                                                                                         parseFloat(t.total_value).toFixed(2)
                                                                                     }}
                                                                                 </td>
+                                                                                <!-- <td class="text-center">{{t.stock_qty}}</td>
+                                                                                <td class="text-center">{{t.order_code}}</td>
+                                                                                <td class="text-center">
+                                                                                    <input type="text"
+                                                                                        :id="`stock_booking_qty-${sIndx+tIndx}`"
+                                                                                        v-model="t.stock_booking_qty"
+                                                                                        @input="stockBookingQty(singleBom,t,d.qty)"
+                                                                                        class="form-control text-right bg-white">
+                                                                                </td> -->
                                                                             </tr>
                                                                             </tbody>
                                                                         </table>
@@ -279,7 +301,7 @@
                                                     </div>
                                                 </div>
                                                 <a class="d-block"
-                                                @click="showTexModal(s,index,k,dIndx,sIndx,tIndx)">{{ t.req_qty }}</a>
+                                                @click="showTexModal(d,s,t,index,k,dIndx,sIndx,tIndx)">{{ t.req_qty }}</a>
                                             </td>
                                         </template>
                                         <!-- <td v-if="mIndx == 0" :rowspan="texCountArray.length" class="text-right">
@@ -423,7 +445,8 @@ export default {
                 {min:5001,max:null,pct:0.18},
             ],
             alert_msg:null,
-            alert_flag:false
+            alert_flag:false,
+            max_allowed_pct:0.15,
         }
     },
     created() {
@@ -452,7 +475,7 @@ export default {
                 console.error('Error fetching library data:', error);
             });
         },
-        async fetchBrands()
+        async fetchBrands(d,s,t)
         {
             await
             axios.post('/merch/thread-library-data',{supplier_id:this.fields.booking_supplier_id,buyer_id:this.fields.buyer_id})
@@ -526,47 +549,47 @@ export default {
                     flag = 1;
                 }
 
-                this.singleBoms.forEach(singleBom => {
-                    singleBom.orderDetails.forEach(orderDetail => {
-                        orderDetail.orderPo.forEach(po => {
-                            Object.values(po.shades).forEach(shade => {
-
-                                Object.values(shade.tex).forEach(t => {
-                                    if(parseFloat(t.price) > 0 && parseFloat(t.req_qty) > 0)
-                                    {
-                                        let price = 0;
-                                        this.alert_flag = false;
-                                        this.alert_msg = null;
-                                        if(singleBom.uom === 'Cone')
-                                        {
-                                            price = t.price;
-                                            if(parseFloat(price) > parseFloat(singleBom.precost_unit_price))
-                                            {
-                                                this.alert_flag = this.calculateGapPercentage(parseFloat(price), parseFloat(singleBom.precost_unit_price)) > 15  ? true : false;
-                                                this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom}, unit price ${singleBom.precost_unit_price} and ${t.tex_name} current  price ${parseFloat(price)} has a difference` : null;
-                                            }
-
-                                        }else if(singleBom.uom === 'Meter')
-                                        {
-                                            price = parseFloat(t.price)/parseInt(t.length);
-                                            this.alert_flag = this.calculateGapPercentage(parseFloat(price),parseFloat(singleBom.precost_unit_price)) > 15  ? true : false;
-                                            this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom} which may be incorrect beacuse costing unit price ${singleBom.precost_unit_price} and ${t.tex_name} current per ${singleBom.uom} price ${parseFloat(price).toFixed(8)} has a difference` : null;
-                                        }else{
-                                            price = (parseFloat(t.price)/parseInt(t.length)) * parseFloat(t.unit_consumption||0);
-                                            this.alert_flag = this.calculateGapPercentage(parseFloat(price),parseFloat(singleBom.precost_unit_price)) ? true : false;
-                                            this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom} which may be incorrect beacuse costing unit price ${singleBom.precost_unit_price} and ${t.tex_name} current per ${singleBom.uom} price ${parseFloat(price).toFixed(8)} has a difference` : null;
-                                        }
-                                        if(this.alert_flag)
-                                        {
-                                            $.notify(this.alert_msg,'error');
-                                            flag = 1;
-                                        }
-                                    }
-                                });
-                            });
-                        });
-                    });
-                });
+                // this.singleBoms.forEach(singleBom => {
+                //     singleBom.orderDetails.forEach(orderDetail => {
+                //         orderDetail.orderPo.forEach(po => {
+                //             let avg_price = 0;
+                //             let total_tex = 0;
+                //             this.alert_flag = false;
+                //             this.alert_msg = null;
+                //             Object.values(po.shades).forEach(shade => {
+                //                 Object.values(shade.tex).forEach(t => {
+                //                     if(parseFloat(t.price) > 0 && parseFloat(t.req_qty) > 0)
+                //                     {
+                //                         let price = 0;
+                //                         if(singleBom.uom === 'Cone')
+                //                         {
+                //                             price = t.price;
+                //                         }else if(singleBom.uom === 'Meter')
+                //                         {
+                //                             price = parseFloat(t.price)/parseInt(t.length);
+                //                         }else{
+                //                             price = (parseFloat(t.price)/parseInt(t.length)) * parseFloat(t.unit_consumption||0);
+                //                         }
+                //                         avg_price += parseFloat(price);
+                //                         total_tex++;
+                //                     }
+                //                 });
+                //             });
+                //             if(avg_price > 0 && total_tex > 0)
+                //             {
+                //                 avg_price = parseFloat(avg_price/total_tex).toFixed(2);
+                //                 const max_allowed_price = (parseFloat(singleBom.precost_unit_price) + (parseFloat(singleBom.precost_unit_price) * parseFloat(this.max_allowed_pct))).toFixed(2);
+                //                 this.alert_flag = parseFloat(avg_price) > parseFloat(max_allowed_price) ? true : false;
+                //                 this.alert_msg = this.alert_flag ? `This ${singleBom.order_code} Costing UOM is ${singleBom.uom}, which might be incorrect. This is because the costing average unit price is ${singleBom.precost_unit_price}, while the current average price is ${parseFloat(avg_price)}. The maximum allowed average price is ${max_allowed_price}, and it should not exceed this limit.` : null;
+                //             }
+                //             if(this.alert_flag)
+                //             {
+                //                 $.notify(this.alert_msg,'error');
+                //                 flag = 1;
+                //             }
+                //         });
+                //     });
+                // });
 
                 if(flag === 0){
                     this.bookingInfo.totalBookingQty = this.totalBookingQty
@@ -880,7 +903,7 @@ export default {
             this.onLoadTotalCalculation();
             $('.tooltip').remove();
         },
-        showTexModal(s, bomIndx, odIndx, dIndx, sIndx, tIndx) {
+        showTexModal(d,s,t, bomIndx, odIndx, dIndx, sIndx, tIndx) {
             this.alert_flag = false;
             this.alert_msg = null;
             if (s.shade_id) {
@@ -888,7 +911,8 @@ export default {
                 .then(response => {
                     s.tex[tIndx].tex_name = response.data.tex_name;
                     s.tex[tIndx].length = response.data.length;
-                    s.tex[tIndx].price = response.data.price;
+                    // s.tex[tIndx].price = response.data.price;
+                    this.fetchTexStockData(d,s,t);
                     $(`#tax-modal-${bomIndx}-${odIndx}-${dIndx}-${sIndx}-${tIndx}`).appendTo("body").modal('show');
                     $('.tax-input').removeClass('bg-yellow');
                     $(`#style-${bomIndx}-${odIndx}-${dIndx}-${sIndx}-${tIndx}`).addClass('bg-yellow');
@@ -902,25 +926,26 @@ export default {
                 $('.modal-close').click()
             }
         },
-        // totalGarmentsQty() {
-        //     this.singleBoms.map((singleBom, index) => {
-        //         let total_garments_qty = 0;
-        //         Object.values(singleBom.orderDetails[0].orderPo).forEach((po) => {
-        //
-        //             if (parseFloat(po.qty) > 0 && po.color_name && po.checked) {
-        //                 total_garments_qty += parseFloat(po.qty);
-        //             } else {
-        //                 total_garments_qty += 0;
-        //             }
-        //         });
-        //         // Todo commented this.garments_qty = parseFloat(total_garments_qty).toFixed(4);
-        //         singleBom.total_garments_qty = total_garments_qty;
-        //         if (parseFloat(total_garments_qty) > parseFloat(singleBom.garments_qty)) {
-        //             $.notify("Booking garments quantity must less than or equal order garments quantity!", 'error');
-        //             this.qtyFlag = true;
-        //         }
-        //     })
-        // },
+
+        async fetchTexStockData(d,s,t)
+        {
+            axios.post(`/merch/thread-stock-data`,{
+                clr_id: d.clr_id,
+                shade_id: s.shade_id,
+                tex_id: t.id,
+                thread_brand_id: t.brand,
+                buyer_id: this.fields.buyer_id
+            })
+            .then(response => {
+                t.order_code = response.data.order_code;
+                t.stock_id = response.data.stock_id;
+                t.stock_qty = response.data.stock_qty;
+            })
+            .catch(error => {
+                console.error('Error fetching tex data:', error);
+            });
+        },
+
         threadGarmentQty(singleBom, d, orderDeta) {
             if (isNaN(d.qty) || parseFloat(d.qty) < 0) {
                 d.qty = 0;
@@ -994,30 +1019,43 @@ export default {
             const gapPercentage = ((largerValue - smallerValue) / largerValue) * 100;
             return gapPercentage;
         },
-        priceAlert(singleBom,t)
+        priceAlert(singleBom)
         {
             this.alert_flag = false;
             this.alert_msg = null;
-            let price = 0;
-            if(singleBom.uom === 'Cone')
-            {
-                price = t.price;
-                if(parseFloat(price) > parseFloat(singleBom.precost_unit_price))
-                {
-                    this.alert_flag = this.calculateGapPercentage(parseFloat(price), parseFloat(singleBom.precost_unit_price)) > 30  ? true : false;
-                    this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom}, unit price ${singleBom.precost_unit_price} and ${t.tex_name} current  price ${parseFloat(price)} has a difference` : null;
-                }
-            }else if(singleBom.uom === 'Meter')
-            {
-                price = parseFloat(t.price)/parseInt(t.length);
-                this.alert_flag = this.calculateGapPercentage(parseFloat(price),parseFloat(singleBom.precost_unit_price)) > 30  ? true : false;
-                this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom} which may be incorrect beacuse costing unit price ${singleBom.precost_unit_price} and current per ${singleBom.uom} price ${parseFloat(price).toFixed(8)} has a difference` : null;
-            }else{
-                price = (parseFloat(t.price)/parseInt(t.length)) * parseFloat(t.unit_consumption||0);
-                this.alert_flag = this.calculateGapPercentage(parseFloat(price),parseFloat(singleBom.precost_unit_price)) > 30 ? true : false;
-                this.alert_msg = this.alert_flag ? `Costing UOM is ${singleBom.uom} which may be incorrect beacuse costing unit price ${singleBom.precost_unit_price} and current per ${singleBom.uom} price ${parseFloat(price).toFixed(8)} has a difference` : null;
-            }
+            let avg_price = 0;
+            let total_tex = 0;
+            singleBom.orderDetails.forEach(orderDetail => {
+                orderDetail.orderPo.forEach(po => {
+                    Object.values(po.shades).forEach(shade => {
+                        Object.values(shade.tex).forEach(t => {
+                            if(parseFloat(t.price) > 0 && parseFloat(t.req_qty) > 0)
+                            {
+                                let price = 0;
+                                if(singleBom.uom === 'Cone')
+                                {
+                                    price = t.price;
+                                }else if(singleBom.uom === 'Meter')
+                                {
+                                    price = parseFloat(t.price)/parseInt(t.length);
+                                }else{
+                                    price = (parseFloat(t.price)/parseInt(t.length)) * parseFloat(t.unit_consumption||0);
+                                }
+                                avg_price += parseFloat(price);
+                                total_tex++;
+                            }
+                        });
+                    });
+                    if(avg_price > 0 && total_tex > 0)
+                    {
+                        avg_price = parseFloat(avg_price/total_tex).toFixed(2);
+                        const max_allowed_price = (parseFloat(singleBom.precost_unit_price) + (parseFloat(singleBom.precost_unit_price) * parseFloat(this.max_allowed_pct))).toFixed(2);
+                        this.alert_flag = parseFloat(avg_price) > parseFloat(max_allowed_price) ? true : false;
+                        this.alert_msg = this.alert_flag ? `The Costing UOM is ${singleBom.uom}, which might be incorrect. This is because the costing average unit price is ${singleBom.precost_unit_price}, while the current average price is ${parseFloat(avg_price)}. The maximum allowed average price is ${max_allowed_price}, and it should not exceed this limit.` : null;
+                    }
 
+                });
+            });
         },
         unitConsumption(singleBom,t, qty) {
             if (isNaN(t.unit_consumption) || parseFloat(t.unit_consumption) < 0) {
@@ -1028,10 +1066,10 @@ export default {
                 let cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
                 this.alert_flag = false;
                 this.alert_msg = null;
-                if(parseFloat(t.price) > 0)
-                {
-                   this.priceAlert(singleBom,t);
-                }
+                // if(parseFloat(t.price) > 0)
+                // {
+                //    this.priceAlert(singleBom);
+                // }
 
                 if (this.fields.buyer_id === '49') {
                     qty = qty + 100;
@@ -1054,10 +1092,10 @@ export default {
                 let cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
                 this.alert_flag = false;
                 this.alert_msg = null;
-                if(parseFloat(t.price) > 0)
-                {
-                    this.priceAlert(singleBom,t);
-                }
+                // if(parseFloat(t.price) > 0)
+                // {
+                //     this.priceAlert(singleBom);
+                // }
                 if (!t.req_qty) {
                     if (this.fields.buyer_id === '49') {
                         qty = qty + 100;
@@ -1073,25 +1111,19 @@ export default {
 
         },
         coneConsumption(singleBom,t, qty) {
-            if (isNaN(t.req_qty) || parseFloat(t.req_qty) < 0) {
-                t.req_qty = '';
-                $.notify("Booking cone quantity must be numeric value and greater than 0!", 'error');
-
-            } else {
-
-                if(parseFloat(t.price) > 0)
-                {
-                    this.priceAlert(singleBom,t);
-                }
-                // let len = parseInt(t.length);
-                // let cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
-                // let bk_qty = Math.round((qty * cons) / len);
-                // t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
-                // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
-                t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(2);
-                // console.log(t);
+            // if(parseFloat(t.price) > 0)
+            // {
+            //     this.priceAlert(singleBom);
+            // }
+            t.total_value = (parseFloat(t.req_qty||0) * parseFloat(t.price)).toFixed(2);
+        },
+        stockBookingQty(singleBom,t,qty)
+        {
+            if(parseFloat(t.stock_booking_qty||0) > parseFloat(t.stock_qty))
+            {
+                t.stock_booking_qty = t.stock_qty;
+                $.notify('Stock booking quantity cannot exceed the available stock quantity','error');
             }
-
         },
         closeTexModal(t, s, orderDeta) {
 
@@ -1144,14 +1176,14 @@ export default {
 
         },
         confirmTexData(singleBom,t, s, d, orderDeta) {
-            if(parseFloat(t.price) > 0)
-            {
-                this.priceAlert(singleBom,t);
-            }
-            if(this.alert_flag)
-            {
-                return;
-            }
+            // if(parseFloat(t.price) > 0)
+            // {
+            //     this.priceAlert(singleBom);
+            // }
+            // if(this.alert_flag)
+            // {
+            //     return;
+            // }
             if (t.brand) {
                 if (t.unit_consumption || parseFloat(t.unit_consumption) == 0) {
 
@@ -1166,12 +1198,6 @@ export default {
                     //Shade
                     Object.values(s.tex).forEach((tex) => {
                         if (parseFloat(tex.unit_consumption) > 0) {
-                            // if(parseFloat(tex.booking_price) > 0)
-                            // {
-                            //     shade_booking_price += parseFloat(tex.booking_price);
-                            // }else{
-                            //     shade_booking_price += 0;
-                            // }
                             if (parseFloat(tex.total_value) > 0) {
                                 shade_total_value += parseFloat(tex.total_value);
                             } else {
@@ -1187,24 +1213,7 @@ export default {
 
                     s.total_price = shade_booking_price ? parseFloat(shade_booking_price).toFixed(2) : 0;
                     s.total_value = shade_total_value ? parseFloat(shade_total_value).toFixed(2) : 0;
-                    // if(parseFloat(t.unit_consumption) !== 0)
-                    // {
-                    //     this.setSameTexValue(t,d,orderDeta);
-                    // }
 
-
-                    // s.total_booking_qty = shade_booking_qty ? shade_booking_qty : 0;
-
-
-                    // orderDeta.orderBom.total_booking_price = parseFloat(total_booking_price).toFixed(4);
-                    // orderDeta.orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
-                    // orderDeta.orderBom.total_booking_value = (parseFloat(orderDeta.orderBom.total_booking_price) * parseFloat(orderDeta.orderBom.total_booking_qty)).toFixed(4);
-                    // if(parseFloat(total_booking_price) > parseFloat(total_order_price))
-                    // {
-                    //     this.priceFlag = true;
-                    //     $.notify("Order total booking price must be less than or equal to order total price!", 'error');
-                    // }else{
-                    //     this.priceFlag = false;
                     setTimeout(() => {
                         this.onLoadTotalCalculation();
                         $('.modal-close').click();
@@ -1476,10 +1485,10 @@ export default {
     },
     computed: {
         totalBookingQty() {
-            return parseInt(Math.round(this.singleBoms.reduce((total, singleBom, index) => total + singleBom.orderDetails[0].orderBom.total_booking_qty, 0)))
+            return parseInt(Math.round(this.singleBoms.reduce((total, singleBom, index) => total + singleBom.orderDetails[0].orderBom.total_booking_qty, 0)));
         },
         totalBookingRequireQty() {
-            return parseInt(Math.round(this.singleBoms.reduce((total, singleBom, index) => total + singleBom.orderDetails[0].orderBom.total_booking_require_qty, 0)))
+            return parseInt(Math.round(this.singleBoms.reduce((total, singleBom, index) => total + singleBom.orderDetails[0].orderBom.total_booking_require_qty, 0)));
         },
         totalBookingValue: {
             get() {

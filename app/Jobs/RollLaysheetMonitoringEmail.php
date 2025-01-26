@@ -19,6 +19,7 @@ class RollLaysheetMonitoringEmail implements ShouldQueue
 
     public function handle()
     {
+        $current_date = date('Y-m-d ');
         $rolls = DB::table('mbm_store_inventory.st_issue_roll as r')
         ->join('mbm_store_inventory.st_issue as s','r.issue_id','s.id')
         ->join('mr_buyer as b','s.buyer_id','b.b_id')
@@ -26,6 +27,7 @@ class RollLaysheetMonitoringEmail implements ShouldQueue
         ->select('s.issue_no','u.hr_unit_short_name as unit','s.order_no','s.style_no',DB::raw("DATE_FORMAT(s.created_at,'%d-%b-%y %h:%i:%s %p') as issue_date"),'r.roll_no','b.b_shortname')
         ->where('r.laysheet_status','<>',1)
         ->whereRaw('s.created_at <= ?', [\Carbon\Carbon::now()->subHours(27)])
+        ->where('s.created_at','>=',date('Y-m-d H:i:s',strtotime($current_date.' -3 days')))
         ->get();
         $users = User::with('employee')->permission('Roll Laysheet Not Done Email')->get();
         if(!$users->isEmpty())

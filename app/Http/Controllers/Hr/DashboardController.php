@@ -18,8 +18,6 @@ use Illuminate\Http\Request;
 class DashboardController extends Controller
 {
 
-    
-
     public function index()
     {
         $permitted_associate = auth()->user()->permitted_associate()->toArray();
@@ -45,7 +43,11 @@ class DashboardController extends Controller
         return view('hr.dashboard.index', compact('ot_chart','salary_chart','att_chart','today_att_chart', 'getHolidayRecord', 'getLeaveRecord'));
         // return view('hr.dashboard.index_dash', compact('ot_chart','salary_chart','today_att_chart', 'getHolidayRecord', 'getLeaveRecord'));
     }
-
+    public function attSync()
+    {
+        cache_daily_operation();
+        return redirect('hr');
+    }
     public function att_data($per_id)
     {
         $att_mbm =  Cache::remember('att_mbm', 10000, function () {

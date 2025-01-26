@@ -624,9 +624,17 @@ class DailyProductionController extends Controller
                         $getPo = $query->orderBy('p.po_ex_fty', 'asc')->limit(10)->get();
                     } else {
                         $query = $query->leftJoin('mr_order_entry as o', 'o.order_id', 'p.mr_order_entry_order_id')->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id');
+                        $query->where(function ($q) use ($request) {
+                            $q->whereNull('p.closing_date')->orWhere('p.closing_date', '>=', $request->input['production_date']);
+                        });
+                        // $query = $query->whereNull("p.closing_date")->orWhere("p.closing_date", ">=", $request->input['production_date']);
                         if (!is_null($request->search['po'])) {
-                            $query = $query->where('p.po_no', 'LIKE', '%'.$request->search['po'].'%')
-                                            ->orWhere('p.ref_po_no', 'LIKE', '%'.$request->search['po'].'%');
+                            $query->where(function($q) use($request) {
+                                $q->where('p.po_no', 'LIKE', '%'.$request->search['po'].'%')
+                                ->orWhere('p.ref_po_no', 'LIKE', '%'.$request->search['po'].'%');
+                            });
+                            // $query = $query->where('p.po_no', 'LIKE', '%'.$request->search['po'].'%')
+                            //                 ->orWhere('p.ref_po_no', 'LIKE', '%'.$request->search['po'].'%');
                         }
                         if (!is_null($request->search['order'])) {
                             $query = $query->where('o.order_code', 'LIKE', '%'.$request->search['order'].'%');
@@ -638,8 +646,9 @@ class DailyProductionController extends Controller
                             $query = $query->where('p.po_ex_fty', $request->search['date']);
                         }
                         // $query = $query->where("p.closing_date", NULL)->orWhere("p.closing_date");
-                        // $query = $query->where("p.closing_date", NULL)->orWhere("p.closing_date", ">=", $request->input['production_date']);
                         $getPo = $query->orderBy('p.po_ex_fty', 'asc')->get();
+
+                        // dd(DB::getQueryLog());
                     }
 
                     $getPurchaseIds = array_unique(array_column($getPo->toArray(), 'po_id'));

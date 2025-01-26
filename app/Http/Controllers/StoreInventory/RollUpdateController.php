@@ -515,13 +515,16 @@ class RollUpdateController extends Controller
                 ->get()->keyBy('roll_no');
 
             $rollNos = array_unique($rolls->pluck('roll_no')->toArray());
-            
+
             if ($rolls->count() == 0) {
                 throw new UserDisplayableException('No roll found');
             }
 
             $layInfos = null;
+            $rollInfos = null;
             if (count($rollNos) > 0) {
+                $rollInfos = DB::table("mbm_store_inventory.st_inventory")->select('roll', DB::raw("CASE WHEN roll_stage = 1 THEN 'Inventory' WHEN roll_stage = 2 THEN 'Stock' WHEN roll_stage = 3 THEN 'Leftover' END as roll_stage"))->whereIn("roll", $rollNos)->get()->keyBy('roll');
+
                 $query = DB::table('mbm_production.laysheet_rolls as lr')
                     ->select(
                         'lr.roll_no',
@@ -580,7 +583,7 @@ class RollUpdateController extends Controller
             // dd($issue);
 
             $data = [];
-            $rolls->map(function ($roll) use (&$data, $rollOnInventories, $requisition, $issue, $styles, $orders, $articles, $colors, $layInfos) {
+            $rolls->map(function ($roll) use (&$data, $rollOnInventories, $requisition, $issue, $styles, $orders, $articles, $colors, $layInfos, $rollInfos) {
 
                 $data[$roll->roll_no] = collect($roll)->toArray();
 
@@ -607,6 +610,7 @@ class RollUpdateController extends Controller
                 $data[$roll->roll_no]['i_issue_qty'] = isset($issue) && isset($issue->issue_qty) ? $issue->issue_qty : 0;
                 $data[$roll->roll_no]['issue_by'] = isset($issue) && isset($issue->issue_by) ? $issue->issue_by : '-';
                 $data[$roll->roll_no]['lay_infos'] = !is_null($layInfos) && isset($layInfos[$roll->roll_no]) ? $layInfos[$roll->roll_no] : [];
+                $data[$roll->roll_no]['roll_stage'] = !is_null($rollInfos) && isset($rollInfos[$roll->roll_no]) ? $rollInfos[$roll->roll_no]->roll_stage : '';
             });
             // dd($data);
             unset($rolls);

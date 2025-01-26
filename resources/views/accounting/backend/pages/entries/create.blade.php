@@ -740,7 +740,7 @@ tr td{
                                     backgroundDismiss: true
                                 });
 
-                                $(".select2").val("");
+                                //$(".select2").val("");
                                 //$(".select2").select2("destroy").select2();
                             }else{
                                 toastr.error(response.message);

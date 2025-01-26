@@ -16,7 +16,7 @@
                                     <table class="table table-bordered">
                                         <thead>
                                             <tr>
-                                                <td colspan="19">
+                                                <td colspan="21">
                                                     <input style="border-radius: 4px;" type="text" class="form-control my-2 text-center" placeholder="Roll No" @keyup.enter="searchRollDetails" v-model="roll_no">
                                                 </td>
                                             </tr>
@@ -44,6 +44,7 @@
                                                     <th>Iss. By</th>
                                                     <th>Roll Type</th>
                                                     <th>Laysheet</th>
+                                                    <th>Stage</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -85,6 +86,9 @@
                                                     <td>{{ d.roll_type_name }}</td>
                                                     <td>
                                                         <button v-if="d.lay_infos.length > 0" class="btn btn-info btn-sm" @click="layInfoDialog = true; layInfos = d.lay_infos">Details</button>
+                                                    </td>
+                                                    <td>
+                                                        {{ d.roll_stage }}
                                                     </td>
                                                 </tr>
                                             </tbody>

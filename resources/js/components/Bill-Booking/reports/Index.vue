@@ -157,6 +157,45 @@
                         </div>
                         <!-- End :: Report Type Select Box -->
 
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div style="margin-left: 20px;" class="custom-control custom-checkbox custom-checkbox-color custom-control-inline p-0 form-group">
+                                    <input type="checkbox" class="form-check-input bg-primary border-0" id="customCheck-11" v-model="fields.is_freight">
+                                    <label class="form-check-label" for="customCheck-11">Freight Bill </label>
+                                </div>
+                            </div>
+                            <div class="col-md-5">
+                                <div
+                                    class="form-group has-float-label"
+                                    v-if="fields.is_freight"
+                                >
+                                    <v-select
+                                        multiple
+                                        v-model="fields.freight_bill"
+                                        :options="attributes.freight_bills"
+                                        label="label"
+                                        :reduce="(mode) => mode.value"
+                                        placeholder="Choose Freight Bills..."
+                                    ></v-select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div
+                                    class="form-group has-float-label"
+                                    v-if="fields.is_freight"
+                                >
+                                    <v-select
+                                        multiple
+                                        v-model="fields.freight_modes"
+                                        :options="attributes.freight_modes"
+                                        label="label"
+                                        :reduce="(mode) => mode.value"
+                                        placeholder="Choose Freight Mode..."
+                                    ></v-select>
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- Start :: Available Columns Checkbox -->
                         <div class="report_format_section">
                             <hr />
@@ -308,6 +347,9 @@ export default {
             dialog:false,
             fields: {
                 report_type: "bill_receive",
+                is_freight: false,
+                freight_bills: [],
+                freight_modes: [],
                 bill_types: [],
                 suppliers: [],
                 invoices: [],

@@ -987,10 +987,10 @@ class DailyProductionController extends Controller
                 $data['value'] = $getPo;
             }
 
-        // } catch (\Exception $e) {
-        //     $data['message'] = $e->getMessage();
-        //     $data['type'] = 'error';
-        // }
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            $data['type'] = 'error';
+        }
         return response()->json($data);
     }
 

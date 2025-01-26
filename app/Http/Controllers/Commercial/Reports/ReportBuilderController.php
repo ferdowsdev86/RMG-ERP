@@ -7341,6 +7341,7 @@ class ReportBuilderController extends Controller
         ->select('mpi.order_id', 'pi.contract_id')
         ->distinct()
         ->get();
+
         $pi_data = $all_pi_data->first()??null;
         $data->total_po_qty = DB::table('mr_purchase_order')->whereIn('mr_order_entry_order_id', $all_pi_data->pluck('order_id'))->distinct()->sum('po_qty')??null;
         $data->style = DB::table('mr_order_entry as a')->leftJoin('mr_style as b','a.mr_style_stl_id', 'b.stl_id')->whereIn('a.order_id',$all_pi_data->pluck('order_id'))->select('stl_garment_description')->distinct()->get();
@@ -7353,10 +7354,11 @@ class ReportBuilderController extends Controller
         $data->supplier = collect(supplier_by_id())->where('sup_id', $data->mr_supplier_id)->first();
         $data->supplier_address = DB::table('mr_supplier_address')->where('mr_supplier_id', $data->supplier->sup_id ?? null)->first()->address ?? null;
         $data->branch = DB::table('bank_branch')->select('bank_id', 'branch_name', 'address')->where('id', $data->bank_branch_id)->first();
+        $data->bank = DB::table('bank')->select('id as bank_id', 'bank_name', 'short_code')->where('id', $data->branch->bank_id)->first();
         $data->amount_word = convert_number_to_words($data->total_amend_amount, 'USD');
         $data->from_address = $ports[$data->from_port_id]->port_address ?? null;
         $data->to_address = $ports[$data->to_port_id]->port_address ?? null;
-        // dd($data);
+        
         return $data;
     }
 

@@ -24,7 +24,7 @@
 
 
             <!-- Start :: Dynamic Report Builder (Arman)-->
-            <div  v-if="fields.report_type === 'bill_receive'">
+            <div v-if="fields.report_type === 'bill_receive' && (fields.is_freight == undefined || fields.is_freight == false)">
                 <div class="row" v-if="loader">
                     <div class="col">
                         <div class="panel">
@@ -258,6 +258,34 @@
                 </div>
             </div>
 
+            <!-- <div v-else-if="fields.report_type == 'bill_receive' && fields.is_freight == 'true'">
+                <table class="table table-sm table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Unit</th>
+                            <th>Bill Type</th>
+                            <th>Mode</th>
+                            <th>Status</th>
+                            <th>Bill Date</th>
+                            <th>Invoice No</th>
+                            <th>Department</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template v-for="(unitData, uk) in resultData">
+                            <tr></tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div> -->
+
+            <FreightReport 
+                v-else-if="fields.report_type == 'bill_receive' && fields.is_freight == true" 
+                :data="resultData"
+                @download="downloadFile"></FreightReport>
+
+
             <div v-else-if="fields.report_type === 'trial_balance'">
                 <Trial_balance_Report
                     :data="getData.data"
@@ -272,11 +300,13 @@
 <script>
 import moment from "moment";
 import Trial_balance_Report from "./Trial_balance";
+import FreightReport from './FreightReport.vue';
 
 export default {
     name: "filterReport",
     components: {
         Trial_balance_Report,
+        FreightReport
     },
     data() {
         return {
@@ -351,6 +381,52 @@ export default {
     },
 
     methods: {
+        // downloadFile(fileType) {
+           
+        //     const url = new URL("/bill_tracking/reports/builder/data", window.location.origin); // Ensure the base URL is relative to the current domain
+        //     url.search = new URLSearchParams({ ...this.fields, ...{'file_type': fileType} }).toString(); // Append query parameters
+        //     let finalUrl = url.toString();
+
+        //     window.open(finalUrl, '_blank');
+
+        // },
+
+        downloadFile(fileType) {
+            const params = {
+                ...this.fields,
+                file_type: fileType,
+                action: 'download'
+            };
+
+            // Convert nested objects to properly serialized strings
+            const serializedParams = new URLSearchParams(this.flattenObject(params)).toString();
+
+            // Construct the final URL
+            const url = new URL("/bill_tracking/reports/builder/data", window.location.origin);
+            url.search = serializedParams;
+
+            const finalUrl = url.toString();
+            window.open(finalUrl, '_blank');
+        },
+
+        flattenObject(obj, prefix = '') {
+            const result = {};
+            for (const key in obj) {
+                if (Object.hasOwnProperty.call(obj, key)) {
+                    const value = obj[key];
+                    const newKey = prefix ? `${prefix}[${key}]` : key;
+
+                    if (typeof value === 'object' && value !== null) {
+                        // Recursively flatten nested objects
+                        Object.assign(result, this.flattenObject(value, newKey));
+                    } else {
+                        result[newKey] = value;
+                    }
+                }
+            }
+            return result;
+        },
+
         reportPreview() {
             $("html, body").animate(
                 {
@@ -378,14 +454,14 @@ export default {
                             self.loader = false;
                             self.dataCount = self.dataLimit;
 
-                            if (
-                                self.staticReports.includes(
-                                    self.getData.input.report_type
-                                )
-                            ) {
+                            // if (
+                            //     self.staticReports.includes(
+                            //         self.getData.input.report_type
+                            //     )
+                            // ) {
                                 //Check report name exist
                                 $(".app-loader").hide();
-                            }
+                            // }
                         }, 1000);
                     } else {
                         $.notify(response.data.message, response.data.type);

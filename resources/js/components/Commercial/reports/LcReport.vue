@@ -3,7 +3,7 @@
         <div class="row">
             <div class="col-sm-12">
                 <div class="panel">
-                    <div class="panel-body" id="report-section">
+                    <div class="panel-body" id="report-section" style="position: relative;">
                         <div class="headline">
                             <div class="row">
                                 <div class="col-sm-3" style="width: 50%; float: left;">
@@ -30,21 +30,309 @@
                                         data-original-title="Print Report"
                                         style="font-size: 14px;"
                                     >
-                                        <i class="fa fa-pencil-square-o"></i> Edit
+                                        <i :class="`${editButton ? 'las la-check-square' : 'fa fa-pencil-square-o'}`"></i> {{ editButton ? 'Confirm' : 'Edit' }}
                                     </button>
                                 </div>
                             </div>
                         </div>
-                        <h4 class="text-center">LC Report</h4>
+                        <h4 class="text-center">LC Report: {{ data.bank.bank_name }}</h4>
+
+                        <div class="d-flex gap-2 flex-wrap pull-right" style="position: absolute; top: 45px; right: 12px;" v-if="data.bank.bank_id == 71">
+                            <div class="custom-control custom-radio custom-control-inline form-group">
+                                <input 
+                                    type="radio" 
+                                    id="customRadio6" 
+                                    name="customRadio-1" 
+                                    class="form-check-input" 
+                                    value="21.4mm" 
+                                    v-model="premier_bank_form"
+                                    aria-label="Select width 21.4mm"
+                                >
+                                <label class="form-check-label" for="customRadio6"> W-21.4mm </label>
+                            </div>
+                            <div class="custom-control custom-radio custom-control-inline form-group">
+                                <input 
+                                    type="radio" 
+                                    id="customRadio7" 
+                                    name="customRadio-1" 
+                                    class="form-check-input" 
+                                    value="22.1mm" 
+                                    v-model="premier_bank_form"
+                                    aria-label="Select width 22.1mm"
+                                >
+                                <label class="form-check-label" for="customRadio7"> W-22.1mm </label>
+                            </div>
+                        </div>
                         <hr />
-                        <div class="report-lcaf-fixed" id="printArea" v-if="fields.lc_app_type == 0 && fields.lc_app_bank == 0">
+                        <!-- <div class="rp-container" style="background-color: #333; font-family: Arial, Helvetica, sans-serif; height: 15in; padding-top: 38px;" id="printArea" v-if="data.bank.bank_id == 71 && premier_bank_form == '21.4mm'">
+                            <div class="rp-page rp-page-leagal" style="width: 8.5in; height: 14in; margin: 10px auto; background-color: white;">
+                                <div class="rp-page-content-area" style="width: 7.75in; margin: 0 auto; background-color: inherit;">
+                                    
+                                    <div style="display: flex; flex-wrap: wrap; margin-right: -15px; margin-left: -15px; padding-top: 38mm;">
+                                        <div style="flex: 0 0 66.66666667%; max-width: 66.66666667%; position: relative; width: 100%; padding-right: 15px; padding-left: 15mm; font-size: 10px;">
+                                            <span style="font-size: 10px; line-height: 12px; font-weight: 900; text-transform: uppercase;">
+                                                <div style="font-size: 10px;">
+                                                    <template v-if="data.bank.bank_id == 71">
+                                                        {{ data.bank.bank_name }}
+                                                    </template>
+                                                    <br />
+                                                    {{ data.branch != null ? data.branch.branch_name + ' branch, ' : '' }}
+                                                    {{ data.branch != null ? data.branch.address : '' }}
+                                                </div>
+                                            </span>
+                                        </div>
+                                        <div class="col-md-4">
+                                            &nbsp;
+                                        </div>
+                                    </div>
+                                    <div style="display: flex; flex-wrap: wrap; margin-top: 12mm; margin-right: -15px; margin-left: -15px;">
+                                        <div style="padding-right: 0; flex: 0 0 50%; max-width: 50%; position: relative; width: 100%; padding-left: 15mm; font-size: 10px; line-height: 12px;">
+                                            {{ data.unit.hr_unit_name }}
+                                            <br />
+                                            {{ data.unit.hr_unit_address }}
+                                        </div>
+                                        <div style="flex: 0 0 50%; max-width: 50%; position: relative; width: 100%; padding-right: 0.7in; padding-left: 45px; font-size: 10px; line-height: 12px;">
+                                            {{ data.supplier.sup_name }} <br />
+                                            {{ data.supplier_address }}
+                                        </div>
+                                    </div>
+                                    <div style="display: flex; flex-wrap: wrap; margin-right: -15px; margin-left: -15px;">
+                                        <div style="flex: 0 0 66.66666667%; max-width: 66.66666667%; position: relative; width: 100%; padding-right: 15px; padding-left: 15px;"></div>
+                                        <div style="flex: 0 0 33.33333333%; max-width: 33.33333333%; position: relative; width: 100%; padding-top: 8mm; padding-right: 15px; padding-left: 80px; font-size: 10px;">
+                                            US$ {{ data.total_amend_amount }}
+                                        </div>
+                                    </div>
+                                    <div style="display: flex; flex-wrap: wrap; margin-top: 0.1in; margin-right: -15px; margin-left: -15px;">
+                                        <div style="padding-right: 0; flex: 0 0 50%; max-width: 50%;position: relative; width: 100%; padding-top: 6mm; padding-left: 15mm; font-size: 10px; line-height: 12px;">
+                                            <span style="font-size: 10px; line-height: 12px;">SHIPMENT OF {{ data.btb_item }} FOR 100% EXPORT ORIENTED READYMADE GARMENTS AS PER PROFORMA INVOICE NOS.</span>
+                                            <span style="font-size: 10px; line-height: 12px;" v-for="(pi, pi_index) in data.pi_info">{{ pi.pi_no }} DT-{{ pi.pi_date }} <span style="font-size: 10px; line-height: 12px;" v-if="pi_index !== Object.keys(data.pi_info).length - 1">, </span></span><span style="font-size: 10px; line-height: 12px;">OF THE BENEFICIARY.</span>
+                                        </div>
+                                        <div style="flex: 0 0 50%; max-width: 50%;position: relative; width: 100%; padding-left: 15px; font-size: 10px; line-height: 12px;">
+                                            <div style="padding-left: 15mm; margin-top: 3mm; font-size: 10px;">
+                                                {{ data.btb_info !== null ? data.btb_info.expiry_date : '' }}
+                                            </div>
+                                            <div style="padding-left: 1.5in; margin-top: 32.5mm; font-size: 10px;">
+                                                {{ fields.to_address ? fields.to_address : data.to_address }}
+                                            </div>
+                                            <div style="padding-left: 1in; padding-top: 2.8mm; font-size: 10px;">
+                                                {{ fields.to_address ? fields.to_address : data.to_address }}
+                                            </div>
+                                            <div style="padding-left: 2.5in; padding-top: 3mm; font-size: 10px;">
+                                                {{ data.btb_info !== null ? data.btb_info.last_ship_date : '' }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div style="display: flex; flex-wrap: wrap; margin-right: -15px; margin-left: -15px;">
+                                        <div class="col-sm-12"></div>
+                                    </div>
+                                    <div style="display: flex; flex-wrap: wrap; margin-top: 176mm; margin-right: -15px; margin-left: -15px;">
+                                        <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 17mm; font-size: 10px;">
+                                            {{ data.file_no }}/{{ data.buyer }}/{{ data.supplier.sup_name }}
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                            </div>
+                            
+                        </div> -->
+                        <div class="rp-container" style="background-color: #333; font-family: Arial, Helvetica, sans-serif; height: 15in; padding-top: 38px;" id="printArea" v-if="data.bank.bank_id == 71">
+                            <div class="rp-page rp-page-leagal" style="width: 8.5in; height: 13.5in; margin: 10px auto; background-color: white;">
+                                <div class="rp-page-content-area" style="width: 7.75in; margin: 0 auto; background-color: inherit;">
+                                    
+                                    <div 
+                                        class="responsive-section" 
+                                        :style="`padding-top: ${premier_bank_form === '21.4mm' ? '38mm' : '36mm'}`"
+                                    >
+                                        <div class="content" style="flex: 0 0 66.6667%; max-width: 66.6667%; padding: 0 15mm; font-size: 10px;">
+                                            <span style="font-size: 10px; line-height: 12px; font-weight: 900; text-transform: uppercase;">
+                                                <div style="font-size: 10px;">
+                                                    {{ data.bank.bank_name }}
+                                                    <br />
+                                                    {{ data.branch ? `${data.branch.branch_name} branch, ` : '' }}
+                                                    {{ data.branch?.address || '' }}
+                                                </div>
+                                            </span>
+                                        </div>
+                                        <div class="col-md-4">
+                                            &nbsp;
+                                        </div>
+                                    </div>
+                                    <div style="display: flex; flex-wrap: wrap; margin-top: 12mm; margin-right: -15px; margin-left: -15px;">
+                                        <div style="padding-right: 0; flex: 0 0 50%; max-width: 50%; position: relative; width: 100%; padding-left: 15mm; font-size: 10px; line-height: 12px;">
+                                            {{ data.unit.hr_unit_name }}
+                                            <br />
+                                            {{ data.unit.hr_unit_address }}
+                                        </div>
+                                        <div style="flex: 0 0 50%; max-width: 50%; position: relative; width: 100%; padding-right: 0.7in; padding-left: 45px; font-size: 10px; line-height: 12px;">
+                                            {{ data.supplier.sup_name }} <br />
+                                            {{ data.supplier_address }}
+                                        </div>
+                                    </div>
+                                    <div style="display: flex; flex-wrap: wrap; margin-right: -15px; margin-left: -15px;">
+                                        <div style="flex: 0 0 66.66666667%; max-width: 66.66666667%; position: relative; width: 100%; padding-right: 15px; padding-left: 15px;"></div>
+                                        <div style="flex: 0 0 33.33333333%; max-width: 33.33333333%; position: relative; width: 100%; padding-top: 8mm; padding-right: 15px; padding-left: 80px; font-size: 10px;">
+                                            US$ {{ data.total_amend_amount }}
+                                        </div>
+                                    </div>
+                                    <div style="display: flex; flex-wrap: wrap; margin-top: 0.1in; margin-right: -15px; margin-left: -15px;">
+                                     
+                                        <textarea class="form-control" style="padding-right: 0; flex: 0 0 50%; max-width: 50%;position: relative; width: 100%; padding-top: 6mm; padding-left: 15mm; line-height: 12px;" v-if="editButton" v-model="lc_des">{{ lc_des }}</textarea>
+                                        <div v-else style="padding-right: 0; flex: 0 0 50%; max-width: 50%;position: relative; width: 100%; padding-top: 6mm; padding-left: 15mm; line-height: 12px; border: 1px solid red; height: 73px;" :style="`font-size: ${lc_des.length <= 196 ? '10px' : '9px'}`" ref="lc_description">
+                                            {{ lc_des }}
+                                        </div>
+                                        <div style="flex: 0 0 50%; max-width: 50%;position: relative; width: 100%; padding-left: 15px; font-size: 10px; line-height: 12px;">
+                                            <div style="padding-left: 15mm; margin-top: 3mm; font-size: 10px;">
+                                                {{ data.btb_info !== null ? data.btb_info.expiry_date : '' }}
+                                            </div>
+                                            <div style="padding-left: 1.5in; margin-top: 32.5mm; font-size: 10px;">
+                                                {{ fields.to_address ? fields.to_address : data.to_address }}
+                                            </div>
+                                            <div style="padding-left: 1in; padding-top: 2.8mm; font-size: 10px;">
+                                                {{ fields.to_address ? fields.to_address : data.to_address }}
+                                            </div>
+                                            <div style="padding-left: 2.5in; padding-top: 3mm; font-size: 10px;">
+                                                {{ data.btb_info !== null ? data.btb_info.last_ship_date : '' }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div style="display: flex; flex-wrap: wrap; margin-right: -15px; margin-left: -15px;">
+                                        <div class="col-sm-12"></div>
+                                    </div>
+                                    <div style="display: flex; flex-wrap: wrap; margin-top: 176mm; margin-right: -15px; margin-left: -15px;">
+                                        <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 17mm; font-size: 10px;">
+                                            {{ data.file_no }}/{{ data.buyer }}/{{ data.supplier.sup_name }}
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                            </div>
+                            
+                        </div>
+                        <div class="rp-container" style="background-color: #333; font-family: Arial, Helvetica, sans-serif; height: 15in; padding-top: 38px;" id="printArea" v-else-if="data.bank.bank_id == 72">
+                            <div class="rp-page rp-page-leagal" style="width: 8.5in; height: 13.5in; margin: 10px auto; background-color: white;">
+                                <div class="rp-page-content-area" style="width: 7.75in; margin: 0 auto; background-color: inherit;">
+                                    
+                                    <div 
+                                        class="responsive-section" 
+                                        style="padding-top: 34mm"
+                                    >
+                                        <div class="content" style="flex: 0 0 66.6667%; max-width: 66.6667%; padding: 0 15mm; font-size: 10px;">
+                                            <span style="font-size: 10px; line-height: 12px; font-weight: 900; text-transform: uppercase;">
+                                                <div style="font-size: 10px;">
+                                                    {{ data.bank.bank_name }}
+                                                    <br />
+                                                    {{ data.branch ? `${data.branch.branch_name} branch, ` : '' }}
+                                                    {{ data.branch?.address || '' }}
+                                                </div>
+                                            </span>
+                                        </div>
+                                        <div class="col-md-4">
+                                            &nbsp;
+                                        </div>
+                                    </div>
+
+                                    <div style="display: flex; flex-wrap: wrap; margin-top: 10mm; margin-right: -15px; margin-left: -15px;">
+                                        <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 17mm; font-size: 10px;">
+                                            {{ data.supplier.sup_name }} <br />
+                                            {{ data.supplier_address }}
+                                        </div>
+                                    </div>
+
+                                    <div style="display: flex; flex-wrap: wrap; margin-top: 10mm; margin-right: -15px; margin-left: -15px;">
+                                        <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 17mm; font-size: 10px;">
+                                            {{ data.unit.hr_unit_name }}
+                                            <br />
+                                            {{ data.unit.hr_unit_address }}
+                                        </div>
+                                    </div>
+
+                                    <div style="display: flex; flex-wrap: wrap; margin-top: 12mm; margin-right: -15px; margin-left: -15px;">
+                                        <div style="padding-right: 0; flex: 0 0 50%; max-width: 50%; position: relative; width: 100%; padding-left: 15mm; font-size: 10px; line-height: 12px;">
+                                            <div style="display: flex; flex-wrap: wrap; margin-top: 12mm; margin-right: -15px; margin-left: -15px;">
+                                                <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 17mm; font-size: 10px;">
+                                                    US$ {{ data.total_amend_amount }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div style="flex: 0 0 50%; max-width: 50%; position: relative; width: 100%; padding-right: 0.7in; padding-left: 45px; font-size: 10px; line-height: 12px;">
+                                            <div style="display: flex; flex-wrap: wrap; margin-top: 12mm; margin-right: -15px; margin-left: -15px;">
+                                                <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 17mm; font-size: 10px;">
+                                                    US$ {{ data.amount_word }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div style="display: flex; flex-wrap: wrap; margin-top: 10mm; margin-right: -15px; margin-left: -15px;">
+                                        <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 17mm; font-size: 10px;">
+                                            {{ lc_des }}
+                                        </div>
+                                    </div>
+                                    <div style="display: flex; flex-wrap: wrap; margin-top: 10mm; margin-right: -15px; margin-left: -15px;">
+                                        <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 17mm; font-size: 10px;">
+                                            {{ data.hs_code }}
+                                    </div>
+                                    <div style="display: flex; flex-wrap: wrap; margin-top: 12mm; margin-right: -15px; margin-left: -15px;">
+                                        <div style="padding-right: 0; flex: 0 0 50%; max-width: 50%; position: relative; width: 100%; padding-left: 15mm; font-size: 10px; line-height: 12px;">
+                                            <div style="display: flex; flex-wrap: wrap; margin-top: 12mm; margin-right: -15px; margin-left: -15px;">
+                                                <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 17mm; font-size: 10px;">
+                                                    {{ fields.to_address ? fields.to_address : data.to_address }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div style="flex: 0 0 50%; max-width: 50%; position: relative; width: 100%; padding-right: 0.7in; padding-left: 45px; font-size: 10px; line-height: 12px;">
+                                            <div style="display: flex; flex-wrap: wrap; margin-top: 12mm; margin-right: -15px; margin-left: -15px;">
+                                                <div class="col-md-4">{{ data.irc_no }}</div>
+                                                <div class="col-md-4"></div>
+                                                <div class="col-md-4"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div style="display: flex; flex-wrap: wrap; margin-top: 20mm; margin-right: -15px; margin-left: -15px;">
+                                        <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 17mm; font-size: 10px;">
+                                            <span>Any seaport/ airport, chaina </span>
+                                        </div>
+                                    </div>
+
+                                    <div style="display: flex; flex-wrap: wrap; margin-top: 12mm; margin-right: -15px; margin-left: -15px;">
+                                        <div style="padding-right: 0; flex: 0 0 50%; max-width: 50%; position: relative; width: 100%; padding-left: 15mm; font-size: 10px; line-height: 12px;">
+                                            <div style="display: flex; flex-wrap: wrap; margin-top: 12mm; margin-right: -15px; margin-left: -15px;">
+                                                <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 17mm; font-size: 10px;">
+                                                    {{ data.btb_info.marine_cover_no }} {{ data.btb_info.marine_cover_date }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div style="flex: 0 0 50%; max-width: 50%; position: relative; width: 100%; padding-right: 0.7in; padding-left: 45px; font-size: 10px; line-height: 12px;">
+                                            <div style="display: flex; flex-wrap: wrap; margin-top: 12mm; margin-right: -15px; margin-left: -15px;">
+                                                <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 17mm; font-size: 10px;">
+                                                    {{ data.insurance_company }} <br />
+                                                    {{ data.insurance_branch_name }} <br />
+                                                    {{ data.insurance_company_address }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div style="display: flex; flex-wrap: wrap; margin-top: 20mm; margin-right: -15px; margin-left: -15px;">
+                                        <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 17mm; font-size: 10px;">
+                                            {{ data.file_no }}/{{ data.buyer }}/{{ data.supplier.sup_name }}
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                            </div>
+                        </div>
+                            
+                        </div>
+                        <div class="report-lcaf-fixed" id="printArea" v-else-if="fields.lc_app_bank == 0">
                             <table class="table table-borderless branchAddress" style="margin-top: 34mm; margin-left: 5mm;">
                                 <tr>
-                                    <th class="lcaf-th" style="font-size: 10px; font-weight: 900;">
+                                    <th class="lcaf-th" style="font-size: 10px; font-weight: 900; text-transform: uppercase;">
+                                        <tamplate v-if="data.bank.bank_id == 71">
+                                            {{ data.bank.bank_name }}
+                                        </tamplate>
                                         <br />
-                                        {{ data.branch != null ? data.branch.branch_name : '' }}
-                                        <br />
-                                        <br />
+                                        {{ data.branch != null ? data.branch.branch_name + ' branch, ' : '' }}
                                         {{ data.branch != null ? data.branch.address : '' }}
                                     </th>
                                 </tr>
@@ -197,7 +485,7 @@
                                 </tr>
                             </table>
                         </div>
-                        <div class="report-lcaf-fixed" id="printArea" v-else-if="fields.lc_app_type == 0 && fields.lc_app_bank == 1">
+                        <div class="report-lcaf-fixed" id="printArea" v-else-if="fields.lc_app_bank == 1">
                             <table class="table table-borderless openersAddress" style="margin-top: 50mm; margin-left: 3mm;">
                                 <tr style="height: 20mm;">
                                     <th class="lcaf-th" style="font-size: 8px; line-height: 1; font-weight: 900; width: 100mm; vertical-align: baseline;">
@@ -277,7 +565,7 @@
                                 </tr>
                             </table>
                         </div>
-                        <div class="report-lcaf-fixed" id="printArea" v-else-if="fields.lc_app_type == 0 && fields.lc_app_bank == 2">
+                        <div class="report-lcaf-fixed" id="printArea" v-else-if="fields.lc_app_bank == 2">
                             <table class="table table-borderless openersAddress" style="margin-top: 53mm; margin-left: 3mm; margin-bottom: 0;">
                                 <tr style="height: 23mm;">
                                     <th class="lcaf-th" style="font-size: 8px; line-height: 1; font-weight: 900; width: 80mm; vertical-align: baseline; padding-bottom: 0;">
@@ -430,6 +718,9 @@
         },
         data() {
             return {
+                // premier_bank_form: '21.4mm',
+                lc_des: '',
+                premier_bank_form: '22.1mm',
                 base_url: window.location.origin,
                 editButton: false,
                 alphabets: ["A", "B", "C", "D", "E", "F", "G", "H", "I"],
@@ -657,12 +948,67 @@
         },
 
         props: ["data", "fields"],
+        computed: {
+            descriptionLineCount() {
+                const element = this.$refs.lc_description;
+                if (element) {
+                    const lineHeight = parseFloat(window.getComputedStyle(element).lineHeight);
+                    const height = element.offsetHeight;
 
+                    return Math.ceil(height / lineHeight);
+                }
+                return 0;
+            },
+            descriptionLength() {
+                let _string = `SHIPMENT OF ${this.data.btb_item} FOR 100% EXPORT ORIENTED READYMADE GARMENTS AS PER PROFORMA INVOICE NOS. `;
+
+                if (this.piINfo.length > 0) {
+                    for (let i = 0; i<= this.piINfo.length - 1; i++) {
+                        _string += `${this.piINfo[i].pi_no} DT-${this.piINfo[1].pi_date}, `;
+                    }
+
+                    _string = _.trimEnd(_string, ', ');
+                    _string += ` OF THE BENEFICIARY.`
+                }
+                
+                return _string.length;
+            },
+            descriptions() {
+                let _string = `SHIPMENT OF ${this.data.btb_item} FOR 100% EXPORT ORIENTED READYMADE GARMENTS AS PER PROFORMA INVOICE NOS. `;
+
+                if (this.piINfo.length > 0) {
+                    for (let i = 0; i<= this.piINfo.length - 1; i++) {
+                        _string += `${this.piINfo[i].pi_no} DT-${this.piINfo[1].pi_date}, `;
+                    }
+
+                    _string = _.trimEnd(_string, ', ');
+                    _string += ` OF THE BENEFICIARY.`
+                }
+                
+                return _string;
+            },
+            piINfo() {
+                return this.data.pi_info
+            }
+        },
         created() {
             this.garmentDescription = this.data.style.map(function (val) {
                 return Object.values(val);
             });
             this.garmentDescription = Object.values(this.garmentDescription).join();
+
+            let _string = `SHIPMENT OF ${this.data.btb_item} FOR 100% EXPORT ORIENTED READYMADE GARMENTS AS PER PROFORMA INVOICE NOS. `;
+
+            if (this.piINfo.length > 0) {
+                for (let i = 0; i<= this.piINfo.length - 1; i++) {
+                    _string += `${this.piINfo[i].pi_no} DT-${this.piINfo[1].pi_date}, `;
+                }
+
+                _string = _.trimEnd(_string, ', ');
+                _string += ` OF THE BENEFICIARY.`
+            }
+
+            this.lc_des = _string;
         },
         methods: {
             onScroll: function (event) {},

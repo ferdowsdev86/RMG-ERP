@@ -33,12 +33,45 @@ class BillReceive extends Model
         'created_at', 'updated_at'
     ];
 
+    const FREIGHT_BILL_MODE_NONE = 0;
+    const FREIGHT_BILL_MODE_OCEAN = 1;
+    const FREIGHT_BILL_MODE_AIR = 2;
+    const FREIGHT_BILL_MODE_OCEAN_AIR = 3;
+    const BILL_TYPE_FREIGHT_CHARGE_EXPROT = 9;
+    const BILL_TYPE_FREIGHT_CHARGE_IMPORT = 10;
+
     protected static $cf_bill_process = ['module'=>'Bill-Tracking', 'name'=>'Cost and Freight Bill'];
     protected static $bill_process = ['module'=>'Bill-Tracking', 'name'=>'Bill Approval'];
     protected static $sub_contract_bill_process = ['module'=>'Merchandising', 'name'=>'Sub Contract Bill'];
     protected static $tt_rtgs_process = ['module'=>'Bill-Tracking', 'name'=>'TT RTGS'];
 
     protected $with = ['bill','tr_bill_type','ss_bill_type','unit','supplier', 'bill_receive_file', 'invoice', 'com_invoice','insurance_list','costcenter','department','currencyData','submitted_by','author'];
+
+    public static $status = [
+        0 => 'Initial', 
+        1 => 'Sent to HOD', 
+        2 => 'HOD Rejected', 
+        3 => 'Sent to Merchant', 
+        4 => 'Merchant Rejected', 
+        5 => 'Sent to Audit', 
+        6 => 'Audit Rejected', 
+        7 => 'Sent to Finance', 
+        8 => 'Finance Rejected', 
+        9 => 'Finance Approved', 
+        10 => 'Sent Bill Reveiwer', 
+        11 => 'Bill Reviewer Accept', 
+        12 => 'Bill Reviewer Reject', 
+        13 => 'Audit Review', 
+        14 => 'Finance Reviewer',
+        15 => 'Finance Rejected', 
+        16 => 'Complete', 
+        51 => 'Sent to CEO', 
+        52 => 'Sent to DMD'
+    ];
+
+    public static $freightModes = [
+        'None', 'Ocean', 'Air', 'Ocean/ Air',
+    ];
 
     public static $grp_user = [
         212, 501, 511, 538
@@ -47,6 +80,16 @@ class BillReceive extends Model
     const STATUS_AUDIT_APPROVED = 7;
     const STATUS_SENT_TO_FINANCE = 7;
     const STATUS_AUDIT_REJECTED = 6;
+
+    public static function getStatusNameByKey($key)
+    {
+        return isset(self::$status[$key]) ? self::$status[$key] : null;
+    }
+
+    public static function getFreightModeByKey($key)
+    {
+        return isset(self::$freightModes[$key]) ? self::$freightModes[$key] : null;
+    }
 
     public function subject()
     {

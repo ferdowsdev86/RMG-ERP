@@ -178,7 +178,11 @@
                                      
                                         <textarea class="form-control" style="padding-right: 0; flex: 0 0 50%; max-width: 50%;position: relative; width: 100%; padding-top: 6mm; padding-left: 15mm; line-height: 12px;" v-if="editButton" v-model="lc_des">{{ lc_des }}</textarea>
                                         <div v-else style="padding-right: 0; flex: 0 0 50%; max-width: 50%;position: relative; width: 100%; padding-top: 6mm; padding-left: 15mm; line-height: 12px; height: 73px;" :style="`font-size: ${lc_des.length <= 196 ? '10px' : '9px'}`" ref="lc_description">
-                                            {{ lc_des }}
+                                            <p>
+                                                {{ lc_des }}
+                                            </p>
+                                            <p style="margin-top: 12mm; margin-left: 55mm;">{{ data.hs_code ?? '52113200' }}</p>
+                                            <p style="margin-top: 6mm; margin-left: 5mm;">{{ data.irc_no }}</p>
                                         </div>
                                         <div style="flex: 0 0 50%; max-width: 50%;position: relative; width: 100%; padding-left: 15px; font-size: 10px; line-height: 12px;">
                                             <div style="padding-left: 15mm; margin-top: 3mm; font-size: 10px;">

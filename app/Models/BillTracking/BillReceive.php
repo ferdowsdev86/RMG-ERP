@@ -48,7 +48,25 @@ class BillReceive extends Model
     protected $with = ['bill','tr_bill_type','ss_bill_type','unit','supplier', 'bill_receive_file', 'invoice', 'com_invoice','insurance_list','costcenter','department','currencyData','submitted_by','author'];
 
     public static $status = [
-        'Initial', 'Sent to HOD', 'HOD Rejected', 'Sent to Merchant', 'Merchant Rejected', 'Sent to Audit', 'Audit Rejected', 'Sent to Finance', 'Finance Rejected', 'Finance Approved', 'Sent Bill Reveiwer', 'Bill Reviewer Accept', 'Bill Reviewer Reject', 'Audit Review', 'Finance Reviewer','Finance Rejected', 'Complete', 'Sent to CEO', 'Sent to DMD'
+        0 => 'Initial', 
+        1 => 'Sent to HOD', 
+        2 => 'HOD Rejected', 
+        3 => 'Sent to Merchant', 
+        4 => 'Merchant Rejected', 
+        5 => 'Sent to Audit', 
+        6 => 'Audit Rejected', 
+        7 => 'Sent to Finance', 
+        8 => 'Finance Rejected', 
+        9 => 'Finance Approved', 
+        10 => 'Sent Bill Reveiwer', 
+        11 => 'Bill Reviewer Accept', 
+        12 => 'Bill Reviewer Reject', 
+        13 => 'Audit Review', 
+        14 => 'Finance Reviewer',
+        15 => 'Finance Rejected', 
+        16 => 'Complete', 
+        51 => 'Sent to CEO', 
+        52 => 'Sent to DMD'
     ];
 
     public static $freightModes = [

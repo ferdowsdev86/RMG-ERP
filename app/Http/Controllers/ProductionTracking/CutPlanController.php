@@ -656,9 +656,13 @@ class CutPlanController extends Controller
         $size_numeric_count = collect($po_size_list)->whereNotIn('size_no',array_keys($size_sorting))->count();
         $po_id_wise = collect($po)->keyBy('po_id');
         $pr_cutting_size = !$pr_cutting_size->isEmpty() ? collect($pr_cutting_size)->groupBy(['cnt_name','ref_size']) : [];
-
-        $sizeCategory = DB::table('mbm_production.size_category')->pluck('category_name', 'size_name');
-
+        
+        if(!isset($request->size_category_flag) || $request->size_category_flag === null || $request->size_category_flag === true){
+            $sizeCategory = DB::table('mbm_production.size_category')->pluck('category_name', 'size_name');
+        }else{
+            $sizeCategory = [];
+        }
+        
         if($size_alphabet_count >= $size_numeric_count)
         {
             $po_size_list = collect($po_size_list)->map(function($q) use ($po_id_wise,$pr_cutting_size,$size_sorting, $sizeCategory){

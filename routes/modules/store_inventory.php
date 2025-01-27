@@ -387,6 +387,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::post('claim-rolls', 'GateIn2InventoryController@claimRolls');
     Route::post('delete-rolls', 'GateIn2InventoryController@deleteRolls');
 
+    Route::post('mark-as-reject', 'GateIn2InventoryController@markAsReject');
+
     Route::group(['middleware' => ['can:Fabric Transfer From Inprocess']], function () {
         Route::post('transfer-from-gate-in-to-inventory', 'GateIn2InventoryController@transferFromGateInToInventory');
     });

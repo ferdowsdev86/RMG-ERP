@@ -111,6 +111,7 @@
                                     <th width="180">Order Code</th>
                                     <th width="150">Way Bill Number</th>
                                     <th>Courier</th>
+                                    <th>Created By</th>
                                     <th width="100">Status</th>
                                     <th width="150"></th>
                                 </tr>
@@ -125,6 +126,7 @@
                                     <td>{{ $ftc->order_details }}</td>
                                     <td>{{ $ftc->way_bill_number }}</td>
                                     <td>{{ $ftc->courier }}</td>
+                                    <td>{{ $ftc->created_by }} <br> ({{ $ftc->associate_id }})</td>
                                     <td class="text-center">
                                     @if($ftc->status == 1)
                                         <label class="badge badge-warning">Sent to HOD</label>
@@ -179,7 +181,7 @@
     <div class="modal-content">
         <div class="modal-header py-2 bg-lightblue align-items-center">
             <h3 class="modal-title font-weight-bold" id="courier_document_details_viewLabel">
-                <i class="fa fa-eye"></i> Courier Document View
+                <i class="fa fa-eye"></i> Courier Document View - 
             </h3>
             <i class="fa fa-times-circle text-danger close fa-2x cursor-pointer opacity-1" data-dismiss="modal" aria-label="Close"></i>
             <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -288,6 +290,7 @@ $(document).on("click", ".courier-document-view", function(){
             var order_codes = 
                 "<tr class='text-center bg-aliceblue'>\
                     <th class='py-1' width='150'>Order Code</th>\
+                    <th class='py-1' width='150'>PO No</th>\
                     <th class='py-1'>Style</th>\
                     <th class='py-1' width='100'>Order Qty</th>\
                 </tr>";
@@ -295,6 +298,7 @@ $(document).on("click", ".courier-document-view", function(){
                 order_codes += 
                 '<tr>\
                     <td class="text-center">'+ this.order_code +'</td>\
+                    <td class="text-center">'+ (this.po_no ? this.po_no : '') +'</td>\
                     <td>'+ this.stl_no +'</td>\
                     <td class="text-center">'+ this.order_qty +'</td>\
                 </tr>';
@@ -305,12 +309,17 @@ $(document).on("click", ".courier-document-view", function(){
             order_codes += 
             '<tr>\
                 <td></td>\
+                <td></td>\
                 <td class="text-right font-weight-bold">Total</td>\
                 <td class="text-center font-weight-bold">'+ total_qty +'</td>\
             </tr>';
 
             var cont = 
             '<div class="form-group row">\
+                <div class="col-lg-6">Courier Date: '+ (rsp.courier_date ?? '') +'</div>\
+                <div class="col-lg-6 text-right">Way Bill Number: '+ (rsp.way_bill_number ?? '-') +'</div>\
+            </div>\
+            <div class="form-group row">\
                 <div class="col-lg-12">\
                     <table class="table table-bordered mb-0">\
                         <tr>\
@@ -330,8 +339,12 @@ $(document).on("click", ".courier-document-view", function(){
                             <td>'+ rsp.country +'</td>\
                         </tr>\
                         <tr>\
-                            <td class="font-weight-bold bg-aliceblue" width="150">Way Bill Number</td>\
-                            <td>'+ (rsp.way_bill_number ?? '-') +'</td>\
+                            <td class="font-weight-bold bg-aliceblue">Buyer Bank/Branch</td>\
+                            <td>'+ (rsp.buyer_bank ? rsp.buyer_bank+', '+rsp.buyer_branch : '') +'</td>\
+                        </tr>\
+                        <tr>\
+                            <td class="font-weight-bold bg-aliceblue">Payment Receive Bank/Branch</td>\
+                            <td>'+ (rsp.payment_receive_bank ? rsp.payment_receive_bank+', '+rsp.payment_receive_branch : '') +'</td>\
                         </tr>\
                         <tr>\
                             <td class="font-weight-bold bg-aliceblue">Buyer Address</td>\
@@ -340,8 +353,11 @@ $(document).on("click", ".courier-document-view", function(){
                     </table>\
                 </div>\
             </div>\
-            <div class="form-group row mb-0">\
+            <div class="form-group row mb-4">\
                 <div class="col-lg-12"><table class="table table-bordered fs-14 mb-0">'+order_codes+'</table></div>\
+            </div>\
+            <div class="form-group row mb-0">\
+                <div class="col-lg-12 text-center"><h4><strong>Important Note: Transfer the payment to the bank specified in our invoice.</strong></h4></div>\
             </div>';
             
             $("#courier_document_details_view .modal-body").html(cont).addClass('text-left').removeClass('text-center');

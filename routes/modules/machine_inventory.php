@@ -10,6 +10,10 @@ Route::post('skill-matrix-employee-list', 'MachineInventory\SkillMatrixControlle
 Route::get('employee-qrcode-scanner', 'MachineInventory\SkillMatrixController@employee_qrcode_scanner');
 Route::get('employee-qrcode-scan-data/{employee_id}', 'MachineInventory\SkillMatrixController@show_employee_id_wise_data');
 
+
+Route::get('skill-matrix-old', 'MachineInventory\SkillMatrixController@indexOld');// oldFirst loading list
+Route::get('skill-matrix-lists', 'MachineInventory\SkillMatrixController@indexList');// First loading list
+Route::get('/operation-list-get/{master_id}', 'MachineInventory\SkillMatrixController@operationListGet'); // singel emplyee operationListGet
 // report builder summery
 Route::get('ie/reports/builder', 'Ie\Reports\ReportBuilderController@index');
 Route::get('ie/reports/builder-data', 'Ie\Reports\ReportBuilderController@reports');
@@ -28,7 +32,7 @@ Route::group(['prefix' => 'ind_eng', 'namespace' => 'MachineInventory'], functio
     //top sheet
     Route::resource('/top_sheet', 'TopSheetController');
     Route::get('/top_sheet_excel_data/{unit_id}/{production_date}', 'TopSheetController@top_sheet_excel_data');
-    
+
     //LineWiseEfficiency
     Route::resource('/line_wise_efficiency', 'LineWiseEfficiencyController');
     Route::get('/line_wise_efficiency_excel_data/{unit_id}/{production_date}', 'LineWiseEfficiencyController@line_wise_efficiency_excel_data');

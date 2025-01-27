@@ -36,6 +36,22 @@ class SupplierLedgerController extends Controller
      * @return headerColumns
      */
 
+    // 1=Merchandise Supplier,
+    // 2=PMS Supplier,
+    // 3=Transport Supplier,
+    // 4=Shipping Company,
+    // 5=Export Forwarder,
+    // 6=Insurance Company,
+    // 7=Transport Vehicle,
+    // 8=CnfAgent,
+    // 9=Buyer,
+    // 10=Sub Contract,
+    // 11=FCL Supplier,
+    // 12=Utilities,
+    // 13=Office & Factory Rent Suppliers,
+    // 14=Receivable Local Supplier,
+    // 15=License Renewal Suppliers
+
     protected const SUPPLIER_TYPE = [
         0 => 'App\User',
         1 => 'App\Models\Merch\Supplier',
@@ -238,8 +254,8 @@ class SupplierLedgerController extends Controller
                 $selected_supplier = Suppliers::find($supplier_id);
             }
 
-            $pms_suppliers = Suppliers::where('status', 'Active')->whereHas('supplierLedgers')->select('id', 'name', 'code')->selectRaw("'2' AS supplier_type")->get()->toArray();
             $merch_supplier = MrSupplier::where('status', 1)->whereHas('supplierLedgers')->select('sup_id as id', 'sup_name as name', 'sup_code as code')->selectRaw("'1' AS supplier_type")->get()->toArray();
+            $pms_suppliers = Suppliers::where('status', 'Active')->whereHas('supplierLedgers')->select('id', 'name', 'code')->selectRaw("'2' AS supplier_type")->get()->toArray();            
             $transport_supplier = TrSupplier::where('status', 1)->whereHas('supplierLedgers')->select('id', 'name', 'code')->selectRaw("'3' AS supplier_type")->get()->toArray();
             $shipping_supplier = ShippingCompany::whereHas('supplierLedgers')->select('id', 'short_name as name', DB::raw("null as code"))->selectRaw("'4' AS supplier_type")->get()->toArray();
             $export_forwarder = ExportForwarder::whereHas('supplierLedgers')->select('id', 'name', DB::raw("null as code"))->selectRaw("'5' AS supplier_type")->get()->toArray();
@@ -253,7 +269,7 @@ class SupplierLedgerController extends Controller
             $office_factory_rent_suppliers = OfficeFactoryRentSupplier::whereHas('supplierLedgers')->select('id', 'name', DB::raw("null as code"))->selectRaw("'13' AS supplier_type")->get()->toArray();
             $LicenseRenewalSupplier = LicenseRenewalSupplier::whereHas('supplierLedgers')->select('id', 'name', DB::raw("null as code"))->selectRaw("'15' AS supplier_type")->get()->toArray();
             //return $utlity_bills;
-            $suppliers = array_merge($pms_suppliers, $merch_supplier, $transport_supplier,$insurance_company,$shipping_supplier,$export_forwarder,$vehicles,$cnf_agents+$buyers, $sub_contract_suppliers, $fcl_customers, $utlity_bills, $office_factory_rent_suppliers, $LicenseRenewalSupplier);
+            $suppliers = array_merge($merch_supplier, $pms_suppliers, $transport_supplier,$insurance_company,$shipping_supplier,$export_forwarder,$vehicles,$cnf_agents+$buyers, $sub_contract_suppliers, $fcl_customers, $utlity_bills, $office_factory_rent_suppliers, $LicenseRenewalSupplier);
 
             $ledgers = SupplierLedgers::with(['entry.entryType'])
             ->where('supplier_id', $supplier_id)->where('supplier_type', $supplier_type);

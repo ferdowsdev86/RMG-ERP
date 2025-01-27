@@ -10,19 +10,19 @@
 @endpush
 @section('main-content')
 <div class="main-content">
-    <div class="main-content-inner"> 
+    <div class="main-content-inner">
         <div class="breadcrumbs ace-save-state" id="breadcrumbs">
             <ul class="breadcrumb">
                 <li>
                     <i class="ace-icon fa fa-home home-icon"></i>
                     <a href="#">Machine Inventory</a>
-                </li> 
+                </li>
                 <li class="active">Industrial Engineering</li>
-               
+
             </ul>
         </div>
         <skill-matrix :attributes="{{ json_encode($data) }}" />
-       
+
     </div>
 </div>
 @endsection

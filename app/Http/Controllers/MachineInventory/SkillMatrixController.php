@@ -11,12 +11,337 @@ use App\Models\MachineInventory\SkillMatrixMaster;
 use App\Http\Resources\MachineInventory\SkillMatrixResource;
 use App\Models\Hr\ProcessGrade;
 use Rap2hpoutre\FastExcel\FastExcel;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+
 
 class SkillMatrixController extends Controller
 {
 
     public function index()
     {
+
+        $data['operationList'] = DB::table('mbm_ie.operation_list')->select('id','operation_name')->get();
+
+        $data['process_grade'] = DB::table('process_grades')->select('id','grade_name as name')->get();
+
+        $data['employees'] = DB::table('hr_worker_recruitment as h')
+                ->leftJoin('hr_section as s','h.worker_section_id','s.hr_section_id')
+                ->leftJoin('hr_subsection as b','h.worker_subsection_id','b.hr_subsec_id')
+                ->leftJoin('hr_designation as d','h.worker_designation_id','d.hr_designation_id')
+                ->leftJoin('hr_unit as u','h.worker_unit_id','u.hr_unit_id')
+                ->select('h.revision_status','h.worker_id as associate_id','h.worker_name as as_name','h.worker_contact',DB::raw('CONCAT(h.worker_name," - ",h.worker_contact) as employee_name'),'h.worker_nid',
+                'd.hr_designation_name','s.hr_section_name','b.hr_subsec_name','u.hr_unit_short_name','h.worker_doj AS as_doj',
+                DB::raw('null as emp_adv_info_work_exp'),DB::raw('null as ben_current_salary'),DB::raw('null as hr_line_name'),'h.worker_unit_id as as_unit_id','h.worker_designation_id as as_designation_id','h.worker_contact as as_contact')
+                // ->where('h.worker_doctor_acceptance',1)
+                ->whereIn('u.hr_unit_id', auth()->user()->unit_permissions())
+                // ->whereNotIn('h.worker_id', $employeesMinus)
+                ->get();
+
+        $data['machines'] = DB::table('mbm_ie.machine_library')->select('id','machine_short_name')->get();
+        $data['operations'] = DB::table('mbm_ie.operation_list')->select('id','operation_name')->get();
+        $data['hr_designation'] = DB::table('hr_designation')->select('hr_designation_id','hr_designation_name')->whereIn('hr_designation_id', [298,374,398,414])->get();
+        $data['designation'] = DB::table('hr_designation')->select('hr_designation_id','hr_designation_name')->whereIn('hr_designation_id', [298,374,398,414])->pluck('hr_designation_name','hr_designation_id');
+        $data['hr_section'] = DB::table('hr_section')->select('hr_section_id','hr_section_name')->get();
+        $data['hr_subsection'] = DB::table('hr_subsection')->select('hr_subsec_id','hr_subsec_name')->get();
+        $data['hr_units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->whereIn('hr_unit_id', auth()->user()->unit_permissions())->whereNotIn('hr_unit_id', [4,5,8,9,16])->get();
+        $data['current_date'] = date('Y-m-d');
+        $data['point'] = DB::table('mbm_ie.operation_list as op')
+            ->select('op.*','pep.*','op.id as op_id','pep.id as pep_id')
+            ->leftJoin('mbm_ie.process_efficiency_point as pep','op.operation_type','pep.operation_type')
+            ->get();
+        $data['lines'] = DB::table('hr_line as l')
+        ->join('hr_floor as f','l.hr_line_floor_id','f.hr_floor_id')
+        ->join('hr_unit as u','l.hr_line_unit_id','u.hr_unit_id')
+        ->selectRaw("l.hr_line_id as line_id,CONCAT(CONCAT(l.hr_line_name,' (',f.hr_floor_name),')')as line_name,u.hr_unit_short_name as unit")
+        ->where('l.hr_line_unit_id','<>',5)
+        ->where('l.opr_id',2)
+        ->orderBy('l.hr_line_floor_id')
+        ->orderBy('l.hr_line_id')
+        ->get()
+        ->groupBy('unit');
+        $data['section'] = collect( $data['hr_section'])->pluck('hr_section_name', 'hr_section_id');
+        //  section_by_id();
+        $data['subSection'] = collect( $data['hr_subsection'])->pluck('hr_subsec_name', 'hr_subsec_id');
+        // subSection_by_id();
+
+
+        return view('machine_inventory.skill-matrix.index-new',compact('data'));
+    }
+
+
+    public function indexList(Request $request){
+
+
+        $section = collect(section_by_id())->pluck('hr_section_name', 'hr_section_id');
+        $subSection = collect(subSection_by_id())->pluck('hr_subsec_name', 'hr_subsec_id');
+
+        $query = DB::table('mbm_ie.skill_matrix_master as sm')
+            ->select('sm.*','u.hr_unit_short_name','g.grade_name','d.hr_designation_name','pg.grade_name as pg_name','sm.id as master_id',
+            DB::raw("
+                CASE
+                    WHEN sm.employee_id IS NOT NULL THEN sm.employee_id
+                    ELSE sm.temp_id
+                END
+                as employeeId"),
+            DB::raw("CONCAT(sm.average_efficiency,'%') as averageEfficiency"),
+            )
+            ->leftJoin('hr_designation as d','sm.designation_id','d.hr_designation_id')
+            ->leftJoin('hr_grade as g','d.grade_id','g.id')
+            ->leftJoin('process_grades as pg','sm.pg_id','pg.id')
+            ->leftJoin('mbm_ie.skill_matrix_details as smd', 'sm.id','smd.master_id')
+            ->leftJoin('hr_unit as u','sm.unit_id','u.hr_unit_id')
+            ->whereIn('sm.unit_id', auth()->user()->unit_permissions())
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $q->where(function ($o) use ($request) {
+                    $o->where('u.hr_unit_short_name', 'like', "%{$request->search}%")
+                        ->orWhere('g.grade_name', 'like', "%{$request->search}%")
+                        ->orWhere('d.hr_designation_name', 'like', "%{$request->search}%")
+                        ->orWhere('pg.grade_name', 'like', "%{$request->search}%")
+                        ->orWhere('sm.contract_no', 'like', "%{$request->search}%")
+                        ->orWhere('sm.total_earn_point', 'like', "%{$request->search}%")
+                        ->orWhere('sm.noom', 'like', "%{$request->search}%")
+                        ->orWhere('sm.noop', 'like', "%{$request->search}%")
+                        ->orWhere('sm.line_no', 'like', "%{$request->search}%")
+                        ->orWhere('sm.name', 'like', "%{$request->search}%")
+                        ->orWhere('sm.average_efficiency', 'like', "%{$request->search}%")
+                        ->orWhere('sm.employee_id', 'like', "%{$request->search}%");
+                });
+            })
+            ->when($request->filled('filter'), function ($q) use ($request, $section) {
+                $filter = json_decode($request->filter, true);
+                if ($filter) {
+                    foreach ($filter as $name => $value) {
+                        $value = trim($value);
+
+                        if (!empty($value)) {
+                            switch ($name) {
+                                case 'employee_id':
+                                        $id = DB::table('hr_as_basic_info')
+                                                        ->select('associate_id', 'worker_id')
+                                                        ->Where('associate_id', 'like', "%{$value}%")
+                                                        ->orWhere('worker_id', 'like', "%{$value}%")->first();
+                                        if(!empty($id->worker_id)){
+                                            $q->where('sm.temp_id', $id->worker_id);
+                                        }elseif(!empty($id->associate_id)){
+                                            $q->where('sm.employee_id', $id->associate_id);
+                                        }else{
+                                            $id2 = DB::table('hr_worker_recruitment')
+                                                        ->select('worker_id')
+                                                        ->Where('worker_id', 'like', "%{$value}%")
+                                                        ->first();
+                                            $q->where('sm.temp_id',  $id2->worker_id);
+                                        }
+                                    break;
+                                case 'section':
+                                       $sid = collect(section_by_id())->Where('hr_section_name', 'like',"%{trim($value)}%")->first();
+                                       if(!empty($sid)){
+                                            $id = DB::table('hr_as_basic_info')
+                                                            ->select('associate_id', 'worker_id')
+                                                            ->Where('associate_id', $sid->hr_section_id)
+                                                            ->orWhere('worker_id', $sid->hr_section_id)->first();
+                                            if(!empty($id->worker_id)){
+                                                $q->where('sm.temp_id', $id->worker_id);
+                                            }elseif(!empty($id->associate_id)){
+                                                $q->where('sm.employee_id', $id->associate_id);
+                                            }else{
+                                                $id2 = DB::table('hr_worker_recruitment')
+                                                            ->select('worker_id')
+                                                            ->Where('worker_id', 'like', "%{$value}%")
+                                                            ->first();
+                                                $q->where('sm.temp_id',  $id2->worker_id);
+                                            }
+                                       }
+
+                                        break;
+
+                                    case 'sub_section':
+
+                                            $sid = collect(subSection_by_id())->Where('hr_subsec_name', 'like',"%{trim($value)}%")->first();
+                                            if(!empty($sid)){
+                                                $id = DB::table('hr_as_basic_info')
+                                                                ->select('associate_id', 'worker_id')
+                                                                ->Where('associate_id', $sid->hr_subsec_id)
+                                                                ->orWhere('worker_id', $sid->hr_subsec_id)->first();
+                                                if(!empty($id->worker_id)){
+                                                    $q->where('sm.temp_id', $id->worker_id);
+                                                }elseif(!empty($id->associate_id)){
+                                                    $q->where('sm.employee_id', $id->associate_id);
+                                                }else{
+                                                    $id2 = DB::table('hr_worker_recruitment')
+                                                                ->select('worker_id')
+                                                                ->Where('worker_id', 'like', "%{$value}%")
+                                                                ->first();
+                                                    $q->where('sm.temp_id',  $id2->worker_id);
+                                                }
+                                            }
+                                            break;
+                                case 'name':
+                                    $q->where('sm.name', $value);
+                                    break;
+
+                                case 'contract_no':
+                                    $q->where('sm.contract_no', $value);
+                                    break;
+
+                                case 'contact_no':
+                                    $q->where('sm.contract_no', $value);
+                                    break;
+
+                                case 'pg_name': // pg id
+                                    $q->where('pg.grade_name', $value);
+                                    break;
+
+                                case 'hr_designation_name':
+                                    $q->where('d.hr_designation_name', $value);
+                                    break;
+
+                                case 'designation_id':
+                                    $q->where('d.hr_designation_id', $value);
+                                    break;
+
+                                case 'grade_name':
+                                    $q->where('g.grade_name', $value);
+                                    break;
+
+                                case 'unit_id':
+                                    $q->where('sm.unit_id', $value);
+                                    break;
+
+                                case 'grade_id':
+                                    $q->where('g.grade_name', $value);
+                                    break;
+
+                                case 'pg_id':
+                                    $q->where('pg.grade_name', $value);
+                                    break;
+
+                                case 'line_id':
+                                    $q->where('sm.line_id', $value);
+                                    break;
+                                case 'averageEfficiency':
+                                    $q->where('sm.average_efficiency', $value);
+                                    break;
+
+                                case 'total_earn_point':
+                                    $q->where('sm.total_earn_point', $value);
+                                    break;
+
+                                case 'noom':
+                                    $q->where('sm.noom', $value);
+                                    break;
+
+                                case 'line_no':
+                                    $q->where('sm.line_no', $value);
+                                    break;
+
+                                case 'op_id':
+                                    $q->where('smd.operation_id', $value);
+                                    break;
+
+                                case 'from_date':
+                                    if (!empty($filter['from_date'])) {
+                                        $q->where('sm.doj', '>=', $filter['from_date']);
+                                    }
+                                    break;
+
+                                case 'to_date':
+                                    if (!empty($filter['to_date'])) {
+                                        $q->where('sm.doj', '<=', $filter['to_date']);
+                                    }
+                                    break;
+                                default:
+                                    $q->where($name, 'like', "%{$value}%");
+                                    break;
+                            }
+                        }
+                    }
+                }
+            })
+            ->groupBy(DB::raw("
+                CASE
+                    WHEN sm.employee_id IS NOT NULL THEN sm.employee_id
+                        ELSE sm.temp_id
+                END
+            "));
+
+            if ($request->filled('per_page') && $request->per_page === 'All') {
+                $results = $query->get(); // Get all results when 'All' is specified
+            } else {
+                $perPage = $request->per_page ?? 15; // Default to 15 items per page if not specified
+                $results = $query->paginate($perPage);
+            }
+
+            $getEmployeeIds = collect($results->items())->pluck('employee_id')->filter()->values()->toArray();
+            $getEmpWorkerIds = collect($results->items())->pluck('temp_id')->filter()->values()->toArray();
+            $employeeQuery = DB::table('hr_as_basic_info')
+                ->select('associate_id', 'worker_id', 'as_section_id', 'as_subsection_id','as_floor_id')
+                ->whereIn('associate_id', $getEmployeeIds);
+            if(count($getEmpWorkerIds) > 0){
+                $employeeQuery->orWhereIn('worker_id', $getEmpWorkerIds);
+            }
+            $getEmployee = $employeeQuery->get();
+            $employeeData = collect($getEmployee)->keyBy('associate_id');
+            $employeeWorkerData = collect($getEmployee)->keyBy('worker_id');
+            $floorList= DB::table('hr_floor')
+            ->pluck('hr_floor_name', 'hr_floor_id');
+            // requirement worker
+            if(count($getEmpWorkerIds) > 0){
+                $reqWorker = DB::table('hr_worker_recruitment')
+                    ->select('worker_id', 'worker_section_id', 'worker_subsection_id')
+                    ->whereIn('worker_id', $getEmpWorkerIds)
+                    ->get()
+                    ->keyBy('worker_id');
+            }else{
+                $reqWorker = [];
+            }
+            // hr_floor
+            $results->getCollection()->transform(function ($q) use ($employeeData, $employeeWorkerData, $reqWorker, $section, $subSection, $floorList) {
+                $emp = (object)[];
+                if(isset($employeeData[$q->employee_id])){
+                    $emp = $employeeData[$q->employee_id];
+                }elseif(isset($employeeWorkerData[$q->temp_id])){
+                    $emp = $employeeWorkerData[$q->temp_id];
+                }elseif(isset($reqWorker[$q->temp_id])){
+                    $emp = $reqWorker[$q->temp_id];
+                }
+                if($emp != null){
+                    $q->employee_id = $emp->associate_id??$emp->worker_id;
+                    $q->section_id = $emp->as_section_id??$emp->worker_section_id;
+                    $q->sub_section_id = $emp->as_subsection_id??$emp->worker_subsection_id;
+                    $q->hr_floor_id = $emp->as_floor_id??$emp->as_floor_id ?? '';
+                }else{
+                    $q->section_id = null;
+                    $q->sub_section_id = null;
+                    $q->hr_floor_id = null;
+                }
+                $q->section = $section[$q->section_id]??null;
+                $q->sub_section = $subSection[$q->sub_section_id]??null;
+                $floor = $floorList[$q->hr_floor_id] ?? null;
+                if(!empty($floor)){
+                    $q->line_no = $q->hr_floor_id. '(' .  $floor .')';
+                }else{
+                    $q->line_no = $q->hr_floor_id;
+                }
+
+                return $q;
+            });
+
+            return new QueryBuilderBaseDataTableCollection($results);
+
+    }
+
+    public function operationListGet ($master_id){
+        $data['operationList'] = DB::table('mbm_ie.skill_matrix_details as smd')
+                        ->leftJoin('mbm_ie.operation_list as ol', 'smd.operation_id','ol.id')
+                        ->select('ol.id','smd.master_id as master_id','operation_name')
+                        ->where('master_id',$master_id)
+                        ->get();
+
+        return response()->json($data);
+
+    }
+
+    public function indexOld(){
         $data['worker_associate'] = DB::table('mbm_ie.skill_matrix_master as a')
                                     ->leftJoin('hr_as_basic_info as b','a.temp_id','b.worker_id')
                                     ->whereNotNull('a.temp_id')
@@ -65,8 +390,6 @@ class SkillMatrixController extends Controller
 
     public function list_data(Request $request)
     {
-
-
         $data['type'] = 'error';
         try {
             $limit = 15;
@@ -77,6 +400,7 @@ class SkillMatrixController extends Controller
             $from_date = $to_date = "";
             $from_efficiency = $to_efficiency = "";
             $employee_id = $request->has('employee_id') && !empty($request->employee_id) ? $request->employee_id : '';
+
             $name = $request->has('name') && !empty($request->name) ? $request->name : '';
             $contact_no = $request->has('contact_no') && !empty($request->contact_no) ? $request->contact_no : '';
             $unit_id = $request->has('unit_id') && !empty($request->unit_id) ? $request->unit_id : '';
@@ -143,7 +467,8 @@ class SkillMatrixController extends Controller
             ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
                 $q->whereBetween('sm.doj',[$from_date,$to_date]);
             })
-            ->orderByDesc('sm.id');
+            ->orderByDesc('sm.id')->get();
+            // dd( $query[200]);
 
             if($request->excel == 'download')
             {
@@ -172,7 +497,7 @@ class SkillMatrixController extends Controller
                         $data = DB::table('hr_worker_recruitment as h')
                         ->leftJoin('hr_section as s','h.worker_section_id','s.hr_section_id')
                         ->leftJoin('hr_subsection as b','h.worker_subsection_id','b.hr_subsec_id')
-                        ->leftJoin('hr_designation as d','h.worker_designation_id','d.hr_designation_id')
+                        ->lcollect($operationList)->where('master_id',$q->master_id)->pluck('operation_name');eftJoin('hr_designation as d','h.worker_designation_id','d.hr_designation_id')
                         ->leftJoin('hr_grade as g','d.grade_id','g.id')
                         ->leftJoin('hr_unit as u','h.worker_unit_id','u.hr_unit_id')
                         ->select('h.worker_name as name', 'h.worker_id','h.worker_contact as contact',
@@ -341,7 +666,6 @@ class SkillMatrixController extends Controller
     }
     public function employee_list(Request $request)
     {
-
         $search_text = $request->search;
         // $employeesMinus = DB::table('mbm_ie.skill_matrix_master')->whereNotNull('temp_id')->pluck('temp_id');
         if($request->type == true)
@@ -767,7 +1091,4 @@ class SkillMatrixController extends Controller
         }
         return response()->json($data);
     }
-
-
-
 }

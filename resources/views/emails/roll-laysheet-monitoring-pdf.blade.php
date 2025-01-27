@@ -88,6 +88,7 @@
                     <th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Issue No</th>
                     <th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Roll No</th>
                     <th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Issue Date & Time</th>
+                    <th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Total Hours</th>
                 </tr>
             </thead>
             <tbody>
@@ -100,6 +101,7 @@
                     <td style="border: 1px solid #dddddd; padding: 8px;text-align:center;white-space:nowrap;">{{ $d->issue_no }}</td>
                     <td style="border: 1px solid #dddddd; padding: 8px;text-align:center;white-space:nowrap;">{{ $d->roll_no }}</td>
                     <td style="border: 1px solid #dddddd; padding: 8px;text-align:center;white-space:nowrap;">{{ $d->issue_date }}</td>
+                    <td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">{{ $d->hours }}</td>
                 </tr>
                 @endforeach
             </tbody>

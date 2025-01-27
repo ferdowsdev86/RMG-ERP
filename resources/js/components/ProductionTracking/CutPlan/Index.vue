@@ -212,7 +212,7 @@
                                                 <small v-if="errors.order_id" class="text-danger">{{errors.order_id[0]}}</small>
                                             </div>
                                         </div>
-                                        <div class="col-md-3 pr-0 pt-0 pl-1">
+                                        <div class="col-md-2 pr-0 pt-0 pl-1">
                                             <div class="form-group has-float-label has-required">
                                                 <v-select v-model="fields.stl_id"  :options="style_list" label="stl_no"
                                                     :reduce="(stl) =>stl.stl_id" id="stl_id" placeholder="Search Style No. ...">
@@ -224,7 +224,14 @@
                                                 <small v-if="errors.stl_id" class="text-danger">{{errors.stl_id[0]}}</small>
                                             </div>
                                         </div>
-                                        <div class="col-md-3 pr-0 pt-0 pl-1">
+                                        <div class="col-md-2 pr-0 pt-0 pl-1">
+                                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                                <input type="text" class="form-control" id="sup_name" readonly v-model="fields.sup_name" autocomplete="off" />
+                                                <label for="sup_name">Fabric Supplier</label>
+                                                <small v-if="errors.sup_name" class="text-danger">{{ errors.sup_name[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2 pr-0 pt-0 pl-1">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <input type="text" class="form-control" id="stl_description" v-model="fields.stl_description"  autocomplete="off" />
                                                 <label for="stl_description">Description</label>
@@ -277,13 +284,13 @@
                                             </div>
                                         </div>
                                         
-                                        <div class="col-md-2 pr-0 pt-0 pl-1">
+                                        <!-- <div class="col-md-2 pr-0 pt-0 pl-1">
                                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                                 <input type="text" class="form-control" id="sup_name" readonly v-model="fields.sup_name" autocomplete="off" />
                                                 <label for="sup_name">Fabric Supplier</label>
                                                 <small v-if="errors.sup_name" class="text-danger">{{ errors.sup_name[0] }}</small>
                                             </div>
-                                        </div>
+                                        </div> -->
 
                                         <div class="col-md-1 pr-0 pt-0 pl-1">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
@@ -327,6 +334,17 @@
                                                     </template>
                                                 </v-select>
                                                 <label for="cp_table_id">Table</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2 pt-0 pr-0 pl-1">
+                                            <div v-if="typeof fields.size_category !== 'undefined' && Object.values(fields.size_category).length > 1">
+                                                <label class="switch mr-1">
+                                                    <input type="checkbox" v-model="fields.size_category_flag" @click="toggleBigRegCategory">
+                                                    <div class="slider round"></div>
+                                                </label>
+                                                <b class="mr-0" style="position: absolute; top: 4px;">
+                                                    <span>BIG/REG</span>
+                                                </b> 
                                             </div>
                                         </div>
                                     </div>
@@ -1703,6 +1721,7 @@ export default {
                 sup_name:"",
                 excess_cut_prctg:"",
                 percentage_category:false,
+                size_category_flag:false,
                 total_order_size_qty:"",
                 total_exc_cut_qty:"",
                 total_plan_cut_qty:"",
@@ -2193,7 +2212,7 @@ export default {
                     });
             }
         },
-        async getPOSizeData() {
+        async getPOSizeData(size_category=null) {
             if (this.fields.clr_id.length > 0) {
                 this.setData();
                 this.fields.inseams = [];
@@ -2204,10 +2223,12 @@ export default {
                 this.fields.markers = [];
                 this.order_po_data = [];
                 this.loading = true;
+                
                 await axios
                     .post(`/production/order-wise-po-size-list`,{
                         order_id:this.fields.order_id,
-                        clr_id:this.fields.clr_id
+                        clr_id:this.fields.clr_id,
+                        size_category_flag: size_category
                     })
                     .then((response) => {
                         this.fields.inseams = response.data.inseams;
@@ -2217,6 +2238,11 @@ export default {
                         this.fields.po_lists = response.data.po_lists;
                         this.fields.sizes_group_index = response.data.sizes_group_index;
                         this.fields.size_category = response.data.size_category;
+                        if(typeof this.fields.size_category !== 'undefined' && Object.values(this.fields.size_category).length > 1){
+                            this.fields.size_category_flag = true;
+                        }else{
+                            this.fields.size_category_flag = false;
+                        }
                         this.fields.size_colspan = response.data.size_colspan;
                         this.fields.markers = [];
                         if(Object.values(this.fields.po_sizes).length > 0)
@@ -3031,82 +3057,6 @@ export default {
             return '';
           }
         },
-        /*calculateMarkerCustomInputCutQty(marker,marker_size)
-        {
-            this.markerSize = [];
-            if(Object.values(this.fields.sizes).length > 0)
-            {
-                return new Promise(resolve => {
-                    // this.markerSize = JSON.parse(JSON.stringify(this.fields.sizes.map(size => ({
-                    //                         size_id:size.size_id,size_no:size.size_no,size_qty:size.size_plan_cut_qty
-                    //                     }))));
-                    // let size_index = Object.values(this.markerSize).findIndex(size => parseInt(size.size_id) === parseInt(marker_size.size_id));
-
-                    // if(parseInt(marker.total_plies) > 0)
-                    // {
-                    //     const cut_no  = marker_size.cut_qty;
-                    //     if(parseInt(cut_no) > 0)
-                    //     {
-                    //         const cut_qty =  parseInt(parseInt(cut_no) * parseInt(marker.total_plies));
-                    //         if(parseInt(cut_qty) > 0)
-                    //         {
-                    //             this.markerSize[size_index].size_qty = parseInt(this.markerSize[size_index].size_qty) - parseInt(cut_qty);
-                    //         }
-                    //     }
-                    // }
-
-                    this.markerSize = JSON.parse(JSON.stringify(this.fields.sizes.map(size => ({
-                                            size_id:size.size_id,size_no:size.size_no,size_qty:size.size_plan_cut_qty
-                                        }))));
-                    Object.values(this.markerSize).forEach(item => {
-                        Object.values(this.fields.markers).forEach(marker => {
-                            if(parseInt(marker.total_plies) > 0)
-                            {
-                                let size_index = Object.values(marker.sizes).findIndex(size => parseInt(size.size_id) === parseInt(item.size_id));
-                                const cut_no  = marker.sizes[size_index].cut_qty;
-                                if(parseInt(cut_no) > 0)
-                                {
-                                    const cut_qty = parseInt(cut_no) * parseInt(marker.total_plies);
-                                    if(parseInt(cut_qty) > 0)
-                                    {
-
-                                        if(size_index !== -1)
-                                        {
-                                            this.$set(item, 'size_qty', parseInt(item.size_qty) - parseInt(cut_qty));
-                                        }
-                                    }
-                                }
-
-                            }
-
-                        });
-                    });
-
-                    Object.values(this.fields.sizes).forEach(item => {
-                        item.size_balance_qty = 0;
-                        let size_index = Object.values(this.markerSize).findIndex(size => parseInt(size.size_id) === parseInt(item.size_id));
-                        const size_qty = this.markerSize[size_index].size_qty;
-                        item.size_balance_qty = size_qty ? parseInt(size_qty) : 0;
-                        item.size_actual_cut_qty = parseInt(item.size_plan_cut_qty) - parseInt(size_qty);
-                        item.size_cut_prctg = parseInt(Math.round((parseInt(item.size_actual_cut_qty)/parseInt(item.size_order_qty)) * 100));
-                    });
-                    this.fields.total_marker_balance_qty  = parseInt(Object.values(this.fields.sizes).reduce((total, item) => parseInt(total) + parseInt(item.size_balance_qty || 0), 0));
-                    this.fields.total_marker_actual_qty   = parseInt(Object.values(this.fields.sizes).reduce((total, item) => parseInt(total) + parseInt(item.size_actual_cut_qty || 0), 0));
-
-                    resolve(); // Resolve the promise once the calculation is done
-                });
-            }
-        },
-        callCustomInputSummedMarker(marker,marker_size)
-        {
-            clearTimeout(this.delayTimeout);
-                this.delayTimeout = setTimeout(() => {
-                this.calculateMarkerCustomInputCutQty(marker,marker_size).then(() => {
-                    // Now call setSizesData after the calculations are done
-                    this.summedMarker();
-                });
-            }, 800);
-        },*/
 
         async sendToCad()
         {
@@ -3134,6 +3084,10 @@ export default {
         togglePercentCategory(){
             this.fields.percentage_category = !this.fields.percentage_category;
             this.calculateAllData();
+        },
+        toggleBigRegCategory(){
+            this.fields.size_category_flag = !this.fields.size_category_flag;
+            this.getPOSizeData(this.fields.size_category_flag);
         },
         toggleFilterModal(column = "", itemData = [], event = null) {
             this.showFilterModal = !this.showFilterModal;

@@ -5,6 +5,18 @@
                 <h3 class="card-title mb-0"><i class="fa fa-book"></i> Supplier Aging Ledger Report</h3>
             </div>
             <div class="card-body">
+                <div class="row">
+                    <div class="col-lg-2">
+                        <label class="font-weight-bold">Date as on</label>
+                        <input type="date" class="form-control" v-model="filter.date" placeholder="Date as on">
+                    </div>
+                    <div class="col-lg-4">
+                        <label class="font-weight-bold">Supplier</label>
+                        <v-select v-model="filter.supplier_id" id="supplier_id" 
+                            label="name" :reduce="sups=>sups.id" :options="options.getSuppliers" :key="i">
+                        </v-select>
+                    </div>
+                </div>
                 <div class="form-group row align-items-center">
                     <div class="col-lg-9">
                         <h1 class="font-weight-bold">Supplier Aging Ledger Report</h1>
@@ -20,11 +32,11 @@
                             </tr>
                             <tr class="text-center">
                                 <td class="font-weight-bold">Amount</td>
-                                <td>{{ total.due_30 }}</td>
-                                <td>{{ total.due_60 }}</td>
-                                <td>{{ total.due_90 }}</td>
-                                <td>{{ total.due_120 }}</td>
-                                <td class="font-weight-bold double-underline">{{ total.total_due }}</td>
+                                <td>{{ options.getTotal.due_30 }}</td>
+                                <td>{{ options.getTotal.due_60 }}</td>
+                                <td>{{ options.getTotal.due_90 }}</td>
+                                <td>{{ options.getTotal.due_120 }}</td>
+                                <td class="font-weight-bold double-underline">{{ options.getTotal.total_due }}</td>
                             </tr>
                         </table>
                     </div>
@@ -35,13 +47,13 @@
                                 <td class="bg-lightblue text-center">Unit</td>
                                 <td class="text-right">Amount</td>
                             </tr>
-                            <tr v-for="(row, r) in unit_summary" :key="r">
+                            <tr v-for="(row, r) in options.getUnitSummary" :key="r">
                                 <td class="bg-aliceblue font-weight-bold text-center">{{ row.unit }}</td>
                                 <td class="text-right">{{ formattedNumber(row.amount) }}</td>
                             </tr>
                             <tr class="font-weight-bold">
                                 <td class="bg-lightblue text-center">Total</td>
-                                <td class="text-right double-underline">{{ total.total_due }}</td>
+                                <td class="text-right double-underline">{{ options.getTotal.total_due }}</td>
                             </tr>
                         </table>
                     </div>
@@ -61,16 +73,16 @@
                         <!-- <tr class="text-right bg-aliceblue">
                             <th class="py-1"></th>
                             <th class="py-1">Total</th>
-                            <th class="py-1">{{ total.total_due }}</th>
-                            <th class="py-1">{{ total.due_30 }}</th>
-                            <th class="py-1">{{ total.due_60 }}</th>
-                            <th class="py-1">{{ total.due_90 }}</th>
-                            <th class="py-1">{{ total.due_120 }}</th>
+                            <th class="py-1">{{ options.getTotal.total_due }}</th>
+                            <th class="py-1">{{ options.getTotal.due_30 }}</th>
+                            <th class="py-1">{{ options.getTotal.due_60 }}</th>
+                            <th class="py-1">{{ options.getTotal.due_90 }}</th>
+                            <th class="py-1">{{ options.getTotal.due_120 }}</th>
                             <th class="py-1"></th>
                         </tr> -->
                     </thead>
                     <tbody>
-                        <tr v-for="(supplier, k) in suppliers" :key="k">
+                        <tr v-for="(supplier, k) in options.getData" :key="k">
                             <td class="text-center">{{ ++k }}</td>
                             <td>{{ supplier.name }}</td>
                             <td class="text-right" width="175">{{ supplier.total }}</td>
@@ -89,11 +101,11 @@
                         <tr class="text-right bg-aliceblue">
                             <th class="py-1"></th>
                             <th class="py-1">Total</th>
-                            <th class="py-1">{{ total.total_due }}</th>
-                            <th class="py-1">{{ total.due_30 }}</th>
-                            <th class="py-1">{{ total.due_60 }}</th>
-                            <th class="py-1">{{ total.due_90 }}</th>
-                            <th class="py-1">{{ total.due_120 }}</th>
+                            <th class="py-1">{{ options.getTotal.total_due }}</th>
+                            <th class="py-1">{{ options.getTotal.due_30 }}</th>
+                            <th class="py-1">{{ options.getTotal.due_60 }}</th>
+                            <th class="py-1">{{ options.getTotal.due_90 }}</th>
+                            <th class="py-1">{{ options.getTotal.due_120 }}</th>
                             <th class="py-1"></th>
                         </tr>
                     </tfoot>
@@ -220,17 +232,62 @@ export default {
             timestamp: "",
             formatLang: 'en-EN',
             formatStyle: 'currency',
-            formatCurrency: 'USD'
+            formatCurrency: 'USD',
+            filter:{
+                date: '',
+                supplier_id: ''
+            },
+            options: {
+                getData: [],
+                getTotal: 0,
+                getUnitSummary: [],
+                getSuppliers: []
+            },
+            dataUrl: window.location.origin + '/accounting/get-supplier-aging-report'
         }
     },
-    props: ["suppliers", "total", "unit_summary", "unit_summary_total"],
+    props: ["suppliers", "total", "unit_summary", "supplier_data"],
     computed: {
         
+    },
+    mounted() {
+        //this.getDataLoad();
+        this.options.getData = this.suppliers;
+        this.options.getTotal = this.total;
+        this.options.getUnitSummary = this.unit_summary;
+        this.options.getSuppliers = this.supplier_data;
     },
     created() {
         setInterval(this.getNow, 1000);
     },
+    watch: {
+        "filter.date": function () {
+            this.getDataLoad();
+        },
+        "filter.supplier_id": function () {
+            this.getDataLoad();
+        }
+    },
     methods: {
+        getDataLoad() {
+            // this.options.loader = true
+            // this.options.responseData = [];
+            axios.get(this.dataUrl , {params: Object.assign(this.filter)})
+                .then((rsp) => {
+                    //console.log(rsp);
+                    this.options.getData = rsp.data.suppliers;
+                    this.options.getTotal = rsp.data.total;
+                    this.options.getUnitSummary = rsp.data.unit_summary;
+                    console.log(this.options.getTotal);
+                    // this.options.responseData = rsp.data.data
+                    // this.options.loader = false
+                })
+                .catch((error) => {
+                    $(".app-loader").hide();
+                    $.notify("Something wrong, please try again!", "error");
+                    console.log(error);
+                });
+        },
         bill_details(supplier){
             this.loader = true;
             this.modalView = true;
@@ -238,7 +295,8 @@ export default {
             this.supplierInfo = supplier;
             axios.get('/accounting/supplier-aging-report/get-info', {
                 params: {
-                    supplier_id: supplier.id
+                    supplier_id: supplier.id,
+                    date: this.filter.date
                 }
             })
             .then((rsp) => {

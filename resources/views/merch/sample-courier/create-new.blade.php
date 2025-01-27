@@ -1,0 +1,600 @@
+@extends('merch.layout')
+@section('title', 'Sample Courier')
+@section('main-content')
+@push('css')
+<style>
+@media print {
+    .no-print{
+        display: none;
+    }
+
+    body{
+        margin: 5px !important;
+        width: 100% !important;
+    }
+
+    .bg-aliceblue{
+        background: aliceblue;
+    }
+}
+</style>
+@endpush
+<div class="main-content no-print">
+    <div class="main-content-inner">
+        <div class="breadcrumbs ace-save-state" id="breadcrumbs">
+            <ul class="breadcrumb">
+                <li>
+                    <i class="ace-icon fa fa-home home-icon"></i>
+                    <a href="#">Merchandising</a>
+                </li>
+                <li class="active">Courier Document</li>
+            </ul><!-- /.breadcrumb -->
+        </div>
+        {{-- <sample-courier :attributes="{{ json_encode($data) }}" />  --}}
+
+        <div class="card">
+            <div class="card-header radius-top-5 d-flex align-items-center justify-content-between">
+                <h3 class="card-title mb-0"><i class="fa fa-edit"></i> {{ $title }}</h3>
+                <div class="card-tools">
+                    <a href="{{ url('merch/sample-courier/new-order') }}" class="btn btn-success border-0">
+                        <i class="fa fa-plus-circle"></i> Create New Order
+                    </a>
+                    <a href="{{ url('merch/sample-courier') }}" class="btn btn-primary border-0">
+                        <i class="fa fa-list"></i> View Document List
+                    </a>
+                    @if($info)
+                    <a href="{{ url('merch/sample-courier/create') }}" class="btn btn-success border-0">
+                        <i class="fa fa-plus-circle"></i> Create New Document
+                    </a>
+                    @endif
+                </div>
+            </div>
+            <div class="card-body py-4">
+                <form method="post" id="<?=uniqid();?>" action="{{ url('merch/sample-courier/store') }}">
+                    <input type="hidden" name="id" value="{{ $info->id ?? '' }}">
+                    <div class="form-group row mb-4">
+                        <div class="col-lg-4">
+                            <select class="form-control" name="shipper_id" required id="shipper_id">
+                                <option value="">Select</option>
+                                @foreach($units as $unit)
+                                <option value="{{ $unit['hr_unit_id'] }}" @if($info && $info->shipper_id == $unit['hr_unit_id']) selected @endif>{{ $unit['hr_unit_name'] }}</option>
+                                @endforeach
+                            </select>
+                            <label class="custom-input-label">Shipper <span class="text-danger">*</span></label>
+                        </div>
+                        <div class="col-lg-4">
+                            <select class="form-control" name="receiver_id" required id="receiver_id">
+                                <option value="">Select</option>
+                                @foreach($buyers as $buyer)
+                                <option value="{{ $buyer->b_id }}" @if($info && $info->receiver_id == $buyer->b_id) selected @endif>{{ $buyer->b_name }}</option>
+                                @endforeach
+                            </select>
+                            <label class="custom-input-label">Buyer <span class="text-danger">*</span></label>
+                        </div>
+                        <div class="col-lg-3">
+                            <select class="form-control w-100" name="buyer_address_id" id="buyer_address">
+                                <option value="">Select</option>
+                            </select>
+                            <label class="custom-input-label">Buyer Address</label>
+                        </div>
+                        <!-- <div class="col-lg-3">
+                            <select class="form-control" name="order_details" required id="order_code">
+                                <option value="">Select</option>
+                            </select>
+                            <label class="custom-input-label">Order Code <span class="text-danger">*</span></label>
+                        </div>
+                        <div class="col-lg-3">
+                            <input type="text" class="form-control stl_no" placeholder="Style" readonly>
+                            <label class="custom-input-label">Style</label>
+                        </div>-->
+                    </div>
+                    <div class="form-group row mb-4">
+                        <!-- <div class="col-lg-3">
+                            <input type="number" class="form-control sc-order-qty" placeholder="Order Qty" name="order_qty" value="{{ $info->order_qty ?? '' }}" readonly>
+                            <label class="custom-input-label">Order Qty <span class="text-danger">*</span></label>
+                        </div> -->
+                        <div class="col-lg-4">
+                            <input type="text" class="form-control" placeholder="Way Bill Number" name="way_bill_number" value="{{ $info->way_bill_number ?? '' }}" required>
+                            <label class="custom-input-label">Way Bill Number <span class="text-danger">*</span></label>
+                        </div> 
+                        <div class="col-lg-4">
+                            <select class="form-control" name="courier_company_id" id="courier_id" required>
+                                <option value="">Select</option>
+                                @foreach($couriers as $courier)
+                                <option value="{{ $courier->id }}" @if($info && $info->courier_company_id == $courier->id) selected @endif>
+                                    {{ $courier->courier_code }}
+                                </option>
+                                @endforeach
+                            </select>
+                            <label class="custom-input-label">Courier Company <span class="text-danger">*</span></label>
+                        </div>
+                        <div class="col-lg-4">
+                            <select class="form-control" name="destination_id" id="destination_id" required>
+                                <option value="">Select</option>
+                            </select>
+                            <label class="custom-input-label">Destination <span class="text-danger">*</span></label>
+                        </div>
+                    </div>
+
+                    <!--
+                    <div class="form-group row mb-4">
+                        <div class="col-lg-3">
+                            <input type="number" class="form-control sc-weight" placeholder="Weight" name="weight" value="{{ $info->weight ?? '' }}" onchange="get_rate();" onkeyup="get_rate();">
+                            <label class="custom-input-label">Weight <span class="text-danger">*</span></label>
+                        </div>
+                        <div class="col-lg-3 d-none">
+                            <input type="number" class="form-control sc-rate" placeholder="Rate" name="rate" value="5" onkeyup="sc_calc();" onchange="sc_calc();" value="{{ $info->rate ?? '' }}" readonly>
+                            <label class="custom-input-label">Rate <span class="text-danger">*</span></label>
+                        </div>
+                        <div class="col-lg-3">
+                            <input type="text" class="form-control bg-transparent sc-total" placeholder="Total Price" name="total_price" value="{{ $info->total_price ?? '' }}" readonly>
+                            <label class="custom-input-label">Total Price <span class="text-danger">*</span></label>
+                        </div>
+                    </div>
+                    -->
+
+                    <div class="form-group row">
+                        <div class="col-lg-12 pre-loader"></div>
+                        <div class="col-lg-12 order-data d-none" id="main-order-data">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr class="text-center bg-secondary">
+                                        <td>Order Code</td>
+                                        <td>Style</td>
+                                        <td>Order Qty</td>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                @if($info && $info->order_json_data)
+                                    @foreach(json_decode($info->order_json_data) as $ojd)
+                                    <tr>
+                                        <td>{{ $ojd->order_code }}</td>
+                                        <td>{{ $ojd->stl_no }}</td>
+                                        <td>{{ $ojd->order_qty }}</td>
+                                    </tr>
+                                    @endforeach
+                                @endif
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td></td>
+                                        <td class="text-right">Total</td>
+                                        <td class="main-total-qty text-center">0</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-lg-12">
+                            <div class="form-error"></div>                            
+                            <a href="javascript:" class="btn btn-success btn-sm py-0" onclick="getBuyerOrders(0)">
+                                <i class="fa fa-plus-circle"></i> Add Orders
+                            </a>
+                            <a href="javascript:" class="btn btn-primary btn-sm py-0" onclick="getBuyerOrders(1)">
+                                <i class="fa fa-plus-circle"></i> Add Existing Orders
+                            </a>
+                            <button class="btn btn-primary submit-btn float-right d-none">Save</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal right fade" id="data_preview_data" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="right_modal_navbar">
+  <div class="modal-dialog modal-lg right-modal-width" role="document">
+      <div class="modal-content">
+        <div class="modal-header fixed-head no-print">
+            <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
+                <i class="las la-chevron-left"></i>
+            </a>
+            <h5 class="modal-title right-modal-title text-center"> Courier Document Preview </h5>
+        </div>
+        <div class="modal-body p-4" id="DivIdToPrint2">
+            
+        </div>
+        <div class="modal-footer no-print">
+            <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+            <button type="button" onclick="print();" class="btn btn-primary">Print</button>
+        </div>
+      </div>
+  </div>
+</div>
+
+<div class="modal right fade" id="order-code-preview" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="right_modal_navbar">
+  <div class="modal-dialog modal-lg right-modal-width" role="document">
+      <div class="modal-content">
+        <div class="modal-header fixed-head no-print">
+            <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
+                <i class="las la-chevron-left"></i>
+            </a>
+            <h5 class="modal-title right-modal-title text-center"> Order Numbers</h5>
+        </div>
+        <div class="modal-body p-4">
+            <table class="table table-bordered">
+                <thead>
+                    <tr class="text-center bg-secondary">
+                        <td><input type="checkbox" class="check-all"></td>
+                        <td>PO No</td>
+                        <td>Order Qty</td>
+                    </tr>
+                </thead>
+                <tbody id="order-data"></tbody>
+                <tfoot>
+                    <tr>
+                        <td></td>
+                        <td class="text-right">Total</td>
+                        <td class="total-qty text-center">0</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        <div class="modal-footer no-print">
+            <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-primary order-code-selection">Select</button>
+        </div>
+      </div>
+  </div>
+</div>
+@endsection
+@push('js')
+<script>
+$("button[type=reset]").click(function(){
+    //$(this).parents('form').trigger('reset');
+});
+
+// function printDiv2(){
+//     var divToPrint = $('#DivIdToPrint2').clone().html();
+//     var newWin = window.open('', 'Print-Window');
+//     newWin.document.open();
+//     newWin.document.write('<html><body onload="window.print()">'+divToPrint+'</body></html>');
+//     newWin.document.close();
+//     setTimeout(function(){
+//         newWin.close();
+//     },10);
+// }
+
+$(document).on("click", ".preview", function(){
+    var unit = $("#shipper_id option:selected").text();
+    var buyer = $("#receiver_id option:selected").text();
+    var buyer_address = $("#buyer_address option:selected").text();
+    var way_bill_number = $("input[name=way_bill_number]").val();
+    var courier = $("#courier_id option:selected").text();
+    var destination = $("#destination_id option:selected").text();
+    var total_qty = 0;
+    var clone_data = 
+        "<tr class='text-center bg-secondary'>\
+            <td>Order Code</td>\
+            <td>Style</td>\
+            <td>Order Qty</td>\
+        </tr>"; //$(".order-data").html();
+
+    $(".check-single:checked").each(function(){
+        var idn = $(this).parents("tr");
+        clone_data += 
+        '<tr>\
+            <td class="text-center">'+ idn.find(".order_code").text() +'</td>\
+            <td>'+ idn.find(".stl_no").text() +'</td>\
+            <td class="text-center">'+ idn.find(".order_qty").text() +'</td>\
+        </tr>';
+
+        total_qty += parseFloat(idn.find(".order_qty").text());
+    });
+
+    clone_data += 
+        '<tr>\
+            <td></td>\
+            <td class="text-right">Total</td>\
+            <td class="text-center">'+ total_qty +'</td>\
+        </tr>';
+
+    var cont = 
+    "<div class='row'>\
+        <label class='col-lg-2 col-2 font-weight-bold'>Shipper</label>\
+        <div class='col-lg-4 col-4'>"+unit+"</div>\
+        <label class='col-lg-2 col-2 font-weight-bold'>Buyer</label>\
+        <div class='col-lg-4 col-4'>"+buyer+"</div>\
+    </div>\
+    <div class='row'>\
+        <label class='col-lg-2 col-2 font-weight-bold'>Buyer Address</label>\
+        <div class='col-lg-4 col-4'>"+buyer_address+"</div>\
+        <label class='col-lg-2 col-2 font-weight-bold'>Way Bill Number</label>\
+        <div class='col-lg-4 col-4'>"+way_bill_number+"</div>\
+    </div>\
+    <div class='row'>\
+        <label class='col-lg-2 col-2 font-weight-bold'>Courier</label>\
+        <div class='col-lg-4 col-4'>"+courier+"</div>\
+        <label class='col-lg-2 col-2 font-weight-bold'>Destination</label>\
+        <div class='col-lg-4 col-4'>"+destination+"</div>\
+    </div>\
+    <div class='row'>\
+        <div class='col-lg-12'><table class='table table-bordered'>"+clone_data+"</table></div>\
+    </div>";    
+
+    $("#data_preview_data").modal("show");
+    $("#data_preview_data .modal-body").html(cont);
+
+    $(".modal-bdoy table tr td:first-child").remove();
+});
+
+function sc_calc(){
+    var sc_wt = $(".sc-weight").val();
+    var sc_rt = $(".sc-rate").val();
+    if(sc_wt && sc_rt){
+        $(".sc-total").val(sc_wt * sc_rt);    
+    }
+}
+
+$.ajaxSetup({
+    headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    }
+});
+var info = "{{ $info->receiver_id ?? '' }}";
+var order_id = "{{ $info->order_details ?? '' }}";
+var courier_id = "{{ $info->courier_company_id ?? '' }}";
+var destination_id = "{{ $info->destination_id ?? '' }}";
+if(info){    
+    setTimeout(function(){        
+        $("#receiver_id").change();
+        $("#courier_id").change();
+    }, 300);    
+}
+
+$(document).on("change", "#order_code", function(){
+    var buyer_id = $("#receiver_id option:selected").val();
+    var idn = $("option:selected", this);
+    var code = idn.attr('code');
+    var stl_no = idn.attr('stl_no');
+    var order_qty = idn.attr('order_qty');
+    //$(".stl_no").val(stl_no);
+    //$(".sc-order-qty").val(order_qty);
+
+    var order_code_not_found = true;
+    $(".order_code_check").each(function(){
+        var ts_txt = $(this).text();
+        var ts_buyer_id = $(this).parents("tr").find(".buyer_id").text();
+        if(idn.text() == ts_txt || ts_buyer_id != buyer_id){
+            order_code_not_found = false;
+        }
+    });
+
+    if(idn.val() && order_code_not_found){
+        var cont = '<tr>\
+            <td class="order_code_check">'+ idn.text() +'</td>\
+            <td>'+ stl_no +'</td>\
+            <td class="single-qty text-center">'+ order_qty +'</td>\
+            <td class="text-center"><a href="javascript:" class="btn btn-sm btn-danger remove-parent-tr"><i class="fa fa-times-circle"></i></a><input type="hidden" value="'+ order_qty +'" name="order_qty[]"><input type="hidden" value="'+ idn.val() +'" name="order_id[]"><span class="buyer_id d-none">'+buyer_id+'</span></td>\
+        </tr>';
+        $(".order-data").removeClass("d-none").find("tbody").append(cont);
+        total_qty_calc();
+    }
+});
+
+$(document).on("click", ".remove-parent-tr", function(){
+    $(this).parents("tr").remove(); 
+    total_qty_calc();
+});
+
+function total_qty_calc(){
+    var total_qty = 0;
+    $('input.single-qty').each(function(){
+        total_qty += $(this).val() ? parseFloat($(this).val()) : 0;
+    });
+
+    $('.total-qty').text(total_qty);
+}
+
+$(document).on("change", "#courier_id", function(){
+    var id = $("option:selected", this).val();
+    $.ajax({
+        url: "{{ url('merch/get-courier-countries') }}/"+id,
+        method: "get",
+        beforeSend: function(){
+            $("#destination_id").html('<option value="">Select</option>');
+        },
+        success: function(rsp){
+            console.log(rsp);
+            var cont = "<option value=''>Select</option>";
+            $(rsp).each(function(){
+                var selected = "";
+                if(this.cnt_id == destination_id){
+                    selected = "selected";
+                }
+                cont += "<option value='"+ this.cnt_id +"' "+selected+">"+ this.cnt_name +"</option>";
+            });
+
+            $("#destination_id").html(cont);
+        },
+        error: function(err){
+            console.log(err);
+        }
+    });
+});
+
+function getBuyerOrders(val){
+    var buyer_id = $("#receiver_id :selected").val();
+    if(buyer_id == ''){
+        return alert('Please select Buyer');
+    }
+
+    var id = $("#receiver_id :selected").val();
+    $.ajax({
+        url: "{{ url('merch/get-buyer-orders') }}/"+id+"/"+val,
+        method: "get",
+        beforeSend: function(){
+            //$(".pre-loader").html(loaderContent);
+            //$(".order-data, .preview").addClass("d-none");
+            $("#order-data").html("");
+            $("#main-order-data").addClass("d-none").find("tbody").html("");            
+        },
+        success: function(rsp){
+            console.log(rsp);
+            //var cont = "<option value=''>Select</option>";
+            var cont = "";
+            $(rsp.orders).each(function(){
+                var ts = this;
+                cont += 
+                '<tr class="bg-aliceblue">\
+                    <td class="single-qty" colspan="3">\
+                        <input type="hidden" name="order_code[]" value="'+ this.order_code +'">\
+                        <input type="hidden" name="stl_no[]" value="'+ this.stl_no +'">\
+                        <strong>Order Code:</strong> <span  class="order_code">'+ this.order_code +'</span>,\
+                        <strong>Style:</strong> <span  class="stl_no">'+ this.stl_no +'</span>\
+                    </td>\
+                </tr>';
+                $(this.pos).each(function(){
+                    cont += 
+                    '<tr>\
+                        <td class="single-qty text-center">\
+                            <input type="checkbox" class="check-single single-order-code" value="'+this.po_id+'">\
+                            <input type="hidden" class="po_id" name="po_id[]">\
+                        </td>\
+                        <td class="text-center po_no">'+ this.po_no +'</td>\
+                        <td class="text-center po_qty">'+ this.po_qty +'\
+                            <input type="hidden" value="'+ this.po_qty +'" class="single-qty" name="po_qty[]">\
+                        </td>\
+                    </tr>';
+                });                
+            });
+
+            $("#order-data").html(cont);            
+            total_qty_calc();
+
+            var cont = "<option value=''>Select</option>";
+            $(rsp.address).each(function(){
+                var selected = '';
+                cont += "<option value='"+ this.id +"' "+selected+">"+ this.address + " ["+ this.country +"]</option>";
+            });
+
+            $("#buyer_address").html(cont);
+
+            $("#order-code-preview").modal("show");
+        },
+        error: function(err){
+            console.log(err);
+        }
+    });
+}
+
+$(document).on("click", ".order-code-selection", function(){
+    var cont = '';
+    var total_qty = 0;
+    $('.single-order-code:checked').each(function(){
+        var idn = $(this).parents('tr');
+        cont += 
+            '<tr>\
+                <td>'+ idn.find('.order_code').text() +'\
+                    <input type="hidden" name="order_id[]" value="'+ $(this).val() +'">\
+                    <input type="hidden" name="order_code[]" value="'+ idn.find('.order_code').text() +'"></td>\
+                    <input type="hidden" value="'+ parseFloat(idn.find('.order_qty').text()) +'" name="order_qty[]">\
+                <td>'+ idn.find('.stl_no').text() +'<input type="hidden" name="stl_no[]" value="'+ idn.find('.stl_no').text() +'">\</td>\
+                <td class="text-center">'+ idn.find('.order_qty').text() +'</td>\
+            </tr>';
+
+        total_qty += parseFloat(idn.find('.order_qty').text());
+    });
+
+    if(cont){
+        $(".order-data").removeClass('d-none').find('tbody').html(cont);
+        $("button.submit-btn").removeClass("d-none");
+    } else {
+        $("button.submit-btn").addClass("d-none");
+    }
+    
+    $("#order-code-preview").modal("hide");
+    $(".main-total-qty").html(total_qty);
+    $(".check-all, .single-order-code").prop("checked", false);
+});
+
+$("form").on("submit", function(e){
+    e.preventDefault();
+    var ts = $(this);
+    var myform = document.getElementById(ts.attr("id"));
+    var formData = new FormData(myform);
+    var btn_txt = ts.find(".submit-btn").text();
+    $.ajax({
+        url: ts.attr("action"),
+        method: "post",
+        data: formData,
+        cache: false,
+        processData: false,
+        contentType: false,
+        beforeSend: function(){
+            //topNotification('warning', 'spin fa-spinner', 'Data Processing...');
+            ts.find(".submit-btn").prop("disabled", true).html("<i class='fa fa-spin fa-spinner'></i>");
+        },
+        success: function (rsp) {
+            console.log(rsp);
+            if(rsp.error == false){
+                $(".form-error").html("<div class='alert alert-success align-items-center'><i class='fa fa-check'></i> "+ rsp.msg +"</div>");
+                ts.find(".submit-btn").prop("disabled", true).html("<i class='fa fa-check'></i>");
+                setTimeout(function(){
+                    if(rsp.back){
+                        window.location = rsp.back;
+                    }
+                }, 2500);
+            } else {
+                //topNotification('danger', 'warning', rsp.msg);
+                $(".form-error").html("<div class='alert alert-danger align-items-center'><i class='fa fa-warning'></i> "+ rsp.msg +"</div>");
+                ts.find(".submit-btn").prop("disabled", false).html(btn_txt);
+            }
+        },
+        error: function(err, sts, txt){
+            console.log(err);
+            var exception = err.responseJSON.exception;
+            var page_not_found = err.status;
+            var msg = page_not_found == 404 ? 'Not found' : err.responseJSON.message +"<br>File: "+err.responseJSON.file+"<br>Line no: "+err.responseJSON.line;
+            var errCont = "";
+            var rspTxt = $.parseJSON(err.responseText);
+            rspTxt = rspTxt.errors;
+            if(rspTxt){
+                $.each(rspTxt, function (key, val) {
+                    var key = Object.keys(val)[0];
+                    errCont += val[key]+"<br>";
+                });
+            }
+            msg = errCont ? errCont : msg;
+            //topNotification('danger', 'warning', msg);
+            $(".form-error").html("<div class='alert alert-danger align-items-center'><i class='fa fa-warning'></i> "+ msg +"</div>");
+            ts.find(".submit-btn").prop("disabled", false).html(btn_txt);
+        }
+    });
+});
+
+$(document).on("click", ".check-single", function(){
+  var check_lng = $(".check-single:checked").length;
+  var total_lng = $(".check-single").length;
+  if(check_lng == total_lng){
+    $(".check-all").prop("checked", true);
+  } else {
+    $(".check-all").prop("checked", false);
+  }
+
+  checked_value();
+});
+
+$(document).on("click", ".check-all", function(){
+  if($(this).is(":checked")){
+    $(".check-single").prop("checked", true);
+  } else {
+    $(".check-single").prop("checked", false);
+  }
+
+  checked_value();
+});
+
+function checked_value(){
+    $(".check-single").each(function(){
+        if($(this).is(":checked")){
+            $(this).next("input").val($(this).val());
+        } else {
+            $(this).next("input").val("");
+        }
+    });
+}
+</script>
+@endpush

@@ -89,6 +89,7 @@ class ServiceBillingAdjustmentController extends BaseController{
         13 => 'App\Models\PmsModels\OfficeFactoryRentSupplier',
         15 => 'App\Models\PmsModels\LicenseRenewalSupplier',
     ];
+    
     public function index()
     {
         $data['billType'] = BillType::select('id', 'bill_type', 'supplier_type','coa_id','section_type')->get();
@@ -111,10 +112,17 @@ class ServiceBillingAdjustmentController extends BaseController{
         $shipping_supplier = ShippingCompany::select('id', 'ship_company_name as name','payable_account_id',DB::raw("'4' as st"),DB::raw("CONCAT_WS('_',id,4) as sup_group"))->addSelect(DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ShippingCompany' as subject_type"))->get()->toArray();
         $export_forwarder = ExportForwarder::select('id', 'name','payable_account_id',DB::raw("'5' as st"),DB::raw("CONCAT_WS('_',id,5) as sup_group"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ExportForwarder' as subject_type"))->get()->toArray();
         $insurance_companies = InsuranceCompanyName::select('id', 'company_name as name','payable_account_id',DB::raw("'6' as st"),DB::raw("CONCAT_WS('_',id,6) as sup_group"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\InsuranceCompanyName' as subject_type"))->get()->toArray();
-
         $cnf_agents = CnfAgent::select('id','agent_name as name','payable_account_id',DB::raw("'8' as st"),DB::raw("CONCAT_WS('_',id,8) as sup_group"),DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\CnfAgent' as subject_type"))->get()->toArray();
         $SubContractSuppliers = SubContractSupplier::select('id', 'sup_name as name','payable_account_id', DB::raw("'10' as st"),
         DB::raw("CONCAT_WS('_',id,10) as sup_group"), DB::raw("'App\\\\Models\\\\Merch\\\\SubContractSupplier' as subject_type"))->get()->toArray();
+
+        //have to add more
+        // 7 => 'App\Models\Transport\TrVehicle', // no need to add as this is vehicle numbers available
+        // 11 => 'App\Models\PmsModels\FCLCustomer',
+        // 12 => 'App\Models\PmsModels\Utilities',
+        // 13 => 'App\Models\PmsModels\OfficeFactoryRentSupplier',
+        // 15 => 'App\Models\PmsModels\LicenseRenewalSupplier',
+
         $suppliers = array_merge($merchant_supplier,$shipping_supplier,$export_forwarder,$transport_suppliers,$insurance_companies,$pms_supplier,$cnf_agents,$SubContractSuppliers);
         // $data['cost_centers'] = DB::table('pms.cost_centres')
         //         ->pluck("name","id")

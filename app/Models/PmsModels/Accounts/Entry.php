@@ -4,7 +4,9 @@ namespace App\Models\PmsModels\Accounts;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Hr\Unit;
-
+use App\Models\PmsModels\SupplierLedgers;
+use App\Models\BillTracking\BillReceive;
+use App\Models\PmsModels\EmployeeLedger;
 class Entry extends Model
 {
 	protected $table = 'pms.entries';
@@ -63,6 +65,16 @@ class Entry extends Model
     public function unit()
     {
         return $this->belongsTo(Unit::class, 'unit_id', 'hr_unit_id');
+    }
+
+    public function supplierLedger()
+    {
+        return $this->belongsTo(SupplierLedgers::class, 'id', 'entry_id');
+    }
+
+    public function employeeLedger()
+    {
+        return $this->belongsTo(EmployeeLedger::class, 'id', 'entry_id');
     }
 
     public function items()

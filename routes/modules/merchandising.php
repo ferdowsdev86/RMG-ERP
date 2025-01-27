@@ -1258,6 +1258,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::post('sample-courier-approval', 'SampleCourierController@sacr_approval');
     Route::post('courier-document-to-hod', 'SampleCourierController@courier_document_to_hod');
     Route::get('get-buyer-orders/{id}', 'SampleCourierController@get_buyer_orders');
+    Route::get('get-buyer-orders/{id}/{v}', 'SampleCourierController@get_buyer_orders');
     Route::get('courier-document-view/{id}', 'SampleCourierController@courier_document_view');
     Route::post('courier-document-bill-submit', 'SampleCourierController@courier_document_bill_submit');
     Route::get('get-courier-countries/{id}', 'SampleCourierController@get_courier_countries');

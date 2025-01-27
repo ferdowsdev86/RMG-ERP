@@ -121,7 +121,8 @@ input::placeholder {
                                         <th>Order Code</th>
                                         <th>Way Bill Number</th>
                                         <th>Courier</th>
-                                        <th>Created At</th>
+                                        <th>Created by</th>
+                                        <th>Created at</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -138,8 +139,9 @@ input::placeholder {
                                         <td>{{ $ftc->buyer }}</td>
                                         <td>{{ $ftc->country }}</td>
                                         <td>{{ $ftc->order_details }}</td>
-                                        <td>{{ $ftc->way_bill_number }}</td>
+                                        <td class="text-center">{{ $ftc->way_bill_number }}</td>
                                         <td>{{ $ftc->courier }}</td>
+                                        <td class="text-center">{{ $ftc->created_by }} <br> ({{ $ftc->associate_id }})</td>
                                         <td class="text-center">{{ date('d-m-Y h:i A', strtotime($ftc->created_at)) }}</td>
                                         <td class="text-center">
                                             @if($ftc->status == 1 && $ftc->mca_status == 0)
@@ -155,7 +157,7 @@ input::placeholder {
                                 @endforeach
                                 @else 
                                     <tr class="text-center text-danger">
-                                        <th colspan="9">No data found</th>
+                                        <th colspan="11">No data found</th>
                                     </tr>
                                 @endif
                                 </tbody>
@@ -177,7 +179,7 @@ input::placeholder {
     <div class="modal-content">
         <div class="modal-header py-2 bg-lightblue align-items-center">
             <h3 class="modal-title font-weight-bold" id="courier_document_details_viewLabel">
-                <i class="fa fa-eye"></i> Courier Document View
+                <i class="fa fa-eye"></i> Courier Document View - 
             </h3>
             <i class="fa fa-times-circle text-danger close fa-2x cursor-pointer opacity-1" data-dismiss="modal" aria-label="Close"></i>
       </div>
@@ -367,6 +369,7 @@ $(document).on("click", ".courier-document-view", function(){
             var order_codes = 
                 "<tr class='text-center bg-aliceblue'>\
                     <th class='py-1' width='150'>Order Code</th>\
+                    <th class='py-1' width='150'>PO No</th>\
                     <th class='py-1'>Style</th>\
                     <th class='py-1' width='100'>Order Qty</th>\
                 </tr>";
@@ -375,6 +378,7 @@ $(document).on("click", ".courier-document-view", function(){
                 order_codes += 
                 '<tr>\
                     <td class="text-center">'+ this.order_code +'</td>\
+                    <td class="text-center">'+ (this.po_no ? this.po_no : '') +'</td>\
                     <td>'+ this.stl_no +'</td>\
                     <td class="text-center">'+ this.order_qty +'</td>\
                 </tr>';
@@ -385,12 +389,17 @@ $(document).on("click", ".courier-document-view", function(){
             order_codes += 
             '<tr>\
                 <td></td>\
+                <td></td>\
                 <td class="text-right font-weight-bold">Total</td>\
                 <td class="text-center font-weight-bold">'+ total_qty +'</td>\
             </tr>';
 
             var cont = 
             '<div class="form-group row">\
+                <div class="col-lg-6">Courier Date: '+ (rsp.courier_date ?? '') +'</div>\
+                <div class="col-lg-6 text-right">Way Bill Number: '+ (rsp.way_bill_number ?? '-') +'</div>\
+            </div>\
+            <div class="form-group row">\
                 <div class="col-lg-12">\
                     <table class="table table-bordered mb-0">\
                         <tr>\
@@ -409,9 +418,13 @@ $(document).on("click", ".courier-document-view", function(){
                             <td class="font-weight-bold bg-aliceblue" width="150">Destination</td>\
                             <td>'+ rsp.country +'</td>\
                         </tr>\
+                         <tr>\
+                            <td class="font-weight-bold bg-aliceblue">Buyer Bank/Branch</td>\
+                            <td>'+ (rsp.buyer_bank ? rsp.buyer_bank+', '+rsp.buyer_branch : '') +'</td>\
+                        </tr>\
                         <tr>\
-                            <td class="font-weight-bold bg-aliceblue" width="150">Way Bill Number</td>\
-                            <td>'+ (rsp.way_bill_number ?? '-') +'</td>\
+                            <td class="font-weight-bold bg-aliceblue">Payment Receive Bank/Branch</td>\
+                            <td>'+ (rsp.payment_receive_bank ? rsp.payment_receive_bank+', '+rsp.payment_receive_branch : '') +'</td>\
                         </tr>\
                         <tr>\
                             <td class="font-weight-bold bg-aliceblue">Buyer Address</td>\

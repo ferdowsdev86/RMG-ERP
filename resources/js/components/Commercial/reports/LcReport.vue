@@ -181,7 +181,7 @@
                                             <p>
                                                 {{ lc_des }}
                                             </p>
-                                            <p style="margin-top: 12mm; margin-left: 55mm;">{{ data.hs_code ?? '52113200' }}</p>
+                                            <p style="margin-top: 12mm; margin-left: 55mm;">{{ data.hs_code }}</p>
                                             <p style="margin-top: 6mm; margin-left: 5mm;">{{ data.irc_no }}</p>
                                         </div>
                                         <div style="flex: 0 0 50%; max-width: 50%;position: relative; width: 100%; padding-left: 15px; font-size: 10px; line-height: 12px;">
@@ -273,7 +273,7 @@
                                     </div>
                                     <div id="hs" style="display: flex; flex-wrap: wrap; margin-top: 12mm; margin-right: -15px; margin-left: -15px;">
                                         <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 55mm; font-size: 10px;">
-                                            {{ data.hs_code ?? '52113200' }}
+                                            {{ data.hs_code }}
                                         </div>
                                     </div>
 
@@ -294,10 +294,10 @@
                                                     {{ data.irc_no }}
                                                 </div>
                                                 <div style="flex: 0 0 33.33333333%; max-width: 23.33333333%; font-size: 9px;">
-                                                    {{ data.irc_no }}
+                                                    &nbsp;
                                                 </div>
                                                 <div style="flex: 0 0 33.33333333%; max-width: 33.33333333%; font-size: 9px;">
-                                                    {{ data.irc_no }}
+                                                    &nbsp;
                                                 </div>
                                             </div>
                                         </div>

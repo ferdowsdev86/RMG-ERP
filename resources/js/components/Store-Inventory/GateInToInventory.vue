@@ -346,7 +346,7 @@
                                                                         </p>
                                                                     </td>
                                                                     <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Leftover')).isVisible">
-                                                                        <a @click="getRollInfo(data, '3', 'leftover')" v-if="data.leftover.length > 0" class="hover-text-primary">
+                                                                        <a @click="getRollInfo(data, '3', 'leftover')" v-if="data.leftover.length > 0" class="hover-text-primary" :style="data.has_rejected ? 'color: red' : ''">
                                                                             {{ numberFormat(data.leftover, 2, '.', ',') }}
                                                                         </a>
                                                                         <p v-else>
@@ -638,6 +638,7 @@
                                                                             <button v-if="tab_active !== 'inventory'" class="btn btn-xs btn-outline-success btn-action" @click="(async ()=>{ await onClickMoveRoll('inventory', '1') })"><i class="las la-arrows-alt f-16"></i> Move to Inventory</button>
                                                                             <button v-if="tab_active !== 'stock'" class="btn btn-xs btn-outline-primary btn-action" @click="(async ()=>{ await onClickMoveRoll('stock', '2') })"><i class="las la-arrows-alt f-16"></i> Move to Stock</button>
                                                                             <button v-if="tab_active !== 'leftover'" class="btn btn-xs btn-outline-danger btn-action" @click="(async ()=>{ await onClickMoveRoll('leftover', '3') })"><i class="las la-arrows-alt f-16"></i> Move to LeftOver</button>
+                                                                            <button v-if="tab_active == 'leftover'" class="btn btn-xs btn-outline-danger btn-action" @click="(async ()=>{ await markAsReject() })"><i class="las la-ban f-16"></i> Mark As Reject</button>
                                                                         </div>
                                                                     </div>
                                                                 </td>
@@ -660,7 +661,7 @@
                                                                 <td>
                                                                     <input v-if="roll.id == null && viewType == 'edit'" type="text" class="form-control" v-model="roll.roll">
                                                                     <p v-else>
-                                                                        {{ roll.roll }}
+                                                                        {{ roll.roll }} <span v-if="parseInt(roll.is_rejected) == 1" class="mt-2 badge bg-danger">Rejected</span>
                                                                     </p>
                                                                 </td>
                                                                 <td>
@@ -1528,6 +1529,25 @@
 
                 // console.log(self.roll_info.data[stage])
                 $('.app-loader').hide();
+            },
+            markAsReject() {
+                if (confirm("Are you sure you want to reject the selected rolls?")) {
+                    let rollInfos = Object.assign({}, this.area_check[this.tab_active].data);
+
+                    http.post('/store_inventory/mark-as-reject', {
+                            params: rollInfos
+                        })
+                        .then(res => {
+                            // console.log(res)
+                            $.notify(res.data.message, res.data.status);
+                            $("#right_modal_common").modal('hide');
+                        })
+                        .catch(err => {
+                            if (err && err.response && err.response.data && err.response.data.message && err.response.data.status) {
+                                $.notify(err.response.data.message, err.response.data.status);
+                            }
+                        });
+                }
             },
             calculateRollTotal(stage){
                 let self = this;

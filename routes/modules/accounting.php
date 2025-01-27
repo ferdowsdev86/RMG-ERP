@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('supplier-aging-report', 'Pms\BillingMasterController@supplier_aging_report');
+    Route::get('supplier-aging-report1', 'Pms\Accounts\SupplierLedgerController@supplier_aging_report');
+    Route::get('get-supplier-aging-report', 'Pms\BillingMasterController@get_supplier_aging_report');
     Route::get('supplier-aging-report/get-info', 'Pms\BillingMasterController@supplier_aging_report_info');
     Route::get('get-bank-transactions', 'Pms\BillingMasterController@get_bank_transactions');
 

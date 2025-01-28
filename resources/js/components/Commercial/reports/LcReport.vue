@@ -135,7 +135,7 @@
                             </div>
                             
                         </div> -->
-                        <div class="rp-container" style="background-color: #333; font-family: Arial, Helvetica, sans-serif; height: 15in; padding-top: 38px;" id="printArea" v-if="data.bank.bank_id == 71"> <!-- Premire Bank -->
+                        <div class="rp-container" style="background-color: #333; font-family: Arial, Helvetica, sans-serif; height: 15in; padding-top: 38px;" id="printArea" v-if="data.lc_app_type == 0 && data.bank.bank_id == 71"> <!-- Premire Bank -->
                             <div class="rp-page rp-page-leagal" style="width: 8.5in; height: 13.5in; margin: 10px auto; background-color: white;">
                                 <div class="rp-page-content-area" style="width: 7.75in; margin: 0 auto; background-color: inherit;">
                                     
@@ -212,7 +212,7 @@
                             </div>
                             
                         </div>
-                        <div class="rp-container" style="background-color: #333; font-family: Arial, Helvetica, sans-serif; height: 14.5in; padding-top: 38px;" id="printArea" v-else-if="data.bank.bank_id == 72"> <!-- Midland Bank -->
+                        <div class="rp-container" style="background-color: #333; font-family: Arial, Helvetica, sans-serif; height: 14.5in; padding-top: 38px;" id="printArea" v-else-if="data.lc_app_type == 0 && data.bank.bank_id == 72"> <!-- Midland Bank -->
                             <div class="rp-page rp-page-leagal" style="width: 8.5in; height: 11.5in; margin: 10px auto; background-color: white;">
                                 <div class="rp-page-content-area" style="width: 7.75in; margin: 0 auto; background-color: inherit;">
                                     
@@ -355,7 +355,7 @@
                         </div>
                             
                         </div>
-                        <div class="report-lcaf-fixed" id="printArea" v-else-if="fields.lc_app_bank == 0">
+                        <div class="report-lcaf-fixed" id="printArea" v-else-if="data.lc_app_type == 0 && fields.lc_app_bank == 0">
                             <table class="table table-borderless branchAddress" style="margin-top: 34mm; margin-left: 5mm;">
                                 <tr>
                                     <th class="lcaf-th" style="font-size: 10px; font-weight: 900; text-transform: uppercase;">
@@ -516,7 +516,7 @@
                                 </tr>
                             </table>
                         </div>
-                        <div class="report-lcaf-fixed" id="printArea" v-else-if="fields.lc_app_bank == 1">
+                        <div class="report-lcaf-fixed" id="printArea" v-else-if="data.lc_app_type == 0 && fields.lc_app_bank == 1">
                             <table class="table table-borderless openersAddress" style="margin-top: 50mm; margin-left: 3mm;">
                                 <tr style="height: 20mm;">
                                     <th class="lcaf-th" style="font-size: 8px; line-height: 1; font-weight: 900; width: 100mm; vertical-align: baseline;">
@@ -596,7 +596,7 @@
                                 </tr>
                             </table>
                         </div>
-                        <div class="report-lcaf-fixed" id="printArea" v-else-if="fields.lc_app_bank == 2">
+                        <div class="report-lcaf-fixed" id="printArea" v-else-if="data.lc_app_type == 0 && fields.lc_app_bank == 2">
                             <table class="table table-borderless openersAddress" style="margin-top: 53mm; margin-left: 3mm; margin-bottom: 0;">
                                 <tr style="height: 23mm;">
                                     <th class="lcaf-th" style="font-size: 8px; line-height: 1; font-weight: 900; width: 80mm; vertical-align: baseline; padding-bottom: 0;">

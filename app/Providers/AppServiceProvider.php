@@ -13,6 +13,7 @@ use App\Models\MyProject\Menu\ProjectMenu;
 use App\View\Composers\PermissionComposer;
 use Illuminate\Pagination\LengthAwarePaginator;
 use App\Models\PmsModels\Accounts\Menu\AccountsMenu;
+use App\Packages\ActivityLog\ActivityLogger;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,7 +24,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        //
+        $this->app->bind('activitylog',function(){
+            return new ActivityLogger();
+        });
     }
 
     /**

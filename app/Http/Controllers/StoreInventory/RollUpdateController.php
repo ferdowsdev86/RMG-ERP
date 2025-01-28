@@ -1511,7 +1511,7 @@ class RollUpdateController extends Controller
     {
         $data['type'] = 'error';
         DB::beginTransaction();
-        // try {
+        try {
             $stInvData = [];
             $invInsert = [];
             $invUpdate = [];
@@ -1770,10 +1770,10 @@ class RollUpdateController extends Controller
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Successfully update stock';
-        // } catch (\Exception $e) {
-        //     DB::rollback();
-        //     $data["message"] = $e->getMessage();
-        // }
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data["message"] = $e->getMessage();
+        }
 
         return $data;
     }

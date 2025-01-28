@@ -163,6 +163,11 @@
             </ul>
         </li>
         @endif
+        @if($user->can('Accessories Inventory'))
+        <li class="@if($segment3 == 'accessories') active @endif">
+            <a href="{{ url('/store_inventory/final_inventory/accessories') }}"><i class="las la-boxes"></i> Accessories Inventory</a>
+        </li>
+        @endif
 
         @if(auth()->user()->canany(['Manage Store Issue','Create Store Issue','Store Issue List','Store Pending Issue']))
         <li class="menu-level @if($segment2 == 'store_inventory') active @endif">
@@ -433,11 +438,11 @@
                     <a href="{{ url('/store_inventory/final_inventory/fabric') }}"><i class="las la-boxes"></i> Fabric Inventory</a>
                 </li>
                 @endif
-                @if($user->can('Accessories Inventory'))
+                <!-- @if($user->can('Accessories Inventory'))
                 <li class="@if($segment3 == 'accessories') active @endif">
                     <a href="{{ url('/store_inventory/final_inventory/accessories') }}"><i class="las la-boxes"></i> Accessories Inventory</a>
                 </li>
-                @endif
+                @endif -->
 
             </ul>
         </li>

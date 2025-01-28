@@ -198,12 +198,9 @@
                 </ul>
             </li>
         @endif
-        <!-- @if(auth()->user()->canany(['Merchandising Approval'])) -->
-
-            <li class="{{ $segment2 == 'approval-section'?'active':'' }}">
-                <a href="{{ url('/merch/approval-section') }}" class="iq-waves-effect"><i class="las la-radiation-alt"></i><span>Approval Process</span></a>
-            </li>
-        <!-- @endif -->
+        <li class="{{ $segment2 == 'approval-section'?'active':'' }}">
+            <a href="{{ url('/merch/approval-section') }}" class="iq-waves-effect"><i class="las la-radiation-alt"></i><span>Approval Process</span></a>
+        </li>
         @if(auth()->user()->canany(['Manage TnA']))
 
             <li class="{{ $segment3 == 'builder?report_type=tna'?'active':'' }}">

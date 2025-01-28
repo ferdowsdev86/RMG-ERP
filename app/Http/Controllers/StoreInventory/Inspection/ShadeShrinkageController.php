@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\StoreInventory\Inspection;
 
+use TableActivityLog;
 use Exception;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
@@ -10,6 +11,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Models\StoreInventory\GateIn;
 use App\Packages\Pagination\Paginator;
 use Illuminate\Support\Facades\Storage;
 use App\Exceptions\UserDisplayableException;
@@ -1213,7 +1215,7 @@ class ShadeShrinkageController extends Controller
      */
     private function _rollExistsInInventory(Array $rolls) 
     {
-        return DB::table("mbm_store_inventory.st_inventory")->select('roll')->whereIn('roll', $rolls)->get()->pluck('roll')->roArray();
+        return DB::table("mbm_store_inventory.st_inventory")->select('roll')->whereIn('roll', $rolls)->get()->pluck('roll')->toArray();
     }
 
     public function saveShadeShrinkage(Request $request, $response = 'http')
@@ -1230,12 +1232,37 @@ class ShadeShrinkageController extends Controller
             }
 
             $rolls = array_values(array_diff($rolls, $alreadyBinnedRolls));
+
+            // dd($rolls);
             // $giIds = DB::table('mbm_store_inventory.fabric_color_rolls')->select('gi_id')->whereIn('roll_no', $rolls)->get()->pluck('gi_id')->unique()->toArray();
             // dd($giIds);
             
-            DB::table("mbm_store_inventory.gate_in as g")->leftJoin('mbm_store_inventory.fabric_color_rolls as r', 'r.gi_id', 'g.id')->whereIn('roll_no', $rolls)->update([
-                'shrinkage_sheet' => $request->shrinkage_sheet
-            ]);
+            $initialGateIn = DB::table("mbm_store_inventory.gate_in as g")
+                ->select("g.*")
+                ->leftJoin('mbm_store_inventory.fabric_color_rolls as r', 'r.gi_id', 'g.id')
+                ->whereIn('roll_no', $rolls)->get()->keyBy("id");
+
+            // dd($gateIn);
+            
+            DB::table("mbm_store_inventory.gate_in as g")
+                ->leftJoin('mbm_store_inventory.fabric_color_rolls as r', 'r.gi_id', 'g.id')
+                ->whereIn('roll_no', $rolls)
+                ->update([
+                    'shrinkage_sheet' => $request->shrinkage_sheet
+                ]);
+
+            $mutateGateIn = DB::table("mbm_store_inventory.gate_in as g")
+                ->select("g.*")
+                ->leftJoin('mbm_store_inventory.fabric_color_rolls as r', 'r.gi_id', 'g.id')
+                ->whereIn('roll_no', $rolls)->get()->keyBy("id");
+
+            TableActivityLog::createLog(GateIn::class, 'Gate In', 'Roll', $mutateGateIn, $initialGateIn);
+
+            $initialRolls = DB::table("mbm_store_inventory.fabric_color_rolls")
+                ->select("*")
+                ->whereIn('roll_no', $rolls)
+                ->get()
+                ->keyBy('id');
 
             $colors = material_color_by_id();
             // dd($colors);
@@ -1296,6 +1323,14 @@ class ShadeShrinkageController extends Controller
             }
 
             DB::commit();
+
+            $mutateRolls = DB::table("mbm_store_inventory.fabric_color_rolls")
+                ->select("*")
+                ->whereIn('roll_no', $rolls)
+                ->get()
+                ->keyBy('id');
+
+            TableActivityLog::createLog(FabricColorRoll::class, 'Roll', 'Roll', $mutateRolls, $initialRolls);
 
             if ($response == 'array') {
                 return DB::table('mbm_store_inventory.fabric_color_rolls')->select('gi_id as challan', 'roll_no', 'order_id', 'aw_clr_id', 'art_id')->whereIn('roll_no', $rolls)->get()->keyBy('roll_no')->toArray();

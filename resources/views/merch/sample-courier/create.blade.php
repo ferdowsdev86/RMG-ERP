@@ -97,11 +97,27 @@
                             <label class="custom-input-label">Destination <span class="text-danger">*</span></label>
                         </div>
                         <div class="col-lg-3">
-                            <input type="date" class="form-control" placeholder="Courier Date" name="courier_date" value="{{ $info ? $info->courier_date : '' }}">
+                            <input type="date" class="form-control" placeholder="Courier Date" name="courier_date" value="{{ $info ? $info->courier_date : '' }}" required>
                             <label class="custom-input-label">Courier Date <span class="text-danger">*</span></label>
                         </div>
                     </div>
+
                     <div class="form-group row mb-4">
+                        <div class="col-lg-3 d-flex align-items-center">
+                            <input type="checkbox" name="payment_receive_from_buyer" id="payment_receive_from_buyer" class="mr-2" {{ $info && $info->payment_receive_from_buyer ? 'checked' : '' }}>
+                            <label class="mb-0" for="payment_receive_from_buyer">Payment Receive from Buyer</label>
+                        </div>
+                        <div class="col-lg-3 payment_receive_from_buyer_toggle d-none">
+                            <select class="form-control w-100 req-tgl" name="payment_receive_channel_from_buyer" id="payment_receive_channel_from_buyer">
+                                <option value="">Select</option>
+                                <option value="1">Debit Note</option>
+                                <option value="2">Invoice</option>
+                            </select>
+                            <label class="custom-input-label">Payment Receive Channel from Buyer <span class="text-danger req-tgl d-none">*</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group row mb-4 payment_receive_from_buyer_toggle d-none">
                         <div class="col-lg-3">
                             <select class="form-control" name="buyer_bank_id" id="buyer_bank_id">
                                 <option value="">Select</option>
@@ -123,39 +139,25 @@
                         </div>
 
                         <div class="col-lg-3">
-                            <select class="form-control" name="payment_receive_bank_id" id="payment_receive_bank_id" required>
+                            <select class="form-control req-tgl" name="payment_receive_bank_id" id="payment_receive_bank_id">
                                 <option value="">Select</option>
                                 @foreach($banks as $pr_bank)
                                 <option value="{{ $pr_bank['id'] }}" @if($info && $info->payment_receive_bank_id == $pr_bank['id']) selected @endif>[{{ $pr_bank['short_code'] }}] {{ $pr_bank['bank_name'] }}</option>
                                 @endforeach
                             </select>
-                            <label class="custom-input-label">Payment Receive Bank <span class="text-danger">*</span></label>
+                            <label class="custom-input-label">Payment Receive Bank <span class="text-danger req-tgl d-none">*</span></label>
                         </div>
 
                         <div class="col-lg-3">
-                            <select class="form-control" name="payment_receive_bank_branch_id" id="payment_receive_bank_branch_id" required>
+                            <select class="form-control req-tgl" name="payment_receive_bank_branch_id" id="payment_receive_bank_branch_id">
                                 <option value="">Select</option>
                                 @foreach($branches as $pr_branch)
                                 <option value="{{ $pr_branch['id'] }}" @if($info && $info->payment_receive_bank_branch_id == $pr_branch['id']) selected @endif>[{{ $pr_branch['branch_code'] }}] {{ $pr_branch['branch_name'] }}</option>
                                 @endforeach
                             </select>
-                            <label class="custom-input-label">Payment Receive Bank Branch <span class="text-danger">*</span></label>
+                            <label class="custom-input-label">Payment Receive Bank Branch <span class="text-danger req-tgl d-none">*</span></label>
                         </div>
-                    </div>
-                    <div class="form-group row mb-4">
-                        <div class="col-lg-3">
-                            <input type="checkbox" name="payment_receive_from_buyer" id="payment_receive_from_buyer" {{ $info && $info->payment_receive_from_buyer ? 'checked' : '' }}>
-                            <label class="custom-input-label" for="payment_receive_from_buyer">Payment Receive from Buyer</label>
-                        </div>
-                        <div class="col-lg-3">
-                            <select class="form-control" name="payment_receive_channel_from_buyer" id="payment_receive_channel_from_buyer">
-                                <option value="">Select</option>
-                                <option value="1">Debit Note</option>
-                                <option value="2">Bank</option>
-                            </select>
-                            <label class="custom-input-label">Payment Receive Channel from Buyer</label>
-                        </div>
-                    </div>
+                    </div>                    
 
                     <div class="form-group row">
                         <div class="col-lg-12 pre-loader"></div>
@@ -701,5 +703,18 @@ function checked_value(){
         }
     });
 }
+
+$(document).on("click", "#payment_receive_from_buyer", function(){
+  if($(this).is(":checked")){
+    $(".payment_receive_from_buyer_toggle").removeClass('d-none');
+    $(".payment_receive_from_buyer_toggle").find('.select2').css('width', '100%');
+    $("span.req-tgl").removeClass('d-none');
+    $("select.req-tgl").prop("required", true);
+  } else {
+    $(".payment_receive_from_buyer_toggle").addClass('d-none');
+    $("span.req-tgl").addClass('d-none');
+    $("select.req-tgl").prop("required", false);
+  }
+});
 </script>
 @endpush

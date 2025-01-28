@@ -340,4 +340,127 @@ class SupplierLedgerController extends Controller
             return $this->backWithError($th->getMessage());
         }
     }
+
+    public function supplier_aging_report(){
+        $_30days = date('Y-m-d', strtotime('-30 days'));
+        $_30days1 = date('Y-m-d', strtotime('-31 days'));
+        $_60days = date('Y-m-d', strtotime('-60 days'));
+        $_60days1 = date('Y-m-d', strtotime('-61 days'));
+        $_90days = date('Y-m-d', strtotime('-90 days'));
+
+        $merch_supplier = MrSupplier::where('status', 1)->whereHas('supplierLedgers')->select('sup_id as id', 'sup_name as name', 'sup_code as code')->selectRaw("'1' AS supplier_type")->get()->toArray();
+        $pms_suppliers = Suppliers::where('status', 'Active')->whereHas('supplierLedgers')->select('id', 'name', 'code')->selectRaw("'2' AS supplier_type")->get()->toArray();            
+        $transport_supplier = TrSupplier::where('status', 1)->whereHas('supplierLedgers')->select('id', 'name', 'code')->selectRaw("'3' AS supplier_type")->get()->toArray();
+        $shipping_supplier = ShippingCompany::whereHas('supplierLedgers')->select('id', 'short_name as name', DB::raw("null as code"))->selectRaw("'4' AS supplier_type")->get()->toArray();
+        $export_forwarder = ExportForwarder::whereHas('supplierLedgers')->select('id', 'name', DB::raw("null as code"))->selectRaw("'5' AS supplier_type")->get()->toArray();
+        $insurance_company = InsuranceCompany::whereHas('supplierLedgers')->select('id', 'company_name as name', DB::raw("null as code"))->selectRaw("'6' AS supplier_type")->get()->toArray();
+        $vehicles = TrVehicle::whereHas('supplierLedgers')->select('id', 'vehicle_no as name', DB::raw("null as code"))->selectRaw("'7' AS supplier_type")->get()->toArray();
+        $cnf_agents = CnfAgent::whereHas('supplierLedgers')->select('id', 'agent_name as name', DB::raw("null as code"))->selectRaw("'8' AS supplier_type")->get()->toArray();
+        $buyers = MrBuyer::whereHas('supplierLedgers')->select('b_id as id', 'b_name as name', DB::raw("null as code"))->selectRaw("'9' AS supplier_type")->get()->toArray();
+        $sub_contract_suppliers = SubContractSupplier::whereHas('supplierLedgers')->select('id', 'sup_name as name', DB::raw("null as code"))->selectRaw("'10' AS supplier_type")->get()->toArray();
+        $fcl_customers = FCLCustomer::select('id', 'name', DB::raw("null as code"))->selectRaw("'11' AS supplier_type")->get()->toArray();
+        $utlity_bills = Utilities::whereHas('supplierLedgers')->select('id', 'name', DB::raw("meter_no as code"))->selectRaw("'12' AS supplier_type")->get()->toArray();
+        $office_factory_rent_suppliers = OfficeFactoryRentSupplier::whereHas('supplierLedgers')->select('id', 'name', DB::raw("null as code"))->selectRaw("'13' AS supplier_type")->get()->toArray();
+        $LicenseRenewalSupplier = LicenseRenewalSupplier::whereHas('supplierLedgers')->select('id', 'name', DB::raw("null as code"))->selectRaw("'15' AS supplier_type")->get()->toArray();
+        //return $utlity_bills;
+        $suppliers = array_merge($merch_supplier, $pms_suppliers, $transport_supplier,$insurance_company,$shipping_supplier,$export_forwarder,$vehicles,$cnf_agents+$buyers, $sub_contract_suppliers, $fcl_customers, $utlity_bills, $office_factory_rent_suppliers, $LicenseRenewalSupplier);
+
+        $unit_summary = DB::table('pms.supplier_ledgers as ldgr')
+        ->join('pms.entries as e', 'e.id', 'ldgr.entry_id')
+        ->join('hr_unit as unit', 'unit.hr_unit_id', 'e.unit_id')
+        ->select(
+            'unit.hr_unit_short_name as unit',
+            DB::raw("sum(ldgr.credit) as amount"),
+            DB::raw("sum(ldgr.debit) as pay_amount"),
+        )
+        ->orderBy('unit.hr_unit_name', 'asc')
+        ->groupBy('e.unit_id')
+        ->get();
+
+        $qry = DB::table('pms.supplier_ledgers as ldgr')
+        ->select(
+            'supplier_id',
+            'supplier_type',
+            DB::raw("sum(case when ldgr.date > '". $_30days ."' then ldgr.credit - ldgr.debit else 0 end) as due_30"),
+            DB::raw("sum(case when ldgr.date > '". $_60days ."' and ldgr.date < '". $_30days1."' then ldgr.credit - ldgr.debit else 0 end) as  due_60"),
+            DB::raw("sum(case when ldgr.date >= '". $_90days ."' and ldgr.date < '". $_60days1."' then ldgr.credit - ldgr.debit else 0 end) as due_90"),
+            DB::raw("sum(case when ldgr.date < '". $_90days ."' then ldgr.credit - ldgr.debit else 0 end) as due_120"),
+        )
+        ->whereNotNull('supplier_type')
+        ->where('supplier_type', '>', 0)
+        ->havingRaw('due_30 > 0')
+        ->orHavingRaw('due_60 > 0')
+        ->orHavingRaw('due_90 > 0')
+        ->orHavingRaw('due_120 > 0')
+        ->groupBy(['supplier_type', 'supplier_id'])
+        ->paginate(200);
+        $arr = [];
+        $total_due_30 = $total_due_60 = $total_due_90 = $total_due_gt_90 = $total_due = 0;
+        foreach($qry as $ftc){
+            $sup_info = "";
+            if ($ftc->supplier_type == "1") {
+                $sup_info = MrSupplier::select('sup_id as id', 'sup_name as name')->where('sup_id', $ftc->supplier_id)->first();
+            } elseif ($ftc->supplier_type == "3") {
+                $sup_info = TrSupplier::select('id', 'name')->find($ftc->supplier_id);
+            } elseif ($ftc->supplier_type == "4") {
+                $sup_info = ShippingCompany::select('id', 'short_name as name')->find($ftc->supplier_id);
+            } elseif ($ftc->supplier_type == "5") {
+                $sup_info = ExportForwarder::select('id', 'name')->find($ftc->supplier_id);
+            } elseif ($ftc->supplier_type == "6") {
+                $sup_info = InsuranceCompany::select('id', 'company_name as name')->find($ftc->supplier_id);
+            } elseif ($ftc->supplier_type == "7") {
+                $sup_info = TrVehicle::select('id', 'vehicle_no as name')->find($ftc->supplier_id);
+            } elseif ($ftc->supplier_type == "8") {
+                $sup_info = CnfAgent::select('id', 'agent_name as name')->find($ftc->supplier_id);
+            } elseif ($ftc->supplier_type == "9") {
+                $sup_info = MrBuyer::select('b_id as id', 'b_name as name')->where('b_id', $ftc->supplier_id)->first();
+            } elseif ($ftc->supplier_type == "10") {
+                $sup_info = SubContractSupplier::select('id', 'sup_name as name')->find($ftc->supplier_id);
+            } elseif ($ftc->supplier_type == "11") {
+                $sup_info = FCLCustomer::select('id', 'name', 'opening_balance')->find($ftc->supplier_id);
+                $supplier_ob = $sup_info ? $sup_info->opening_balance : 0;
+            } elseif ($ftc->supplier_type == "12") {
+                $sup_info = Utilities::select('id', 'name')->find($ftc->supplier_id);
+            } elseif ($ftc->supplier_type == "13") {
+                $sup_info = OfficeFactoryRentSupplier::select('id', 'name')->find($ftc->supplier_id);
+            } elseif ($ftc->supplier_type == "15") {
+                $sup_info = LicenseRenewalSupplier::select('id', 'name')->find($ftc->supplier_id);
+            } else {
+                $sup_info = Suppliers::find($ftc->supplier_id);
+            }
+
+            $total_due_30 += $ftc->due_30 > 0 ? $ftc->due_30 : 0;
+            $total_due_60 += $ftc->due_60 > 0 ? $ftc->due_60 : 0;
+            $total_due_90 += $ftc->due_90 > 0 ? $ftc->due_90 : 0;
+            $total_due_gt_90 += $ftc->due_120 > 0 ? $ftc->due_120 : 0;
+            $total_due += ($ftc->due_30 > 0 ? $ftc->due_30 : 0) + ($ftc->due_60 > 0 ? $ftc->due_60 : 0) + ($ftc->due_90 > 0 ? $ftc->due_90 : 0) + ($ftc->due_120 > 0 ? $ftc->due_120 : 0);
+
+            $arr[] = [
+                "name"      => $sup_info ? $sup_info->name : '',
+                "id"        => $ftc->supplier_id,
+                "type"      => $ftc->supplier_type,
+                "total"     => number_format(($ftc->due_30 > 0 ? $ftc->due_30 : 0) + ($ftc->due_60 > 0 ? $ftc->due_60 : 0) + ($ftc->due_90 > 0 ? $ftc->due_90 : 0) + ($ftc->due_120 > 0 ? $ftc->due_120 : 0), 0),
+                "due_30"    => $ftc->due_30 > 0 ? number_format($ftc->due_30, 0) : 0,
+                "due_60"    => $ftc->due_60 > 0 ? number_format($ftc->due_60, 0) : 0,
+                "due_90"    => $ftc->due_90 > 0 ? number_format($ftc->due_90, 0) : 0,
+                "due_120"   => $ftc->due_120 > 0 ? number_format($ftc->due_120, 0) : 0,
+            ];
+        }
+        $data['total'] = [
+            'total_due' => number_format($total_due),
+            'due_30' => number_format($total_due_30),
+            'due_60' => number_format($total_due_60),
+            'due_90' => number_format($total_due_90),
+            'due_120' => number_format($total_due_gt_90),
+        ];
+        $data['suppliers'] = $arr;
+        $data['unit_summary'] = $unit_summary;
+        $data['unit_summary_total'] = $unit_summary->sum('amount');
+        $data['supplier_data'] = $suppliers;
+        if(request()->has('nk') && request()->nk == 1){
+            return $data;
+        }
+        
+        return view('accounting.backend.pages.reports.supplier-aging-report', $data);
+    }
 }

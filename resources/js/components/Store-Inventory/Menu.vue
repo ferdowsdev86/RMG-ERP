@@ -119,6 +119,9 @@
                     </li>
                 </ul>
             </li>
+            <li v-if="canAny(['Accessories Inventory'])" :class="{ active: isActive('accessories') }">
+                <a :href="`${url}/store_inventory/final_inventory/accessories`"><i class="las la-boxes"></i> Accessories Inventory</a>
+            </li>
             <li v-if="canAny(['Manage Store Issue','Create Store Issue','Store Issue List','Store Pending Issue', 'Store Inventory Relaxation'])" class="menu-level" :class="{ active: isActive(['store-issue', 'store-issue-pending', 'relaxation', 'issue-pending']) }">
                 <a href="#store_inventory_issue"
                     @click.prevent="toggleCollapse('store_inventory_issue')" 
@@ -282,11 +285,11 @@
                             <i class="las la-boxes"></i> Fabric Inventory
                         </a>
                     </li>
-                    <li v-if="canAny(['Accessories Inventory'])" :class="{ active: isActive('accessories') }">
+                    <!-- <li v-if="canAny(['Accessories Inventory'])" :class="{ active: isActive('accessories') }">
                         <a class="iq-waves-effect" :href="`${url}/store_inventory/final_inventory/accessories`">
                             <i class="las la-boxes"></i> Accessories Inventory
                         </a>
-                    </li>
+                    </li> -->
                 </ul>
             </li>
             <li v-if="canAny(['Direct Inventory Receive'])" class="menu-level" :class="{ active: isActive(['material-receives', 'material-stocks', 'machinary-receives']) }">

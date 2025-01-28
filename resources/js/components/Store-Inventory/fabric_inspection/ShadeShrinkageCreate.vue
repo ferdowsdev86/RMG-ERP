@@ -1981,6 +1981,12 @@
                     } else {
                         shrinkage_group = Object.values(this.shrinkage_group).filter(stage => stage.stage == "many");
                     }
+
+                    if(this.inspection_data.length > 0 && this.inspection_data[0].b_id == '68' && this.shrinkage_sheet == '1'){
+                        this.shrinkage_group = Object.values(this.shrinkage_group_data).filter(stage => stage.buyer_id == "68");
+                    } else {
+                        this.shrinkage_group = Object.values(this.shrinkage_group_data).filter(stage => stage.buyer_id == "0");
+                    }
                     // console.log(shrinkage_group)
                     // console.log(shrinkage_group);
                     /*if(this.item.b_id == '68' && this.item.shrinkage_sheet == '1'){
@@ -2033,9 +2039,10 @@
 
             },
             filterShrinkageGroup(type) {
+                console.log(this.shrinkage_sheet);
                 if(this.inspection_data.length > 0 && this.inspection_data[0].b_id == '68' && this.shrinkage_sheet == '1'){
                     this.shrinkage_group = Object.values(this.shrinkage_group_data).filter(stage => stage.buyer_id == "68");
-                }else{
+                } else {
                     this.shrinkage_group = Object.values(this.shrinkage_group_data).filter(stage => stage.buyer_id == "0");
                 }
                 if(type == 'change'){

@@ -243,6 +243,7 @@ return [
         'BnConvert'  => App\Helpers\BnConvert::class,
         'Excel' => Maatwebsite\Excel\Facades\Excel::class,
         'PDF' => Barryvdh\DomPDF\Facade::class,
+        'ActivityLog' => App\Packages\ActivityLog\ActivityLoggerFacade::class,
     ],
 
     'log' => 'daily',

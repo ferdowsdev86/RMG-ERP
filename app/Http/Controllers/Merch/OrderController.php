@@ -2144,11 +2144,31 @@ class OrderController extends Controller
             
             // pi
             $getPiData = DB::table('cm_pi_details as pd')
-                ->select('pd.pi_qty', 'pd.pi_value', 'pd.mr_order_bom_costing_booking_id as bom_id', 'pd.consumption', 'pm.pi_no', 'pm.id', 'pm.ref_pi_id')
+                ->select('pd.id as pi_details_id', 'pd.pi_qty', 'pd.pi_value', 'pd.mr_order_bom_costing_booking_id as bom_id', 'pd.consumption', 'pd.uom', 'pm.pi_no', 'pm.id', 'pm.ref_pi_id')
                 ->leftJoin('cm_pi_master as pm', 'pd.pi_id', 'pm.id')
                 ->where('pd.order_id', $id)
                 ->where('pd.pi_value', '>', 0)
                 ->get();
+            $getConePi = collect($getPiData)->where('uom', 8)->pluck('pi_details_id')->unique(); // 8 for cone
+            $getConePiDetails = [];
+            if(count($getConePi) > 0){
+                $getDetails = DB::table('cm_pi_size_details as psd')
+                    ->select('psd.cm_pi_details_id', 'tc.length', 'psd.pi_price', 'pd.mr_order_bom_costing_booking_id as bom_id', 'psd.pi_unit_consumption as consumption', 'psd.pi_qty', DB::raw('psd.pi_price / tc.length as unit_price'), DB::raw('(psd.pi_price / tc.length) * psd.pi_unit_consumption as t_price'))
+                    ->leftJoin('cm_pi_details as pd', 'psd.cm_pi_details_id', 'pd.id')
+                    ->leftJoin('mr_tex_count as tc', 'psd.tex_id', 'tc.id')
+                    ->whereIn('psd.cm_pi_details_id', $getConePi)
+                    ->get();
+                
+                $getConePiDetails = collect($getDetails)->groupBy('bom_id', true)
+                    ->map(function($q, $bomKey){
+                        $p = (object)[];
+                        return [
+                            'unit_price' => collect($q)->sum('unit_price')??0,
+                            'total_price' => collect($q)->sum('t_price')??0,
+                        ];
+                    });
+
+            }
             $piRefId = collect($getPiData)->pluck('ref_pi_id')->unique()->filter()->values();
             if(count($piRefId) > 0){
                 $getPiData = collect($getPiData)->whereNotIn('id', $piRefId)->all();
@@ -2173,7 +2193,7 @@ class OrderController extends Controller
             $materialColor = collect(material_color_by_id());
 
             if ($poBomNCosting != null) {
-                $poBomNCosting = $poBomNCosting->map(function ($item) use ($order, $materialCategory, $catItem, $supplier, $article, $materialColor, $getPI) {
+                $poBomNCosting = $poBomNCosting->map(function ($item) use ($order, $materialCategory, $catItem, $supplier, $article, $materialColor, $getPI, $getConePiDetails) {
                     $q = collect($item)->toArray();
                     $q["mcat_id"] = $materialCategory[$q["mr_material_category_mcat_id"]]
                         ->mcat_id ?? "0";
@@ -2221,6 +2241,15 @@ class OrderController extends Controller
                                 $q['pi_total_price'] = number_format($q['pi_unit_price']*$q['pi_consumption'], 4, '.', '')??0;
                             }else{
                                 $q['pi_total_price'] = number_format($q['pi_unit_price'], 4, '.', '')??0;
+                            }
+                            if((int)collect($getPI[$q['id']])->pluck('uom')->first() == 16){
+                                $q['pi_total_price'] = number_format($q['pi_unit_price']/144, 4, '.', '')??0;
+                            }
+                            if((int)collect($getPI[$q['id']])->pluck('uom')->first() == 8){
+                                if(isset($getConePiDetails[$q['id']])){
+                                    $q['pi_unit_price'] = number_format($getConePiDetails[$q['id']]['unit_price']??0, 4, '.', '')??0;
+                                    $q['pi_total_price'] = number_format($getConePiDetails[$q['id']]['total_price']??0, 4, '.', '')??0;
+                                }
                             }
                         }
                     }
@@ -3163,6 +3192,11 @@ class OrderController extends Controller
                 }
                 PurchaseOrder::whereIn('po_id', $request->order_info['po_ids'])
                     ->update(['mr_order_entry_order_id' => $request->order_info['order_id']]);
+                // ovs buyer order delivery date = po delivery date
+                if($request->order_info['mr_buyer_b_id'] == 51){
+                    PurchaseOrder::whereIn('po_id', $request->order_info['po_ids'])
+                    ->update(['po_ex_fty' => $request->order_info['order_delivery_date']]);
+                }
             }
             
             // check remainingLiability
@@ -3226,6 +3260,12 @@ class OrderController extends Controller
                             }
                             PurchaseOrder::whereIn('po_id', $bucket['po_ids'])
                                 ->update(['mr_order_entry_order_id' => $ordId]);
+
+                            // ovs buyer order delivery date = po delivery date
+                            if($request->order_info['mr_buyer_b_id'] == 51){
+                                PurchaseOrder::whereIn('po_id', $bucket['po_ids'])
+                                    ->update(['po_ex_fty' => $childOrder['order_delivery_date']]);
+                            }
                         }
                         $remaing_info[] = [
                             'order_id' => $childOrder['order_id'],
@@ -3626,6 +3666,7 @@ class OrderController extends Controller
             $data['order_id'] = $orderId;
             $data['order_code'] = $order->order_code;
             $data['pcd'] = $order->pcd;
+            $data['order_delivery_date'] = $order->order_delivery_date;
         } catch (\Exception $e) {
             $bug = $e->getMessage();
             $data["message"] = $bug;

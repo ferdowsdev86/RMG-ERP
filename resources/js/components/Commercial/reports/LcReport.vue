@@ -135,13 +135,13 @@
                             </div>
                             
                         </div> -->
-                        <div class="rp-container" style="background-color: #333; font-family: Arial, Helvetica, sans-serif; height: 15in; padding-top: 38px;" id="printArea" v-if="data.bank.bank_id == 71">
+                        <div class="rp-container" style="background-color: #333; font-family: Arial, Helvetica, sans-serif; height: 15in; padding-top: 38px;" id="printArea" v-if="data.bank.bank_id == 71"> <!-- Premire Bank -->
                             <div class="rp-page rp-page-leagal" style="width: 8.5in; height: 13.5in; margin: 10px auto; background-color: white;">
                                 <div class="rp-page-content-area" style="width: 7.75in; margin: 0 auto; background-color: inherit;">
                                     
                                     <div 
                                         class="responsive-section" 
-                                        :style="`padding-top: ${premier_bank_form === '21.4mm' ? '38mm' : '36mm'}`"
+                                        :style="`padding-top: ${premier_bank_form === '21.4mm' ? '38mm' : '37mm'}`"
                                     >
                                         <div class="content" style="flex: 0 0 66.6667%; max-width: 66.6667%; padding: 0 15mm; font-size: 10px;">
                                             <span style="font-size: 10px; line-height: 12px; font-weight: 900; text-transform: uppercase;">
@@ -157,7 +157,7 @@
                                             &nbsp;
                                         </div>
                                     </div>
-                                    <div style="display: flex; flex-wrap: wrap; margin-top: 12mm; margin-right: -15px; margin-left: -15px;">
+                                    <div style="display: flex; flex-wrap: wrap; margin-top: 8mm; margin-right: -15px; margin-left: -15px;">
                                         <div style="padding-right: 0; flex: 0 0 50%; max-width: 50%; position: relative; width: 100%; padding-left: 15mm; font-size: 10px; line-height: 12px;">
                                             {{ data.unit.hr_unit_name }}
                                             <br />
@@ -170,15 +170,19 @@
                                     </div>
                                     <div style="display: flex; flex-wrap: wrap; margin-right: -15px; margin-left: -15px;">
                                         <div style="flex: 0 0 66.66666667%; max-width: 66.66666667%; position: relative; width: 100%; padding-right: 15px; padding-left: 15px;"></div>
-                                        <div style="flex: 0 0 33.33333333%; max-width: 33.33333333%; position: relative; width: 100%; padding-top: 8mm; padding-right: 15px; padding-left: 80px; font-size: 10px;">
+                                        <div style="flex: 0 0 33.33333333%; max-width: 33.33333333%; position: relative; width: 100%; padding-top: 5mm; padding-right: 15px; padding-left: 80px; font-size: 10px;">
                                             US$ {{ data.total_amend_amount }}
                                         </div>
                                     </div>
                                     <div style="display: flex; flex-wrap: wrap; margin-top: 0.1in; margin-right: -15px; margin-left: -15px;">
                                      
                                         <textarea class="form-control" style="padding-right: 0; flex: 0 0 50%; max-width: 50%;position: relative; width: 100%; padding-top: 6mm; padding-left: 15mm; line-height: 12px;" v-if="editButton" v-model="lc_des">{{ lc_des }}</textarea>
-                                        <div v-else style="padding-right: 0; flex: 0 0 50%; max-width: 50%;position: relative; width: 100%; padding-top: 6mm; padding-left: 15mm; line-height: 12px; border: 1px solid red; height: 73px;" :style="`font-size: ${lc_des.length <= 196 ? '10px' : '9px'}`" ref="lc_description">
-                                            {{ lc_des }}
+                                        <div v-else style="padding-right: 0; flex: 0 0 50%; max-width: 50%;position: relative; width: 100%; padding-top: 6mm; padding-left: 15mm; line-height: 12px; height: 73px;" :style="`font-size: ${lc_des.length <= 196 ? '10px' : '9px'}`" ref="lc_description">
+                                            <p>
+                                                {{ lc_des }}
+                                            </p>
+                                            <p style="margin-top: 12mm; margin-left: 55mm;">{{ data.hs_code }}</p>
+                                            <p style="margin-top: 6mm; margin-left: 5mm;">{{ data.irc_no }}</p>
                                         </div>
                                         <div style="flex: 0 0 50%; max-width: 50%;position: relative; width: 100%; padding-left: 15px; font-size: 10px; line-height: 12px;">
                                             <div style="padding-left: 15mm; margin-top: 3mm; font-size: 10px;">
@@ -208,20 +212,20 @@
                             </div>
                             
                         </div>
-                        <div class="rp-container" style="background-color: #333; font-family: Arial, Helvetica, sans-serif; height: 15in; padding-top: 38px;" id="printArea" v-else-if="data.bank.bank_id == 72">
-                            <div class="rp-page rp-page-leagal" style="width: 8.5in; height: 13.5in; margin: 10px auto; background-color: white;">
+                        <div class="rp-container" style="background-color: #333; font-family: Arial, Helvetica, sans-serif; height: 14.5in; padding-top: 38px;" id="printArea" v-else-if="data.bank.bank_id == 72"> <!-- Midland Bank -->
+                            <div class="rp-page rp-page-leagal" style="width: 8.5in; height: 11.5in; margin: 10px auto; background-color: white;">
                                 <div class="rp-page-content-area" style="width: 7.75in; margin: 0 auto; background-color: inherit;">
                                     
                                     <div 
                                         class="responsive-section" 
-                                        style="padding-top: 34mm"
+                                        style="padding-top: 25mm"
                                     >
-                                        <div class="content" style="flex: 0 0 66.6667%; max-width: 66.6667%; padding: 0 15mm; font-size: 10px;">
+                                        <div class="content" style="flex: 0 0 66.6667%; max-width: 71.6667%; padding-left: 30mm; font-size: 10px;">
                                             <span style="font-size: 10px; line-height: 12px; font-weight: 900; text-transform: uppercase;">
                                                 <div style="font-size: 10px;">
-                                                    {{ data.bank.bank_name }}
-                                                    <br />
-                                                    {{ data.branch ? `${data.branch.branch_name} branch, ` : '' }}
+                                                    <!-- {{ data.bank.bank_name }}
+                                                    <br /> -->
+                                                    {{ data.branch ? `${data.branch.branch_name} branch, ` : '' }}<br />
                                                     {{ data.branch?.address || '' }}
                                                 </div>
                                             </span>
@@ -231,94 +235,121 @@
                                         </div>
                                     </div>
 
-                                    <div style="display: flex; flex-wrap: wrap; margin-top: 10mm; margin-right: -15px; margin-left: -15px;">
-                                        <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 17mm; font-size: 10px;">
+                                    <div style="display: flex; flex-wrap: wrap; margin-top: 32mm; margin-right: -15px; margin-left: -15px;">
+                                        <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 34mm; font-size: 10px;">
                                             {{ data.supplier.sup_name }} <br />
                                             {{ data.supplier_address }}
                                         </div>
                                     </div>
 
-                                    <div style="display: flex; flex-wrap: wrap; margin-top: 10mm; margin-right: -15px; margin-left: -15px;">
-                                        <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 17mm; font-size: 10px;">
+                                    <div style="display: flex; flex-wrap: wrap; margin-top: 4mm; margin-right: -15px; margin-left: -15px;">
+                                        <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 34mm; font-size: 10px;">
                                             {{ data.unit.hr_unit_name }}
                                             <br />
                                             {{ data.unit.hr_unit_address }}
                                         </div>
                                     </div>
 
-                                    <div style="display: flex; flex-wrap: wrap; margin-top: 12mm; margin-right: -15px; margin-left: -15px;">
-                                        <div style="padding-right: 0; flex: 0 0 50%; max-width: 50%; position: relative; width: 100%; padding-left: 15mm; font-size: 10px; line-height: 12px;">
-                                            <div style="display: flex; flex-wrap: wrap; margin-top: 12mm; margin-right: -15px; margin-left: -15px;">
-                                                <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 17mm; font-size: 10px;">
+                                    <div style="display: flex; flex-wrap: wrap; margin-right: -15px; margin-left: -15px;">
+                                        <div style="padding-right: 0; flex: 0 0 25%; max-width: 25%; position: relative; width: 100%; padding-left: 21mm; font-size: 10px; line-height: 12px;">
+                                            <div style="display: flex; flex-wrap: wrap; margin-top: 5mm; margin-right: -15px; margin-left: -15px;">
+                                                <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-left: 21mm; font-size: 10px;">
                                                     US$ {{ data.total_amend_amount }}
                                                 </div>
                                             </div>
                                         </div>
-                                        <div style="flex: 0 0 50%; max-width: 50%; position: relative; width: 100%; padding-right: 0.7in; padding-left: 45px; font-size: 10px; line-height: 12px;">
-                                            <div style="display: flex; flex-wrap: wrap; margin-top: 12mm; margin-right: -15px; margin-left: -15px;">
-                                                <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 17mm; font-size: 10px;">
+                                        <div style="flex: 0 0 50%; max-width: 25%; position: relative; width: 100%; font-size: 10px; line-height: 12px;">
+                                            <div style="display: flex; flex-wrap: wrap; margin-top: 5mm; margin-right: -15px; margin-left: -15px;">
+                                                <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 22mm; font-size: 10px;">
                                                     US$ {{ data.amount_word }}
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                    <div style="display: flex; flex-wrap: wrap; margin-top: 10mm; margin-right: -15px; margin-left: -15px;">
-                                        <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 17mm; font-size: 10px;">
+                                    <div id="des" style="display: flex; flex-wrap: wrap; margin-top: 4mm; margin-right: -15px; margin-left: -15px;">
+                                        <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 34mm; padding-right: 34mm; font-size: 9px;">
                                             {{ lc_des }}
                                         </div>
                                     </div>
-                                    <div style="display: flex; flex-wrap: wrap; margin-top: 10mm; margin-right: -15px; margin-left: -15px;">
-                                        <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 17mm; font-size: 10px;">
+                                    <div id="hs" style="display: flex; flex-wrap: wrap; margin-top: 12mm; margin-right: -15px; margin-left: -15px;">
+                                        <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 55mm; font-size: 10px;">
                                             {{ data.hs_code }}
+                                        </div>
                                     </div>
-                                    <div style="display: flex; flex-wrap: wrap; margin-top: 12mm; margin-right: -15px; margin-left: -15px;">
+
+                                    <div style="display: flex; flex-wrap: wrap; margin-top: 3.5mm; margin-right: -15px; margin-left: -15px;">
+                                        <div style="flex: 0 0 50%; max-width: 50%; position: relative; padding-right: 15px; padding-left: 0px;">
+                                            <div style="display: flex; flex-wrap: wrap; margin-right: -15px; margin-left: -15px;">
+                                                <div style="flex: 0 0 50%; max-width: 50%; position: relative; padding-right: 15px; padding-left: 40mm; font-size: 10px;">
+                                                    {{ fields.to_address ? fields.to_address : data.to_address }}
+                                                </div>
+                                                <div style="flex: 0 0 50%; max-width: 50%; position: relative; padding-right: 15px; padding-left: 15px;">
+                                                    &nbsp;
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div style="flex: 0 0 50%; max-width: 50%; position: relative; padding-right: 15px; padding-left: 15px; margin-top: 0mm;">
+                                            <div style="display: flex; flex-wrap: wrap; margin-right: -15px; margin-left: -15px;">
+                                                <div style="flex: 0 0 33.33333333%; max-width: 25.33333333%; font-size: 9px; margin-left: 8mm;">
+                                                    {{ data.irc_no }}
+                                                </div>
+                                                <div style="flex: 0 0 33.33333333%; max-width: 23.33333333%; font-size: 9px;">
+                                                    &nbsp;
+                                                </div>
+                                                <div style="flex: 0 0 33.33333333%; max-width: 33.33333333%; font-size: 9px;">
+                                                    &nbsp;
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div style="display: flex; flex-wrap: wrap; margin-top: 9mm; margin-right: -15px; margin-left: -15px;">
+                                        <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 52mm; font-size: 10px;">
+                                            <span>Any seaport/ airport, chaina </span>
+                                        </div>
+                                    </div>
+
+                                    <div style="display: flex; flex-wrap: wrap; margin-top: 10mm; margin-right: -15px; margin-left: -15px;">
                                         <div style="padding-right: 0; flex: 0 0 50%; max-width: 50%; position: relative; width: 100%; padding-left: 15mm; font-size: 10px; line-height: 12px;">
                                             <div style="display: flex; flex-wrap: wrap; margin-top: 12mm; margin-right: -15px; margin-left: -15px;">
-                                                <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 17mm; font-size: 10px;">
-                                                    {{ fields.to_address ? fields.to_address : data.to_address }}
+                                                <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 30mm; font-size: 10px;">
+                                                    2025-02-04
                                                 </div>
                                             </div>
                                         </div>
                                         <div style="flex: 0 0 50%; max-width: 50%; position: relative; width: 100%; padding-right: 0.7in; padding-left: 45px; font-size: 10px; line-height: 12px;">
                                             <div style="display: flex; flex-wrap: wrap; margin-top: 12mm; margin-right: -15px; margin-left: -15px;">
-                                                <div class="col-md-4">{{ data.irc_no }}</div>
-                                                <div class="col-md-4"></div>
-                                                <div class="col-md-4"></div>
+                                                <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 30mm; font-size: 10px;">
+                                                    2025-02-04
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
 
-                                    <div style="display: flex; flex-wrap: wrap; margin-top: 20mm; margin-right: -15px; margin-left: -15px;">
-                                        <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 17mm; font-size: 10px;">
-                                            <span>Any seaport/ airport, chaina </span>
-                                        </div>
-                                    </div>
-
-                                    <div style="display: flex; flex-wrap: wrap; margin-top: 12mm; margin-right: -15px; margin-left: -15px;">
+                                    <div style="display: flex; flex-wrap: wrap; margin-top: 4.5mm; margin-right: -15px; margin-left: -15px;">
                                         <div style="padding-right: 0; flex: 0 0 50%; max-width: 50%; position: relative; width: 100%; padding-left: 15mm; font-size: 10px; line-height: 12px;">
-                                            <div style="display: flex; flex-wrap: wrap; margin-top: 12mm; margin-right: -15px; margin-left: -15px;">
-                                                <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 17mm; font-size: 10px;">
+                                            <div style="display: flex; flex-wrap: wrap; margin-right: -15px; margin-left: -15px;">
+                                                <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 25mm; font-size: 10px;">
                                                     {{ data.btb_info.marine_cover_no }} {{ data.btb_info.marine_cover_date }}
                                                 </div>
                                             </div>
                                         </div>
                                         <div style="flex: 0 0 50%; max-width: 50%; position: relative; width: 100%; padding-right: 0.7in; padding-left: 45px; font-size: 10px; line-height: 12px;">
-                                            <div style="display: flex; flex-wrap: wrap; margin-top: 12mm; margin-right: -15px; margin-left: -15px;">
-                                                <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 17mm; font-size: 10px;">
+                                            <div style="display: flex; flex-wrap: wrap; margin-right: -15px; margin-left: -15px;">
+                                                <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 6mm; font-size: 8px; line-height: 9px;">
                                                     {{ data.insurance_company }} <br />
-                                                    {{ data.insurance_branch_name }} <br />
+                                                    {{ data.insurance_branch_name }},
                                                     {{ data.insurance_company_address }}
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                     
-                                    <div style="display: flex; flex-wrap: wrap; margin-top: 20mm; margin-right: -15px; margin-left: -15px;">
-                                        <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 17mm; font-size: 10px;">
+                                    <div style="display: flex; flex-wrap: wrap; margin-top: 80mm; margin-right: -15px; margin-left: -15px;">
+                                        <div style="flex: 0 0 100%; max-width: 100%;position: relative; width: 100%; padding-right: 15px; padding-left: 39mm; font-size: 10px;">
                                             {{ data.file_no }}/{{ data.buyer }}/{{ data.supplier.sup_name }}
                                         </div>
                                     </div>
-                                </div>
                                 
                             </div>
                         </div>

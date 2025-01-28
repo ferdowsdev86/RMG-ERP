@@ -753,6 +753,10 @@ class GateIn2InventoryController extends Controller
 
                 $s = $s->get()->keyBy('grp_key');
 
+                $rejectedRolls = DB::table('mbm_store_inventory.st_inventory as si')->select(DB::raw("CONCAT_WS('-', si.order_id, si.clr_id, si.art_id) AS grp_key"))->where('si.roll_stage', 4)->groupBy('grp_key')->get()->keyBy('grp_key');
+
+                // dd($rejectedRolls);
+
                 $query = DB::table('mbm_store_inventory.st_inventory as si')
                     ->join('mbm_store_inventory.gate_in as gi', 'si.gate_in_id', '=', 'gi.id')
                     ->selectRaw("
@@ -770,6 +774,7 @@ class GateIn2InventoryController extends Controller
                             ");
 
                 $minRcvDateOfStockItems = $query->get()->keyBy('grp_key');
+                // dd($minRcvDateOfStockItems);
 
                 $challanNPackages = DB::table('mbm_store_inventory.st_inventory as si')
                     ->join('mbm_store_inventory.gate_in as gi', 'si.gate_in_id', '=', 'gi.id')
@@ -842,9 +847,10 @@ class GateIn2InventoryController extends Controller
                 });
 
                 // dd($_data);
+                // dd($s);
 
                 $serial = 1;
-                $data = collect($_data)->map(function ($item) use ($buyers, $units, &$s, &$serial, $colors, $maxDate, $supplier) {
+                $data = collect($_data)->map(function ($item) use ($buyers, $units, &$s, &$serial, $colors, $maxDate, $supplier, $rejectedRolls) {
                     if (isset($s[$item->grp_key])) {
                         $s[$item->grp_key]->used = true;
 
@@ -881,6 +887,7 @@ class GateIn2InventoryController extends Controller
                     $item->leftover = 0; // act as fallback
                     // $item->aging = '-';//isset($item->inspection_id) && isset($maxDate[$item->inspection_id]) ? $maxDate[$item->inspection_id]['aging'] : 0;
                     $item->max_date = '-'; //isset($item->inspection_id) && isset($maxDate[$item->inspection_id]) ? $maxDate[$item->inspection_id]['max_date'] : 0;
+                    $item->has_rejected = isset($rejectedRolls[$item->grp_key]);
                     // dd($item);
 
                     $serial++;
@@ -890,7 +897,7 @@ class GateIn2InventoryController extends Controller
                 // dump($data);
 
                 // dump($data);
-                $s->map(function ($a) use (&$data, &$serial, $buyers, $units, $colors, $maxDateStock, $supplier) {
+                $s->map(function ($a) use (&$data, &$serial, $buyers, $units, $colors, $maxDateStock, $supplier, $rejectedRolls) {
                     // if ($a->grp_key == '7317-2632-2918') {
                     // dump($a->grp_key, $a);
                     // }
@@ -901,6 +908,7 @@ class GateIn2InventoryController extends Controller
                         $data[$a->grp_key]->leftover = $a->leftover ?? 0;
                         $data[$a->grp_key]->receive = $a->receive;
                         $data[$a->grp_key]->issue = $a->issue;
+                        $data[$a->grp_key]->has_rejected = isset($rejectedRolls[$a->grp_key]);
                     } else {
                         $data[$a->grp_key] = (object)[
                             'serial' => $serial,
@@ -944,7 +952,8 @@ class GateIn2InventoryController extends Controller
                             'receive_date' => !is_null($a->receive_date) ? Carbon::parse($a->receive_date)->format('F j, Y') : null,
                             'aging' => $a->aging,
                             // 'aging' => isset($maxDateStock[$a->id]) ? $maxDateStock[$a->id]['aging'] : 0,
-                            'max_date' => isset($maxDateStock[$a->id]) ? $maxDateStock[$a->id]['max_date'] : 0
+                            'max_date' => isset($maxDateStock[$a->id]) ? $maxDateStock[$a->id]['max_date'] : 0,
+                            'has_rejected' => isset($rejectedRolls[$a->grp_key])
                         ];
 
                         $serial++;
@@ -1051,7 +1060,7 @@ class GateIn2InventoryController extends Controller
                             // });
                         });
                     // dd($preCostUnitPrice);
-                    $data = $data->map(function ($_data) use ($preCostUnitPrice) {
+                    $data = $data->map(function ($_data) use ($preCostUnitPrice, $rejectedRolls) {
                         // dd($_data);
                         $_data->precost_unit_price = 0;
                         if (isset($preCostUnitPrice[$_data->order_id])) {
@@ -1063,9 +1072,12 @@ class GateIn2InventoryController extends Controller
                             //     $_data->precost_unit_price = isset($preCostUnitPrice[$_data->order_id][$_data->item_id]) && isset($preCostUnitPrice[$_data->order_id][$_data->item_id]->precost_unit_price) ? $preCostUnitPrice[$_data->order_id][$_data->item_id]->precost_unit_price : 0;
                             // }
                         }
+                        // $_data->has_rejected = isset($rejectedRolls[$_data->grp_key]);
 
                         return $_data;
                     })->toArray();
+
+                    dd($data);
 
                     array_push($data, (object)[
                         'serial' => -1,
@@ -2532,7 +2544,7 @@ class GateIn2InventoryController extends Controller
         try {
             // DB::enableQueryLog();
             $inventoryQuery = DB::table('mbm_store_inventory.st_inventory as inv')
-                ->select('g.package', 'inv.id', 'fab.id as fab_id', 'inv.roll', 'inv.order_id', 'inv.art_id', 'inv.item_id', 'inv.clr_id', 'inv.qty', 'inv.remaining_qty', 'fab.sup_roll_no', 'fab.lot_no', 'fab.shrinkage_group', 'inv.roll_stage', 'fab.shade', DB::raw('CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END as width'))
+                ->select('g.package', 'inv.id', 'fab.id as fab_id', 'inv.roll', 'inv.order_id', 'inv.art_id', 'inv.item_id', 'inv.clr_id', 'inv.qty', 'inv.remaining_qty', 'fab.sup_roll_no', 'fab.lot_no', 'fab.shrinkage_group', 'inv.roll_stage', 'fab.shade', DB::raw('CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END as width'), DB::raw("CASE WHEN inv.roll_stage = 4 THEN true ELSE false END as is_rejected"))
                 ->leftJoin('mbm_store_inventory.fabric_color_rolls as fab', 'inv.roll', 'fab.roll_no')
                 ->leftJoin('mbm_store_inventory.gate_in as g', 'g.id', 'inv.gate_in_id')
                 // ->where('inv.roll_stage', $request->roll_stage)
@@ -3077,6 +3089,53 @@ class GateIn2InventoryController extends Controller
             DB::rollBack();
 
             return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);
+        }
+    }
+
+    public function markAsReject(Request $request)
+    {
+        DB::beginTransaction();
+
+        try {
+            if (!$request->has('params')) {
+                throw new UserDisplayableException("Roll information required as params.");
+            }
+    
+            if (gettype($request->params) != 'array') {
+                throw new UserDisplayableException("Roll information required as params.");
+            }
+            $rollInfos = collect($request->params);
+            $rolls = $rollInfos->pluck('roll')->toArray();   
+    
+            DB::table("mbm_store_inventory.st_inventory as si")
+                ->whereIn("si.roll", $rolls)->update(['roll_stage' => 4]);
+    
+            $inserts = [];
+            collect($rollInfos)->map(function ($roll) use (&$inserts) {
+                // creating an array to store history
+                $inserts[] = [
+                    'log_name' => 'reject',
+                    'description' => "reject from " . $roll['stage_name'],
+                    'subject_type' => 'App\\Models\\StoreInventory\\StInventory',
+                    'subject_id' => $roll['id'],
+                    'causer_type' => 'App\\User',
+                    'causer_id' => auth()->user()->id,
+                    'properties' => json_encode($roll, true),
+                    'created_at' => Carbon::now(),
+                    'updated_at' => Carbon::now()
+                ];
+            });
+            // dd($inserts);
+    
+            DB::table('activity_log')->insert($inserts); // storing the activity
+    
+            DB::commit();
+
+            return response()->json(['status' => 'success', 'message' => 'Reject operation successful!'], 200);
+        } catch (Exception $exception) {
+            DB::rollBack();
+
+            return response()->json(['status' => 'error', 'message' => $exception->getMessage()], 400);
         }
     }
 }

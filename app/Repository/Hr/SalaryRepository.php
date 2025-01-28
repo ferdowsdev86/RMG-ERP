@@ -1107,9 +1107,9 @@ class SalaryRepository implements SalaryInterface
         $sum->bankDinnerAmount = $getSalary->where('pay_status', '!=', 1)->sum('dinner_adjust')??0;
         $sum->bankIftarAmount  = $getSalary->where('pay_status', '!=', 1)->sum('iftar_adjust')??0;
 
-        $sum->bankFactoryAmount = $getSalary->where('ot_status', 0)->where('department_id', 65)->sum('bank_payable')??0;
-        $sum->bankMktAmount = $getSalary->where('ot_status', 0)->where('department_id', 53)->sum('bank_payable')??0;
-        $sum->bankAdminAmount = $getSalary->where('ot_status', 0)->whereNotIn('department_id', [65, 53])->sum('bank_payable')??0;
+        $sum->bankFactoryAmount = $getSalary->where('ot_status', 0)->whereIn('department_id', [58,60,61,62,63,65,66,73])->sum('bank_payable')??0;
+        $sum->bankMktAmount = $getSalary->where('ot_status', 0)->whereIn('department_id', [53,56,71])->sum('bank_payable')??0;
+        $sum->bankAdminAmount = $getSalary->where('ot_status', 0)->whereNotIn('department_id', [53,56,71,58,60,61,62,63,65,66,73])->sum('bank_payable')??0;
         
         // get provision journal
         // Retrieve system exchange rates and cost centers
@@ -1343,12 +1343,12 @@ class SalaryRepository implements SalaryInterface
         $sum->totalDinnerAmount = ($getSalary->sum('dinner_adjust')??0) + $sum->totalNightAmount;
         $sum->totalIftarAmount  = $getSalary->sum('iftar_adjust')??0;
         // department wise staff
-        $sum->factoryOtherAdj = $getSalary->where('ot_status', 0)->where('department_id', 65)->sum('others_adjust')??0; // 65 department production
-        $sum->mktOtherAdj = $getSalary->where('ot_status', 0)->where('department_id', 53)->sum('others_adjust')??0; // 53 department MARKETING & MERCHANDISING
-        $sum->adminOtherAdj = $getSalary->where('ot_status', 0)->whereNotIn('department_id', [65, 53])->sum('others_adjust')??0;
-        $sum->factoryAmount = $getSalary->where('ot_status', 0)->where('department_id', 65)->sum('total_payable')-$sum->factoryOtherAdj??0;
-        $sum->mktAmount = $getSalary->where('ot_status', 0)->where('department_id', 53)->sum('total_payable')-$sum->mktOtherAdj??0;
-        $sum->adminAmount = $getSalary->where('ot_status', 0)->whereNotIn('department_id', [65, 53])->sum('total_payable')-$sum->adminOtherAdj??0;
+        $sum->factoryOtherAdj = $getSalary->where('ot_status', 0)->whereIn('department_id', [58,60,61,62,63,65,66,73])->sum('others_adjust')??0; // 65 department production
+        $sum->mktOtherAdj = $getSalary->where('ot_status', 0)->whereIn('department_id', [53,56,71])->sum('others_adjust')??0; // 53 department MARKETING & MERCHANDISING
+        $sum->adminOtherAdj = $getSalary->where('ot_status', 0)->whereNotIn('department_id', [53,56,71,58,60,61,62,63,65,66,73])->sum('others_adjust')??0;
+        $sum->factoryAmount = $getSalary->where('ot_status', 0)->whereIn('department_id', [58,60,61,62,63,65,66,73])->sum('total_payable')-$sum->factoryOtherAdj??0;
+        $sum->mktAmount = $getSalary->where('ot_status', 0)->whereIn('department_id', [53,56,71])->sum('total_payable')-$sum->mktOtherAdj??0;
+        $sum->adminAmount = $getSalary->where('ot_status', 0)->whereNotIn('department_id', [53,56,71,58,60,61,62,63,65,66,73])->sum('total_payable')-$sum->adminOtherAdj??0;
         return $sum;
     }
 }

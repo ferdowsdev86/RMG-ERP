@@ -348,21 +348,21 @@ class SupplierLedgerController extends Controller
         $_60days1 = date('Y-m-d', strtotime('-61 days'));
         $_90days = date('Y-m-d', strtotime('-90 days'));
 
-        $merch_supplier = MrSupplier::where('status', 1)->whereHas('supplierLedgers')->select('sup_id as id', 'sup_name as name', 'sup_code as code')->selectRaw("'1' AS supplier_type")->get()->toArray();
-        $pms_suppliers = Suppliers::where('status', 'Active')->whereHas('supplierLedgers')->select('id', 'name', 'code')->selectRaw("'2' AS supplier_type")->get()->toArray();            
-        $transport_supplier = TrSupplier::where('status', 1)->whereHas('supplierLedgers')->select('id', 'name', 'code')->selectRaw("'3' AS supplier_type")->get()->toArray();
-        $shipping_supplier = ShippingCompany::whereHas('supplierLedgers')->select('id', 'short_name as name', DB::raw("null as code"))->selectRaw("'4' AS supplier_type")->get()->toArray();
-        $export_forwarder = ExportForwarder::whereHas('supplierLedgers')->select('id', 'name', DB::raw("null as code"))->selectRaw("'5' AS supplier_type")->get()->toArray();
-        $insurance_company = InsuranceCompany::whereHas('supplierLedgers')->select('id', 'company_name as name', DB::raw("null as code"))->selectRaw("'6' AS supplier_type")->get()->toArray();
-        $vehicles = TrVehicle::whereHas('supplierLedgers')->select('id', 'vehicle_no as name', DB::raw("null as code"))->selectRaw("'7' AS supplier_type")->get()->toArray();
-        $cnf_agents = CnfAgent::whereHas('supplierLedgers')->select('id', 'agent_name as name', DB::raw("null as code"))->selectRaw("'8' AS supplier_type")->get()->toArray();
-        $buyers = MrBuyer::whereHas('supplierLedgers')->select('b_id as id', 'b_name as name', DB::raw("null as code"))->selectRaw("'9' AS supplier_type")->get()->toArray();
-        $sub_contract_suppliers = SubContractSupplier::whereHas('supplierLedgers')->select('id', 'sup_name as name', DB::raw("null as code"))->selectRaw("'10' AS supplier_type")->get()->toArray();
-        $fcl_customers = FCLCustomer::select('id', 'name', DB::raw("null as code"))->selectRaw("'11' AS supplier_type")->get()->toArray();
-        $utlity_bills = Utilities::whereHas('supplierLedgers')->select('id', 'name', DB::raw("meter_no as code"))->selectRaw("'12' AS supplier_type")->get()->toArray();
-        $office_factory_rent_suppliers = OfficeFactoryRentSupplier::whereHas('supplierLedgers')->select('id', 'name', DB::raw("null as code"))->selectRaw("'13' AS supplier_type")->get()->toArray();
-        $LicenseRenewalSupplier = LicenseRenewalSupplier::whereHas('supplierLedgers')->select('id', 'name', DB::raw("null as code"))->selectRaw("'15' AS supplier_type")->get()->toArray();
-        //return $utlity_bills;
+        $merch_supplier = MrSupplier::select('sup_id as id', 'sup_name as name')->selectRaw("'1' AS supplier_type")->get()->toArray();
+        $pms_suppliers = Suppliers::select('id', 'name')->selectRaw("'2' AS supplier_type")->get()->toArray();            
+        $transport_supplier = TrSupplier::select('id', 'name')->selectRaw("'3' AS supplier_type")->get()->toArray();
+        $shipping_supplier = ShippingCompany::select('id', 'short_name as name')->selectRaw("'4' AS supplier_type")->get()->toArray();
+        $export_forwarder = ExportForwarder::select('id', 'name')->selectRaw("'5' AS supplier_type")->get()->toArray();
+        $insurance_company = InsuranceCompany::select('id', 'company_name as name')->selectRaw("'6' AS supplier_type")->get()->toArray();
+        $vehicles = TrVehicle::select('id', 'vehicle_no as name')->selectRaw("'7' AS supplier_type")->get()->toArray();
+        $cnf_agents = CnfAgent::select('id', 'agent_name as name')->selectRaw("'8' AS supplier_type")->get()->toArray();
+        $buyers = MrBuyer::select('b_id as id', 'b_name as name')->selectRaw("'9' AS supplier_type")->get()->toArray();
+        $sub_contract_suppliers = SubContractSupplier::select('id', 'sup_name as name')->selectRaw("'10' AS supplier_type")->get()->toArray();
+        $fcl_customers = FCLCustomer::select('id', 'name')->selectRaw("'11' AS supplier_type")->get()->toArray();
+        $utlity_bills = Utilities::select('id', 'name')->selectRaw("'12' AS supplier_type")->get()->toArray();
+        $office_factory_rent_suppliers = OfficeFactoryRentSupplier::select('id', 'name')->selectRaw("'13' AS supplier_type")->get()->toArray();
+        $LicenseRenewalSupplier = LicenseRenewalSupplier::select('id', 'name')->selectRaw("'15' AS supplier_type")->get()->toArray();
+
         $suppliers = array_merge($merch_supplier, $pms_suppliers, $transport_supplier,$insurance_company,$shipping_supplier,$export_forwarder,$vehicles,$cnf_agents+$buyers, $sub_contract_suppliers, $fcl_customers, $utlity_bills, $office_factory_rent_suppliers, $LicenseRenewalSupplier);
 
         $unit_summary = DB::table('pms.supplier_ledgers as ldgr')
@@ -393,7 +393,8 @@ class SupplierLedgerController extends Controller
         ->orHavingRaw('due_90 > 0')
         ->orHavingRaw('due_120 > 0')
         ->groupBy(['supplier_type', 'supplier_id'])
-        ->paginate(200);
+        ->get();
+        
         $arr = [];
         $total_due_30 = $total_due_60 = $total_due_90 = $total_due_gt_90 = $total_due = 0;
         foreach($qry as $ftc){

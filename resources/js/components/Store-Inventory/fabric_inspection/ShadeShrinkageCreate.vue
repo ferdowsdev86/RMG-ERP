@@ -2019,7 +2019,7 @@
                 if (counter === 0) {
                     
                     self.btnLoader = true;
-                    axios.post("/store_inventory/inspection/shade-shrinkages/save-shade-shrinkage", { inspection_data: this.inspection_data, shrinkage_sheet: this.shrinkage_sheet })
+                    http.post("/store_inventory/inspection/shade-shrinkages/save-shade-shrinkage", { inspection_data: this.inspection_data, shrinkage_sheet: this.shrinkage_sheet })
                         .then(function (response) {
                             $(".app-loader").hide();
                             $.notify(response.data.message, response.data.type);
@@ -2029,9 +2029,13 @@
                                 setTimeout(function () {
                                     window.location.reload();
                                 }, 700);
-                            }
-                            
+                            }    
+                        })
+                        .catch(err => {
+                            $(".app-loader").hide();
+                            self.btnLoader = false;
                         });
+
                 } else {
                     $(".app-loader").hide();
                     $.notify('Please select order', 'error');

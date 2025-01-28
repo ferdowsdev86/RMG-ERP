@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
-use ActivityLog;
+use TableActivityLog;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
@@ -1492,7 +1492,7 @@ class RollUpdateController extends Controller
                 ->get()
                 ->keyBy('id');
 
-            ActivityLog::createLog(FabricColorRoll::class, 'Roll', 'Roll', $mutatedData, $initialData);
+            TableActivityLog::createLog(FabricColorRoll::class, 'Roll', 'Roll', $mutatedData, $initialData);
 
             DB::commit();
 
@@ -1733,7 +1733,7 @@ class RollUpdateController extends Controller
                 ->get()
                 ->keyBy('id');
 
-            ActivityLog::createLog(StInventory::class, 'Inventory', 'Roll', $mutateRolls, $initialRolls);
+            TableActivityLog::createLog(StInventory::class, 'Inventory', 'Roll', $mutateRolls, $initialRolls);
 
             // stock insert
             if (count($stockInsert) > 0) {
@@ -1765,7 +1765,7 @@ class RollUpdateController extends Controller
                     ->get()
                     ->keyBy('id');
 
-            ActivityLog::createLog(StStocks::class, 'Stock', 'Roll', $mutateStocks, $initialStocks);
+            TableActivityLog::createLog(StStocks::class, 'Stock', 'Roll', $mutateStocks, $initialStocks);
 
             DB::commit();
             $data['type'] = 'success';

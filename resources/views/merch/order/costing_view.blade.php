@@ -792,11 +792,13 @@
                                                                 <th colspan="7" class="text-center"> Total Fabric Price
                                                                 </th>
                                                                 <th>{{ round($netFab,4) }}</th>
-                                                                <td></td>
-                                                                <td></td>
-                                                                <td></td>
-                                                                <td></td>
-                                                                <td colspan="3"></td>
+                                                                <th>{{ round(collect($poCatMcatFabs)->sum('precost_req_qty')??0,4) }}</th>
+                                                                <th>{{ round(collect($poCatMcatFabs)->sum('precost_value')??0,4) }}</th>
+                                                                <th></th>
+                                                                <th>{{ round(collect($poCatMcatFabs)->sum('pi_unit_price')??0,4) }}</th>
+                                                                <th>{{ round(collect($poCatMcatFabs)->sum('pi_total_price')??0,4) }}</th>
+                                                                <th colspan="2"></th>
+                                                                <th>{{ round(collect($poCatMcatFabs)->sum('pi_value')??0,4) }}</th>
                                                             </tr>
                                                         @endif
                                                         @if (count($poCatMcatSwings) > 0)
@@ -871,15 +873,18 @@
                                                                     </td>
                                                                 </tr>
                                                             @endforeach
+                                                            
                                                             <tr>
                                                                 <th colspan="7" class="text-center"> Total Sewing Accessories Price
                                                                 </th>
                                                                 <th>{{ round($netSwings,4) }}</th>
-                                                                <td></td>
-                                                                <td></td>
-                                                                <td></td>
-                                                                <td></td>
-                                                                <td></td>
+                                                                <th>{{ round(collect($poCatMcatSwings)->sum('precost_req_qty')??0,4) }}</th>
+                                                                <th>{{ round(collect($poCatMcatSwings)->sum('precost_value')??0,4) }}</th>
+                                                                <th></th>
+                                                                <th>{{ round(collect($poCatMcatSwings)->sum('pi_unit_price')??0,4) }}</th>
+                                                                <th>{{ round(collect($poCatMcatSwings)->sum('pi_total_price')??0,4) }}</th>
+                                                                <th colspan="2"></th>
+                                                                <th>{{ round(collect($poCatMcatSwings)->sum('pi_value')??0,4) }}</th>
                                                             </tr>
                                                         @endif
                                                         @if (count($poCatMcatFinishing) > 0)
@@ -955,11 +960,13 @@
                                                                     Total Finishing Price
                                                                 </th>
                                                                 <th>{{ round($netFinishing,4) }}</th>
-                                                                <td></td>
-                                                                <td></td>
-                                                                <td></td>
-                                                                <td></td>
-                                                                <td></td>
+                                                                <th>{{ round(collect($poCatMcatFinishing)->sum('precost_req_qty')??0,4) }}</th>
+                                                                <th>{{ round(collect($poCatMcatFinishing)->sum('precost_value')??0,4) }}</th>
+                                                                <th></th>
+                                                                <th>{{ round(collect($poCatMcatFinishing)->sum('pi_unit_price')??0,4) }}</th>
+                                                                <th>{{ round(collect($poCatMcatFinishing)->sum('pi_total_price')??0,4) }}</th>
+                                                                <th colspan="2"></th>
+                                                                <th>{{ round(collect($poCatMcatFinishing)->sum('pi_value')??0,4) }}</th>
                                                             </tr>
                                                         @endif
                                                         @if (count($special_operations) > 0)

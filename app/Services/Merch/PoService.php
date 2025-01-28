@@ -132,7 +132,12 @@ class PoService
                         } else if ($input['b_id'] == 47) {
                             return $this->hnmSizeBreakDownFormat($pages, $request);
                         } else if ($input['b_id'] == 51) {
-                            if(url()->to('/') == 'http://localhost:8000' || url()->to('/') == 'http://127.0.0.1:8000'){
+                            // if(url()->to('/') == 'http://localhost:8000' || url()->to('/') == 'http://127.0.0.1:8000'){
+                            //     $path = 'c:/Program Files/Git/mingw64/bin/pdftotext';
+                            // }else{
+                            //     $path = '/usr/bin/pdftotext';
+                            // }
+                            if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
                                 $path = 'c:/Program Files/Git/mingw64/bin/pdftotext';
                             }else{
                                 $path = '/usr/bin/pdftotext';
@@ -2844,7 +2849,8 @@ class PoService
                     }
                     $summary['clr_id'] = $colorId;
                     $exFac = $shipments[$key];
-                    $summary['po_ex_fty'] = $exFac;
+                    // $summary['po_ex_fty'] = $exFac; // po file wise ex date
+                    $summary['po_ex_fty'] = $request->order_delivery_date;
                     $data_result[] = [
                         'summery' => $summary,
                         'value' => $res

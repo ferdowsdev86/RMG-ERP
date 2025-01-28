@@ -3163,6 +3163,11 @@ class OrderController extends Controller
                 }
                 PurchaseOrder::whereIn('po_id', $request->order_info['po_ids'])
                     ->update(['mr_order_entry_order_id' => $request->order_info['order_id']]);
+                // ovs buyer order delivery date = po delivery date
+                if($request->order_info['mr_buyer_b_id'] == 51){
+                    PurchaseOrder::whereIn('po_id', $request->order_info['po_ids'])
+                    ->update(['po_ex_fty' => $request->order_info['order_delivery_date']]);
+                }
             }
             
             // check remainingLiability
@@ -3226,6 +3231,12 @@ class OrderController extends Controller
                             }
                             PurchaseOrder::whereIn('po_id', $bucket['po_ids'])
                                 ->update(['mr_order_entry_order_id' => $ordId]);
+
+                            // ovs buyer order delivery date = po delivery date
+                            if($request->order_info['mr_buyer_b_id'] == 51){
+                                PurchaseOrder::whereIn('po_id', $bucket['po_ids'])
+                                    ->update(['po_ex_fty' => $childOrder['order_delivery_date']]);
+                            }
                         }
                         $remaing_info[] = [
                             'order_id' => $childOrder['order_id'],
@@ -3626,6 +3637,7 @@ class OrderController extends Controller
             $data['order_id'] = $orderId;
             $data['order_code'] = $order->order_code;
             $data['pcd'] = $order->pcd;
+            $data['order_delivery_date'] = $order->order_delivery_date;
         } catch (\Exception $e) {
             $bug = $e->getMessage();
             $data["message"] = $bug;

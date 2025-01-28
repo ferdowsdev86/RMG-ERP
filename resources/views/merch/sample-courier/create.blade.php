@@ -142,6 +142,20 @@
                             <label class="custom-input-label">Payment Receive Bank Branch <span class="text-danger">*</span></label>
                         </div>
                     </div>
+                    <div class="form-group row mb-4">
+                        <div class="col-lg-3">
+                            <input type="checkbox" name="payment_receive_from_buyer" id="payment_receive_from_buyer" {{ $info && $info->payment_receive_from_buyer ? 'checked' : '' }}>
+                            <label class="custom-input-label" for="payment_receive_from_buyer">Payment Receive from Buyer</label>
+                        </div>
+                        <div class="col-lg-3">
+                            <select class="form-control" name="payment_receive_channel_from_buyer" id="payment_receive_channel_from_buyer">
+                                <option value="">Select</option>
+                                <option value="1">Debit Note</option>
+                                <option value="2">Bank</option>
+                            </select>
+                            <label class="custom-input-label">Payment Receive Channel from Buyer</label>
+                        </div>
+                    </div>
 
                     <div class="form-group row">
                         <div class="col-lg-12 pre-loader"></div>

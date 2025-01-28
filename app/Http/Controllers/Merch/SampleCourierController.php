@@ -1645,6 +1645,8 @@ class SampleCourierController extends Controller{
         $qry->payment_receive_bank_id = $e->payment_receive_bank_id;
         $qry->payment_receive_bank_branch_id = $e->payment_receive_bank_branch_id;
         $qry->courier_date = $e->courier_date;
+        $qry->payment_receive_from_buyer = $e->payment_receive_from_buyer == 'on' ? 1 : null;
+        $qry->payment_receive_channel_from_buyer = $e->payment_receive_channel_from_buyer;
 
         $order_codes = [];
         $codes = "";

@@ -1204,6 +1204,18 @@ class ShadeShrinkageController extends Controller
             return abort(403, $e->getMessage());
         }
     }
+
+    /**
+     * Return the bin roll from given array
+     * 
+     * @param array $rolls
+     * @return array
+     */
+    private function _rollExistsInInventory(Array $rolls) 
+    {
+        return DB::table("mbm_store_inventory.st_inventory")->select('roll')->whereIn('roll', $rolls)->get()->pluck('roll')->roArray();
+    }
+
     public function saveShadeShrinkage(Request $request, $response = 'http')
     {
         DB::beginTransaction();
@@ -1212,8 +1224,15 @@ class ShadeShrinkageController extends Controller
             // dd($fabricColorRolls);
             // update gate in shrinkage sheet
             $rolls = collect($fabricColorRolls)->pluck('roll_no')->unique()->toArray();
+            $alreadyBinnedRolls = $this->_rollExistsInInventory($rolls);
+            if (count($fabricColorRolls) == count($alreadyBinnedRolls)) {
+                throw new UserDisplayableException("All the rolls in this shade shrinkage batch you are trying to update/ create has already been in the inventory.");
+            }
+
+            $rolls = array_values(array_diff($rolls, $alreadyBinnedRolls));
             // $giIds = DB::table('mbm_store_inventory.fabric_color_rolls')->select('gi_id')->whereIn('roll_no', $rolls)->get()->pluck('gi_id')->unique()->toArray();
             // dd($giIds);
+            
             DB::table("mbm_store_inventory.gate_in as g")->leftJoin('mbm_store_inventory.fabric_color_rolls as r', 'r.gi_id', 'g.id')->whereIn('roll_no', $rolls)->update([
                 'shrinkage_sheet' => $request->shrinkage_sheet
             ]);

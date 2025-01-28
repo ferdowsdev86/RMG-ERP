@@ -362,7 +362,7 @@ class SupplierLedgerController extends Controller
         $utlity_bills = Utilities::select('id', 'name')->selectRaw("'12' AS supplier_type")->get()->toArray();
         $office_factory_rent_suppliers = OfficeFactoryRentSupplier::select('id', 'name')->selectRaw("'13' AS supplier_type")->get()->toArray();
         $LicenseRenewalSupplier = LicenseRenewalSupplier::select('id', 'name')->selectRaw("'15' AS supplier_type")->get()->toArray();
-        
+
         $suppliers = array_merge($merch_supplier, $pms_suppliers, $transport_supplier,$insurance_company,$shipping_supplier,$export_forwarder,$vehicles,$cnf_agents+$buyers, $sub_contract_suppliers, $fcl_customers, $utlity_bills, $office_factory_rent_suppliers, $LicenseRenewalSupplier);
 
         $unit_summary = DB::table('pms.supplier_ledgers as ldgr')
@@ -393,7 +393,8 @@ class SupplierLedgerController extends Controller
         ->orHavingRaw('due_90 > 0')
         ->orHavingRaw('due_120 > 0')
         ->groupBy(['supplier_type', 'supplier_id'])
-        ->paginate(200);
+        ->get();
+        
         $arr = [];
         $total_due_30 = $total_due_60 = $total_due_90 = $total_due_gt_90 = $total_due = 0;
         foreach($qry as $ftc){

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
+use ActivityLog;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
@@ -1343,13 +1344,19 @@ class RollUpdateController extends Controller
 
     public function updateRolls(Request $request)
     {
-        // dd($request->all());
         $data['type'] = 'error';
         $input = $request->fields;
         DB::beginTransaction();
         try {
+          
             $orderData = collect($request->order_data)->keyBy('order_id');
             $requestRolls = collect($request->rolls)->whereIn('roll_no', $request->selected_roll_ids)->where('is_bin', 'No');
+        
+            $initialData = DB::table('mbm_store_inventory.fabric_color_rolls')
+                ->select('*')
+                ->whereIn('roll_no', $requestRolls->pluck('roll_no')->unique()->toArray())
+                ->get()
+                ->keyBy('id');
             // dd($requestRolls);
             if ($input['order_id'] != null && $input['order_id'] != '') {
                 $piIds = $orderData[$input['order_id']]['cm_pi_details_id'] ?? '';
@@ -1479,19 +1486,29 @@ class RollUpdateController extends Controller
             //     }
             // }
 
+            $mutatedData = DB::table('mbm_store_inventory.fabric_color_rolls')
+                ->select('*')
+                ->whereIn('roll_no', $request->selected_roll_ids)
+                ->get()
+                ->keyBy('id');
+
+            ActivityLog::createLog(FabricColorRoll::class, 'Roll', 'Roll', $mutatedData, $initialData);
+
             DB::commit();
+
             $data['type'] = 'success';
             $data['message'] = 'Successfully updated!';
         } catch (\Exception $e) {
             DB::rollback();
+
             $data['message'] = $e->getMessage();
         }
+
         return response()->json($data);
     }
 
     public function approvedRolls(Request $request)
     {
-        // dd($request->all());
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -1517,6 +1534,26 @@ class RollUpdateController extends Controller
             $input = $request->fields;
             $ordIds = collect($rolls)->pluck('order_id')->unique();
 
+            $rollsArray = collect($rolls)->pluck('roll_no')->unique()->toArray();
+            // Initial Rolls
+            $initialRolls = DB::table("mbm_store_inventory.st_inventory")
+                ->select("*")
+                ->whereIn('roll', $rollsArray)
+                ->get()
+                ->keyBy('id');
+
+            // Initial stock checking
+            $stQuery = StStocks::whereIn('order_id', $ordIds)
+                    ->select('id', 'qty', 'receive_qty', 'garment_qty', 'order_qty', DB::raw("CONCAT(unit_id, '-', bom_id) as unit_bom_id"), 'bom_id', DB::raw("CONCAT(CONCAT(CONCAT(order_id, '-', item_id), '-', clr_id), '-', IFNULL (art_id, '')) as item_clr"), DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(unit_id, '-', order_id), '-', item_id), '-', clr_id), '-', IFNULL (art_id, '')) as unit_item_clr"))
+                    //->whereIn('item_id', $itemIds)
+                    ->get();
+            $stockIds = $stQuery->pluck('id')->toArray();
+            $initialStocks = DB::table('mbm_store_inventory.st_stocks')
+                    ->select("*")
+                    ->whereIn('id', $stockIds)
+                    ->get()
+                    ->keyBy('id');
+
             $wareHouse = DB::table('mbm_store_inventory.st_warehouse as w')
                 ->select('w.id as w_id', 'b.id as b_id')
                 ->where('unit_id', $input['unit_id'])
@@ -1538,6 +1575,7 @@ class RollUpdateController extends Controller
 
             foreach ($rolls as $key => $row) {
                 $row['item_id'] = (int)$row['item_id'] > 0 ? $row['item_id'] : 23;
+                
                 $pi_details_info = $piInfo[$row['cm_pi_details_id']] ?? (object)[];
                 $pi_consumption = isset($pi_details_info->consumption) ? $pi_details_info->consumption : 0;
                 $pi_qty = $pi_details_info->pi_qty ?? 0;
@@ -1611,6 +1649,7 @@ class RollUpdateController extends Controller
             }
             // stock update
             // dd($stInvData, $invInsert, $invUpdate);
+            // $initialStocks = collect([]);
             if (count($stInvData) > 0) {
                 $clrWiseStock = collect($stInvData)->groupBy('groupKey', true);
                 $ordIds = collect($stInvData)->pluck('order_id')->unique();
@@ -1619,6 +1658,12 @@ class RollUpdateController extends Controller
                     ->select('id', 'qty', 'receive_qty', 'garment_qty', 'order_qty', DB::raw("CONCAT(unit_id, '-', bom_id) as unit_bom_id"), 'bom_id', DB::raw("CONCAT(CONCAT(CONCAT(order_id, '-', item_id), '-', clr_id), '-', IFNULL (art_id, '')) as item_clr"), DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(unit_id, '-', order_id), '-', item_id), '-', clr_id), '-', IFNULL (art_id, '')) as unit_item_clr"))
                     //->whereIn('item_id', $itemIds)
                     ->get();
+                // $stockIds = $stQuery->pluck('id')->toArray();
+                // $initialStocks = DB::table('mbm_store_inventory.st_stocks')
+                //     ->select("*")
+                //     ->whereIn('id', $stockIds)
+                //     ->get()
+                //     ->keyBy('id');
                 // dd($ordIds, $itemIds, $clrWiseStock, $stQuery);
                 $stBomId = $stQuery->groupBy('unit_bom_id', true);
                 // dd($stBomId);
@@ -1680,6 +1725,16 @@ class RollUpdateController extends Controller
                         ->bulkup($update);
                 }
             }
+
+            // Initial Rolls
+            $mutateRolls = DB::table("mbm_store_inventory.st_inventory")
+                ->select("*")
+                ->whereIn('roll', $rollsArray)
+                ->get()
+                ->keyBy('id');
+
+            ActivityLog::createLog(StInventory::class, 'Inventory', 'Roll', $mutateRolls, $initialRolls);
+
             // stock insert
             if (count($stockInsert) > 0) {
                 $chunk = collect($stockInsert)->chunk(70);
@@ -1697,6 +1752,21 @@ class RollUpdateController extends Controller
                         ->bulkup($update);
                 }
             }
+
+            // Mutate stock checking
+            $stQuery = StStocks::whereIn('order_id', $ordIds)
+                    ->select('id', 'qty', 'receive_qty', 'garment_qty', 'order_qty', DB::raw("CONCAT(unit_id, '-', bom_id) as unit_bom_id"), 'bom_id', DB::raw("CONCAT(CONCAT(CONCAT(order_id, '-', item_id), '-', clr_id), '-', IFNULL (art_id, '')) as item_clr"), DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(unit_id, '-', order_id), '-', item_id), '-', clr_id), '-', IFNULL (art_id, '')) as unit_item_clr"))
+                    //->whereIn('item_id', $itemIds)
+                    ->get();
+            $stockIds = $stQuery->pluck('id')->toArray();
+            $mutateStocks = DB::table('mbm_store_inventory.st_stocks')
+                    ->select("*")
+                    ->whereIn('id', $stockIds)
+                    ->get()
+                    ->keyBy('id');
+
+            ActivityLog::createLog(StStocks::class, 'Stock', 'Roll', $mutateStocks, $initialStocks);
+
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Successfully update stock';
@@ -1704,6 +1774,7 @@ class RollUpdateController extends Controller
             DB::rollback();
             $data["message"] = $e->getMessage();
         }
+
         return $data;
     }
 

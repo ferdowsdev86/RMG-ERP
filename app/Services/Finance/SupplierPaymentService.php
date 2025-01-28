@@ -34,7 +34,7 @@ class SupplierPaymentService
         $data['suppliers'] = $suppliers; //array_merge($suppliers, $shipping_supplier, $SubContractSuppliers);
         $data['bill_types'] = ['PO Advance','PO Bill','Sub Contract','Oracle Reference'];//,'Office & Factory Rent'];
         $data['cheque_types'] = ['A/C Payee','Cash'];
-        $data['payments_types'] = ['Cash','Cheque','Cash & Cheque'];
+        $data['payments_types'] = ['Cash','Cheque','Cash & Cheque','Advance Adjustment'];
         $data['units'] = Unit::where('hr_unit_id', '<>', 5)->get();
         $data['cash_ledgers'] = get_cash_ledgers();
         $data['bank_accounts'] = collect(BankAccount::with([

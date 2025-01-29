@@ -3820,7 +3820,7 @@ class ManagementReportBuilderController extends Controller
         // list($po_shipment_failed,$order_shipment_failed) = [[],[]];
         // if($current_date > $from_date && $current_date < $to_date)
         // {
-            $po_shipment_failed = DB::table('mr_purchase_order as x')
+            $po_shipment_failed = collect(DB::table('mr_purchase_order as x')
                 ->leftJoin('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
                 ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
                 ->leftJoin('mr_country as des', 'x.po_delivery_country','des.cnt_id')
@@ -3862,7 +3862,7 @@ class ManagementReportBuilderController extends Controller
                     WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name IN  ('Turkey','Pakistan','Brazil','BRASIL','Egypt','Lebanon','Monaco','China','Algeria',
                     'United Arab Emirates', 'Saudi Arabia','Guam','Libya','Singapore','Vietnam', 'Qatar', 'Iraq') THEN DATE_ADD(e.ex_factory_date,INTERVAL (10 + 90) DAY)
                     WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name IN ('Chile', 'Taiwan', 'India', 'Philippines', 'Serbia', 'Peru', 'Korea', 'Canada') THEN LAST_DAY(DATE_ADD(e.ex_factory_date,INTERVAL (10 + 63) DAY))
-                    ELSE DATE_ADD(e.ex_factory_date, INTERVAL (10 + mb.ageing) DAY) END) as actual_invoice_expected_dt,
+                    ELSE DATE_ADD(e.ex_factory_date, INTERVAL (10 + mb.ageing) DAY) END) as actual_invoice_expected_dt,epo.id as epo_id,
                     null as bl_expected_dt
                     ")
                     ->when($unit_id != '',function($q) use ($unit_id){
@@ -3883,7 +3883,13 @@ class ManagementReportBuilderController extends Controller
                         WHEN mb.b_shortname = 'H&M' AND des.cnt_name IN ('Chile', 'Taiwan', 'India', 'Philippines', 'Serbia', 'Peru', 'Korea', 'Canada') THEN LAST_DAY(DATE_ADD(COALESCE(e.ex_factory_date,x.po_ex_fty),INTERVAL (10 + 63) DAY))
                         ELSE DATE_ADD(COALESCE(e.ex_factory_date,x.po_ex_fty), INTERVAL (10 + mb.ageing) DAY) END) BETWEEN ? AND ?",[$sixMonthAgoStartDate,$current_date])
                     ->orderBy('x.po_ex_fty','asc')
-                    ->get();
+                    ->get())->map(function($q){
+                        if($q->epo_id && empty($q->export_id))
+                        {
+                            return null;
+                        }
+                        return $q;
+                    })->filter()->values();
             $order_shipment_failed = DB::table('mr_order_entry as o')
                 ->join('mr_order_bom_other_costing as boc','o.order_id','boc.mr_order_entry_order_id')
                 ->leftJoin('hr_unit as u','o.unit_id','u.hr_unit_id')

@@ -969,7 +969,7 @@ class SalaryRepository implements SalaryInterface
             ->whereJsonContains('json_details', [['key' => 'unit_id','value' => $request['unit_id']],['key' => 'month','value' => $request['year_month']],['key' => 'category','value' => 'provision']])
             ->get()
             ->keyBy('notes');
-        // dd($sum);
+        
         $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
         $costCenters = [
             'prod' => $this->financeService->cost_center_by_unit_dept($request['unit_id'], 65),
@@ -1337,7 +1337,7 @@ class SalaryRepository implements SalaryInterface
                                     return ($s->ot_hour * $s->ot_rate);
                                 });
         $sum->totalAttBonus     = $getSalary->sum('attendance_bonus')??0;
-        $sum->totalOtAmount     = $getSalary->where('ot_status', 1)->sum('total_payable') - ($sum->totalOTHourAmount+$sum->totalOtAdjust + $sum->totalAttBonus);
+        $sum->totalOtAmount     = ($getSalary->where('ot_status', 1)->sum('total_payable')+$getSalary->where('ot_status', 1)->sum('stamp')) - ($sum->totalOTHourAmount+$sum->totalOtAdjust + $sum->totalAttBonus);
         $sum->totalIncentive    = $getSalary->sum('incentive_adjust')??0;
         $sum->totalTiffinAmount = $getSalary->sum('tiffin_adjust')??0;
         $sum->totalNightAmount = $getSalary->sum('night_adjust')??0;
@@ -1347,9 +1347,9 @@ class SalaryRepository implements SalaryInterface
         $sum->factoryOtherAdj = $getSalary->where('ot_status', 0)->whereIn('department_id', [58,60,61,62,63,65,66,73])->sum('others_adjust')??0; // 65 department production
         $sum->mktOtherAdj = $getSalary->where('ot_status', 0)->whereIn('department_id', [53,56,71])->sum('others_adjust')??0; // 53 department MARKETING & MERCHANDISING
         $sum->adminOtherAdj = $getSalary->where('ot_status', 0)->whereNotIn('department_id', [53,56,71,58,60,61,62,63,65,66,73])->sum('others_adjust')??0;
-        $sum->factoryAmount = $getSalary->where('ot_status', 0)->whereIn('department_id', [58,60,61,62,63,65,66,73])->sum('total_payable')-$sum->factoryOtherAdj??0;
-        $sum->mktAmount = $getSalary->where('ot_status', 0)->whereIn('department_id', [53,56,71])->sum('total_payable')-$sum->mktOtherAdj??0;
-        $sum->adminAmount = $getSalary->where('ot_status', 0)->whereNotIn('department_id', [53,56,71,58,60,61,62,63,65,66,73])->sum('total_payable')-$sum->adminOtherAdj??0;
+        $sum->factoryAmount = ($getSalary->where('ot_status', 0)->whereIn('department_id', [58,60,61,62,63,65,66,73])->sum('total_payable') + $getSalary->where('ot_status', 0)->whereIn('department_id', [58,60,61,62,63,65,66,73])->sum('stamp'))-$sum->factoryOtherAdj??0;
+        $sum->mktAmount = ($getSalary->where('ot_status', 0)->whereIn('department_id', [53,56,71])->sum('total_payable')+$getSalary->where('ot_status', 0)->whereIn('department_id', [53,56,71])->sum('stamp'))-$sum->mktOtherAdj??0;
+        $sum->adminAmount = ($getSalary->where('ot_status', 0)->whereNotIn('department_id', [53,56,71,58,60,61,62,63,65,66,73])->sum('total_payable')+$getSalary->where('ot_status', 0)->whereNotIn('department_id', [53,56,71,58,60,61,62,63,65,66,73])->sum('stamp'))-$sum->adminOtherAdj??0;
         return $sum;
     }
 }

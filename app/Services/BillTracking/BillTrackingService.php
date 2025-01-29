@@ -1168,6 +1168,14 @@ class BillTrackingService
             $bill_amount =  $exchangeRate > 0 ? number_format($billReceive->amount *  $exchangeRate,2,'.','') : $billReceive->amount;
             $supplier = $this->supplier_info($billReceive);
 
+            if($billReceive->currency <> 2){
+                BillReceive::where('id', $billReceive->id)->update([
+                    'amount' => $bill_amount,
+                    'usd_amount' => $billReceive->amount,
+                    'currency' => 2
+                ]);
+            }
+
             $debit_acc_id = $credit_acc_id = '';
             if(in_array($billReceive->bill_receive_type,[13]))//Insurance charge (import)
             {

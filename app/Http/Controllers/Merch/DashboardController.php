@@ -1113,7 +1113,6 @@ class DashboardController extends Controller
                 ->where('ecpi.export_master_id', '<>',0);
         })
         ->get();
-
         $po_ids = $po_list->pluck('id')->all();
 
         $challan_po_list = DB::table('mbm_production.pr_challan_child')
@@ -1143,7 +1142,10 @@ class DashboardController extends Controller
                 $buyer['total_order'] += count($buyer['months'][$month['month_year']]['order_list']);
                 $buyer['total_po'] += count($buyer['months'][$month['month_year']]['po_list']);
             }
-            $buyer_Data[] = $buyer;
+            if($buyer['total_order'] >0 || $buyer['total_po'] > 0)
+            {
+                $buyer_Data[] = $buyer;
+            }
         }
         $data['buyers'] = $buyer_Data;
         $data['months'] = $months;

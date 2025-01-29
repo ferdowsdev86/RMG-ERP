@@ -1171,8 +1171,9 @@ class BillTrackingService
             if($billReceive->currency <> 2){
                 BillReceive::where('id', $billReceive->id)->update([
                     'amount' => $bill_amount,
+                    'currency' => 2,
                     'usd_amount' => $billReceive->amount,
-                    'currency' => 2
+                    'root_currency' => $billReceive->currency
                 ]);
             }
 

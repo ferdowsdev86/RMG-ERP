@@ -197,12 +197,11 @@
                                                                 <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Tax (%)</th>
                                                                 <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Tax Amount (BDT)</th>
                                                                 <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Payable Amount (BDT)</th>
-
                                                             </tr>
                                                         </thead>
                                                         <tbody>
                                                             <tr v-for="(payment,i) in reportData" :key="i">
-                                                                <td><input type="checkbox" :id="`bill_id_${payment.id}`" :name="`bill_id_${payment.id}`" v-model="checked_bill" :value="payment.id" @change="checkBill()" v-if="parseFloat(payment.due_amount) > 0"></td>
+                                                                <td><input type="checkbox" :id="`bill_id_${payment.id}`" :name="`bill_id_${payment.id}`" v-model="checked_bill" :value="payment.id" @change="checkBill()" v-if="(parseFloat(payment.due_amount) > 0) || (parseFloat(payment.due_amount) < 0 && fields.payment_type.includes('Advance Adjustment'))"></td>
                                                                 <td style="text-align: center;">{{(i+1)}}</td>
                                                                 <td style="text-align: center;white-space: nowrap;vertical-align: top;">
                                                                     <table class="table table-borderless table-sm">
@@ -285,7 +284,7 @@
                                                                                 <tr>
                                                                                     <td class="text-left"><b>Due Amount</b></td>
                                                                                     <td class="text-center" style="width: 5%;"><b>:</b></td>
-                                                                                    <td class="text-right"><b>{{ numberFormat(payment.due_amount) }}</b></td>
+                                                                                    <td class="text-right"><b>{{ payment.due_amount > 0 ? numberFormat(payment.due_amount) : 0 }}</b></td>
                                                                                 </tr>
                                                                             </template>
                                                                             <template v-else>
@@ -322,7 +321,7 @@
                                                                                 <tr>
                                                                                     <td class="text-left"><b>Due Amount</b></td>
                                                                                     <td class="text-center" style="width: 5%;"><b>:</b></td>
-                                                                                    <td class="text-right"><b>{{ numberFormat(payment.due_amount) }}</b></td>
+                                                                                    <td class="text-right"><b>{{ payment.due_amount > 0 ? numberFormat(payment.due_amount) : 0 }}</b></td>
                                                                                 </tr>
                                                                             </template>
                                                                         </tbody>
@@ -396,7 +395,7 @@
                                             <label for="payment_type">Payment Type</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-4" v-if="fields.payment_type && fields.payment_type !== 'Cheque'">
+                                    <div class="col-md-4" v-if="fields.payment_type.includes('Cash','Cash & Cheque')">
                                         <div class="form-group has-float-label select-search-group has-required">
                                             <select class="form-control selectpicker" v-model="fields.cash_ledger" placeholder="Select Please..." id="cash_ledger">
                                                 <option value="">Select Cash Ledger</option>
@@ -409,7 +408,7 @@
                                             <label for="cash_ledger">Cash Ledger</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-4" v-if="fields.payment_type && fields.payment_type !== 'Cash'">
+                                    <div class="col-md-4" v-if="fields.payment_type.includes('Cheque','Cash & Cheque')">
                                         <div class="form-group mb-0 has-float-label select-search-group has-required">
                                             <v-select
                                                 v-model="fields.bank_account_id"
@@ -422,7 +421,7 @@
                                         </div>
                                         <label class="font-weight-bold" v-html="cheque_number"></label>
                                     </div>
-                                    <div class="col-md-2 pr-0" v-if="fields.payment_type && fields.payment_type !== 'Cash'">
+                                    <div class="col-md-2" v-if="fields.payment_type.includes('Cheque','Cash & Cheque')">
                                         <div class="form-group has-float-label select-search-group has-required">
                                             <v-select
                                                 v-model="fields.cheque_type"
@@ -438,7 +437,7 @@
                                             <label for="cheque_type">Notes</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-5" v-if="fields.payment_type && fields.payment_type !== 'Cash'">
+                                    <div class="col-md-5" v-if="fields.payment_type.includes('Cheque','Cash & Cheque')">
                                         <div class="form-group has-float-label">
                                             <input type="text" v-model="fields.beneficiary" class="form-control" />
                                             <label>Beneficiary</label>
@@ -480,6 +479,7 @@ export default {
             adjustment: 0,
             cheque_number: "",
             colspan: 11,
+            paymentType: "",
             fields:{
                 supplier_id:'',
                 invoice_no:[],
@@ -728,6 +728,7 @@ export default {
         },
         async save()
         {
+            console.log(this.fields.payment_type == 'Advance Adjustment');
             if(this.btnDisable)
             {
                 return;
@@ -748,7 +749,7 @@ export default {
                 flag = true;
                 $.notify('Please select date time!','error');
             }
-            if(!this.fields.total_amount && parseFloat(this.fields.total_amount) == 0)
+            if(this.fields.payment_type != 'Advance Adjustment' && (!this.fields.total_amount && parseFloat(this.fields.total_amount) == 0))
             {
                 flag = true;
                 $.notify('Grand total amount must be greater than 0!','error');

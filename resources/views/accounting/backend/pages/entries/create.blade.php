@@ -421,7 +421,7 @@ tr td{
                             <tbody>
                                 <tr class='ocl-ref-tr'>
                                     <td width="100" class='py-0'><input name='ocl_ref_inv_no[]' placeholder='Invoice No'></td>
-                                    <td width="100" class='py-0'><input name='ocl_ref_inv_val[]' class="text-right" placeholder='Amount'></td>
+                                    <td width="100" class='py-0'><input name='ocl_ref_inv_val[]' class="text-right ocl_ref_inv_val" placeholder='Amount'></td>
                                     <td class='py-0'>
                                         <a href='javascript:' class='text-danger remove-ocl-inv-ref'>
                                             <i class='fa fa-times-circle fa-2x'></i>
@@ -430,6 +430,11 @@ tr td{
                                 </tr>
                             </tbody>
                             <tfoot>
+                                <tr>
+                                    <td width="100" class='py-0 text-right'>Total</td>
+                                    <td width="100" class='py-0 ocl_ref_inv_val_total text-right'></td>
+                                    <td class='py-0'></td>
+                                </tr>
                                 <tr>
                                     <td width="100" class='py-0' colspan='3'>
                                         <a href='javascript:' class='add-more-ocl-ref-inv'>
@@ -499,11 +504,37 @@ tr td{
         calculation();
     }
 
+    $(document).on("keyup", ".ocl_ref_inv_val", function(){
+        console.log('keyup');
+        getOclInvRefTotal($(this));
+    });
+
+    $(document).on("change", ".ocl_ref_inv_val", function(){
+        console.log('change');
+        getOclInvRefTotal($(this));
+    });
+
+    $(document).on("blur", ".ocl_ref_inv_val", function(){
+        console.log('blur');
+        getOclInvRefTotal($(this));
+    });
+
+    function getOclInvRefTotal(ts){
+        var ocl_ref_inv_val_total = 0;
+        $(".ocl_ref_inv_val").each(function(){
+            var ts_val = $(this).val() ? parseFloat($(this).val()) : 0;
+            console.log(ts_val);
+            ocl_ref_inv_val_total += ts_val;
+        });
+        console.log(ocl_ref_inv_val_total);
+        ts.parents('.ocl-ref').find('.ocl_ref_inv_val_total').html(ocl_ref_inv_val_total);
+    }
+
     $(document).on('click', '.add-more-ocl-ref-inv', function(){
         var idn = $(this).parents('.ocl-ref').find('tbody');
         var cont = '<tr class="ocl-ref-tr">\
             <td width="100" class="py-0"><input name="ocl_ref_inv_no[]" placeholder="Invoice No"></td>\
-            <td width="100" class="py-0"><input name="ocl_ref_inv_val[]" class="text-right" placeholder="Amount"></td>\
+            <td width="100" class="py-0"><input name="ocl_ref_inv_val[]" class="text-right ocl_ref_inv_val" placeholder="Amount"></td>\
             <td class="py-0">\
                 <a href="javascript:" class="text-danger remove-ocl-inv-ref">\
                     <i class="fa fa-times-circle fa-2x"></i>\
@@ -514,8 +545,9 @@ tr td{
     });
 
     $(document).on('click', '.remove-ocl-inv-ref', function(){
-        console.log(2);
-        $(this).parents('.ocl-ref-tr').remove();
+        var ts = $(this);
+        ts.parents('.ocl-ref-tr').remove();
+        getOclInvRefTotal(ts);
     });
 
     $(document).on("change", ".chart_of_account_id", function(){
@@ -739,6 +771,9 @@ tr td{
                                     closeAnimation: 'scale',
                                     backgroundDismiss: true
                                 });
+                                
+                                var ocl_ref_tr_cont = "<td width='100' class='py-0'><input name='ocl_ref_inv_no[]' placeholder='Invoice No'></td><td width='100' class='py-0'><input name='ocl_ref_inv_val[]' class='text-right ocl_ref_inv_val' placeholder='Amount'></td><td class='py-0'><a href='javascript:' class='text-danger remove-ocl-inv-ref'><i class='fa fa-times-circle fa-2x'></i></a></td>";
+                                $('tr.ocl-ref-tr').html(ocl_ref_tr_cont);                                
 
                                 //$(".select2").val("");
                                 //$(".select2").select2("destroy").select2();

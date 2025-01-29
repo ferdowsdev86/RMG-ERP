@@ -1094,7 +1094,7 @@ class DashboardController extends Controller
             b.b_id,
             po.po_id as id,
             po.po_no,
-            po.po_qty as qty,
+            po.po_qty as qty,po.export_status,po.sample_courier_document,po.is_closed,
             CASE WHEN o.lsa_status = 'LSA' THEN  REPLACE(FORMAT((po.selling_fob - (po.selling_fob * 0.03)),2),',','') ELSE po.selling_fob END selling_fob,
             REPLACE(FORMAT(po.po_qty * (CASE WHEN o.lsa_status = 'LSA' THEN (po.selling_fob - (po.selling_fob * 0.03)) ELSE po.selling_fob END),2),',','') as value,
             po.po_ex_fty as ex_fty_dt,
@@ -1103,7 +1103,7 @@ class DashboardController extends Controller
             c.cnt_name,
             (CASE WHEN cl.clr_addt_name IS NOT NULL THEN CONCAT(CONCAT(cl.clr_name, ' (',cl.clr_addt_name),')') ELSE cl.clr_name END) as clr_name"
         )
-        ->where([['po.export_status', 3],['po.po_qty','>',0],['po.sample_courier_document','<>',1],['po.is_closed','<>',1]])
+        ->where([['po.po_qty','>',0],['po.sample_courier_document','<>',1],['po.is_closed','<>',1]])
         ->whereIn('o.order_type',[1,3,5])
         ->whereRaw("DATE_ADD(po.po_ex_fty,INTERVAL 7 DAY) BETWEEN ? AND ?", [$fromDate, $toDate])
         ->whereNotExists(function($query) {
@@ -1113,6 +1113,7 @@ class DashboardController extends Controller
                 ->where('ecpi.export_master_id', '<>',0);
         })
         ->get();
+        // dd($po_list);
         $po_ids = $po_list->pluck('id')->all();
 
         $challan_po_list = DB::table('mbm_production.pr_challan_child')

@@ -341,6 +341,54 @@ class SupplierLedgerController extends Controller
         }
     }
 
+    public function supplier_ledger_summary(){
+        $fdt = $data['fdt'] = request()->has('fdt') ? request()->fdt : '';
+        $tdt = $data['tdt'] = request()->has('tdt') ? request()->tdt : '';
+        $fcl_customers = FCLCustomer::orderBy('name', 'asc')->get();
+        $fcl_cutomer_ids = $fcl_customers->pluck('id')->all();
+        $openingBalance = $fdt ? DB::table('pms.supplier_ledgers')
+            ->where('supplier_type', 11)
+            ->whereIn('supplier_id',  $fcl_cutomer_ids)
+            ->where('date','<',$fdt)
+            ->selectRaw("SUM(debit)-SUM(credit) as opening,supplier_id")
+            ->groupBy('supplier_id')
+            ->pluck('opening','supplier_id')
+            ->toArray() : [];
+        $supplierBalance = DB::table('pms.supplier_ledgers')
+            ->where('supplier_type', 11)
+            ->whereIn('supplier_id',  $fcl_cutomer_ids)
+            ->when($fdt && $tdt, function($q) use ($fdt,$tdt){
+                $q->whereBetween('date',[$fdt,$tdt]);
+            })
+            ->selectRaw("SUM(debit) as debit,SUM(credit) as credit,supplier_id")
+            ->groupBy('supplier_id')
+            ->get()
+            ->keyBy('supplier_id');
+            
+        $data['qry'] = [];
+        $sl = 1;
+        foreach($fcl_customers as $ftc){
+            $bt = $ftc->balance_type;
+            $ob = ($ftc->opening_balance ?? 0)+($openingBalance[$ftc->id]??0);
+            $dr = $supplierBalance[$ftc->id]->debit ?? 0;
+            $cr = $supplierBalance[$ftc->id]->credit ?? 0;
+            $cb = $bt == 'D' ? $ob + $dr - $cr : -$ob + $dr - $cr;
+
+            if($ob != 0 || $dr != 0 || $cr != 0 || $cb != 0){
+                $data['qry'][] = (object) [
+                    'sl' => $sl++,
+                    'name' => $ftc->name,
+                    'ob' => $ob,
+                    'dr' => $dr,
+                    'cr' => $cr,
+                    'cb' => $cb
+                ];
+            }
+        }
+
+        return view('accounting.backend.pages.reports.supplier-summary-report', $data);
+    }
+
     public function supplier_aging_report(){
         $date = request()->has('date') ? request()->date : '';
         $supplier_id = request()->has('supplier_id') ? request()->supplier_id : '';
@@ -393,8 +441,8 @@ class SupplierLedgerController extends Controller
 
         $qry = DB::table('pms.supplier_ledgers as ldgr')
         ->select(
-            'supplier_id',
-            'supplier_type',
+            'ldgr.supplier_id',
+            'ldgr.supplier_type',
             DB::raw("sum(case when ldgr.date > '". $_30days ."' then ldgr.credit - ldgr.debit else 0 end) as due_30"),
             DB::raw("sum(case when ldgr.date > '". $_60days ."' and ldgr.date < '". $_30days1."' then ldgr.credit - ldgr.debit else 0 end) as  due_60"),
             DB::raw("sum(case when ldgr.date >= '". $_90days ."' and ldgr.date < '". $_60days1."' then ldgr.credit - ldgr.debit else 0 end) as due_90"),

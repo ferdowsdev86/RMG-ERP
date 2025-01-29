@@ -591,7 +591,7 @@ class IncrementController extends Controller
         $ignore = array_merge($get_from_process, $increment);
 
         $query = DB::table('hr_as_basic_info as b')
-            ->select('b.as_id', 'b.as_name', 'b.associate_id', 'b.as_oracle_code', 'b.as_emp_type_id', 'b.as_unit_id', 'b.as_location', 'b.as_department_id', 'b.as_area_id', 'b.as_pic', 'b.as_gender', 'b.as_floor_id', 'b.as_line_id', 'b.as_section_id', 'b.as_subsection_id', 'b.as_designation_id',  'b.as_gender', 'b.as_pic', 'b.as_doj', 'ben.ben_current_salary', 'i.month', 'i.remarks', DB::raw("(DATE_FORMAT(as_doj,'%b')) as as_month")
+            ->select('b.as_id', 'b.as_name', 'b.associate_id', 'b.as_oracle_code', 'b.as_emp_type_id', 'b.as_unit_id', 'b.as_location', 'b.as_department_id', 'b.as_area_id', 'b.as_pic', 'b.as_gender', 'b.as_floor_id', 'b.as_line_id', 'b.as_section_id', 'b.as_subsection_id', 'b.as_designation_id',  'b.as_gender', 'b.as_pic', 'b.as_doj', 'ben.ben_current_salary', 'i.month', 'i.remarks', DB::raw("(DATE_FORMAT(as_doj,'%b')) as as_month"),DB::raw('ben.ben_medical+ben.ben_transport+ben.ben_food as ben_other_benefit')
             )
             ->leftJoin('hr_benefits as ben','ben.ben_as_id','b.associate_id')
             ->leftJoin('hr_increment_month as i','i.associate_id','b.associate_id')
@@ -828,7 +828,8 @@ class IncrementController extends Controller
                 'b.as_doj',
                 'ben.ben_current_salary',
                 'i.month',
-                'i.remarks'
+                'i.remarks',
+                DB::raw('ben.ben_medical+ben.ben_transport+ben.ben_food as ben_other_benefit')
             )
             ->leftJoin('hr_benefits as ben','ben.ben_as_id','b.associate_id')
             ->leftJoin('hr_increment_month as i','i.associate_id','b.associate_id')

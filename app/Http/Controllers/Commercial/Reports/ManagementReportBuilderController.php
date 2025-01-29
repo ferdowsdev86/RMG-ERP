@@ -4261,9 +4261,11 @@ class ManagementReportBuilderController extends Controller
                     }
                 }
             }
+            $po_data->duration = $po_data->expected_dt < date('Y-m-d') ? round((strtotime(date('Y-m-d')) - strtotime($po_data->expected_dt)) / (60 * 60 * 24)) : 0;
             return $po_data;
         })->sortBy('sorting_no')->values();
 
+        // dd($data['master_data']->where('export_status',3));
 
         // dd(collect($data['master_data'])->where('po_no','300104717141'));
         // $data['po_ex_factory_data'] = collect($po_exfactory_data)->whereNotIn('po_id',collect($data['master_data'])->pluck('po_id')->all());
@@ -4274,7 +4276,14 @@ class ManagementReportBuilderController extends Controller
 
         $noExportQty = collect($data['master_data'])->whereNull('invoice_ex_fty')->sum('qty')??0;
 
-        $remainingPoData = collect($data['master_data'])->where('sample_courier_document','<>',1)->whereIn('export_status',[2,3])->whereBetween('expected_dt',[$from_date,$to_date]);
+        $remainingPoData = collect($data['master_data'])->where('sample_courier_document','<>',1)->whereIn('export_status',[2,3])
+        ->whereBetween('expected_dt',[$from_date,$to_date])->map(function($q){
+            if($q->export_status == 3 && $q->duration > 15)
+            {
+                return null;
+            }
+            return $q;
+        })->filter()->values();
         $sampleCourierPoData = collect($data['master_data'])->where('sample_courier_document',1)->whereBetween('expected_dt',[$from_date,$to_date]);
 
         $remainingPoQty = $remainingPoData->sum('qty')??0;

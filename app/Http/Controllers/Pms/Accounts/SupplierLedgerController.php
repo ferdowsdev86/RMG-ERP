@@ -341,27 +341,78 @@ class SupplierLedgerController extends Controller
         }
     }
 
+    public function supplier_ledger_summary(){
+        $fdt = $data['fdt'] = request()->has('fdt') ? request()->fdt : '';
+        $tdt = $data['tdt'] = request()->has('tdt') ? request()->tdt : '';
+        $fcl_customers = FCLCustomer::orderBy('name', 'asc')->get();
+        $fcl_cutomer_ids = $fcl_customers->pluck('id')->all();
+        $openingBalance = $fdt ? DB::table('pms.supplier_ledgers')
+            ->where('supplier_type', 11)
+            ->whereIn('supplier_id',  $fcl_cutomer_ids)
+            ->where('date','<',$fdt)
+            ->selectRaw("SUM(debit)-SUM(credit) as opening,supplier_id")
+            ->groupBy('supplier_id')
+            ->pluck('opening','supplier_id')
+            ->toArray() : [];
+        $supplierBalance = DB::table('pms.supplier_ledgers')
+            ->where('supplier_type', 11)
+            ->whereIn('supplier_id',  $fcl_cutomer_ids)
+            ->when($fdt && $tdt, function($q) use ($fdt,$tdt){
+                $q->whereBetween('date',[$fdt,$tdt]);
+            })
+            ->selectRaw("SUM(debit) as debit,SUM(credit) as credit,supplier_id")
+            ->groupBy('supplier_id')
+            ->get()
+            ->keyBy('supplier_id');
+            
+        $data['qry'] = [];
+        $sl = 1;
+        foreach($fcl_customers as $ftc){
+            $bt = $ftc->balance_type;
+            $ob = ($ftc->opening_balance ?? 0)+($openingBalance[$ftc->id]??0);
+            $dr = $supplierBalance[$ftc->id]->debit ?? 0;
+            $cr = $supplierBalance[$ftc->id]->credit ?? 0;
+            $cb = $bt == 'D' ? $ob + $dr - $cr : -$ob + $dr - $cr;
+
+            if($ob != 0 || $dr != 0 || $cr != 0 || $cb != 0){
+                $data['qry'][] = (object) [
+                    'sl' => $sl++,
+                    'name' => $ftc->name,
+                    'ob' => $ob,
+                    'dr' => $dr,
+                    'cr' => $cr,
+                    'cb' => $cb
+                ];
+            }
+        }
+
+        return view('accounting.backend.pages.reports.supplier-summary-report', $data);
+    }
+
     public function supplier_aging_report(){
+        $date = request()->has('date') ? request()->date : '';
+        $supplier_id = request()->has('supplier_id') ? request()->supplier_id : '';
+
         $_30days = date('Y-m-d', strtotime('-30 days'));
         $_30days1 = date('Y-m-d', strtotime('-31 days'));
         $_60days = date('Y-m-d', strtotime('-60 days'));
         $_60days1 = date('Y-m-d', strtotime('-61 days'));
         $_90days = date('Y-m-d', strtotime('-90 days'));
 
-        $merch_supplier = MrSupplier::select('sup_id as id', 'sup_name as name')->selectRaw("'1' AS supplier_type")->get()->toArray();
-        $pms_suppliers = Suppliers::select('id', 'name')->selectRaw("'2' AS supplier_type")->get()->toArray();            
-        $transport_supplier = TrSupplier::select('id', 'name')->selectRaw("'3' AS supplier_type")->get()->toArray();
-        $shipping_supplier = ShippingCompany::select('id', 'short_name as name')->selectRaw("'4' AS supplier_type")->get()->toArray();
-        $export_forwarder = ExportForwarder::select('id', 'name')->selectRaw("'5' AS supplier_type")->get()->toArray();
-        $insurance_company = InsuranceCompany::select('id', 'company_name as name')->selectRaw("'6' AS supplier_type")->get()->toArray();
-        $vehicles = TrVehicle::select('id', 'vehicle_no as name')->selectRaw("'7' AS supplier_type")->get()->toArray();
-        $cnf_agents = CnfAgent::select('id', 'agent_name as name')->selectRaw("'8' AS supplier_type")->get()->toArray();
-        $buyers = MrBuyer::select('b_id as id', 'b_name as name')->selectRaw("'9' AS supplier_type")->get()->toArray();
-        $sub_contract_suppliers = SubContractSupplier::select('id', 'sup_name as name')->selectRaw("'10' AS supplier_type")->get()->toArray();
-        $fcl_customers = FCLCustomer::select('id', 'name')->selectRaw("'11' AS supplier_type")->get()->toArray();
-        $utlity_bills = Utilities::select('id', 'name')->selectRaw("'12' AS supplier_type")->get()->toArray();
-        $office_factory_rent_suppliers = OfficeFactoryRentSupplier::select('id', 'name')->selectRaw("'13' AS supplier_type")->get()->toArray();
-        $LicenseRenewalSupplier = LicenseRenewalSupplier::select('id', 'name')->selectRaw("'15' AS supplier_type")->get()->toArray();
+        $merch_supplier = MrSupplier::select('sup_id as id', 'sup_name as name', DB::raw("CONCAT_WS('_',id,1) as sup_group"))->whereHas('supplierLedgers')->selectRaw("'1' AS supplier_type")->get()->toArray();
+        $pms_suppliers = Suppliers::select('id', 'name', DB::raw("CONCAT_WS('_',id,2) as sup_group"))->whereHas('supplierLedgers')->selectRaw("'2' AS supplier_type")->get()->toArray();            
+        $transport_supplier = TrSupplier::select('id', 'name', DB::raw("CONCAT_WS('_',id,3) as sup_group"))->whereHas('supplierLedgers')->selectRaw("'3' AS supplier_type")->get()->toArray();
+        $shipping_supplier = ShippingCompany::select('id', 'short_name as name', DB::raw("CONCAT_WS('_',id,4) as sup_group"))->whereHas('supplierLedgers')->selectRaw("'4' AS supplier_type")->get()->toArray();
+        $export_forwarder = ExportForwarder::select('id', 'name', DB::raw("CONCAT_WS('_',id,5) as sup_group"))->whereHas('supplierLedgers')->selectRaw("'5' AS supplier_type")->get()->toArray();
+        $insurance_company = InsuranceCompany::select('id', 'company_name as name', DB::raw("CONCAT_WS('_',id,6) as sup_group"))->whereHas('supplierLedgers')->selectRaw("'6' AS supplier_type")->get()->toArray();
+        $vehicles = TrVehicle::select('id', 'vehicle_no as name', DB::raw("CONCAT_WS('_',id,7) as sup_group"))->whereHas('supplierLedgers')->selectRaw("'7' AS supplier_type")->get()->toArray();
+        $cnf_agents = CnfAgent::select('id', 'agent_name as name', DB::raw("CONCAT_WS('_',id,8) as sup_group"))->whereHas('supplierLedgers')->selectRaw("'8' AS supplier_type")->get()->toArray();
+        $buyers = MrBuyer::select('b_id as id', 'b_name as name', DB::raw("CONCAT_WS('_',id,9) as sup_group"))->whereHas('supplierLedgers')->selectRaw("'9' AS supplier_type")->get()->toArray();
+        $sub_contract_suppliers = SubContractSupplier::select('id', 'sup_name as name', DB::raw("CONCAT_WS('_',id,10) as sup_group"))->whereHas('supplierLedgers')->selectRaw("'10' AS supplier_type")->get()->toArray();
+        $fcl_customers = FCLCustomer::select('id', 'name', DB::raw("CONCAT_WS('_',id,11) as sup_group"))->whereHas('supplierLedgers')->selectRaw("'11' AS supplier_type")->get()->toArray();
+        $utlity_bills = Utilities::select('id', 'name', DB::raw("CONCAT_WS('_',id,12) as sup_group"))->whereHas('supplierLedgers')->selectRaw("'12' AS supplier_type")->get()->toArray();
+        $office_factory_rent_suppliers = OfficeFactoryRentSupplier::select('id', 'name', DB::raw("CONCAT_WS('_',id,13) as sup_group"))->whereHas('supplierLedgers')->selectRaw("'13' AS supplier_type")->get()->toArray();
+        $LicenseRenewalSupplier = LicenseRenewalSupplier::select('id', 'name', DB::raw("CONCAT_WS('_',id,15) as sup_group"))->whereHas('supplierLedgers')->selectRaw("'15' AS supplier_type")->get()->toArray();
 
         $suppliers = array_merge($merch_supplier, $pms_suppliers, $transport_supplier,$insurance_company,$shipping_supplier,$export_forwarder,$vehicles,$cnf_agents+$buyers, $sub_contract_suppliers, $fcl_customers, $utlity_bills, $office_factory_rent_suppliers, $LicenseRenewalSupplier);
 
@@ -377,18 +428,38 @@ class SupplierLedgerController extends Controller
         ->groupBy('e.unit_id')
         ->get();
 
+        if($date){
+            $unit_summary = $unit_summary->whereDate('ldgr.date', '<=', $date);
+        }
+
+        if($supplier_id){
+            $supplier_explode = explode('_', $supplier_id);
+            $unit_summary = $unit_summary->where('ldgr.supplier_id', $supplier_explode[0])->where('ldgr.supplier_type', $supplier_explode[1]);
+        }
+
+        $unit_summary = $unit_summary->groupBy('po.hr_unit_id')->get();
+
         $qry = DB::table('pms.supplier_ledgers as ldgr')
         ->select(
-            'supplier_id',
-            'supplier_type',
+            'ldgr.supplier_id',
+            'ldgr.supplier_type',
             DB::raw("sum(case when ldgr.date > '". $_30days ."' then ldgr.credit - ldgr.debit else 0 end) as due_30"),
             DB::raw("sum(case when ldgr.date > '". $_60days ."' and ldgr.date < '". $_30days1."' then ldgr.credit - ldgr.debit else 0 end) as  due_60"),
             DB::raw("sum(case when ldgr.date >= '". $_90days ."' and ldgr.date < '". $_60days1."' then ldgr.credit - ldgr.debit else 0 end) as due_90"),
             DB::raw("sum(case when ldgr.date < '". $_90days ."' then ldgr.credit - ldgr.debit else 0 end) as due_120"),
         )
         ->whereNotNull('supplier_type')
-        ->where('supplier_type', '>', 0)
-        ->havingRaw('due_30 > 0')
+        ->where('supplier_type', '>', 0);
+        if($date){
+            $qry = $qry->whereDate('ldgr.date', '<=', $date);
+        }
+
+        if($supplier_id){
+            $supplier_explode = explode('_', $supplier_id);
+            $qry = $qry->where('ldgr.supplier_id', $supplier_explode[0])->where('ldgr.supplier_type', $supplier_explode[1]);
+        }
+
+        $qry = $qry->havingRaw('due_30 > 0')
         ->orHavingRaw('due_60 > 0')
         ->orHavingRaw('due_90 > 0')
         ->orHavingRaw('due_120 > 0')

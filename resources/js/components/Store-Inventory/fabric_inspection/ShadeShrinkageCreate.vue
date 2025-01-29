@@ -1981,6 +1981,12 @@
                     } else {
                         shrinkage_group = Object.values(this.shrinkage_group).filter(stage => stage.stage == "many");
                     }
+
+                    if(this.inspection_data.length > 0 && this.inspection_data[0].b_id == '68' && this.shrinkage_sheet == '1'){
+                        this.shrinkage_group = Object.values(this.shrinkage_group_data).filter(stage => stage.buyer_id == "68");
+                    } else {
+                        this.shrinkage_group = Object.values(this.shrinkage_group_data).filter(stage => stage.buyer_id == "0");
+                    }
                     // console.log(shrinkage_group)
                     // console.log(shrinkage_group);
                     /*if(this.item.b_id == '68' && this.item.shrinkage_sheet == '1'){
@@ -2013,7 +2019,7 @@
                 if (counter === 0) {
                     
                     self.btnLoader = true;
-                    axios.post("/store_inventory/inspection/shade-shrinkages/save-shade-shrinkage", { inspection_data: this.inspection_data, shrinkage_sheet: this.shrinkage_sheet })
+                    http.post("/store_inventory/inspection/shade-shrinkages/save-shade-shrinkage", { inspection_data: this.inspection_data, shrinkage_sheet: this.shrinkage_sheet })
                         .then(function (response) {
                             $(".app-loader").hide();
                             $.notify(response.data.message, response.data.type);
@@ -2023,9 +2029,13 @@
                                 setTimeout(function () {
                                     window.location.reload();
                                 }, 700);
-                            }
-                            
+                            }    
+                        })
+                        .catch(err => {
+                            $(".app-loader").hide();
+                            self.btnLoader = false;
                         });
+
                 } else {
                     $(".app-loader").hide();
                     $.notify('Please select order', 'error');
@@ -2033,9 +2043,10 @@
 
             },
             filterShrinkageGroup(type) {
+                console.log(this.shrinkage_sheet);
                 if(this.inspection_data.length > 0 && this.inspection_data[0].b_id == '68' && this.shrinkage_sheet == '1'){
                     this.shrinkage_group = Object.values(this.shrinkage_group_data).filter(stage => stage.buyer_id == "68");
-                }else{
+                } else {
                     this.shrinkage_group = Object.values(this.shrinkage_group_data).filter(stage => stage.buyer_id == "0");
                 }
                 if(type == 'change'){

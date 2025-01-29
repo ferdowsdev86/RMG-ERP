@@ -1043,7 +1043,7 @@ class SalaryRepository implements SalaryInterface
             'Salary for Factory' => [
                 'amount' => $sum->factoryAmount,
                 'debit_account_id' => '501010301',
-                'credit_account_id' => '302030201',
+                'credit_account_id' => '302030210',
                 'cost_center' => $costCenters['prod']
             ],
             'Salary for Admin' => [
@@ -1055,7 +1055,7 @@ class SalaryRepository implements SalaryInterface
             'Salary for MKT' => [
                 'amount' => $sum->mktAmount,
                 'debit_account_id' => '5020201',
-                'credit_account_id' => '302030201',
+                'credit_account_id' => '302030209',
                 'cost_center' => $costCenters['mkt']
             ],
             'Attendance Bonus' => [
@@ -1209,9 +1209,9 @@ class SalaryRepository implements SalaryInterface
         $categories = [
             ['sumProperty' => 'totalOtAmount', 'bankProperty' => 'bankOtAmount', 'category' => 'Wages', 'coaDebit' => '501010201', 'coaCredit' => '302030202'],
             ['sumProperty' => 'totalOTHourAmount', 'bankProperty' => 'bankOTHourAmount', 'category' => 'OT', 'coaDebit' => '501010202', 'coaCredit' => '302030203'],
-            ['sumProperty' => 'factoryAmount', 'bankProperty' => 'bankFactoryAmount', 'category' => 'Salary for Factory', 'coaDebit' => '501010301', 'coaCredit' => '302030201'],
+            ['sumProperty' => 'factoryAmount', 'bankProperty' => 'bankFactoryAmount', 'category' => 'Salary for Factory', 'coaDebit' => '501010301', 'coaCredit' => '302030210'],
             ['sumProperty' => 'adminAmount', 'bankProperty' => 'bankAdminAmount', 'category' => 'Salary for Admin', 'coaDebit' => '5020101', 'coaCredit' => '302030201'],
-            ['sumProperty' => 'mktAmount', 'bankProperty' => 'bankMktAmount', 'category' => 'Salary for MKT', 'coaDebit' => '5020201', 'coaCredit' => '302030201'],
+            ['sumProperty' => 'mktAmount', 'bankProperty' => 'bankMktAmount', 'category' => 'Salary for MKT', 'coaDebit' => '5020201', 'coaCredit' => '302030209'],
             ['sumProperty' => 'totalAttBonus', 'bankProperty' => 'bankAttBonus', 'category' => 'Attendance Bonus', 'coaDebit' => '501010209', 'coaCredit' => '302030205'],
             ['sumProperty' => 'totalIncentive', 'bankProperty' => 'bankIncentive', 'category' => 'Production Incentive', 'coaDebit' => '501010203', 'coaCredit' => '302030204'],
             ['sumProperty' => 'totalTiffinAmount', 'bankProperty' => 'bankTiffinAmount', 'category' => 'Tiffin Bill', 'coaDebit' => '501010211', 'coaCredit' => '3020308'],
@@ -1281,6 +1281,7 @@ class SalaryRepository implements SalaryInterface
                 'details' => $json_details,
                 'subject_id' => '',
                 'subject_type' => 'hr_monthly_salary',
+                'unit_id' => $journalInfo['unit_id'],
             ];
 
             foreach ($journalInfo['debit'] as $key => $debit) {

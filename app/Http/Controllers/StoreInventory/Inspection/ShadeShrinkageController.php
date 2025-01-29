@@ -1250,11 +1250,13 @@ class ShadeShrinkageController extends Controller
             $gateIns->map(function ($gateIn) use ($request) {
             if ($gateIn->shrinkage_sheet != $request->shrinkage_sheet) {
                     $anyRollBin = DB::table("mbm_store_inventory.fabric_color_rolls as f")
-                    ->leftJoin("mbm_store_inventory.st_inventory as s", "s.roll", "f.roll_no")
-                    ->where('f.gi_id', $gateIn->id)
-                    ->whereNotNull('s.roll')->exists();
+                        ->leftJoin("mbm_store_inventory.st_inventory as s", "s.roll", "f.roll_no")
+                        ->where('f.gi_id', $gateIn->id)
+                        ->whereNotNull('s.roll')->exists();
 
-                    throw new UserDisplayableException("You can not save this operation with another shrinkage sheet, some of the rolls are already been approved with other sheet.");
+                    if ($anyRollBin) {
+                        throw new UserDisplayableException("You can not save this operation with another shrinkage sheet, some of the rolls are already been approved with other sheet.");
+                    }
                 }
             });
             

@@ -3707,7 +3707,7 @@ class OrderController extends Controller
             // } 
             $insertLiability = [
                 'order_id' => $order['order_id'],
-                'qty' => $order['order_qty'],
+                'qty' => 0, // $order['order_qty'],
                 'master_order_id' => $request->master_order_id,
                 'meta_data' => json_encode($meta),
                 'created_by' => auth()->user()->id

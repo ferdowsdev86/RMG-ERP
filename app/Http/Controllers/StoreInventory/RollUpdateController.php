@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
-use ActivityLog;
+use TableActivityLog;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
@@ -1348,7 +1348,7 @@ class RollUpdateController extends Controller
         $input = $request->fields;
         DB::beginTransaction();
         try {
-          
+            $operationId = Str::uuid();
             $orderData = collect($request->order_data)->keyBy('order_id');
             $requestRolls = collect($request->rolls)->whereIn('roll_no', $request->selected_roll_ids)->where('is_bin', 'No');
         
@@ -1492,7 +1492,7 @@ class RollUpdateController extends Controller
                 ->get()
                 ->keyBy('id');
 
-            ActivityLog::createLog(FabricColorRoll::class, 'Roll', 'Roll', $mutatedData, $initialData);
+            TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutatedData, $initialData, ['description' => 'Order/Color changed from Roll Distribution']);
 
             DB::commit();
 
@@ -1512,6 +1512,7 @@ class RollUpdateController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
+            $operationId = Str::uuid();
             $stInvData = [];
             $invInsert = [];
             $invUpdate = [];
@@ -1733,7 +1734,7 @@ class RollUpdateController extends Controller
                 ->get()
                 ->keyBy('id');
 
-            ActivityLog::createLog(StInventory::class, 'Inventory', 'Roll', $mutateRolls, $initialRolls);
+            TableActivityLog::createLog($operationId, StInventory::class, 'Inventory', 'Roll', $mutateRolls, $initialRolls, ['description' => 'Inventory by Roll Distribution']);
 
             // stock insert
             if (count($stockInsert) > 0) {
@@ -1765,7 +1766,7 @@ class RollUpdateController extends Controller
                     ->get()
                     ->keyBy('id');
 
-            ActivityLog::createLog(StStocks::class, 'Stock', 'Roll', $mutateStocks, $initialStocks);
+            TableActivityLog::createLog($operationId, StStocks::class, 'Stock', 'Roll', $mutateStocks, $initialStocks, ['description' => 'Stock updated by Roll Distribution']);
 
             DB::commit();
             $data['type'] = 'success';

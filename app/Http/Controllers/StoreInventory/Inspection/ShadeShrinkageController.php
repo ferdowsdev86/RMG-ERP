@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\StoreInventory\Inspection;
 
+use TableActivityLog;
 use Exception;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
@@ -10,6 +11,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Models\StoreInventory\GateIn;
 use App\Packages\Pagination\Paginator;
 use Illuminate\Support\Facades\Storage;
 use App\Exceptions\UserDisplayableException;
@@ -1204,23 +1206,90 @@ class ShadeShrinkageController extends Controller
             return abort(403, $e->getMessage());
         }
     }
+
+    /**
+     * Return the bin roll from given array
+     * 
+     * @param array $rolls
+     * @return array
+     */
+    private function _rollExistsInInventory(Array $rolls) 
+    {
+        return DB::table("mbm_store_inventory.st_inventory")->select('roll')->whereIn('roll', $rolls)->get()->pluck('roll')->toArray();
+    }
+
     public function saveShadeShrinkage(Request $request, $response = 'http')
     {
         DB::beginTransaction();
         try {
+            $operationId = Str::uuid();
             $fabricColorRolls = $request->inspection_data;
             // dd($fabricColorRolls);
             // update gate in shrinkage sheet
             $rolls = collect($fabricColorRolls)->pluck('roll_no')->unique()->toArray();
+            $alreadyBinnedRolls = $this->_rollExistsInInventory($rolls);
+            if (count($fabricColorRolls) == count($alreadyBinnedRolls)) {
+                throw new UserDisplayableException("All the rolls in this shade shrinkage batch you are trying to update/ create has already been in the inventory.");
+            }
+
+            $rolls = array_values(array_diff($rolls, $alreadyBinnedRolls));
+
+            // dd($rolls);
             // $giIds = DB::table('mbm_store_inventory.fabric_color_rolls')->select('gi_id')->whereIn('roll_no', $rolls)->get()->pluck('gi_id')->unique()->toArray();
             // dd($giIds);
-            DB::table("mbm_store_inventory.gate_in as g")->leftJoin('mbm_store_inventory.fabric_color_rolls as r', 'r.gi_id', 'g.id')->whereIn('roll_no', $rolls)->update([
-                'shrinkage_sheet' => $request->shrinkage_sheet
-            ]);
+            
+            $initialGateIn = DB::table("mbm_store_inventory.gate_in as g")
+                ->select("g.*")
+                ->leftJoin('mbm_store_inventory.fabric_color_rolls as r', 'r.gi_id', 'g.id')
+                ->whereIn('roll_no', $rolls)->get()->keyBy("id");
+
+            $gateIns = DB::table("mbm_store_inventory.gate_in as g")
+                ->select('g.id', 'g.challan_no', 'g.shrinkage_sheet')
+                ->leftJoin('mbm_store_inventory.fabric_color_rolls as r', 'r.gi_id', 'g.id')
+                ->whereIn('roll_no', $rolls)->get();
+
+            $gateIns->map(function ($gateIn) use ($request) {
+            if ($gateIn->shrinkage_sheet != $request->shrinkage_sheet) {
+                    $anyRollBin = DB::table("mbm_store_inventory.fabric_color_rolls as f")
+                        ->leftJoin("mbm_store_inventory.st_inventory as s", "s.roll", "f.roll_no")
+                        ->where('f.gi_id', $gateIn->id)
+                        ->whereNotNull('s.roll')->exists();
+
+                    if ($anyRollBin) {
+                        throw new UserDisplayableException("You can not save this operation with another shrinkage sheet, some of the rolls are already been approved with other sheet.");
+                    }
+                }
+            });
+            
+            DB::table("mbm_store_inventory.gate_in as g")
+                ->leftJoin('mbm_store_inventory.fabric_color_rolls as r', 'r.gi_id', 'g.id')
+                ->whereIn('roll_no', $rolls)
+                ->update([
+                    'shrinkage_sheet' => $request->shrinkage_sheet
+                ]);
+
+            $mutateGateIn = DB::table("mbm_store_inventory.gate_in as g")
+                ->select("g.*")
+                ->leftJoin('mbm_store_inventory.fabric_color_rolls as r', 'r.gi_id', 'g.id')
+                ->whereIn('roll_no', $rolls)->get()->keyBy("id");
+
+            TableActivityLog::createLog($operationId, GateIn::class, 'Gate In', 'Roll', $mutateGateIn, $initialGateIn, ['description' => 'Update wash type']);
+
+            $initialRolls = DB::table("mbm_store_inventory.fabric_color_rolls")
+                ->select("*")
+                ->whereIn('roll_no', $rolls)
+                ->get()
+                ->keyBy('id');
 
             $colors = material_color_by_id();
             // dd($colors);
             // update fabric color rolls
+
+            $fcrIds = collect($request->inspection_data)->pluck('id')->unique()->toArray();
+
+            // INITIAL WASH DATA
+            $initialWashData = DB::table("mbm_store_inventory.fabric_wash_shrinkages")->select("*")->whereIn('fcr_id', $fcrIds)->get()->keyBy('id');
+
             foreach ($request->inspection_data as $data) {
                 $roll = DB::table('mbm_store_inventory.fabric_color_rolls')->where('roll_no', $data['roll_no'])->first();
                 $clrCode = $roll->aw_clr_code;;
@@ -1275,6 +1344,19 @@ class ShadeShrinkageController extends Controller
                 // DB::raw('IFNULL(fws.before_wash_length, 50) AS before_wash_length'),
                 // DB::raw('IFNULL(fws.before_wash_width, 50) AS before_wash_width'),
             }
+
+            // MUTATE WASH DATA
+            $mutateWashData = DB::table("mbm_store_inventory.fabric_wash_shrinkages")->select("*")->whereIn('fcr_id', $fcrIds)->get()->keyBy('id');
+
+            TableActivityLog::createLog($operationId, FabricWashShrinkage::class, 'Wash Data', 'Roll', $mutateWashData, $initialWashData, ['description' => 'Shade Shrinkage Wash data']);
+
+            $mutateRolls = DB::table("mbm_store_inventory.fabric_color_rolls")
+                ->select("*")
+                ->whereIn('roll_no', $rolls)
+                ->get()
+                ->keyBy('id');
+
+            TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutateRolls, $initialRolls, ['description' => 'Update Shade Shrinkage']);
 
             DB::commit();
 

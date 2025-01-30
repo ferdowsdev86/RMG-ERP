@@ -379,6 +379,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     });
     Route::get('gate-in-to-inventory-attributes', 'GateIn2InventoryController@attributes');
     Route::get('gate-in-to-inventory-report', 'GateIn2InventoryController@getReport');
+    Route::get('gate-in-to-inventory-stocks-report', 'GateIn2InventoryController@getStocksReport');
+
     Route::get('fix-order-stock', 'GateIn2InventoryController@fixNow');
     Route::post('fix-order-stock', 'GateIn2InventoryController@postFixNow');
 
@@ -392,7 +394,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::group(['middleware' => ['can:Fabric Transfer From Inprocess']], function () {
         Route::post('transfer-from-gate-in-to-inventory', 'GateIn2InventoryController@transferFromGateInToInventory');
     });
-    
+
     Route::get('inspection-entry-from-gate-in-to-inventory', 'GateIn2InventoryController@inspectionEntry');
     Route::get('transfer-to-bin-without-stock', 'GateIn2InventoryController@transferToBinWithoutStock');
 

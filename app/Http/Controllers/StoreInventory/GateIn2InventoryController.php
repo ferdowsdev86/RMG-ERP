@@ -26,7 +26,7 @@ class GateIn2InventoryController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response|\Illuminate\Contracts\View\Factory|\Illuminate\View\View 
+     * @return \Illuminate\Http\Response|\Illuminate\Contracts\View\Factory|\Illuminate\View\View
      */
     public function index(Request $request)
     {
@@ -111,7 +111,7 @@ class GateIn2InventoryController extends Controller
         if ($searchParams instanceof \stdClass) {
             $searchParams = collect($searchParams)->toArray();
         }
-        // 
+        //
         // dd($searchParams);
         if (isset($searchParams['buyer']) && strlen($searchParams['buyer'])) {
             $searchParams['buyer'];
@@ -288,9 +288,9 @@ class GateIn2InventoryController extends Controller
             // });
 
             // $s = DB::table("mbm_store_inventory.st_stocks as s")
-            //         ->select("s.id", "s.id as stock_id", "stl.stl_no", "o.mr_style_stl_id as style_id", "s.order_id", 'a.mr_supplier_sup_id as sup_id', "s.clr_id", "s.qty", 's.stock', "s.leftover_qty as leftover", "s.uom_id", 
-            //                 "o.unit_id", "o.mr_buyer_b_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", 
-            //                 "o.order_qty", "o.pcd", "a.art_name", 's.art_id', "a.composition", "a.construction", "i.item_name", "i.id as item_id", 
+            //         ->select("s.id", "s.id as stock_id", "stl.stl_no", "o.mr_style_stl_id as style_id", "s.order_id", 'a.mr_supplier_sup_id as sup_id', "s.clr_id", "s.qty", 's.stock', "s.leftover_qty as leftover", "s.uom_id",
+            //                 "o.unit_id", "o.mr_buyer_b_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date",
+            //                 "o.order_qty", "o.pcd", "a.art_name", 's.art_id', "a.composition", "a.construction", "i.item_name", "i.id as item_id",
             //                 DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, a.id, i.id) as grp_key"),
             //                 's.roll_stage',
             //                 's.created_at')
@@ -514,7 +514,7 @@ class GateIn2InventoryController extends Controller
                 //     'incomplete_stock_qty' => collect($data)->sum('incomplete_stock_qty'),
                 //     'inventory_qty' => collect($data)->sum('inventory_qty'),
                 //     'stock_qty' => collect($data)->sum('stock_qty'),
-                //     'leftover' => collect($data)->sum('leftover'),  
+                //     'leftover' => collect($data)->sum('leftover'),
                 // ]);
 
                 return Excel::download(new OrderWiseRollInfo(
@@ -551,7 +551,7 @@ class GateIn2InventoryController extends Controller
             //     'prev_request' => $request->all()
             // ];
 
-            // return response()->json($data);        
+            // return response()->json($data);
         }
 
         // } catch (Exception $e) {
@@ -573,7 +573,9 @@ class GateIn2InventoryController extends Controller
             if (!in_array($request->category, [1, 2])) {
                 throw new UserDisplayableException("Category must be fabric or accessories");
             }
-
+            if (($request->has_leftover === 'false' && $request->has_incomplete === 'false' && $request->has_stock == 'false' && $request->has_inventory === 'false')) {
+                $this->getStocksReport($request);
+            }
 
             // if ($request->has('action') && $request->action == 'order-wise-excel') {
             //     return $this->_getOrderWiseExcel($request);
@@ -590,7 +592,7 @@ class GateIn2InventoryController extends Controller
             if ($searchParams instanceof \stdClass) {
                 $searchParams = collect($searchParams)->toArray();
             }
-            // 
+            //
             // dd($searchParams);
             if (isset($searchParams['buyer']) && strlen($searchParams['buyer'])) {
                 $searchParams['buyer'];
@@ -654,7 +656,7 @@ class GateIn2InventoryController extends Controller
 
                 if (isset($request->search)) {
                     $search = is_array($request->search) ? json_encode($request->search) : $request->search;
-                
+
                     if (isset(json_decode($search)->challan_no)) {
                         $data = $data->where('gi.challan_no', 'LIKE', '%' . json_decode($search)->challan_no . '%');
                     }
@@ -963,6 +965,8 @@ class GateIn2InventoryController extends Controller
                 });
                 // dd($data);
                 $finalData = [];
+
+
                 if (($request->has_leftover === 'true' && $request->has_incomplete === 'true' && $request->has_stock == 'true')) {
                     $finalData = $data;
                 } else {
@@ -1077,7 +1081,6 @@ class GateIn2InventoryController extends Controller
                         return $_data;
                     })->toArray();
 
-                    dd($data);
 
                     array_push($data, (object)[
                         'serial' => -1,
@@ -1115,7 +1118,7 @@ class GateIn2InventoryController extends Controller
                 ];
 
                 $page = $request->has('page') ? $request->page : 1;
-                $perPage = 14;
+                $perPage = 1000000000000;
                 if ($request->has('per_page')) $perPage = $request->per_page;
 
                 $offset = max(0, ($page - 1) * $perPage);
@@ -1191,7 +1194,7 @@ class GateIn2InventoryController extends Controller
                     ->leftJoin('mbm_store_inventory.st_inventory as inv', 'inv.acc_code', 'insp.acc_code')
                     ->where('mr_cat_id', $request->category)
                     ->where('gi.receiver_unit_id', $request->unit)
-                    // ->whereIn('inv.acc_code', [117240128, 135230823, 283240116, 280240129, 210240129, 308240203, 227240129, 360240129, 350240129, 123240203, 289240129, 316240203, 155240203, 306240124, 142240118, 235240128, 100240203])   
+                    // ->whereIn('inv.acc_code', [117240128, 135230823, 283240116, 280240129, 210240129, 308240203, 227240129, 360240129, 350240129, 123240203, 289240129, 316240203, 155240203, 306240124, 142240118, 235240128, 100240203])
                     ->groupBy('grp_key')
                     ->get()->keyBy('grp_key');
                 // $g= time();
@@ -1200,7 +1203,7 @@ class GateIn2InventoryController extends Controller
                 $invs = DB::table("mbm_store_inventory.st_inventory as inv")
                     ->select(
                         DB::raw("CONCAT_WS('-', 'i:', inv.item_id, 'o:', inv.order_id, 'a:', inv.art_id, 'sz:', inv.size_id, 'szl:', inv.size_length, 'tp:', inv.tape_id, 'sd:', inv.shade_id, 'tx:', inv.tex_id) as grp_key"),
-                        // DB::raw("CONCAT_WS('-', 'i:', inv.item_id, 'o:', inv.order_id) as grp_key"), 
+                        // DB::raw("CONCAT_WS('-', 'i:', inv.item_id, 'o:', inv.order_id) as grp_key"),
                         'inv.sup_id',
                         'inv.style_id as stl_id',
                         'inv.order_id',
@@ -1447,11 +1450,11 @@ class GateIn2InventoryController extends Controller
 
                 // return $data;
 
-                // $data = collect($data)->sort(function($a, $b)  { 
+                // $data = collect($data)->sort(function($a, $b)  {
                 //     if ($a == $b) {
-                //     return 0; 
+                //     return 0;
                 //     }
-                //     return ($a > $b) ? -1 : 1; 
+                //     return ($a > $b) ? -1 : 1;
                 // });
                 // return $data;
 
@@ -1501,6 +1504,300 @@ class GateIn2InventoryController extends Controller
 
                 return response()->json($data);
             }
+        } catch (Exception $e) {
+            return response()->json(['type' => 'error', 'message' => $e->getMessage()], 400);
+        }
+    }
+
+    public function getStocksReport(Request $request){
+        try {
+            if (!$request->has('unit')) {
+                throw new UserDisplayableException("Please mention Unit.");
+            }
+
+            if (!$request->has('category')) {
+                throw new UserDisplayableException("Please mention type.");
+            }
+
+            if (!in_array($request->category, [1, 2])) {
+                throw new UserDisplayableException("Category must be fabric or accessories");
+            }
+
+
+            $searchParams = [];
+            if ($request->has('search')) {
+                $searchParams = !is_array($request->search) ? json_decode($request->search) : $request->search;
+            }
+
+            $buyers = buyer_by_id()->toArray();
+            $units = unit_by_id();
+            $supplier = supplier_by_id();
+            $colors = material_color_by_id();
+
+            if ($searchParams instanceof \stdClass) {
+                $searchParams = collect($searchParams)->toArray();
+            }
+            if (isset($searchParams['buyer']) && strlen($searchParams['buyer'])) {
+                $searchParams['buyer'];
+            }
+
+            if ($request->category == 1) {
+                $now = Carbon::now()->format('Y-m-d');
+
+
+                $s = DB::table("mbm_store_inventory.st_stocks as s")
+                ->select(
+                    "s.id",
+                    "s.id as stock_id",
+                    "stl.stl_no",
+                    "o.mr_style_stl_id as style_id",
+                    "s.order_id",
+                    'a.mr_supplier_sup_id as sup_id',
+                    "s.clr_id",
+                    "s.qty",
+                    // 's.stock',
+                    "s.leftover_qty as leftover",
+                    "s.uom_id",
+                    "o.unit_id",
+                    "o.mr_buyer_b_id",
+                    "o.order_code",
+                    "o.order_month",
+                    "o.order_year",
+                    "o.order_delivery_date as ex_factory_date",
+                    "o.order_qty",
+                    "o.pcd",
+                    "a.art_name",
+                    's.art_id',
+                    DB::raw("sum(s.stock) as stock_qty"),
+                    "a.composition",
+                    "a.construction",
+                    "i.item_name",
+                    "i.id as item_id",
+                    DB::raw("CONCAT_WS('-', o.mr_buyer_b_id, s.clr_id, a.id, i.id, o.unit_id) as grp_key"),
+                    's.receive_qty as receive',
+                    DB::raw('s.issued_qty + s.issued_stock as issue'),
+                    's.created_at'
+                )
+                ->leftJoin('mr_order_entry as o', 'o.order_id', "s.order_id")
+                ->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id')
+                ->leftJoin('mr_cat_item as i', 'i.id', 's.item_id')
+                ->leftJoin('mr_article as a', 'a.id', 's.art_id')
+                ->where("s.item_type", StStocks::ITEM_TYPE_FABRIC)
+                ->where('s.unit_id', $request->unit)->groupBy('grp_key')->get()->keyBy('grp_key');
+                $serial = 1;
+
+                $s = $s->map(function ($a, $key) use (&$buyers, $serial, $units, $colors, $supplier) {
+                    $a->serial = $serial;
+                    $a->buyer =  isset($buyers[$a->mr_buyer_b_id]) && isset($buyers[$a->mr_buyer_b_id]->b_shortname) ? $buyers[$a->mr_buyer_b_id]->b_shortname : '';
+                    $a->unit =   isset($units[$a->unit_id]) && isset($units[$a->unit_id]['hr_unit_short_name']) ? $units[$a->unit_id]['hr_unit_short_name'] : '';
+                    $a->color = isset($colors[$a->clr_id]) ? $colors[$a->clr_id]->clr_name . (strlen($colors[$a->clr_id]->clr_addt_name) > 0 ? ' (' . $colors[$a->clr_id]->clr_addt_name . ')' : '') : 'N/A';
+                    $a->sup_name = isset($supplier[$a->sup_id]) ? $supplier[$a->sup_id]->sup_name : '';
+                    $a->max_date = '';
+                    $a->aging =  '';
+                    $serial++;
+
+                    return $a;
+
+                });
+
+
+                $data = collect($s)->where('stock_qty', '>', 0)->toArray();
+
+
+                if (isset($request->search)) {
+                    $search = is_array($request->search) ? json_encode($request->search) : $request->search;
+                    $searchData = json_decode($search);
+
+                    if ($searchData) {
+                        $data = collect($data)->filter(function ($item) use ($searchData) {
+                            return
+                                (!isset($searchData->buyer) || stripos($item->buyer, trim($searchData->buyer)) !== false) &&
+                                (!isset($searchData->mill) || stripos($item->sup_name, trim($searchData->mill)) !== false) &&
+                                (!isset($searchData->color) || stripos($item->color, trim($searchData->color)) !== false) &&
+                                (!isset($searchData->article) || stripos($item->art_name, trim($searchData->article)) !== false);
+                        })->toArray();
+                    }
+                }
+
+
+
+                if ($request->has('action')) {
+                    array_push($data, (object)[
+                        'serial' => -1,
+                        'order_qty' => collect($data)->sum('order_qty'),
+                        'incomplete_stock_qty' => 0,
+                        'inventory_qty' => 0,
+                        'stock_qty' => 0,
+                        'leftover' => 0,
+                        'receive' => 0,
+                        'issue' => 0,
+                        'claimed_yds' => 0,
+                        'claimed_roll_count' => 0,
+                    ]);
+
+                    return Excel::download(new GateInToInventory(
+                        $data,
+                        [
+                            'title' => "Gate In To Inventory Stock Summary Report",
+                            'prev_request' => $request->all(),
+                        ]
+                    ), "gate-in-to-inventory-stock-summary.xlsx");
+                }
+
+                $total = (object)[
+                    'serial' => -1,
+                    'stock_qty' => collect($data)->sum('stock_qty'),
+                ];
+
+                $page = $request->has('page') ? $request->page : 1;
+                $perPage = 200;
+                if ($request->has('per_page')) $perPage = $request->per_page;
+
+                $offset = max(0, ($page - 1) * $perPage);
+                // return $data->toArray();
+                $resultArray = array_slice($data, $offset, $perPage);
+                $paginator = new LengthAwarePaginator($resultArray, count($data), $perPage, $page);
+                $paginator->setPath(url()->current());
+                $paginator->appends(['per_page' => $perPage]);
+
+
+                $data = [
+                    'data' => extract_paginated_response($paginator->toArray()),
+                    'summary' => $total,
+                    'prev_request' => $request->all()
+                ];
+
+                return response()->json($data);
+            }
+
+            if ($request->category == 2) {
+
+
+                $s = DB::table("mbm_store_inventory.st_stocks as s")
+                ->select(
+                    "s.id",
+                    "s.id as stock_id",
+                    "stl.stl_no",
+                    "o.mr_style_stl_id as style_id",
+                    "s.order_id",
+                    'a.mr_supplier_sup_id as sup_id',
+                    "s.clr_id",
+                    "s.qty",
+                    // 's.stock',
+                    "s.leftover_qty as leftover",
+                    "s.uom_id",
+                    "o.unit_id",
+                    "o.mr_buyer_b_id",
+                    "o.order_code",
+                    "o.order_month",
+                    "o.order_year",
+                    "o.order_delivery_date as ex_factory_date",
+                    "o.order_qty",
+                    "o.pcd",
+                    "a.art_name",
+                    's.art_id',
+                    DB::raw("sum(s.stock) as stock_qty"),
+                    "a.composition",
+                    "a.construction",
+                    "i.item_name",
+                    "i.id as item_id",
+                    DB::raw("CONCAT_WS('-', o.mr_buyer_b_id, s.clr_id, a.id, i.id, o.unit_id) as grp_key"),
+                    's.receive_qty as receive',
+                    DB::raw('s.issued_qty + s.issued_stock as issue'),
+                    's.created_at'
+                )
+                ->leftJoin('mr_order_entry as o', 'o.order_id', "s.order_id")
+                ->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id')
+                ->leftJoin('mr_cat_item as i', 'i.id', 's.item_id')
+                ->leftJoin('mr_article as a', 'a.id', 's.art_id')
+                ->where("s.item_type", StStocks::ITEM_TYPE_FABRIC)
+                ->where('s.unit_id', $request->unit)->groupBy('grp_key')->get()->keyBy('grp_key');
+                $serial = 1;
+
+                $s = $s->map(function ($a, $key) use (&$buyers, $serial, $units, $colors, $supplier) {
+                    $a->serial = $serial;
+                    $a->buyer =  isset($buyers[$a->mr_buyer_b_id]) && isset($buyers[$a->mr_buyer_b_id]->b_shortname) ? $buyers[$a->mr_buyer_b_id]->b_shortname : '';
+                    $a->unit =   isset($units[$a->unit_id]) && isset($units[$a->unit_id]['hr_unit_short_name']) ? $units[$a->unit_id]['hr_unit_short_name'] : '';
+                    $a->color = isset($colors[$a->clr_id]) ? $colors[$a->clr_id]->clr_name . (strlen($colors[$a->clr_id]->clr_addt_name) > 0 ? ' (' . $colors[$a->clr_id]->clr_addt_name . ')' : '') : 'N/A';
+                    $a->sup_name = isset($supplier[$a->sup_id]) ? $supplier[$a->sup_id]->sup_name : '';
+                    $a->max_date = '';
+                    $a->aging =  '';
+                    $serial++;
+
+                    return $a;
+
+                });
+
+
+                $data = collect($s)->where('stock_qty', '>', 0)->toArray();
+
+
+                if (isset($request->search)) {
+                    $search = is_array($request->search) ? json_encode($request->search) : $request->search;
+                    $searchData = json_decode($search);
+
+                    if ($searchData) {
+                        $data = collect($data)->filter(function ($item) use ($searchData) {
+                            return
+                                (!isset($searchData->buyer) || stripos($item->buyer, trim($searchData->buyer)) !== false) &&
+                                (!isset($searchData->mill) || stripos($item->sup_name, trim($searchData->mill)) !== false) &&
+                                (!isset($searchData->color) || stripos($item->color, trim($searchData->color)) !== false) &&
+                                (!isset($searchData->article) || stripos($item->art_name, trim($searchData->article)) !== false);
+                        })->toArray();
+                    }
+                }
+
+
+
+                if ($request->has('action')) {
+                    array_push($data, (object)[
+                        'serial' => -1,
+                        'order_qty' => collect($data)->sum('order_qty'),
+                        'incomplete_stock_qty' => 0,
+                        'inventory_qty' => 0,
+                        'stock_qty' => 0,
+                        'leftover' => 0,
+                        'receive' => 0,
+                        'issue' => 0,
+                        'claimed_yds' => 0,
+                        'claimed_roll_count' => 0,
+                    ]);
+
+                    return Excel::download(new GateInToInventory(
+                        $data,
+                        [
+                            'title' => "Gate In To Inventory Stock Summary Report",
+                            'prev_request' => $request->all(),
+                        ]
+                    ), "gate-in-to-inventory-stock-summary.xlsx");
+                }
+
+                $total = (object)[
+                    'serial' => -1,
+                    'stock_qty' => collect($data)->sum('stock_qty'),
+                ];
+
+                $page = $request->has('page') ? $request->page : 1;
+                $perPage = 200;
+                if ($request->has('per_page')) $perPage = $request->per_page;
+
+                $offset = max(0, ($page - 1) * $perPage);
+                // return $data->toArray();
+                $resultArray = array_slice($data, $offset, $perPage);
+                $paginator = new LengthAwarePaginator($resultArray, count($data), $perPage, $page);
+                $paginator->setPath(url()->current());
+                $paginator->appends(['per_page' => $perPage]);
+
+
+                $data = [
+                    'data' => extract_paginated_response($paginator->toArray()),
+                    'summary' => $total,
+                    'prev_request' => $request->all()
+                ];
+
+                return response()->json($data);
+            }
+
         } catch (Exception $e) {
             return response()->json(['type' => 'error', 'message' => $e->getMessage()], 400);
         }
@@ -2350,7 +2647,7 @@ class GateIn2InventoryController extends Controller
 
     /**
      * Throwing exception if already been CLAIMED
-     * 
+     *
      * @param array $rolls
      * @throws \App\Exceptions\UserDisplayableException
      * @return void
@@ -2372,7 +2669,7 @@ class GateIn2InventoryController extends Controller
 
     /**
      * Throwing exception if already been DELETED
-     * 
+     *
      * @param array $rolls
      * @throws \App\Exceptions\UserDisplayableException
      * @return void
@@ -2974,7 +3271,7 @@ class GateIn2InventoryController extends Controller
 
             $inventoryWithKey = $inventory->keyBy('roll');
             $deletableRolls = [];
-            
+
             $fabricRolls->map(function ($roll) use ($inventoryWithKey, &$deletableRolls) {
                 // the roll in inventory
                 $remainingQty = $inventoryWithKey[$roll->roll_no]->remaining_qty;
@@ -3025,13 +3322,13 @@ class GateIn2InventoryController extends Controller
                     throw new UserDisplayableException('Roll information required');
                 }
             }
-            
+
             $newStock = collect($request->rolls)->sum('remaining_qty');
 
             if ($newStock == 0 && !auth()->user()->hasPermissionTo('Sync As Zero')) {
                 throw new UserDisplayableException('You don\'t have permission to sync as zero');
             }
-            
+
             $stock = DB::table('mbm_store_inventory.st_stocks')->where('id', $request->stock_id)->first();
 
             $data = [];
@@ -3100,16 +3397,16 @@ class GateIn2InventoryController extends Controller
             if (!$request->has('params')) {
                 throw new UserDisplayableException("Roll information required as params.");
             }
-    
+
             if (gettype($request->params) != 'array') {
                 throw new UserDisplayableException("Roll information required as params.");
             }
             $rollInfos = collect($request->params);
-            $rolls = $rollInfos->pluck('roll')->toArray();   
-    
+            $rolls = $rollInfos->pluck('roll')->toArray();
+
             DB::table("mbm_store_inventory.st_inventory as si")
                 ->whereIn("si.roll", $rolls)->update(['roll_stage' => 4]);
-    
+
             $inserts = [];
             collect($rollInfos)->map(function ($roll) use (&$inserts) {
                 // creating an array to store history
@@ -3126,9 +3423,9 @@ class GateIn2InventoryController extends Controller
                 ];
             });
             // dd($inserts);
-    
+
             DB::table('activity_log')->insert($inserts); // storing the activity
-    
+
             DB::commit();
 
             return response()->json(['status' => 'success', 'message' => 'Reject operation successful!'], 200);

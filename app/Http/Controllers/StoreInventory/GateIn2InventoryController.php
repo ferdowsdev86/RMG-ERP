@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\StoreInventory;
 
 use Exception;
+use TableActivityLog;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
@@ -2193,13 +2194,13 @@ class GateIn2InventoryController extends Controller
 
     public function claimRolls(Request $request)
     {
-        // dd($request->all());
         if (Gate::denies('Claim Roll')) {
             return response()->json(['message' => 'You are not authorized to mark as climed these rolls.'], 403);
         }
 
         DB::beginTransaction();
         try {
+            $operationId = Str::uuid();
             if (!$request->has('unit')) {
                 throw new UserDisplayableException("Unit Required!");
             }
@@ -2218,11 +2219,23 @@ class GateIn2InventoryController extends Controller
 
             // check is there any on st_inventory
             $inventoryRolls = DB::table('mbm_store_inventory.st_inventory as i')
-                ->select('i.roll', 'i.order_id', 'i.clr_id', 'i.art_id', 'i.remaining_qty', 'i.qty', 'i.roll_stage')
+                ->select('i.roll', 'i.order_id', 'i.clr_id', 'i.art_id', 'i.remaining_qty', 'i.qty', 'i.roll_stage', DB::raw("CONCAT_WS('-', i.order_id, i.clr_id, i.art_id, 1) as grp_key"))
                 // ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.roll_no', 'i.roll')
                 ->whereIn('i.roll', $rolls)
                 ->get();
+        
+            $grpKeyForUniqueStock = $inventoryRolls->pluck('grp_key')->unique()->toArray();
 
+            // INIRIAL STOCK
+            $initialStocks = DB::table('mbm_store_inventory.st_stocks as s')
+                ->select(
+                    's.*',
+                    DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, s.art_id, s.item_type) as grp_key")
+                )
+                ->whereIn(DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, s.art_id, s.item_type)"), $grpKeyForUniqueStock)
+                ->where('item_type', StStocks::ITEM_TYPE_FABRIC)
+                ->get()->keyBy('id');
+            
             // dd($inventoryRolls);
             if ($inventoryRolls->count() > 0) {
                 $inventoryRolls->map(function ($roll) {
@@ -2256,10 +2269,37 @@ class GateIn2InventoryController extends Controller
                 // $inventoryRolls = DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $rolls)->delete();
             }
 
+            // MUTATE STOCK
+            $mutateStocks = DB::table('mbm_store_inventory.st_stocks as s')
+                ->select(
+                    's.*',
+                    DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, s.art_id, s.item_type) as grp_key")
+                )
+                ->whereIn(DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, s.art_id, s.item_type)"), $grpKeyForUniqueStock)
+                ->where('item_type', StStocks::ITEM_TYPE_FABRIC)
+                ->get()->keyBy('id');
+            
+            // LOG STOCK CHANGE
+            TableActivityLog::createLog($operationId, StStocks::class, 'Stock', 'Roll', $mutateStocks, $initialStocks, ['description' => 'Update stock by Claim Operation.']);
+
+            // INITIAL FABRIC COLOR ROLL
+            $initialFabricColorRolls = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+                ->select('f.*')
+                ->whereIn('f.roll_no', $rolls)
+                ->get()->keyBy('id');
+
             // Update the roll type as claimed
             DB::table("mbm_store_inventory.fabric_color_rolls")->whereIn('roll_no', $rolls)->update([
                 'roll_type' => FabricColorRoll::FABRIC_CLAIMED
             ]);
+
+            $mutateFabricColorRolls = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+                ->select('f.*')
+                ->whereIn('f.roll_no', $rolls)
+                ->get()->keyBy('id');
+
+            // LOG FABRIC COLOR ROLL CHANGE
+            TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutateFabricColorRolls, $initialFabricColorRolls, ['description' => 'Roll type marked as claimed.']);
 
             $fabrics = DB::table("mbm_store_inventory.fabric_color_rolls")->select('id', 'gi_id', 'roll_no')->whereIn('roll_no', $rolls)->get();
 
@@ -2274,8 +2314,23 @@ class GateIn2InventoryController extends Controller
                 ]);
             });
 
+            // INITIAL INVENTORY
+            $initialInventoryInfos = DB::table('mbm_store_inventory.st_inventory as i')
+                ->select('i.*')
+                ->whereIn('i.roll', $rolls)
+                ->get()->keyBy('id');
+
             DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $rolls)->delete();
 
+            // MUTATE INVENTORY
+            $mutateInventoryInfos = DB::table('mbm_store_inventory.st_inventory as i')
+                ->select('i.*')
+                ->whereIn('i.roll', $rolls)
+                ->get()->keyBy('id');
+
+            // LOG INVENTORY CHANGE
+            TableActivityLog::createLog($operationId, StInventory::class, 'Inventory', 'Roll', $mutateInventoryInfos, $initialInventoryInfos, ['description' => 'Deleted as the roll is claimed.']);
+            // dd('--');
             DB::commit();
 
             return response()->json(['message' => 'Roll claim successful!', 'status' => 'success'], 200);
@@ -3097,6 +3152,7 @@ class GateIn2InventoryController extends Controller
         DB::beginTransaction();
 
         try {
+            $operationId = Str::uuid();
             if (!$request->has('params')) {
                 throw new UserDisplayableException("Roll information required as params.");
             }
@@ -3105,10 +3161,16 @@ class GateIn2InventoryController extends Controller
                 throw new UserDisplayableException("Roll information required as params.");
             }
             $rollInfos = collect($request->params);
-            $rolls = $rollInfos->pluck('roll')->toArray();   
+            $rolls = $rollInfos->pluck('roll')->toArray();
+
+            $initialRollsInfos = DB::table("mbm_store_inventory.st_inventory")->select("*")->whereIn('roll', $rolls)->get()->keyBy('id');
     
             DB::table("mbm_store_inventory.st_inventory as si")
                 ->whereIn("si.roll", $rolls)->update(['roll_stage' => 4]);
+
+            $mutateRollsInfos = DB::table("mbm_store_inventory.st_inventory")->select("*")->whereIn('roll', $rolls)->get()->keyBy('id');
+        
+            TableActivityLog::createLog($operationId, StInventory::class, 'Inventory', 'Roll', $mutateRollsInfos, $initialRollsInfos, ['description' => 'Roll Rejection from leftover']);
     
             $inserts = [];
             collect($rollInfos)->map(function ($roll) use (&$inserts) {

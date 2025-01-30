@@ -134,7 +134,7 @@ class LeaveWorkerController extends Controller
                 if($lockActivity == 1){
                     // check last open month
                     $getMonthYear = $this->getUnitSalaryOpenMonthYear($getEmployee->as_unit_id, date('Y-m-d', strtotime('-1 month')));
-                    
+
                     $checkAbsent = Absent::checkDateRangeEmployeeAbsent($leave->leave_from, $leave->leave_to, $leave->leave_ass_id);
                     $month = date('m', strtotime($getMonthYear));
                     $year = date('Y', strtotime($getMonthYear));
@@ -143,8 +143,8 @@ class LeaveWorkerController extends Controller
                             $getAbsent = Absent::findOrFail($absent->id);
                             $getAbsent->delete();
                         }
-                        $getBenefit = Benefits::getEmployeeAssIdwise($leave->leave_ass_id);
-                        $perDayBasic = $getBenefit->ben_basic / 30;
+                        $getBenefit = DB::table('hr_monthly_salary')->select('basic')->where('as_id', $leave->leave_ass_id)->where('year', $lock['year'])->where('month', $lock['month'])->first();
+                        $perDayBasic = $getBenefit->basic / 30;
                         $getSalaryAdjust = SalaryAdjustMaster::getCheckEmployeeIdMonthYearWise($leave->leave_ass_id, $month, $year);
                       
                         if($getSalaryAdjust == null){

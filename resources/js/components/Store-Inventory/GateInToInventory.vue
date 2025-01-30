@@ -654,7 +654,7 @@
                                                             <tr v-for="(roll, k) in roll_info.data[tab_active]" style="height: 41.62px;">
                                                                 <td class="text-center">
                                                                     <div v-if="roll.id != null && viewType == 'edit'" class="custom-control custom-checkbox custom-control-inline move-checkbox" style="margin-top: -22px;">
-                                                                      <input type="checkbox" class="custom-control-input" :id="tab_active+'-'+roll.id+'-'+k" v-model="area_check[tab_active].data" :value="roll">
+                                                                      <input type="checkbox" class="custom-control-input" :id="tab_active+'-'+roll.id+'-'+k" v-model="area_check[tab_active].data" :value="roll" :disabled="parseInt(roll.is_rejected) == 1">
                                                                       <label class="custom-control-label" :for="tab_active+'-'+roll.id+'-'+k"></label>
                                                                    </div>
                                                                 </td>

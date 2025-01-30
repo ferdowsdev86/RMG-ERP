@@ -20,8 +20,10 @@ class ActivityLogger
      * @param \Illuminate\Support\Collection $initialData
      * @return array{acted_at: Carbon, acted_by: string, name: string, records: string, subject_id: int, subject_type: string}
      */
-    public function prepareData($class, $logName, $mutatedData, $initialData)
+    public function prepareData($operationId, $class, $logName, $mutatedData, $initialData, $meta = [])
     {
+        $description = isset($meta['description']) ? $meta['description'] : NULL;
+
         // Find the differences
         foreach ($mutatedData as $id => $record) {
             if (isset($initialData[$id])) {
@@ -40,13 +42,15 @@ class ActivityLogger
 
                 if (!empty($differences)) {
                     $this->data[] = [
+                        'key' => $operationId,
+                        'name' => $logName . ' (Updated)',
+                        'description' => $description,
+                        'subject_id' => $id,
+                        'subject_type' => $class,
                         'records' => json_encode([
                             'differences' => $differences,
                             'record' => collect($record)->toArray(),
                         ]),
-                        'subject_type' => $class,
-                        'subject_id' => $id,
-                        'name' => $logName . ' (Updated)',
                         'acted_by' => auth()->user()->id,
                         'acted_at' => Carbon::now(),
                     ];
@@ -58,13 +62,15 @@ class ActivityLogger
         foreach ($initialData as $id => $record) {
             if (!isset($mutatedData[$id])) {
                 $this->data[] = [
+                    'key' => $operationId,
+                    'name' => $logName . ' (Deleted)',
+                    'description' => $description,
+                    'subject_id' => $id,
+                    'subject_type' => $class,
                     'records' => json_encode([
                         'status' => 'deleted',
                         'record' => collect($record)->toArray(),
                     ]),
-                    'subject_type' => $class,
-                    'subject_id' => $id,
-                    'name' => $logName . ' (Deleted)',
                     'acted_by' => auth()->user()->id,
                     'acted_at' => Carbon::now(),
                 ];
@@ -75,19 +81,21 @@ class ActivityLogger
         foreach ($mutatedData as $id => $record) {
             if (!isset($initialData[$id])) {
                 $this->data[] = [
+                    'key' => $operationId,
+                    'name' => $logName . ' (Created)',
+                    'description' => $description,
+                    'subject_id' => $id,
+                    'subject_type' => $class,
                     'records' => json_encode([
                         'status' => 'created',
                         'record' => collect($record)->toArray(),
                     ]),
-                    'subject_type' => $class,
-                    'subject_id' => $id,
-                    'name' => $logName . ' (Created)',
                     'acted_by' => auth()->user()->id,
                     'acted_at' => Carbon::now(),
                 ];
             }
         }
-
+        
         return $this->data;
     }
 
@@ -102,9 +110,9 @@ class ActivityLogger
      * @throws \Exception
      * @return void
      */
-    public function createLog($class, $logName, $module, $mutatedData, $initialData)
+    public function createLog($operationId, $class, $logName, $module, $mutatedData, $initialData, $meta = [])
     {
-        $this->prepareData($class, $logName, $mutatedData, $initialData);
+        $this->prepareData($operationId, $class, $logName, $mutatedData, $initialData, $meta);
 
         // Construct the full class name
         $className = $this->baseNamespace . $module . 'ActivityLog';
@@ -115,7 +123,11 @@ class ActivityLogger
         }
 
         // Call the create method
-        $className::insert($this->data);
+        if (count($this->data)) {
+            $className::insert($this->data);
+
+            $this->data = [];
+        }
     }
 
     /**

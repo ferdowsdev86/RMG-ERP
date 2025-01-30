@@ -140,6 +140,7 @@
                                     {{ csrf_field() }} 
                                     <input type="hidden" name="order_id" id="order_id" value="{{ $order->order_id }}">
                                     <input type="hidden" name="order_qty" id="ord_qty" value="{{ $order->order_qty }}">
+                                    <input type="hidden" name="order_delivery_date" id="ord_delivery_date" value="{{ $order->order_delivery_date }}">
                                     <input type="hidden" name="b_id" id="b_id" value="{{ $order->mr_buyer_b_id }}">
                                     <input type="hidden" name="style" id="style_name" value="{{ trim($order->style->stl_no) }}">
                                     <input type="hidden" name="season_code" id="style_name" value="{{ $getSeason[$order->style->mr_season_se_id]->se_name??'' }}">

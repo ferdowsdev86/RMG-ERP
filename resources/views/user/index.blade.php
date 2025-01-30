@@ -84,7 +84,31 @@
                </div>
             </div>
          </div>
-         <div class="col-sm-12 mbm-erp left-middle-div">
+        @if(auth()->user()->hasRole('Super Admin'))
+        <div class="col-sm-12 mbm-erp left-middle-div">
+            <div class="panel iq-card-block iq-card-stretch iq-card-height" style="height: calc(100% - 10px);">
+               <div class="panel-heading d-flex justify-content-between">
+                     <h6 >DB Logs </h6>
+               </div>
+               <div class="panel-body">
+                  <ul class="iq-timeline">
+                     @if(count($display_log) > 0)
+                        @foreach($display_log as $log)
+                        <li>
+                           <div class="timeline-dots"></div>
+                           <h6 class="float-left mb-1">{{$log->msg??''}}</h6>
+                           <small class="float-right mt-1">{{date('d F, Y',strtotime($log->created_at))}}</small>
+                        </li>
+                        @endforeach
+                    @else
+                    <center>No logs found </center>
+                    @endif
+                  </ul>
+               </div>
+            </div>
+        </div>
+        @endif
+        <div class="col-sm-12 mbm-erp left-middle-div">
             <div class="panel iq-card-block iq-card-stretch iq-card-height" style="height: calc(100% - 10px);">
                <div class="panel-heading d-flex justify-content-between">
                      <h6 >My Logs </h6>
@@ -110,9 +134,9 @@
                   </ul>
                </div>
             </div>
-         </div>
+        </div>
 
-         <div class="col-sm-12 mbm-erp left-end-div" style="">
+        <div class="col-sm-12 mbm-erp left-end-div" style="">
             <div class="panel iq-card-block iq-card-stretch iq-card-height">
                <div class="panel-heading d-flex justify-content-between">
                      <h6 >My Leave - {{ date('Y') }}</h6>
@@ -164,7 +188,7 @@
                  </ul>
               </div>
             </div>
-         </div>
+        </div>
 
       </div>
       <div class="col-lg-8 pl-0">

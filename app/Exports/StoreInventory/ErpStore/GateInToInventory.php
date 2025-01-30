@@ -25,7 +25,7 @@ class GateInToInventory implements FromView, WithHeadingRow,ShouldAutoSize
      * @var array
      */
     public $attrs;
-    
+
     /**
      * Construct function
      *
@@ -48,7 +48,13 @@ class GateInToInventory implements FromView, WithHeadingRow,ShouldAutoSize
         $data = $this->data;
         $attrs = $this->attrs;
 
-        return view('store_inventory.ErpStockReport.gate-in-to-inventory', compact('data', 'attrs'));
+        if(!empty($attrs['prev_request']['has_summary'])){
+            return view('store_inventory.ErpStockReport.inventory-stock-summary', compact('data', 'attrs'));
+        }else{
+            return view('store_inventory.ErpStockReport.gate-in-to-inventory', compact('data', 'attrs'));
+        }
+
+
     }
 
     /**

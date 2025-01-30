@@ -374,7 +374,7 @@
                                 <label for="type">Select a Type</label>
                             </div>
 
-                            
+
                             <!--
                             <div class="form-group has-float-label" v-if="fields.report_type == 'four_point_inspection'">
                                 <textarea class="form-control" id="comment" style="min-height:100px;" v-model="fields.comment"></textarea>
@@ -571,7 +571,7 @@ export default {
         this.loadAttributes();
     },
     mounted() {
-        // 
+        //
     },
     methods: {
         loadAttributes() {
@@ -604,7 +604,7 @@ export default {
                 console.log(error);
             })
         },
-        
+
         getClrs() {
             this.clrs = [];
             this.fields.clr_id = ''

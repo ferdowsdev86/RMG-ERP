@@ -439,7 +439,7 @@ class SupplierPaymentService
                         }
                     }
     
-                    $journal = saveLedgerEntries(4, date('Y-m-d',strtotime($request->date_time)), 1, '', 'SUPPLIER ADV ADJ', $items,  $exchangeRateId, 0, 0, 0, getCostCentreCompany($cost_center_id),$json_data);
+                    $journal = saveLedgerEntries(4, date('Y-m-d',strtotime($request->date_time)), 1, '', $request->notes, $items,  $exchangeRateId, 0, 0, 0, getCostCentreCompany($cost_center_id),$json_data);
 
                     if($journal['success'] == true){
                         DB::commit();

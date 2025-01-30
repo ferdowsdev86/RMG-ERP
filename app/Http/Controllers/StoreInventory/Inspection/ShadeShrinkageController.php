@@ -1222,6 +1222,7 @@ class ShadeShrinkageController extends Controller
     {
         DB::beginTransaction();
         try {
+            $operationId = Str::uuid();
             $fabricColorRolls = $request->inspection_data;
             // dd($fabricColorRolls);
             // update gate in shrinkage sheet
@@ -1272,7 +1273,7 @@ class ShadeShrinkageController extends Controller
                 ->leftJoin('mbm_store_inventory.fabric_color_rolls as r', 'r.gi_id', 'g.id')
                 ->whereIn('roll_no', $rolls)->get()->keyBy("id");
 
-            TableActivityLog::createLog(GateIn::class, 'Gate In', 'Roll', $mutateGateIn, $initialGateIn);
+            TableActivityLog::createLog($operationId, GateIn::class, 'Gate In', 'Roll', $mutateGateIn, $initialGateIn, ['description' => 'Update wash type']);
 
             $initialRolls = DB::table("mbm_store_inventory.fabric_color_rolls")
                 ->select("*")
@@ -1283,6 +1284,12 @@ class ShadeShrinkageController extends Controller
             $colors = material_color_by_id();
             // dd($colors);
             // update fabric color rolls
+
+            $fcrIds = collect($request->inspection_data)->pluck('id')->unique()->toArray();
+
+            // INITIAL WASH DATA
+            $initialWashData = DB::table("mbm_store_inventory.fabric_wash_shrinkages")->select("*")->whereIn('fcr_id', $fcrIds)->get()->keyBy('id');
+
             foreach ($request->inspection_data as $data) {
                 $roll = DB::table('mbm_store_inventory.fabric_color_rolls')->where('roll_no', $data['roll_no'])->first();
                 $clrCode = $roll->aw_clr_code;;
@@ -1338,7 +1345,10 @@ class ShadeShrinkageController extends Controller
                 // DB::raw('IFNULL(fws.before_wash_width, 50) AS before_wash_width'),
             }
 
-            DB::commit();
+            // MUTATE WASH DATA
+            $mutateWashData = DB::table("mbm_store_inventory.fabric_wash_shrinkages")->select("*")->whereIn('fcr_id', $fcrIds)->get()->keyBy('id');
+
+            TableActivityLog::createLog($operationId, FabricWashShrinkage::class, 'Wash Data', 'Roll', $mutateWashData, $initialWashData, ['description' => 'Shade Shrinkage Wash data']);
 
             $mutateRolls = DB::table("mbm_store_inventory.fabric_color_rolls")
                 ->select("*")
@@ -1346,7 +1356,9 @@ class ShadeShrinkageController extends Controller
                 ->get()
                 ->keyBy('id');
 
-            TableActivityLog::createLog(FabricColorRoll::class, 'Roll', 'Roll', $mutateRolls, $initialRolls);
+            TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutateRolls, $initialRolls, ['description' => 'Update Shade Shrinkage']);
+
+            DB::commit();
 
             if ($response == 'array') {
                 return DB::table('mbm_store_inventory.fabric_color_rolls')->select('gi_id as challan', 'roll_no', 'order_id', 'aw_clr_id', 'art_id')->whereIn('roll_no', $rolls)->get()->keyBy('roll_no')->toArray();

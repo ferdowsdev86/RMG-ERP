@@ -3001,6 +3001,8 @@ class GateIn2InventoryController extends Controller
     {
         DB::beginTransaction();
         try {
+            $operationId = Str::uuid();
+            
             if (!$request->has('rolls')) {
                 throw new UserDisplayableException('Roll required!');
             }
@@ -3013,19 +3015,33 @@ class GateIn2InventoryController extends Controller
 
             $rolls = collect($rolls)->pluck('roll')->unique()->toArray();
 
-            $inventory = DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $rolls)->get();
+            $inventory = DB::table('mbm_store_inventory.st_inventory')->select('*')->whereIn('roll', $rolls)->get();
+
+            // INITIAL INVENTORY INFO
+            $initialInventoryInfo = $inventory->keyBy('id');
 
             $redusableStock = $inventory->sum('remaining_qty');
 
-            $stock = DB::table('mbm_store_inventory.st_stocks')->select('qty', 'receive_qty', 'stock')->where('id', $request->stock_id)->first();
+            $stock = DB::table('mbm_store_inventory.st_stocks')->select('*')->where('id', $request->stock_id);
+
+            // INITIAL STOCK
+            $initialStock = $stock->get()->keyBy('id');
+
+            $stock = $stock->first();
             DB::table('mbm_store_inventory.st_stocks')->where('id', $request->stock_id)->update([
                 'qty' => (float)$stock->qty - (float)$redusableStock,
                 'receive_qty' => (float)$stock->qty - (float)$redusableStock,
             ]);
 
-            $fabricRolls = DB::table('mbm_store_inventory.fabric_color_rolls')
-                ->select('id', 'roll_no', 'inv_yds', 'act_yds', 'inv_mtr', 'ref_inv_yds', 'ref_act_yds')
-                ->whereIn('roll_no', $rolls)->get()->keyBy('roll_no');
+            $fabricColorRolls = DB::table('mbm_store_inventory.fabric_color_rolls')
+                // ->select('id', 'roll_no', 'inv_yds', 'act_yds', 'inv_mtr', 'ref_inv_yds', 'ref_act_yds')
+                ->select("*")
+                ->whereIn('roll_no', $rolls)->get();
+
+            // INITIAL FABRIC COLOR ROLLS
+            $initialFabricColorRolls = $fabricColorRolls->keyBy('id');
+                
+            $fabricRolls = $fabricColorRolls->keyBy('roll_no');
 
             $inventoryWithKey = $inventory->keyBy('roll');
             $deletableRolls = [];
@@ -3049,6 +3065,21 @@ class GateIn2InventoryController extends Controller
             if (count($deletableRolls) > 0) {
                 DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $deletableRolls)->delete();
             }
+
+            $mutateInventoryInfo = DB::table('mbm_store_inventory.st_inventory')->select('*')->whereIn('roll', $rolls)->get()->keyBy('id');
+
+            TableActivityLog::createLog($operationId, StInventory::class, 'Inventory', 'Roll', $mutateInventoryInfo, $initialInventoryInfo, ['description' => 'Inventory deleted due to move to inprocess oper.']);
+
+            $mutateFabricColorRolls = DB::table('mbm_store_inventory.fabric_color_rolls')
+                // ->select('id', 'roll_no', 'inv_yds', 'act_yds', 'inv_mtr', 'ref_inv_yds', 'ref_act_yds')
+                ->select("*")
+                ->whereIn('roll_no', $rolls)->get()->keyBy('id');
+
+            TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutateFabricColorRolls, $initialFabricColorRolls, ['description' => 'Roll information updated due to unbin.']);
+
+            $mutateStock = DB::table('mbm_store_inventory.st_stocks')->select('*')->where('id', $request->stock_id)->get()->keyBy('id');
+            
+            TableActivityLog::createLog($operationId, StStocks::class, 'Stock', 'Roll', $mutateStock, $initialStock, ['description' => 'Stock update due to unbin.']);
 
             DB::commit();
 

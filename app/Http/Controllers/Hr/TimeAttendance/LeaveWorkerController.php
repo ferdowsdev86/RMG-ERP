@@ -164,6 +164,8 @@ class LeaveWorkerController extends Controller
                             }
                           
                         }
+                        // leave update
+                        $leave->update(['leave_comment' => 'Adjustment for '.date('F, Y', strtotime($getMonthYear))]);
                               
                     }
                 }

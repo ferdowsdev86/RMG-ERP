@@ -846,7 +846,8 @@ class SampleCourierController extends Controller{
             'created_by' => auth()->user()->id
         ]);
 
-        $this->billTrackingService->payable_create_journal($result);
+        //below line has been hide as it will make payable in the time of audit stage
+        //$this->billTrackingService->payable_create_journal($result);
         // if($journal['status'] == false)
         // {
         //     $data['type'] = 'error';
@@ -1460,39 +1461,39 @@ class SampleCourierController extends Controller{
                             $users =  User::permission($nextProcess['permission'])->get();
 
                             //payable journal
-                            $json_data = (object)[
-                                'source_point' => 'Courier Bill',
-                                'show_json_data' => 1,
-                                'details' => [
-                                    ['key'=> 'Amount','value'=> $qry->total_price],
-                                    ['key'=> 'Weight','value'=> $qry->weight],
-                                    ['key'=> 'Date','value'=> $qry->invoice_date]
-                                ],
-                                'subject_id' => $approval->subject_id,
-                                'subject_type' => 'courier-document-bill-payable'
-                            ];
+                            // $json_data = (object)[
+                            //     'source_point' => 'Courier Bill',
+                            //     'show_json_data' => 1,
+                            //     'details' => [
+                            //         ['key'=> 'Amount','value'=> $qry->total_price],
+                            //         ['key'=> 'Weight','value'=> $qry->weight],
+                            //         ['key'=> 'Date','value'=> $qry->invoice_date]
+                            //     ],
+                            //     'subject_id' => $approval->subject_id,
+                            //     'subject_type' => 'courier-document-bill-payable'
+                            // ];
 
-                            $item_data = [];
-                            array_push($item_data, [
-                                'cost_centre_id' => $qry->cost_center_id,
-                                'chart_of_account_id' => 482, //5020214 - Courier Charge (Export)
-                                'debit' => $qry->total_price,
-                                'credit' => 0,
-                                'narration' => "Courier Bill Payable :: Courier - ". $coa_id->short_name,
-                                'type' => 'courier-bill-payable',
-                                'source' => $coa_id->payable_account_id,
-                            ]);
-                            array_push($item_data, [
-                                'cost_centre_id' => $qry->cost_center_id,
-                                'chart_of_account_id' => $coa_id->payable_account_id,
-                                'debit' => 0,
-                                'credit' => $qry->total_price,
-                                'narration' => "Courier Bill :: Courier - ". $coa_id->short_name,
-                                'type' => 'courier-bill-payable',
-                                'source' => $coa_id->payable_account_id,
-                            ]);
+                            // $item_data = [];
+                            // array_push($item_data, [
+                            //     'cost_centre_id' => $qry->cost_center_id,
+                            //     'chart_of_account_id' => 482, //5020214 - Courier Charge (Export)
+                            //     'debit' => $qry->total_price,
+                            //     'credit' => 0,
+                            //     'narration' => "Courier Bill Payable :: Courier - ". $coa_id->short_name,
+                            //     'type' => 'courier-bill-payable',
+                            //     'source' => $coa_id->payable_account_id,
+                            // ]);
+                            // array_push($item_data, [
+                            //     'cost_centre_id' => $qry->cost_center_id,
+                            //     'chart_of_account_id' => $coa_id->payable_account_id,
+                            //     'debit' => 0,
+                            //     'credit' => $qry->total_price,
+                            //     'narration' => "Courier Bill :: Courier - ". $coa_id->short_name,
+                            //     'type' => 'courier-bill-payable',
+                            //     'source' => $coa_id->payable_account_id,
+                            // ]);
 
-                            $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'COURIER BILL', $item_data, 135, 0, 0, 0, '', $json_data);
+                            // $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'COURIER BILL', $item_data, 135, 0, 0, 0, '', $json_data);
 
                         } else if(auth()->user()->canany(['Courier Document Finance Approve']) && $approval->permission == 'Courier Document Finance Approve'){
                             $nextPermission = end($approvalProcessKeys);

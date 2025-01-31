@@ -418,10 +418,16 @@
                                             <label for="cheque_type">Cheque Type</label>
                                         </div>
                                     </div>
-                                    <div class="col-4">
+                                    <div class="col-3">
                                         <div class="form-group has-float-label mb-0">
                                             <input type="text" v-model="inputFields.beneficiary" class="form-control" placeholder="Beneficiary" id="mb_beneficiary">
                                             <label for="mb_beneficiary">Beneficiary</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-3">
+                                        <div class="form-group has-float-label mb-0">
+                                            <input type="text" v-model="inputFields.existing_cheque" class="form-control" placeholder="Existing Cheque" id="mb_existing_cheque">
+                                            <label for="mb_existing_cheque">Existing Cheque</label>
                                         </div>
                                     </div>
                                 </template>
@@ -539,15 +545,13 @@
                                         <div class="col-1 mt-1">
                                             <input id="failCheckbox" type="checkbox" @input="selectBillStatus(2,$event)" />
                                         </div>
-
-
                                     </template>
                                     <template v-if="attributes.finance_user">
                                         <div class="col-lg-12 pt-2 pb-0" v-if="fieldsConfirm.bill_receive_type != '22'">
                                             <label class="font-weight-bold" for="vat_amount_check"><input type="checkbox" name="vat_amount_check" id="vat_amount_check" @change="calculateTotalBill" v-model="vat_apply_checked"> VAT</label>
                                             <label class="font-weight-bold" for="tax_amount_check"><input type="checkbox" name="tax_amount_check" id="tax_amount_check" @change="calculateTotalBill" v-model="tax_apply_checked"> TAX</label>
                                         </div>
-                                        <div class="col-12">
+                                        <div class="col-12 pb-0">
                                             <div v-if="selected_supplier_id > 0 || selected_bill_type == 47 || selected_bill_type == 118" class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <v-select v-model="fieldsConfirm.payment_method" @input="fieldsConfirm.payment_method === 3 ? getIOUList() : resetIOUData()"
                                                             :options="payments_types" label="key" id="payment_method" :reduce="(pm) => pm.value"
@@ -561,7 +565,7 @@
                                                 <label :for="'payment_method'">Payment Method</label>
                                             </div>
                                         </div>
-                                        <div class="col-12" v-if="selected_bill_type == 47 || selected_bill_type == 118">
+                                        <div class="col-12 pb-0" v-if="selected_bill_type == 47 || selected_bill_type == 118">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <div class="form-group has-float-label">
                                                     <div class="form-group has-float-label has-required select-search-group">
@@ -618,7 +622,7 @@
                                             </div>
                                         </div> -->
                                         <template v-if="([2,4]).includes(parseInt(fieldsConfirm.payment_method))">
-                                            <div class="col-12">
+                                            <div class="col-12 pb-0">
                                                 <div class="form-group has-float-label mb-0">
                                                     <v-select
                                                         v-model="fieldsConfirm.cheque_type"
@@ -628,10 +632,16 @@
                                                     <label for="cheque_type">Cheque Type</label>
                                                 </div>
                                             </div>
-                                            <div class="col-12">
+                                            <div class="col-12 pb-0">
                                                 <div class="form-group has-float-label mb-0">
                                                     <input type="text" v-model="fieldsConfirm.beneficiary" class="form-control" placeholder="Beneficiary" id="sb_beneficiary">
                                                     <label for="sb_beneficiary">Beneficiary</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-12 pb-0">
+                                                <div class="form-group has-float-label mb-0">
+                                                    <input type="text" v-model="fieldsConfirm.existing_cheque" class="form-control" placeholder="Existing Cheque" id="existing_cheque">
+                                                    <label for="existing_cheque">Existing Cheque</label>
                                                 </div>
                                             </div>
                                         </template>
@@ -1266,7 +1276,8 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     cnf_amount_paid: null,
                     employee_id: '',
                     random_code: this.attributes.random_code,
-                    beneficiary: ''
+                    beneficiary: '',
+                    existing_cheque: ''
                 },
                 search_params: {
                     unit: [],
@@ -1668,7 +1679,8 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     cheque_type:null,
                     remarks:null,
                     random_code: this.attributes.random_code,
-                    beneficiary: this.supplier_list.find(item => parseInt(item.id) === this.options.filter.supplier_index)?.name
+                    beneficiary: this.supplier_list.find(item => parseInt(item.id) === this.options.filter.supplier_index)?.name,
+                    existing_cheque: null
                 };
                 this.inputFields.bills = this.options.responseData.filter(item => this.settlementIds.includes(item.id)).map(item => ({
                     id:item.subject_id,
@@ -1692,6 +1704,14 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 this.calculateAllBillSum();
                 this.dialog = true;
                 this.cheque_number = "";
+                if(this.inputFields.bills.length > 0){
+                    let remarks_cont = "";
+                    for (let i = 0; i < this.inputFields.bills.length; i++) {
+                        remarks_cont += this.inputFields.bills[i].invoice_no+', ';
+                    }
+                    remarks_cont = remarks_cont.slice(0, -2);
+                    this.inputFields.remarks = 'Bill No: '+remarks_cont;
+                }
             },
             setBankLedger()
             {
@@ -1820,6 +1840,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                             this.cheque_number = "";
                             this.fieldsConfirm.random_code = response.data.random_code;
                             this.inputFields.beneficiary = "";
+                            this.inputFields.existing_cheque = "";
                             //console.log(this.fieldsConfirm.random_code);
                             // console.log(this.journal_data);
                             // console.log(this.vat_tax_journal_data);
@@ -2268,6 +2289,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                             this.fieldsConfirm.employee_id = "";
                             this.fieldsConfirm.random_code = response.data.random_code;
                             this.fieldsConfirm.beneficiary = "";
+                            this.fieldsConfirm.existing_cheque = "";
                             console.log(this.fieldsConfirm.random_code);
                         }
 

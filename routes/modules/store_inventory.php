@@ -256,6 +256,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/fabric_get_warehouse_id_bin_wise/{bin_id}', 'FinalInventoryController@getWareHouseBinWise');
 
         Route::resource('/accessories', AccessoriesController::class);
+        Route::get('/accessories-datatable', 'AccessoriesController@dataTable');
+        Route::get('/accessories-library-data', 'AccessoriesController@libraryList');
         Route::get('/accessories_final_inventory-roll', 'AccessoriesController@rollList');
         // bin inventory
         Route::get('/bin_inventory', 'FinalInventoryController@binIndex');

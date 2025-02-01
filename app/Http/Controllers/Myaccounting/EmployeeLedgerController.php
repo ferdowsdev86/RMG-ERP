@@ -29,30 +29,17 @@ class EmployeeLedgerController extends BaseController
         $tbl = request()->has('tbl') ? request()->tbl : '';
         $limit = request()->has('limit') ? request()->limit : '';
         if($tbl){
-            // $br = BillReceive::where('cost_center', 0)->select('id', 'department_id', 'unit_id')->limit(50)->get();
-            // foreach($br as $b){
-            //     $cost_center = $this->financeService->cost_center_by_unit_dept($b->unit_id, $b->department_id);
-            //     $cost_center = $cost_center ? $cost_center->id : null;
-            //     BillReceive::whereId($b->id)->update([
-            //         'cost_center' => $cost_center
-            //     ]);
-            // }
-            
-            // return 1;
-
-            $qry = DB::table($tbl)->where('entry_id', '>', 0)->whereNotIn('entry_id', function ($query) {
-                $query->select('id')->from('pms.entries');
-            })
-            ->limit($limit)
-            ->latest()
-            ->pluck('entry_id');
-            //26026
-            $arr = [];
-            //$qry = [];
+            // $qry = DB::table($tbl)->where('entry_id', '>', 0)->whereNotIn('entry_id', function ($query) {
+            //     $query->select('id')->from('pms.entries');
+            // })
+            // ->limit($limit)
+            // ->latest()
+            // ->pluck('entry_id');
+            $qry = [];
             $sl = 0;
             for($i = 0; $i < count($qry); $i++){
                 $dt2 = false;
-                $dt = DB::table('pms_27.entries')->where('id', $qry[$i])->first();
+                $dt = DB::table('pms.entries_clone')->where('id', $qry[$i])->first();
                 $dt2 = $dt ? DB::table('pms.entries')->where('code', $dt->code)->exists() : false;
                 if($dt && !$dt2){
                     $ent = [
@@ -62,7 +49,7 @@ class EmployeeLedgerController extends BaseController
                         "entry_type_id" => $dt->entry_type_id,
                         "tag_id" => $dt->tag_id,
                         "number" => $dt->number,
-                        "date" => $dt->date,
+                        "date" => '2024-10-31',
                         "time" => $dt->time,
                         "exchange_rate_id" => $dt->exchange_rate_id,
                         "debit" => $dt->debit,
@@ -93,7 +80,7 @@ class EmployeeLedgerController extends BaseController
                     
                     DB::table('pms.entries')->insert($ent);
         
-                    $dt3 = DB::table('pms_27.entry_items')->where('entry_id', $qry[$i])->get();
+                    $dt3 = DB::table('pms.entry_items_clone')->where('entry_id', $qry[$i])->get();
                     $d = [];
                     foreach($dt3 as $dt2){
                         $d[] = [

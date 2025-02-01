@@ -1691,10 +1691,10 @@
                                                 <td class="pr-0"><b>Run Time:</b> {{resultData.run_time}}</td>
                                                 <td class="text-align:center;">
                                                     <div class="d-flex hidden-print justify-content-center" style="margin: 0 auto;">
-                                                        <span style="width:15px;height:15px;background:#c8fdc8;box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.5);margin-right:5px;"></span>
+                                                        <span style="width:15px;height:15px;background:#c7eed8;box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.5);margin-right:5px;"></span>
                                                         <span>Received</span>
                                                         <span style="width:15px;height:15px;background:#f7f3c6;margin-left:10px;margin-right:5px;box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.5);"></span>
-                                                        <span>Partial Received</span>
+                                                        <span>Partial</span>
                                                         <span style="width:15px;height:15px;background:#fff;margin-left:10px;margin-right:5px;box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.5);"></span>
                                                         <span>Receivable</span>
                                                         <span style="width:15px;height:15px;background:#f7c6c5;margin-left:10px;margin-right:5px;box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.5);"></span>
@@ -1847,10 +1847,10 @@
                                                         </td>
                                                         <td class="text-left text-danger">
                                                             <a @click="notShippedModalShow('order_stage_data')">{{ resultData.summary.order_stage_qty }}</a>
-                                                            &nbsp;&nbsp;
+                                                            <!-- &nbsp;&nbsp;
                                                             <button @click="showChangedData('order_stage_changed_data')" v-if="parseInt(resultData.summary.order_stage_changed_qty) > 0" class="btn btn-xs btn-success">Increase: {{ resultData.summary.order_stage_changed_qty }}</button>
                                                             <button @click="showChangedData('order_stage_changed_data')" v-else-if="parseInt(resultData.summary.order_stage_changed_qty) < 0" class="btn btn-xs btn-danger">Decrease: {{ resultData.summary.order_stage_changed_qty }}</button>
-                                                            <button v-else class="btn btn-xs btn-secondary">Deviation: 0</button>
+                                                            <button v-else class="btn btn-xs btn-secondary">Deviation: 0</button> -->
 
                                                         </td>
 
@@ -1970,7 +1970,7 @@
                                                 </div> -->
                                             </div>
                                             <div class="col-2">
-                                                <button type="button" v-if="key == 'PO'?PO_extend_status:order_extend_status"class="btn btn-xs btn-outline-success pull-right" @click="onClickExcel('result-section-'+key)"> <i class="fa fa-file-excel-o"></i> {{key}} Excel</button>
+                                                <button type="button" v-if="key == 'PO'?PO_extend_status:order_extend_status" class="btn btn-xs btn-outline-success pull-right" @click="onClickExcel('result-section-'+key)"> <i class="fa fa-file-excel-o"></i> {{key}} Excel</button>
                                             </div>
                                         </div>
 
@@ -2113,7 +2113,7 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    <tr v-for="(po,i) in Object.values(resultData.details_data.invoice_bl_stage_data)" :key="i+'_bl'" :style="`background:${po.shipment_failed ? '#f7c6c5' : po.bg};`"  class="table-body">
+                                                    <tr v-for="(po,i) in Object.values(resultData.details_data.invoice_bl_stage_data)" :key="i+'_bl'"  class="table-body">
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ i+1 }}</td>
                                                         <td style="text-align: center;font-size:11px;">{{ po.unit }}</td>
                                                         <td style="text-align: center;font-size:11px;">{{ po.buyer }}</td>
@@ -2149,7 +2149,7 @@
                                                         </td>
                                                     </tr>
                                                     <template v-for="(inv, invk) in Object.values(resultData.details_data.received_rim_stage_data)">
-                                                        <tr v-for="(po, i) in inv.po_data" :key="i+'_'+invk+'_rim'">
+                                                        <tr v-for="(po, i) in inv.po_data" :key="i+'_'+invk+'_rim'" style="background:#c7eed8;">
                                                             <td class="text-center" style="text-align: center;font-size:11px;">
                                                                 {{ po.serial }}
                                                             </td>

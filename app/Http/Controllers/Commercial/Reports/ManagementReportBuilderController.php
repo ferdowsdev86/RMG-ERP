@@ -4287,6 +4287,7 @@ class ManagementReportBuilderController extends Controller
             {
                 $q->po_value = number_format($q->short_qty*$q->selling_fob,2,'.','');
                 $q->qty = $q->short_qty;
+                $q->bg = '#fffacc';
             }
 
             if($q->export_status == 3 && $q->duration >= 15)

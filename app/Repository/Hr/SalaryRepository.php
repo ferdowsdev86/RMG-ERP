@@ -961,6 +961,24 @@ class SalaryRepository implements SalaryInterface
         $getSalary = $this->getSalaryByMonthForUnitJournal($request);
         //return $request;
         $sum = $this->summaryForAllJournal($getSalary);
+        if($sum->totalTiffinAmount == 0 && $sum->totalNightAmount == 0 && $request['unit_id'] == 3){
+            $reStartDate = date('Y-m-d', strtotime($request['year_month'].'-01'));
+            $reEndDate = date('Y-m-t', strtotime($reStartDate));
+            $getBill = DB::table('hr_bill as hb')
+                ->select('hb.bill_type', 'hb.amount')
+                ->leftJoin('hr_as_basic_info as b', 'hb.as_id', 'b.as_id')
+                ->where('b.as_unit_id', $request['unit_id'])
+                ->whereBetween('bill_date', [$reStartDate, $reEndDate])
+                ->where('hb.pay_status', 0)
+                ->get();
+            $billType = collect($getBill)->groupBy('bill_type', true)->map(function($q){
+                return $q->sum('amount')??0;
+            });
+            $sum->totalTiffinAmount = $billType[1]??0;
+            $sum->totalNightAmount = $billType[5]??0;
+            $sum->totalDinnerAmount = $billType[2]??0;
+        }
+
         // 
         $getUnit = Unit::orderBy('hr_unit_name','DESC')->get()->keyBy('hr_unit_id')->toArray(); //unit_by_id();
         // check already exists

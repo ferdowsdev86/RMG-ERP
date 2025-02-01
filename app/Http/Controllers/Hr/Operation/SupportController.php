@@ -1511,6 +1511,7 @@ class SupportController extends Controller
                 ->where('t.bill_date', '>=', $request['from_date'])
                 ->where('t.bill_date', '<=', $request['to_date'])
                 ->delete();
+            DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Done';
         } catch (\Exception $e) {
@@ -1628,6 +1629,7 @@ class SupportController extends Controller
                     DB::table('hr_bill')->insertOrIgnore($chunk->toArray());
                 });
             }
+            DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Done';
         } catch (\Exception $e) {
@@ -1739,6 +1741,7 @@ class SupportController extends Controller
                     DB::table('hr_bill')->insertOrIgnore($chunk->toArray());
                 });
             }
+            DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Done';
         } catch (\Exception $e) {
@@ -1813,6 +1816,7 @@ class SupportController extends Controller
                     DB::table('hr_bill')->insertOrIgnore($chunk->toArray());
                 });
             }
+            DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Done';
         } catch (\Exception $e) {
@@ -1874,6 +1878,7 @@ class SupportController extends Controller
                     ->where('t.amount', $condition['amount'])
                     ->update(['amount' => $condition['new_amount']]);
             }
+            DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Done';
         } catch (\Exception $e) {
@@ -1978,6 +1983,7 @@ class SupportController extends Controller
                     DB::table('hr_bill')->insertOrIgnore($chunk->toArray());
                 });
             }
+            DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Done';
         } catch (\Exception $e) {
@@ -2076,6 +2082,7 @@ class SupportController extends Controller
                     DB::table('hr_bill')->insertOrIgnore($chunk->toArray());
                 });
             }
+            DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Done';
         } catch (\Exception $e) {
@@ -2141,6 +2148,7 @@ class SupportController extends Controller
                     DB::table('hr_bill')->insertOrIgnore(collect($n)->toArray());
                 }
             }
+            DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Done';
         } catch (\Exception $e) {
@@ -2207,6 +2215,7 @@ class SupportController extends Controller
                     DB::table('hr_bill')->insertOrIgnore($chunk->toArray());
                 });
             }
+            DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Done';
         } catch (\Exception $e) {
@@ -2255,6 +2264,7 @@ class SupportController extends Controller
                     DB::table('hr_bill')->insertOrIgnore($chunk->toArray());
                 });
             }
+            DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Done';
         } catch (\Exception $e) {

@@ -508,6 +508,7 @@ class StockController extends Controller
                             DB::raw("CASE WHEN i.mcat_id = 1 THEN 'Fabrics' ELSE 'Accessories' END as category"),
                             DB::raw("CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END as clr_id"), "c.clr_name", "si.uom_id", "um.measurement_short_name as uom",
                             DB::raw("CONCAT_WS('-', si.order_id, CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END, f.unit_id) as ocu_key"),
+                            DB::raw("sum(o.order_qty) as order_qty"),
                             DB::raw("
                                     SUM(
                                         CASE
@@ -557,6 +558,7 @@ class StockController extends Controller
 
 
 
+
             // $receivedStI = DB::table('mbm_store_inventory.st_inventory as sti')
             //                 ->whereBetween('sti.created_at', [$startDate, $endDate])
             //                 ->when($unit, function ($query, $unit) {
@@ -599,6 +601,7 @@ class StockController extends Controller
                      })
                     ->select("stid.id","sts.unit_id","sts.art_id","stid.order_id","stid.clr_id",DB::raw("SUM(stid.qty) as issueYds"),
                     DB::raw("CONCAT_WS('-', stid.order_id, CASE WHEN stid.clr_id > 0 THEN stid.clr_id ELSE 'n/a' END, sts.unit_id) as ocu_key"),
+                    DB::raw("sum(o.order_qty) as order_qty")
                     )
                     ->leftJoin("mr_order_entry as o", "o.order_id", "stid.order_id")
                     ->leftJoin("mr_style AS s", 's.stl_id', 'o.mr_style_stl_id')
@@ -665,6 +668,10 @@ class StockController extends Controller
             // $orKeys = collect(array_merge($openingFCRs, $opeingStIs,$receivedFCRs, $receivedStIs))->unique()->values()->toArray();
             $orKeys = collect(array_merge($openingFCRs, $receivedFCRs))->unique()->values()->toArray();
             $rollInfos = collect(array_merge($openingFCR, $receivedFCR))->unique('ocu_key')->values()->toArray();
+            $orderId = collect($rollInfos)->pluck('order_id')->toArray();
+
+            $orderList = DB::table('mr_order_entry')->wherein('order_id',$orderId)->get();
+
 
             $data = [];
             $i = 0;
@@ -677,8 +684,10 @@ class StockController extends Controller
                 $openingYds = collect($openingFCR)->where('ocu_key', $oKey)->sum('openingYds');
                 $openingIssYds = collect($opeinIssue)->where('ocu_key', $oKey)->sum('issueYds');
                 $receivedYds = collect($receivedFCR)->where('ocu_key', $oKey)->sum('receivedYds');
+
                 $issueYds = collect($issue)->where('ocu_key', $oKey)->sum('issueYds');
                 if(!empty($rollInfo)){
+                    $orderQtys = collect($orderList)->where('order_id', $rollInfo->order_id)->sum('order_qty');
                     $data []= [
                         'serial' => ++$i,
                         'keys' => $oKey,
@@ -698,6 +707,7 @@ class StockController extends Controller
                         'opening' => number_format(($openingYds-$openingIssYds),2),
                         'openingIs' =>  $openingIssYds ?? 0,
                         'rcv_qty' => number_format($receivedYds,2),
+                        'order_qty' => number_format($orderQtys,2),
                         'iss_qty' => number_format($issueYds,2),
                         'closing' => number_format(((($openingYds- $openingIssYds) + $receivedYds) - $issueYds),2),
                     ];
@@ -715,6 +725,7 @@ class StockController extends Controller
                 ['name' => 'Category', 'key' => 'category', ],
                 ['name' => 'Buyer', 'key' => 'buyer', ],
                 ['name' => 'Order', 'key' => 'order_code', ],
+                ['name' => 'Order Qty', 'key' => 'order_qty', ],
                 ['name' => 'Style', 'key' => 'style_no', ],
                 ['name' => 'Color', 'key' => 'color', ],
                 ['name' => 'Item Name', 'key' => 'item_name', ],

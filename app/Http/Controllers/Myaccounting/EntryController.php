@@ -24,7 +24,7 @@ use App\Models\PmsModels\SupplierLedgers;
 use App\Models\PmsModels\Accounts\BankAccount;
 use App\Models\PmsModels\Accounts\AdvanceCategory;
 use App\Models\PmsModels\Purchase\PurchaseOrderEntry;
-
+use App\Models\Merch\MrCommonApproval;
 use App\Models\PmsModels\Accounts\CurrencyType;
 use App\Models\PmsModels\Accounts\Currency;
 use App\Models\PmsModels\Accounts\ExchangeRate;
@@ -950,6 +950,14 @@ class EntryController extends Controller
                     $ocl_ref_inv_no = $request->ocl_ref_inv_no;
                     $ocl_ref_inv_val = $request->ocl_ref_inv_val;
 
+                    $users = User::with('employee')->permission('Bill Approval Settlement')->pluck('id');
+                    $notify_to = "";
+                    for($usr = 0; $usr < count($users); $usr++){
+                        $notify_to .= $users[$usr].',';
+                    }
+                    $notify_to = rtrim($notify_to,',');
+                    //return $notify_to;
+
                     for($gsi = 0; $gsi < count($request->general_supplier_id); $gsi++) {
                         if($request->general_supplier_id[$gsi]){
                             $opening_balance = supplierOpeningBalance((int) $request->general_supplier_id[$gsi], $request->supplier_type[$gsi]);
@@ -1000,7 +1008,27 @@ class EntryController extends Controller
                                             'subject_type'      => 'App\Models\PmsModels\Suppliers',
                                             'json_data'         => ''
                                         ];
-                                        BillReceive::create($billData);
+
+                                        $brid = BillReceive::create($billData);
+
+                                        $approval = [
+                                            'process_id'    => 24,
+                                            'approval_name' => 'bill_approval',
+                                            'description'   => 'Oracel Ref',
+                                            'subject_type'  => 'App\Models\BillTracking\BillReceive',
+                                            'subject_id'    => $brid->id,
+                                            'causer_type'   => 'App\User',
+                                            'position'      => 1,
+                                            'stage_status'  => 1,
+                                            'status'        => 0,
+                                            'notified_id'   => $notify_to,
+                                            'permission'    => 'Bill Approval Settlement',
+                                            'comment'       => 'Oracel Ref',
+                                            'created_by'    => auth()->user()->id,
+                                            'created_at'    => date('Y-m-d H:i:s')
+                                        ];
+
+                                        MrCommonApproval::create($approval);
                                     }
                                 }
 

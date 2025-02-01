@@ -4781,11 +4781,13 @@ class ManagementReportBuilderController extends Controller
             'total_qty' => $currentMonthExportedQty,
             'total_value' => round($currentMonthExportedValue),
             'total_short_qty' => collect($currentMonPoData)->sum('short_qty'),
-            'total_short_value' => number_format(collect($currentMonPoData)->where('short_qty','>',0)->sum('po_value'),2,'.',''),
+            'total_short_value' => round(collect($currentMonPoData)->where('short_qty','>',0)->sum('po_value')),
             'toatl_not_shipped_qty' => collect($currentMonPoData)->where('short_qty','<=',0)->sum('actual_po_qty'),
-            'toatl_not_shipped_value' => number_format(collect($currentMonPoData)->where('short_qty','<=',0)->sum('po_value'),2,'.',''),
+            'toatl_not_shipped_value' => round(collect($currentMonPoData)->where('short_qty','<=',0)->sum('po_value')),
             'extend_status' => false
         ];
+
+        // dd($currentMonPoData->sum('actual_po_qty'),$currentMonthExportedQty);
         // $data['po_confirm_data']['Confirm'] = [
         //     'data' => collect($exportPo)->sortBy('invoice_no'),
         //     'total_qty' => $exportQty,

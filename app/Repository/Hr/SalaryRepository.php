@@ -976,7 +976,7 @@ class SalaryRepository implements SalaryInterface
             });
             $sum->totalTiffinAmount = $billType[1]??0;
             $sum->totalNightAmount = $billType[5]??0;
-            $sum->totalDinnerAmount = $billType[2]??0;
+            $sum->totalDinnerAmount = ($billType[2]??0) + $sum->totalNightAmount;
         }
 
         // 

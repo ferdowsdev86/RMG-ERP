@@ -4261,7 +4261,7 @@ class ManagementReportBuilderController extends Controller
                     }
                 }
             }
-            $po_data->duration = $po_data->expected_dt < date('Y-m-d') ? round((strtotime(date('Y-m-d')) - strtotime($po_data->expected_dt)) / (60 * 60 * 24)) : 0;
+            $po_data->duration = $po_data->invoice_ex_fty < date('Y-m-d') ? round((strtotime(date('Y-m-d')) - strtotime($po_data->invoice_ex_fty)) / (60 * 60 * 24)) : 0;
             return $po_data;
         })->sortBy('sorting_no')->values();
 
@@ -4278,7 +4278,7 @@ class ManagementReportBuilderController extends Controller
 
         $remainingPoData = collect($data['master_data'])->where('sample_courier_document','<>',1)->whereIn('export_status',[2,3])
         ->whereBetween('expected_dt',[$from_date,$to_date])->map(function($q){
-            if($q->export_status == 3 && $q->duration > 15)
+            if($q->export_status == 3 && $q->duration >= 15)
             {
                 return null;
             }

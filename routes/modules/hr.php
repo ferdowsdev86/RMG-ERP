@@ -1867,6 +1867,10 @@ Route::group(['prefix' => 'hr/operation', 'namespace' => 'Hr\Operation'], functi
 	Route::post('/support-process-submit', 'SupportController@processSubmit');
 	Route::get('/support-incremental', 'SupportController@incremental');
 	Route::post('/support-incremental-process', 'SupportController@incrementalProcess');
+
+	// bill generate
+	Route::get('/bill-generator', 'SupportController@bill');
+	Route::post('/bill-generator-process', 'SupportController@billProcess');
 });
 
 // manual absent process

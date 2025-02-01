@@ -4261,7 +4261,7 @@ class ManagementReportBuilderController extends Controller
                     }
                 }
             }
-            $po_data->duration = $po_data->invoice_ex_fty < date('Y-m-d') ? round((strtotime(date('Y-m-d')) - strtotime($po_data->invoice_ex_fty)) / (60 * 60 * 24)) : 0;
+            $po_data->duration = $po_data->expected_dt < date('Y-m-d') ? round((strtotime(date('Y-m-d')) - strtotime($po_data->expected_dt)) / (60 * 60 * 24)) : 0;
             return $po_data;
         })->sortBy('sorting_no')->values();
 
@@ -4276,8 +4276,14 @@ class ManagementReportBuilderController extends Controller
 
         $noExportQty = collect($data['master_data'])->whereNull('invoice_ex_fty')->sum('qty')??0;
 
-        $remainingPoData = collect($data['master_data'])->where('sample_courier_document','<>',1)->whereIn('export_status',[2,3])
+        $remainingPoData = collect($data['master_data'])->where('sample_courier_document','<>',1)->whereIn('export_status',[2,3])->where('actual_po_qty','>',0)
         ->whereBetween('expected_dt',[$from_date,$to_date])->map(function($q){
+            $q->short_qty = ($q->actual_po_qty - $q->po_qty) > 0 && $q->po_qty > 0 ? ($q->actual_po_qty - $q->po_qty) : 0;
+            if($q->short_qty > 0)
+            {
+                $q->po_value = number_format($q->short_qty*$q->selling_fob,2,'.','');
+            }
+
             if($q->export_status == 3 && $q->duration >= 15)
             {
                 return null;
@@ -4774,6 +4780,10 @@ class ManagementReportBuilderController extends Controller
             'data' => collect($currentMonPoData)->sortBy('table_sl'),
             'total_qty' => $currentMonthExportedQty,
             'total_value' => round($currentMonthExportedValue),
+            'total_short_qty' => collect($currentMonPoData)->sum('short_qty'),
+            'total_short_value' => number_format(collect($currentMonPoData)->where('short_qty','>',0)->sum('po_value'),2,'.',''),
+            'toatl_not_shipped_qty' => collect($currentMonPoData)->where('short_qty','<=',0)->sum('actual_po_qty'),
+            'toatl_not_shipped_value' => number_format(collect($currentMonPoData)->where('short_qty','<=',0)->sum('po_value'),2,'.',''),
             'extend_status' => false
         ];
         // $data['po_confirm_data']['Confirm'] = [

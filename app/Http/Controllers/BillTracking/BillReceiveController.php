@@ -787,6 +787,7 @@ class BillReceiveController extends Controller
                 $approval_name = 'cf_bill';
                 $description = 'Cost and Freight Bill';
                 $getProcess = BillReceive::getCFBillProcess();
+                //dd($getProcess->active_process[0]);
             }else {
                 if($billReceive->tt_rtgs == 1)
                 {
@@ -835,8 +836,14 @@ class BillReceiveController extends Controller
                         $q->where('as_department_id',$billReceive->department_id);
                     })->get();
                 }else{
-                    $users = User::where('associate_id',auth()->user()->employee->reporting_to)->get();
+                    if(in_array($billReceive->bill_receive_type,[15])){
+                        $users = User::with('employee')->permission($firstStage->permission)->get();
+                    } else {
+                        $users = User::where('associate_id',auth()->user()->employee->reporting_to)->get();
+                    }
                 }
+
+                //dd($users);
 
                 if($users->isEmpty()){
                     $flag = 0;

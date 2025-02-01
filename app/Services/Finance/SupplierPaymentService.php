@@ -439,7 +439,7 @@ class SupplierPaymentService
                         }
                     }
     
-                    $journal = saveLedgerEntries(4, date('Y-m-d',strtotime($request->date_time)), 1, '', 'SUPPLIER ADV ADJ', $items,  $exchangeRateId, 0, 0, 0, getCostCentreCompany($cost_center_id),$json_data);
+                    $journal = saveLedgerEntries(4, date('Y-m-d',strtotime($request->date_time)), 1, '', $request->notes, $items,  $exchangeRateId, 0, 0, 0, getCostCentreCompany($cost_center_id),$json_data);
 
                     if($journal['success'] == true){
                         DB::commit();
@@ -677,7 +677,7 @@ class SupplierPaymentService
                                     'bank_account_id' => $request->bank_account_id,
                                     'entry_id' =>  $journal['entry']->id,
                                     'supplier_ledger_id' => null,
-                                    'cheque_number' => null,
+                                    'cheque_number' => $cheque_book_page->page_number,
                                     'cheque_date' => $request->date_time ? date('Y-m-d',strtotime($request->date_time)) : date('Y-m-d'),
                                     'source' => 'payment',
                                     'type' => $request->cheque_type == 'Cash' ? 'cash' : 'cheque',

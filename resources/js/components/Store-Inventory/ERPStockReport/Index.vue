@@ -60,11 +60,11 @@
                                 <label for="item">Item</label>
                             </div>
                         </div>
-                     
+
                         <div class="col pb-0">
                             <div class="form-group text-center pull-right">
                                 <button type="button" class="btn btn-success" @click="getReport('web', 1, true); resetColumnSearch();"><i class="fa fa-cogs" aria-hidden="true"></i>Generate</button>
-                                &nbsp;&nbsp; &nbsp;&nbsp; 
+                                &nbsp;&nbsp; &nbsp;&nbsp;
                                 <button   @click="getReport('excel')" target="_blank" class="btn btn-primary hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                                     <i class="fa fa-file-excel-o" style="font-size: larger;"></i>
                                 </button>
@@ -114,22 +114,22 @@
                                                         <span :style="col.searchable ? 'display: inline-flex; position: relative': ''">
                                                             <template v-if="col.searchable && col.searchable != null">
                                                                 <template v-if="col.searchable.type == 'text'">
-                                                                    <input 
-                                                                        type="text" 
-                                                                        :name="col.key" 
-                                                                        v-model="headerData[k].searchable.value" 
+                                                                    <input
+                                                                        type="text"
+                                                                        :name="col.key"
+                                                                        v-model="headerData[k].searchable.value"
                                                                         @keyup.enter="getReport('web', 1)"
                                                                         :placeholder="col.name"
                                                                         style="background-color: #fff; width: 120px;">
-                                                                        <span style="position: absolute; top: 4px; right: 5px; cursor: pointer; color: black;" 
-                                                                            v-if="headerData[k].searchable.value && headerData[k].searchable.value.length > 0" 
+                                                                        <span style="position: absolute; top: 4px; right: 5px; cursor: pointer; color: black;"
+                                                                            v-if="headerData[k].searchable.value && headerData[k].searchable.value.length > 0"
                                                                             @click="headerData[k].searchable.value = null;getReport('web', 1);">
                                                                             <i class="las la-times"></i>
                                                                         </span>
                                                                 </template>
                                                             </template>
                                                             <template v-else><span class="text-white">{{ col.name }}</span></template>
-                                                        </span>    
+                                                        </span>
                                                     </th>
                                                 </tr>
                                             </thead>
@@ -149,7 +149,7 @@
 
                                         <pagination v-model="page" :records="meta.total" :per-page="meta.per_page" @paginate="getPaginate"/>
                                     </div>
-                                    
+
                                 </div>
                             </div>
                         </div>
@@ -197,13 +197,13 @@
                 headerData: [
                     {'name': 'Serial', 'key': 'serial', 'searchable': null },
                     {
-                        'name': 'Unit', 
+                        'name': 'Unit',
                         'key': 'unit',
                         'searchable': null
                     },
                     {
-                        'name': 'Category', 
-                        'key': 'itemtype', 
+                        'name': 'Category',
+                        'key': 'itemtype',
                         'searchable': {
                             'title': 'Category',
                             'type': 'text',
@@ -217,7 +217,7 @@
                         }
                     },
                     {
-                        'name': 'Buyer', 
+                        'name': 'Buyer',
                         'key': 'buyer',
                         'searchable': {
                             'title': 'Buyer',
@@ -227,8 +227,8 @@
                         }
                     },
                     {
-                        'name': 'Order', 
-                        'key': 'order', 
+                        'name': 'Order',
+                        'key': 'order',
                         'searchable': {
                             'title': 'Order',
                             'type': 'text',
@@ -237,8 +237,8 @@
                         }
                     },
                     {
-                        'name': 'Color', 
-                        'key': 'color', 
+                        'name': 'Color',
+                        'key': 'color',
                         'searchable': {
                             'title': 'Color',
                             'type': 'text',
@@ -247,8 +247,8 @@
                         }
                     },
                     {
-                        'name': 'Article', 
-                        'key': 'article', 
+                        'name': 'Article',
+                        'key': 'article',
                         'searchable': {
                             'title': 'Article',
                             'type': 'text',
@@ -257,8 +257,8 @@
                         }
                     },
                     {
-                        'name': 'Item Name', 
-                        'key': 'item_name', 
+                        'name': 'Item Name',
+                        'key': 'item_name',
                         'searchable': {
                             'title': 'Item Name',
                             'type': 'text',
@@ -267,8 +267,8 @@
                         }
                     },
                     {
-                        'name': 'Item Code', 
-                        'key': 'item_code',  
+                        'name': 'Item Code',
+                        'key': 'item_code',
                         'searchable': {
                             'title': 'Item Code',
                             'type': 'text',
@@ -277,8 +277,8 @@
                         }
                     },
                     {
-                        'name': 'UOM', 
-                        'key': 'uom',  
+                        'name': 'UOM',
+                        'key': 'uom',
                         'searchable': {
                             'title': 'UOM',
                             'type': 'text',
@@ -287,8 +287,8 @@
                         }
                     },
                     {
-                        'name': 'Quantity', 
-                        'key': 'qty',  
+                        'name': 'Quantity',
+                        'key': 'qty',
                         'searchable': null
                     },
                 ],
@@ -313,7 +313,7 @@
                     if (col.searchable != null) {
                         col.searchable.value = null;
                     }
-                    
+
                     return col
                 })
             },
@@ -326,7 +326,7 @@
                         this.fields.item = null;
                         this.items = [];
                         this.page = 1;
-                        
+
                         axios.get(`${this.url}/store_inventory/xhr-get-erp-stock-items`, { params: { 'unit': this.fields.unit, 'type': this.fields.type, 'category': this.fields.category, search: search } })
                             .then(res => {
                                 this.items = res.data;
@@ -340,7 +340,7 @@
                             });
                     }, 1000);
                 }
-                
+
             },
             checkReportType() {
                 if (this.fields.report_type == 3) {
@@ -405,8 +405,8 @@
                 let end_date = this.fields.end_date;
                 let store_month = this.fields.store_month;
                 let type = this.fields.type;
-                let data = action != 'web' ? 
-                                        {action: action, store_month: store_month, type: type, unit: this.fields.unit, category: this.fields.category, item: this.fields.item, report_type: report_type, start_date: start_date, end_date: end_date, searchables} : 
+                let data = action != 'web' ?
+                                        {action: action, store_month: store_month, type: type, unit: this.fields.unit, category: this.fields.category, item: this.fields.item, report_type: report_type, start_date: start_date, end_date: end_date, searchables} :
                                         {store_month: store_month, type: type, unit: this.fields.unit, category: this.fields.category, item: this.fields.item, report_type: report_type, start_date: start_date, end_date: end_date, searchables}
                 data.page = this.page;
                 data.search = this.search;
@@ -416,7 +416,7 @@
                     window.open(`${this.url}/store_inventory/erp-inventory-stock?${query}`, '_blank');
                 } else {
                     this.loading = true;
-                    
+
                     axios.post(this.url + "/store_inventory/erp-inventory-stock", data)
                         .then((response) => {
                             if (response.data.message) {

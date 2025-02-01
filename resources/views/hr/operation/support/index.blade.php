@@ -91,17 +91,29 @@
                     </a>
                   </div>
                   <div class="col-md-3">
+                    <a class="approval" href="{{ url('/hr/operation/bill-generator') }}">
+                      <div class="feature-effect-box wow fadeInUp" data-wow-duration="1s">
+                          <div class="feature-i iq-bg-success">
+                            <i class="las la-utensils"></i>
+                          </div>
+                          <div class="feature-icon">
+                              <h5>Bill Generate</h5>
+                          </div>
+                      </div>
+                    </a>
+                  </div>
+                  <!-- <div class="col-md-3">
                     <a class="approval" href="{{ url('/hr/operation/support-process/tiffin-dinner') }}">
                       <div class="feature-effect-box wow fadeInUp" data-wow-duration="1s">
                           <div class="feature-i iq-bg-success">
                             <i class="las la-utensils"></i>
                           </div>
                           <div class="feature-icon">
-                              <h5>Tiffin / Dinner</h5>
+                              <h5>Tiffin / Dinner /</h5>
                           </div>
                       </div>
                     </a>
-                  </div>
+                  </div> -->
                   <div class="col-md-3">
                     <a class="approval" href="{{ url('/hr/operation/support-process/holiday-roster') }}">
                       <div class="feature-effect-box wow fadeInUp" data-wow-duration="1s">

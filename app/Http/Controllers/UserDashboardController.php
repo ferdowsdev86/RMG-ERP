@@ -26,7 +26,7 @@ use Illuminate\Http\Request;
 
 class UserDashboardController extends Controller
 {
-     public function getTableName($unit)
+    public function getTableName($unit)
     {
         $tableName = "";
         //CEIL

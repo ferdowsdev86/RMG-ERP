@@ -55,7 +55,7 @@
                                     </div>
                                     <div class="panel-body">
                                         <div class="row">
-                                            <div class="col-md-2 pb-0">
+                                            <div class="col-md-2 pb-0" style="max-width: 11.666667%;">
                                                 <div class="form-group has-float-label has-required select-search-group">
                                                     <v-select
                                                         v-model="fields.unit"
@@ -71,7 +71,7 @@
                                                 </div>
                                             </div>
 
-                                            <div class="col-md-2 pb-0">
+                                            <div class="col-md-2 pb-0" style="max-width: 11.666667%;">
                                                 <div class="form-group has-float-label has-required select-search-group">
                                                     <v-select
                                                         v-model="fields.category"
@@ -133,19 +133,115 @@
                                                 Fix Now
                                             </button></div> -->
 
-                                            <div class="col-md-2 pb-0">
+                                            <div class="col-md-2 pb-0" style="flex: 1 0 18.66666667%; max-width: 24.666667%;">
                                                 <div class="form-group text-center pull-right">
                                                     <button type="button" class="btn btn-sm btn-success" @click="getReport('web', 1, true);" ref="generate"><i class="fa fa-cogs" aria-hidden="true"></i>Generate</button>
-                                                    &nbsp;&nbsp; &nbsp;&nbsp; 
-                                                    <button   @click="getReport('excel')" target="_blank" class="btn btn-sm btn-primary hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                                                    &nbsp;&nbsp; &nbsp;&nbsp;
+                                                    <button type="button" class="btn btn-sm btn-success" @click="getStockReport('web', 1, true);" ref="generate"><i class="fa fa-cogs" aria-hidden="true"></i>Stock Summary</button>
+                                                    &nbsp;&nbsp; &nbsp;&nbsp;
+
+                                                    <button v-if="stockReportData"  @click="getStockReport('excel')" target="_blank" class="btn btn-sm btn-primary hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                                                        <i class="fa fa-file-excel-o" style="font-size: larger;"></i>
+                                                    </button>
+                                                    <button  v-else  @click="getReport('excel')" target="_blank" class="btn btn-sm btn-primary hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                                                         <i class="fa fa-file-excel-o" style="font-size: larger;"></i>
                                                     </button>
                                                 </div>
                                             </div>
+
                                         </div>
 
                                         <div class="row">
-                                            <div class="table-responsive">
+                                            <div class="table-responsive" v-if="stockReportData">
+                                                <table class="table table-striped table-bordered  table-hover table-fixed item-table-head">
+                                                    <thead>
+                                                        <tr class="bg-primary">
+                                                            <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">SL</th>
+                                                            <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">
+                                                                <input type="text" v-model="search.buyer" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="buyer" />
+                                                                Buyer
+                                                            </th>
+                                                            <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">
+                                                                <input type="text" v-model="search.mill" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="mill" />
+                                                                Mill
+                                                            </th>
+                                                            <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Unit</th>
+
+                                                            <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">
+                                                                <input type="text" v-model="search.color" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="color" />
+                                                                Color
+                                                            </th>
+
+                                                            <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" >
+                                                                <input type="text" v-model="search.article" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="article" />
+                                                                Article
+                                                            </th>
+
+                                                            <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" >Item</th>
+                                                            <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" >UOM</th>
+                                                            <th class="vertical-align">Stock</th>
+                                                        </tr>
+
+                                                    </thead>
+                                                    <tbody v-if="loading" style="position: relative; width: 100%; height: 400px;">
+                                                        <div class="animationLoading" id="report" style="width: 100%;position: absolute;">
+                                                            <div id="container-loader">
+                                                                <div id="one"></div>
+                                                                <div id="two"></div>
+                                                                <div id="three"></div>
+                                                            </div>
+                                                            <div id="four"></div>
+                                                            <div id="five"></div>
+                                                            <div id="six"></div>
+                                                            <div id="seven"></div>
+                                                        </div>
+                                                    </tbody>
+                                                    <tbody v-else>
+                                                        <template>
+                                                            <template>
+                                                                <tr>
+                                                                    <td :colspan="8">&nbsp;</td>
+                                                                    <th class="text-right">
+                                                                        <template >{{ numberFormat(summary.stock_qty, 0, '.', ',') }}</template>
+                                                                    </th>
+                                                                </tr>
+                                                            </template>
+                                                            <template v-if="tableData.length > 0">
+                                                                <tr v-for="(data, key) in tableData" :key="key">
+                                                                    <td>{{ (meta.current_page * meta.per_page) - meta.per_page + key + 1  }}</td>
+                                                                    <td class="text-center" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.buyer">{{ data.buyer }}</td>
+                                                                    <td class="text-left"  style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.sup_name">{{ data.sup_name }}</td>
+                                                                    <td class="text-center"  style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.unit">{{ data.unit }}</td>
+                                                                    <td class="text-left"  style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.color">{{ data.color }}</td>
+                                                                    <td class="text-left"  style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.art_name">
+                                                                            {{ data.art_name }}
+                                                                    </td>
+                                                                    <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Item')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.item_name">{{ data.item_name }}</td>
+                                                                    <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'UOM')).isVisible">{{ data.uom ?? 'Yard' }}</td>
+
+                                                                    <td class="text-right">
+                                                                        <a @click="getRollInfo(data, '2', 'stock')" v-if="data.stock_qty.length > 0" class="hover-text-primary">
+                                                                            {{ numberFormat(data.stock_qty, 2, '.', ',') }}
+                                                                        </a>
+                                                                        <p v-else>
+                                                                            {{ numberFormat(data.stock_qty, 2, '.', ',') }}
+                                                                        </p>
+                                                                    </td>
+
+                                                                </tr>
+                                                            </template>
+                                                            <tr v-else>
+                                                                <td colspan="23" class="text-center">
+                                                                    <div class="alert alert-primary" role="alert">
+                                                                        <div class="iq-alert-text">{{ fallbackMessge }} fff</div>
+                                                                    </div>
+                                                                </td>
+                                                            </tr>
+                                                        </template>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            <div class="table-responsive" v-else>
                                                 <table class="table table-striped table-bordered  table-hover table-fixed item-table-head">
                                                     <thead>
                                                         <tr class="bg-primary">
@@ -167,9 +263,9 @@
                                                                 <input type="date" @input="getReport('web', 1, true)" v-model="search.ex_fty_date" class="form-control" id="ex_fty_date-date">
                                                                 Garment Ex-factory
                                                             </th>
-                                                            
+
                                                             <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); min-width: 70px;" v-if="(availableColumn.find(({ name }) => name === 'PCD')).isVisible">PCD</th>
-                                                            
+
                                                             <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Order Qty.')).isVisible">
                                                                 <input type="text" v-model="search.odr_qty" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="order qty" />
                                                                 Order Qty.
@@ -187,7 +283,7 @@
                                                                 Article
                                                             </th>
                                                             <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Composition')).isVisible">Composition</th>
-                                                            
+
                                                             <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'PI')).isVisible">
                                                                 <input type="text" v-model="search.pi" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="pi" />
                                                                 PI
@@ -236,30 +332,30 @@
                                                     </tbody>
                                                     <tbody v-else>
                                                         <template>
-                                                            <template v-if="summary != null && 
-                                                                            ((availableColumn.find(({ name }) => name === 'In Process')).isVisible || 
-                                                                            (availableColumn.find(({ name }) => name === 'Inventory')).isVisible || 
-                                                                            (availableColumn.find(({ name }) => name === 'Stock')).isVisible || 
+                                                            <template v-if="summary != null &&
+                                                                            ((availableColumn.find(({ name }) => name === 'In Process')).isVisible ||
+                                                                            (availableColumn.find(({ name }) => name === 'Inventory')).isVisible ||
+                                                                            (availableColumn.find(({ name }) => name === 'Stock')).isVisible ||
                                                                             (availableColumn.find(({ name }) => name === 'Leftover')).isVisible)">
                                                                 <tr>
-                                                                    <td :colspan="Number((availableColumn.find(({ name }) => name === 'Serial')).isVisible) + 
-                                                                                Number((availableColumn.find(({ name }) => name === 'Buyer')).isVisible) + 
-                                                                                Number((availableColumn.find(({ name }) => name === 'Mill')).isVisible) + 
+                                                                    <td :colspan="Number((availableColumn.find(({ name }) => name === 'Serial')).isVisible) +
+                                                                                Number((availableColumn.find(({ name }) => name === 'Buyer')).isVisible) +
+                                                                                Number((availableColumn.find(({ name }) => name === 'Mill')).isVisible) +
                                                                                 Number((availableColumn.find(({ name }) => name === 'Order Unit')).isVisible) +
                                                                                 Number((availableColumn.find(({ name }) => name === 'Order Code')).isVisible) +
-                                                                                Number((availableColumn.find(({ name }) => name === 'Garment Ex-Factory')).isVisible) + 
-                                                                                Number((availableColumn.find(({ name }) => name === 'PCD')).isVisible) + 
-                                                                                Number((availableColumn.find(({ name }) => name === 'Order Qty.')).isVisible) + 
-                                                                                Number((availableColumn.find(({ name }) => name === 'Color')).isVisible) + 
-                                                                                Number((availableColumn.find(({ name }) => name === 'Style')).isVisible) + 
-                                                                                Number((availableColumn.find(({ name }) => name === 'Article')).isVisible) + 
-                                                                                Number((availableColumn.find(({ name }) => name === 'Composition')).isVisible) + 
-                                                                                Number((availableColumn.find(({ name }) => name === 'PI')).isVisible) + 
-                                                                                Number((availableColumn.find(({ name }) => name === 'Gate In')).isVisible) + 
-                                                                                Number((availableColumn.find(({ name }) => name === 'Challan')).isVisible) + 
-                                                                                Number((availableColumn.find(({ name }) => name === 'Package')).isVisible) + 
-                                                                                Number((availableColumn.find(({ name }) => name === 'Item')).isVisible) + 
-                                                                                Number((availableColumn.find(({ name }) => name === 'UOM')).isVisible) + 
+                                                                                Number((availableColumn.find(({ name }) => name === 'Garment Ex-Factory')).isVisible) +
+                                                                                Number((availableColumn.find(({ name }) => name === 'PCD')).isVisible) +
+                                                                                Number((availableColumn.find(({ name }) => name === 'Order Qty.')).isVisible) +
+                                                                                Number((availableColumn.find(({ name }) => name === 'Color')).isVisible) +
+                                                                                Number((availableColumn.find(({ name }) => name === 'Style')).isVisible) +
+                                                                                Number((availableColumn.find(({ name }) => name === 'Article')).isVisible) +
+                                                                                Number((availableColumn.find(({ name }) => name === 'Composition')).isVisible) +
+                                                                                Number((availableColumn.find(({ name }) => name === 'PI')).isVisible) +
+                                                                                Number((availableColumn.find(({ name }) => name === 'Gate In')).isVisible) +
+                                                                                Number((availableColumn.find(({ name }) => name === 'Challan')).isVisible) +
+                                                                                Number((availableColumn.find(({ name }) => name === 'Package')).isVisible) +
+                                                                                Number((availableColumn.find(({ name }) => name === 'Item')).isVisible) +
+                                                                                Number((availableColumn.find(({ name }) => name === 'UOM')).isVisible) +
                                                                                 Number((availableColumn.find(({ name }) => name === 'Aging')).isVisible)">&nbsp;</td>
                                                                     <th class="text-right" v-if="(availableColumn.find(({ name }) => name === 'In Process')).isVisible">
                                                                         <template v-if="prev_request && prev_request.has_incomplete == 'true'">{{ numberFormat(summary.incomplete_stock_qty, 0, '.', ',') }}</template>
@@ -296,9 +392,9 @@
                                                                     <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Order Unit')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.unit">{{ data.unit }}</td>
                                                                     <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Order Code')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.order_code">{{ data.order_code }}</td>
                                                                     <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Garment Ex-Factory')).isVisible">{{ data.ex_factory_date }}</td>
-                                                                    
+
                                                                     <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'PCD')).isVisible">{{ data.pcd }}</td>
-                                                                    
+
                                                                     <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Order Qty.')).isVisible">{{ numberFormat(data.order_qty, 0, '.', ',') }}</td>
                                                                     <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Color')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.color">{{ data.color }}</td>
                                                                     <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Style')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.stl_no">{{ data.stl_no }}</td>
@@ -385,7 +481,7 @@
                                                             <tr v-else>
                                                                 <td colspan="23" class="text-center">
                                                                     <div class="alert alert-primary" role="alert">
-                                                                        <div class="iq-alert-text">{{ fallbackMessge }}</div>
+                                                                        <div class="iq-alert-text">{{ fallbackMessge }} fff</div>
                                                                     </div>
                                                                 </td>
                                                             </tr>
@@ -404,7 +500,7 @@
 
                             <!-- </v-container> -->
                         </v-main>
-                        
+
                         <!-- receive  modal -->
                         <v-dialog v-model="dialog" persistent max-width="700px">
                             <v-card>
@@ -437,7 +533,7 @@
                                                                 <div :style="`width: 62px; height: 62px; padding: 8px; border: 4px solid ${dialogData.gate_in_status == 'Yes' ? '#43a047' : '#ccc'}; border-radius: 42px; background-color: white;`">
                                                                     <i class="las la-people-carry" style="font-size: 38px; color: #43a047c4;"></i>
                                                                 </div>
-                                                                
+
                                                             </div>
                                                             <div class="col-md-10" style="border-bottom: 1px solid #ccc;">
                                                                 <h5>Gate IN</h5>
@@ -450,7 +546,7 @@
                                                                 <div :style="`width: 62px; height: 62px; padding: 8px; border: 4px solid ${dialogData.shade_shrinkage_status == 'Yes' ? '#089bab' : '#ccc'}; border-radius: 42px; background-color: white;`">
                                                                     <i class="lab la-readme" style="font-size: 38px; color: #089babc4;"></i>
                                                                 </div>
-                                                                
+
                                                             </div>
                                                             <div class="col-md-10" style="border-bottom: 1px solid #ccc;">
                                                                 <h5>Shade Shrinkage</h5>
@@ -463,7 +559,7 @@
                                                                 <div :style="`width: 62px; height: 62px; padding: 8px; border: 4px solid ${dialogData.four_point_status == 'Yes' ? '#7c43a0' : '#ccc'}; border-radius: 42px; background-color: white;`">
                                                                     <i class="las la-border-all" style="font-size: 38px; color: #7c43a0c4;"></i>
                                                                 </div>
-                                                                
+
                                                             </div>
                                                             <div class="col-md-10" style="border-bottom: 1px solid #ccc;">
                                                                 <h5>Four Point</h5>
@@ -476,7 +572,7 @@
                                                                 <div :style="`width: 62px; height: 62px; padding: 8px; border: 4px solid ${dialogData.bin_status == 'Yes' ? '#35b2e5' : '#ccc'}; border-radius: 42px; background-color: white;`">
                                                                     <i class="las la-boxes" style="font-size: 38px; color: #35b2e5c4;"></i>
                                                                 </div>
-                                                                
+
                                                             </div>
                                                             <div class="col-md-10" style="border-bottom: 1px solid #ccc;">
                                                                 <h5>Bin</h5>
@@ -485,7 +581,7 @@
                                                             </div>
                                                         </div>
                                                     </template>
-                                                    
+
 
                                                     <!-- <div class="flex-parent">
                                                         <div class="input-flex-container" v-if="dialogData != null">
@@ -539,8 +635,8 @@
                                 <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report" >
                                 <i class="las la-chevron-left"></i>
                                 </a>
-                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> 
-                                    Order Roll Info 
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common">
+                                    Order Roll Info
                                     <button v-if="attributes.inventory_modify" type="button" class="ml-5 btn btn-xs " :class="viewType == 'edit' ? 'btn-warning':'btn-primary'" @click="onChangeViewType()"><i class="fa" :class="viewType == 'edit' ? 'fa-eye' : 'fa-pencil-square-o'" aria-hidden="true"></i></button>
                                     &nbsp; &nbsp; &nbsp;
                                     <button type="button" class="btn btn-xs btn-success hidden-print"
@@ -552,7 +648,7 @@
                                 </h5>
                             </div>
                             <div class="col-4 p-0 text-center">
-                                 
+
                             </div>
                             <div class="col-md-4 d-flex justify-content-end">
                                 <div>
@@ -620,11 +716,11 @@
                                                                 <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Remaining Qty</th>
                                                             </tr>
                                                         </thead>
-                                                        
+
                                                         <tbody>
                                                             <tr class="type-active sub_cost_area" style="height: 37.49px;">
-                                                                <td colspan="2"> 
-                                                                    <h4 class="capitalize">{{ tab_active }}</h4> 
+                                                                <td colspan="2">
+                                                                    <h4 class="capitalize">{{ tab_active }}</h4>
                                                                 </td>
                                                                 <td colspan="6">
                                                                     <div v-if="viewType == 'edit'">
@@ -642,7 +738,7 @@
                                                                         </div>
                                                                     </div>
                                                                 </td>
-                                                                
+
                                                                 <td v-if="typeof roll_info.summary[tab_active] != 'undefined'" class="text-left fwb">
                                                                     {{ numberFormat(roll_info.summary[tab_active].total_qty, 2, '.', ',') }}
                                                                 </td>
@@ -654,7 +750,7 @@
                                                             <tr v-for="(roll, k) in roll_info.data[tab_active]" style="height: 41.62px;">
                                                                 <td class="text-center">
                                                                     <div v-if="roll.id != null && viewType == 'edit'" class="custom-control custom-checkbox custom-control-inline move-checkbox" style="margin-top: -22px;">
-                                                                      <input type="checkbox" class="custom-control-input" :id="tab_active+'-'+roll.id+'-'+k" v-model="area_check[tab_active].data" :value="roll">
+                                                                      <input type="checkbox" class="custom-control-input" :id="tab_active+'-'+roll.id+'-'+k" v-model="area_check[tab_active].data" :value="roll" :disabled="parseInt(roll.is_rejected) == 1">
                                                                       <label class="custom-control-label" :for="tab_active+'-'+roll.id+'-'+k"></label>
                                                                    </div>
                                                                 </td>
@@ -710,27 +806,27 @@
                                                                 </td>
                                                             </tr>
                                                         </tbody>
-                                                        
+
                                                     </table>
                                                 </div>
-                                                
+
                                             </div>
 
                                             <!--  -->
                                         </div>
                                     </div>
                                 </div>
-                                
+
                             </div>
                           </div>
                         </div>
                     </div>
                     <div class="modal-footer">
                         <div style="display: flex; justify-content: center;">
-                            
+
                         </div>
                         <div style="display: flex; justify-content: center;">
-                            
+
                         </div>
                       <div class="inner_buttons" v-if="viewType == 'edit'">
 
@@ -799,7 +895,7 @@
                             </div>
                             <div class="col-sm-3 pl-0 pb-0">
                                 <div class="form-group has-float-label has-required">
-                                    <v-select v-model="assignable.clr_id" :options="fixableData.order_colors" label="label" 
+                                    <v-select v-model="assignable.clr_id" :options="fixableData.order_colors" label="label"
                                         :reduce="(item) =>item.value" id="clr_id" placeholder="Select a Color">
                                     </v-select>
                                     <label for="clr_id">Color</label>
@@ -807,7 +903,7 @@
                             </div>
                             <div class="col-sm-3 pl-0 pb-0">
                                 <div class="form-group has-float-label has-required">
-                                    <v-select v-model="assignable.art_id" :options="fixableData.supplier_articles" label="label" 
+                                    <v-select v-model="assignable.art_id" :options="fixableData.supplier_articles" label="label"
                                         :reduce="(item) =>item.value" id="art_id" placeholder="Select an Article">
                                     </v-select>
                                     <label for="art_id">Article</label>
@@ -847,6 +943,7 @@
                 url: window.location.origin,
                 attributes:[],
                 pageLoader: true,
+                stockReportData:false,
                 loading: false,
                 viewType:'view',
                 roll_info:{
@@ -986,7 +1083,7 @@
             },
             orderNArticleAssignable() {
                 let rolls = this.fixableData.inv_raw.filter(inv => inv.checked);
-                
+
                 return rolls.length > 0;
             },
             syncable() {
@@ -1185,6 +1282,7 @@
             issueToggle() {
                 this.toggling(this.fields.has_issue, 24);
             },
+
             toggling(val, key) {
                 // console.log(Object.values(Object.values(this.availableColumn)[key]), key);
                 this.availableColumn[key].isVisible = val;
@@ -1210,6 +1308,7 @@
                     case 24:
                         this.fields.has_issue = this.fields.has_issue ? false : true;
                         break;
+
                 }
             },
             resetColumnHide() {
@@ -1221,7 +1320,8 @@
                 this.getReport('web');
             },
             async getReport(action, page = false, c) {
-
+                this.stockReportData = false;
+                this.fields.has_inventory_summary = '';
                 if (this.fields.unit == null || this.fields.category == null) {
                     $.notify("Please select both company and category.")
                 } else {
@@ -1229,8 +1329,8 @@
                         this.page = page;
                     }
 
-                    let data = action != 'web' ? 
-                                            {action: action, unit: this.fields.unit, category: this.fields.category} : 
+                    let data = action != 'web' ?
+                                            {action: action, unit: this.fields.unit, category: this.fields.category} :
                                             {unit: this.fields.unit, category: this.fields.category}
 
                     data.page = this.page;
@@ -1272,8 +1372,73 @@
                                         // this.tableData = res.data
                                     })
                     }
-                }  
+                }
             },
+
+            async getStockReport(action, page = false, c) {
+                this.stockReportData = true;
+                this.fields.has_incomplete = '';
+                this.fields.has_inventory = '';
+                this.fields.has_leftover = '';
+                this.fields.has_receive = '';
+                this.fields.has_issue = '';
+                if (this.fields.unit == null || this.fields.category == null) {
+                    $.notify("Please select both company and category.")
+                } else {
+                    if (page) {
+                        this.page = page;
+                    }
+                    // console.log(action);
+                    // alert('ss');
+                    let data = action != 'web' ?
+                                            {action: action, unit: this.fields.unit, category: this.fields.category} :
+                                            {unit: this.fields.unit, category: this.fields.category}
+
+                    data.page = this.page;
+                    data.search = this.search;
+                    data.has_incomplete = this.fields.has_incomplete;
+                    data.has_inventory = this.fields.has_inventory;
+                    data.has_stock = this.fields.has_stock;
+                    data.has_leftover = this.fields.has_leftover;
+                    data.has_receive = this.fields.has_receive;
+                    data.has_issue = this.fields.has_issue;
+                    data.has_summary =  true;
+
+                    if (action != 'web') {
+                        const query = decodeURI($.param(data));
+
+                        window.open(`/store_inventory/gate-in-to-inventory-stocks-report?${query}`);
+                    } else {
+                        this.loading = true;
+
+                        await http.get("/store_inventory/gate-in-to-inventory-stocks-report", {
+                                        params: data
+                                    })
+                                    .then(res => {
+                                        if (res.data.data) {
+                                            // console.log(res.data.data.data);
+                                            if (res.data.data.data.length == 0 && (this.search.order_code != null || this.search.order_code != '')) {
+                                                this.displayFixNow = true;
+                                            }
+                                            this.tableData = res.data.data.data;
+                                            this.summary = res.data.summary;
+                                            this.prev_request = res.data.prev_request;
+                                        }
+
+
+                                        this.tableData = Object.values(this.tableData);
+                                        this.links = res.data.data.links;
+                                        this.meta = res.data.data.meta;
+
+                                        this.loading = false;
+                                        // console.log(res.data);
+                                        // this.tableData = res.data
+                                    })
+                    }
+                }
+            },
+
+
 
             async fixNow() {
                 this.loadingFixNowModal = true;
@@ -1357,15 +1522,15 @@
                 }
                 // if (data.incomplete_stock_qty > 0) {
                     // if (data.inspection_id != undefined && data.gi_child_id != undefined) {
-                        
+
                     // } else {
                     //     $.notify("This record is directly inserted into stock", 'info');
                     // }
-                    
+
                 // } else {
                 //     $.notify("This value is 0", 'error');
                 // }
-                
+
             },
             modalClose() {
                 this.dialogData = null;
@@ -1382,7 +1547,7 @@
                         // console.log(this.fabricInspectionData);
                     });
                 }
-                
+
             },
             async getRollInfo(data, type, category){
                 // console.log(data)
@@ -1452,9 +1617,9 @@
             moveToInProcess() {
                 let position = 0,
                     stage = 'inprocess'
-                
+
                 $('.app-loader').show();
-                
+
                 let self = this;
                 self.area_check[self.tab_active].data
                 this.inprocessingRolls = self.area_check[self.tab_active].data.map(function(value) {
@@ -1509,7 +1674,7 @@
                 $('.app-loader').hide();
             },
             onClickMoveRoll(stage, position){
-                
+
                 $('.app-loader').show();
                 let self = this;
                 self.area_check[self.tab_active].data.map(function(value) {
@@ -1616,7 +1781,7 @@
     .elevation-2 td:nth-child(5) {
         padding: 0 !important;
     }
-    
+
     .v-btn__content {
         color: white !important;
     }
@@ -1724,7 +1889,7 @@
       max-width: 0;
     }
 
-    .input.has-value::before, 
+    .input.has-value::before,
     .input.has-value::after {
       background-color: #2C3E50;
     }
@@ -1752,8 +1917,8 @@
     .input.active span::after {
       font-size: 15px;
     }
-    .input.active ~ .input, 
-    .input.active ~ .input::before, 
+    .input.active ~ .input,
+    .input.active ~ .input::before,
     .input.active ~ .input::after {
       background-color: #AEB6BF;
     }
@@ -1766,7 +1931,7 @@
       transform: translate(-50%, -50%);
       visibility: hidden;
     }
-    .input span::before, 
+    .input span::before,
     .input span::after {
       visibility: visible;
       position: absolute;
@@ -1787,7 +1952,7 @@
       text-indent: -10px;
     }
 
-    .input.has-zero::before, 
+    .input.has-zero::before,
     .input.has-zero::after {
       background-color: #e1e1e1;
     }
@@ -1837,7 +2002,7 @@
     .line-clamp-1 {
         display: -webkit-box;
         -webkit-line-clamp: 1;
-        -webkit-box-orient: vertical;  
+        -webkit-box-orient: vertical;
         overflow: hidden;
     }
 

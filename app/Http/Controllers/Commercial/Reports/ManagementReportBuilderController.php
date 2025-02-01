@@ -4229,7 +4229,10 @@ class ManagementReportBuilderController extends Controller
                 $po_data->po_month_status = 'previous';  // 1 previous month
                 $po_data->table_sl = 2;
             }
-            $po_data->check_qty = ($po_data->po_qty > 0 && $po_data->po_month_status == 'current')?(int)$po_data->qty - (int)$po_data->po_qty:0;
+            // $po_data->check_qty = ($po_data->po_qty > 0 && $po_data->po_month_status == 'current')?(int)$po_data->qty - (int)$po_data->po_qty:0;
+            $po_data->check_qty = ($po_data->qty - $po_data->po_qty) > 0 && $po_data->po_qty > 0 ? ($po_data->qty - $po_data->po_qty) : 0;
+
+            // $po_data->check_qty = ($po_data->po_qty > 0 && $po_data->po_month_status == 'current')?(int)$po_data->qty - (int)$po_data->po_qty:0;
             $po_data->short_qty = 0;
             $po_data->short_value = 0;
             $po_data->excess_qty = 0;
@@ -4262,6 +4265,7 @@ class ManagementReportBuilderController extends Controller
                 }
             }
             $po_data->duration = $po_data->expected_dt < date('Y-m-d') ? round((strtotime(date('Y-m-d')) - strtotime($po_data->expected_dt)) / (60 * 60 * 24)) : 0;
+
             return $po_data;
         })->sortBy('sorting_no')->values();
 
@@ -4276,12 +4280,13 @@ class ManagementReportBuilderController extends Controller
 
         $noExportQty = collect($data['master_data'])->whereNull('invoice_ex_fty')->sum('qty')??0;
 
-        $remainingPoData = collect($data['master_data'])->where('sample_courier_document','<>',1)->whereIn('export_status',[2,3])->where('actual_po_qty','>',0)
+        $remainingPoData = collect($data['master_data'])->where('sample_courier_document','<>',1)->whereIn('export_status',[2,3])->where('qty','>',0)
         ->whereBetween('expected_dt',[$from_date,$to_date])->map(function($q){
-            $q->short_qty = ($q->actual_po_qty - $q->po_qty) > 0 && $q->po_qty > 0 ? ($q->actual_po_qty - $q->po_qty) : 0;
+            $q->short_qty = ($q->qty - $q->po_qty) > 0 && $q->po_qty > 0 ? ($q->qty - $q->po_qty) : 0;
             if($q->short_qty > 0)
             {
                 $q->po_value = number_format($q->short_qty*$q->selling_fob,2,'.','');
+                $q->qty = $q->short_qty;
             }
 
             if($q->export_status == 3 && $q->duration >= 15)
@@ -4290,6 +4295,7 @@ class ManagementReportBuilderController extends Controller
             }
             return $q;
         })->filter()->values();
+
         $sampleCourierPoData = collect($data['master_data'])->where('sample_courier_document',1)->whereBetween('expected_dt',[$from_date,$to_date]);
 
         $remainingPoQty = $remainingPoData->sum('qty')??0;
@@ -4307,6 +4313,7 @@ class ManagementReportBuilderController extends Controller
             $q->ship_status = 'short';
             return $q;
         });
+        // dd($data['master_data']);
         // po stage
         $poStageQty = ($shortQty + $remainingPoQty);
         $poStageValue = ($remainingPoValue + $shortValue);
@@ -4364,10 +4371,11 @@ class ManagementReportBuilderController extends Controller
 
         $nextMonthExportedQty = $nextMonPoData->sum('qty');
         $currentMonPoData = collect($remainingPoData)->where('po_month_status', 'current');
+
         $currentMonthExportedQty = $currentMonPoData->sum('qty');
 
         $currentMonthExportedValue = $currentMonPoData->sum('po_value');
-        // dd($preMonthExportedQty,$currentMonthExportedQty, $nextMonthExportedQty);
+
         $exportQty = $exportPo->sum('po_qty');
 
         $exportValue = $exportPo->sum('value');
@@ -4782,7 +4790,7 @@ class ManagementReportBuilderController extends Controller
             'total_value' => round($currentMonthExportedValue),
             'total_short_qty' => collect($currentMonPoData)->sum('short_qty'),
             'total_short_value' => round(collect($currentMonPoData)->where('short_qty','>',0)->sum('po_value')),
-            'toatl_not_shipped_qty' => collect($currentMonPoData)->where('short_qty','<=',0)->sum('actual_po_qty'),
+            'toatl_not_shipped_qty' => $currentMonthExportedQty - collect($currentMonPoData)->sum('short_qty'),
             'toatl_not_shipped_value' => round(collect($currentMonPoData)->where('short_qty','<=',0)->sum('po_value')),
             'extend_status' => false
         ];

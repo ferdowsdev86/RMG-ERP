@@ -424,6 +424,7 @@ class StockController extends Controller
                     ->when($items, function ($query, $items) {
                         return $query->whereIn('i.id', $items);
                     })
+                    // ->where('f.order_id',14883) ->where('srd.clr_id',7429)
                     // ->where('f.order_id', 11834)
                     // ->where('si.clr_id', 4800)
                     ->leftJoin("mbm_store_inventory.st_warehouse as stw", "stw.id", 'si.ware_house_id')
@@ -470,7 +471,7 @@ class StockController extends Controller
 
             $opeingRetun  = DB::table('mbm_store_inventory.st_return_details as srd')
                             ->leftJoin('mbm_store_inventory.st_return as sr','sr.id','srd.issue_id')
-                            ->where('srd.created_at', '<=', $startDate)
+                            ->where('srd.created_at', '<', $startDate)
                             ->when($unit, function ($query, $unit) {
                                 return $query->where('sr.unit_id', $unit);
                             })
@@ -480,6 +481,7 @@ class StockController extends Controller
                             ->when($items, function ($query, $items) {
                                 return $query->whereIn('srd.item_id', $items);
                             })
+                            // ->where('srd.order_id',14883) ->where('srd.clr_id',7429)
                             ->select("srd.id","sr.unit_id","srd.order_id","srd.clr_id",DB::raw("SUM(srd.stock_qty) as stockQty"),
                             DB::raw("SUM(srd.leftover_qty) as leftoverQty"),
                             DB::raw("SUM(srd.inventory_qty) as inventoryQty"),
@@ -649,6 +651,7 @@ class StockController extends Controller
                     ->when($items, function ($query, $items) {
                         return $query->whereIn('srd.item_id', $items);
                     })
+                    ->where('srd.order_id',14883) ->where('srd.clr_id',7429)
                     ->select("srd.id","sr.unit_id","srd.order_id","srd.clr_id",DB::raw("SUM(srd.stock_qty) as stockQty"),
                     DB::raw("SUM(srd.leftover_qty) as leftoverQty"),
                     DB::raw("SUM(srd.inventory_qty) as inventoryQty"),
@@ -656,6 +659,7 @@ class StockController extends Controller
                     )
                     ->groupBy('ocu_key')
                     ->get();
+
                     // ->keyBy('ocu_key')->toArray();
 
 
@@ -739,12 +743,21 @@ class StockController extends Controller
                 if(!empty($rollInfo)){
                     $orderQtys = collect($orderList)->where('order_id', $rollInfo->order_id)->sum('order_qty');
 
-                    // opeing Ajs kora
-                    $opening1 = 0;
-                    if(((($openingYds- $openingIssYds) + $receivedYds + $retunQty) - $issueYds) < 0){
-                        $opening1 = abs((($openingYds- $openingIssYds) + $receivedYds + $retunQty) - $issueYds);
+                    $opening = ((($openingYds+$opeingRetunQty)-$openingIssYds));
+                    if(((($opening) + $receivedYds + $retunQty) - $issueYds) < 0){
+                        $opening +=  abs(((($opening) + $receivedYds + $retunQty) - $issueYds));
                     }
-                    $opening = (($openingYds+$opeingRetunQty)-$openingIssYds)+$opening1;
+                    if($opening > 0){
+                        $opening = $opening;
+                    }else{
+                        $opening = 0;
+                    }
+                    // ((($openingYds+$opeingRetunQty)-$openingIssYds));
+                    // (($openingYds+$retunQty)-$openingIssYds);
+
+                    // $openings;
+                    // abs((($openingYds+$opeingRetunQty)-$openingIssYds)+$opening1);
+                    // dd($opening);
                     // opeing Ajs kora
 
                     $data []= [
@@ -775,10 +788,12 @@ class StockController extends Controller
                         // 'closing' => number_format(((($openingYds- $openingIssYds) + $receivedYds) - $issueYds),2),
                     ];
                     $totalRetunQty += $retunQty;
-                    $totalOpeing += ($openingYds-$openingIssYds);
+                    $totalOpeing += $opening;
+                    // ($openingYds-$openingIssYds);
                     $totalReceived += $receivedYds;
                     $totalIssue += $issueYds;
-                    $totalClosing += ((($openingYds- $openingIssYds) + $receivedYds + $retunQty) - $issueYds);
+                    $totalClosing += ((($opening) + $receivedYds + $retunQty) - $issueYds);
+                    // ((($openingYds- $openingIssYds) + $receivedYds + $retunQty) - $issueYds);
                 }
 
             }

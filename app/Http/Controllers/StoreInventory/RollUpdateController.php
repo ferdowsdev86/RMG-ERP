@@ -1492,7 +1492,7 @@ class RollUpdateController extends Controller
                 ->get()
                 ->keyBy('id');
 
-            TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutatedData, $initialData, ['description' => 'Order/Color changed from Roll Distribution']);
+            TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutatedData, $initialData, 'roll_no', ['description' => 'Order/Color changed from Roll Distribution']);
 
             DB::commit();
 
@@ -1734,7 +1734,7 @@ class RollUpdateController extends Controller
                 ->get()
                 ->keyBy('id');
 
-            TableActivityLog::createLog($operationId, StInventory::class, 'Inventory', 'Roll', $mutateRolls, $initialRolls, ['description' => 'Inventory by Roll Distribution']);
+            TableActivityLog::createLog($operationId, StInventory::class, 'Inventory', 'Roll', $mutateRolls, $initialRolls, 'roll', ['description' => 'Inventory by Roll Distribution']);
 
             // stock insert
             if (count($stockInsert) > 0) {
@@ -1766,7 +1766,7 @@ class RollUpdateController extends Controller
                     ->get()
                     ->keyBy('id');
 
-            TableActivityLog::createLog($operationId, StStocks::class, 'Stock', 'Roll', $mutateStocks, $initialStocks, ['description' => 'Stock updated by Roll Distribution']);
+            TableActivityLog::createLog($operationId, StStocks::class, 'Stock', 'Roll', $mutateStocks, $initialStocks, 'id', ['description' => 'Stock updated by Roll Distribution']);
 
             DB::commit();
             $data['type'] = 'success';

@@ -468,6 +468,25 @@ class StockController extends Controller
             //             ->get()->toArray();
 
 
+            $opeingRetun  = DB::table('mbm_store_inventory.st_return_details as srd')
+                            ->leftJoin('mbm_store_inventory.st_return as sr','sr.id','srd.issue_id')
+                            ->where('srd.created_at', '<=', $startDate)
+                            ->when($unit, function ($query, $unit) {
+                                return $query->where('sr.unit_id', $unit);
+                            })
+                            ->when($category, function ($query, $category) {
+                                return $query->where('sr.type', $category);
+                            })
+                            ->when($items, function ($query, $items) {
+                                return $query->whereIn('srd.item_id', $items);
+                            })
+                            ->select("srd.id","sr.unit_id","srd.order_id","srd.clr_id",DB::raw("SUM(srd.stock_qty) as stockQty"),
+                            DB::raw("SUM(srd.leftover_qty) as leftoverQty"),
+                            DB::raw("SUM(srd.inventory_qty) as inventoryQty"),
+                            DB::raw("CONCAT_WS('-', srd.order_id, srd.clr_id, sr.unit_id) as ocu_key"),
+                            )
+                            ->groupBy('ocu_key')
+                            ->get();
 
             $opeinIssue = DB::table('mbm_store_inventory.st_issue_details as stid')
                           ->leftJoin('mbm_store_inventory.st_stocks as sts', 'stid.stock_id', '=', 'sts.id')
@@ -617,6 +636,26 @@ class StockController extends Controller
                       })
                     ->groupBy('ocu_key')
                     ->get();
+
+            $retunData  = DB::table('mbm_store_inventory.st_return_details as srd')
+                    ->leftJoin('mbm_store_inventory.st_return as sr','sr.id','srd.issue_id')
+                    ->whereBetween('srd.created_at', [$startDate, $endDate])
+                    ->when($unit, function ($query, $unit) {
+                        return $query->where('sr.unit_id', $unit);
+                    })
+                    ->when($category, function ($query, $category) {
+                        return $query->where('sr.type', $category);
+                    })
+                    ->when($items, function ($query, $items) {
+                        return $query->whereIn('srd.item_id', $items);
+                    })
+                    ->select("srd.id","sr.unit_id","srd.order_id","srd.clr_id",DB::raw("SUM(srd.stock_qty) as stockQty"),
+                    DB::raw("SUM(srd.leftover_qty) as leftoverQty"),
+                    DB::raw("SUM(srd.inventory_qty) as inventoryQty"),
+                    DB::raw("CONCAT_WS('-', srd.order_id, srd.clr_id, sr.unit_id) as ocu_key"),
+                    )
+                    ->groupBy('ocu_key')
+                    ->get();
                     // ->keyBy('ocu_key')->toArray();
 
 
@@ -680,20 +719,34 @@ class StockController extends Controller
             $totalReceived = 0;
             $totalIssue = 0;
             $totalClosing = 0;
+            $totalRetunQty = 0;
             foreach ($orKeys as $oKey) {
                 $rollInfo = collect($rollInfos)->where('ocu_key', $oKey)->first();
                 $openingYds = collect($openingFCR)->where('ocu_key', $oKey)->sum('openingYds');
                 $openingIssYds = collect($opeinIssue)->where('ocu_key', $oKey)->sum('issueYds');
+                $opeingRetunQty = collect($opeingRetun)->where('ocu_key', $oKey)->sum('stockQty')
+                                +collect($opeingRetun)->where('ocu_key', $oKey)->sum('leftoverQty')
+                                +collect($opeingRetun)->where('ocu_key', $oKey)->sum('inventoryQty');
+
                 $receivedYds = collect($receivedFCR)->where('ocu_key', $oKey)->sum('receivedYds');
+                $retunQty = collect($retunData)->where('ocu_key', $oKey)->sum('stockQty')
+                                +collect($retunData)->where('ocu_key', $oKey)->sum('leftoverQty')
+                                +collect($retunData)->where('ocu_key', $oKey)->sum('inventoryQty');
+
+
 
                 $issueYds = collect($issue)->where('ocu_key', $oKey)->sum('issueYds');
                 if(!empty($rollInfo)){
                     $orderQtys = collect($orderList)->where('order_id', $rollInfo->order_id)->sum('order_qty');
-                    if(($openingYds-$openingIssYds) > 0 ){
-                        $opening = ($openingYds-$openingIssYds);
-                    }else{
-                        $opening = 0 ;
+
+                    // opeing Ajs kora
+                    $opening1 = 0;
+                    if(((($openingYds- $openingIssYds) + $receivedYds + $retunQty) - $issueYds) < 0){
+                        $opening1 = abs((($openingYds- $openingIssYds) + $receivedYds + $retunQty) - $issueYds);
                     }
+                    $opening = (($openingYds+$opeingRetunQty)-$openingIssYds)+$opening1;
+                    // opeing Ajs kora
+
                     $data []= [
                         'serial' => ++$i,
                         'keys' => $oKey,
@@ -710,6 +763,7 @@ class StockController extends Controller
                         'item_code' => $rollInfo->item_code ?? 'NA',
                         'uom' => $rollInfo->uom ?? 'NA',
                         'opening1' => $openingYds  ?? 0,
+                        'retun_qty' => number_format(($retunQty),2),
 
                         // 'opening' => number_format(($openingYds-$openingIssYds),2),
                         'opening' => number_format(($opening),2),
@@ -717,13 +771,14 @@ class StockController extends Controller
                         'rcv_qty' => number_format($receivedYds,2),
                         'order_qty' => number_format($orderQtys,2),
                         'iss_qty' => number_format($issueYds,2),
-                        'closing' => number_format(((($opening) + $receivedYds) - $issueYds),2),
+                        'closing' => number_format(((($opening) + $receivedYds + $retunQty) - $issueYds),2),
                         // 'closing' => number_format(((($openingYds- $openingIssYds) + $receivedYds) - $issueYds),2),
                     ];
+                    $totalRetunQty += $retunQty;
                     $totalOpeing += ($openingYds-$openingIssYds);
                     $totalReceived += $receivedYds;
                     $totalIssue += $issueYds;
-                    $totalClosing += ((($openingYds- $openingIssYds) + $receivedYds) - $issueYds);
+                    $totalClosing += ((($openingYds- $openingIssYds) + $receivedYds + $retunQty) - $issueYds);
                 }
 
             }
@@ -750,6 +805,7 @@ class StockController extends Controller
             }
             $columns[] = ['name' => 'Receive Qty.', 'key' => 'rcv_qty', 'style' => ['align' => 'right'] ];
             $columns[] = ['name' => 'Issue Qty.', 'key' => 'iss_qty', 'style' => ['align' => 'right'] ];
+            $columns[] = ['name' => 'Retun Qty.', 'key' => 'retun_qty', 'style' => ['align' => 'right'] ];
             $columns[] = ['name' => 'Closing Balance', 'key' => 'closing', 'style' => ['align' => 'right'] ];
 
             if ($request->has('action')) {
@@ -786,6 +842,7 @@ class StockController extends Controller
                     'totalOpeing' => number_format($totalOpeing,2),
                     'totalReceived' => number_format($totalReceived,2),
                     'totalIssue' => number_format($totalIssue,2),
+                    'totalRetunQty' => number_format($totalRetunQty,2),
                     'totalClosing' => number_format($totalClosing,2)
                 ],
 

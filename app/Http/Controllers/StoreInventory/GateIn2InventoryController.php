@@ -1534,7 +1534,8 @@ class GateIn2InventoryController extends Controller
             $units = unit_by_id();
             $supplier = supplier_by_id();
             $colors = material_color_by_id();
-
+            $shades = thread_shade_by_id();
+            $texs = thread_tex_by_id();
             if ($searchParams instanceof \stdClass) {
                 $searchParams = collect($searchParams)->toArray();
             }
@@ -1623,6 +1624,7 @@ class GateIn2InventoryController extends Controller
 
 
                 if ($request->has('action')) {
+                    $request->category_id = 1;
                     array_push($data, (object)[
                         'serial' => -1,
                         'order_qty' => collect($data)->sum('order_qty'),
@@ -1673,7 +1675,10 @@ class GateIn2InventoryController extends Controller
 
             if ($request->category == 2) {
 
-
+                $uoms = uom_by_id();
+                $articles = article_by_id();
+                $tapes = tape_color_by_id();
+                $sizes = size_by_id();
                 $s = DB::table("mbm_store_inventory.st_stocks as s")
                 ->select(
                     "s.id",
@@ -1684,9 +1689,13 @@ class GateIn2InventoryController extends Controller
                     'a.mr_supplier_sup_id as sup_id',
                     "s.clr_id",
                     "s.qty",
-                    // 's.stock',
                     "s.leftover_qty as leftover",
                     "s.uom_id",
+                    "s.shade_id",
+                    "s.tex_id",
+                    "s.tape_id",
+                    "s.size_id",
+                    "s.size_length",
                     "o.unit_id",
                     "o.mr_buyer_b_id",
                     "o.order_code",
@@ -1698,11 +1707,14 @@ class GateIn2InventoryController extends Controller
                     "a.art_name",
                     's.art_id',
                     DB::raw("sum(s.stock) as stock_qty"),
+                    DB::raw("sum(s.qty) as inv_qty"),
+                    DB::raw("sum(s.booking_qty) as booking_qty"),
                     "a.composition",
                     "a.construction",
                     "i.item_name",
                     "i.id as item_id",
-                    DB::raw("CONCAT_WS('-', o.mr_buyer_b_id, s.clr_id, a.id, i.id, o.unit_id) as grp_key"),
+                    DB::raw("CONCAT_WS('-', 'po:', s.po_id,'i:', s.item_id, 'o:', s.order_id, 'a:', s.art_id, 'sz:', s.size_id, 'szl:', s.size_length, 'tp:', s.tape_id, 's:', s.shade_id, 'tx:', s.tex_id, 'tb:', s.thread_brand) as grp_key"),
+                    // DB::raw("CONCAT_WS('-', o.mr_buyer_b_id, s.clr_id, a.id, i.id, o.unit_id) as grp_key"),
                     's.receive_qty as receive',
                     DB::raw('s.issued_qty + s.issued_stock as issue'),
                     's.created_at'
@@ -1711,26 +1723,52 @@ class GateIn2InventoryController extends Controller
                 ->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id')
                 ->leftJoin('mr_cat_item as i', 'i.id', 's.item_id')
                 ->leftJoin('mr_article as a', 'a.id', 's.art_id')
-                ->where("s.item_type", StStocks::ITEM_TYPE_FABRIC)
-                ->where('s.unit_id', $request->unit)->groupBy('grp_key')->get()->keyBy('grp_key');
+                ->where("s.item_type", 2)
+                ->where('s.unit_id', $request->unit)->groupBy('grp_key')->get();
                 $serial = 1;
+                $s = $s->map(function ($a, $key) use (&$buyers, $serial, $units, $colors, $supplier, $uoms, $articles, $tapes, $sizes, $shades, $texs) {
 
-                $s = $s->map(function ($a, $key) use (&$buyers, $serial, $units, $colors, $supplier) {
+                    $clr_name = '';
+                    if($a->clr_id != null && $a->clr_id != ''){
+                        $clr = $colors[$a->clr_id]->clr_name??'';
+                        $clrAdd = $colors[$a->clr_id]->clr_addt_name??'';
+                        $clr_name = '#<b>Color:</b>'.$clr.' | '.$clrAdd;
+                    }
+                    $a->clr_name_id = $colors[$a->clr_id]->clr_name??'';
+                    $a->clr_name = $clr_name;
+                    $a->uom_name = $a->uom_id !=null && $a->uom_id != '0'?$uoms[$a->uom_id]->measurement_name:'';
+                    $a->art_name = $a->art_id !=null?$articles[$a->art_id]->art_name:'';
+                    $a->shade_name = $a->shade_id !=null?', #<b>Shade:</b>'.$shades[$a->shade_id]->shade_name:'';
+                    $a->shade_name_id = $a->shade_id !=null? $shades[$a->shade_id]->shade_name:'';
+                    $a->tex_name = $a->tex_id !=null?', #<b>Tex:</b>'.$texs[$a->tex_id]->tex_name:'';
+                    $a->tex_name_id = $a->tex_id !=null? $texs[$a->tex_id]->tex_name:'';
+
+                    $a->tape_name = $a->tape_id !=null?', #<b>Tape:</b>'.$tapes[$a->tape_id]->tape_color:'';
+                    $a->tape_name_id = $a->tape_id !=null? $tapes[$a->tape_id]->tape_color:'';
+                    $a->size_name = $a->size_id !=null?', #<b>Size:</b>'.$sizes[$a->size_id]->mr_product_pallete_name:'';
+                    $a->size_name_id = $sizes[$a->size_id]->mr_product_pallete_name ?? '';
+
+                    $a->size_length_size = $a->size_length;
+                    $a->size_length = $a->size_length !=null?', #<b>Length:</b>'.$a->size_length:'';
+                    $a->description = $a->clr_name.$a->size_name.$a->tape_name.$a->size_length.$a->shade_name.$a->tex_name;
+                    $a->description = str_replace("#", "", $a->description);
+                    $a->description = explode(",", $a->description);
+
                     $a->serial = $serial;
                     $a->buyer =  isset($buyers[$a->mr_buyer_b_id]) && isset($buyers[$a->mr_buyer_b_id]->b_shortname) ? $buyers[$a->mr_buyer_b_id]->b_shortname : '';
                     $a->unit =   isset($units[$a->unit_id]) && isset($units[$a->unit_id]['hr_unit_short_name']) ? $units[$a->unit_id]['hr_unit_short_name'] : '';
-                    $a->color = isset($colors[$a->clr_id]) ? $colors[$a->clr_id]->clr_name . (strlen($colors[$a->clr_id]->clr_addt_name) > 0 ? ' (' . $colors[$a->clr_id]->clr_addt_name . ')' : '') : 'N/A';
-                    $a->sup_name = isset($supplier[$a->sup_id]) ? $supplier[$a->sup_id]->sup_name : '';
+                    $a->sup_name = isset($supplier[$a->sup_id]) ? $supplier[$a->sup_id]->sup_name : 'N/A';
                     $a->max_date = '';
                     $a->aging =  '';
                     $serial++;
-
                     return $a;
 
                 });
 
+                $data = collect($s)->filter(function ($item) {
+                    return ($item->stock_qty > 0 || $item->inv_qty > 0 || $item->booking_qty > 0);
+                })->toArray();
 
-                $data = collect($s)->where('stock_qty', '>', 0)->toArray();
 
 
                 if (isset($request->search)) {
@@ -1738,19 +1776,46 @@ class GateIn2InventoryController extends Controller
                     $searchData = json_decode($search);
 
                     if ($searchData) {
+
                         $data = collect($data)->filter(function ($item) use ($searchData) {
                             return
                                 (!isset($searchData->buyer) || stripos($item->buyer, trim($searchData->buyer)) !== false) &&
+                                (!isset($searchData->order_code) || stripos($item->order_code, trim($searchData->order_code)) !== false) &&
+                                (!isset($searchData->unit) || stripos($item->unit, trim($searchData->unit)) !== false) &&
                                 (!isset($searchData->mill) || stripos($item->sup_name, trim($searchData->mill)) !== false) &&
+                                (!isset($searchData->item_name) || stripos($item->item_name, trim($searchData->item_name)) !== false) &&
                                 (!isset($searchData->color) || stripos($item->color, trim($searchData->color)) !== false) &&
                                 (!isset($searchData->article) || stripos($item->art_name, trim($searchData->article)) !== false);
                         })->toArray();
+
+                        if (!empty($searchData->description)) {
+                            $descriptions = explode(",", $searchData->description);
+                            $filterData = array_map('trim', $descriptions);
+
+                            $data = collect($data)->filter(function ($item) use ($filterData) {
+                                foreach ($filterData as $filter) {
+                                    if (
+                                        stripos($item->clr_name_id, $filter) !== false ||
+                                        stripos($item->size_name_id, $filter) !== false ||
+                                        stripos($item->size_length_size, $filter) !== false ||
+                                        stripos($item->tape_name_id, $filter) !== false ||
+                                        stripos($item->shade_name_id, $filter) !== false ||
+                                        stripos($item->tex_name_id, $filter) !== false
+                                    ) {
+                                        return true;
+                                    }
+                                }
+                                return false;
+                            })->toArray();
+                        }
+
                     }
                 }
 
 
 
                 if ($request->has('action')) {
+                    $request->category_id = 2;
                     array_push($data, (object)[
                         'serial' => -1,
                         'order_qty' => collect($data)->sum('order_qty'),
@@ -1763,7 +1828,6 @@ class GateIn2InventoryController extends Controller
                         'claimed_yds' => 0,
                         'claimed_roll_count' => 0,
                     ]);
-
                     return Excel::download(new GateInToInventory(
                         $data,
                         [
@@ -1775,11 +1839,13 @@ class GateIn2InventoryController extends Controller
 
                 $total = (object)[
                     'serial' => -1,
+                    'inventory_qty' => collect($data)->sum('inv_qty'),
                     'stock_qty' => collect($data)->sum('stock_qty'),
+                    'booking_qty' => collect($data)->sum('booking_qty'),
                 ];
 
                 $page = $request->has('page') ? $request->page : 1;
-                $perPage = 200;
+                $perPage = 2000;
                 if ($request->has('per_page')) $perPage = $request->per_page;
 
                 $offset = max(0, ($page - 1) * $perPage);
@@ -1788,7 +1854,6 @@ class GateIn2InventoryController extends Controller
                 $paginator = new LengthAwarePaginator($resultArray, count($data), $perPage, $page);
                 $paginator->setPath(url()->current());
                 $paginator->appends(['per_page' => $perPage]);
-
 
                 $data = [
                     'data' => extract_paginated_response($paginator->toArray()),

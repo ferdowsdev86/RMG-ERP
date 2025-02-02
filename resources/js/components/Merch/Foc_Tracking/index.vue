@@ -6,61 +6,17 @@
                     <i class="las la-plus-circle"></i> Add New
                 </a>
             </div>
-            <v-app>
-                <v-main>
-                    <v-row>
-                        <v-col>
-                            <div class="panel-heading">
-                                <v-card-title class="custom-header">
-                                    Foc Tracking List
-                                    <v-spacer></v-spacer>
-                                    <v-text-field class="search-modify" v-model="search" append-icon="mdi-magnify"
-                                        label="Search" single-line hide-details></v-text-field>
-                                </v-card-title>
-                            </div>
-                            <div class="panel-body">
-                                <v-data-table :headers="headers" :items="filteredData" :items-per-page="15" :search="search"
-                                    class="elevation-2">
-                                    <template #item.index="{ item }">
-                                        {{ tableData.indexOf(item) + 1 }}
-                                    </template>
-                                    <template #item.status="{ item }">
-                                        <td :class="item.status ? 'bg-success' : 'bg-danger'" style="white-space: nowrap;">
-                                            {{ item.status ? 'Complete' : 'Incomplete' }}
-                                        </td>
-                                    </template>
-
-
-                                    <template v-slot:item.actions="{ item }">
-                                        <div class="btn-group">
-                                            <a type="button" class="action-btn dropdown-toggle" data-toggle="dropdown"
-                                                aria-haspopup="true" aria-expanded="false" title="Action">
-                                                <i class="las la-cog action-icon-group"></i>
-                                            </a>
-                                            <div class="dropdown-menu"
-                                                style=" position: absolute;  will-change: transform; top: -15px; left: 0px; transform: translate3d( -150px, -52px, 0px  ); ">
-                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    :style="item.status ? 'color: gray;' : 'color: green;'"
-                                                    data-toggle="tooltip" data-placement="top" title="Consignment Edit"
-                                                    @click="
-                                                        edit(
-                                                            item, tableData.indexOf(
-                                                                item
-                                                            )
-                                                        )
-                                                        "><i class="ace-icon fa fa-pencil bigger-120"></i>
-                                                    <span class="text-black"
-                                                        :style="item.status ? 'color: gray;' : 'color: green;'">Edit</span>
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </template>
-                                </v-data-table>
-                            </div>
-                        </v-col>
-                    </v-row>
-                </v-main>
-            </v-app>
+            <div class="row">
+                <div class="col-sm-12 pi-list"> 
+                    <DataTable
+                        :dataUrl="dataUrl"
+                        :columns="columns"
+                        ref="inside"
+                        :exports="exports"
+                    />
+                </div>
+            </div>
+          
         </div>
         <CreateModal v-if="createModal" @hideModal="createModal = false" />
         <EditModal v-if="editModal" :data="editData" @hideModal="editModal = false" />
@@ -70,13 +26,14 @@
 <script>
 import CreateModal from "./create";
 import EditModal from "./edit";
-
+import DataTable from '@/components/DataTable.vue';
 
 export default {
     name: "Foc_Tracking_List",
     components: {
         CreateModal,
-        EditModal
+        EditModal,
+        DataTable
     },
     data() {
         return {
@@ -84,157 +41,158 @@ export default {
             editModal: false,
             editData: null,
             search: null,
-            headers: [
+            dataUrl: "/merch/foc-tracking-data-lists",
+            exports: {
+                csv: "",
+                excel: true,
+                pdf: "",
+                print: true,
+            },
+            columns:[
                 {
-                    text: "SL",
-                    align: "center",
-                    sortable: false,
-                    value: "index",
-                    // width: "7px",
-                    divider: true,
-                    class: "custom-header",
+                    title: "SL",
+                    type: "sl",
+                    key: "sl",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: 'left'
                 },
                 {
-                    text: "FOC No",
-                    value: "foc_no",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
+                    title: "FOC No",
+                    type: "text",
+                    key: "foc_no",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: 'left',
                 },
                 {
-                    text: "Courier No / BL / AWB",
-                    value: "courier_no",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
+                    title: "Courier No / BL / AWB",
+                    type: "text",
+                    key: "courier_no",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: 'left',
                 },
                 {
-                    text: "Buyer",
-                    value: "buyer_name",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
+                    title: "Buyer",
+                    type: "text",
+                    key: "buyer_name",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: 'left',
                 },
                 {
-                    text: "M. Delivery Unit",
-                    value: "unit_name",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
+                    title: "M. Delivery Unit",
+                    type: "text",
+                    key: "unit_name",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: 'left',
                 },
                 {
-                    text: "Supplier",
-                    value: "supplier_name",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                },
-                // {
-                //     text: "Style No",
-                //     value: "stl_no",
-                //     align: "center",
-                //     // width: "20%",
-                //     filterable: true,
-                //     divider: true,
-                // },
-                // {
-                //     text: "Order No",
-                //     value: "order_code",
-                //     align: "center",
-                //     // width: "20%",
-                //     filterable: true,
-                //     divider: true,
-                // },
-                {
-                    text: "Booking No",
-                    value: "booking_no",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
+                    title: "Supplier",
+                    type: "text",
+                    key: "supplier_name",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: 'left',
                 },
                 {
-                    text: "Contract No",
-                    value: "lc_contract_no",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
+                    title: "Booking No",
+                    type: "text",
+                    key: "booking_no",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: 'left',
+                },
+
+                {
+                    title: "Contract No",
+                    type: "text",
+                    key: "lc_contract_no",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: 'left',
                 },
                 {
-                    text: "File No",
-                    value: "file_no",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
+                    title: "File No",
+                    type: "text",
+                    key: "file_no",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: 'left',
                 },
                 {
-                    text: "Create Date",
-                    value: "created_at",
-                    align: "center",
-                    width: "100px",
-                    filterable: true,
-                    divider: true,
+                    title: "Create Date",
+                    type: "text",
+                    key: "created_at",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: 'left',
                 },
                 {
-                    text: "Status",
-                    value: "status",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
+                    title: "Status",
+                    type: "text",
+                    key: "status",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: 'left',
                 },
                 {
-                    text: "Challan No",
-                    value: "challan_no",
-                    align: "center",
-                    // width: "20%",
-                    cellClass: 'text-success',
-                    filterable: true,
-                    divider: true,
+                    title: "Challan No",
+                    type: "text",
+                    key: "challan_no",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: 'left',
                 },
                 {
-                    text: "C. Delivery Unit",
-                    value: "delivery_unit",
-                    align: "center",
-                    // width: "20%",
-                    cellClass: 'text-success',
-                    filterable: true,
-                    divider: true,
+                    title: "C. Delivery Unit",
+                    type: "text",
+                    key: "delivery_unit",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: 'left',
                 },
                 {
-                    text: "Delivery Date",
-                    value: "delivery_date",
-                    align: "center",
-                    width: "100px",
-                    cellClass: 'text-success',
-                    filterable: true,
-                    divider: true,
+                    title: "Delivery Date",
+                    type: "text",
+                    key: "delivery_date",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: 'left',
                 },
                 {
-                    text: "AP. Delivery DT",
-                    value: "approximate_delivery_date",
-                    align: "center",
-                    width: "100px",
-                    cellClass: 'text-success',
-                    filterable: true,
-                    divider: true,
+                    title: "AP. Delivery DT",
+                    type: "text",
+                    key: "approximate_delivery_date",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: 'left',
                 },
+                
                 {
-                    text: "Actions",
-                    value: "actions",
-                    // width: "100px",
-                    align: "center",
-                    sortable: false,
-                    divider: true,
+                    title: "Action",
+                    type: "action",
+                    key: "actions",
+                    isVisible: true,
+                    orderable: false,
+                    componentName: "action-button",
+                    textAlign: 'center',
+                    actions: [
+                        { 
+                            label: "Edit",
+                            icon: "fa-edit",
+                            url: row => `/merch/foc-tracking-data-lists/${row.id}/edit`,
+                            disabled: row => !this.bom_generate
+                        },
+                        
+                        
+                    ],
                 },
+
             ],
+           
         };
     },
 
@@ -247,20 +205,6 @@ export default {
     computed: {
         filteredData() {
             let conditions = [];
-
-            // if (this.filterIlcNbrInput) {
-            //     conditions.push(this.filterIlcNbr);
-            // }
-            // if (this.filterItemNameInput) {
-            //     conditions.push(this.filterItemName);
-            // }
-            // if (this.filterItemCodeInput) {
-            //     conditions.push(this.filterItemCode);
-            // }
-            // if (this.filterDescriptionInput) {
-            //     conditions.push(this.filterDescription);
-            // }
-
             if (conditions.length > 0) {
                 return this.tableData.filter((data) => {
                     return conditions.every((condition) => {

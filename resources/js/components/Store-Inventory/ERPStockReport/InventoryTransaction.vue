@@ -167,6 +167,10 @@
                                                 <td class="text-right" style="font-size:16px;"> {{ summery.totalReceived }}</td>
                                             </tr>
                                             <tr >
+                                                <td class="border-bottom-black border-bootom-grey text-left" style="width:100%;font-size:14px;font-weight:bold;">Return Yds(+):</td>
+                                                <td class="text-right" style="font-size:16px;"> {{ summery.totalRetunQty }}</td>
+                                            </tr>
+                                            <tr >
                                                 <td class="border-bottom-black border-bootom-grey text-left" style="width:100%;font-size:14px;font-weight:bold;">Issue Yds(-):</td>
                                                 <td class="text-right" style="font-size:16px;"> {{ summery.totalIssue }}</td>
                                             </tr>

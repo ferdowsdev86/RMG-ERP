@@ -162,7 +162,7 @@
                             </div>
 
                             <div class="col-md-2 pb-0">
-                                <button type="button" class="btn btn-outline-danger btn-sm" :disabled="loader" @click="save" tabindex="0">
+                                <button type="button" class="btn btn-outline-danger btn-sm" :disabled="loader" @click="clearInprocess" tabindex="0">
                                     <i v-if="btnLoader === true" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-times"></i> Clear Inprocess
                                 </button>
                             </div>
@@ -525,7 +525,7 @@ export default {
                     this.loader = false;
                 });
         },
-        save(event) {
+        clearInprocess(event) {
             event.preventDefault();
             let self = this;
             let counter = 0;

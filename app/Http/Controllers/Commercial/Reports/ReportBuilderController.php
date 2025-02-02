@@ -2556,9 +2556,11 @@ class ReportBuilderController extends Controller
             ->leftJoin('mr_buyer as b','e.buyer_id','b.b_id')
             ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
             ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'e.ship_mode_id', '=', 'ssm.id')
+            ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+            ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
             ->select('f.file_no','b.b_id','b.b_shortname as buyer','e.invoice_no','c.cnt_name as country','ssm.shipping_mode_name as ship_mode',
             'e.total_invoice_qty as qty',DB::raw("(SELECT SUM(carton_qty) FROM mbmcomm.export_child_po_info AS exp_child WHERE exp_child.export_master_id = e.id) ctn_qty"),
-            DB::raw("REPLACE(FORMAT(e.total_invoice_value,2),',','') as value"),
+            DB::raw("REPLACE(FORMAT(e.total_invoice_value,2),',','') as value"),  DB::raw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) as lc_open_bank_id"),
             DB::raw("DATE_FORMAT(e.invoice_date,'%d-%b-%y') as invoice_date"),
             DB::raw("DATEDIFF('$current_date',e.invoice_date) as dm_days_count"),
             DB::raw("DATE_FORMAT(e.ex_factory_date,'%d-%b-%y') as ex_factory_date"),
@@ -7358,7 +7360,7 @@ class ReportBuilderController extends Controller
         $data->amount_word = convert_number_to_words($data->total_amend_amount, 'USD');
         $data->from_address = $ports[$data->from_port_id]->port_address ?? null;
         $data->to_address = $ports[$data->to_port_id]->port_address ?? null;
-        
+
         return $data;
     }
 

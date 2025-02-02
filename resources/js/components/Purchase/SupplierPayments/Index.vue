@@ -662,6 +662,17 @@ export default {
                     this.report_data.forEach((item) => {
                         item.checked = this.checked_bill.includes(item.id) ? true : false;
                     });
+                    
+                    let remarks_cont = "";
+                    this.report_data.forEach((item) => {
+                        if(this.checked_bill.includes(item.id)){
+                            remarks_cont += item.bill_no+', ';
+                        }
+                    });
+
+                    remarks_cont = remarks_cont.slice(0, -2);
+                    this.fields.notes = 'Bill No: '+remarks_cont;
+
                     resolve(); // Resolve the promise once checkedBill() is done
                 } else {
                     reject(new Error('No data to check')); // Reject the promise if there is no data

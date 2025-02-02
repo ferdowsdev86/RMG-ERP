@@ -190,12 +190,12 @@
                                                            {{ row.creator.name }}
                                                         </template>
                                                         <template v-else-if="column.key === 'is_journal'">
-                                                            <a v-if="row.entry_id" class="text-primary" @click="journalView(row.entry.id)">{{ row.entry.code }}</a>
-                                                            <template v-else>
+                                                            <template v-if="row.json_journal">
                                                                 <label v-for="(jc, jci) in JSON.parse(row.json_journal)" :key="jci">
                                                                     <a class="text-primary" @click="journalView(jc.entry_id)">{{ jc.code }}</a>, &nbsp;&nbsp;
                                                                 </label>
-                                                            </template>                                                            
+                                                            </template>
+                                                            <a v-else-if="row.entry_id" class="text-primary" @click="journalView(row.entry.id)">{{ row.entry.code }}</a>
                                                         </template>
                                                         <template v-else-if="column.key === 'created_at'">
                                                            {{ dateFormat(row.created_at) }}

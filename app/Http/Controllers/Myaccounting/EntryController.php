@@ -50,6 +50,7 @@ use App\Models\Commercial\Setup\CnfAgent;
 use App\Models\Inventory\MrSupplier;
 use App\Models\Commercial\Setup\ExportForwarder;
 use App\Models\Commercial\MrBuyer;
+use App\Models\PmsModels\CoaOb;
 
 class EntryController extends Controller
 {

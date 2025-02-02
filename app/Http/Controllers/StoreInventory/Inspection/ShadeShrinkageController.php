@@ -1221,7 +1221,7 @@ class ShadeShrinkageController extends Controller
     public function saveShadeShrinkage(Request $request, $response = 'http')
     {
         DB::beginTransaction();
-        // try {
+        try {
             $operationId = Str::uuid();
             $fabricColorRolls = $request->inspection_data;
             // dd($fabricColorRolls);
@@ -1367,11 +1367,11 @@ class ShadeShrinkageController extends Controller
             if ($response == 'http') {
                 return response()->json(['message' => 'Shade shrinkage data has been updated', 'type' => 'success'], 200);
             }
-        // } catch (Exception $exception) {
-        //     DB::rollBack();
+        } catch (Exception $exception) {
+            DB::rollBack();
 
-        //     return response()->json(['message' => $exception->getMessage(), 'type' => 'error'], 400);
-        // }
+            return response()->json(['message' => $exception->getMessage(), 'type' => 'error'], 400);
+        }
     }
 
     /**

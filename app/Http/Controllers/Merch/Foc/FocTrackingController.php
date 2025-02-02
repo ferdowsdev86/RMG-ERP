@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers\Merch\Foc;
 
-use DB;
+use Illuminate\Support\Facades\DB;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\User;
 use App\Models\Merch\Style;
 use Illuminate\Http\Request;
@@ -16,6 +17,8 @@ use App\Notifications\Merch\NotifyWithEmail;
 use App\Models\Commercial\SalesContractAmend;
 use App\Models\Commercial\SalesContractOrder;
 use App\Notifications\Merch\PITTPaymentApprovalNotification;
+use PDF;
+use Rap2hpoutre\FastExcel\FastExcel;
 
 class FocTrackingController extends Controller
 {
@@ -25,6 +28,12 @@ class FocTrackingController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function index()
+    {
+        $data = [];
+        return view('merch.foc_booking.index_new', compact('data'));
+    }
+
+    public function index_old()
     {
         $buyer = buyer_by_id();
         $unit = DB::table('hr_unit')->get()->keyBy('hr_unit_id');
@@ -53,8 +62,117 @@ class FocTrackingController extends Controller
             $q->delivery_unit = isset($import_foc[$q->id]->unit_id) ? $unit[$import_foc[$q->id]->unit_id]->hr_unit_short_name : null;
             return $q;
         });
+
         return view('merch.foc_booking.index', compact('data'));
     }
+
+    public function dataTable(Request $request)
+    {
+        $buyer = buyer_by_id();
+        $unit = DB::table('hr_unit')->get()->keyBy('hr_unit_id');
+        $supplier = supplier_by_id();
+
+
+        $data =  DB::table('mr_foc as a')
+            ->leftjoin('mbmcomm.import_foc as imp_foc', function ($join){
+                $join->on('imp_foc.mr_foc_id', '=', 'a.id')
+                    ->where('imp_foc.mr_foc_id', '!=', null);
+            })
+            ->leftJoin('hr_unit', 'imp_foc.unit_id', 'hr_unit.hr_unit_id')
+            ->leftJoin('mr_style as b', 'a.style_id', 'b.stl_id')
+            ->leftJoin('cm_sales_contract as c', 'a.cm_sales_contract_id', 'c.id')
+            ->leftJoin('cm_file as d', 'c.file_no_id', 'd.id')
+            ->leftJoin('mr_booking_masters as e', 'a.mr_booking_master_id', 'e.id')
+            ->leftJoin('mr_order_entry as f', 'a.order_id', 'f.order_id')
+            ->leftJoin('cm_pi_master as g', 'a.cm_pi_master_id', 'g.id')
+            ->select('a.*', 'b.stl_no', 'c.lc_contract_no', 'd.file_no', 'e.mr_booking_id as booking_no', 'f.order_code', 'g.tt_approval_status',
+            DB::raw("DATE_FORMAT(a.created_at, '%Y-%m-%d') as created_at"), 'imp_foc.delivery_date','imp_foc.approximate_delivery_date',
+            'imp_foc.challan_no','imp_foc.challan_no','imp_foc.mr_foc_id','hr_unit.hr_unit_short_name as delivery_unit',
+            DB::raw("
+                CASE
+                    WHEN imp_foc.mr_foc_id IS NOT NULL THEN 'Complete'
+                    ELSE 'Incomplete'
+                END as status
+            ")
+
+            )
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $q->where(function ($o) use ($request) {
+                    $o->where('b.stl_no', 'like', "%{$request->search}%")
+                    ->orWhere('c.lc_contract_no', 'like', "%{$request->search}%")
+                    ->orWhere('d.file_no', 'like', "%{$request->search}%")
+                    ->orWhere('e.mr_booking_id', 'like', "%{$request->search}%")
+                    ->orWhere('f.order_code', 'like', "%{$request->search}%")
+                    ->orWhere('courier_no', 'like', "%{$request->search}%")
+                    ->orWhere('foc_no', 'like', "%{$request->search}%")
+                    ->orWhere('lc_contract_no', 'like', "%{$request->search}%")
+                    ->orWhere('g.tt_approval_status', 'like', "%{$request->search}%");
+                });
+            })
+            ->orderBy('a.id', 'desc')
+            ->get()
+            ->map(function ($q) use ($buyer, $unit, $supplier) {
+                $q->buyer_name = $buyer[$q->buyer_id]->b_name ?? null;
+                $q->unit_name = $unit[$q->unit_id]->hr_unit_short_name ?? null;
+                $q->supplier_name = $supplier[$q->supplier_id]->sup_name ?? null;
+                return $q;
+            });
+            // Export to Excel
+            if ($request->export == 'excel') {
+                $datas = $data->toArray();
+                return $this->exportToExcel($datas);
+            }
+
+
+            $perPage = $request->filled('per_page') ? $request->per_page : 20;
+
+            if ($perPage === 'All' && $data->count() > 0) {
+                $perPage = $data->count();
+            } else if ($perPage === 'All' && $data->count() == 0) {
+                $perPage = 1;
+            }
+
+            $paginatedData = $data->paginate($perPage);
+
+            // // Determine Pagination Per Page
+            // $perPage = $request->per_page === 'All' ? $data->count() : (int) $request->per_page;
+
+            // // Handle Empty Data Edge Case
+            // $perPage = $perPage > 0 ? $perPage : 1;
+            // // Apply Pagination
+            // $paginatedData = $data->paginate($perPage);
+
+        return new QueryBuilderBaseDataTableCollection($paginatedData);
+
+    }
+
+    private function exportToExcel($query)
+    {
+        $filename = 'Order-List.xlsx';
+        $exportedFilePath = (new FastExcel($query))->export($filename, function($row){
+            return [
+                'FOC No' => $row->foc_no ?? "",
+                'Courier No / BL / AWB' => $row->courier_no ?? "",
+                'Buyer' => $row->buyer_name ?? "",
+                'M. Delivery Unit' => $row->unit_name ?? "",
+                'Supplier' => $row->mr_season_se_id ?? "",
+                'Booking No' => $row->booking_no ?? "",
+                'Contract No' => $row->lc_contract_no ?? "",
+                'File No' => $row->file_no ?? "",
+                'Create Date' => $row->created_at,
+                'Status' => $row->status,
+                'Challan No' => $row->challan_no ?? "",
+                'C. Delivery Unit' => $row->delivery_unit ?? "",
+                'Delivery Date' => $row->delivery_date ?? "",
+                'AP. Delivery DT' => $row->approximate_delivery_date ?? "",
+            ];
+        });
+
+        $explodedPath = explode('/', $exportedFilePath);
+        $fileName = end($explodedPath);
+        return response()->json(['download' => config('app.url') . '/' . $fileName]);
+    }
+
 
     public function dataIndex()
     {
@@ -118,7 +236,6 @@ class FocTrackingController extends Controller
                 'unit_id' => $request->unit,
                 'created_by' => auth()->user()->id,
                 'status' => 3,
-                'create_status' => 2,
                 'booking_master_id' => $booking_master_id,
                 'booking_sup_id' => $request->supplier,
                 'tt_foc_type' => 2, // (isset($request->tt) && $request->tt == "Yes") ? 2 : 3,

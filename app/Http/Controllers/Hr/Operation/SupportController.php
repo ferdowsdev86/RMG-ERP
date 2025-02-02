@@ -486,8 +486,6 @@ class SupportController extends Controller
                 return $data;
             }
         }
-        
-        
     }
 
     public function processBill(Request $request)
@@ -879,7 +877,6 @@ class SupportController extends Controller
 
         }
         
-        // dd($insert);
         if(count($insert) > 0){
             $chunk = collect($insert)->chunk(200);
             foreach ($chunk as $key => $n) {        
@@ -1412,6 +1409,869 @@ class SupportController extends Controller
         $unit = $request->unit;
         $date = $request->getdata;
         return $this->attModifyService->processDataModify($unit, $date);
+    }
+
+    public function bill()
+    {
+        $data['bill_type'] = BillType::all();
+        $data['units'] = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [1,2,3,10])->sortBy('hr_unit_id')->values();
+        $data['from_date'] = date('Y-m-d');
+        $data['to_date'] = date('Y-m-d');
+        $data['max_date'] = date('Y-m-d');
+        return view('hr.operation.support.tiffin-process', compact('data'));
+    }
+
+    public function billProcess(Request $request)
+    {
+        if(!isset($request->process['value'])){
+            return [
+                'type' => 'error',
+                'message' => 'Something wrong, please try again!'
+            ];
+        }
+        if($request->process['value'] == 1){
+            return $this->getCheckSalaryLock($request->fields);
+        }elseif($request->process['value'] == 2){
+            // return [
+            //     'type' => 'success',
+            //     'message' => 'Done'
+            // ];
+            return $this->getRemovePreviousBill($request->fields);
+        }elseif($request->process['value'] == 3){
+            if($request->fields['unit_id'] == 1){
+                if($request->fields['bill_type'] == 1){
+                    return $this->mbmBillTiffin($request->fields, $request->process);
+                }elseif($request->fields['bill_type'] == 5){
+                    return $this->mbmBillNight($request->fields, $request->process);
+                }elseif($request->fields['bill_type'] == 2){
+                    // return $this->mbmBillDinner($request->fields, $request->process);
+                }
+            } elseif($request->fields['unit_id'] == 2){
+                if($request->fields['bill_type'] == 1){
+                    return $this->ceilBillTiffin($request->fields, $request->process);
+                }elseif($request->fields['bill_type'] == 5){
+                    return $this->ceilBillNight($request->fields, $request->process);
+                }elseif($request->fields['bill_type'] == 2){
+                    return $this->ceilBillDinner($request->fields, $request->process);
+                }
+            } elseif($request->fields['unit_id'] == 3){
+                if($request->fields['bill_type'] == 1){
+                    return $this->aqlBillTiffin($request->fields, $request->process);
+                }elseif($request->fields['bill_type'] == 5){
+                    return $this->aqlBillNight($request->fields, $request->process);
+                }
+            } elseif($request->fields['unit_id'] == 10){
+                if($request->fields['bill_type'] == 1){
+                    return $this->fcl2BillTiffin($request->fields, $request->process);
+                }
+            }
+        }elseif($request->process['value'] == 4){
+            if($request->fields['unit_id'] == 2 && $request->fields['bill_type'] == 1){
+                return $this->ceilSpecialBillUpdate($request->fields);
+            }
+        }
+        return [
+            'type' => 'error',
+            'message' => 'No process found!'
+        ];
+    }
+
+    public function getCheckSalaryLock($request)
+    {
+        $monthYearEx = explode('-', $request['to_date']);
+        $checkL['month'] = $monthYearEx[1];
+        $checkL['year'] = $monthYearEx[0];
+        $checkL['unit_id'] = $request['unit_id'];
+        $checkLock = monthly_activity_close($checkL);
+        if($checkLock == 1){
+            return [
+                'type' => 'error',
+                'message' => 'Month of '.$params['month_year'].' Salary Already Lock!'
+            ];
+        }else{
+            return [
+                'type' => 'success',
+                'message' => 'Done'
+            ];
+        }
+    }
+
+    public function getRemovePreviousBill($request)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $getBill = DB::table("hr_bill AS t")
+                // ->select('t.*', 'b.as_designation_id', 'b.as_location', 'b.as_subsection_id', 'b.as_department_id', 'b.as_unit_id', 'b.associate_id')
+                ->leftJoin('hr_as_basic_info AS b', function($q){
+                    $q->on('b.as_id', 't.as_id');
+                })
+                ->where('t.bill_type', $request['bill_type'])
+                ->where('b.as_unit_id', $request['unit_id'])
+                ->where('t.bill_date', '>=', $request['from_date'])
+                ->where('t.bill_date', '<=', $request['to_date'])
+                ->delete();
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Done';
+        } catch (\Exception $e) {
+            DB::rollBack();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function ceilBillTiffin($request, $process)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $shiftTime = $process['time'];
+            $startDate = date('Y-m-d', strtotime($request['from_date']));
+            $endDate = date('Y-m-d', strtotime($request['to_date']));
+            $billType = $request['bill_type'];
+            $unitId = 2;
+            $locationId = 7;
+
+            // Define shift times for different `shiftTime` scenarios
+            $shiftTimeProcessMap = [
+                '06:00:00' => [
+                    ['out_time_start' => '19:00:00', 'out_time_end' => '20:59:59', 'amount' => 30, 'day_offset' => 0],
+                    ['out_time_start' => '21:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
+                ],
+                '07:00:00' => [
+                    ['out_time_start' => '20:00:00', 'out_time_end' => '21:59:59', 'amount' => 30, 'day_offset' => 0],
+                    ['out_time_start' => '22:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
+                ],
+                '08:00:00' => [
+                    ['out_time_start' => '21:00:00', 'out_time_end' => '22:59:59', 'amount' => 30, 'day_offset' => 0],
+                    ['out_time_start' => '23:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
+                ],
+                '11:00:00' => [
+                    ['out_time_start' => '00:00:01', 'out_time_end' => '01:59:59', 'amount' => 30, 'day_offset' => 1],
+                    ['out_time_start' => '02:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
+                ],
+                '14:00:00' => [
+                    ['out_time_start' => '03:00:00', 'out_time_end' => '04:59:59', 'amount' => 30, 'day_offset' => 1],
+                    ['out_time_start' => '05:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
+                ],
+            ];
+
+            // Fetch bills once to avoid repeated queries
+            $getBill = DB::table('hr_bill')
+                ->select(DB::raw("CONCAT(bill_date, as_id) AS asdate"), 'bill_date', 'bill_type')
+                ->whereBetween('bill_date', [$startDate, $endDate])
+                ->where('bill_type', $billType)
+                ->get()
+                ->keyBy('asdate')
+                ->toArray();
+
+            // Fetch attendance data once within the date range
+            // Convert shift time to minutes (e.g., "06:00:00" becomes 360 minutes)
+            list($hours, $minutes) = explode(':', $shiftTime);
+            $shiftTimeInMinutes = $hours * 60 + $minutes;
+
+            $getQuery = DB::table('hr_attendance_ceil AS m')
+                ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location', 'm.shift_start', 'm.shift_end', 'b.as_unit_id')
+                ->join('hr_as_basic_info AS b', 'b.as_id', '=', 'm.as_id')
+                ->whereBetween('m.in_date', [$startDate, $endDate])
+                ->where('m.night_flag', 0)
+                ->where('b.as_unit_id', $unitId)
+                ->where('b.as_location', $locationId)
+                ->where('m.remarks', '!=', 'DSI')
+                ->where('b.as_subsection_id', '!=', 108)
+                ->whereNotIn('b.as_department_id', [53, 64])
+                ->where('m.shift_start', '=', DB::raw("DATE_ADD(m.in_date, INTERVAL $shiftTimeInMinutes MINUTE)")) // Adjusted INTERVAL
+                ->get()
+                ->keyBy('asdate')
+                ->toArray();
+
+            $insert = [];
+            $data = [];
+            $shiftTimeProcess = $shiftTimeProcessMap[$shiftTime] ?? [];
+
+            foreach ($shiftTimeProcess as $timeSetting) {
+                foreach ($getQuery as $att) {
+                    $day = $att->in_date;
+                    $dayOffset = $timeSetting['day_offset'] ?? 0;
+                    $adjustedDate = date('Y-m-d', strtotime("+$dayOffset days", strtotime($day)));
+                    
+                    // Define the out time range based on settings
+                    $outStart = $adjustedDate . ' ' . $timeSetting['out_time_start'];
+                    $outEnd = $timeSetting['out_time_end'] ? $adjustedDate . ' ' . $timeSetting['out_time_end'] : null;
+
+                    if ($outEnd) {
+                        // If $outEnd exists, check if out_time is between $outStart and $outEnd
+                        $validOutTime = ($att->out_time >= $outStart && $att->out_time <= $outEnd);
+                    } else {
+                        // If $outEnd is null, only check if out_time is after $outStart
+                        $validOutTime = ($att->out_time >= $outStart);
+                    }
+                    
+                    // Avoid duplicates by checking against `getBill`
+                    if ($validOutTime && !isset($getBill[$att->in_date . $att->as_id])) {
+                        $data[] = $att;
+                        $insert[] = [
+                            'as_id' => $att->as_id,
+                            'bill_date' => $att->in_date,
+                            'bill_type' => $billType,
+                            'amount' => $timeSetting['amount'],
+                            'pay_status' => 0,
+                            'created_by' => auth()->user()->id,
+                        ];
+                    }
+                }
+            }
+            // dd($insert);
+            // Insert all new records in bulk
+            if (count($insert) > 0) {
+                collect($insert)->chunk(100)->each(function ($chunk) {
+                    DB::table('hr_bill')->insertOrIgnore($chunk->toArray());
+                });
+            }
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Done';
+        } catch (\Exception $e) {
+            DB::rollBack();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function ceilBillNight($request, $process)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $shiftTime = $process['time'];
+            $startDate = date('Y-m-d', strtotime($request['from_date']));
+            $endDate = date('Y-m-d', strtotime($request['to_date']));
+            $billType = $request['bill_type'];
+            $unitId = 2;
+            $locationId = 7;
+
+            // Define shift times for different `shiftTime` scenarios
+            $shiftTimeProcessMap = [
+                '06:00:00' => [
+                    ['out_time_start' => '23:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 0],
+                ],
+                '07:00:00' => [
+                    ['out_time_start' => '00:00:01', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+                ],
+                '08:00:00' => [
+                    ['out_time_start' => '01:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+                ],
+                '11:00:00' => [
+                    ['out_time_start' => '04:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+                ],
+                '14:00:00' => [
+                    ['out_time_start' => '07:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+                ],
+            ];
+
+            // Fetch bills once to avoid repeated queries
+            $getBill = DB::table('hr_bill')
+                ->select(DB::raw("CONCAT(bill_date, as_id) AS asdate"), 'bill_date', 'bill_type')
+                ->whereBetween('bill_date', [$startDate, $endDate])
+                ->where('bill_type', $billType)
+                ->get()
+                ->keyBy('asdate')
+                ->toArray();
+
+            // Fetch attendance data once within the date range
+            list($hours, $minutes) = explode(':', $shiftTime);
+            $shiftTimeInMinutes = $hours * 60 + $minutes;
+
+            $getQuery = DB::table('hr_attendance_ceil AS m')
+                ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location', 'm.shift_start', 'm.shift_end', 'b.as_unit_id')
+                ->join('hr_as_basic_info AS b', 'b.as_id', '=', 'm.as_id')
+                ->whereBetween('m.in_date', [$startDate, $endDate])
+                ->where('m.night_flag', 0)
+                ->where('b.as_unit_id', $unitId)
+                ->where('b.as_location', $locationId)
+                ->where('m.remarks', '!=', 'DSI')
+                ->where('b.as_subsection_id', '!=', 108)
+                ->whereNotIn('b.as_department_id', [53, 64])
+                ->where('m.shift_start', '=', DB::raw("DATE_ADD(m.in_date, INTERVAL $shiftTimeInMinutes MINUTE)")) // Adjusted INTERVAL
+                ->get()
+                ->keyBy('asdate')
+                ->toArray();
+
+            $insert = [];
+            $data = [];
+            $shiftTimeProcess = $shiftTimeProcessMap[$shiftTime] ?? [];
+
+            foreach ($shiftTimeProcess as $timeSetting) {
+                foreach ($getQuery as $att) {
+                    $day = $att->in_date;
+                    $dayOffset = $timeSetting['day_offset'] ?? 0;
+                    $adjustedDate = date('Y-m-d', strtotime("+$dayOffset days", strtotime($day)));
+                    
+                    // Define the out time range based on settings
+                    $outStart = $adjustedDate . ' ' . $timeSetting['out_time_start'];
+                    $outEnd = $timeSetting['out_time_end'] ? $adjustedDate . ' ' . $timeSetting['out_time_end'] : null;
+
+                    if ($outEnd) {
+                        // If $outEnd exists, check if out_time is between $outStart and $outEnd
+                        $validOutTime = ($att->out_time >= $outStart && $att->out_time <= $outEnd);
+                    } else {
+                        // If $outEnd is null, only check if out_time is after $outStart
+                        $validOutTime = ($att->out_time >= $outStart);
+                    }
+                    
+                    // Avoid duplicates by checking against `getBill`
+                    if ($validOutTime && !isset($getBill[$att->in_date . $att->as_id])) {
+                        $data[] = $att;
+                        $insert[] = [
+                            'as_id' => $att->as_id,
+                            'bill_date' => $att->in_date,
+                            'bill_type' => $billType,
+                            'amount' => $timeSetting['amount'],
+                            'pay_status' => 0,
+                            'created_by' => auth()->user()->id,
+                        ];
+                    }
+                }
+            }
+            // dd($data);
+            // Insert all new records in bulk
+            if (count($insert) > 0) {
+                collect($insert)->chunk(100)->each(function ($chunk) {
+                    DB::table('hr_bill')->insertOrIgnore($chunk->toArray());
+                });
+            }
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Done';
+        } catch (\Exception $e) {
+            DB::rollBack();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function ceilBillDinner($request, $process)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $startDate = date('Y-m-d', strtotime($request['from_date']));
+            $endDate = date('Y-m-d', strtotime($request['to_date']));
+            $billType = $request['bill_type'];
+            $unitId = 2;
+            $locationId = 7;
+            $insert = [];
+
+            // Fetch existing bills once
+            $getBill = DB::table('hr_bill')
+                ->select(DB::raw("CONCAT(bill_date, as_id) AS asdate"), 'bill_date', 'bill_type')
+                ->whereBetween('bill_date', [$startDate, $endDate])
+                ->where('bill_type', $billType)
+                ->get()
+                ->keyBy('asdate');
+
+            // Fetch attendance data once with conditions for multiple shifts
+            $getatt = DB::table('hr_attendance_ceil AS m')
+                ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location', 'm.shift_start', 'm.shift_end', 'b.as_unit_id')
+                ->join('hr_as_basic_info AS b', 'b.as_id', '=', 'm.as_id')
+                ->whereBetween('m.in_date', [$startDate, $endDate])
+                ->where('m.night_flag', 1)
+                ->where('b.as_unit_id', $unitId)
+                ->where('b.as_location', $locationId)
+                ->where('m.remarks', '!=', 'DSI')
+                ->where('b.as_subsection_id', '!=', 108)
+                ->whereNotIn('b.as_department_id', [53, 64])
+                ->where(function ($query) {
+                    $query->where(function ($q) {
+                        $q->where('m.shift_start', 'like', '%18:00:00')
+                          ->where('m.out_time', '>', DB::raw("DATE_ADD(m.in_date, INTERVAL '26:44:59' HOUR_SECOND)"));
+                    })
+                    ->orWhere(function ($q) {
+                        $q->where('m.shift_start', 'like', '%20:00:00')
+                          ->where('m.out_time', '>', DB::raw("DATE_ADD(m.in_date, INTERVAL '28:44:59' HOUR_SECOND)"));
+                    });
+                })
+                ->get()
+                ->keyBy('asdate');
+
+            // Prepare data for insertion
+            $insert = $getatt->reject(function ($att) use ($getBill, $billType) {
+                $asdate = $att->in_date . $att->as_id;
+                return isset($getBill[$asdate]) && $getBill[$asdate]->bill_type == $billType;
+            })->map(function ($att) use ($billType) {
+                return [
+                    'as_id' => $att->as_id,
+                    'bill_date' => $att->in_date,
+                    'bill_type' => $billType,
+                    'amount' => 50,
+                    'pay_status' => 0,
+                    'created_by' => auth()->user()->id,
+                ];
+            })->values();
+
+            // Insert records in chunks
+            if ($insert->isNotEmpty()) {
+                $insert->chunk(100)->each(function ($chunk) {
+                    DB::table('hr_bill')->insertOrIgnore($chunk->toArray());
+                });
+            }
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Done';
+        } catch (\Exception $e) {
+            DB::rollBack();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function ceilSpecialBillUpdate($request)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $startDate = date('Y-m-d', strtotime($request['from_date']));
+            $endDate = date('Y-m-d', strtotime($request['to_date']));
+            $billType = $request['bill_type'];
+            $unitId = [2];
+            $locationId = [7];
+
+            // Conditions for each unique update query
+            $conditions = [
+                [
+                    'sections' => [124, 170],
+                    'designations' => [225, 354, 432, 436],
+                    'amount' => 40,
+                    'new_amount' => 50,
+                ],
+                [
+                    'sections' => [124, 170],
+                    'designations' => [225, 354, 432, 436],
+                    'amount' => 30,
+                    'new_amount' => 35,
+                ],
+                [
+                    'sections' => [127, 171],
+                    'designations' => [255, 256, 271, 272, 302, 315, 355, 371],
+                    'amount' => 40,
+                    'new_amount' => 50,
+                ],
+                [
+                    'sections' => [127, 171],
+                    'designations' => [255, 256, 271, 272, 302, 315, 355, 371],
+                    'amount' => 30,
+                    'new_amount' => 35,
+                ],
+            ];
+            $getBill = [];
+            // Loop through each set of conditions and perform an update query
+            foreach ($conditions as $condition) {
+                $getBill[] = DB::table("hr_bill AS t")
+                    ->leftJoin('hr_as_basic_info AS b', 'b.as_id', '=', 't.as_id')
+                    ->where('t.bill_type', $billType)
+                    ->whereBetween('t.bill_date', [$startDate, $endDate])
+                    ->whereIn('b.as_unit_id', $unitId)
+                    ->whereIn('b.as_section_id', $condition['sections'])
+                    ->whereIn('b.as_designation_id', $condition['designations'])
+                    ->whereIn('b.as_location', $locationId)
+                    ->where('t.amount', $condition['amount'])
+                    ->update(['amount' => $condition['new_amount']]);
+            }
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Done';
+        } catch (\Exception $e) {
+            DB::rollBack();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function aqlBillTiffin($request, $process)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $shiftTime = $process['time'];
+            $startDate = date('Y-m-d', strtotime($request['from_date']));
+            $endDate = date('Y-m-d', strtotime($request['to_date']));
+            $billType = $request['bill_type'];
+            $unitId = 3;
+            $locationId = 9;
+
+            // Define shift times for different `shiftTime` scenarios
+            $shiftTimeProcessMap = [
+                '08:00:00' => [
+                    ['out_time_start' => '21:00:00', 'out_time_end' => '22:59:59', 'amount' => 30, 'day_offset' => 0],
+                    ['out_time_start' => '23:00:00', 'out_time_end' => null, 'amount' => 45, 'day_offset' => 0],
+                ],
+                '09:00:00' => [
+                    ['out_time_start' => '22:00:00', 'out_time_end' => '23:59:59', 'amount' => 30, 'day_offset' => 0],
+                    ['out_time_start' => '00:00:00', 'out_time_end' => null, 'amount' => 45, 'day_offset' => 1],
+                ],
+            ];
+
+            // Fetch bills once to avoid repeated queries
+            $getBill = DB::table('hr_bill')
+                ->select(DB::raw("CONCAT(bill_date, as_id) AS asdate"), 'bill_date', 'bill_type')
+                ->whereBetween('bill_date', [$startDate, $endDate])
+                ->where('bill_type', $billType)
+                ->get()
+                ->keyBy('asdate')
+                ->toArray();
+
+            // Fetch attendance data once within the date range
+            // Convert shift time to minutes (e.g., "06:00:00" becomes 360 minutes)
+            list($hours, $minutes) = explode(':', $shiftTime);
+            $shiftTimeInMinutes = $hours * 60 + $minutes;
+
+            $getQuery = DB::table('hr_attendance_aql AS m')
+                ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location', 'm.shift_start', 'm.shift_end', 'b.as_unit_id')
+                ->join('hr_as_basic_info AS b', 'b.as_id', '=', 'm.as_id')
+                ->whereBetween('m.in_date', [$startDate, $endDate])
+                ->where('m.night_flag', 0)
+                ->where('b.as_unit_id', $unitId)
+                ->where('b.as_location', $locationId)
+                ->where('m.remarks', '!=', 'DSI')
+                ->where('b.as_subsection_id', '!=', 108)
+                ->where('m.shift_start', '=', DB::raw("DATE_ADD(m.in_date, INTERVAL $shiftTimeInMinutes MINUTE)")) // Adjusted INTERVAL
+                ->get()
+                ->keyBy('asdate')
+                ->toArray();
+
+            $insert = [];
+            $data = [];
+            $shiftTimeProcess = $shiftTimeProcessMap[$shiftTime] ?? [];
+
+            foreach ($shiftTimeProcess as $timeSetting) {
+                foreach ($getQuery as $att) {
+                    $day = $att->in_date;
+                    $dayOffset = $timeSetting['day_offset'] ?? 0;
+                    $adjustedDate = date('Y-m-d', strtotime("+$dayOffset days", strtotime($day)));
+                    
+                    // Define the out time range based on settings
+                    $outStart = $adjustedDate . ' ' . $timeSetting['out_time_start'];
+                    $outEnd = $timeSetting['out_time_end'] ? $adjustedDate . ' ' . $timeSetting['out_time_end'] : null;
+
+                    if ($outEnd) {
+                        // If $outEnd exists, check if out_time is between $outStart and $outEnd
+                        $validOutTime = ($att->out_time >= $outStart && $att->out_time <= $outEnd);
+                    } else {
+                        // If $outEnd is null, only check if out_time is after $outStart
+                        $validOutTime = ($att->out_time >= $outStart);
+                    }
+                    
+                    // Avoid duplicates by checking against `getBill`
+                    if ($validOutTime && !isset($getBill[$att->in_date . $att->as_id])) {
+                        $data[] = $att;
+                        $insert[] = [
+                            'as_id' => $att->as_id,
+                            'bill_date' => $att->in_date,
+                            'bill_type' => $billType,
+                            'amount' => $timeSetting['amount'],
+                            'pay_status' => 0,
+                            'created_by' => auth()->user()->id,
+                        ];
+                    }
+                }
+            }
+            // dd($insert);
+            // Insert all new records in bulk
+            if (count($insert) > 0) {
+                collect($insert)->chunk(100)->each(function ($chunk) {
+                    DB::table('hr_bill')->insertOrIgnore($chunk->toArray());
+                });
+            }
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Done';
+        } catch (\Exception $e) {
+            DB::rollBack();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function aqlBillNight($request, $process)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $shiftTime = $process['time'];
+            $startDate = date('Y-m-d', strtotime($request['from_date']));
+            $endDate = date('Y-m-d', strtotime($request['to_date']));
+            $billType = $request['bill_type'];
+            $unitId = 3;
+            $locationId = 9;
+
+            // Define shift times for different `shiftTime` scenarios
+            $shiftTimeProcessMap = [
+                '08:00:00' => [
+                    ['out_time_start' => '01:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+                ]
+            ];
+
+            // Fetch bills once to avoid repeated queries
+            $getBill = DB::table('hr_bill')
+                ->select(DB::raw("CONCAT(bill_date, as_id) AS asdate"), 'bill_date', 'bill_type')
+                ->whereBetween('bill_date', [$startDate, $endDate])
+                ->where('bill_type', $billType)
+                ->get()
+                ->keyBy('asdate')
+                ->toArray();
+
+            // Fetch attendance data once within the date range
+            list($hours, $minutes) = explode(':', $shiftTime);
+            $shiftTimeInMinutes = $hours * 60 + $minutes;
+
+            $getQuery = DB::table('hr_attendance_aql AS m')
+                ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location', 'm.shift_start', 'm.shift_end', 'b.as_unit_id')
+                ->join('hr_as_basic_info AS b', 'b.as_id', '=', 'm.as_id')
+                ->whereBetween('m.in_date', [$startDate, $endDate])
+                ->where('m.night_flag', 0)
+                ->where('b.as_unit_id', $unitId)
+                ->where('b.as_location', $locationId)
+                ->where('m.remarks', '!=', 'DSI')
+                ->where('b.as_subsection_id', '!=', 108)
+                ->where('m.shift_start', '=', DB::raw("DATE_ADD(m.in_date, INTERVAL $shiftTimeInMinutes MINUTE)")) // Adjusted INTERVAL
+                ->get()
+                ->keyBy('asdate')
+                ->toArray();
+
+            $insert = [];
+            $data = [];
+            $shiftTimeProcess = $shiftTimeProcessMap[$shiftTime] ?? [];
+
+            foreach ($shiftTimeProcess as $timeSetting) {
+                foreach ($getQuery as $att) {
+                    $day = $att->in_date;
+                    $dayOffset = $timeSetting['day_offset'] ?? 0;
+                    $adjustedDate = date('Y-m-d', strtotime("+$dayOffset days", strtotime($day)));
+                    
+                    // Define the out time range based on settings
+                    $outStart = $adjustedDate . ' ' . $timeSetting['out_time_start'];
+                    $outEnd = $timeSetting['out_time_end'] ? $adjustedDate . ' ' . $timeSetting['out_time_end'] : null;
+
+                    if ($outEnd) {
+                        // If $outEnd exists, check if out_time is between $outStart and $outEnd
+                        $validOutTime = ($att->out_time >= $outStart && $att->out_time <= $outEnd);
+                    } else {
+                        // If $outEnd is null, only check if out_time is after $outStart
+                        $validOutTime = ($att->out_time >= $outStart);
+                    }
+                    
+                    // Avoid duplicates by checking against `getBill`
+                    if ($validOutTime && !isset($getBill[$att->in_date . $att->as_id])) {
+                        $data[] = $att;
+                        $insert[] = [
+                            'as_id' => $att->as_id,
+                            'bill_date' => $att->in_date,
+                            'bill_type' => $billType,
+                            'amount' => $timeSetting['amount'],
+                            'pay_status' => 0,
+                            'created_by' => auth()->user()->id,
+                        ];
+                    }
+                }
+            }
+            // dd($data);
+            // Insert all new records in bulk
+            if (count($insert) > 0) {
+                collect($insert)->chunk(100)->each(function ($chunk) {
+                    DB::table('hr_bill')->insertOrIgnore($chunk->toArray());
+                });
+            }
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Done';
+        } catch (\Exception $e) {
+            DB::rollBack();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function fcl2BillTiffin($request, $process)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $startDate = date('Y-m-d', strtotime($request['from_date']));
+            $endDate = date('Y-m-d', strtotime($request['to_date']));
+            $billType = $request['bill_type'];
+            $unitId = 10;
+            $insert = [];
+            // Fetch attendance data for all dates in one query
+            $getatt = DB::table('hr_attendance AS m')
+                ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location', 'b.associate_id', 'b.as_emp_type_id')
+                ->join('hr_as_basic_info AS b', 'b.as_id', '=', 'm.as_id')
+                ->whereBetween('m.in_date', [$startDate, $endDate])
+                ->where('m.out_time', '>', DB::raw("CONCAT(m.in_date, ' 21:59:59')"))
+                ->where('m.in_time', '<', DB::raw("CONCAT(m.in_date, ' 11:00:00')"))
+                ->whereNotNull('m.shift_end')
+                ->whereDate('m.shift_end', DB::raw('m.in_date'))
+                ->where('b.as_unit_id', $unitId)
+                ->whereNotIn('b.as_location', [12, 13])
+                ->where('m.remarks', '!=', 'DSI')
+                ->where(function ($query) {
+                    // Employees with as_emp_type_id = 3
+                    $query->where('b.as_emp_type_id', 3)
+                        ->whereNotIn('b.as_designation_id', [408, 397, 218, 229, 204, 211, 356, 470, 407, 221, 293, 375, 449, 196, 454, 402, 463]);
+
+                    // Employees with as_emp_type_id != 3
+                    $query->orWhere(function ($q) {
+                        $q->where('b.as_emp_type_id', '!=', 3)
+                            ->whereNotIn('b.as_subsection_id', [185, 108])
+                            ->whereNotIn('b.as_designation_id', [408, 397, 218, 229, 204, 211, 356, 470, 407, 221, 293, 375, 449, 196, 454, 402, 463])
+                            ->whereNotIn('b.as_department_id', [53, 56, 52]);
+                    });
+                })
+                ->get()
+                ->keyBy('asdate');
+
+            // Prepare data for insertion
+            foreach ($getatt as $att) {
+                $insert[] = [
+                    'as_id' => $att->as_id,
+                    'bill_date' => $att->in_date,
+                    'bill_type' => $billType,
+                    'amount' => 35,
+                    'pay_status' => 0,
+                    'created_by' => auth()->user()->id,
+                ];
+            }
+
+            if(count($insert) > 0){
+                $chunk = collect($insert)->chunk(200);
+                foreach ($chunk as $key => $n) {        
+                    DB::table('hr_bill')->insertOrIgnore(collect($n)->toArray());
+                }
+            }
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Done';
+        } catch (\Exception $e) {
+            DB::rollBack();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function mbmBillTiffin($request, $process)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $startDate = date('Y-m-d', strtotime($request['from_date']));
+            $endDate = date('Y-m-d', strtotime($request['to_date']));
+            $billType = $request['bill_type'];
+            $unitId = 1;
+            $unitIds = [1,4,5];
+            $insert = [];
+            // Fetch attendance data for all dates in one query
+            $getatt = DB::table('hr_attendance_mbm AS m')
+                ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location', 'b.associate_id', 'b.as_emp_type_id')
+                ->join('hr_as_basic_info AS b', 'b.as_id', '=', 'm.as_id')
+                ->whereBetween('m.in_date', [$startDate, $endDate])
+                ->where('m.out_time', '>', DB::raw("CONCAT(m.in_date, ' 20:59:59')"))
+                ->where('m.in_time', '<', DB::raw("CONCAT(m.in_date, ' 11:00:00')"))
+                ->whereNotNull('m.shift_end')
+                ->whereDate('m.shift_end', DB::raw('m.in_date'))
+                ->whereIn('b.as_unit_id', $unitIds)
+                ->whereNotIn('b.as_location', [12, 13])
+                ->where('m.remarks', '!=', 'DSI')
+                ->where(function ($query) {
+                    // Employees with as_emp_type_id = 3
+                    $query->where('b.as_emp_type_id', 3)
+                        ->whereNotIn('b.as_designation_id', [408, 397, 218, 229, 204, 211, 356, 470, 407, 221, 293, 375, 449, 196, 454, 402, 463]);
+
+                    // Employees with as_emp_type_id != 3
+                    $query->orWhere(function ($q) {
+                        $q->where('b.as_emp_type_id', '!=', 3)
+                            ->whereNotIn('b.as_subsection_id', [185, 108])
+                            ->whereNotIn('b.as_designation_id', [408, 397, 218, 229, 204, 211, 356, 470, 407, 221, 293, 375, 449, 196, 454, 402, 463])
+                            ->whereNotIn('b.as_department_id', [53, 56, 52]);
+                    });
+                })
+                ->get()
+                ->keyBy('asdate');
+
+            // Prepare data for insertion
+            foreach ($getatt as $att) {
+                $insert[] = [
+                    'as_id' => $att->as_id,
+                    'bill_date' => $att->in_date,
+                    'bill_type' => 1,
+                    'amount' => 35,
+                    'pay_status' => 0,
+                    'created_by' => auth()->user()->id,
+                ];
+            }
+            
+            // Insert records in chunks
+            if (!empty($insert)) {
+                collect($insert)->chunk(200)->each(function ($chunk) {
+                    DB::table('hr_bill')->insertOrIgnore($chunk->toArray());
+                });
+            }
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Done';
+        } catch (\Exception $e) {
+            DB::rollBack();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function mbmBillNight($request, $process)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $startDate = date('Y-m-d', strtotime($request['from_date']));
+            $endDate = date('Y-m-d', strtotime($request['to_date']));
+            $insert = [];
+
+            // Fetch attendance data for all dates in one query
+            $getatt = DB::table('hr_attendance_mbm AS m')
+                ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id')
+                ->join('hr_as_basic_info AS b', 'b.as_id', '=', 'm.as_id')
+                ->whereBetween('m.in_date', [$startDate, $endDate])
+                ->whereNotIn('b.as_location', [12, 13])
+                ->where('m.out_time', '>', DB::raw("DATE_ADD(m.in_date, INTERVAL 1 DAY) + INTERVAL '00:59:59' HOUR_SECOND"))
+                ->where('m.in_time', '<', DB::raw("CONCAT(m.in_date, ' 11:00:00')"))
+                ->where('m.night_flag', 0)
+                ->where('m.remarks', '!=', 'DSI')
+                ->get()
+                ->keyBy('asdate');
+
+            // Prepare data for insertion
+            foreach ($getatt as $att) {
+                $insert[] = [
+                    'as_id' => $att->as_id,
+                    'bill_date' => $att->in_date,
+                    'bill_type' => 5,
+                    'amount' => 100,
+                    'pay_status' => 0,
+                ];
+            }
+            
+            // Insert records in chunks
+            if (!empty($insert)) {
+                collect($insert)->chunk(200)->each(function ($chunk) {
+                    DB::table('hr_bill')->insertOrIgnore($chunk->toArray());
+                });
+            }
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Done';
+        } catch (\Exception $e) {
+            DB::rollBack();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
     }
 
 }

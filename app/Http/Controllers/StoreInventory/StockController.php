@@ -205,7 +205,7 @@ class StockController extends Controller
                 // dd($items->toArray(), $items2->toArray());
 
                 // dd($items);
-                
+
                 $_items = [];
                 if ($items) {
                     collect($items)->map(function($item) use (&$_items) {
@@ -215,7 +215,7 @@ class StockController extends Controller
                                 'value' => $item['value'],
                             ];
                         }
-    
+
                         if (gettype($item)  == 'object') {
                             $_items[] = [
                                 'label' => $item->label,
@@ -252,7 +252,7 @@ class StockController extends Controller
                         ];
                     });
                 }
-    
+
                 return response()->json($returnableItems);
             }
         } catch (Exception $e) {
@@ -260,10 +260,11 @@ class StockController extends Controller
         }
     }
 
-    public function getInventoryTransaction()
+    public function getInventoryTransaction()  /// get Inventory Transaction report lists
     {
+
         try {
-            $dateString = '01-06-2023';
+            $dateString = date('Y-m-d');
             $dateTime = date_create($dateString);
             $data = [
                 'types' => [
@@ -307,7 +308,9 @@ class StockController extends Controller
         return isset($this->_existingStocks[$key]) ? $this->_existingStocks[$key]->total_qty : -1;
     }
 
-    public function postInventoryTransaction(Request $request)
+
+
+    public function postInventoryTransaction(Request $request)  /// get Inventory Transaction report data
     {
         try {
             if (!$request->has('unit') || is_null($request->unit)) {
@@ -321,6 +324,553 @@ class StockController extends Controller
             if (!$request->has('start_date') || strlen($request->start_date) == 0) {
                 throw new UserDisplayableException("Please provide a Date.");
             }
+
+
+
+            $unit = $request->unit;
+            $type = $request->type;
+            $category = $request->category;
+            $item = $request->item;
+            $search = $request->has('search') ? $request->search : '';
+            $startDate = $request->start_date;
+            $endDate = $request->end_date;
+            $unit_name = unit_by_id()->toArray()[$unit]['hr_unit_short_name'];
+
+            if ($request->report_type == 1) {
+                $startDate = $request->start_date;
+                $endDate = $request->start_date;
+            }
+
+            if ($request->report_type == 3) {
+                $dateString = '01-06-2023';
+                $dateTime = date_create($dateString);
+                $startDate = $dateTime->format('Y-m-d');
+                $endDate = $request->start_date;
+            }
+
+            $startDate = $startDate . ' 00:00:00';
+            $endDate = $endDate . ' 23:59:59';
+
+            $title = (!is_null($category) ? $this->_categoryParser($category) : 'Material') . " ERP Report of " . $unit_name;
+            $category = [1, 2, 3];
+            if ($request->has('category') && in_array($request->category, [1, 2])) {
+
+                if ($request->category == 2) {
+                    $category = MrCatItem::CAT_ACCESSORIES;
+                }
+                if ($request->category == 1) {
+                    $category = MrCatItem::CAT_FABRIC;
+                }
+            }
+            if ($request->has('item')) {
+                $items = [$request->item];
+            }
+
+            if (!$request->has('item') || is_null($request->item) || $request->item == '') {
+                $items = DB::table("mbm_store_inventory.st_stocks as s")->select("s.item_id as id")
+                            ->join("mr_cat_item as i", "i.id", "s.item_id")
+                            ->distinct()
+                            ->whereIn("i.mcat_id", $category)
+                            ->orderBy('i.item_name', 'ASC')
+                            ->get()->pluck('id')->toArray();
+            }
+
+            $openingFCR = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+                    // ->whereNull('si.roll')
+                    ->where('f.created_at', '<=', $startDate)
+                    ->when($unit, function ($query, $unit) {
+                        return $query->where('f.unit_id', $unit);
+                    })
+
+                    ->select("f.id","f.unit_id","f.art_id","f.roll_type","u.hr_unit_short_name as unit", "b.b_shortname as buyer", "si.order_id",
+                    "o.order_code", "s.stl_no as style_no", "si.item_id", "i.item_name", "i.item_code",
+                    DB::raw("CASE WHEN si.roll_stage = 1 THEN 'Inventory' WHEN si.roll_stage = 2 THEN 'Stock' WHEN si.roll_stage = 3 THEN 'Leftover' END as stage"),
+                    DB::raw("CASE WHEN i.mcat_id = 1 THEN 'Fabrics' ELSE 'Accessories' END as category"),
+                    DB::raw("CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END as clr_id"), "c.clr_name", "si.uom_id", "um.measurement_short_name as uom",
+                    DB::raw("CONCAT_WS('-', si.order_id, CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END, f.unit_id) as ocu_key"),
+                    DB::raw("
+                            SUM(
+                                CASE
+                                    WHEN ref_act_yds IS NOT NULL THEN ref_act_yds
+                                    ELSE inv_yds
+                                END
+                            ) as openingYds
+                        "),
+                    DB::raw("
+                            CASE
+                                WHEN f.order_id IS NOT NULL THEN f.order_id
+                                ELSE gi_order_id
+                            END
+                            as order_id
+                    "),
+                    DB::raw("
+                                CASE
+                                    WHEN f.fc_id IS NOT NULL THEN f.fc_id
+                                    ELSE gi_clr_id
+                                END
+                              as fc_id
+                           ")
+                     )
+                    ->whereNotNull('f.created_at')
+                    ->whereIn('f.roll_type', [1, 3])
+                    ->leftJoin('mbm_store_inventory.st_inventory as si', 'f.roll_no', '=', 'si.roll')
+                    ->leftJoin("mr_order_entry as o", "o.order_id", "f.order_id")
+                    ->leftJoin("mr_style AS s", 's.stl_id', 'o.mr_style_stl_id')
+                    ->leftJoin("mr_material_color as c", "c.clr_id", "f.aw_clr_id")
+                    ->leftJoin("mr_cat_item as i", "i.id", "si.item_id")
+                    ->when($category, function ($query, $category) {
+                        return $query->where('i.mcat_id', $category);
+                    })
+                    ->when($items, function ($query, $items) {
+                        return $query->whereIn('i.id', $items);
+                    })
+                    // ->where('f.order_id', 11834)
+                    // ->where('si.clr_id', 4800)
+                    ->leftJoin("mbm_store_inventory.st_warehouse as stw", "stw.id", 'si.ware_house_id')
+                    ->leftJoin("hr_location as l", "l.hr_location_id", "stw.location_id")
+                    ->leftJoin("hr_unit as u", "u.hr_unit_id", "l.hr_location_unit_id")
+                    ->leftJoin("mr_buyer as b", "b.b_id", "o.mr_buyer_b_id")
+                    ->leftJoin("uom as um", "um.id", "si.uom_id")
+                    ->groupBy('ocu_key')
+                    ->get()->toArray();
+
+
+
+
+            // $opeingStI = DB::table('mbm_store_inventory.st_inventory as sti')
+            //             ->when($unit, function ($query, $unit) {
+            //                 return $query->where('sti.unit_id', $unit);
+            //             })
+            //             ->select("sti.id","sti.unit_id","sti.art_id","sti.order_id","sti.clr_id","b.b_shortname as buyer",DB::raw("SUM(qty) as openingYds"),
+            //             "u.hr_unit_short_name as unit", "sti.order_id", "o.order_code", "s.stl_no as style_no", "sti.item_id", "i.item_name", "i.item_code",
+            //             DB::raw("CASE WHEN sti.roll_stage = 1 THEN 'Inventory' WHEN sti.roll_stage = 2 THEN 'Stock' WHEN sti.roll_stage = 3 THEN 'Leftover' END as stage"),
+            //             DB::raw("CASE WHEN i.mcat_id = 1 THEN 'Fabrics' ELSE 'Accessories' END as category"),
+            //             DB::raw("CASE WHEN sti.clr_id > 0 THEN sti.clr_id ELSE 'n/a' END as clr_id"), "c.clr_name", "sti.uom_id", "um.measurement_short_name as uom",
+            //             DB::raw("CONCAT_WS('-', sti.order_id, CASE WHEN sti.clr_id > 0 THEN sti.clr_id ELSE 'n/a' END, sti.unit_id) as ocu_key"),)
+            //             ->leftJoin("mr_order_entry as o", "o.order_id", "sti.order_id")
+            //             ->leftJoin("mr_style AS s", 's.stl_id', 'o.mr_style_stl_id')
+            //             ->leftJoin("mr_material_color as c", "c.clr_id", "sti.clr_id")
+            //             ->leftJoin("mr_cat_item as i", "i.id", "sti.item_id")
+            //             ->when($category, function ($query, $category) {
+            //                 return $query->where('i.mcat_id', $category);
+            //             })
+            //             ->when($items, function ($query, $items) {
+            //                 return $query->whereIn('i.id', $items);
+            //             })
+            //             ->leftJoin("mbm_store_inventory.st_warehouse as stw", "stw.id", 'sti.ware_house_id')
+            //             ->leftJoin("hr_location as l", "l.hr_location_id", "stw.location_id")
+            //             ->leftJoin("hr_unit as u", "u.hr_unit_id", "l.hr_location_unit_id")
+            //             ->leftJoin("mr_buyer as b", "b.b_id", "o.mr_buyer_b_id")
+            //             ->leftJoin("uom as um", "um.id", "sti.uom_id")
+            //             ->where('sti.created_at', '<=', $startDate)
+
+            //             ->groupBy('ocu_key')
+            //             ->get()->toArray();
+
+
+            $opeingRetun  = DB::table('mbm_store_inventory.st_return_details as srd')
+                            ->leftJoin('mbm_store_inventory.st_return as sr','sr.id','srd.issue_id')
+                            ->where('srd.created_at', '<=', $startDate)
+                            ->when($unit, function ($query, $unit) {
+                                return $query->where('sr.unit_id', $unit);
+                            })
+                            ->when($category, function ($query, $category) {
+                                return $query->where('sr.type', $category);
+                            })
+                            ->when($items, function ($query, $items) {
+                                return $query->whereIn('srd.item_id', $items);
+                            })
+                            ->select("srd.id","sr.unit_id","srd.order_id","srd.clr_id",DB::raw("SUM(srd.stock_qty) as stockQty"),
+                            DB::raw("SUM(srd.leftover_qty) as leftoverQty"),
+                            DB::raw("SUM(srd.inventory_qty) as inventoryQty"),
+                            DB::raw("CONCAT_WS('-', srd.order_id, srd.clr_id, sr.unit_id) as ocu_key"),
+                            )
+                            ->groupBy('ocu_key')
+                            ->get();
+
+            $opeinIssue = DB::table('mbm_store_inventory.st_issue_details as stid')
+                          ->leftJoin('mbm_store_inventory.st_stocks as sts', 'stid.stock_id', '=', 'sts.id')
+                          ->when($unit, function ($query, $unit) {
+                            return $query->where('sts.unit_id', $unit);
+                         })
+                          ->select("stid.id","sts.unit_id","sts.art_id","stid.order_id","stid.clr_id",DB::raw("SUM(stid.qty) as issueYds"),
+                            DB::raw("CONCAT_WS('-', stid.order_id, CASE WHEN stid.clr_id > 0 THEN stid.clr_id ELSE 'n/a' END, sts.unit_id) as ocu_key"),
+                          )
+                          ->leftJoin("mr_order_entry as o", "o.order_id", "stid.order_id")
+                          ->leftJoin("mr_style AS s", 's.stl_id', 'o.mr_style_stl_id')
+                          ->leftJoin("mr_material_color as c", "c.clr_id", "stid.clr_id")
+                          ->leftJoin("mr_cat_item as i", "i.id", "stid.item_id")
+                          ->where('stid.created_at', '<=', $startDate)
+                          ->when($category, function ($query, $category) {
+                            return $query->where('i.mcat_id', $category);
+                          })
+                          ->when($items, function ($query, $items) {
+                            return $query->whereIn('i.id', $items);
+                          })
+                        //   ->where('stid.order_id', 11834)
+                        //     ->where('si.clr_id', 4800)
+                          ->groupBy('ocu_key')
+                          ->get();
+                        //   ->keyBy('ocu_key')->toArray();
+
+
+                        //   dd([$startDate, $endDate]);
+            $receivedFCR = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+                            // ->whereNull('si.roll')
+                            ->whereBetween('f.created_at', [$startDate, $endDate])
+                            ->when($unit, function ($query, $unit) {
+                                return $query->where('f.unit_id', $unit);
+                            })
+                            ->select("f.id","f.unit_id","f.art_id","f.roll_type","u.hr_unit_short_name as unit", "b.b_shortname as buyer", "si.order_id",
+                            "o.order_code", "s.stl_no as style_no", "si.item_id", "i.item_name", "i.item_code",
+                            DB::raw("CASE WHEN si.roll_stage = 1 THEN 'Inventory' WHEN si.roll_stage = 2 THEN 'Stock' WHEN si.roll_stage = 3 THEN 'Leftover' END as stage"),
+                            DB::raw("CASE WHEN i.mcat_id = 1 THEN 'Fabrics' ELSE 'Accessories' END as category"),
+                            DB::raw("CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END as clr_id"), "c.clr_name", "si.uom_id", "um.measurement_short_name as uom",
+                            DB::raw("CONCAT_WS('-', si.order_id, CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END, f.unit_id) as ocu_key"),
+                            DB::raw("sum(o.order_qty) as order_qty"),
+                            DB::raw("
+                                    SUM(
+                                        CASE
+                                            WHEN ref_act_yds IS NOT NULL THEN ref_act_yds
+                                            ELSE inv_yds
+                                        END
+                                    ) as receivedYds
+                                "),
+                            DB::raw("
+                                    CASE
+                                        WHEN f.order_id IS NOT NULL THEN f.order_id
+                                        ELSE gi_order_id
+                                    END
+                                    as order_id
+                            "),
+                            DB::raw("
+                                        CASE
+                                            WHEN f.fc_id IS NOT NULL THEN f.fc_id
+                                            ELSE gi_clr_id
+                                        END
+                                    as fc_id
+                                ")
+                            )
+                            ->whereNotNull('f.created_at')
+                            ->whereIn('f.roll_type', [1, 3])
+                            ->leftJoin('mbm_store_inventory.st_inventory as si', 'f.roll_no', '=', 'si.roll')
+                            ->leftJoin("mr_order_entry as o", "o.order_id", "f.order_id")
+                            ->leftJoin("mr_style AS s", 's.stl_id', 'o.mr_style_stl_id')
+                            ->leftJoin("mr_material_color as c", "c.clr_id", "f.aw_clr_id")
+                            ->leftJoin("mr_cat_item as i", "i.id", "si.item_id")
+                            ->when($category, function ($query, $category) {
+                                return $query->where('i.mcat_id', $category);
+                            })
+                            ->when($items, function ($query, $items) {
+                                return $query->whereIn('i.id', $items);
+                            })
+                            // ->where('f.order_id', 11834)
+                            // ->where('si.clr_id', 4800)
+                            ->leftJoin("mbm_store_inventory.st_warehouse as stw", "stw.id", 'si.ware_house_id')
+                            ->leftJoin("hr_location as l", "l.hr_location_id", "stw.location_id")
+                            ->leftJoin("hr_unit as u", "u.hr_unit_id", "l.hr_location_unit_id")
+                            ->leftJoin("mr_buyer as b", "b.b_id", "o.mr_buyer_b_id")
+                            ->leftJoin("uom as um", "um.id", "si.uom_id")
+                            ->groupBy('ocu_key')
+                            ->get()->toArray();
+
+
+
+
+
+
+            // $receivedStI = DB::table('mbm_store_inventory.st_inventory as sti')
+            //                 ->whereBetween('sti.created_at', [$startDate, $endDate])
+            //                 ->when($unit, function ($query, $unit) {
+            //                     return $query->where('sti.unit_id', $unit);
+            //                 })
+            //                 ->select("sti.id","sti.unit_id","sti.art_id","sti.order_id","sti.clr_id",DB::raw("SUM(qty) as receivedYds"),"b.b_shortname as buyer",
+            //                 "u.hr_unit_short_name as unit", "sti.order_id", "o.order_code", "s.stl_no as style_no", "sti.item_id", "i.item_name", "i.item_code",
+            //                 DB::raw("CASE WHEN sti.roll_stage = 1 THEN 'Inventory' WHEN sti.roll_stage = 2 THEN 'Stock' WHEN sti.roll_stage = 3 THEN 'Leftover' END as stage"),
+            //                 DB::raw("CASE WHEN i.mcat_id = 1 THEN 'Fabrics' ELSE 'Accessories' END as category"),
+            //                 DB::raw("CASE WHEN sti.clr_id > 0 THEN sti.clr_id ELSE 'n/a' END as clr_id"), "c.clr_name", "sti.uom_id", "um.measurement_short_name as uom",
+            //                 DB::raw("CONCAT_WS('-', sti.order_id, CASE WHEN sti.clr_id > 0 THEN sti.clr_id ELSE 'n/a' END, sti.unit_id) as ocu_key"),)
+            //                 ->leftJoin("mr_order_entry as o", "o.order_id", "sti.order_id")
+            //                 ->leftJoin("mr_style AS s", 's.stl_id', 'o.mr_style_stl_id')
+            //                 ->leftJoin("mr_material_color as c", "c.clr_id", "sti.clr_id")
+            //                 ->leftJoin("mr_cat_item as i", "i.id", "sti.item_id")
+            //                 ->when($category, function ($query, $category) {
+            //                     return $query->where('i.mcat_id', $category);
+            //                 })
+            //                 ->when($items, function ($query, $items) {
+            //                     return $query->whereIn('i.id', $items);
+            //                 })
+            //                 // ->where('sti.order_id','12570')
+            //                 // ->where('sti.clr_id','4943')
+            //                 ->leftJoin("mbm_store_inventory.st_warehouse as stw", "stw.id", 'sti.ware_house_id')
+            //                 ->leftJoin("hr_location as l", "l.hr_location_id", "stw.location_id")
+            //                 ->leftJoin("hr_unit as u", "u.hr_unit_id", "l.hr_location_unit_id")
+            //                 ->leftJoin("mr_buyer as b", "b.b_id", "o.mr_buyer_b_id")
+            //                 ->leftJoin("uom as um", "um.id", "sti.uom_id")
+            //                 ->groupBy('ocu_key')
+            //                 ->get()->toArray();
+
+
+
+
+
+            $issue = DB::table('mbm_store_inventory.st_issue_details as stid')
+                    ->leftJoin('mbm_store_inventory.st_stocks as sts', 'stid.stock_id', '=', 'sts.id')
+                    ->when($unit, function ($query, $unit) {
+                        return $query->where('sts.unit_id', $unit);
+                     })
+                    ->select("stid.id","sts.unit_id","sts.art_id","stid.order_id","stid.clr_id",DB::raw("SUM(stid.qty) as issueYds"),
+                    DB::raw("CONCAT_WS('-', stid.order_id, CASE WHEN stid.clr_id > 0 THEN stid.clr_id ELSE 'n/a' END, sts.unit_id) as ocu_key"),
+                    DB::raw("sum(o.order_qty) as order_qty")
+                    )
+                    ->leftJoin("mr_order_entry as o", "o.order_id", "stid.order_id")
+                    ->leftJoin("mr_style AS s", 's.stl_id', 'o.mr_style_stl_id')
+                    ->leftJoin("mr_material_color as c", "c.clr_id", "stid.clr_id")
+                    ->leftJoin("mr_cat_item as i", "i.id", "stid.item_id")
+                    ->whereBetween('stid.created_at', [$startDate, $endDate])
+                    ->when($category, function ($query, $category) {
+                         return $query->where('i.mcat_id', $category);
+                    })
+                      ->when($items, function ($query, $items) {
+                        return $query->whereIn('i.id', $items);
+                      })
+                    ->groupBy('ocu_key')
+                    ->get();
+
+            $retunData  = DB::table('mbm_store_inventory.st_return_details as srd')
+                    ->leftJoin('mbm_store_inventory.st_return as sr','sr.id','srd.issue_id')
+                    ->whereBetween('srd.created_at', [$startDate, $endDate])
+                    ->when($unit, function ($query, $unit) {
+                        return $query->where('sr.unit_id', $unit);
+                    })
+                    ->when($category, function ($query, $category) {
+                        return $query->where('sr.type', $category);
+                    })
+                    ->when($items, function ($query, $items) {
+                        return $query->whereIn('srd.item_id', $items);
+                    })
+                    ->select("srd.id","sr.unit_id","srd.order_id","srd.clr_id",DB::raw("SUM(srd.stock_qty) as stockQty"),
+                    DB::raw("SUM(srd.leftover_qty) as leftoverQty"),
+                    DB::raw("SUM(srd.inventory_qty) as inventoryQty"),
+                    DB::raw("CONCAT_WS('-', srd.order_id, srd.clr_id, sr.unit_id) as ocu_key"),
+                    )
+                    ->groupBy('ocu_key')
+                    ->get();
+                    // ->keyBy('ocu_key')->toArray();
+
+
+
+                    // hr_unit
+                    // mr_buyer
+                    // mr_order_entry
+                    // mr_style
+                    // mr_material_color
+                    // mr_cat_item
+                    // uom
+
+
+
+
+
+
+
+
+            $openingFCRKeyBy =  collect($openingFCR)->keyBy('ocu_key')->toArray();
+            // $opeingStIKeyBy =  collect($opeingStI)->keyBy('ocu_key')->toArray();
+            $receivedFCRKeyBy =  collect($receivedFCR)->keyBy('ocu_key')->toArray();
+            // $receivedStIKeyBy =  collect($receivedStI)->keyBy('ocu_key')->toArray();
+
+
+            $openingFCRs = array_keys($openingFCRKeyBy);
+
+            // $opeingStIs = array_keys($opeingStIKeyBy);
+
+            $receivedFCRs = array_keys($receivedFCRKeyBy);
+            // $receivedStIs = array_keys($receivedStIKeyBy);
+
+            // $allOpeningData = array_merge($openingFCR, $opeingStI);
+            // $allReceiveddata = array_merge($receivedFCR, $receivedStI);
+            // $allOpeningData = array_merge($openingFCR);
+            // $allReceiveddata = array_merge($receivedFCR);
+
+            // dd(collect($openingFCR)->where('order_id', '12006')->where('clr_id', '7173')->sum('openingYds'),
+            // collect($opeingStI)->where('order_id', '12006')->where('clr_id', '7173')->sum('openingYds'),
+            // collect($opeinIssue)->where('order_id', '12006')->where('clr_id', '7173')->sum('issueYds')
+            // );
+            // dd(collect($receivedFCR)->where('order_id', '12025')->where('clr_id', '4764')->sum('receivedYds'),
+            // collect($receivedStI)->where('order_id', '12025')->where('clr_id', '4764')->sum('receivedYds'),
+            // collect($issue)->where('order_id', '12025')->where('clr_id', '4764')->sum('issueYds')
+            // );
+
+            // dd(collect($opeingStI)->where('order_id', '11834')->where('clr_id', '4800')->sum('issueYds'));
+            // dd(collect($allOpeningData)->where('order_id', '11834')->where('clr_id', '4800')->toArray());
+
+            // $orKeys = collect(array_merge($openingFCRs, $opeingStIs,$receivedFCRs, $receivedStIs))->unique()->values()->toArray();
+            $orKeys = collect(array_merge($openingFCRs, $receivedFCRs))->unique()->values()->toArray();
+            $rollInfos = collect(array_merge($openingFCR, $receivedFCR))->unique('ocu_key')->values()->toArray();
+            $orderId = collect($rollInfos)->pluck('order_id')->toArray();
+
+            $orderList = DB::table('mr_order_entry')->wherein('order_id',$orderId)->get();
+
+
+            $data = [];
+            $i = 0;
+            $totalOpeing = 0;
+            $totalReceived = 0;
+            $totalIssue = 0;
+            $totalClosing = 0;
+            $totalRetunQty = 0;
+            foreach ($orKeys as $oKey) {
+                $rollInfo = collect($rollInfos)->where('ocu_key', $oKey)->first();
+                $openingYds = collect($openingFCR)->where('ocu_key', $oKey)->sum('openingYds');
+                $openingIssYds = collect($opeinIssue)->where('ocu_key', $oKey)->sum('issueYds');
+                $opeingRetunQty = collect($opeingRetun)->where('ocu_key', $oKey)->sum('stockQty')
+                                +collect($opeingRetun)->where('ocu_key', $oKey)->sum('leftoverQty')
+                                +collect($opeingRetun)->where('ocu_key', $oKey)->sum('inventoryQty');
+
+                $receivedYds = collect($receivedFCR)->where('ocu_key', $oKey)->sum('receivedYds');
+                $retunQty = collect($retunData)->where('ocu_key', $oKey)->sum('stockQty')
+                                +collect($retunData)->where('ocu_key', $oKey)->sum('leftoverQty')
+                                +collect($retunData)->where('ocu_key', $oKey)->sum('inventoryQty');
+
+
+
+                $issueYds = collect($issue)->where('ocu_key', $oKey)->sum('issueYds');
+                if(!empty($rollInfo)){
+                    $orderQtys = collect($orderList)->where('order_id', $rollInfo->order_id)->sum('order_qty');
+
+                    // opeing Ajs kora
+                    $opening1 = 0;
+                    if(((($openingYds- $openingIssYds) + $receivedYds + $retunQty) - $issueYds) < 0){
+                        $opening1 = abs((($openingYds- $openingIssYds) + $receivedYds + $retunQty) - $issueYds);
+                    }
+                    $opening = (($openingYds+$opeingRetunQty)-$openingIssYds)+$opening1;
+                    // opeing Ajs kora
+
+                    $data []= [
+                        'serial' => ++$i,
+                        'keys' => $oKey,
+                        'unit_id' => $rollInfo->unit_id,
+                        'unit' => $rollInfo->unit ?? 'NA',
+                        'category' => $rollInfo->category ?? 'NA',
+                        'buyer' => $rollInfo->buyer ?? 'NA',
+                        'order_id' => $rollInfo->order_id ?? 'NA',
+                        'order_code' => $rollInfo->order_code ?? 'NA',
+                        'style_no' => $rollInfo->style_no ?? 'NA',
+                        'clr_id' => $rollInfo->clr_id ?? 'NA',
+                        'color' => $rollInfo->clr_name ?? 'NA',
+                        'item_name' => $rollInfo->item_name ?? 'NA',
+                        'item_code' => $rollInfo->item_code ?? 'NA',
+                        'uom' => $rollInfo->uom ?? 'NA',
+                        'opening1' => $openingYds  ?? 0,
+                        'retun_qty' => number_format(($retunQty),2),
+
+                        // 'opening' => number_format(($openingYds-$openingIssYds),2),
+                        'opening' => number_format(($opening),2),
+                        'openingIs' =>  $openingIssYds ?? 0,
+                        'rcv_qty' => number_format($receivedYds,2),
+                        'order_qty' => number_format($orderQtys,2),
+                        'iss_qty' => number_format($issueYds,2),
+                        'closing' => number_format(((($opening) + $receivedYds + $retunQty) - $issueYds),2),
+                        // 'closing' => number_format(((($openingYds- $openingIssYds) + $receivedYds) - $issueYds),2),
+                    ];
+                    $totalRetunQty += $retunQty;
+                    $totalOpeing += ($openingYds-$openingIssYds);
+                    $totalReceived += $receivedYds;
+                    $totalIssue += $issueYds;
+                    $totalClosing += ((($openingYds- $openingIssYds) + $receivedYds + $retunQty) - $issueYds);
+                }
+
+            }
+
+            $columns = [
+                ['name' => 'Serial', 'key' => 'serial', ],
+                ['name' => 'Unit', 'key' => 'unit', ],
+                ['name' => 'Category', 'key' => 'category', ],
+                ['name' => 'Buyer', 'key' => 'buyer', ],
+                ['name' => 'Order', 'key' => 'order_code', ],
+                ['name' => 'Order Qty', 'key' => 'order_qty', ],
+                ['name' => 'Style', 'key' => 'style_no', ],
+                ['name' => 'Color', 'key' => 'color', ],
+                ['name' => 'Item Name', 'key' => 'item_name', ],
+                ['name' => 'Item Code', 'key' => 'item_code', ],
+                ['name' => 'UOM', 'key' => 'uom', ],
+            ];
+
+            if (in_array($request->report_type, [1,2])) {
+                // $columns[] = ['name' => 'Opening', 'key' => 'opening', 'style' => ['align' => 'right'] ];
+            }
+            if ($request->report_type == 2) {
+                $columns[] = ['name' => 'Opening', 'key' => 'opening', 'style' => ['align' => 'right'] ];
+            }
+            $columns[] = ['name' => 'Receive Qty.', 'key' => 'rcv_qty', 'style' => ['align' => 'right'] ];
+            $columns[] = ['name' => 'Issue Qty.', 'key' => 'iss_qty', 'style' => ['align' => 'right'] ];
+            $columns[] = ['name' => 'Retun Qty.', 'key' => 'retun_qty', 'style' => ['align' => 'right'] ];
+            $columns[] = ['name' => 'Closing Balance', 'key' => 'closing', 'style' => ['align' => 'right'] ];
+
+            if ($request->has('action')) {
+                $heading = [];
+                return Excel::download(new InventoryTransaction(
+                    $data,
+                    [
+                        'title' => $title,
+                        'report_type' => $request->report_type,
+                        'type' => $type,
+                        'start_date' => $startDate,
+                        'end_date' => $endDate,
+                        'category' => $category,
+                        'item' => $item
+                    ]
+                ), "erp-$type-report-of-$unit_name-receive-issue-transaction.xlsx");
+            }
+
+            $page = $request->has('page') ? $request->page : 1;
+            $perPage = 10000000000;
+            if ($request->has('per_page')) $perPage = $request->per_page;
+
+            $offset = max(0, ($page - 1) * $perPage);
+            $resultArray = array_slice($data, $offset, $perPage);
+            $paginator = new LengthAwarePaginator($resultArray, count($data), $perPage, $page);
+            $paginator->setPath(url()->current());
+            $paginator->appends(['per_page' => $perPage]);
+
+            $data = [
+                'data' => extract_paginated_response($paginator->toArray()),
+                'columns' => $columns,
+                'summery' => [
+                    'title' => $title,
+                    'totalOpeing' => number_format($totalOpeing,2),
+                    'totalReceived' => number_format($totalReceived,2),
+                    'totalIssue' => number_format($totalIssue,2),
+                    'totalRetunQty' => number_format($totalRetunQty,2),
+                    'totalClosing' => number_format($totalClosing,2)
+                ],
+
+            ];
+
+            return response()->json($data);
+        } catch (Exception $exception) {
+            return response()->json(['type' => 'error', 'message' => $exception->getMessage()], 400);
+        }
+    }
+
+    public function postInventoryTransaction_old(Request $request)  /// get Inventory Transaction report data
+    {
+
+        try {
+            if (!$request->has('unit') || is_null($request->unit)) {
+                throw new UserDisplayableException("Please provide a Unit.");
+            }
+
+            if (!$request->has('type') || $request->type != 'material') {
+                throw new UserDisplayableException("Please provide a type and it must be Raw Material ");
+            }
+
+            if (!$request->has('start_date') || strlen($request->start_date) == 0) {
+                throw new UserDisplayableException("Please provide a Date.");
+            }
+
+
 
             $unit = $request->unit;
             $type = $request->type;
@@ -351,7 +901,7 @@ class StockController extends Controller
             // DB::enableQueryLog();
             $category = [1, 2, 3];
             if ($request->has('category') && in_array($request->category, [1, 2])) {
-                
+
                 if ($request->category == 2) {
                     $category = MrCatItem::CAT_ACCESSORIES;
                 }
@@ -359,7 +909,6 @@ class StockController extends Controller
                     $category = MrCatItem::CAT_FABRIC;
                 }
             }
-
             if ($request->has('item')) {
                 $items = [$request->item];
             }
@@ -375,19 +924,21 @@ class StockController extends Controller
 
             $this->_initStockExists($request);
 
+
             // dump($this->_existingStocks);
 
 
             // Query for opening balance (total received before start date)
             $startDateFormatted = Carbon::parse($startDate)->format('Y-m-d H:i:s');
+
             // dd($startDateFormatted);
             $openingsQuery = DB::table("mbm_store_inventory.st_inventory as si")
-                                ->select("u.hr_unit_short_name as unit", "b.b_shortname as buyer", "si.order_id", "o.order_code", "s.stl_no as style_no", "si.item_id", "i.item_name", "i.item_code", 
+                                ->select("u.hr_unit_short_name as unit", "b.b_shortname as buyer", "si.order_id", "o.order_code", "s.stl_no as style_no", "si.item_id", "i.item_name", "i.item_code",
                                 DB::raw("CASE WHEN si.roll_stage = 1 THEN 'Inventory' WHEN si.roll_stage = 2 THEN 'Stock' WHEN si.roll_stage = 3 THEN 'Leftover' END as stage"),
                                 DB::raw("CASE WHEN i.mcat_id = 1 THEN 'Fabrics' ELSE 'Accessories' END as category"),
-                                DB::raw("CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END as clr_id"), "c.clr_name", "si.uom_id", "um.measurement_short_name as uom", 
+                                DB::raw("CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END as clr_id"), "c.clr_name", "si.uom_id", "um.measurement_short_name as uom",
                                 DB::raw("CONCAT_WS('-', si.order_id, CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END, si.uom_id, si.item_id) as grp_key"),
-                                DB::raw("CONCAT_WS('-', si.order_id, CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END, si.uom_id, si.item_id) as grp_key_p"), 
+                                DB::raw("CONCAT_WS('-', si.order_id, CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END, si.uom_id, si.item_id) as grp_key_p"),
                                 DB::raw("CONCAT_WS('-', si.order_id, CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END, si.item_id) as oci_key"),
                                 // DB::raw("CONCAT_WS('-', si.order_id, CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END, CASE WHEN si.art_id > 0 THEN si.art_id ELSE 'n/a' END, si.uom_id, si.item_id) as ocaui"),
                                 DB::raw("SUM(si.qty) as total_rcv"))
@@ -402,17 +953,19 @@ class StockController extends Controller
                                 ->leftJoin("uom as um", "um.id", "si.uom_id")
                                 ->leftJoin("mbm_store_inventory.gate_in as g", "g.id", "si.gate_in_id")
                                 ->where('g.receive_date', '<', $startDateFormatted);
+                                // ->get();
+                                // dd($openingsQuery);
                                 // ->where('si.created_at', '<', $startDateFormatted);
                                 // ->whereIn('si.order_id', ['15486', '12639']);
                                 // ->whereIn('si.order_id', ['15486', '12639']);
             // dd($openingsQuery->get());
             $receivesQuery = DB::table("mbm_store_inventory.st_inventory as si")
-                                ->select("u.hr_unit_short_name as unit", "b.b_shortname as buyer", "si.order_id", "o.order_code", "s.stl_no as style_no", "si.item_id", "i.item_name", "i.item_code", 
+                                ->select("u.hr_unit_short_name as unit", "b.b_shortname as buyer", "si.order_id", "o.order_code", "s.stl_no as style_no", "si.item_id", "i.item_name", "i.item_code",
                                 DB::raw("CASE WHEN si.roll_stage = 1 THEN 'Inventory' WHEN si.roll_stage = 2 THEN 'Stock' WHEN si.roll_stage = 3 THEN 'Leftover' END as stage"),
                                 DB::raw("CASE WHEN i.mcat_id = 1 THEN 'Fabrics' ELSE 'Accessories' END as category"),
                                 DB::raw("CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END as clr_id"), "c.clr_name", "si.uom_id", "um.measurement_short_name as uom", DB::raw("CONCAT_WS('-', si.order_id, CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END, si.uom_id, si.item_id) as grp_key"),
-                                DB::raw("CONCAT_WS('-', si.order_id, CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END, si.uom_id, si.item_id) as grp_key_p"), 
-                                DB::raw("CONCAT_WS('-', si.order_id, CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END, si.item_id) as oci_key"), 
+                                DB::raw("CONCAT_WS('-', si.order_id, CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END, si.uom_id, si.item_id) as grp_key_p"),
+                                DB::raw("CONCAT_WS('-', si.order_id, CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END, si.item_id) as oci_key"),
                                 DB::raw("SUM(si.qty) as total_rcv"))
                                 ->leftJoin("mr_order_entry as o", "o.order_id", "si.order_id")
                                 ->leftJoin("mr_style AS s", 's.stl_id', 'o.mr_style_stl_id')
@@ -438,21 +991,20 @@ class StockController extends Controller
             $receivesQuery = $receivesQuery->where('u.hr_unit_id', $unit);
             $openingsQuery = $openingsQuery->where('u.hr_unit_id', $unit);
 
-            // dd($receivesQuery->get());
+
             $receives = $receivesQuery->groupBy('oci_key')->get()->keyBy('oci_key')->toArray();
             $openings = $openingsQuery->groupBy('oci_key')->get()->keyBy('oci_key')->toArray();
             // return $receives;
-
             $rcvKeys = array_keys($receives);
             $openingKeys = array_keys($openings);
 
             $issuesQuery = DB::table("mbm_store_inventory.st_issue as si")
-                                ->select("u.hr_unit_short_name as unit", "b.b_shortname as buyer", "sid.order_id", "o.order_code", "si.style_no", "sid.item_id", "i.item_name", "i.item_code", 
+                                ->select("u.hr_unit_short_name as unit", "b.b_shortname as buyer", "sid.order_id", "o.order_code", "si.style_no", "sid.item_id", "i.item_name", "i.item_code",
                                 DB::raw("CASE WHEN i.mcat_id = 1 THEN 'Fabrics' ELSE 'Accessories' END as category"),
-                                DB::raw("CASE WHEN sid.clr_id > 0 THEN sid.clr_id ELSE 'n/a' END as clr_id"), "c.clr_name", 
-                                "sid.uom_id", "um.measurement_short_name as uom", 
-                                DB::raw("CONCAT_WS('-', sid.order_id, CASE WHEN sid.clr_id > 0 THEN sid.clr_id ELSE 'n/a' END, sid.uom_id, sid.item_id) as grp_key"), 
-                                DB::raw("CONCAT_WS('-', sid.order_id, CASE WHEN sid.clr_id > 0 THEN sid.clr_id ELSE 'n/a' END, sid.item_id) as oci_key"), 
+                                DB::raw("CASE WHEN sid.clr_id > 0 THEN sid.clr_id ELSE 'n/a' END as clr_id"), "c.clr_name",
+                                "sid.uom_id", "um.measurement_short_name as uom",
+                                DB::raw("CONCAT_WS('-', sid.order_id, CASE WHEN sid.clr_id > 0 THEN sid.clr_id ELSE 'n/a' END, sid.uom_id, sid.item_id) as grp_key"),
+                                DB::raw("CONCAT_WS('-', sid.order_id, CASE WHEN sid.clr_id > 0 THEN sid.clr_id ELSE 'n/a' END, sid.item_id) as oci_key"),
                                 DB::raw("SUM(sid.qty) as total_iss"))
                                 ->leftJoin("mbm_store_inventory.st_issue_details as sid", "sid.issue_id", "si.id")
                                 ->leftJoin("mr_order_entry as o", "o.order_id", "sid.order_id")
@@ -476,7 +1028,7 @@ class StockController extends Controller
             $issueKeys = array_keys($issues);
 
             $orKeys = array_merge($rcvKeys, $openingKeys);
-            // dd($orKeys);
+
             $oData = [];
             foreach ($orKeys as $oKey) {
                 // $oData[$oKey] = [];
@@ -493,10 +1045,10 @@ class StockController extends Controller
                 // $data[$oKey]['opening_inv'] = isset($openings[$oKey]) ? $openings[$oKey]->total_rcv : 0;
                 // $data[$oKey]['opening_stock'] = isset($openings[$oKey]) ? $openings[$oKey]->total_rcv : 0;
             }
-            // dd($oData);
             // dd($rcvKeys, $openingKeys, $orKeys);
 
             $keys = array_merge($rcvKeys, $issueKeys, $openingKeys);
+
 
             $data = [];
             foreach ($keys as $key) {
@@ -615,6 +1167,8 @@ class StockController extends Controller
                 }
             }
 
+
+
             $serial = 1;
             foreach ($data as $key => $item) {
                 $data[$key]['serial'] = $serial;
@@ -627,12 +1181,13 @@ class StockController extends Controller
                     $data[$key]['closing'] = number_format(($data[$key]['opening'] + $data[$key]['rcv_qty'] ?? 0) - ($data[$key]['iss_qty'] ?? 0), 2, '.', ',');
                     $data[$key]['rcv_qty'] = number_format($data[$key]['rcv_qty'], 2, '.', ',');
                 }
-                
+
                 $data[$key]['iss_qty'] = number_format($data[$key]['iss_qty'], 2, '.', ',');
                 $data[$key]['opening'] = number_format($data[$key]['opening'], 2, '.', ',');
 
                 $serial++;
             }
+            dd($data);
 
             $columns = [
                 ['name' => 'Serial', 'key' => 'serial', ],
@@ -659,7 +1214,7 @@ class StockController extends Controller
             if ($request->has('action')) {
                 $heading = [];
                 return Excel::download(new InventoryTransaction(
-                    $data, 
+                    $data,
                     [
                         'title' => $title,
                         'report_type' => $request->report_type,
@@ -675,7 +1230,7 @@ class StockController extends Controller
             $page = $request->has('page') ? $request->page : 1;
             $perPage = 14;
             if ($request->has('per_page')) $perPage = $request->per_page;
-            
+
             $offset = max(0, ($page - 1) * $perPage);
             $resultArray = array_slice($data, $offset, $perPage);
             $paginator = new LengthAwarePaginator($resultArray, count($data), $perPage, $page);
@@ -684,7 +1239,7 @@ class StockController extends Controller
 
             $data = [
                 'data' => extract_paginated_response($paginator->toArray()),
-                'columns' => $columns, 
+                'columns' => $columns,
                 'summery' => ['title' => $title]
             ];
 
@@ -693,6 +1248,7 @@ class StockController extends Controller
             return response()->json(['type' => 'error', 'message' => $exception->getMessage()], 400);
         }
     }
+
 
     /**
      * Category Parser function
@@ -758,13 +1314,13 @@ class StockController extends Controller
             $page = $request->has('page') ? $request->page : 1;
             $perPage = 14;
             if ($request->has('per_page')) $perPage = $request->per_page;
-            
+
             $offset = max(0, ($page - 1) * $perPage);
 
             // DB::enableQueryLog();
             $query = DB::table("mbm_store_inventory.st_stocks as s")
                         ->select(
-                            "hu.hr_unit_short_name as unit", 
+                            "hu.hr_unit_short_name as unit",
                             "s.item_id", "i.item_name", "i.item_code", "o.order_code as order", "c.clr_name as color", "a.art_name as article", "sz.mr_product_pallete_name as size", "sd.shade_name as shade", "by.b_shortname as buyer", "tc.tape_color", "s.qty", "s.leftover_qty", "s.stock", "s.garment_qty", "s.thread_brand", "u.measurement_short_name as uom", "s.item_type", "s.acc_type"
                             , DB::raw("CONCAT_WS('-', s.order_id, s.item_id, s.clr_id, s.uom_id) grp_key")
                             )
@@ -899,13 +1455,13 @@ class StockController extends Controller
             $columns = [
                 ['name' => 'Serial', 'key' => 'serial', 'searchable' => null ],
                 [
-                    'name' => 'Unit', 
-                    'key' => 'unit', 
+                    'name' => 'Unit',
+                    'key' => 'unit',
                     'searchable' => null,
                 ],
                 [
-                    'name' => 'Category', 
-                    'key' => 'itemtype', 
+                    'name' => 'Category',
+                    'key' => 'itemtype',
                     'searchable' => [
                         'title' => 'Category',
                         'type' => 'text',
@@ -921,8 +1477,8 @@ class StockController extends Controller
             ];
             // if ($request->has('category') && $request->category == "2") {
             //     $columns[] = [
-            //         'name' => 'Additional Category', 
-            //         'key' => 'acctype', 
+            //         'name' => 'Additional Category',
+            //         'key' => 'acctype',
             //         'searchable' => [
             //             'title' => 'Additional Category',
             //             'type' => 'text',
@@ -931,11 +1487,11 @@ class StockController extends Controller
             //         ]
             //     ];
             // }
-            
+
             $columns = array_merge($columns, [
                 [
-                    'name' => 'Buyer', 
-                    'key' => 'buyer', 
+                    'name' => 'Buyer',
+                    'key' => 'buyer',
                     'searchable' => [
                         'title' => 'Buyer',
                         'type' => 'text',
@@ -944,8 +1500,8 @@ class StockController extends Controller
                     ]
                 ],
                 [
-                    'name' => 'Order', 
-                    'key' => 'order', 
+                    'name' => 'Order',
+                    'key' => 'order',
                     'searchable' => [
                         'title' => 'Order',
                         'type' => 'text',
@@ -954,8 +1510,8 @@ class StockController extends Controller
                     ]
                 ],
                 [
-                    'name' => 'Color', 
-                    'key' => 'color', 
+                    'name' => 'Color',
+                    'key' => 'color',
                     'searchable' => [
                         'title' => 'Color',
                         'type' => 'text',
@@ -964,7 +1520,7 @@ class StockController extends Controller
                     ]
                 ],
                 [
-                    'name' => 'Article', 
+                    'name' => 'Article',
                     'key' => 'article',
                     'searchable' => [
                         'title' => 'Article',
@@ -975,8 +1531,8 @@ class StockController extends Controller
                 ],
                 // ['name' => 'Supplier', 'key' => 'sup_name'],
                 [
-                    'name' => 'Item Name', 
-                    'key' => 'item_name',  
+                    'name' => 'Item Name',
+                    'key' => 'item_name',
                     'searchable' => [
                         'title' => 'Item Name',
                         'type' => 'text',
@@ -985,8 +1541,8 @@ class StockController extends Controller
                     ]
                 ],
                 [
-                    'name' => 'Item Code', 
-                    'key' => 'item_code',  
+                    'name' => 'Item Code',
+                    'key' => 'item_code',
                     'searchable' => [
                         'title' => 'Item Code',
                         'type' => 'text',
@@ -999,8 +1555,8 @@ class StockController extends Controller
             if ($request->has('category') && $request->category == "2") {
                 $columns = array_merge($columns, [
                     [
-                        'name' => 'Size', 
-                        'key' => 'size', 
+                        'name' => 'Size',
+                        'key' => 'size',
                         'searchable' => [
                             'title' => 'Size',
                             'type' => 'text',
@@ -1009,7 +1565,7 @@ class StockController extends Controller
                         ]
                     ],
                     [
-                        'name' => 'Shade', 
+                        'name' => 'Shade',
                         'key' => 'shade',
                         'searchable' => [
                             'title' => 'Shade',
@@ -1019,8 +1575,8 @@ class StockController extends Controller
                         ]
                     ],
                     [
-                        'name' => 'Tape Color', 
-                        'key' => 'tape_color', 
+                        'name' => 'Tape Color',
+                        'key' => 'tape_color',
                         'searchable' => [
                             'title' => 'Tape Color',
                             'type' => 'text',
@@ -1033,14 +1589,14 @@ class StockController extends Controller
 
             $columns = array_merge($columns, [
                 [
-                    'name' => 'UOM', 
-                    'key' => 'uom', 
+                    'name' => 'UOM',
+                    'key' => 'uom',
                     'searchable' => [
                         'title' => 'UOM',
                         'type' => 'text',
                         'key' => 'uom',
                         'value' => $request->has('searchables') && isset($request->searchables['uom']) ? $request->searchables['uom'] : null
-                    ] 
+                    ]
                 ],
                 ['name' => 'Quantity', 'key' => 'qty', 'searchable' => null ]
             ]);
@@ -1054,7 +1610,7 @@ class StockController extends Controller
                 });
 
                 return Excel::download(new ErpStockReport(
-                    $stocks->toArray(), 
+                    $stocks->toArray(),
                     [
                         'title' => $title,
                         'category' => $category??'',
@@ -1069,7 +1625,7 @@ class StockController extends Controller
 
             $data = [
                 'data' => extract_paginated_response($paginator->toArray()),
-                'columns' => $columns, 
+                'columns' => $columns,
                 'summery' => ['title' => $title]
             ];
 
@@ -1078,6 +1634,7 @@ class StockController extends Controller
             return response()->json(['type' => 'error', 'message' => $exception->getMessage()], 400);
         }
     }
+
 
     public function erpStockItems(Request $request)
     {

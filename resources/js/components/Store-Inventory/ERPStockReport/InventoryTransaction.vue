@@ -109,11 +109,11 @@
                                 <label for="item">Item</label>
                             </div>
                         </div>
-                     
+
                         <div class="col pb-0">
                             <div class="form-group text-center pull-right">
                                 <button type="button" class="btn btn-success" @click="getReport('web')"><i class="fa fa-cogs" aria-hidden="true"></i>Generate</button>
-                                &nbsp;&nbsp; &nbsp;&nbsp; 
+                                &nbsp;&nbsp; &nbsp;&nbsp;
                                 <button   @click="getReport('excel')" target="_blank" class="btn btn-primary hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                                     <i class="fa fa-file-excel-o" style="font-size: larger;"></i>
                                 </button>
@@ -142,6 +142,7 @@
                                     <input type="search" class="form-control pull-right" placeholder="Type here to search" v-model="search" @keyup.enter="page = 1; getReport()" />
                                 </div> -->
                             </div>
+
                             <div v-if="loading" class="animationLoading" id="report">
                                 <div id="container-loader">
                                     <div id="one"></div>
@@ -154,7 +155,36 @@
                                 <div id="seven"></div>
                             </div>
                             <div v-else class="">
-                                
+                                <div class="row" v-if="tableData.length > 0">
+                                    <div class="col-md-3" >
+                                        <table class="table">
+                                            <tr style="border-top: 1px solid #000;">
+                                                <td class="border-bottom-black border-bootom-grey text-left" style="width:100%;font-size:14px;font-weight:bold;border-top: 1px solid #ffffff;padding-top: 0px;">Opeing Yds:</td>
+                                                <td class="text-right" style="font-size:16px;border-top: 1px solid #ffffff;padding-top: 0px;"> {{ summery.totalOpeing }}</td>
+                                            </tr>
+                                            <tr >
+                                                <td class="border-bottom-black border-bootom-grey text-left" style="width:100%;font-size:14px;font-weight:bold;">Received Yds(+):</td>
+                                                <td class="text-right" style="font-size:16px;"> {{ summery.totalReceived }}</td>
+                                            </tr>
+                                            <tr >
+                                                <td class="border-bottom-black border-bootom-grey text-left" style="width:100%;font-size:14px;font-weight:bold;">Return Yds(+):</td>
+                                                <td class="text-right" style="font-size:16px;"> {{ summery.totalRetunQty }}</td>
+                                            </tr>
+                                            <tr >
+                                                <td class="border-bottom-black border-bootom-grey text-left" style="width:100%;font-size:14px;font-weight:bold;">Issue Yds(-):</td>
+                                                <td class="text-right" style="font-size:16px;"> {{ summery.totalIssue }}</td>
+                                            </tr>
+                                            <tr  style="border: 1px solid #ffffff;border-bottom: 1px solid #000;">
+                                                <td class="text-right" colspan="2" style="margin-top: 0px;  margin-bottom: 0px;border-top: 2px solid #212529;">  </td>
+                                            </tr>
+                                            <tr style="border-top: 1px solid #000;">
+                                                <td class="border-bottom-black border-bootom-grey text-left" style="width:100%;font-size:14px;font-weight:bold;    border-top: 1px solid #ffffff;padding-top: 0px;">Closing Balance:</td>
+                                                <td class="text-right" style="font-size:14px; font-weight:bold;    border-top: 1px solid #ffffff;padding-top: 0px;" > {{ summery.totalClosing }}</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+
                                 <div class="row" id="printArea">
                                     <div class="col" style="height: calc(100vh - 200px); overflow: auto; margin-top: 5px; padding-top: 0px;">
                                         <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick no-wrap-text">
@@ -179,7 +209,7 @@
 
                                         <pagination v-model="page" :records="meta.total" :per-page="meta.per_page" @paginate="getPaginate"/>
                                     </div>
-                                    
+
                                 </div>
                             </div>
                         </div>
@@ -259,7 +289,7 @@
                         this.fields.item = null;
                         this.items = [];
                         this.page = 1;
-                        
+
                         axios.get(`${this.url}/store_inventory/get-erp-stock-items`, { params: { 'unit': this.fields.unit, 'type': this.fields.type, 'category': this.fields.category, search: search } })
                             .then(res => {
                                 this.items = res.data;
@@ -273,7 +303,7 @@
                             });
                     }, 1000);
                 }
-                
+
             },
             checkReportType() {
                 if (this.fields.report_type == 3) {
@@ -320,14 +350,14 @@
                 this.getReport('web');
             },
             getReport(action) {
-                
+
                 let report_type = this.fields.report_type;
                 let start_date = this.fields.start_date;
                 let end_date = this.fields.end_date;
                 let store_month = this.fields.store_month;
                 let type = this.fields.type;
-                let data = action != 'web' ? 
-                                        {action: action, store_month: store_month, type: type, unit: this.fields.unit, category: this.fields.category, item: this.fields.item, report_type: report_type, start_date: start_date, end_date: end_date} : 
+                let data = action != 'web' ?
+                                        {action: action, store_month: store_month, type: type, unit: this.fields.unit, category: this.fields.category, item: this.fields.item, report_type: report_type, start_date: start_date, end_date: end_date} :
                                         {store_month: store_month, type: type, unit: this.fields.unit, category: this.fields.category, item: this.fields.item, report_type: report_type, start_date: start_date, end_date: end_date}
                 data.page = this.page;
                 data.search = this.search;
@@ -337,7 +367,7 @@
                     window.open(`${this.url}/store_inventory/xhr-inventory-transaction?${query}`, '_blank');
                 } else {
                     this.loading = true;
-                    
+
                     axios.post(this.url + "/store_inventory/xhr-inventory-transaction", data)
                         .then((response) => {
                             if (response.data.message) {

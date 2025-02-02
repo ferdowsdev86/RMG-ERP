@@ -121,22 +121,57 @@ class LeaveWorkerController extends Controller
                 'leave_updated_by' => auth()->user()->associate_id,
                 'updated_by' => auth()->user()->id
             ]);
+            
             if($type == 1){
-                // check month close
+                // get adjust month
+                $yearMonth = date('Y-m', strtotime($leave->leave_to));
+                $getEmployee = DB::table('hr_as_basic_info')->select('associate_id', 'as_unit_id')->where('associate_id', $leave->leave_ass_id)->first();
+                  // check activity lock/unlock
+                $lock['month'] = date('m', strtotime($yearMonth));
+                $lock['year'] = date('Y', strtotime($yearMonth));
+                $lock['unit_id'] = $getEmployee->as_unit_id;
+                $lockActivity = monthly_activity_close($lock);
+                if($lockActivity == 1){
+                    // check last open month
+                    $getMonthYear = $this->getUnitSalaryOpenMonthYear($getEmployee->as_unit_id, date('Y-m-d', strtotime('-1 month')));
+
+                    $checkAbsent = Absent::checkDateRangeEmployeeAbsent($leave->leave_from, $leave->leave_to, $leave->leave_ass_id);
+                    $month = date('m', strtotime($getMonthYear));
+                    $year = date('Y', strtotime($getMonthYear));
+                    if(count($checkAbsent) > 0){
+                        foreach ($checkAbsent as $absent) {
+                            $getAbsent = Absent::findOrFail($absent->id);
+                            $getAbsent->delete();
+                        }
+                        $getBenefit = DB::table('hr_monthly_salary')->select('basic')->where('as_id', $leave->leave_ass_id)->where('year', $lock['year'])->where('month', $lock['month'])->first();
+                        $perDayBasic = $getBenefit->basic / 30;
+                        $getSalaryAdjust = SalaryAdjustMaster::getCheckEmployeeIdMonthYearWise($leave->leave_ass_id, $month, $year);
+                      
+                        if($getSalaryAdjust == null){
+                            $mId = SalaryAdjustMaster::insertEmployeeIdMonthYearWise($leave->leave_ass_id, $month, $year); 
+                        }else{
+                            $mId = $getSalaryAdjust->id;
+                        }
+                        foreach ($checkAbsent as $absent) {
+                            $getData['master_id'] = $mId;
+                            $getData['date'] = $absent->date;
+                            $getData['amount'] = $perDayBasic;
+                            $getData['type'] = 1;
+                            $getData['status'] = 1;
+                            $getMasterDetails = SalaryAdjustDetails::getCheckEmployeeWiseMasterDetails($getData);
+                            if($getMasterDetails == null){
+                                SalaryAdjustDetails::insertMasterDetails($getData);
+                            }
+                          
+                        }
+                        // leave update
+                        $leave->update(['leave_comment' => 'Adjustment for '.date('F, Y', strtotime($getMonthYear))]);
+                              
+                    }
+                }
                 
-                // remove absent data
-                // $absent = $this->attendanceRepository->removeAbsent($associateId, $request->leave_days);
-                
-                // // remove attendance data
-                // $absent = $this->attendanceRepository->removePresent(
-                //         $employee->as_unit_id, $employee->as_id, $request->leave_days
-                //     );
-                
-                // // now call salary process of last month
-                // if($processLastMonthSalary){
-                //     $this->callSalaryProcess($employee->as_id, $employee->as_unit_id, $lastMonth);
-                // }
             }
+            
             DB::commit();
             toastr()->success("Successfully Done!");
             return back();
@@ -148,6 +183,20 @@ class LeaveWorkerController extends Controller
         }
     }
 
+    public function getUnitSalaryOpenMonthYear($unitId, $date)
+    {
+        $lock['month'] = date('m', strtotime($date));
+        $lock['year'] = date('Y', strtotime($date));
+        $lock['unit_id'] = $unitId;
+        $lockActivity = monthly_activity_close($lock);
+        if($lockActivity == 0){
+            // check last open month
+            $newDate = date('Y-m-d', strtotime('-1 month', strtotime($date)));
+            $this->getUnitSalaryOpenMonthYear($unitId, $newDate);
+        }else{
+            return date('Y-m-d', strtotime('+1 month', strtotime($date)));
+        }
+    }
 
     public function LeaveStatusCheckAndUpdate(){
         $leave_exists= Leave::where('leave_status', 1)

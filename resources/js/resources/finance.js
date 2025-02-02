@@ -27,4 +27,5 @@ Vue.component('bill-monitoring-support', require('./../components/Finance/Suppor
 Vue.component('profit-loss-report', require('./../components/Finance/MonthlyBudgetReport/Report.vue').default);
 Vue.component('monthly-financial-analysis', require('./../components/Finance/MonthlyFinancialAnalysis/Index.vue').default);
 Vue.component('monthly-dollar-rate', require('./../components/Finance/Setup/MonthlyDollarRate.vue').default);
-
+Vue.component('entry-edit', require('./../components/Finance/Entry/Edit.vue').default);
+Vue.component('daily-transaction-summary', require('./../components/Finance/reports/DailyTransactionSummary.vue').default)

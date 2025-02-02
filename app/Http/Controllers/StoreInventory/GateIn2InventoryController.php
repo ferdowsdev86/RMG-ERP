@@ -1713,7 +1713,7 @@ class GateIn2InventoryController extends Controller
                     "a.construction",
                     "i.item_name",
                     "i.id as item_id",
-                    DB::raw("CONCAT_WS('-', 'i:', s.item_id, 'o:', s.order_id, 'a:', s.art_id, 'sz:', s.size_id, 'szl:', s.size_length, 'tp:', s.tape_id, 's:', s.shade_id, 'tx:', s.tex_id, 'tb:', s.thread_brand) as grp_key"),
+                    DB::raw("CONCAT_WS('-', 'po:', s.po_id,'i:', s.item_id, 'o:', s.order_id, 'a:', s.art_id, 'sz:', s.size_id, 'szl:', s.size_length, 'tp:', s.tape_id, 's:', s.shade_id, 'tx:', s.tex_id, 'tb:', s.thread_brand) as grp_key"),
                     // DB::raw("CONCAT_WS('-', o.mr_buyer_b_id, s.clr_id, a.id, i.id, o.unit_id) as grp_key"),
                     's.receive_qty as receive',
                     DB::raw('s.issued_qty + s.issued_stock as issue'),

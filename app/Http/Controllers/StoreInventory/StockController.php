@@ -414,9 +414,9 @@ class StockController extends Controller
                     ->whereNotNull('f.created_at')
                     ->whereIn('f.roll_type', [1, 3])
                     ->leftJoin('mbm_store_inventory.st_inventory as si', 'f.roll_no', '=', 'si.roll')
-                    ->leftJoin("mr_order_entry as o", "o.order_id", "si.order_id")
+                    ->leftJoin("mr_order_entry as o", "o.order_id", "f.order_id")
                     ->leftJoin("mr_style AS s", 's.stl_id', 'o.mr_style_stl_id')
-                    ->leftJoin("mr_material_color as c", "c.clr_id", "si.clr_id")
+                    ->leftJoin("mr_material_color as c", "c.clr_id", "f.aw_clr_id")
                     ->leftJoin("mr_cat_item as i", "i.id", "si.item_id")
                     ->when($category, function ($query, $category) {
                         return $query->where('i.mcat_id', $category);
@@ -433,7 +433,7 @@ class StockController extends Controller
                     ->leftJoin("uom as um", "um.id", "si.uom_id")
                     ->groupBy('ocu_key')
                     ->get()->toArray();
-                    // dd( $openingFCR);
+
 
 
 
@@ -535,9 +535,9 @@ class StockController extends Controller
                             ->whereNotNull('f.created_at')
                             ->whereIn('f.roll_type', [1, 3])
                             ->leftJoin('mbm_store_inventory.st_inventory as si', 'f.roll_no', '=', 'si.roll')
-                            ->leftJoin("mr_order_entry as o", "o.order_id", "si.order_id")
+                            ->leftJoin("mr_order_entry as o", "o.order_id", "f.order_id")
                             ->leftJoin("mr_style AS s", 's.stl_id', 'o.mr_style_stl_id')
-                            ->leftJoin("mr_material_color as c", "c.clr_id", "si.clr_id")
+                            ->leftJoin("mr_material_color as c", "c.clr_id", "f.aw_clr_id")
                             ->leftJoin("mr_cat_item as i", "i.id", "si.item_id")
                             ->when($category, function ($query, $category) {
                                 return $query->where('i.mcat_id', $category);
@@ -545,7 +545,8 @@ class StockController extends Controller
                             ->when($items, function ($query, $items) {
                                 return $query->whereIn('i.id', $items);
                             })
-
+                            // ->where('f.order_id', 11834)
+                            // ->where('si.clr_id', 4800)
                             ->leftJoin("mbm_store_inventory.st_warehouse as stw", "stw.id", 'si.ware_house_id')
                             ->leftJoin("hr_location as l", "l.hr_location_id", "stw.location_id")
                             ->leftJoin("hr_unit as u", "u.hr_unit_id", "l.hr_location_unit_id")
@@ -688,6 +689,11 @@ class StockController extends Controller
                 $issueYds = collect($issue)->where('ocu_key', $oKey)->sum('issueYds');
                 if(!empty($rollInfo)){
                     $orderQtys = collect($orderList)->where('order_id', $rollInfo->order_id)->sum('order_qty');
+                    if(($openingYds-$openingIssYds) > 0 ){
+                        $opening = ($openingYds-$openingIssYds);
+                    }else{
+                        $opening = 0 ;
+                    }
                     $data []= [
                         'serial' => ++$i,
                         'keys' => $oKey,
@@ -704,12 +710,15 @@ class StockController extends Controller
                         'item_code' => $rollInfo->item_code ?? 'NA',
                         'uom' => $rollInfo->uom ?? 'NA',
                         'opening1' => $openingYds  ?? 0,
-                        'opening' => number_format(($openingYds-$openingIssYds),2),
+
+                        // 'opening' => number_format(($openingYds-$openingIssYds),2),
+                        'opening' => number_format(($opening),2),
                         'openingIs' =>  $openingIssYds ?? 0,
                         'rcv_qty' => number_format($receivedYds,2),
                         'order_qty' => number_format($orderQtys,2),
                         'iss_qty' => number_format($issueYds,2),
-                        'closing' => number_format(((($openingYds- $openingIssYds) + $receivedYds) - $issueYds),2),
+                        'closing' => number_format(((($opening) + $receivedYds) - $issueYds),2),
+                        // 'closing' => number_format(((($openingYds- $openingIssYds) + $receivedYds) - $issueYds),2),
                     ];
                     $totalOpeing += ($openingYds-$openingIssYds);
                     $totalReceived += $receivedYds;

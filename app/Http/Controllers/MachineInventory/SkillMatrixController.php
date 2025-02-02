@@ -262,7 +262,13 @@ class SkillMatrixController extends Controller
                     WHEN sm.employee_id IS NOT NULL THEN sm.employee_id
                         ELSE sm.temp_id
                 END
-            "));
+            "))
+            ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+                $q->orderBy($request->orderBy, $request->orderDir);
+            }, function ($q) {
+                $q->orderBy('sm.id', 'desc');
+            });
+
 
             if ($request->filled('per_page') && $request->per_page === 'All') {
                 $results = $query->get(); // Get all results when 'All' is specified
@@ -305,10 +311,10 @@ class SkillMatrixController extends Controller
                     $emp = $reqWorker[$q->temp_id];
                 }
                 if($emp != null){
-                    $q->employee_id = $emp->associate_id??$emp->worker_id;
-                    $q->section_id = $emp->as_section_id??$emp->worker_section_id;
-                    $q->sub_section_id = $emp->as_subsection_id??$emp->worker_subsection_id;
-                    $q->hr_floor_id = $emp->as_floor_id??$emp->as_floor_id ?? '';
+                    $q->employee_id = $emp->associate_id ?? $emp->worker_id ?? 'N/A';
+                    $q->section_id = $emp->as_section_id ?? $emp->worker_section_id ?? 'N/A';
+                    $q->sub_section_id = $emp->as_subsection_id ?? $emp->worker_subsection_id ?? 'N/A';
+                    $q->hr_floor_id = $emp->as_floor_id ?? $emp->as_floor_id ?? 'N/A';
                 }else{
                     $q->section_id = null;
                     $q->sub_section_id = null;
@@ -1091,4 +1097,7 @@ class SkillMatrixController extends Controller
         }
         return response()->json($data);
     }
+
+
+
 }

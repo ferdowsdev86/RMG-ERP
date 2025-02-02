@@ -81,6 +81,8 @@
                                                         :options="attributes.categories"
                                                         id="category"
                                                         placeholder="Category"
+                                                        @change="onCategoryChange($event, fields.category)"
+
                                                     >
                                                     </v-select>
                                                     <label for="category">Category</label>
@@ -153,93 +155,213 @@
 
                                         <div class="row">
                                             <div class="table-responsive" v-if="stockReportData">
-                                                <table class="table table-striped table-bordered  table-hover table-fixed item-table-head">
-                                                    <thead>
-                                                        <tr class="bg-primary">
-                                                            <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">SL</th>
-                                                            <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">
-                                                                <input type="text" v-model="search.buyer" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="buyer" />
-                                                                Buyer
-                                                            </th>
-                                                            <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">
-                                                                <input type="text" v-model="search.mill" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="mill" />
-                                                                Mill
-                                                            </th>
-                                                            <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Unit</th>
-
-                                                            <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">
-                                                                <input type="text" v-model="search.color" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="color" />
-                                                                Color
-                                                            </th>
-
-                                                            <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" >
-                                                                <input type="text" v-model="search.article" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="article" />
-                                                                Article
-                                                            </th>
-
-                                                            <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" >Item</th>
-                                                            <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" >UOM</th>
-                                                            <th class="vertical-align">Stock</th>
-                                                        </tr>
-
-                                                    </thead>
-                                                    <tbody v-if="loading" style="position: relative; width: 100%; height: 400px;">
-                                                        <div class="animationLoading" id="report" style="width: 100%;position: absolute;">
-                                                            <div id="container-loader">
-                                                                <div id="one"></div>
-                                                                <div id="two"></div>
-                                                                <div id="three"></div>
-                                                            </div>
-                                                            <div id="four"></div>
-                                                            <div id="five"></div>
-                                                            <div id="six"></div>
-                                                            <div id="seven"></div>
-                                                        </div>
-                                                    </tbody>
-                                                    <tbody v-else>
-                                                        <template>
-                                                            <template>
-                                                                <tr>
-                                                                    <td :colspan="8">&nbsp;</td>
-                                                                    <th class="text-right">
-                                                                        <template >{{ numberFormat(summary.stock_qty, 0, '.', ',') }}</template>
-                                                                    </th>
-                                                                </tr>
-                                                            </template>
-                                                            <template v-if="tableData.length > 0">
-                                                                <tr v-for="(data, key) in tableData" :key="key">
-                                                                    <td>{{ (meta.current_page * meta.per_page) - meta.per_page + key + 1  }}</td>
-                                                                    <td class="text-center" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.buyer">{{ data.buyer }}</td>
-                                                                    <td class="text-left"  style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.sup_name">{{ data.sup_name }}</td>
-                                                                    <td class="text-center"  style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.unit">{{ data.unit }}</td>
-                                                                    <td class="text-left"  style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.color">{{ data.color }}</td>
-                                                                    <td class="text-left"  style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.art_name">
-                                                                            {{ data.art_name }}
-                                                                    </td>
-                                                                    <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Item')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.item_name">{{ data.item_name }}</td>
-                                                                    <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'UOM')).isVisible">{{ data.uom ?? 'Yard' }}</td>
-
-                                                                    <td class="text-right">
-                                                                        <a @click="getRollInfo(data, '2', 'stock')" v-if="data.stock_qty.length > 0" class="hover-text-primary">
-                                                                            {{ numberFormat(data.stock_qty, 2, '.', ',') }}
-                                                                        </a>
-                                                                        <p v-else>
-                                                                            {{ numberFormat(data.stock_qty, 2, '.', ',') }}
-                                                                        </p>
-                                                                    </td>
-
-                                                                </tr>
-                                                            </template>
-                                                            <tr v-else>
-                                                                <td colspan="23" class="text-center">
-                                                                    <div class="alert alert-primary" role="alert">
-                                                                        <div class="iq-alert-text">{{ fallbackMessge }} fff</div>
-                                                                    </div>
-                                                                </td>
+                                                <template v-if="stockReportCategory">
+                                                    <table class="table table-striped table-bordered  table-hover table-fixed item-table-head">
+                                                        <thead>
+                                                            <tr class="bg-primary">
+                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">SL</th>
+                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">
+                                                                    <input type="text" v-model="search.buyer" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="buyer" />
+                                                                    Buyer
+                                                                </th>
+                                                                <!-- <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">
+                                                                    <input type="text" v-model="search.mill" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="mill" />
+                                                                    Mill
+                                                                </th> -->
+                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">
+                                                                    <input type="text" v-model="search.order_code" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="Order Code" />
+                                                                    Order Code
+                                                                </th>
+                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">
+                                                                    <input type="text" v-model="search.unit" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="Unit" />
+                                                                    Unit</th>
+                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" >
+                                                                    <input type="text" v-model="search.item_name" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="Item" />
+                                                                    Item</th>
+                                                                <!-- <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" >
+                                                                    <input type="text" v-model="search.article" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="article" />
+                                                                    Article
+                                                                </th> -->
+                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">
+                                                                    <input type="text" v-model="search.description" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="Description" />
+                                                                    Description
+                                                                </th>
+                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" >UOM</th>
+                                                                <th class="vertical-align">Inventory Qty</th>
+                                                                <th class="vertical-align">Stock Qty</th>
+                                                                <th class="vertical-align">Booking Qty</th>
                                                             </tr>
-                                                        </template>
-                                                    </tbody>
-                                                </table>
+
+                                                        </thead>
+                                                        <tbody v-if="loading" style="position: relative; width: 100%; height: 400px;">
+                                                            <div class="animationLoading" id="report" style="width: 100%;position: absolute;">
+                                                                <div id="container-loader">
+                                                                    <div id="one"></div>
+                                                                    <div id="two"></div>
+                                                                    <div id="three"></div>
+                                                                </div>
+                                                                <div id="four"></div>
+                                                                <div id="five"></div>
+                                                                <div id="six"></div>
+                                                                <div id="seven"></div>
+                                                            </div>
+                                                        </tbody>
+                                                        <tbody v-else>
+                                                            <template>
+                                                                <template>
+                                                                    <tr>
+                                                                        <td :colspan="7">&nbsp;</td>
+                                                                        <th class="text-right">
+                                                                            <template >{{ numberFormat(summary.inventory_qty, 0, '.', ',') }}</template>
+                                                                        </th>
+                                                                        <th class="text-right">
+                                                                            <template >{{ numberFormat(summary.stock_qty, 0, '.', ',') }}</template>
+                                                                        </th>
+                                                                        <th class="text-right">
+                                                                            <template >{{ numberFormat(summary.booking_qty, 0, '.', ',') }}</template>
+                                                                        </th>
+                                                                    </tr>
+                                                                </template>
+                                                                <template v-if="tableData.length > 0">
+
+                                                                    <tr v-for="(data, key) in tableData" :key="key">
+                                                                        <td>{{ (meta.current_page * meta.per_page) - meta.per_page + key + 1  }}</td>
+                                                                        <td class="text-center" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.buyer">{{ data.buyer }}</td>
+                                                                        <!-- <td class="text-left"  style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.sup_name">{{ data.sup_name }}</td> -->
+                                                                        <td class="text-left"  style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.order_code">
+                                                                                {{ data.order_code}}
+                                                                        </td>
+                                                                        <td class="text-center"  style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.unit">{{ data.unit }}</td>
+                                                                        <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Item')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.item_name">{{ data.item_name }}</td>
+                                                                        <!-- <td class="text-left"  style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.art_name">
+                                                                                {{ data.art_name ?? 'N/A' }}
+                                                                        </td> -->
+
+                                                                        <td class="text-left"  style=" max-width: 200px; background-color: white;" >
+                                                                                <!-- {{ data.description }}  :title="data.description"-->
+                                                                                <!-- white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -->
+                                                                                <!-- <p v-html="data.description"></p>  < {{ descriptions }}-->
+                                                                                <p class="mb-0" v-for="descriptions in data.description"> <span v-html="descriptions"> </span> </p>
+                                                                        </td>
+                                                                        <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'UOM')).isVisible">{{ data.uom ?? 'Yard' }}</td>
+                                                                        <td class="text-right">
+
+                                                                                {{ numberFormat(data.inv_qty, 2, '.', ',') }}
+                                                                        </td>
+
+                                                                        <td class="text-right">
+                                                                                {{ numberFormat(data.stock_qty, 2, '.', ',') }}
+                                                                        </td>
+
+                                                                        <td class="text-right">
+                                                                                {{ numberFormat(data.booking_qty, 2, '.', ',') }}
+                                                                        </td>
+
+                                                                    </tr>
+                                                                </template>
+                                                                <tr v-else>
+                                                                    <td colspan="23" class="text-center">
+                                                                        <div class="alert alert-primary" role="alert">
+                                                                            <div class="iq-alert-text">{{ fallbackMessge }}</div>
+                                                                        </div>
+                                                                    </td>
+                                                                </tr>
+                                                            </template>
+                                                        </tbody>
+
+                                                    </table>
+                                                </template>
+
+                                                <template v-else>
+                                                    <table class="table table-striped table-bordered  table-hover table-fixed item-table-head">
+                                                        <thead>
+                                                            <tr class="bg-primary">
+                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">SL</th>
+                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">
+                                                                    <input type="text" v-model="search.buyer" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="buyer" />
+                                                                    Buyer
+                                                                </th>
+                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">
+                                                                    <input type="text" v-model="search.mill" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="mill" />
+                                                                    Mill
+                                                                </th>
+                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Unit</th>
+
+                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">
+                                                                    <input type="text" v-model="search.color" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="color" />
+                                                                    Color
+                                                                </th>
+
+                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" >
+                                                                    <input type="text" v-model="search.article" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="article" />
+                                                                    Article
+                                                                </th>
+
+                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" >Item</th>
+                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" >UOM</th>
+                                                                <th class="vertical-align">Stock</th>
+                                                            </tr>
+
+                                                        </thead>
+                                                        <tbody v-if="loading" style="position: relative; width: 100%; height: 400px;">
+                                                            <div class="animationLoading" id="report" style="width: 100%;position: absolute;">
+                                                                <div id="container-loader">
+                                                                    <div id="one"></div>
+                                                                    <div id="two"></div>
+                                                                    <div id="three"></div>
+                                                                </div>
+                                                                <div id="four"></div>
+                                                                <div id="five"></div>
+                                                                <div id="six"></div>
+                                                                <div id="seven"></div>
+                                                            </div>
+                                                        </tbody>
+                                                        <tbody v-else>
+                                                            <template>
+                                                                <template>
+                                                                    <tr>
+                                                                        <td :colspan="8">&nbsp;</td>
+                                                                        <th class="text-right">
+                                                                            <template >{{ numberFormat(summary.stock_qty, 0, '.', ',') }}</template>
+                                                                        </th>
+                                                                    </tr>
+                                                                </template>
+                                                                <template v-if="tableData.length > 0">
+                                                                    <tr v-for="(data, key) in tableData" :key="key">
+                                                                        <td>{{ (meta.current_page * meta.per_page) - meta.per_page + key + 1  }}</td>
+                                                                        <td class="text-center" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.buyer">{{ data.buyer }}</td>
+                                                                        <td class="text-left"  style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.sup_name">{{ data.sup_name }}</td>
+                                                                        <td class="text-center"  style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.unit">{{ data.unit }}</td>
+                                                                        <td class="text-left"  style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.color">{{ data.color }}</td>
+                                                                        <td class="text-left"  style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.art_name">
+                                                                                {{ data.art_name }}
+                                                                        </td>
+                                                                        <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Item')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.item_name">{{ data.item_name }}</td>
+                                                                        <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'UOM')).isVisible">{{ data.uom ?? 'Yard' }}</td>
+
+                                                                        <td class="text-right">
+                                                                            <a @click="getRollInfo(data, '2', 'stock')" v-if="data.stock_qty.length > 0" class="hover-text-primary">
+                                                                                {{ numberFormat(data.stock_qty, 2, '.', ',') }}
+                                                                            </a>
+                                                                            <p v-else>
+                                                                                {{ numberFormat(data.stock_qty, 2, '.', ',') }}
+                                                                            </p>
+                                                                        </td>
+
+                                                                    </tr>
+                                                                </template>
+                                                                <tr v-else>
+                                                                    <td colspan="23" class="text-center">
+                                                                        <div class="alert alert-primary" role="alert">
+                                                                            <div class="iq-alert-text">{{ fallbackMessge }}</div>
+                                                                        </div>
+                                                                    </td>
+                                                                </tr>
+                                                            </template>
+                                                        </tbody>
+                                                    </table>
+                                                </template>
+
                                             </div>
                                             <div class="table-responsive" v-else>
                                                 <table class="table table-striped table-bordered  table-hover table-fixed item-table-head">
@@ -481,7 +603,7 @@
                                                             <tr v-else>
                                                                 <td colspan="23" class="text-center">
                                                                     <div class="alert alert-primary" role="alert">
-                                                                        <div class="iq-alert-text">{{ fallbackMessge }} fff</div>
+                                                                        <div class="iq-alert-text">{{ fallbackMessge }} </div>
                                                                     </div>
                                                                 </td>
                                                             </tr>
@@ -944,6 +1066,7 @@
                 attributes:[],
                 pageLoader: true,
                 stockReportData:false,
+                stockReportCategory:false,
                 loading: false,
                 viewType:'view',
                 roll_info:{
@@ -1212,6 +1335,14 @@
                     }
                 }
             },
+
+
+            onCategoryChange(event, data) {
+                alert('s');
+                console.log("Selected Category:", selectedValue);
+            // Perform any action based on the selected category
+            },
+
             loadAttributes() {
                 this.pageLoader = true;
                 axios.get(`/store_inventory/gate-in-to-inventory-attributes`)
@@ -1376,12 +1507,19 @@
             },
 
             async getStockReport(action, page = false, c) {
+
                 this.stockReportData = true;
                 this.fields.has_incomplete = '';
                 this.fields.has_inventory = '';
                 this.fields.has_leftover = '';
                 this.fields.has_receive = '';
                 this.fields.has_issue = '';
+                //
+                if(this.fields.category == 2){
+                    this.stockReportCategory = true;
+                }else{
+                    this.stockReportCategory = false;
+                }
                 if (this.fields.unit == null || this.fields.category == null) {
                     $.notify("Please select both company and category.")
                 } else {

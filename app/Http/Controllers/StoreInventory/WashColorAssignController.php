@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
+use TableActivityLog;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
@@ -408,6 +410,7 @@ class WashColorAssignController extends Controller
         $input = $request->fields;
         DB::beginTransaction();
         try {
+            $operationId = Str::uuid();
             $requestRolls = collect($request->rolls)->whereIn('roll_no', $request->selected_roll_ids);
             $getRolls = collect($requestRolls)->pluck('roll_no')->unique()->values();
             if (count($getRolls) == 0) {
@@ -444,6 +447,9 @@ class WashColorAssignController extends Controller
                     }
                 }
             }
+            
+            // INITIAL ROLL INFOS
+            $initialRollInfos = DB::table("mbm_store_inventory.fabric_color_rolls")->whereIn('roll_no', $getRolls)->get()->keyBy('roll_no');
 
             // update inspection fabric
             $chunkedFab = array_chunk($updateFab, 50);
@@ -455,6 +461,12 @@ class WashColorAssignController extends Controller
                         ->bulkup($update);
                 }
             }
+
+            // MUTATE ROLL INFOS
+            $mutateRollInfos = DB::table("mbm_store_inventory.fabric_color_rolls")->whereIn('roll_no', $getRolls)->get()->keyBy('roll_no');
+
+            // LOG STOCK CHANGE
+            TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutateRollInfos, $initialRollInfos, 'roll_no', ['description' => 'Change color by Wash Color Assign operation']);
 
             DB::commit();
             $data['type'] = 'success';

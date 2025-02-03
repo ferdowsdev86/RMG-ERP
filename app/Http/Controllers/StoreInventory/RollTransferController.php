@@ -25,7 +25,7 @@ class RollTransferController extends Controller
     {
         $data['status'] = 'error';
         DB::beginTransaction();
-        // try {
+        try {
             $operationId = Str::uuid();
             $rolls = collect($request->rolls)->where('disabled', false)->where('checked', true);
             if (count($rolls) > 0) {
@@ -78,10 +78,10 @@ class RollTransferController extends Controller
                     $data['message'] = 'Multiple unit transfer not possible. Please select single unit rolls';
                 }
             }
-        // } catch (\Throwable $th) {
-        //     DB::rollBack();
-        //     $data['message'] = $th->getMessage();
-        // }
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
         return response()->json($data);
     }
 

@@ -47,6 +47,9 @@ input::placeholder {
 .pagination{
     justify-content: center
 }
+.modal-90{
+    max-width: 90%;
+}
 </style>
 @endsection
 @section('main-content')
@@ -61,7 +64,7 @@ input::placeholder {
                 <li>
                     <a href="#">PMS</a>
                 </li>
-                <li class="active">{{__($title)}}</li>
+                <li class="active">GRN Expense Process</li>
                 <li class="top-nav-btn">
                     {{--<a href="{{ route('pms.grn.grn-process.index') }}" class="btn btn-danger btn-sm"><i class="las la-arrow-left"></i> Back</a>--}}
                 </li>
@@ -153,12 +156,13 @@ input::placeholder {
                                     <td class="text-center">
                                         <label class="btn btn-sm bg-success" data-toggle="modal" data-target="#grn_issue_modal_{{$kk}}"><i class="fa fa-send"></i></label>
 
-                                        <div class="modal fade2" id="grn_issue_modal_{{$kk}}" role="dialog" aria-labelledby="grn_issue_modalLabel" aria-hidden="true">
-                                            <div class="modal-dialog modal-xl" role="document">
+                                        <!-- <div class="modal fade2" id="grn_issue_modal_{{$kk}}" role="dialog" aria-labelledby="grn_issue_modalLabel" aria-hidden="true"> -->
+                                        <div class="modal fade2" id="grn_issue_modal_{{$kk}}"data-focus="false" role="dialog" aria-hidden="true"> <!-- tabindex="-1"  -->
+                                            <div class="modal-dialog modal-90" role="document">
                                                 <div class="modal-content">
                                                     <div class="modal-header py-2 bg-lightblue align-items-center">
                                                         <h3 class="modal-title font-weight-bold" id="grn_issue_modalLabel">
-                                                            <i class="fa fa-send"></i> GRN Issue
+                                                            <i class="fa fa-send"></i> GRN Expense Process
                                                         </h3>
                                                         <i class="fa fa-times-circle text-danger close fa-2x cursor-pointer opacity-1" data-dismiss="modal" aria-label="Close"></i>
                                                     </div>

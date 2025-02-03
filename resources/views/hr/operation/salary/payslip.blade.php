@@ -140,7 +140,7 @@
                             <p>অতিরিক্ত কাজের মজুরী হার </p>
                             @endif
                             @if(isset($salaryIncrement[$emp->as_id]) && $salaryIncrement[$emp->as_id] != null)
-                            @if($emp->ot_status == 1 && $input['year_month'] >= date('Y-m', strtotime('2024-12-01')))
+                            @if($salaryIncrement[$emp->as_id]->increment_type == 2 && $emp->ot_status == 1 && $input['year_month'] >= date('Y-m', strtotime('2024-12-01')))
                                 @php
                                     $inc = $salaryIncrement[$emp->as_id]->increment_amount??0;
                                     $fivePercentAmount = 0;
@@ -191,7 +191,7 @@
                                 <p>
                                     <b>{{ eng_to_bn($salaryIncrement[$emp->as_id]->increment_amount??'0.00') }}</b>
                                 </p>
-                            @if($emp->ot_status == 1 && $input['year_month'] >= date('Y-m', strtotime('2024-12-01')))
+                            @if($salaryIncrement[$emp->as_id]->increment_type == 2 && $emp->ot_status == 1 && $input['year_month'] >= date('Y-m', strtotime('2024-12-01')))
                                 <p><b>&nbsp;</b></p>
                                 <p><b>&nbsp;</b></p>
                                 <p><b>&nbsp;</b></p>

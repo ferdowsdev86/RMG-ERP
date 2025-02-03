@@ -1534,7 +1534,8 @@ class GateIn2InventoryController extends Controller
             $units = unit_by_id();
             $supplier = supplier_by_id();
             $colors = material_color_by_id();
-
+            $shades = thread_shade_by_id();
+            $texs = thread_tex_by_id();
             if ($searchParams instanceof \stdClass) {
                 $searchParams = collect($searchParams)->toArray();
             }
@@ -1623,6 +1624,7 @@ class GateIn2InventoryController extends Controller
 
 
                 if ($request->has('action')) {
+                    $request->category_id = 1;
                     array_push($data, (object)[
                         'serial' => -1,
                         'order_qty' => collect($data)->sum('order_qty'),
@@ -1673,7 +1675,10 @@ class GateIn2InventoryController extends Controller
 
             if ($request->category == 2) {
 
-
+                $uoms = uom_by_id();
+                $articles = article_by_id();
+                $tapes = tape_color_by_id();
+                $sizes = size_by_id();
                 $s = DB::table("mbm_store_inventory.st_stocks as s")
                 ->select(
                     "s.id",
@@ -1684,9 +1689,13 @@ class GateIn2InventoryController extends Controller
                     'a.mr_supplier_sup_id as sup_id',
                     "s.clr_id",
                     "s.qty",
-                    // 's.stock',
                     "s.leftover_qty as leftover",
                     "s.uom_id",
+                    "s.shade_id",
+                    "s.tex_id",
+                    "s.tape_id",
+                    "s.size_id",
+                    "s.size_length",
                     "o.unit_id",
                     "o.mr_buyer_b_id",
                     "o.order_code",
@@ -1698,11 +1707,14 @@ class GateIn2InventoryController extends Controller
                     "a.art_name",
                     's.art_id',
                     DB::raw("sum(s.stock) as stock_qty"),
+                    DB::raw("sum(s.qty) as inv_qty"),
+                    DB::raw("sum(s.booking_qty) as booking_qty"),
                     "a.composition",
                     "a.construction",
                     "i.item_name",
                     "i.id as item_id",
-                    DB::raw("CONCAT_WS('-', o.mr_buyer_b_id, s.clr_id, a.id, i.id, o.unit_id) as grp_key"),
+                    DB::raw("CONCAT_WS('-', 'po:', s.po_id,'i:', s.item_id, 'o:', s.order_id, 'a:', s.art_id, 'sz:', s.size_id, 'szl:', s.size_length, 'tp:', s.tape_id, 's:', s.shade_id, 'tx:', s.tex_id, 'tb:', s.thread_brand) as grp_key"),
+                    // DB::raw("CONCAT_WS('-', o.mr_buyer_b_id, s.clr_id, a.id, i.id, o.unit_id) as grp_key"),
                     's.receive_qty as receive',
                     DB::raw('s.issued_qty + s.issued_stock as issue'),
                     's.created_at'
@@ -1711,26 +1723,52 @@ class GateIn2InventoryController extends Controller
                 ->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id')
                 ->leftJoin('mr_cat_item as i', 'i.id', 's.item_id')
                 ->leftJoin('mr_article as a', 'a.id', 's.art_id')
-                ->where("s.item_type", StStocks::ITEM_TYPE_FABRIC)
-                ->where('s.unit_id', $request->unit)->groupBy('grp_key')->get()->keyBy('grp_key');
+                ->where("s.item_type", 2)
+                ->where('s.unit_id', $request->unit)->groupBy('grp_key')->get();
                 $serial = 1;
+                $s = $s->map(function ($a, $key) use (&$buyers, $serial, $units, $colors, $supplier, $uoms, $articles, $tapes, $sizes, $shades, $texs) {
 
-                $s = $s->map(function ($a, $key) use (&$buyers, $serial, $units, $colors, $supplier) {
+                    $clr_name = '';
+                    if($a->clr_id != null && $a->clr_id != ''){
+                        $clr = $colors[$a->clr_id]->clr_name??'';
+                        $clrAdd = $colors[$a->clr_id]->clr_addt_name??'';
+                        $clr_name = '#<b>Color:</b>'.$clr.' | '.$clrAdd;
+                    }
+                    $a->clr_name_id = $colors[$a->clr_id]->clr_name??'';
+                    $a->clr_name = $clr_name;
+                    $a->uom_name = $a->uom_id !=null && $a->uom_id != '0'?$uoms[$a->uom_id]->measurement_name:'';
+                    $a->art_name = $a->art_id !=null?$articles[$a->art_id]->art_name:'';
+                    $a->shade_name = $a->shade_id !=null?', #<b>Shade:</b>'.$shades[$a->shade_id]->shade_name:'';
+                    $a->shade_name_id = $a->shade_id !=null? $shades[$a->shade_id]->shade_name:'';
+                    $a->tex_name = $a->tex_id !=null?', #<b>Tex:</b>'.$texs[$a->tex_id]->tex_name:'';
+                    $a->tex_name_id = $a->tex_id !=null? $texs[$a->tex_id]->tex_name:'';
+
+                    $a->tape_name = $a->tape_id !=null?', #<b>Tape:</b>'.$tapes[$a->tape_id]->tape_color:'';
+                    $a->tape_name_id = $a->tape_id !=null? $tapes[$a->tape_id]->tape_color:'';
+                    $a->size_name = $a->size_id !=null?', #<b>Size:</b>'.$sizes[$a->size_id]->mr_product_pallete_name:'';
+                    $a->size_name_id = $sizes[$a->size_id]->mr_product_pallete_name ?? '';
+
+                    $a->size_length_size = $a->size_length;
+                    $a->size_length = $a->size_length !=null?', #<b>Length:</b>'.$a->size_length:'';
+                    $a->description = $a->clr_name.$a->size_name.$a->tape_name.$a->size_length.$a->shade_name.$a->tex_name;
+                    $a->description = str_replace("#", "", $a->description);
+                    $a->description = explode(",", $a->description);
+
                     $a->serial = $serial;
                     $a->buyer =  isset($buyers[$a->mr_buyer_b_id]) && isset($buyers[$a->mr_buyer_b_id]->b_shortname) ? $buyers[$a->mr_buyer_b_id]->b_shortname : '';
                     $a->unit =   isset($units[$a->unit_id]) && isset($units[$a->unit_id]['hr_unit_short_name']) ? $units[$a->unit_id]['hr_unit_short_name'] : '';
-                    $a->color = isset($colors[$a->clr_id]) ? $colors[$a->clr_id]->clr_name . (strlen($colors[$a->clr_id]->clr_addt_name) > 0 ? ' (' . $colors[$a->clr_id]->clr_addt_name . ')' : '') : 'N/A';
-                    $a->sup_name = isset($supplier[$a->sup_id]) ? $supplier[$a->sup_id]->sup_name : '';
+                    $a->sup_name = isset($supplier[$a->sup_id]) ? $supplier[$a->sup_id]->sup_name : 'N/A';
                     $a->max_date = '';
                     $a->aging =  '';
                     $serial++;
-
                     return $a;
 
                 });
 
+                $data = collect($s)->filter(function ($item) {
+                    return ($item->stock_qty > 0 || $item->inv_qty > 0 || $item->booking_qty > 0);
+                })->toArray();
 
-                $data = collect($s)->where('stock_qty', '>', 0)->toArray();
 
 
                 if (isset($request->search)) {
@@ -1738,19 +1776,46 @@ class GateIn2InventoryController extends Controller
                     $searchData = json_decode($search);
 
                     if ($searchData) {
+
                         $data = collect($data)->filter(function ($item) use ($searchData) {
                             return
                                 (!isset($searchData->buyer) || stripos($item->buyer, trim($searchData->buyer)) !== false) &&
+                                (!isset($searchData->order_code) || stripos($item->order_code, trim($searchData->order_code)) !== false) &&
+                                (!isset($searchData->unit) || stripos($item->unit, trim($searchData->unit)) !== false) &&
                                 (!isset($searchData->mill) || stripos($item->sup_name, trim($searchData->mill)) !== false) &&
+                                (!isset($searchData->item_name) || stripos($item->item_name, trim($searchData->item_name)) !== false) &&
                                 (!isset($searchData->color) || stripos($item->color, trim($searchData->color)) !== false) &&
                                 (!isset($searchData->article) || stripos($item->art_name, trim($searchData->article)) !== false);
                         })->toArray();
+
+                        if (!empty($searchData->description)) {
+                            $descriptions = explode(",", $searchData->description);
+                            $filterData = array_map('trim', $descriptions);
+
+                            $data = collect($data)->filter(function ($item) use ($filterData) {
+                                foreach ($filterData as $filter) {
+                                    if (
+                                        stripos($item->clr_name_id, $filter) !== false ||
+                                        stripos($item->size_name_id, $filter) !== false ||
+                                        stripos($item->size_length_size, $filter) !== false ||
+                                        stripos($item->tape_name_id, $filter) !== false ||
+                                        stripos($item->shade_name_id, $filter) !== false ||
+                                        stripos($item->tex_name_id, $filter) !== false
+                                    ) {
+                                        return true;
+                                    }
+                                }
+                                return false;
+                            })->toArray();
+                        }
+
                     }
                 }
 
 
 
                 if ($request->has('action')) {
+                    $request->category_id = 2;
                     array_push($data, (object)[
                         'serial' => -1,
                         'order_qty' => collect($data)->sum('order_qty'),
@@ -1763,7 +1828,6 @@ class GateIn2InventoryController extends Controller
                         'claimed_yds' => 0,
                         'claimed_roll_count' => 0,
                     ]);
-
                     return Excel::download(new GateInToInventory(
                         $data,
                         [
@@ -1775,11 +1839,13 @@ class GateIn2InventoryController extends Controller
 
                 $total = (object)[
                     'serial' => -1,
+                    'inventory_qty' => collect($data)->sum('inv_qty'),
                     'stock_qty' => collect($data)->sum('stock_qty'),
+                    'booking_qty' => collect($data)->sum('booking_qty'),
                 ];
 
                 $page = $request->has('page') ? $request->page : 1;
-                $perPage = 200;
+                $perPage = 2000;
                 if ($request->has('per_page')) $perPage = $request->per_page;
 
                 $offset = max(0, ($page - 1) * $perPage);
@@ -1788,7 +1854,6 @@ class GateIn2InventoryController extends Controller
                 $paginator = new LengthAwarePaginator($resultArray, count($data), $perPage, $page);
                 $paginator->setPath(url()->current());
                 $paginator->appends(['per_page' => $perPage]);
-
 
                 $data = [
                     'data' => extract_paginated_response($paginator->toArray()),
@@ -2577,7 +2642,7 @@ class GateIn2InventoryController extends Controller
                 ->get()->keyBy('id');
 
             // LOG STOCK CHANGE
-            TableActivityLog::createLog($operationId, StStocks::class, 'Stock', 'Roll', $mutateStocks, $initialStocks, ['description' => 'Update stock by Claim Operation.']);
+            TableActivityLog::createLog($operationId, StStocks::class, 'Stock', 'Roll', $mutateStocks, $initialStocks, 'id', ['description' => 'Update stock by Claim Operation.']);
 
             // INITIAL FABRIC COLOR ROLL
             $initialFabricColorRolls = DB::table('mbm_store_inventory.fabric_color_rolls as f')
@@ -2596,7 +2661,7 @@ class GateIn2InventoryController extends Controller
                 ->get()->keyBy('id');
 
             // LOG FABRIC COLOR ROLL CHANGE
-            TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutateFabricColorRolls, $initialFabricColorRolls, ['description' => 'Roll type marked as claimed.']);
+            TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutateFabricColorRolls, $initialFabricColorRolls, 'roll_no', ['description' => 'Roll type marked as claimed.']);
 
             $fabrics = DB::table("mbm_store_inventory.fabric_color_rolls")->select('id', 'gi_id', 'roll_no')->whereIn('roll_no', $rolls)->get();
 
@@ -2626,7 +2691,7 @@ class GateIn2InventoryController extends Controller
                 ->get()->keyBy('id');
 
             // LOG INVENTORY CHANGE
-            TableActivityLog::createLog($operationId, StInventory::class, 'Inventory', 'Roll', $mutateInventoryInfos, $initialInventoryInfos, ['description' => 'Deleted as the roll is claimed.']);
+            TableActivityLog::createLog($operationId, StInventory::class, 'Inventory', 'Roll', $mutateInventoryInfos, $initialInventoryInfos, 'roll', ['description' => 'Deleted as the roll is claimed.']);
             // dd('--');
             DB::commit();
 
@@ -2646,6 +2711,7 @@ class GateIn2InventoryController extends Controller
 
         DB::beginTransaction();
         try {
+            $operationId = Str::uuid();
             if (!$request->has('unit')) {
                 throw new UserDisplayableException("Unit Required!");
             }
@@ -2674,7 +2740,12 @@ class GateIn2InventoryController extends Controller
                 throw new UserDisplayableException("You can not delete the inventory rolls");
             }
 
-            $fabrics = DB::table("mbm_store_inventory.fabric_color_rolls")->select('id', 'gi_id', 'roll_no')->whereIn('roll_no', $rolls)->get();
+            $fabricQuery = DB::table("mbm_store_inventory.fabric_color_rolls")->select('*')->whereIn('roll_no', $rolls);
+
+            // INITIAL INFO
+            $initialRollInfos = $fabricQuery->get()->keyBy('roll_no');
+
+            $fabrics = $fabricQuery->get();
 
             $fabrics->map(function ($roll) {
                 DB::table('mbm_store_inventory.fabric_roll_deletes')->insert([
@@ -2689,6 +2760,11 @@ class GateIn2InventoryController extends Controller
             DB::table("mbm_store_inventory.fabric_color_rolls")->whereIn('roll_no', $rolls)->update([
                 'roll_type' => FabricColorRoll::FABRIC_DELETE
             ]);
+
+            $mutateRollInfos = DB::table("mbm_store_inventory.fabric_color_rolls")->select('*')->whereIn('roll_no', $rolls)->get()->keyBy('roll_no');
+
+            // LOG INVENTORY CHANGE
+            TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutateRollInfos, $initialRollInfos, 'roll_no', ['description' => 'Roll marked as deleted.']);
 
             DB::commit();
 
@@ -2748,6 +2824,7 @@ class GateIn2InventoryController extends Controller
     {
         DB::beginTransaction();
         try {
+            $operationId = Str::uuid();
             if (!$request->has('unit')) {
                 throw new UserDisplayableException("Unit Required!");
             }
@@ -2764,10 +2841,19 @@ class GateIn2InventoryController extends Controller
 
             $this->_checkAlreadyBeenClaimed($rolls);
 
+            // INITIAL INFORMATIONS
+            $initialInfos = DB::table("mbm_store_inventory.fabric_color_rolls")->select("*")->whereIn('roll_no', $rolls)->get()->keyBy('roll_no');
+
             // Update the unit
             DB::table("mbm_store_inventory.fabric_color_rolls")->whereIn('roll_no', $rolls)->update([
                 'unit_id' => $request->unit
             ]);
+
+            // MUTATE INFORMATIONS
+            $mutateInfos = DB::table("mbm_store_inventory.fabric_color_rolls")->select("*")->whereIn('roll_no', $rolls)->get()->keyBy('roll_no');
+
+            // LOG CHANGES
+            TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutateInfos, $initialInfos, 'roll_no', ['description' => 'Transfer roll.']);
 
             $inserts = [];
             collect($request->rolls)->map(function ($roll) use (&$inserts) {
@@ -2802,6 +2888,7 @@ class GateIn2InventoryController extends Controller
     {
         DB::beginTransaction();
         try {
+            $operationId = Str::uuid();
             $request->ids;
 
             if (count($request->ids) == 0) {
@@ -2832,6 +2919,11 @@ class GateIn2InventoryController extends Controller
                 throw new UserDisplayableException("The following rolls already marked as : $rollNumbers");
             }
 
+            $rolls = DB::table("mbm_store_inventory.fabric_color_rolls as f")
+                ->select("f.roll_no")
+                ->whereIn("f.id", $request->ids)
+                ->get()->pluck('roll_no')->unique()->toArray();
+
             $inserts = [];
             $data->map(function ($d) use ($warehouseId, $binId, $request, &$inserts) {
 
@@ -2843,7 +2935,7 @@ class GateIn2InventoryController extends Controller
                     'bin_id' => $binId,
                     'gate_in_id' => $d->gi_id,
                     'gate_in_details_id' => $d->gi_details_id,
-                    'pi_details_id' => $d->cm_pi_details_id,
+                    'pi_details_id' => $d->cm_pi_details_id ?? '',
                     'unit_price' => '',
                     'clr_id' => $d->aw_clr_id,
                     'sup_id' => $d->mr_supplier_sup_id,
@@ -2851,11 +2943,11 @@ class GateIn2InventoryController extends Controller
                     'buyer_id' => $d->mr_buyer_b_id,
                     'challan_no' => $d->challan_no,
                     'order_id' => $d->order_id,
-                    'item_id' => $d->mr_cat_item_id,
-                    'uom_id' => $d->pi_uom_id,
+                    'item_id' => $d->mr_cat_item_id ?? 23,
+                    'uom_id' => $d->pi_uom_id ?? 6,
                     'qty' => $d->act_yds,
                     'stock_qty' => 0,
-                    'remaining_qty' => $d->act_yds,
+                    'remaining_qty' => 0,
                     'inspection_type' => 'Fabric',
                     'created_by' => auth()->user()->id,
                     'art_id' => $d->art_id,
@@ -2876,6 +2968,13 @@ class GateIn2InventoryController extends Controller
                     'updated_at' => Carbon::now()
                 ];
             });
+
+            $mutateInventoryInfos = DB::table("mbm_store_inventory.st_inventory as i")
+                ->select("i.*")
+                ->whereIn("i.roll", $rolls)
+                ->get()->keyBy('roll');
+
+            TableActivityLog::createLog($operationId, StInventory::class, 'Inventory', 'Roll', $mutateInventoryInfos, collect([]), 'roll', ['description' => 'Bin with clear inprocess operation.']);
 
             DB::table('activity_log')->insert($inserts); // storing the activity
 
@@ -2938,7 +3037,7 @@ class GateIn2InventoryController extends Controller
                     }
                     $q->clr_name = $clr_name;
                     $q->art_name = $q->art_id != null ? $articles[$q->art_id]->art_name : '';
-                    $q->item_name = $items[$q->item_id]->item_name;
+                    $q->item_name = $items[$q->item_id]->item_name ?? 'Fabric';
                     if ($q->roll_stage == 1) {
                         $q->stage_name = 'inventory';
                     } elseif ($q->roll_stage == 2) {
@@ -2977,6 +3076,30 @@ class GateIn2InventoryController extends Controller
         return response()->json($data);
     }
 
+    /**
+     * Get style id by order_id
+     * @param int $orderId
+     * @return mixed
+     */
+    private function _getStyleIdByOrderId(int $orderId) 
+    {
+        $res = DB::table("mr_order_entry")->select("mr_style_stl_id")->where("order_id", $orderId)->first();
+
+        return !is_null($res) && isset($res->mr_style_stl_id) ? $res->mr_style_stl_id : NULL;
+    } 
+
+    /**
+     * Get style id by order_id
+     * @param int $orderId
+     * @return mixed
+     */
+    private function _getBuyerIdByOrderId(int $orderId) 
+    {
+        $res = DB::table("mr_order_entry")->select("mr_buyer_b_id")->where("order_id", $orderId)->first();
+
+        return !is_null($res) && isset($res->mr_buyer_b_id) ? $res->mr_buyer_b_id : NULL;
+    } 
+
     public function ordRollUpdate(Request $request)
     {
         $data['type'] = 'error';
@@ -2984,7 +3107,18 @@ class GateIn2InventoryController extends Controller
         try {
             $stData = $request->data;
             $fields = $request->fields;
-            $color = DB::table("mr_material_color")->where('clr_id', $fields['clr_id'])->first();
+            // dd($fields['clr_id']);
+            $clrId = null;
+            if (isset($fields['clr_id'])) {
+                $clrId = $fields['clr_id'];
+            }
+            if (isset($fields['aw_clr_id'])) {
+                $clrId = $fields['aw_clr_id'];
+            }
+            if (is_null($clrId)) {
+                throw new UserDisplayableException("No color information supplied.");
+            }
+            $color = DB::table("mr_material_color")->where('clr_id', $clrId)->first();
             if (is_null($color)) {
                 throw new UserDisplayableException("Color not found!");
             }
@@ -3040,14 +3174,16 @@ class GateIn2InventoryController extends Controller
             }
             if (count($invIds) > 0) {
                 $getInvs = DB::table('mbm_store_inventory.st_inventory')
-                    ->select('id', 'remaining_qty', 'qty', 'roll_stage')
+                    // ->select('id', 'remaining_qty', 'qty', 'roll_stage')
+                    ->select('*')
                     ->whereIn('id', $invIds)
                     ->get()
                     ->keyBy('id');
             }
-
+            $operationId = Str::uuid();
             $invInsert = [];
             $fabInsert = [];
+            $insertInvLogdata = [];
             $invUpdate = [];
             $fabUpdate = [];
 
@@ -3055,6 +3191,8 @@ class GateIn2InventoryController extends Controller
                 'stock' => 2,
                 'leftover' => 3,
             ];
+
+            $fabClrRollIds = [];
 
             foreach ($stData as $stKey => $storeData) {
                 $stage = $stageMap[$stKey] ?? 1; // Default to 1 if key is not found
@@ -3065,9 +3203,9 @@ class GateIn2InventoryController extends Controller
                     if (is_null($value['fab_id']) || is_null($insFab)) {
                         // insert gate in
                         // DB::enableQueryLog();
-                        $alreadySimilarRoll = DB::table("mbm_store_inventory.fabric_color_rolls")->select('gi_id', 'fc_id', 'inspection_result_id')
-                            ->where('aw_clr_id', $fields['clr_id'])
-                            ->where('stl_id', $fields['style_id'])
+                        $alreadySimilarRoll = DB::table("mbm_store_inventory.fabric_color_rolls")->select('gi_id', 'fc_id', 'inspection_result_id', 'cutable_width', 'inv_width', 'aw_clr_code', 'gi_order_id', 'gi_clr_id', 'gi_pi_id')
+                            ->where('aw_clr_id', $clrId)
+                            // ->where('stl_id', $this->_getStyleIdByOrderId($fields['order_id']))
                             ->where('order_id', $fields['order_id'])
                             ->where('art_id', $fields['art_id'])
                             ->where('unit_id', $fields['unit_id'])
@@ -3077,6 +3215,12 @@ class GateIn2InventoryController extends Controller
                             $giId = $alreadySimilarRoll->gi_id;
                             $fcId = $alreadySimilarRoll->fc_id;
                             $inspectionResultId = $alreadySimilarRoll->inspection_result_id;
+                            $cutableWidth = $alreadySimilarRoll->cutable_width;
+                            $invWidth = $alreadySimilarRoll->inv_width;
+                            $clrCode = $alreadySimilarRoll->aw_clr_code;
+                            $giOrderId = $alreadySimilarRoll->gi_order_id;
+                            $giClrId = $alreadySimilarRoll->gi_clr_id;
+                            $giPiId = $alreadySimilarRoll->gi_pi_id;
                         } else {
                             // insert gate in
                             $invoice = 'manual-' . substr(number_format(time() * rand(), 0, '', ''), 0, 3);
@@ -3086,8 +3230,8 @@ class GateIn2InventoryController extends Controller
                                 'challan_no' => $invoice,
                                 'mr_cat_id' => 1,
                                 'mr_supplier_id' => $fields['sup_id'],
-                                'mr_buyer_b_id' => $fields['buyer_id'],
-                                'mr_style_stl_id' => $fields['style_id'],
+                                'mr_buyer_b_id' => $this->_getBuyerIdByOrderId($fields['order_id']),
+                                'mr_style_stl_id' => $this->_getStyleIdByOrderId($fields['order_id']),
                                 'unit_id' => $fields['unit_id'],
                                 'pi_id' => null,
                                 'package' => 1,
@@ -3119,7 +3263,7 @@ class GateIn2InventoryController extends Controller
                             $fcId = DB::table('mbm_store_inventory.fabric_colors')->insertGetId([
                                 'gi_id' => $giId,
                                 'art_id' => $fields['art_id'],
-                                'pm_clr_id' => $fields['clr_id'],
+                                'pm_clr_id' => $clrId,
                                 'pm_clr_name' => $color->clr_name,
                                 'pm_clr_addt_name' => $color->clr_addt_name,
                                 'pm_clr_code' => 0,
@@ -3137,7 +3281,7 @@ class GateIn2InventoryController extends Controller
                                 'gi_id' => $giId,
                                 'unit_id' => $fields['unit_id'],
                                 'art_id' => $fields['art_id'],
-                                'clr_id' => $fields['clr_id'],
+                                'clr_id' => $clrId,
                                 'fp_passed' => false,
                                 'weight_passed' => NULL,
                                 'subsidiary_passed' => NULL,
@@ -3150,32 +3294,55 @@ class GateIn2InventoryController extends Controller
                                 'fp_passed_date' => NULL,
                             ]);
                         }
-
-                        $fabInsert[] = [
+                        $fabRoll = [
                             'gi_id' => $giId,
                             'fc_id' => $fcId,
                             'roll_no' => $value['roll'],
                             'sup_roll_no' => $value['sup_roll_no'],
                             'roll_no_year_month' => Carbon::now()->format('ym'),
+                            'roll_no_unique' => substr($value['roll'], -4),
                             'shrinkage_group' => $value['shrinkage_group'],
                             'shade' => $value['shade'],
                             'act_width' => $value['width'],
                             'lot_no' => $value['lot_no'],
+                            'cutable_width' => $cutableWidth,
+                            'inv_width' => $invWidth,
                             'act_yds' => $value['qty'],
                             'inv_yds' => $value['qty'],
                             'inv_mtr' => (float)$value['qty'] * 0.9144,
                             'total_point' => 0,
-                            'aw_clr_id' => $fields['clr_id'],
+                            'aw_clr_id' => $clrId,
                             'aw_clr_name' => $color->clr_name,
                             'aw_clr_addt_name' => $color->clr_addt_name,
-                            'stl_id' => $fields['style_id'],
+                            'aw_clr_code' => $clrCode,
+                            'stl_id' => $this->_getStyleIdByOrderId($fields['order_id']),
                             'order_id' => $fields['order_id'],
                             'art_id' => $fields['art_id'],
                             'unit_id' => $fields['unit_id'],
                             'binable' => 1,
                             'gi_child_id' => 0,
+                            'gi_order_id' => $giOrderId,
+                            'gi_clr_id' => $giClrId,
+                            'gi_pi_id' => $giPiId,
                             'inspection_result_id' => $inspectionResultId,
                             'created_by' => auth()->user()->id,
+                            'created_at' => Carbon::now(),
+                        ];
+
+                        $fabInsert[] = $fabRoll;
+
+                        $insertFabLogdata[] = [
+                            'key' => $operationId,
+                            'name' => 'Roll (Created)',
+                            'description' => "Roll Create through G2I",
+                            'subject_id' => $value['roll'],
+                            'subject_type' => StInventory::class,
+                            'records' => json_encode([
+                                'status' => 'created',
+                                'record' => collect($fabRoll)->toArray(),
+                            ]),
+                            'acted_by' => auth()->user()->id,
+                            'acted_at' => Carbon::now(),
                         ];
                     } else {
                         $fabricUpdates = [];
@@ -3195,21 +3362,22 @@ class GateIn2InventoryController extends Controller
                                 'keyval' => $value['fab_id'],
                             ];
                         }
+                        $fabClrRollIds[] = $value['fab_id'];
                     }
 
                     // Inventory
                     $inv = $getInvs[$value['id']] ?? null;
 
                     if (is_null($value['id']) || is_null($inv)) {
-                        $invInsert[] = [
+                        $invData = [
                             'roll' => $value['roll'],
                             'inspection_type' => 'Fabric',
-                            'clr_id' => $fields['clr_id'],
+                            'clr_id' => $clrId,
                             'sup_id' => $fields['sup_id'],
-                            'style_id' => $fields['style_id'],
+                            'style_id' => $this->_getStyleIdByOrderId($fields['order_id']),
                             'order_id' => $fields['order_id'],
-                            'buyer_id' => $fields['buyer_id'],
-                            'item_id' => $fields['item_id'],
+                            'buyer_id' => $this->_getBuyerIdByOrderId($fields['order_id']),
+                            'item_id' => $fields['item_id'] ?? 23,
                             'art_id' => $fields['art_id'],
                             'unit_id' => $fields['unit_id'],
                             'uom_id' => 6,
@@ -3221,11 +3389,25 @@ class GateIn2InventoryController extends Controller
                             'item_inspection_id' => 0,
                             'ware_house_id' => 0,
                             'bin_id' => 0,
-                            'inspection_id' => 0,
-                            'gate_in_id' => 0,
+                            'inspection_id' => $inspectionResultId,
+                            'gate_in_id' => $giId,
                             'gate_in_details_id' => 0,
                             'depends_on' => 1,
                             'created_by' => auth()->user()->id,
+                        ];
+                        $invInsert[] = $invData;
+                        $insertInvLogdata[] = [
+                            'key' => $operationId,
+                            'name' => 'Inventory (Created)',
+                            'description' => "Inventory Roll Create through G2I",
+                            'subject_id' => $value['roll'],
+                            'subject_type' => StInventory::class,
+                            'records' => json_encode([
+                                'status' => 'created',
+                                'record' => collect($invData)->toArray(),
+                            ]),
+                            'acted_by' => auth()->user()->id,
+                            'acted_at' => Carbon::now(),
                         ];
                     } else {
                         $inventoryUpdates = [];
@@ -3255,7 +3437,16 @@ class GateIn2InventoryController extends Controller
                     // dd($n);
                     DB::table('mbm_store_inventory.fabric_color_rolls')->insertOrIgnore(collect($n)->toArray());
                 }
+                $chunkFabLogInsert = collect($insertFabLogdata)->chunk('100');
+                foreach($chunkFabLogInsert as $fabN){
+                    DB::table('mbm_store_inventory.roll_activity_logs')->insertOrIgnore(collect($fabN)->toArray());
+                }
             }
+            $initialFabs = DB::table('mbm_store_inventory.fabric_color_rolls')
+                    ->select('*')
+                    ->whereIn('id', $fabClrRollIds)
+                    ->get()
+                    ->keyBy('roll_no');
             // update inspection
             if (count($fabUpdate) > 0) {
                 $chunkedFabUpdate = array_chunk($fabUpdate, 100);
@@ -3265,13 +3456,27 @@ class GateIn2InventoryController extends Controller
                         ->whereKey('id')
                         ->bulkup($update);
                 }
+
+                $mutateFabs = DB::table('mbm_store_inventory.fabric_color_rolls')
+                    ->select('*')
+                    ->whereIn('id', $fabClrRollIds)
+                    ->get()
+                    ->keyBy('roll_no');
+
+                // log process
+                TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutateFabs, $initialFabs, 'roll_no', ['description' => 'Update Roll Informations']);
             }
+            
             // insert inventory
             if (count($invInsert) > 0) {
                 $chunkInvInsert = collect($invInsert)->chunk(70);
                 foreach ($chunkInvInsert as $key => $n) {
                     // dd($n);
                     DB::table('mbm_store_inventory.st_inventory')->insertOrIgnore(collect($n)->toArray());
+                }
+                $chunkInvLogInsert = collect($insertInvLogdata)->chunk('100');
+                foreach($chunkInvLogInsert as $invN){
+                    DB::table('mbm_store_inventory.roll_activity_logs')->insertOrIgnore(collect($invN)->toArray());
                 }
             }
             // update inventory
@@ -3283,7 +3488,19 @@ class GateIn2InventoryController extends Controller
                         ->whereKey('id')
                         ->bulkup($update);
                 }
+
+                // update
+                $mutateInvs = DB::table('mbm_store_inventory.st_inventory')
+                    ->select('*')
+                    ->whereIn('id', $invIds)
+                    ->get()
+                    ->keyBy('id');
+                
+                // log process
+                TableActivityLog::createLog($operationId, StInventory::class, 'Inventory', 'Roll', $mutateInvs, $getInvs, 'roll', ['description' => 'Inventory Movement data']);
             }
+            
+            // dd('--');
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Successfully updated!';
@@ -3365,18 +3582,18 @@ class GateIn2InventoryController extends Controller
 
             $mutateInventoryInfo = DB::table('mbm_store_inventory.st_inventory')->select('*')->whereIn('roll', $rolls)->get()->keyBy('id');
 
-            TableActivityLog::createLog($operationId, StInventory::class, 'Inventory', 'Roll', $mutateInventoryInfo, $initialInventoryInfo, ['description' => 'Inventory deleted due to move to inprocess oper.']);
+            TableActivityLog::createLog($operationId, StInventory::class, 'Inventory', 'Roll', $mutateInventoryInfo, $initialInventoryInfo, 'roll', ['description' => 'Inventory deleted due to move to inprocess oper.']);
 
             $mutateFabricColorRolls = DB::table('mbm_store_inventory.fabric_color_rolls')
                 // ->select('id', 'roll_no', 'inv_yds', 'act_yds', 'inv_mtr', 'ref_inv_yds', 'ref_act_yds')
                 ->select("*")
                 ->whereIn('roll_no', $rolls)->get()->keyBy('id');
 
-            TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutateFabricColorRolls, $initialFabricColorRolls, ['description' => 'Roll information updated due to unbin.']);
+            TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutateFabricColorRolls, $initialFabricColorRolls, 'roll_no', ['description' => 'Roll information updated due to unbin.']);
 
             $mutateStock = DB::table('mbm_store_inventory.st_stocks')->select('*')->where('id', $request->stock_id)->get()->keyBy('id');
             
-            TableActivityLog::createLog($operationId, StStocks::class, 'Stock', 'Roll', $mutateStock, $initialStock, ['description' => 'Stock update due to unbin.']);
+            TableActivityLog::createLog($operationId, StStocks::class, 'Stock', 'Roll', $mutateStock, $initialStock, 'id', ['description' => 'Stock update due to unbin.']);
 
             DB::commit();
 
@@ -3395,6 +3612,7 @@ class GateIn2InventoryController extends Controller
         // dd($request->all());
         DB::beginTransaction();
         try {
+            $operationId = Str::uuid();
             if (!$request->has('stock_type')) {
                 throw new UserDisplayableException('Stock type required');
             }
@@ -3403,8 +3621,8 @@ class GateIn2InventoryController extends Controller
                 throw new UserDisplayableException('Stock information required');
             }
 
-            if (!auth()->user()->hasPermissionTo('Sync As Zero') || !auth()->user()->hasRole('Super Admin')) {
-                if (!$request->has('rolls') || gettype($request->rolls) != 'array' || count($request->rolls) == 0) {
+            if (!$request->has('rolls') || gettype($request->rolls) != 'array' || count($request->rolls) == 0) {
+                if (!auth()->user()->hasPermissionTo('Sync As Zero') || !auth()->user()->hasRole('Super Admin')) {
                     throw new UserDisplayableException('Roll information required');
                 }
             }
@@ -3463,7 +3681,11 @@ class GateIn2InventoryController extends Controller
                 'updated_at' => Carbon::now(),
             ]);
 
+            $initialData = DB::table('mbm_store_inventory.st_stocks')->where('id', $request->stock_id)->get()->keyBy('id');
             DB::table('mbm_store_inventory.st_stocks')->where('id', $request->stock_id)->update($data);
+            $mutateData = DB::table('mbm_store_inventory.st_stocks')->where('id', $request->stock_id)->get()->keyBy('id');
+
+            TableActivityLog::createLog($operationId, StStocks::class, 'Stock', 'Roll', $mutateData, $initialData, 'id', ['description' => 'Stock updated by Sync Operation.']);
 
             DB::commit();
 
@@ -3497,9 +3719,9 @@ class GateIn2InventoryController extends Controller
                 ->whereIn("si.roll", $rolls)->update(['roll_stage' => 4]);
 
             $mutateRollsInfos = DB::table("mbm_store_inventory.st_inventory")->select("*")->whereIn('roll', $rolls)->get()->keyBy('id');
-
-            TableActivityLog::createLog($operationId, StInventory::class, 'Inventory', 'Roll', $mutateRollsInfos, $initialRollsInfos, ['description' => 'Roll Rejection from leftover']);
-
+        
+            TableActivityLog::createLog($operationId, StInventory::class, 'Inventory', 'Roll', $mutateRollsInfos, $initialRollsInfos, 'roll', ['description' => 'Roll Rejection from leftover']);
+    
             $inserts = [];
             collect($rollInfos)->map(function ($roll) use (&$inserts) {
                 // creating an array to store history

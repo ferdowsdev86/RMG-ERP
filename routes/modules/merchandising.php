@@ -472,6 +472,7 @@ Route::group(['prefix' => 'merch/setup', 'namespace' => 'Merch\Setup'], function
 
     //Materials Color
     Route::get('color', 'MaterialController@color');
+    Route::get('color-index', 'MaterialController@indexColor');
     Route::post('colorstore', 'MaterialController@colorStore');
     Route::get('colordelete/{clr_id}', 'MaterialController@colorDelete');
     Route::get('coloredit/{clr_id}', 'MaterialController@colorEdit');
@@ -909,8 +910,10 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
 */
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::group([ 'namespace' => 'Foc'], function () {
+        Route::get('/foc-tracking-old', 'FocTrackingController@index_old');
         Route::resource('/foc-tracking', 'FocTrackingController');
         Route::get('/foc-tracking-data', 'FocTrackingController@dataIndex');
+        Route::get('/foc-tracking-data-lists','FocTrackingController@dataTable');
         Route::get('/foc-tracking-data-list', 'FocTrackingController@dataList');
         Route::get('/foc-tracking-get-style', 'FocTrackingController@get_style');
         Route::get('/foc-tracking-get-article', 'FocTrackingController@get_article');

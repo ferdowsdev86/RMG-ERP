@@ -175,7 +175,7 @@
                                         <div class="col-md-4">
                                             <label class="custom-input-label"><strong>Opening Balance</strong></label>
                                             <div class="input-group input-group-md d-">
-                                                <input type="number" step="0.01" name="opening_balance[]" value="{{ old('opening_balance', $account->opening_balance) }}" class="form-control text-right rounded">
+                                                <input type="number" step="0.01" name="opening_balance[]" class="form-control text-right rounded">
                                             </div>
                                         </div>
                                         <div class="col-md-4">

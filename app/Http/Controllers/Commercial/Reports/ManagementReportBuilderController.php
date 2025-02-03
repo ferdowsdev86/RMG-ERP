@@ -3849,7 +3849,7 @@ class ManagementReportBuilderController extends Controller
                     WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN 0
                     ELSE mb.ageing END) as buyer_ageing,
                     DATE_ADD(x.po_ex_fty,INTERVAL (DATEDIFF(CURDATE(),x.po_ex_fty) + IFNULL(mb.ageing,0)) DAY) as expected_dt,
-                    DATE_ADD(e.ex_factory_date,INTERVAL (DATEDIFF(CURDATE(),x.po_ex_fty) + IFNULL(mb.ageing,0)) DAY) as invoice_expected_dt,
+                    DATE_ADD(e.ex_factory_date,INTERVAL (DATEDIFF(CURDATE(),e.ex_factory_date) + IFNULL(mb.ageing,0)) DAY) as invoice_expected_dt,
                     (CASE
                     WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN x.po_ex_fty
                     WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name IN  ('Turkey','Pakistan','Brazil','BRASIL','Egypt','Lebanon','Monaco','China','Algeria',
@@ -4155,19 +4155,22 @@ class ManagementReportBuilderController extends Controller
 
             if(collect($q)->where('export_master_id','>',0)->unique('export_master_id')->count() > 0 && count($q) > 1)
             {
+                // dd(collect($q)->where('export_master_id','>',0)->unique('export_master_id'));
                 $invoice = collect($q)->where('export_master_id','>',0)->unique('export_master_id')->sortByDesc('inv_qty')->first() ?? null;
                 if($invoice)
                 {
-                    $po_data->bl_expected_dt = collect($q)->where('export_master_id','>',0)->unique('export_master_id')->whereBetween('bl_expected_dt',[$from_date,$to_date])->first()->bl_expected_dt ?? $invoice->bl_expected_dt;
-                    $po_data->invoice_expected_dt = collect($q)->where('export_master_id','>',0)->unique('export_master_id')->whereBetween('invoice_expected_dt',[$from_date,$to_date])->first()->invoice_expected_dt ?? $invoice->invoice_expected_dt;
+                    $po_data->bl_expected_dt = collect($q)->where('export_master_id','>',0)->unique('export_master_id')->whereBetween('bl_expected_dt',[$from_date,$to_date])->whereNull('rdt')->sortBy('bl_expected_dt')->first()->bl_expected_dt ?? $invoice->bl_expected_dt;
+                    // dd($po_data->bl_expected_dt);
+                    $po_data->invoice_expected_dt = collect($q)->where('export_master_id','>',0)->unique('export_master_id')->whereBetween('invoice_expected_dt',[$from_date,$to_date])->whereNull('rdt')->sortBy('invoice_expected_dt')->first()->invoice_expected_dt ?? $invoice->invoice_expected_dt;
                     $po_data->selling_fob = $invoice->unit_price;
                     $po_data->po_qty = $q->where('export_master_id','>',0)->unique('export_master_id')->sum('inv_qty');
                     $po_data->expected_dt = $invoice->expected_dt;
-                    $po_data->invoice_ex_fty = collect($q)->where('export_master_id','>',0)->unique('export_master_id')->whereBetween('invoice_expected_dt',[$from_date,$to_date])->first()->ex_factory_date ?? $invoice->ex_factory_date;
-                    $po_data->bl_date = collect($q)->where('export_master_id','>',0)->unique('export_master_id')->whereBetween('bl_expected_dt',[$from_date,$to_date])->first()->bl_date ?? $invoice->bl_date;
-                    $po_data->rdt = collect($q)->where('export_master_id','>',0)->unique('export_master_id')->whereBetween('bl_expected_dt',[$from_date,$to_date])->first()->rdt ?? $invoice->rdt;
-                    $po_data->rim_value = collect($q)->where('export_master_id','>',0)->unique('export_master_id')->whereBetween('bl_expected_dt',[$from_date,$to_date])->first()->rim_value ?? $invoice->rim_value;
+                    $po_data->invoice_ex_fty = collect($q)->where('export_master_id','>',0)->unique('export_master_id')->whereBetween('invoice_expected_dt',[$from_date,$to_date])->whereNull('rdt')->sortBy('invoice_expected_dt')->first()->ex_factory_date ?? $invoice->ex_factory_date;
+                    $po_data->bl_date = collect($q)->where('export_master_id','>',0)->unique('export_master_id')->whereBetween('bl_expected_dt',[$from_date,$to_date])->whereNull('rdt')->sortBy('bl_expected_dt')->first()->bl_date ?? $invoice->bl_date;
+                    $po_data->rdt = collect($q)->where('export_master_id','>',0)->unique('export_master_id')->whereBetween('bl_expected_dt',[$from_date,$to_date])->whereNull('rdt')->sortBy('bl_expected_dt')->first()->rdt ?? $invoice->rdt;
+                    $po_data->rim_value = collect($q)->where('export_master_id','>',0)->unique('export_master_id')->whereBetween('bl_expected_dt',[$from_date,$to_date])->whereNull('rdt')->sortBy('bl_expected_dt')->sum('rim_value') ?? $invoice->rim_value;
                 }
+                // dd($po_data);
                 $dad_invoice = collect($q)->where('export_master_id','>',0)->unique('export_master_id')->where('dad_status',1)->count();
                 if($dad_invoice == count($q))
                 {
@@ -4181,6 +4184,7 @@ class ManagementReportBuilderController extends Controller
                 }
                 $po_data->invoice_no = implode(', ',$q->pluck('invoice_no')->unique()->all());
             }else{
+                // dd(2);
                 $po_data->bl_expected_dt = $po->bl_expected_dt;
                 $po_data->invoice_expected_dt = $po->invoice_expected_dt;
                 $po_data->invoice_ex_fty = $po->ex_factory_date;
@@ -4269,7 +4273,7 @@ class ManagementReportBuilderController extends Controller
             return $po_data;
         })->sortBy('sorting_no')->values();
 
-        // dd($data['master_data']->where('export_status',3));
+        // dd($data['master_data']);
 
         // dd(collect($data['master_data'])->where('po_no','300104717141'));
         // $data['po_ex_factory_data'] = collect($po_exfactory_data)->whereNotIn('po_id',collect($data['master_data'])->pluck('po_id')->all());
@@ -4393,6 +4397,9 @@ class ManagementReportBuilderController extends Controller
         $blQty = $blPo->sum('po_qty');
 
         $blCurrentData = collect($blPo)->whereNull('rdt')->where('sample_courier_document','<>',1);
+        // dd($blCurrentData->sortBy('po_id')->map(function($q){
+        //     return $q->po_id.'_'.$q->bl_expected_dt.'_'.$q->po_qty;
+        // })->all());
         // $blCurrentData = collect($blPo)->whereNotBetween('rdt', [$from_date,$to_date]);
 
         $blStageQty = $blCurrentData->sum('po_qty')??0;

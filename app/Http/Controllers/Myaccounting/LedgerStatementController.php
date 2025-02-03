@@ -24,10 +24,59 @@ use App\Models\PmsModels\Accounts\CostCentre;
 use Illuminate\Support\Facades\Auth;
 use App\Models\PmsModels\CoaOb;
 
-class LedgerStatementController extends Controller
-{
+class LedgerStatementController extends Controller{
     public function search(Request $request){
         return getAllGroupAndLedgers2($request->term);
+    }
+
+    public function dailyTransactionDetails($date){
+        $qry = Entry::with([
+            'unit',
+            'items',
+            'items.costCentre',
+            'items.chartOfAccount'
+        ])
+        ->select(
+            'date',
+            'code',
+            'debit',
+            'credit',
+            'notes',
+            'id',
+            'unit_id'
+        )
+        ->whereDate('date', $date)
+        ->get();
+        $total = collect($qry);
+        $data['dr'] = number_format($total->sum('debit'));
+        $data['cr'] = number_format($total->sum('credit'));
+        $data['qry'] = $qry;
+        $data['date'] = $date;
+        return $data;
+    }
+
+    public function dailyTransactionSummary(){
+        $lgr   = request()->has('lgr') ? request()->lgr : '';
+        $fdt   = request()->has('fdt') ? request()->fdt : '';
+        $tdt   = request()->has('tdt') ? request()->tdt : '';
+        $unit  = request()->has('unit') ? request()->unit : '';
+        if($fdt && $tdt){
+            $qry = Entry::select(
+                'date',
+                DB::raw('sum(debit) as dr'),
+                DB::raw('sum(credit) as cr')
+            )
+            ->whereBetween('date', [$fdt, $tdt])
+            ->groupBy('date')
+            ->get();            
+            $total = collect($qry);
+            $data['dr'] = number_format($total->sum('dr'));
+            $data['cr'] = number_format($total->sum('cr'));
+            $data['qry'] = $qry;
+            return $data;
+        }
+
+        return view('accounting.backend.pages.reports.daily-trasaction-summary');
     }
 
     public function get_cost_centers(Request $e){

@@ -381,7 +381,7 @@ export default {
     methods: {
         numberFormat(value)
         {
-            return new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(value);
+            return new Intl.NumberFormat('en-US',{ minimumFractionDigits: 2 }).format(value);
         },
         amendListData(){
             this.loader = true;

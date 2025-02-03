@@ -29,10 +29,10 @@ class MaterialController extends Controller
     {
         return view('merch.setup.colors');
     }
-    
+
     public function itemForm()
     {
-        $groups = AccountGroup::where('code',10201)->get();
+        $groups = AccountGroup::where('code', 10201)->get();
         $categoryList = MainCategory::get();
         $cat_list = MainCategory::pluck('mcat_name', 'mcat_id');
         $itemList = DB::table('mr_cat_item AS mi')
@@ -50,7 +50,7 @@ class MaterialController extends Controller
         $buyerList = Buyer::pluck("b_name", "b_id");
         $accounts = chartOfAccountsOptions(!$groups->isEmpty() ? $groups : [], 0, 2, getAllGroupAndLedgers());
 
-        return view('merch.setup.item', compact('categoryList', 'cat_list', 'itemList', 'uom', 'buyerList','accounts'));
+        return view('merch.setup.item', compact('categoryList', 'cat_list', 'itemList', 'uom', 'buyerList', 'accounts'));
     }
 
     public function itemData(Request $request)
@@ -113,8 +113,15 @@ class MaterialController extends Controller
                 return '<div class="btn-group"><a type="button" class="btn btn-sm btn-primary generate-drawer text-white" title="Update" data-url="' . url('merch/setup/item_edit_ajax/' . $data->id) . '" data-headline="' . $data->item_name . '"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
             </div>';
             })
-            ->rawColumns(['DT_RowIndex', 'main_category', 'sub_category'
-                , 'item_name', 'uom', 'depends', 'action'])
+            ->rawColumns([
+                'DT_RowIndex',
+                'main_category',
+                'sub_category',
+                'item_name',
+                'uom',
+                'depends',
+                'action'
+            ])
             ->make(true);
     }
 
@@ -139,7 +146,6 @@ class MaterialController extends Controller
         }
         //dd($data);
         return $data;
-
     }
 
     public function itemStore(Request $request)
@@ -213,7 +219,6 @@ class MaterialController extends Controller
                 ->with('success', " Saved Successfully!!");
             // return view('my_view')->withErrors(['Duplicate Record.']);
         }
-
     }
 
     public function itemStoreAjax(Request $request)
@@ -333,7 +338,6 @@ class MaterialController extends Controller
 
         return back()
             ->with('success', "Material Category Saved Successfully!!");
-
     }
 
     public function itemEdit($id)
@@ -369,7 +373,7 @@ class MaterialController extends Controller
         $maincategory = MainCategory::get();
         $item = McatItem::where('id', $id)->first();
         $cat_list = MainCategory::pluck('mcat_name', 'mcat_id');
-        $groups = AccountGroup::where('code',10201)->get();
+        $groups = AccountGroup::where('code', 10201)->get();
         $accounts = chartOfAccountsOptions(!$groups->isEmpty() ? $groups : [], 0, 2, getAllGroupAndLedgers());
         $mitem = DB::table('mr_cat_item as m')
             ->Select(
@@ -392,7 +396,7 @@ class MaterialController extends Controller
             Cache::forget('item_category_by_id');
         }
         Cache::forget('item_by_id');
-        return view('merch/setup/item_edit_drawer', compact('id','uomThis', 'uom', 'maincategory', 'item', 'cat_list', 'mitem', 'buyerList','accounts'));
+        return view('merch/setup/item_edit_drawer', compact('id', 'uomThis', 'uom', 'maincategory', 'item', 'cat_list', 'mitem', 'buyerList', 'accounts'));
     }
 
     public function itemUpdate(Request $request)
@@ -524,7 +528,6 @@ class MaterialController extends Controller
             toastr()->error($bug);
             return back();
         }
-
     }
 
     /// Product Size  Delete
@@ -575,25 +578,33 @@ class MaterialController extends Controller
     {
         $color = MaterialColor::with('attached_files')->orderBy('clr_id', 'desc')->get();
         $tape_color = MrTapeColor::pluck('tape_color', 'id');
-        $article = Article::whereNotNull('art_name')->pluck('art_name','id');
-        return view('merch.setup.color', compact('color', 'tape_color','article'));
+        $article = Article::whereNotNull('art_name')->pluck('art_name', 'id');
+        return view('merch.setup.color', compact('color', 'tape_color', 'article'));
+    }
+    public function indexColor()
+    {
+        $data['color'] = MaterialColor::with('attached_files')->orderBy('clr_id', 'desc')->get();
+        $data['tape_color'] = MrTapeColor::select('tape_color', 'id')->get()->toArray();
+        $data['article'] = Article::whereNotNull('art_name')->select('art_name', 'id')->get()->toArray();
+        return response()->json($data);
     }
 
-    public function colorData(Request $request)
-    {  
+    public function colorDataOld(Request $request)
+    {
+        $colors = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
+        // dd($colors);
         $query = DB::table("mr_material_color as mmc")
-            ->select("mmc.*","mmca.*")
-            ->leftJoin('mr_mat_color_attach as mmca','mmc.clr_id','mmca.clr_id')
-            ->when($request->filled('search'), function ($q) use ($request) {
+            ->select("mmc.*", "mmc.clr_id as id", "mmca.*")
+            ->leftJoin('mr_mat_color_attach as mmca', 'mmc.clr_id', 'mmca.clr_id')
+            ->when($request->filled('search'), function ($q) use ($request, $colors) {
                 $value = $request->search;
-                $colors = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
                 $filteredColors = $colors->filter(function ($clr_name) use ($value) {
                     return stripos($clr_name, $value) !== false;
                 })->keys()->toArray();
-                
+
                 $q->WhereIn('mmc.clr_id', $filteredColors);
             })
-            ->when($request->filled('filter'), function ($q) use ($request) {
+            ->when($request->filled('filter'), function ($q) use ($request, $colors) {
                 $filter = json_decode($request->filter, true);
                 if ($filter) {
                     foreach ($filter as $name => $value) {
@@ -601,7 +612,6 @@ class MaterialController extends Controller
                         if (!empty($value)) {
                             switch ($name) {
                                 case 'clr_name':
-                                    $colors = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
                                     $filteredColors = $colors->filter(function ($cnt_name) use ($value) {
                                         return stripos($cnt_name, $value) !== false;
                                     })->keys()->toArray();
@@ -613,8 +623,11 @@ class MaterialController extends Controller
                             }
                         }
                     }
-                }                
-            });                    
+                }
+            })
+            ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+                $q->orderByDesc('mmc.clr_id');
+            });
 
         $perPage = $request->filled('per_page') ? $request->per_page : 20;
 
@@ -628,78 +641,142 @@ class MaterialController extends Controller
 
         return new QueryBuilderBaseDataTableCollection($results);
     }
+    public function colorData(Request $request)
+    {
+        $query = DB::table("mr_material_color as mmc")
+            ->select(
+                "mmc.clr_name",
+                "mmc.clr_code",
+                "mmc.clr_addt_name",
+                "mmc.tape_clr_id",
+                "mmc.article",
+                "mmc.clr_id as id",
+                "mtc.tape_color",
+                "ma.art_name",
+                "mmca.*"
+            )
+            ->leftJoin('mr_tape_color as mtc', 'mmc.tape_clr_id', 'mtc.id')
+            ->leftJoin('mr_article as ma', 'mmc.article', 'ma.id')
+            ->leftJoin('mr_mat_color_attach as mmca', 'mmc.clr_id', 'mmca.clr_id')
+
+            // Search functionality
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $searchValue = "%{$request->search}%";
+                $q->where(function ($q) use ($searchValue) {
+                    $q->where('mmc.clr_name', 'like', $searchValue)
+                        ->orWhere('mmc.clr_code', 'like', $searchValue)
+                        ->orWhere('mmc.clr_addt_name', 'like', $searchValue)
+                        ->orWhere('mtc.tape_color', 'like', $searchValue)
+                        ->orWhere('ma.art_name', 'like', $searchValue);
+                });
+            })
+
+            // Order functionality (if provided)
+            ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+                $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+            })
+
+            // Default ordering by 'id' descending
+            ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) {
+                $q->orderByDesc('mmc.clr_id');
+            });
+
+
+        if ($request->per_page == 'All' && $query->count() > 0) {
+            $per_page = $query->count();
+        } else if ($request->per_page == 'All' && $query->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $request->per_page;
+        }
+
+        $results = $query->paginate($per_page);
+
+
+        return new QueryBuilderBaseDataTableCollection($results);
+    }
+
 
     /// Color Store
     public function colorStore(Request $request)
     {
 
-        $validator = Validator::make($request->all(), [
-            'march_color' => 'required|max:50|unique:mr_material_color,clr_name'
-        ]);
+        if ($request->id) {
+            $data = $this->colorUpdate($request);
+            $statusCode = $data['statusCode'];
+            $status =   $data['status'];
+            $message =  $data['message'];
+        } else {
 
-        if ($validator->fails()) {
-            foreach ($validator->errors()->all() as $message) {
-                toastr()->error($message);
+            $validator = Validator::make($request->all(), [
+                'march_color' => 'required|max:50|unique:mr_material_color,clr_name'
+            ]);
+
+
+            if ($validator->fails()) {
+                foreach ($validator->errors()->all() as $message) {
+                    toastr()->error($message);
+                }
+                return back();
             }
-            return back();
-        }
-        $input = $request->all();
-        DB::beginTransaction();
-        try {
-            $data = new MaterialColor();
-            $data->clr_name = $this->quoteReplaceHtmlEntry($request->march_color);
-            $data->clr_code = $this->quoteReplaceHtmlEntry($request->march_color_code);
-            $data->clr_addt_name = $this->quoteReplaceHtmlEntry($request->march_additional_name);
-            $data->article = $this->quoteReplaceHtmlEntry($request->art_name);
-            $data->tape_clr_id = $this->quoteReplaceHtmlEntry($request->tape_color);
-            $data->created_by = auth()->user()->id;
-            $data->save();
+            DB::beginTransaction();
+            $status = 'error';
+            try {
 
-            $last_id = $data->id;
+                $data = new MaterialColor();
+                $data->clr_name = $this->quoteReplaceHtmlEntry($request->march_color);
+                $data->clr_code = $this->quoteReplaceHtmlEntry($request->march_color_code);
+                $data->clr_addt_name = $this->quoteReplaceHtmlEntry($request->march_additional_name);
+                $data->article = $this->quoteReplaceHtmlEntry($request->art_name);
+                $data->tape_clr_id = $this->quoteReplaceHtmlEntry($request->tape_color);
+                $data->created_by = auth()->user()->id;
 
-            $this->logFileWrite("Material Color Saved", $last_id);
+                $data->save();
 
-            if (isset($request->march_file) && !empty($request->march_file)) {
+                $last_id = $data->id;
 
-                if (sizeof($request->march_file) > 0) {
-                    for ($i = 0; $i < sizeof($request->march_file); $i++) {
-                        ///File upload///
-                        $march_file = null;
-                        if ($request->hasFile('march_file.' . $i)) {
+                $this->logFileWrite("Material Color Saved", $last_id);
 
-                            $file = $request->file('march_file.' . $i);
+                if (isset($request->march_file) && !empty($request->march_file)) {
+                    if (sizeof($request->march_file) > 0) {
+                        for ($i = 0; $i < sizeof($request->march_file); $i++) {
+                            ///File upload///
+                            $march_file = null;
+                            if ($request->hasFile('march_file.' . $i)) {
 
-                            $filename = uniqid() . '.' . $file->getClientOriginalExtension();
-                            $dir = '/assets/files/materialcolor/';
-                            $file->move(public_path($dir), $filename);
-                            $march_file = $dir . $filename;
-                            MaterialColorAttach::insert([
-                                'clr_id' => $last_id,
-                                'col_attach_url' => $march_file
-                            ]);
+                                $file = $request->file('march_file.' . $i);
+                                $filename = uniqid() . '.' . $file->getClientOriginalExtension();
+                                $dir = '/assets/files/materialcolor/';
+                                $file->move(public_path($dir), $filename);
+                                $march_file = $dir . $filename;
+                                MaterialColorAttach::insert([
+                                    'clr_id' => $last_id,
+                                    'col_attach_url' => $march_file
+                                ]);
+                            }
                         }
                     }
-
                 }
-            }
 
-            toastr()->success("Material Color Saved Successfully!!");
+                if (Cache::has('material_color_by_id')) {
+                    Cache::forget('material_color_by_id');
+                }
+                if (Cache::has('unique_material_color_by_id')) {
+                    Cache::forget('unique_material_color_by_id');
+                }
 
-            if (Cache::has('material_color_by_id')) {
-                Cache::forget('material_color_by_id');
+                DB::commit();
+                $statusCode = 201;
+                $status = 'success';
+                $message = 'Data saved successfully';
+            } catch (\Exception $e) {
+                DB::rollback();
+                $status = 'error';
+                $statusCode = 400;
+                $message = $e->getMessage();
             }
-            if (Cache::has('unique_material_color_by_id')) {
-                Cache::forget('unique_material_color_by_id');
-            }
-
-            DB::commit();
-            return back();
-        } catch (\Exception $e) {
-            DB::rollback();
-            $bug = $e->getMessage();
-            toastr()->error($bug);
-            return back();
         }
+        return response()->json(['status' => $status, 'message' => $message], $statusCode);
     }
 
     /// Color Delete
@@ -738,76 +815,90 @@ class MaterialController extends Controller
         $filesearch = MaterialColorAttach::where('clr_id', $id)->first();
         $colorfile = MaterialColorAttach::where('clr_id', $id)->get();
         return view('merch/setup/color_edit', compact('color', 'colorfile', 'filesearch'));
-
     }
 
     public function colorUpdate(Request $request)
     {
-//    	dd(Rule::unique('users'));
+        //    	dd(Rule::unique('users'));
 
         #-----------------------------------------------------------#
 
         $validator = Validator::make($request->all(), [
             'march_color' => 'required|max:50'
         ]);
-        if ($validator->fails()) {
-            return back()
-                ->withInput()
-                ->with('error', "Incorrect Input!");
-        } else {
+        DB::beginTransaction();
+        $status = 'error';
+        try {
+            if ($validator->fails()) {
+                $status = 'error';
+                $statusCode = 400;
+                $message = 'Incorrect Input!';;
 
-            $color = MaterialColor::where('clr_id', $request->color_id)->update([
-                'clr_name' => $this->quoteReplaceHtmlEntry($request->march_color),
-                'clr_code' => $this->quoteReplaceHtmlEntry($request->march_color_code),
+                // back()
+                //     ->withInput()
+                //     ->with('error', "Incorrect Input!");
+            } else {
 
-            ]);
+                $datas = [
+                    'clr_name' => $this->quoteReplaceHtmlEntry($request->march_color),
+                    'clr_code' => $this->quoteReplaceHtmlEntry($request->march_color_code),
+                    'clr_addt_name' => $this->quoteReplaceHtmlEntry($request->march_additional_name),
+                    'article' => $this->quoteReplaceHtmlEntry($request->art_name),
+                    'tape_clr_id' => $this->quoteReplaceHtmlEntry($request->tape_color),
+                    'updated_by' => auth()->user()->id,
+                ];
+                $color = MaterialColor::where('clr_id', $request->id)->update($datas);
 
-            //
-            //if($request->march_file[0] != null)
-            //{
-            //dd($request->all());
-            $colorfile = MaterialColorAttach::where('clr_id', $request->color_id)->delete();
+                if ($request->march_file != "") {
+                    $dir = '/assets/files/materialcolor/';
+                    $colorfile = MaterialColorAttach::where('clr_id', $request->color_id)->delete();
+                    for ($i = 0; $i < sizeof($request->march_file); $i++) {
 
-            //File upload///
-            $dir = '/assets/files/materialcolor/';
-            if ($request->march_file != "") {
-                for ($i = 0; $i < sizeof($request->march_file); $i++) {
+                        //dd($request->all());
+                        $march_file = null;
+                        if (!empty($request->march_file[$i])) {
 
-                    //dd($request->all());
-                    $march_file = null;
-                    if (!empty($request->march_file[$i])) {
+                            $path = $request->march_file[$i];
+                            if (substr($path, 0, 14) == '/assets/files/') {
+                                $march_file = $path;
+                            } else {
+                                $filename1 = uniqid() . '.' . $path->getClientOriginalExtension();
 
-                        $path = $request->march_file[$i];
-                        if (substr($path, 0, 14) == '/assets/files/') {
-                            $march_file = $path;
-                        } else {
-                            $filename1 = uniqid() . '.' . $path->getClientOriginalExtension();
-
-                            $path->move(public_path($dir), $filename1);
-                            $march_file = $dir . $filename1;
+                                $path->move(public_path($dir), $filename1);
+                                $march_file = $dir . $filename1;
+                            }
                         }
 
+                        ///File Url Store //////////
+
+                        MaterialColorAttach::insert([
+                            'clr_id' => $request->color_id,
+                            'col_attach_url' => $march_file
+                        ]);
                     }
-
-                    ///File Url Store //////////
-
-                    MaterialColorAttach::insert([
-                        'clr_id' => $request->color_id,
-                        'col_attach_url' => $march_file
-                    ]);
                 }
-            }
-            //Log Entry
-            $this->logFileWrite("Material Color Updated", $request->color_id);
-            Cache::forget('material_color_by_id');
-            if (Cache::has('unique_material_color_by_id')) {
-                Cache::forget('unique_material_color_by_id');
-            }
-            return back()
-                ->with('success', "Material Color Successfully Updated!!");
-        }
+                //Log Entry
+                $this->logFileWrite("Material Color Updated", $request->color_id);
+                Cache::forget('material_color_by_id');
+                if (Cache::has('unique_material_color_by_id')) {
+                    Cache::forget('unique_material_color_by_id');
+                }
 
-        //return redirect('merch/setup/infoBrand');
+                $statusCode = 200;
+                $status = 'success';
+                $message = 'Data saved successfully';;
+            }
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollback();
+            // $bug = $e->getMessage();
+            // toastr()->error($bug);
+            // return back();
+            $status = 'error';
+            $statusCode = 400;
+            $message = $e->getMessage();
+        }
+        return ['status' => $status, 'message' => $message, 'statusCode' => $statusCode];
     }
 
 
@@ -862,7 +953,6 @@ class MaterialController extends Controller
             }
             return back()
                 ->with('success', " Saved Successfully!!");
-
         } catch (\Exception $e) {
             $bug = $e->getMessage();
             return $bug;
@@ -877,7 +967,7 @@ class MaterialController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()->all()],400);
+            return response()->json(['errors' => $validator->errors()->all()], 400);
         }
         $data['type'] = 'error';
         $id = $this->quoteReplaceHtmlEntry($input['clr_id']);
@@ -907,6 +997,4 @@ class MaterialController extends Controller
             return $data;
         }
     }
-
-
 }

@@ -4264,7 +4264,7 @@ class ManagementReportBuilderController extends Controller
                     {
                         $po_data->export_status = 3;//Short Qty
                         $po_data->short_qty = (int)$po_data->qty - (int)$po_data->po_qty;
-                        // $po_data->po_value = number_format($po_data->short_qty*$po_data->selling_fob,2,'.','');
+                        $po_data->po_value = number_format($po_data->short_qty*$po_data->selling_fob,2,'.','');
                     }
                 }
             }
@@ -4285,23 +4285,21 @@ class ManagementReportBuilderController extends Controller
         $noExportQty = collect($data['master_data'])->whereNull('invoice_ex_fty')->sum('qty')??0;
 
         $remainingPoData = collect($data['master_data'])->where('sample_courier_document','<>',1)->whereIn('export_status',[2,3])->where('qty','>',0)
-        ->whereBetween('expected_dt',[$from_date,$to_date]);
+        ->whereBetween('expected_dt',[$from_date,$to_date])->map(function($q){
+            $q->short_qty = ($q->qty - $q->po_qty) > 0 && $q->po_qty > 0 ? ($q->qty - $q->po_qty) : 0;
+            if($q->short_qty > 0)
+            {
+                $q->po_value = number_format($q->short_qty*$q->selling_fob,2,'.','');
+                $q->qty = $q->short_qty;
+                $q->bg = '#fffacc';
+            }
 
-        // ->map(function($q){
-        //     $q->short_qty = ($q->qty - $q->po_qty) > 0 && $q->po_qty > 0 ? ($q->qty - $q->po_qty) : 0;
-        //     if($q->short_qty > 0)
-        //     {
-        //         // $q->po_value = number_format($q->short_qty*$q->selling_fob,2,'.','');
-        //         $q->qty = $q->short_qty;
-        //         $q->bg = '#fffacc';
-        //     }
-
-        //     if($q->export_status == 3 && $q->duration >= 15)
-        //     {
-        //         return null;
-        //     }
-        //     return $q;
-        // })->filter()->values();
+            if($q->export_status == 3 && $q->duration >= 15)
+            {
+                return null;
+            }
+            return $q;
+        })->filter()->values();
 
         $sampleCourierPoData = collect($data['master_data'])->where('sample_courier_document',1)->whereBetween('expected_dt',[$from_date,$to_date]);
 

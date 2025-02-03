@@ -17,7 +17,7 @@
         </div>
 
         @include('inc/message')
-        <daily-transaction-summary>
+        <daily-transaction-summary :attributes="{{ json_encode($data) }}">
     </div>
 </div>
 @endsection

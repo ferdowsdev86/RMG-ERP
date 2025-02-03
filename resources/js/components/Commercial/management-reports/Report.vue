@@ -1703,7 +1703,7 @@
                                                 </td>
                                                 <td class="text-right">
                                                     <button @click="outsideMonthDataModal = true" type="button"
-                                                    class="btn btn-sm btn-outline-success hidden-print">Outside Month Details</button>
+                                                    class="btn btn-sm btn-outline-success hidden-print">Receivable Pre/Post Month</button>
                                                 </td>
                                             </tr>
                                         </tbody>
@@ -2636,7 +2636,7 @@
                                                             <td style="text-align:right;font-size:11px;">${{ po.selling_fob }}</td>
                                                             <td style="text-align:right;font-size:11px;"> ${{ parseFloat(po.value).toLocaleString('en-US') }}</td>
                                                             <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.po_ex_fty }}</td>
-                                                            <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.invoice_ex_fty }}</td>
+                                                            <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.ex_factory_date }}</td>
                                                             <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_date }}</td>
                                                             <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_expected_dt }}</td>
                                                             <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>
@@ -4101,10 +4101,16 @@ export default {
                 });
 
                 const rim_outside_invoices = Object.values(this.resultData.details_data.received_rim_stage_data)
-                .map(inv => inv.po_data[0]) // Only take the first item
-                .filter(po => po && po.bl_expected_dt) // Ensure it exists
-                .map(po => new Date(po.bl_expected_dt))
-                .filter(blExpectedDt => blExpectedDt < fromDate || blExpectedDt > toDate);
+                        .flatMap(inv => inv.po_data.slice(0, 1)) // Extract the first PO from each `inv.po_data`
+                        .filter(po => po?.bl_expected_dt) // Ensure `bl_expected_dt` exists
+                        .filter(po => {
+                            const bl_expected_dt = new Date(po.bl_expected_dt);
+                            return !isNaN(bl_expected_dt) && (bl_expected_dt < fromDate || bl_expected_dt > toDate);
+                        });
+
+                // Object.values(this.resultData.details_data.received_rim_stage_data)
+                // .map(inv => inv.po_data[0]) // Only take the first item
+
 
                 return {
                     shipment_failed,

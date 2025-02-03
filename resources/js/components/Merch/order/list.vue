@@ -186,7 +186,7 @@
                                         <div class="row">
                                             <div class="col text-left pa-7">
                                                 <a @click="addNewBucket('new')" type="button" class="btn btn-sm btn-outline-primary"> <i class="fa fa-plus"></i> Add New Order</a>
-                                                <a @click="addNewBucket('existing')" type="button" class="btn btn-sm btn-outline-success"> <i class="fa fa-plus"></i> Add Existing Order</a>
+                                                <!-- <a @click="addNewBucket('existing')" type="button" class="btn btn-sm btn-outline-success"> <i class="fa fa-plus"></i> Add Existing Order</a> -->
                                                 &nbsp; &nbsp; <a class="text-primary">Remaining Liability : {{ remainingLiability > 0?remainingLiability:0 }}</a>
                                                 &nbsp; &nbsp;
                                                 <a class="text-red">Adjust Liability: {{ parseInt(adjustLiability) }}</a>

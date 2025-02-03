@@ -124,7 +124,7 @@
                             <p > <strong id="dearStatus2">
                                 {{ $inc->employee->as_gender == 'Male'?'জনাব,':'জনাবা,' }}
                             </strong></p>
-                            @if(date('Y-m', strtotime($inc->effective_date)) >= date('Y-m', strtotime('2024-12-01')))
+                            @if($inc->increment_type == 2 && date('Y-m', strtotime($inc->effective_date)) >= date('Y-m', strtotime('2024-12-01')))
                             @php
                                 $incAmt = $inc->increment_amount??0;
                                 $preBase = $inc->current_salary-2450;

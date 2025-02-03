@@ -2440,7 +2440,7 @@
                                         <a style="float:left;" data-toggle="tooltip" data-dismiss="modal" data-placement="top"
                                             title="" data-original-title="Back" class="view prev_btn"
                                             @click="outsideMonthDataModal=false;"><i class="las la-chevron-left"></i></a>
-                                        <h5 style="float:left;" id="modal-title-right" class="modal-title right-modal-title text-center">Outside Month Details</h5>
+                                        <h5 style="float:left;" id="modal-title-right" class="modal-title right-modal-title text-center">Receivable Pre/Post Month</h5>
 
                                     </div>
                                     <div class="col-md-4 text-right">
@@ -2478,8 +2478,11 @@
                                                             <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Price</th>
                                                             <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Value</th>
                                                             <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO Ex-Fty Date</th>
+                                                            <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Act. Ex-Fty Date</th>
                                                             <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Current Expected Date</th>
                                                             <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Prev. Expected Date</th>
+                                                            <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Prev. Expected Month</th>
+                                                            <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Days<br><small>Due/Advanced</small></th>
                                                             <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Invoice No.</th>
                                                             <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Buyer Ageing</th>
                                                         </tr>
@@ -2504,8 +2507,11 @@
                                                             <td style="text-align:right;font-size:11px;">${{ po.selling_fob }}</td>
                                                             <td style="text-align:right;font-size:11px;">${{ parseFloat(po.po_value).toLocaleString('en-US') }}</td>
                                                             <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.po_ex_fty }}</td>
+                                                            <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.invoice_ex_fty }}</td>
                                                             <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.expected_dt || po.invoice_expected_dt }}</td>
                                                             <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.actual_invoice_expected_dt || po.actual_expected_dt }}</td>
+                                                            <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ expectedMonth(po.actual_invoice_expected_dt || po.actual_expected_dt) }}</td>
+                                                            <td class="text-center" style="text-align: center;font-size:11px;" :style="`color:${daysCalculation(po.expected_dt || po.invoice_expected_dt,po.actual_invoice_expected_dt || po.actual_expected_dt).bg}`">{{ daysCalculation(po.expected_dt || po.invoice_expected_dt,po.actual_invoice_expected_dt || po.actual_expected_dt).daysBetween }}</td>
                                                             <td class="text-center" style="text-align: center;font-size:11px;">{{ po.invoice_no }}</td>
                                                             <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
                                                         </tr>
@@ -2514,7 +2520,7 @@
                                                             <td style="text-align: right;"><b>{{ carryOutInvoiceList.shipment_failed.reduce((total,{qty}) => parseFloat(total)+parseFloat(qty),0) }}</b></td>
                                                             <td colspan="4"></td>
                                                             <td style="text-align: right;"><b>{{ carryOutInvoiceList.shipment_failed.reduce((total,{po_value}) => parseFloat(total)+parseFloat(po_value),0).toLocaleString('en-US') }}</b></td>
-                                                            <td colspan="5"></td>
+                                                            <td colspan="7"></td>
                                                         </tr>
                                                     </tbody>
                                                 </table>
@@ -2546,6 +2552,8 @@
                                                             <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">BL Date</th>
                                                             <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Current Expected Date</th>
                                                             <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Prev. Expected Date</th>
+                                                            <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Prev. Expected Month</th>
+                                                            <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Days<br><small>Due/Advanced</small></th>
                                                             <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Invoice No.</th>
                                                             <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Buyer Ageing</th>
                                                         </tr>
@@ -2573,6 +2581,8 @@
                                                             <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_date }}</td>
                                                             <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_expected_dt }}</td>
                                                             <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.invoice_expected_dt }}</td>
+                                                            <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ expectedMonth(po.invoice_expected_dt) }}</td>
+                                                            <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;" :style="`color:${daysCalculation(po.bl_expected_dt,po.invoice_expected_dt).bg}`">{{ daysCalculation(po.bl_expected_dt,po.invoice_expected_dt).daysBetween }}</td>
                                                             <td class="text-center" style="text-align: center;font-size:11px;">{{ po.invoice_no }}</td>
                                                             <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
                                                         </tr>
@@ -2581,7 +2591,7 @@
                                                             <td style="text-align: right;"><b>{{ carryOutInvoiceList.bl_outside_invoice.reduce((total,{po_qty}) => parseFloat(total)+parseFloat(po_qty),0) }}</b></td>
                                                             <td colspan="3"></td>
                                                             <td style="text-align: right;"><b>{{ carryOutInvoiceList.bl_outside_invoice.reduce((total,{value}) => parseFloat(total)+parseFloat(value),0).toLocaleString('en-US') }}</b></td>
-                                                            <td colspan="7"></td>
+                                                            <td colspan="9"></td>
                                                         </tr>
                                                     </tbody>
                                                 </table>
@@ -2611,7 +2621,9 @@
                                                             <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Act. Ex-Fty Date</th>
                                                             <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">BL Date</th>
                                                             <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Expected Date</th>
+                                                            <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Expected Month</th>
                                                             <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">RDT</th>
+                                                            <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Days<br><small>Due/Advanced</small></th>
                                                             <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Invoice No.</th>
                                                             <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Buyer Ageing</th>
                                                         </tr>
@@ -2639,7 +2651,9 @@
                                                             <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.ex_factory_date }}</td>
                                                             <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_date }}</td>
                                                             <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_expected_dt }}</td>
+                                                            <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ expectedMonth(po.bl_expected_dt) }}</td>
                                                             <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>
+                                                            <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;" :style="`color:${daysCalculation(po.bl_expected_dt,po.rdt).bg}`">{{ daysCalculation(po.bl_expected_dt,po.rdt).daysBetween }}</td>
                                                             <td class="text-center" style="text-align: center;font-size:11px;">{{ po.invoice_no }}</td>
                                                             <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
                                                         </tr>
@@ -2648,7 +2662,7 @@
                                                             <td style="text-align: right;"><b>{{ carryOutInvoiceList.rim_outside_invoices.reduce((total,{po_qty}) => parseFloat(total)+parseFloat(po_qty),0) }}</b></td>
                                                             <td colspan="3"></td>
                                                             <td style="text-align: right;"><b>{{ carryOutInvoiceList.rim_outside_invoices.reduce((total,{value}) => parseFloat(total)+parseFloat(value),0).toLocaleString('en-US') }}</b></td>
-                                                            <td colspan="7"></td>
+                                                            <td colspan="9"></td>
                                                         </tr>
                                                     </tbody>
                                                 </table>
@@ -4222,6 +4236,26 @@ export default {
     },
 
     methods: {
+        daysCalculation(currentExpectedDt,prevExpectedDt)
+        {
+            const date1 = new Date(currentExpectedDt);
+            const date2 = new Date(prevExpectedDt);
+            const daysBetween = Math.abs(Math.ceil((date1 - date2) / (1000 * 60 * 60 * 24)));
+            let bg = '#000';
+            if(new Date(prevExpectedDt) < new Date(this.resultData.from_date))
+            {
+                bg = '#f14336';
+            }
+            if(new Date(prevExpectedDt) > new Date(this.resultData.to_date))
+            {
+                bg = '#27b345';
+            }
+            return {daysBetween,bg};
+        },
+        expectedMonth(date)
+        {
+            return moment(date).format('MMM-YY');
+        },
         showChangedData(title)
         {
             this.changedTitle = title;
@@ -4631,7 +4665,7 @@ export default {
             var a = document.createElement("a");
             document.body.appendChild(a);
             a.href = url;
-            a.download = "Outside-Month-Details.xls";
+            a.download = "receivable-pre-post-month.xls";
             a.click();
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },

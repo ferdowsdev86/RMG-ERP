@@ -644,6 +644,22 @@ if(!function_exists('ovs_country_heading')){
     }
 }
 
+if(!function_exists('order_type_category')){
+    function order_type_category()
+    {
+        $set = $set = [
+            ["key" => "Bulk", "value" => '1'],
+            ["key" => "Sample", "value" => '2'],
+            ["key" => "Combined", "value" => '3'],
+            ["key" => "SMS", "value" => '5'],
+            ["key" => "Sample Courier", "value" => '6'],
+            ["key" => "2nd Quality", "value" => '7'],
+            ["key" => "Liability", "value" => '8']
+        ];
+        return $set;
+    }
+}
+
 if(!function_exists('gStUom')){
     function gStUom($head)
     {

@@ -161,6 +161,8 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch', 'middleware' => ['per
 */
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('orders', 'OrderController');
+    Route::get('orders-create-attributes', 'OrderController@attributes');
+    Route::get('orders-create', 'OrderController@create_old');
     Route::get('orders-modify-info', 'OrderController@modify');
     Route::post('orders-modify-update', 'OrderController@modifyUpdate');
     Route::post('order-ref-include', 'OrderController@ordRefInc');
@@ -332,6 +334,7 @@ Route::group(['prefix' => 'merch/search', 'namespace' => 'Merch\Search'], functi
     Route::get('get-order-search', 'AjaxSearchController@orderSearch');
     Route::get('buyer-order-info-list', 'AjaxSearchController@orderByrSearch');
     Route::get('buyer-style-info-list', 'AjaxSearchController@styleByrSearch');
+    Route::get('style-info-by-id', 'AjaxSearchController@styleById');
     Route::get('order-wise-po-color/{ord_id}', 'AjaxSearchController@poColorList');
     Route::get('po-no', 'AjaxSearchController@poNo');
     Route::get('group-po-no', 'AjaxSearchController@groupPoNo');

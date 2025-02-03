@@ -499,7 +499,7 @@
     </div>
 </template>
 <script>
-import DataTable from '../DataTable.vue';
+import DataTable from '../../DataTable.vue';
 export default {
     name: "orderList",
     components: {
@@ -513,9 +513,6 @@ export default {
         brand_list: Object,
         season_list: Object,
         product_list: Object,
-        order_fob: Object,
-        order_po_qty: Object,
-        booking: Object,
         edit_order: Boolean,
         order_to_po: Boolean,
         bom_generate: Boolean,
@@ -720,13 +717,12 @@ export default {
                 {
                     title: "FOB",
                     type: "text",
-                    key: "order_id",
+                    key: "order_fob",
                     isVisible: true,
                     isFilter: false,
                     orderable: true,
                     textAlign: 'center',
                     width: '42px',
-                    render: row => this.order_fob[row.order_id]
                 },
                 {
                     title: "Type",
@@ -830,8 +826,7 @@ export default {
                             icon: "fa-list",
                             action: this.poList,
                             disabled: row => {
-                                let totalPoQty = this.order_po_qty[row.order_id] && parseInt(this.order_po_qty[row.order_id]) > 0 ? this.order_po_qty[row.order_id] : 0;
-                                if (totalPoQty == 0){
+                                if (row.po_qty == 0){
                                     return true;
                                 }else{
                                     return false;
@@ -849,8 +844,7 @@ export default {
                             icon: "fa-lock",
                             action: this.showUnlockOrderModal,
                             disabled: row => {
-                                let book = parseInt(this.order_po_qty[row.order_id], 10);
-                                if (book > 0 && row.costing_status == '1') {
+                                if (row.po_qty > 0 && row.costing_status == '1') {
                                     return true;
                                 } else {
                                     return false;
@@ -870,7 +864,7 @@ export default {
             viewMenu: false,
             top: '0px',
             left: '0px',
-            order_type: [{key:"Bulk",value:'1'},{key:"Sample",value:'2'},{key:"Combined",value:'3'},{key:"SMS",value:'5'},{key:"2nd Quality",value:'7'}],
+            order_type: [{key:"Bulk",value:'1'},{key:"Sample",value:'2'},{key:"Combined",value:'3'},{key:"SMS",value:'5'},{key:"2nd Quality",value:'7'},{key:"Liability",value:'8'}],
             lsa_type: ['LSA', 'NON LSA'],
             loaderContent: '<div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>'
         };
@@ -886,7 +880,14 @@ export default {
             prodUnitColumn.options = unitOptions;
         }
     },
-    computed: { },
+    computed: { 
+        orderTypeMap() {
+            return this.order_type.reduce((map, item) => {
+                map[item.value] = item.key;
+                return map;
+            }, {});
+        }
+    },
     methods: {
         showUnlockOrderModal(data, k)
         {   
@@ -940,13 +941,12 @@ export default {
             </a>`;
         },
         renderPoStatus(row) {
-            let totalPoQty = this.order_po_qty[row.order_id] && parseInt(this.order_po_qty[row.order_id]) > 0 ? this.order_po_qty[row.order_id] : 0;
-            if (totalPoQty == 0) {
+            if (parseInt(row.po_qty) == 0) {
                 return `<a class="tooltip-container">
                     <i class="las la-exclamation-triangle text-yellow f-25"></i>
                     <span class="tooltip-text">PO Not Entry</span>
                 </a>`;
-            } else if (totalPoQty != row.order_qty) {
+            } else if (parseInt(row.po_qty) != parseInt(row.order_qty)) {
                 return `<a class="tooltip-container">
                     <i class="lar la-times-circle text-red f-25"></i>
                     <span class="tooltip-text">Order & PO Qty Mismatched, PO won\'t be transferred to planning!</span>
@@ -965,15 +965,16 @@ export default {
             return monthName + ' ' + year;
         }, 
         renderOrderType(row) {
-            const orderTypeMap = {
-                "1": "Bulk",
-                "2": "Sample",
-                "3": "Combine",
-                "4": "Chemical",
-                "5": "SMS",
-                "7": "2nd Quality"
-            };
-            return orderTypeMap[row.order_type] || 'Unknown';
+            // const orderTypeMap = {
+            //     "1": "Bulk",
+            //     "2": "Sample",
+            //     "3": "Combine",
+            //     "4": "Chemical",
+            //     "5": "SMS",
+            //     "7": "2nd Quality"
+            // };
+            // return orderTypeMap[row.order_type] || 'Unknown';
+            return this.orderTypeMap[row.order_type] || 'Unknown';
         },
         renderOrderNo(row) {
             let bgClr = row.master_flag === 1 ? 'text-warning' : '';

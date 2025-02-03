@@ -2653,7 +2653,7 @@
                                                             <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_expected_dt }}</td>
                                                             <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ expectedMonth(po.bl_expected_dt) }}</td>
                                                             <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>
-                                                            <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;" :style="`color:${daysCalculation(po.bl_expected_dt,po.rdt).bg}`">{{ daysCalculation(po.bl_expected_dt,po.rdt).daysBetween }}</td>
+                                                            <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;"  :style="`color:${daysCalculation(po.rdt,po.bl_expected_dt).bg}`">{{ daysCalculation(po.rdt,po.bl_expected_dt).daysBetween }}</td>
                                                             <td class="text-center" style="text-align: center;font-size:11px;">{{ po.invoice_no }}</td>
                                                             <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
                                                         </tr>

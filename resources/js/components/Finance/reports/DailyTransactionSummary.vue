@@ -6,7 +6,6 @@
             </div>
             <div class="card-body">
                 <div class="form-group row mb-0">
-                    <div class="col-lg-3"></div>
                     <div class="col-lg-2">
                         <label for="fdt" class="custom-input-label mb-0 font-weight-bold">From</label>
                         <input type="date" class="form-control" id="fdt" v-model="filters.fdt" placeholder="From Date">
@@ -15,10 +14,16 @@
                         <label for="tdt" class="custom-input-label mb-0 font-weight-bold">To</label>
                         <input type="date" class="form-control" id="tdt" v-model="filters.tdt" placeholder="To Date">
                     </div>
+                    <div class="col-md-2 pb-0">
+                        <v-select v-model="filters.unit" label="hr_unit_short_name" 
+                            :options="attributes.units"
+                            :reduce="unit=>unit.hr_unit_id"
+                            :id="'unit_id'"></v-select>
+                        <label :for="'unit_id'" class="custom-input-label mb-0 font-weight-bold">Unit</label>
+                    </div>
                     <div class="col-lg-2">
                         <button class="btn btn-primary" @click="get_summary_data"><i class="fa fa-search"></i></button>
                     </div>
-                    <div class="col-lg-3"></div>
                 </div>
 
                 <template v-if="loader">
@@ -199,7 +204,7 @@ export default {
             }
         }
     },
-    props: [],
+    props: ['attributes'],
     methods: {
         async get_summary_data(){
             this.rspData = [];
@@ -217,13 +222,15 @@ export default {
             });
         },
         async get_details_summary(date){
+            let unit_id = this.filters.unit;
+            console.log(unit_id);
             this.detailsViewModal = true;
             this.detailsData = [];
             this.modalLoader = true;
             this.detailsDr = 0;
             this.detailsCr = 0;
             this.selectedDate = date;
-            await axios.get("/accounting/daily-trasaction-details/"+date)
+            await axios.get("/accounting/daily-trasaction-details/"+date+"/"+unit_id)
             .then((rsp) => {
                 console.log(rsp);
                 this.modalLoader = false;

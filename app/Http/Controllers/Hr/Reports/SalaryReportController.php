@@ -234,7 +234,7 @@ class SalaryReportController extends Controller
                 $lastDateMonth = date('Y-m-t', strtotime($firstDateMonth));
 
                 $com['salaryIncrement'] = DB::table('hr_increment')
-                    ->select('associate_id','increment_amount')
+                    ->select('associate_id','increment_amount', 'increment_type')
                     ->where('effective_date','>=',$firstDateMonth)
                     ->where('effective_date','<=', $lastDateMonth)
                     ->get()->keyBy('associate_id')->toArray();

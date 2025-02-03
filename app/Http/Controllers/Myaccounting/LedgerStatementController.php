@@ -45,8 +45,7 @@ class LedgerStatementController extends Controller{
             'id',
             'unit_id'
         );
-        
-        //Failed to create vat & tax journal
+
         if($unit_id){
             $qry = $qry->where('unit_id', $unit_id);
         }

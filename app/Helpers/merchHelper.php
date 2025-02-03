@@ -255,6 +255,15 @@ if(!function_exists('thread_shade_by_id')){
 
     }
 }
+if(!function_exists('thread_brand_by_id')){
+    function thread_brand_by_id()
+    {
+       return  Cache::remember('thread_brand_by_id', Carbon::now()->addHour(12), function () {
+            return DB::table('mr_thread_brand')->get()->keyBy('id')->toArray();
+        });
+
+    }
+}
 
 if(!function_exists('special_machine_by_id')){
     function special_machine_by_id()

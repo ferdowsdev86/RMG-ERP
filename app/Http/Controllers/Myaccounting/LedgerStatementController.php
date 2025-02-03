@@ -29,7 +29,7 @@ class LedgerStatementController extends Controller{
         return getAllGroupAndLedgers2($request->term);
     }
 
-    public function dailyTransactionDetails($date){
+    public function dailyTransactionDetails($date, $unit_id = null){
         $qry = Entry::with([
             'unit',
             'items',
@@ -44,9 +44,14 @@ class LedgerStatementController extends Controller{
             'notes',
             'id',
             'unit_id'
-        )
-        ->whereDate('date', $date)
-        ->get();
+        );
+        
+        //Failed to create vat & tax journal
+        if($unit_id){
+            $qry = $qry->where('unit_id', $unit_id);
+        }
+        
+        $qry = $qry->whereDate('date', $date)->get();
         $total = collect($qry);
         $data['dr'] = number_format($total->sum('debit'));
         $data['cr'] = number_format($total->sum('credit'));
@@ -56,6 +61,7 @@ class LedgerStatementController extends Controller{
     }
 
     public function dailyTransactionSummary(){
+        
         $lgr   = request()->has('lgr') ? request()->lgr : '';
         $fdt   = request()->has('fdt') ? request()->fdt : '';
         $tdt   = request()->has('tdt') ? request()->tdt : '';
@@ -66,9 +72,12 @@ class LedgerStatementController extends Controller{
                 DB::raw('sum(debit) as dr'),
                 DB::raw('sum(credit) as cr')
             )
-            ->whereBetween('date', [$fdt, $tdt])
-            ->groupBy('date')
-            ->get();            
+            ->whereBetween('date', [$fdt, $tdt]);
+            if($unit){
+                $qry = $qry->where('unit_id', $unit);
+            }
+
+            $qry = $qry->groupBy('date')->get();            
             $total = collect($qry);
             $data['dr'] = number_format($total->sum('dr'));
             $data['cr'] = number_format($total->sum('cr'));
@@ -76,7 +85,10 @@ class LedgerStatementController extends Controller{
             return $data;
         }
 
-        return view('accounting.backend.pages.reports.daily-trasaction-summary');
+        $dt['data'] = [
+            'units' => Unit::where('hr_unit_id', '<>', 5)->get()
+        ];
+        return view('accounting.backend.pages.reports.daily-trasaction-summary', $dt);
     }
 
     public function get_cost_centers(Request $e){

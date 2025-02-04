@@ -2,15 +2,18 @@
 
 namespace App\Http\Controllers\StoreInventory\Inspection;
 
-use App\Exceptions\UserDisplayableException;
+use TableActivityLog;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Services\Common\CommonService;
-use App\Models\StoreInventory\InspectionFabric;
-use App\Http\Resources\StoreInventory\FabricRollResource;
+use App\Exceptions\UserDisplayableException;
 use App\Models\StoreInventory\FabricColorRoll;
+use App\Models\StoreInventory\InspectionFabric;
 use App\Models\StoreInventory\InspectionResult;
+use App\Models\StoreInventory\FabricFourPointDefect;
+use App\Http\Resources\StoreInventory\FabricRollResource;
 
 class FourPointInspectionController extends Controller
 {
@@ -347,6 +350,7 @@ class FourPointInspectionController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
+            $operationId = Str::uuid();
             $isClaimed = FabricColorRoll::select('roll_type')->where('id', $request->id)->where('roll_type', FabricColorRoll::FABRIC_CLAIMED)->exists();
 
             if ($isClaimed) {
@@ -373,6 +377,9 @@ class FourPointInspectionController extends Controller
                     $comment = "As per four point inspection system pass";
                 }
 
+                // INITIAL ROLL INFO
+                $initialRollInfo = DB::table("mbm_store_inventory.fabric_color_rolls")->select("*")->where('roll_no', $request->roll_no)->get()->keyBy('roll_no');
+                
                 $four_point_updated = $inspected_fabric->update(
                     collect($request->all())->only([
                         'total_point',
@@ -388,6 +395,15 @@ class FourPointInspectionController extends Controller
                         'fabric_width'
                     ])->merge(['fp_status' => 1, 'fp_result' => $result, 'fp_comment' => $comment, 'fp_by' => auth()->user()->id, 'fp_date' => $request->inspection_date])->all()
                 );
+                // MUTATE ROLL INFO
+                $mutateRollInfo = DB::table("mbm_store_inventory.fabric_color_rolls")->select("*")->where('roll_no', $request->roll_no)->get()->keyBy('roll_no');
+                
+                // LOG ROLL INFO CHANGE
+                TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutateRollInfo, $initialRollInfo, 'roll_no', ['description' => 'Log from 4 point operation.']);
+
+                // INITIAL FABRIC FOUR POINT DEFECTS
+                $initialFabricFourPointDefects = DB::table('mbm_store_inventory.fabric_four_point_defects')->select('*')->where('fcr_id', $initialRollInfo->first()->id)->get()->keyBy('id');
+
                 if ($four_point_updated) {
                     $fabric_defects = [];
                     foreach ($request->defect_points as $key => $value) {
@@ -403,6 +419,12 @@ class FourPointInspectionController extends Controller
                 } else {
                     throw new UserDisplayableException("Failed to save data!");
                 }
+                
+                // MUTATE FABRIC FOUR POINT DEFECTS
+                $mutateFabricFourPointDefects = DB::table('mbm_store_inventory.fabric_four_point_defects')->select('*')->where('fcr_id', $initialRollInfo->first()->id)->get()->keyBy('id');
+
+                // LOG STOCK CHANGE
+                TableActivityLog::createLog($operationId, FabricFourPointDefect::class, 'Defect', 'Roll', $mutateFabricFourPointDefects, $initialFabricFourPointDefects, 'id', ['description' => 'Log from 4 point operation.']);
             } else {
                 throw new UserDisplayableException("Failed to save data!");
             }

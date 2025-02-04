@@ -442,7 +442,6 @@ class FabricUsageDashboardController extends Controller
             // ];
         })->all();
 
-        // $monthly_cutting_achieve = collect()
 
         $monthly_cutting_targets = collect($monthly_cutting_targets)->map(function($q) use ($monthly_fabric_required_qty){
             $q->bulk_consumption = $q->bulk_consumption ? $q->bulk_consumption : (isset($monthly_fabric_required_qty[$q->order_id]) ? $monthly_fabric_required_qty[$q->order_id] : 0);
@@ -471,9 +470,11 @@ class FabricUsageDashboardController extends Controller
         ->join('mr_order_entry as o','si.ref_order_id','o.order_id')
         ->whereBetween('si.issue_date',[$from_date,$to_date])
         ->where('si.unit_id',$request->unit_id)
-        ->selectRaw("o.order_id,sid.qty")
+        ->selectRaw("o.order_id,sid.qty+sid.stock as qty,sid.req_qty")
         ->get();
+
         $data['total_issue_qty'] = round(collect($issue_data)->whereIn('order_id',$orderIds)->sum('qty'));
+        $data['total_issue_req_qty'] = round(collect($issue_data)->whereIn('order_id',$orderIds)->sum('req_qty'));
 
         $cutCompleteData = $data['cut_complete'] = DB::table('mbm_production.cut_complete as cc')
         ->join('mr_order_entry as o', 'cc.order_id', 'o.order_id')
@@ -506,8 +507,9 @@ class FabricUsageDashboardController extends Controller
             $join->on('achieve_data.order_id', '=', 'o.order_id')
                 ->on('achieve_data.clr_id', '=', 'c.clr_id');
         })
-        ->whereBetween('cc.created_at', [$from_date, $to_date])
+        // ->whereBetween('cc.created_at', [$from_date, $to_date])
         ->where('o.unit_id', $request->unit_id)
+        ->whereIn('o.order_id',collect($issue_data)->whereIn('order_id',$orderIds)->pluck('order_id')->unique()->all())
         ->selectRaw("
             o.order_id, o.order_code, o.order_qty, s.stl_no, o.mr_buyer_b_id as b_id,
             c.clr_id, DATE_FORMAT(cc.created_at, '%Y-%m-%d') as complete_date,CONCAT_WS('_',o.order_id,c.clr_id) as order_color,
@@ -520,8 +522,9 @@ class FabricUsageDashboardController extends Controller
             IFNULL(achieve_data.fabric_req_qty, 0) as fabric_req_qty
         ")
         ->get();
-        $data['total_used_qty'] = round(collect($cutCompleteData)->whereIn('order_id', collect($issue_data)->whereIn('order_id',$orderIds)->pluck('order_id')->unique()->all())->sum('fabric_req_qty'));
-        $data['cutting_fabric_consumed'] = round(collect($cutCompleteData)->sum('fabric_req_qty'));
+        // dd(implode(',',collect($issue_data)->whereIn('order_id',$orderIds)->pluck('order_id')->unique()->all()));
+        $data['total_used_qty'] = round(collect($cutCompleteData)->sum('fabric_req_qty'));
+        // $data['cutting_fabric_consumed'] = round(collect($cutCompleteData)->sum('fabric_req_qty'));
         return $data;
     }
 }

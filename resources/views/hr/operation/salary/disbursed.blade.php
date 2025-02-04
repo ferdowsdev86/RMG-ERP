@@ -166,6 +166,7 @@
                                            <br>
                                            @php
                                             $inc = $salaryIncrement[$emp->as_id]->increment_amount??0;
+                                            $incType = $salaryIncrement[$emp->as_id]->increment_type??2;
                                             $fivePercentAmount = 0;
                                             $fourPercentAmount = 0;
                                             if($inc > 0){
@@ -175,7 +176,7 @@
                                             }
                                            @endphp
                                            <p style="font-size:11px;margin:0;padding:3px;color:blueviolet">
-                                            @if($emp->ot_status == 1 && $input['year_month'] >= date('Y-m', strtotime('2024-12-01')))
+                                            @if($incType == 2 && $emp->ot_status == 1 && $input['year_month'] >= date('Y-m', strtotime('2024-12-01')))
                                                গ্যাজেট বিধান মোতাবেক  মূল মজুরির ৫%(৳&nbsp;{{ Custom::engToBnConvert($fivePercentAmount) }}) এবং ত্রিপক্ষীয় সিদ্ধান্ত মোতাবেক ৪%(৳&nbsp;{{ Custom::engToBnConvert($fourPercentAmount) }}) অর্থাৎ সর্বমোট ৯% হিসেবে বর্ধিত বেতনঃ
                                             @else
                                                 বর্ধিত বেতনঃ

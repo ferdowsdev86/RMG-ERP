@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
+use TableActivityLog;
 use App\Models\Hr\Unit;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
@@ -24,13 +26,28 @@ class RollTransferController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
+            $operationId = Str::uuid();
             $rolls = collect($request->rolls)->where('disabled', false)->where('checked', true);
             if (count($rolls) > 0) {
                 if (collect($rolls)->pluck('unit')->unique()->filter()->count() == 1) {
                     if (collect($rolls)->pluck('unit')->unique()->filter()->first() != $request->to_unit_id) {
+                        // INITIAL ROLL INFOS
+                        $initialRollInfos = DB::table("mbm_store_inventory.fabric_color_rolls")->whereIn('id', collect($rolls)->pluck('id')->all())->get()->keyBy('roll_no');
+
                         $updated = FabricColorRoll::whereIn('id', collect($rolls)->pluck('id')->all())->update(['unit_id' => $request->to_unit_id]);
+
+                        // MUTATE ROLL INFOS
+                        $mutateRollInfos = DB::table("mbm_store_inventory.fabric_color_rolls")->whereIn('id', collect($rolls)->pluck('id')->all())->get()->keyBy('roll_no');
+
+                        // LOG STOCK CHANGE
+                        TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutateRollInfos, $initialRollInfos, 'roll_no', ['description' => 'Unit change by Internal Roll Transfer']);
+
                         if ($updated) {
                             $gateIn = GateIn::find($request->gi_id);
+                        
+                            // INITIAL GATE IN
+                            $initialGateIns = DB::table("mbm_store_inventory.gate_in")->select("*")->where('id', $request->gi_id)->get()->keyBy('id');
+
                             $history = $gateIn->transfer_history ? json_decode($gateIn->transfer_history) : [];
                             $history[] = (object)[
                                 'name' => auth()->user()->name . ' (' . auth()->user()->associate_id . ')',
@@ -39,6 +56,13 @@ class RollTransferController extends Controller
                                 'rolls' => $rolls
                             ];
                             $gateIn->update(['transfer_history' => json_encode($history)]);
+
+                            // MUTATE GATE IN
+                            $mutateGateIns = DB::table("mbm_store_inventory.gate_in")->select("*")->where('id', $request->gi_id)->get()->keyBy('id');
+
+                            // LOG STOCK CHANGE
+                            TableActivityLog::createLog($operationId, GateIn::class, 'Gate In', 'Roll', $mutateGateIns, $initialGateIns, 'id', ['description' => 'Log Transfer History due to internal roll transfer.']);
+
                             DB::commit();
                             $data['status'] = 'success';
                             $data['message'] = 'Rolls has been transferd';

@@ -1273,7 +1273,7 @@ class ShadeShrinkageController extends Controller
                 ->leftJoin('mbm_store_inventory.fabric_color_rolls as r', 'r.gi_id', 'g.id')
                 ->whereIn('roll_no', $rolls)->get()->keyBy("id");
 
-            TableActivityLog::createLog($operationId, GateIn::class, 'Gate In', 'Roll', $mutateGateIn, $initialGateIn, ['description' => 'Update wash type']);
+            TableActivityLog::createLog($operationId, GateIn::class, 'Gate In', 'Roll', $mutateGateIn, $initialGateIn, 'id', ['description' => 'Update wash type']);
 
             $initialRolls = DB::table("mbm_store_inventory.fabric_color_rolls")
                 ->select("*")
@@ -1348,7 +1348,7 @@ class ShadeShrinkageController extends Controller
             // MUTATE WASH DATA
             $mutateWashData = DB::table("mbm_store_inventory.fabric_wash_shrinkages")->select("*")->whereIn('fcr_id', $fcrIds)->get()->keyBy('id');
 
-            TableActivityLog::createLog($operationId, FabricWashShrinkage::class, 'Wash Data', 'Roll', $mutateWashData, $initialWashData, ['description' => 'Shade Shrinkage Wash data']);
+            TableActivityLog::createLog($operationId, FabricWashShrinkage::class, 'Wash Data', 'Roll', $mutateWashData, $initialWashData, 'id', ['description' => 'Shade Shrinkage Wash data']);
 
             $mutateRolls = DB::table("mbm_store_inventory.fabric_color_rolls")
                 ->select("*")
@@ -1356,7 +1356,7 @@ class ShadeShrinkageController extends Controller
                 ->get()
                 ->keyBy('id');
 
-            TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutateRolls, $initialRolls, ['description' => 'Update Shade Shrinkage']);
+            TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutateRolls, $initialRolls, 'roll_no', ['description' => 'Update Shade Shrinkage']);
 
             DB::commit();
 

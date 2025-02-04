@@ -74,22 +74,18 @@ class OrderController extends Controller
     {
         $unitSelectList = DB::table('hr_unit')->select('hr_unit_name', 'hr_unit_short_name', 'hr_unit_id')->get();
         $unitList = collect($unitSelectList)->pluck('hr_unit_short_name', 'hr_unit_id');
-        $prodUnitList = DB::table('hr_unit')
-            ->select("hr_unit_name", "hr_unit_id")
-            ->whereIn('hr_unit_id', [1,2,3,8,16,17])
-            ->get()
-            ->toArray();
-        
+        $prodUnitList = collect($unitSelectList)->whereIn('hr_unit_id', [1,2,3,8,16,17])->values();
+        // dd($prodUnitList);
         $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
         $brandList = collect(brand_by_id())->pluck('br_name', 'br_id');
         $seasonList = collect(season_by_id())->pluck('se_name', 'se_id');
         $productList = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
-        $orderFob = DB::table("mr_order_bom_other_costing")->pluck("agent_fob", "mr_order_entry_order_id");
-        $orderPoQty = PurchaseOrder::orderWisePoQty();
-        $booking = DB::table('mr_booking')
-                        ->select('order_id')
-                        ->get()
-                        ->keyBy('order_id');
+        // $orderFob = DB::table("mr_order_bom_other_costing")->pluck("agent_fob", "mr_order_entry_order_id");
+        // $orderPoQty = PurchaseOrder::orderWisePoQty();
+        // $booking = DB::table('mr_booking')
+        //                 ->select('order_id')
+        //                 ->get()
+        //                 ->keyBy('order_id');
 
         $edit_order = auth()->user()->can("Edit Order");
         $order_to_po = auth()->user()->can("Order to PO");
@@ -115,9 +111,9 @@ class OrderController extends Controller
             "brandList",
             "seasonList",
             "productList",
-            "orderFob",
-            "orderPoQty",
-            "booking",
+            // "orderFob",
+            // "orderPoQty",
+            // "booking",
             "edit_order",
             "order_to_po",
             "bom_generate",
@@ -141,6 +137,31 @@ class OrderController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
+    public function create_old(Request $request)
+    {
+        return view("merch.order.create");
+    }
+
+    public function attributes()
+    {
+        $result['type'] = 'error';
+        try {
+            $unitList = unit_by_id();
+            $data['buyer_list'] = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+            $data['brand_list'] = collect(brand_by_id())->pluck('br_name', 'br_id');
+            $data['product_list'] = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
+            $data['season_list'] = collect(season_by_id())->pluck('se_name', 'se_id');
+            $data['unit_select_list'] = collect($unitList)->whereIn('hr_unit_id', [1,2,3,16])->values();
+            $data['prod_unit_list'] = collect($unitList)->whereIn('hr_unit_id', [1,2,3,16,18,19])->values();
+            
+            $result['values'] = $data;
+            $result['type'] = 'success';
+        } catch (\Exception $e) {
+            $result['message'] = $e->getMessage();
+        }
+        return response()->json($result);
+    }
+
     public function create(Request $request)
     {
         if (isset($request->stl_id) && $request->stl_id != "") {
@@ -176,9 +197,9 @@ class OrderController extends Controller
             }
             $upPrdType = collect($productType)->where('status', 1)->pluck('prd_type_name', 'prd_type_id');
             // $upGmType = collect($garmentsType)->where('status', 1);
-            return view("merch.order.create", compact("style","season","productType","brand","unitList","buyerList","styleSizeGroup","styleSizeGroupFound","sales_contracts",'contractId', "garmentsType", "upPrdType", "prodUnitList"));
+            return view("merch.order.create_old", compact("style","season","productType","brand","unitList","buyerList","styleSizeGroup","styleSizeGroupFound","sales_contracts",'contractId', "garmentsType", "upPrdType", "prodUnitList"));
         }
-        return view("merch.order.create");
+        return view("merch.order.create_old");
     }
 
     /**
@@ -1021,116 +1042,110 @@ class OrderController extends Controller
 
     public function listNew(Request $request)
     {   
+        $orderType = order_type_category();
+        $orderTypeMap = collect($orderType)->pluck('value', 'key');
         $lc_contract_no = DB::table('cm_sales_contract')->pluck('lc_contract_no','id');
         $query = DB::table('mr_order_entry as moe')
-                    ->leftJoin('mr_style as ms', 'ms.stl_id', '=', 'moe.mr_style_stl_id')
-                    ->select(
-                        'moe.order_code',
-                        'moe.unit_id',
-                        'moe.prod_unit',
-                        'moe.mr_buyer_b_id',
-                        'moe.mr_style_stl_id',
-                        'moe.mr_brand_br_id',
-                        'moe.mr_season_se_id',
-                        'ms.prd_type_id',
-                        'ms.stl_no',
-                        'moe.order_qty',
-                        'moe.order_month',
-                        'moe.order_year',
-                        'moe.order_delivery_date',
-                        'moe.pcd',
-                        'moe.order_id',
-                        'moe.order_type',
-                        'moe.bom_status',
-                        'moe.costing_status',
-                        'moe.lsa_status',
-                        'moe.sales_contract_id',
-                        'moe.order_ref_no',
-                        'moe.product_no',
-                        DB::raw("CONCAT(moe.order_year, '-', LPAD(moe.order_month, 2, '0')) as yr_mon")
-                    )
-                    ->whereNoTNull('moe.order_delivery_date')
-                    ->whereNoTNull('ms.stl_no')
-                    ->whereIn('moe.mr_buyer_b_id', auth()->user()->buyer_permissions())
-                    ->orderBy('order_delivery_date', 'DESC')
-                    ->when($request->filled('search'), function ($q) use ($request) {
-                        $q->where('moe.order_code', 'like', "%{$request->search}%")
-                        ->orWhere('ms.stl_no', 'like', "%{$request->search}%")
-                        ->orWhere('moe.order_qty', 'like', "%{$request->search}%");
-                    })
-                    ->when($request->filled('filter'), function ($q) use ($request, $lc_contract_no) {
-                        $filter = json_decode($request->filter, true);                
-                        if ($filter) {
-                            foreach ($filter as $name => $value) {
-                                $value = trim($value);
-                                if (!empty($value)) {
-                                    switch ($name) {
-                                        case 'unit_id':
-                                            $q->where('moe.unit_id', $value);
-                                            break;
-                                        case 'order_type':
-                                            $orderTypeMap = [
-                                                "Bulk" => "1",
-                                                "Sample" => "2",
-                                                "Combine" => "3",
-                                                "Chemical" => "4",
-                                                "SMS" => "5",
-                                                "2nd Quality" => "7",
-                                            ];
-                                            $matchedOrderType = collect($orderTypeMap)->first(function ($code, $type) use ($value) {
-                                                return Str::startsWith(strtolower($type), strtolower($value));
-                                            });
-                    
-                                            if ($matchedOrderType !== null) {
-                                                $q->where('moe.order_type', $matchedOrderType);
-                                            }
-                                            break;
-                                        case 'order_code':
-                                            $q->where('moe.order_code', 'like', "%{$value}%");
-                                            break;
-                                        case 'mr_buyer_b_id':
-                                            $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
-                                            $filteredBuyerIds = $buyerList->filter(function ($shortname) use ($value) {
-                                                return stripos($shortname, $value) !== false;
-                                            })->keys()->toArray();
-                                            $q->whereIn('moe.mr_buyer_b_id', $filteredBuyerIds);
-                                            break;
-                                        case 'mr_brand_br_id':
-                                            $brandList = collect(brand_by_id())->pluck('br_name', 'br_id');
-                                            $filteredBrandIds = $brandList->filter(function ($shortname) use ($value) {
-                                                return stripos($shortname, $value) !== false;
-                                            })->keys()->toArray();
-                                            $q->whereIn('moe.mr_brand_br_id', $filteredBrandIds);
-                                            break;
-                                        case 'mr_season_se_id':
-                                            $seasonList = collect(season_by_id())->pluck('se_name', 'se_id');
-                                            $filteredSeasonIds = $seasonList->filter(function ($shortname) use ($value) {
-                                                return stripos($shortname, $value) !== false;
-                                            })->keys()->toArray();
-                                            $q->whereIn('moe.mr_season_se_id', $filteredSeasonIds);
-                                            break;
-                                        case 'prd_type_id':
-                                            $productList = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
-                                            $filteredProductIds = $productList->filter(function ($shortname) use ($value) {
-                                                return stripos($shortname, $value) !== false;
-                                            })->keys()->toArray();
-                                            $q->whereIn('ms.prd_type_id', $filteredProductIds);
-                                            break;
-                                        case 'sales_contract_id':
-                                            $sales_contract_ids = $lc_contract_no->filter(function($item, $key) use ($value) {
-                                                return $item == $value;
-                                            })->keys();
-                                            $sales_contract_ids_array = $sales_contract_ids->all();
-                                            $q->whereIn('moe.sales_contract_id', $sales_contract_ids_array);
-                                            break;
-                                        default:
-                                            $q->where($name, 'like', "%{$value}%");
-                                            break;
+            ->leftJoin('mr_style as ms', 'ms.stl_id', '=', 'moe.mr_style_stl_id')
+            ->select(
+                'moe.order_code',
+                'moe.unit_id',
+                'moe.prod_unit',
+                'moe.mr_buyer_b_id',
+                'moe.mr_style_stl_id',
+                'moe.mr_brand_br_id',
+                'moe.mr_season_se_id',
+                'ms.prd_type_id',
+                'ms.stl_no',
+                'moe.order_qty',
+                'moe.order_month',
+                'moe.order_year',
+                'moe.order_delivery_date',
+                'moe.pcd',
+                'moe.order_id',
+                'moe.order_type',
+                'moe.bom_status',
+                'moe.costing_status',
+                'moe.lsa_status',
+                'moe.sales_contract_id',
+                'moe.order_ref_no',
+                'moe.product_no',
+                DB::raw("CONCAT(moe.order_year, '-', LPAD(moe.order_month, 2, '0')) as yr_mon")
+            )
+            ->whereNoTNull('moe.order_delivery_date')
+            ->whereNoTNull('ms.stl_no')
+            ->whereIn('moe.mr_buyer_b_id', auth()->user()->buyer_permissions())
+            ->orderBy('order_delivery_date', 'DESC')
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $q->where('moe.order_code', 'like', "%{$request->search}%")
+                ->orWhere('ms.stl_no', 'like', "%{$request->search}%")
+                ->orWhere('moe.order_qty', 'like', "%{$request->search}%");
+            })
+            ->when($request->filled('filter'), function ($q) use ($request, $lc_contract_no, $orderTypeMap) {
+                $filter = json_decode($request->filter, true);                
+                if ($filter) {
+                    foreach ($filter as $name => $value) {
+                        $value = trim($value);
+                        if (!empty($value)) {
+                            switch ($name) {
+                                case 'unit_id':
+                                    $q->where('moe.unit_id', $value);
+                                    break;
+                                case 'order_type':
+                                    $matchedOrderType = collect($orderTypeMap)->first(function ($code, $type) use ($value) {
+                                        return Str::startsWith(strtolower($type), strtolower($value));
+                                    });
+            
+                                    if ($matchedOrderType !== null) {
+                                        $q->where('moe.order_type', $matchedOrderType);
                                     }
-                                }
+                                    break;
+                                case 'order_code':
+                                    $q->where('moe.order_code', 'like', "%{$value}%");
+                                    break;
+                                case 'mr_buyer_b_id':
+                                    $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+                                    $filteredBuyerIds = $buyerList->filter(function ($shortname) use ($value) {
+                                        return stripos($shortname, $value) !== false;
+                                    })->keys()->toArray();
+                                    $q->whereIn('moe.mr_buyer_b_id', $filteredBuyerIds);
+                                    break;
+                                case 'mr_brand_br_id':
+                                    $brandList = collect(brand_by_id())->pluck('br_name', 'br_id');
+                                    $filteredBrandIds = $brandList->filter(function ($shortname) use ($value) {
+                                        return stripos($shortname, $value) !== false;
+                                    })->keys()->toArray();
+                                    $q->whereIn('moe.mr_brand_br_id', $filteredBrandIds);
+                                    break;
+                                case 'mr_season_se_id':
+                                    $seasonList = collect(season_by_id())->pluck('se_name', 'se_id');
+                                    $filteredSeasonIds = $seasonList->filter(function ($shortname) use ($value) {
+                                        return stripos($shortname, $value) !== false;
+                                    })->keys()->toArray();
+                                    $q->whereIn('moe.mr_season_se_id', $filteredSeasonIds);
+                                    break;
+                                case 'prd_type_id':
+                                    $productList = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
+                                    $filteredProductIds = $productList->filter(function ($shortname) use ($value) {
+                                        return stripos($shortname, $value) !== false;
+                                    })->keys()->toArray();
+                                    $q->whereIn('ms.prd_type_id', $filteredProductIds);
+                                    break;
+                                case 'sales_contract_id':
+                                    $sales_contract_ids = $lc_contract_no->filter(function($item, $key) use ($value) {
+                                        return $item == $value;
+                                    })->keys();
+                                    $sales_contract_ids_array = $sales_contract_ids->all();
+                                    $q->whereIn('moe.sales_contract_id', $sales_contract_ids_array);
+                                    break;
+                                default:
+                                    $q->where($name, 'like', "%{$value}%");
+                                    break;
                             }
-                        }                
-                    });
+                        }
+                    }
+                }                
+            });
 
         if ($request->export == 'excel') {
             return $this->exportToExcel($query);
@@ -1144,10 +1159,25 @@ class OrderController extends Controller
             ->whereIn('r.order_id', $ordIds)
             ->where('r.qty', '>', 0)
             ->pluck('o.order_code', 'r.order_id');
+        $orderFob = DB::table("mr_order_bom_other_costing")
+            ->whereIn('mr_order_entry_order_id', $ordIds)
+            ->pluck("agent_fob", "mr_order_entry_order_id");
+        $orderPoQty = DB::table('mr_purchase_order')
+            ->select('mr_order_entry_order_id as order_id', DB::raw('SUM(po_qty) as qty'))
+            ->whereIn('mr_order_entry_order_id', $ordIds)
+            ->groupBy('mr_order_entry_order_id')
+            ->pluck('qty', 'order_id');
+        $booking = DB::table('mr_booking')
+            ->select('order_id')
+            ->whereIn('order_id', $ordIds)
+            ->get()
+            ->keyBy('order_id');
         
-        $results->getCollection()->transform(function ($q) use ($getMasterOrd) {
+        $results->getCollection()->transform(function ($q) use ($getMasterOrd, $orderFob, $orderPoQty, $booking) {
             $q->master_flag = isset($getMasterOrd[$q->order_id])?1:0;
             $q->master_order = $getMasterOrd[$q->order_id] ?? '';
+            $q->order_fob = $orderFob[$q->order_id] ?? 0;
+            $q->po_qty = $orderPoQty[$q->order_id] ?? 0;
             return $q;
         });
         return new QueryBuilderBaseDataTableCollection($results);

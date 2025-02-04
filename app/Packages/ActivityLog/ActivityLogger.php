@@ -20,7 +20,7 @@ class ActivityLogger
      * @param \Illuminate\Support\Collection $initialData
      * @return array{acted_at: Carbon, acted_by: string, name: string, records: string, subject_id: int, subject_type: string}
      */
-    public function prepareData($operationId, $class, $logName, $mutatedData, $initialData, $meta = [])
+    public function prepareData($operationId, $class, $logName, $mutatedData, $initialData, $subjectKey, $meta = [])
     {
         $description = isset($meta['description']) ? $meta['description'] : NULL;
 
@@ -40,12 +40,13 @@ class ActivityLogger
                     }
                 }
 
+                // dump($class, collect($record)->toArray()['id']);
                 if (!empty($differences)) {
                     $this->data[] = [
                         'key' => $operationId,
                         'name' => $logName . ' (Updated)',
                         'description' => $description,
-                        'subject_id' => $id,
+                        'subject_id' => collect($record)->toArray()[$subjectKey],
                         'subject_type' => $class,
                         'records' => json_encode([
                             'differences' => $differences,
@@ -58,6 +59,7 @@ class ActivityLogger
             }
         }
 
+        // dump($initialData);
         // Log deleted records (present in initial but not in mutated data)
         foreach ($initialData as $id => $record) {
             if (!isset($mutatedData[$id])) {
@@ -65,7 +67,7 @@ class ActivityLogger
                     'key' => $operationId,
                     'name' => $logName . ' (Deleted)',
                     'description' => $description,
-                    'subject_id' => $id,
+                    'subject_id' => collect($record)->toArray()[$subjectKey],
                     'subject_type' => $class,
                     'records' => json_encode([
                         'status' => 'deleted',
@@ -84,7 +86,7 @@ class ActivityLogger
                     'key' => $operationId,
                     'name' => $logName . ' (Created)',
                     'description' => $description,
-                    'subject_id' => $id,
+                    'subject_id' => collect($record)->toArray()[$subjectKey],
                     'subject_type' => $class,
                     'records' => json_encode([
                         'status' => 'created',
@@ -96,6 +98,8 @@ class ActivityLogger
             }
         }
         
+        // dump($this->data);
+
         return $this->data;
     }
 
@@ -110,9 +114,9 @@ class ActivityLogger
      * @throws \Exception
      * @return void
      */
-    public function createLog($operationId, $class, $logName, $module, $mutatedData, $initialData, $meta = [])
+    public function createLog($operationId, $class, $logName, $module, $mutatedData, $initialData, $subjectKey = 'id', $meta = [])
     {
-        $this->prepareData($operationId, $class, $logName, $mutatedData, $initialData, $meta);
+        $this->prepareData($operationId, $class, $logName, $mutatedData, $initialData, $subjectKey, $meta);
 
         // Construct the full class name
         $className = $this->baseNamespace . $module . 'ActivityLog';

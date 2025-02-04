@@ -88,14 +88,14 @@
                                         <tr class="text-center">
                                             <td style="cursor: pointer;" @click="detailsModalData('store_summary_details','receive_data')">
                                                 <b class="text-success">
-                                                    <i class="fa fa-cubes fa-2x" aria-hidden="true"></i> 
+                                                    <i class="fa fa-cubes fa-2x" aria-hidden="true"></i>
                                                     <br/>
                                                     {{ numberFormat(summary_data.total_receive_qty) }}
                                                 </b>
                                             </td>
                                             <td  style="cursor: pointer;" @click="detailsModalData('store_summary_details','issue_data')">
                                                 <b style="color: #ce8603;">
-                                                    <i class="fa fa-file-text-o fa-2x" aria-hidden="true"></i> 
+                                                    <i class="fa fa-file-text-o fa-2x" aria-hidden="true"></i>
                                                     <br/>
                                                     {{ numberFormat(summary_data.total_issue_qty) }}
                                                 </b>
@@ -103,7 +103,7 @@
 
                                             <td  style="cursor: pointer;" @click="detailsModalData('store_summary_details','return_data')">
                                                 <b class="text-primary">
-                                                    <i class="fa fa-retweet fa-2x" aria-hidden="true"></i> 
+                                                    <i class="fa fa-retweet fa-2x" aria-hidden="true"></i>
                                                     <br/>
                                                     {{ numberFormat(summary_data.total_return_qty) }}
                                                 </b>
@@ -261,7 +261,7 @@
                                             <span class="count-name">ERP Issue</span>
                                         </div>
                                     </div>
-                                    <div class="col-md-2 py-2">
+                                    <!-- <div class="col-md-2 py-2">
                                         <div class="card-counter grey">
                                             <i class="fa fa-arrow-circle-down"></i>
                                             <span class="count-numbers">{{ numberFormat(cut_summary_data?.cutting_achieve,0) }} Pcs</span>
@@ -281,12 +281,19 @@
                                             <span class="count-numbers">{{ numberFormat(cut_summary_data?.cutting_fabric_consumed,0) }} Yrd</span>
                                             <span class="count-name">Total Fabric Consumed</span>
                                         </div>
-                                    </div>
+                                    </div> -->
                                     <div class="col-md-2 py-2">
                                         <div class="card-counter dark-green">
                                             <i class="fa fa-th-large"></i>
                                             <span class="count-numbers">{{  numberFormat(cut_summary_data?.total_used_qty,0) }} Yrd</span>
                                             <span class="count-name">Fabric Consumed</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2 py-2">
+                                        <div class="card-counter grey">
+                                            <i class="fa fa-th-large"></i>
+                                            <span class="count-numbers">{{  parseFloat(cut_summary_data.total_issue_qty||0) - parseFloat(cut_summary_data.total_used_qty||0) < 0 ? numberFormat(Math.abs(parseFloat(cut_summary_data.total_issue_qty||0) - parseFloat(cut_summary_data.total_used_qty||0)),0) : 0 }} Yrd</span>
+                                            <span class="count-name">Outside Consumed</span>
                                         </div>
                                     </div>
                                     <div class="col-md-2 py-2">
@@ -296,13 +303,13 @@
                                             <span class="count-name">Fabric Overuse</span>
                                         </div>
                                     </div>
-                                    <div class="col-md-2 py-2">
+                                    <!-- <div class="col-md-2 py-2">
                                         <div class="card-counter dark-yellow">
                                             <i class="fa fa-percent"></i>
                                             <span class="count-numbers">0%</span>
                                             <span class="count-name">Marker Avg Effeciency</span>
                                         </div>
-                                    </div>
+                                    </div> -->
                                     <!-- <div class="col-md-2 py-2">
                                         <div class="card-counter grey">
                                             <i class="fa fa-percent"></i>
@@ -330,7 +337,7 @@
                                             <div class="col-md-5 border mx-2">
                                                 <div ref="cuttingBarChart" style="width: 100%; height: 350px;"></div>
                                             </div>
-                                            <div class="col-md-5 border mx-2">
+                                            <div class="col-md-6 border mx-2">
                                                 <div ref="fabricBarChart" style="width: 100%; height: 350px;"></div>
                                             </div>
                                         </div>
@@ -621,7 +628,7 @@ function makeFabricDashboardTablesResponsive() {
         console.log(tables);
         tables.forEach(table => {
             if (table.offsetWidth > (window.innerWidth - 30) || table.offsetWidth > (table.parentElement.offsetWidth - 20)) {
-                
+
                 table.classList.add('table-responsive');
             }
             // else {
@@ -667,6 +674,7 @@ export default {
                 { value: 0, name: 'Issue'},
                 { value: 0, name: 'ERP Issue'},
                 { value: 0, name: 'Consumed'},
+                { value: 0, name: 'Outside'},
                 { value: 0, name: 'Overuse'}
             ],
             percentagePieChartData: [
@@ -808,7 +816,8 @@ export default {
                     this.fabricBarChartData[1].value = response.data?.bulk_required_qty || 0;
                     this.fabricBarChartData[2].value = response.data?.total_issue_qty || 0;
                     this.fabricBarChartData[3].value = response.data?.total_used_qty || 0;
-                    this.fabricBarChartData[4].value =  (parseFloat(response.data?.total_used_qty||0) - parseFloat(response.data?.bulk_required_qty||0)) > 0 ? numberFormat((parseFloat(response.data?.total_used_qty||0) - parseFloat(response.data?.bulk_required_qty||0)),0) : 0;
+                    this.fabricBarChartData[4].value =  (parseFloat(response.data?.total_issue_qty||0) - parseFloat(response.data?.total_used_qty||0)) < 0 ? Math.abs(parseFloat(response.data?.total_issue_qty||0) - parseFloat(response.data?.total_used_qty||0)) : 0;
+                    this.fabricBarChartData[5].value =  (parseFloat(response.data?.total_used_qty||0) - parseFloat(response.data?.bulk_required_qty||0)) > 0 ? (parseFloat(response.data?.total_used_qty||0) - parseFloat(response.data?.bulk_required_qty||0)) : 0;
                     // //Cutting Bar Chart Data Assign
                     // this.percentagePieChartData[2].value = response.data.cutting_wastage_pct || 0;
                     // this.percentagePieChartData[3].value = response.data.access_short_cutting_pct || 0;
@@ -923,7 +932,7 @@ export default {
                         query: {
                             maxWidth: 500, // Mobile screen size
                         },
-                        
+
                         option: {
                             grid: {
                                 top: '30%',
@@ -1037,6 +1046,7 @@ export default {
                                     case 'Issue': return '#ffba56';
                                     case 'ERP Issue': return '#673AB7';
                                     case 'Consumed': return '#00b2a2';
+                                    case 'Outside': return '#607D8B';
                                     case 'Overuse': return '#c7368d';
                                     default: return '#66bb6a';
                                 }
@@ -1054,7 +1064,7 @@ export default {
                         query: {
                             maxWidth: 500, // Mobile screen size
                         },
-                        
+
                         option: {
                             grid: {
                                 top: '30%',

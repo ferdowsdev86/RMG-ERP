@@ -18,17 +18,18 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     Route::get('courier-document-approval', 'Merch\SampleCourierController@courier_document_approval_list');
     Route::get('courier-bill', 'Merch\SampleCourierController@courier_document_bill');
+    Route::get('get-sample-courier-waybills/{invoice_no}', 'Merch\SampleCourierController@getSampleCourierWaybills');
 
     Route::get('courier-bill-payment', 'Merch\SampleCourierController@courier_payments');
     Route::get('courier-bill-payment/{courier_id}', 'Merch\SampleCourierController@courier_payments');
     Route::post('courier-bill-payment', 'Merch\SampleCourierController@courier_bill_settlement');
     Route::get('get-way-bills', 'Commercial\Setup\CourierServiceNameController@get_way_bills');
 
-    Route::get('check-grn-expense-process', 'Pms\Grn\GRNStockInController@check_grn_expense_process');
-    Route::get('grn-expense-process', 'Pms\Grn\GRNStockInController@grn_expense_process');
-    Route::post('grn-expense-process','Pms\Grn\GRNStockInController@post_grn_expense_process');
+    Route::get('check-grn-expense-process', 'Myaccounting\GRN\GRNController@check_grn_expense_process');
+    Route::get('grn-expense-process', 'Myaccounting\GRN\GRNController@grn_expense_process');
+    Route::post('grn-expense-process','Myaccounting\GRN\GRNController@post_grn_expense_process');
     Route::get('supplier-grn-ledger','Myaccounting\GrnController@unbilled');
-    Route::get('grn-date-update', 'Pms\Grn\GRNStockInController@getGrnExpenseDate');
+    Route::get('grn-date-update', 'Myaccounting\GRN\GRNController@getGrnExpenseDate');
 
     //custom expense process
     Route::get('custom-expense-process', 'BillTracking\BillAuditController@customExpenseList');

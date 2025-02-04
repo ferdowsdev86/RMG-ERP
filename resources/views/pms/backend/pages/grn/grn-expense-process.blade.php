@@ -50,6 +50,10 @@ input::placeholder {
 .modal-90{
     max-width: 90%;
 }
+.animationLoading{
+    height: 210px;
+    margin: auto;
+}
 </style>
 @endsection
 @section('main-content')
@@ -167,37 +171,62 @@ input::placeholder {
                                                         <i class="fa fa-times-circle text-danger close fa-2x cursor-pointer opacity-1" data-dismiss="modal" aria-label="Close"></i>
                                                     </div>
                                                     <div class="modal-body p-5">
-                                                        <form method="post" action="{{ url('accounting/grn-expense-process') }}" id="<?= uniqid();?>">@csrf 
+                                                        <div class="bg-aliceblue">
+                                                            <table class="table table-bordered">
+                                                                <tr>
+                                                                    <td class="font-weight-bold">GRN Date</td>
+                                                                    <td class="text-left">{{ $ftc->grn_date }}</td>
+                                                                    <td class="font-weight-bold">PO Reference</td>
+                                                                    <td class="text-left">
+                                                                        <a href="javascript:void(0)" onclick="purchaseOrderDetails($(this))" data-src="{{ route('pms.purchase.order-list.show', (isset($ftc->po_id) ? $ftc->po_id : 0 )) }}" data-title="Purchase Order Details">
+                                                                            {{ $ftc->po_ref_no }}
+                                                                        </a>
+                                                                    </td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="font-weight-bold">GRN Ref</td>
+                                                                    <td class="text-left">{{ $ftc->grn_ref }}</td>
+                                                                    <td class="font-weight-bold"></td>
+                                                                    <td class="text-left"></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="font-weight-bold">Supplier</td>
+                                                                    <td class="text-left">{{ $ftc->supplier }}</td>
+                                                                    <td class="font-weight-bold">Department</td>
+                                                                    <td class="text-left">{{ $ftc->dept }}</td>
+                                                                </tr>
+                                                            </table>
+                                                        </div>
+
+                                                        <div class="row">
+                                                            <div class="col-lg-12">
+                                                                <div class="form-error"></div>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="before-loader d-none">
+                                                            <div class="panel">
+                                                                <div class="panel-body mt-5">
+                                                                    <div class="pageload report-section-fixed">
+                                                                        <div class="animationLoading">
+                                                                            <div id="container-loader">
+                                                                                <div id="one"></div>
+                                                                                <div id="two"></div>
+                                                                                <div id="three"></div>
+                                                                            </div>
+                                                                            <div id="four"></div>
+                                                                            <div id="five"></div>
+                                                                            <div id="six"></div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <form method="post" action="{{ url('accounting/grn-expense-process') }}" id="<?= uniqid();?>">@csrf
                                                             <input type="hidden" name="grn_reference_no" value="{{ $ftc->grn_ref }}">
                                                             <input type="hidden" name="grn_id" value="{{ $ftc->grn_id }}">
                                                             <input type="hidden" name="po_id" value="{{ $ftc->po_id }}">
                                                             <input type="hidden" name="unit_id" value="{{ $ftc->unit_id }}">
-                                                            <div class="bg-aliceblue">
-                                                                <table class="table table-bordered">
-                                                                    <tr>
-                                                                        <td class="font-weight-bold">GRN Date</td>
-                                                                        <td class="text-left">{{ $ftc->grn_date }}</td>
-                                                                        <td class="font-weight-bold">PO Reference</td>
-                                                                        <td class="text-left">
-                                                                            <a href="javascript:void(0)" onclick="purchaseOrderDetails($(this))" data-src="{{ route('pms.purchase.order-list.show', (isset($ftc->po_id) ? $ftc->po_id : 0 )) }}" data-title="Purchase Order Details">
-                                                                                {{ $ftc->po_ref_no }}
-                                                                            </a>
-                                                                        </td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td class="font-weight-bold">GRN Ref</td>
-                                                                        <td class="text-left">{{ $ftc->grn_ref }}</td>
-                                                                        <td class="font-weight-bold"></td>
-                                                                        <td class="text-left"></td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td class="font-weight-bold">Supplier</td>
-                                                                        <td class="text-left">{{ $ftc->supplier }}</td>
-                                                                        <td class="font-weight-bold">Department</td>
-                                                                        <td class="text-left">{{ $ftc->dept }}</td>
-                                                                    </tr>
-                                                                </table>
-                                                            </div>
                                                             <div class="form-group row">
                                                                 <div class="col-lg-12">
                                                                     <table class="table table-bordered mt-3">
@@ -282,9 +311,8 @@ input::placeholder {
                                                                 </div>
                                                             </div>
 
-                                                            <div class="form-group row mb-0 mt-4 text-right">
-                                                                <div class="col-md-10 form-error"></div>
-                                                                <div class="col-md-2">
+                                                            <div class="form-group row mb-0 mt-4">
+                                                                <div class="col-md-12 text-right">
                                                                     <button class="btn btn-primary submit-btn">Submit</button>
                                                                 </div>
                                                             </div>
@@ -454,7 +482,8 @@ $("form").on("submit", function(e){
     var ts = $(this);
     var myform = document.getElementById(ts.attr("id"));
     var formData = new FormData(myform);
-    var btn_txt = ts.find(".submit-btn").text();
+    var btn_sts = ts.find(".submit-btn");
+    var modal = ts.parents('.modal');
     $.ajax({
         url: ts.attr("action"),
         method: "post",
@@ -463,26 +492,34 @@ $("form").on("submit", function(e){
         processData: false,
         contentType: false,
         beforeSend: function(){
-            ts.find(".submit-btn").prop("disabled", true).html("<i class='fa fa-spin fa-spinner'></i>");
+            ts.addClass('d-none');
+            modal.find('.before-loader').removeClass('d-none');
+            btn_sts.prop("disabled", true);
         },
         success: function (rsp) {
             console.log(rsp);
             if(rsp.status == 'success'){
-                $(".form-error").html("<div class='text-success'><i class='fa fa-check'></i> "+ rsp.message +"</div>");
-                ts.find(".submit-btn").prop("disabled", true).html("<i class='fa fa-check'></i>");
+                modal.find('.before-loader').addClass('d-none');
+                var rsp_msg = rsp.message;
+                // if(rsp.entry){
+                //     var codes = "'"+rsp.entry.id+"::"+rsp.entry.code+"'";
+                //     console.log(codes);
+                //     rsp_msg += " Journal Code: <label onclick='getShortDetails("+codes+")' class='text-primary cursor-pointer'>"+ rsp.entry.code + "</label>";
+                // }
+                modal.find(".form-error").html("<h3><i class='fa fa-check'></i> "+ rsp_msg +"</h3>");
                 setTimeout(function(){
-                    ts.parents('.modal').modal('hide');
-                    ts.parents('tr').remove();
-
+                    ts.parents('tr').remove(); 
+                    btn_sts.prop("disabled", false);
+                    //modal.modal('hide');
                     $('.sln').each(function(i){
                         $(this).text(++i);
                     });
-
-                    ts.find(".submit-btn").prop("disabled", false).html(btn_txt);
-                }, 2500);
+                }, 2000);
             } else {
-                $(".form-error").html("<div class='text-danger'><i class='fa fa-warning'></i> "+ rsp.message +"</div>");
-                ts.find(".submit-btn").prop("disabled", false).html(btn_txt);
+                ts.removeClass('d-none');
+                modal.find('.before-loader').addClass('d-none');
+                modal.find(".form-error").html("<h3 class='text-danger'><i class='fa fa-warning'></i> "+ rsp.message +"</h3>");
+                btn_sts.prop("disabled", false);
             }
         },
         error: function(err, sts, txt){
@@ -500,11 +537,26 @@ $("form").on("submit", function(e){
                 });
             }
             msg = errCont ? errCont : msg;
-            $(".form-error").html("<div class='text-danger'><i class='fa fa-warning'></i> "+ msg +"</div>");
-            ts.find(".submit-btn").prop("disabled", false).html(btn_txt);
+            ts.removeClass('d-none');
+            modal.find('.before-loader').addClass('d-none');
+            modal.find(".form-error").html("<h3 class='text-danger'><i class='fa fa-warning'></i> "+ msg +"</h3>");
+            btn_sts.prop("disabled", false);
         }
     });
 });
+
+// function getShortDetails(element) {
+//     console.log(element);
+//     var el = element.split('::');
+//     $.dialog({
+//         title: "Journal Voucher #"+(el[1]),
+//         content: "url:{{ url('accounting/entries') }}/"+(el[0])+"?short-details",
+//         animation: 'scale',
+//         columnClass: 'col-md-12',
+//         closeAnimation: 'scale',
+//         backgroundDismiss: true
+//     });
+// }
 
 var fullUrl = "<?= url()->full(); ?>";
 var fullUrl2 = fullUrl.split("?");

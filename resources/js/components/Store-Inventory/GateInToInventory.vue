@@ -161,7 +161,7 @@
                                                             <tr class="bg-primary">
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">SL</th>
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">
-                                                                    <input type="text" v-model="search.buyer" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="buyer" />
+                                                                    <input type="text" v-model="search.buyer" @keyup.enter="getStockReport('web', 1, true)" class="form-control bg-white" placeholder="buyer" />
                                                                     Buyer
                                                                 </th>
                                                                 <!-- <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">
@@ -169,21 +169,21 @@
                                                                     Mill
                                                                 </th> -->
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">
-                                                                    <input type="text" v-model="search.order_code" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="Order Code" />
+                                                                    <input type="text" v-model="search.order_code" @keyup.enter="getStockReport('web', 1, true)" class="form-control bg-white" placeholder="Order Code" />
                                                                     Order Code
                                                                 </th>
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">
-                                                                    <input type="text" v-model="search.unit" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="Unit" />
+                                                                    <input type="text" v-model="search.unit" @keyup.enter="getStockReport('web', 1, true)" class="form-control bg-white" placeholder="Unit" />
                                                                     Unit</th>
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" >
-                                                                    <input type="text" v-model="search.item_name" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="Item" />
+                                                                    <input type="text" v-model="search.item_name" @keyup.enter="getStockReport('web', 1, true)" class="form-control bg-white" placeholder="Item" />
                                                                     Item</th>
                                                                 <!-- <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" >
                                                                     <input type="text" v-model="search.article" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="article" />
                                                                     Article
                                                                 </th> -->
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">
-                                                                    <input type="text" v-model="search.description" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="Description" />
+                                                                    <input type="text" v-model="search.description" @keyup.enter="getStockReport('web', 1, true)" class="form-control bg-white" placeholder="Description" />
                                                                     Description
                                                                 </th>
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" >UOM</th>
@@ -278,22 +278,22 @@
                                                             <tr class="bg-primary">
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">SL</th>
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">
-                                                                    <input type="text" v-model="search.buyer" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="buyer" />
+                                                                    <input type="text" v-model="search.buyer" @keyup.enter="getStockReport('web', 1, true)" class="form-control bg-white" placeholder="buyer" />
                                                                     Buyer
                                                                 </th>
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">
-                                                                    <input type="text" v-model="search.mill" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="mill" />
+                                                                    <input type="text" v-model="search.mill" @keyup.enter="getStockReport('web', 1, true)" class="form-control bg-white" placeholder="mill" />
                                                                     Mill
                                                                 </th>
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Unit</th>
 
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">
-                                                                    <input type="text" v-model="search.color" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="color" />
+                                                                    <input type="text" v-model="search.color" @keyup.enter="getStockReport('web', 1, true)" class="form-control bg-white" placeholder="color" />
                                                                     Color
                                                                 </th>
 
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" >
-                                                                    <input type="text" v-model="search.article" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="article" />
+                                                                    <input type="text" v-model="search.article" @keyup.enter="getStockReport('web', 1, true)" class="form-control bg-white" placeholder="article" />
                                                                     Article
                                                                 </th>
 

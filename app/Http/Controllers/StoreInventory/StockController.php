@@ -693,25 +693,28 @@ class StockController extends Controller
                             'git_in' => $rollInfo->gi_id ?? 'yd.',
                             'uom' => $rollInfo->uom ?? 'yd.',
                             'opening1' => $openingYds  ?? 0,
-                            'retun_qty' => number_format(($retunQty),2),
+                            'retun_qty' => round($retunQty),
                             // 'opening' => number_format(($openingYds-$openingIssYds),2),
-                            'opening' => number_format(($opening),2),
+                            'opening' => round(($opening)),
                             'openingIs' =>  $openingIssYds ?? 0,
-                            'rcv_qty' => number_format($receivedYds,2),
-                            'order_qty' => number_format($orderQtys,2),
-                            'iss_qty' => number_format($issueYds,2),
-                            'closing' => number_format(((($opening) + $receivedYds + $retunQty) - $issueYds),2),
+                            'rcv_qty' => round($receivedYds),
+                            'order_qty' => round($orderQtys),
+                            'iss_qty' => round($issueYds),
+                            'closing' => round(((($opening) + $receivedYds + $retunQty) - $issueYds)),
                             // 'closing' => number_format(((($openingYds- $openingIssYds) + $receivedYds) - $issueYds),2),
                         ];
+                    // }
 
                         $totalRetunQty += $retunQty;
-                        $totalOpeing += ((($openingYds+$opeingRetunQty)-$openingIssYds));
+                        $totalOpeing += ($opening);
+                        // ((($openingYds+$opeingRetunQty)-$openingIssYds));
                         // $opening;
                         // ($openingYds-$openingIssYds);
                         $totalReceived += $receivedYds;
                         $totalIssue += $issueYds;
-                        $totalClosing += ((((($openingYds+$opeingRetunQty)-$openingIssYds)) + $receivedYds + $retunQty) - $issueYds);
-                        // ((($opening) + $receivedYds + $retunQty) - $issueYds);
+                        $totalClosing +=  ((($opening) + $receivedYds + $retunQty) - $issueYds);
+                        //  ((((($openingYds+$opeingRetunQty)-$openingIssYds)) + $receivedYds + $retunQty) - $issueYds);
+                        //
                         // ((($openingYds- $openingIssYds) + $receivedYds + $retunQty) - $issueYds);
                     // }
 
@@ -778,11 +781,11 @@ class StockController extends Controller
                 'columns' => $columns,
                 'summery' => [
                     'title' => $title,
-                    'totalOpeing' => number_format($totalOpeing,2),
-                    'totalReceived' => number_format($totalReceived,2),
-                    'totalIssue' => number_format($totalIssue,2),
-                    'totalRetunQty' => number_format($totalRetunQty,2),
-                    'totalClosing' => number_format($totalClosing,2)
+                    'totalOpeing' => round($totalOpeing),
+                    'totalReceived' => round($totalReceived),
+                    'totalIssue' => round($totalIssue),
+                    'totalRetunQty' => round($totalRetunQty),
+                    'totalClosing' => round($totalClosing)
                 ],
 
             ];

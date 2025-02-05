@@ -316,54 +316,60 @@ class ProfitLossReportController extends Controller
                                 $common_mkt_salary_amount = $common_salary_amount = $foreign_salary_amount = 0;
                                 $ledger_amount = $transactions[$gkey]->amount ?? 0;
                                 $expense_amount = 0;
+                                $cew_pct = $sub_unit_id == 8 ? 0.55 : 0.45;
                                 if($ledger_amount > 0)
                                 {
                                     if($ledger->code == '501010201')//Wages
                                     {
+                                        $group_common_wages_amount = $hr_common_monthly_salary[$month['month_year']]['ot_employee'] ?? 0;
                                         if($unit_id == -2 && !empty($sub_unit_id))
                                         {
                                             $ledger_amount = $wash_salary[$month['month_year']]['ot_employee'] ?? 0;
+                                            $ledger_amount += ($group_common_wages_amount * ($unit_pct_ratio[$unit_id] ?? 0)) * $cew_pct;
                                             // dd($ledger_amount);
                                         }else{
                                             $unit_common_wages_amount = $hr_common_monthly_salary[$month['month_year']]['unit_wise_ot_employee'][$unit_id] ?? 0;
                                             $ledger_amount -= $unit_common_wages_amount;
+                                            $ledger_amount += $group_common_wages_amount * ($unit_pct_ratio[$unit_id] ?? 0);
                                         }
 
 
-                                        $group_common_wages_amount = $hr_common_monthly_salary[$month['month_year']]['ot_employee'] ?? 0;
+
                                         // dd($ledger_amount,$group_common_wages_amount * ($unit_pct_ratio[$unit_id] ?? 0),$unit_pct_ratio[$unit_id]);
-                                        $ledger_amount += $group_common_wages_amount * ($unit_pct_ratio[$unit_id] ?? 0);
+
                                         $expense_amount = $month['rate'] > 0 ? round($ledger_amount / $month['rate']) : 0;
                                     }
                                     if($ledger->code == '5020101')//Salary & allowances (Admin)
                                     {
-
+                                        $group_common_amount = $hr_common_monthly_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
                                         if($unit_id == -2 && !empty($sub_unit_id))
                                         {
                                             $ledger_amount = $wash_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
+                                            $ledger_amount += (($group_common_amount + 1600000) * ($unit_pct_ratio[$unit_id] ?? 0)) * $cew_pct;
                                         }else{
                                             $unit_common_amount = $hr_common_monthly_salary[$month['month_year']]['unit_wise_non_ot_employee'][$unit_id][$ledger->id] ?? 0;
                                             $ledger_amount -= $unit_common_amount + ($unit_id == 1 ? 850000 : ($unit_id == 2 ? 750000 : 0));
+                                            $ledger_amount += ($group_common_amount + 1600000) * ($unit_pct_ratio[$unit_id] ?? 0);
                                         }
 
-                                        $group_common_amount = $hr_common_monthly_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
-                                        $ledger_amount += ($group_common_amount + 1600000) * ($unit_pct_ratio[$unit_id] ?? 0);
+
+
                                         $expense_amount = $month['rate'] > 0 ? round($ledger_amount / $month['rate']) : 0;
                                     }
                                     if($ledger->code == '5020201')//Salary & allowances (S & D)
                                     {
+                                        $group_common_amount = $hr_common_monthly_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
+                                        $mkt_team_group_salary = $hr_mkt_monthly_salary[$month['month_year']]['group_total'] ?? 0;
                                         if($unit_id == -2 && !empty($sub_unit_id))
                                         {
                                             $ledger_amount = $wash_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
+                                            $ledger_amount = $ledger_amount + (($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0)) * $cew_pct) + (($mkt_team_group_salary * ($unit_mkt_pct_ratio[$unit_id] ?? 0)) * $cew_pct);
                                         }else{
                                             $unit_common_amount = $hr_common_monthly_salary[$month['month_year']]['unit_wise_non_ot_employee'][$unit_id][$ledger->id] ?? 0;
                                             $mkt_team_unit_wise_salary = $hr_mkt_monthly_salary[$month['month_year']]['unit_wise_total'][$unit_id] ?? 0;
                                             $ledger_amount -= ($unit_common_amount + $mkt_team_unit_wise_salary);
+                                            $ledger_amount = $ledger_amount + ($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0)) + ($mkt_team_group_salary * ($unit_mkt_pct_ratio[$unit_id] ?? 0));
                                         }
-
-                                        $group_common_amount = $hr_common_monthly_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
-                                        $mkt_team_group_salary = $hr_mkt_monthly_salary[$month['month_year']]['group_total'] ?? 0;
-                                        $ledger_amount = $ledger_amount + ($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0)) + ($mkt_team_group_salary * ($unit_mkt_pct_ratio[$unit_id] ?? 0));
                                         $expense_amount = $month['rate'] > 0 ? round($ledger_amount / $month['rate']) : 0;
                                     }
                                     if($ledger->code == '501010301')//Salary Prod Staff
@@ -394,16 +400,16 @@ class ProfitLossReportController extends Controller
                                         //     }
                                         // }
                                         // $foreign_salary_amount = round($dollar_rate > 0 ? ($foreign_salary_amount*$dollar_rate) : 0)+$extra_amount;
+                                        $group_common_amount = $hr_common_monthly_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
                                         if($unit_id == -2 && !empty($sub_unit_id))
                                         {
                                             $ledger_amount = $wash_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
+                                            $ledger_amount = $ledger_amount + (($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0)) * $cew_pct) + $foreign_salary_amount;
                                         }else{
                                             $unit_common_amount = $hr_common_monthly_salary[$month['month_year']]['unit_wise_non_ot_employee'][$unit_id][$ledger->id] ?? 0;
                                             $ledger_amount -= $unit_common_amount;
+                                            $ledger_amount = $ledger_amount + ($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0)) + $foreign_salary_amount;
                                         }
-
-                                        $group_common_amount = $hr_common_monthly_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
-                                        $ledger_amount = $ledger_amount + ($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0)) + $foreign_salary_amount;
                                         $expense_amount = $month['rate'] > 0 ? round($ledger_amount / $month['rate']) : 0;
                                     }
                                 }

@@ -404,7 +404,7 @@ class BillingMasterController extends BaseController
                 'created_by' => auth()->user()->id,
                 'invoice_file' => $invoice_file,
                 'vat_file' => $vat_challan_file,
-                'amend_id' => $request->amend_id
+                'po_amend_id' => $request->amend_id
             ])->all();
 
             $billing_master = $this->model->create($collection);

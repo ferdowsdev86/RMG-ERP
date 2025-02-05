@@ -94,12 +94,17 @@ class BillingMasterController extends BaseController
         $regularPurchase = PurchaseOrder::whereHas('relGoodReceiveNote')->whereDoesntHave('amends')->with('relQuotation.relSuppliers')->where([['bill_status','<>',1],['is_send','yes']])->get();
         $servicePurchase = PurchaseOrder::with(['relQuotation.relSuppliers'])->whereDoesntHave('amends')->where([['bill_status','<>',1],['is_send','yes'],['type',2]])->get();
         $amendPurchase = PurchaseOrder::whereHas('last_locked_amend',function($q){
-            $q->where([['bill_status','<>',1],['grn_status',1],['lock_status',1]]);
+            $q->where([['bill_status','<>',1],['grn_status',1],['lock_status',1]])->whereIn('approval_status',[4,5]);
         })->with(['relQuotation.relSuppliers','last_locked_amend' => function($q) {
-            $q->where([['bill_status', '<>', 1], ['grn_status', 1],['lock_status',1]]);
-        }])->get();
+            $q->where([['bill_status', '<>', 1], ['grn_status', 1],['lock_status',1]])->whereIn('approval_status',[4,5]);
+        }])->where('type',1)->get();
+        $serviceAmendPurchase = PurchaseOrder::whereHas('last_locked_amend',function($q){
+            $q->where([['bill_status','<>',1],['lock_status',1]])->whereIn('approval_status',[4,5]);
+        })->with(['relQuotation.relSuppliers','last_locked_amend' => function($q) {
+            $q->where([['bill_status', '<>', 1], ['lock_status',1]])->whereIn('approval_status',[4,5]);
+        }])->where('type',2)->get();
         // dd($amendPurchase);
-        $purchaseOrders  = collect($regularPurchase)->merge($servicePurchase)->merge($amendPurchase);
+        $purchaseOrders  = collect($regularPurchase)->merge($servicePurchase)->merge($amendPurchase)->merge($serviceAmendPurchase);
         return response()->json($purchaseOrders);
     }
 
@@ -323,9 +328,30 @@ class BillingMasterController extends BaseController
     {
 
         $data['status'] = 'error';
-        $purchaseOrder = PurchaseOrder::with('relPurchaseOrderItems.relProduct.category')->find($po_id);
+        $purchaseOrder = PurchaseOrder::with(['amends' => function ($query) use ($request) {
+            if (!empty($request->amend_id)) {
+                $query->where('id', $request->amend_id);
+            }
+        },
+            'relPurchaseOrderItems' => function ($query) use ($request) {
+                if (!empty($request->amend_id)) {
+                    $query->where('po_amend_id', $request->amend_id);
+                }
+            },
+            'relPurchaseOrderItems.relProduct.category' // Load related data properly
+        ])
+        ->where('id', $po_id)
+        ->first();
         if($purchaseOrder->type == 2)
         {
+            if($request->amend_id)
+            {
+                $amend = count($purchaseOrder->amends) > 0 ? collect($purchaseOrder->amends)->first() : [];
+                $purchaseOrder->total_price = $amend->total_price ?? null;
+                $purchaseOrder->vat = $amend->vat ?? null;
+                $purchaseOrder->gross_price = $amend->gross_price ?? null;
+            }
+
             $data['status'] = 'success';
             $data['po'] = $purchaseOrder;
         }else{
@@ -377,7 +403,8 @@ class BillingMasterController extends BaseController
             $collection = collect($request->all())->only(["po_id", "bill_no","bill_date","sub_total_amount","vat_amount","bill_amount","supplier_id", "remarks","transport_cost"])->merge([
                 'created_by' => auth()->user()->id,
                 'invoice_file' => $invoice_file,
-                'vat_file' => $vat_challan_file
+                'vat_file' => $vat_challan_file,
+                'amend_id' => $request->amend_id
             ])->all();
 
             $billing_master = $this->model->create($collection);
@@ -440,6 +467,11 @@ class BillingMasterController extends BaseController
                 }else{
                     $purchase_order->bill_status = 1;
                     $purchase_order->update();
+                    if(!empty($request->amend_id))
+                    {
+                        PurchaseOrderAmend::find($request->amend_id)->update(['bill_status' => 1]);
+                    }
+
                 }
 
                 $data['status'] = 'success';

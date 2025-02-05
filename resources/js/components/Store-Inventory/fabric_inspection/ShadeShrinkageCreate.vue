@@ -2006,6 +2006,7 @@
                 }
             },
             save(event) {
+                
                 // console.log('saving');
                 $(".app-loader").show();
                 event.preventDefault();
@@ -2016,6 +2017,13 @@
                 //         counter++;
                 //     }
                 // });
+                if (parseInt(this.inspection_data[0].unit_id) == 2 && this.inspection_data[0].wash_data.length > 1) {
+                    $.notify("You can not save multiple wash data.", "error");
+                    $(".app-loader").hide();
+                    counter = 1;
+                }
+                // console.log(parseInt(this.inspection_data[0].unit_id) == 2, this.inspection_data[0].wash_data.length > 1)
+                // // counter = 1;
                 if (counter === 0) {
                     
                     self.btnLoader = true;
@@ -2036,10 +2044,11 @@
                             self.btnLoader = false;
                         });
 
-                } else {
-                    $(".app-loader").hide();
-                    $.notify('Please select order', 'error');
                 }
+                //  else {
+                //     $(".app-loader").hide();
+                //     $.notify('Please select order', 'error');
+                // }
 
             },
             filterShrinkageGroup(type) {

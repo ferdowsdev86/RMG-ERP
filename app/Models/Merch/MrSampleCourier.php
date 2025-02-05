@@ -5,6 +5,8 @@ use Illuminate\Database\Eloquent\Model;
 use App\Models\PmsModels\Accounts\Entry;
 use App\Models\Merch\MrCommonApproval;
 use App\Models\ApprovalProcess;
+use App\Models\Commercial\MrBuyer;
+use App\Models\Commercial\Setup\ShippingCompany;
 use App\Models\Hr\Unit;
 use App\User;
 
@@ -35,15 +37,31 @@ class MrSampleCourier extends Model
     }
 
     public function submitted_by(){
-        return $this->belongsTo(User::class,'created_by', 'id');
+        return $this->belongsTo(User::class, 'created_by', 'id');
     }
 
     public function unit(){
-        return $this->belongsTo(Unit::class,'unit_id', 'hr_unit_id');
+        return $this->belongsTo(Unit::class, 'unit_id', 'hr_unit_id');
+    }
+
+    public function shipper(){
+        return $this->belongsTo(Unit::class, 'shipper_id', 'hr_unit_id');
+    }
+
+    public function receiver(){
+        return $this->belongsTo(MrBuyer::class, 'receiver_id', 'b_id');
+    }
+
+    public function destination(){
+        return $this->belongsTo(Country::class, 'destination_id', 'cnt_id');
     }
 
     public function author(){
         return $this->belongsTo(User::class,'author_id', 'id');
+    }
+
+    public function child_bills(){
+        return $this->hasMany(MrSampleCourierChildBill::class, 'mr_sample_courier_id', 'id');
     }
 
     public function entries(){

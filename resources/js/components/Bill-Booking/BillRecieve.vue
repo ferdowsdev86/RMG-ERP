@@ -1205,7 +1205,6 @@
                         <div class="modal-body" style="padding: 0px 15px;">
                             <div class="container">
                                 <table class="table table-bordered table-sm">
-
                                     <tbody>
                                         <tr>
                                             <td><b>Bill Type</b></td>
@@ -1250,6 +1249,47 @@
                                         </tr>
                                     </tbody>
                                 </table>
+
+                                <template v-if="parseInt(viewData.bill_receive_type) === 115 && sampleCourierData.length > 0">
+                                    <table class="table table-bordered table-sm">
+                                        <thead>
+                                            <tr class="text-center">
+                                                <th>Sl</th>
+                                                <th>Shipper</th>
+                                                <th>Buyer</th>
+                                                <th>Destination</th>
+                                                <th>WayBillNo</th>
+                                                <th>Weight</th>
+                                                <th>Rate</th>
+                                                <th>Total</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>                                            
+                                            <tr v-for="(wbis, wbik) in sampleCourierData" :key="wbik">
+                                                <td class="text-center">{{ wbik+1 }}</td>
+                                                <td>{{ wbis.shipper }}</td>
+                                                <td>{{ wbis.receiver }}</td>
+                                                <td>{{ wbis.destination }}</td>
+                                                <td class="text-center">{{ wbis.wbn }}</td>
+                                                <td class="text-center">{{ wbis.weight }}</td>
+                                                <td class="text-right">{{ wbis.rate }}</td>
+                                                <td class="text-right">{{ wbis.total }}</td>
+                                            </tr>
+                                        </tbody>
+                                        <tfoot>
+                                            <tr class="text-center">
+                                                <th></th>
+                                                <th></th>
+                                                <th></th>
+                                                <th></th>
+                                                <th></th>
+                                                <th>{{ total_wt }}</th>
+                                                <th></th>
+                                                <th class="text-right">{{ total_amount }}</th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </template>
 
                                 <table class="table table-bordered table-sm ">
                                     <tbody>
@@ -1414,6 +1454,9 @@ export default {
             source_id:"",
             costCenterToggle:"",
             subCostCenterToggle:"",
+            sampleCourierData: [],
+            total_wt: 0,
+            total_amount: 0,
             inputField: {
                 from_date: "",
                 to_date: "",
@@ -2152,6 +2195,7 @@ export default {
 
         viewbillReceive(data)
         {
+            this.sampleCourierData = [];
             this.viewData = {...data,billData:{}};
             if(parseInt(data.bill_receive_type) == 22){
 
@@ -2169,7 +2213,19 @@ export default {
                         this.CNFChargeExportView = true;
                     });
 
-             }else if(parseInt(data.bill_receive_type) == 13){
+             } else if(parseInt(data.bill_receive_type) == 115){
+                this.viewDialog = true; 
+                axios.get(`/accounting/get-sample-courier-waybills/${this.viewData.id}`)
+                .then(rsp => {
+                    console.log(rsp);
+                    this.sampleCourierData = rsp.data.data;
+                    this.total_wt = rsp.data.total_wt;
+                    this.total_amount = rsp.data.total_amount;
+                })
+                .catch(err=>{
+                    console.log(err);
+                });
+            }else if(parseInt(data.bill_receive_type) == 13){
                  this.insuranceView = true;
              }else{
                 this.viewDialog = true;

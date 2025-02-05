@@ -469,7 +469,7 @@
             <div role="document" class="modal-dialog modal-xl">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h4 class="modal-title text-primary">{{ viewData.invoice_no }} - Bill Details</h4>
+                        <h4 class="modal-title text-primary">{{ viewData.invoice_no }} - Bill Details (N)</h4>
                     </div>
                     <form id="sampleModal">
                         <div class="modal-body" style="padding: 0px 15px;">
@@ -521,20 +521,44 @@
                                     </tbody>
                                 </table>
 
-                                <template v-if="parseInt(viewData.bill_receive_type) === 115">
+                                <template v-if="parseInt(viewData.bill_receive_type) === 115 && sampleCourierData.length > 0">
                                     <table class="table table-bordered table-sm">
-                                        <tbody>
+                                        <thead>
                                             <tr class="text-center">
-                                                <th v-for="(jdtdt, jdt) in JSON.parse(viewData.json_data)" :key="jdt">
-                                                    {{ jdtdt.key }}
-                                                </th>
+                                                <th>Sl</th>
+                                                <th>Shipper</th>
+                                                <th>Buyer</th>
+                                                <th>Destination</th>
+                                                <th>WayBillNo</th>
+                                                <th>Weight</th>
+                                                <th>Rate</th>
+                                                <th>Total</th>
                                             </tr>
-                                            <tr>
-                                                <td v-for="(jdtdt2, jdt2) in JSON.parse(viewData.json_data)" :key="jdt2">
-                                                    {{ jdtdt2.value }}
-                                                </td>
+                                        </thead>
+                                        <tbody>                                            
+                                            <tr v-for="(wbis, wbik) in sampleCourierData" :key="wbik">
+                                                <td class="text-center">{{ wbik+1 }}</td>
+                                                <td>{{ wbis.shipper }}</td>
+                                                <td>{{ wbis.receiver }}</td>
+                                                <td>{{ wbis.destination }}</td>
+                                                <td class="text-center">{{ wbis.wbn }}</td>
+                                                <td class="text-center">{{ wbis.weight }}</td>
+                                                <td class="text-right">{{ wbis.rate }}</td>
+                                                <td class="text-right">{{ wbis.total }}</td>
                                             </tr>
                                         </tbody>
+                                        <tfoot>
+                                            <tr class="text-center">
+                                                <th></th>
+                                                <th></th>
+                                                <th></th>
+                                                <th></th>
+                                                <th></th>
+                                                <th>{{ total_wt }}</th>
+                                                <th></th>
+                                                <th class="text-right">{{ total_amount }}</th>
+                                            </tr>
+                                        </tfoot>
                                     </table>
                                 </template>
 
@@ -871,6 +895,9 @@ import BillCardAudit from "./BillCardAudit.vue";
                 modalLoader: true,
                 inv_info: "",
                 modalData:[],
+                sampleCourierData: [],
+                total_wt: 0,
+                total_amount: 0,
                 confirmButton: false,
                 commentBox: false,
                 expenseDialog: false,
@@ -1378,11 +1405,10 @@ import BillCardAudit from "./BillCardAudit.vue";
             },
 
             viewBillAudit(data, k) {
-
+                this.sampleCourierData = [];
                 this.viewData = {...data.subject,billData:{}};
                 this.modalData = [];
                 if(parseInt(data.subject.bill_receive_type) == 22){
-
                     axios
                         .get("/commercial/import/cf_import_bill_show/" + data.subject.subject_id)
                         .then((response) => {
@@ -1396,27 +1422,35 @@ import BillCardAudit from "./BillCardAudit.vue";
                             this.viewData.billData = response.data.bill;
                             this.CNFChargeExportView = true;
                         });
-                }else if(parseInt(data.subject.bill_receive_type) == 94){
+                } else if(parseInt(data.subject.bill_receive_type) == 94){
                     console.log(data);
                     this.modalLoader = true;
                     this.dataModal = true;
-                     //axios.get(`/merch/sub-contract/invoice/${this.viewData.subject_id}`)
-                     axios.get(`/merch/sub-contract/invoice/${this.viewData.invoice_no}`)
+                    axios.get(`/merch/sub-contract/invoice/${this.viewData.invoice_no}`)
                     .then(res => {
-                        console.log(res);
                         this.inv_info = data;
-                        console.log(this.inv_info);
                         this.modalData = res.data;
-                        //this.viewData.billData = res.data;
                         this.modalLoader = false;
                     })
                     .catch(err=>{
                         console.log(err);
                     });
-
-                }else if(parseInt(data.subject.bill_receive_type) == 13){
+                } else if(parseInt(data.subject.bill_receive_type) == 115){
+                    this.viewDialog = true;
+                    axios.get(`/accounting/get-sample-courier-waybills/${this.viewData.id}`)
+                    .then(rsp => {
+                        console.log(rsp);
+                        this.sampleCourierData = rsp.data.data;
+                        console.log(this.viewData.bill_receive_type+', '+this.sampleCourierData);
+                        this.total_wt = rsp.data.total_wt;
+                        this.total_amount = rsp.data.total_amount;
+                    })
+                    .catch(err=>{
+                        console.log(err);
+                    });
+                } else if(parseInt(data.subject.bill_receive_type) == 13){
                     this.insuranceView = true;
-                }else{
+                } else {
                     this.viewDialog = true;
                 }
             },

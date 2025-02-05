@@ -1290,6 +1290,10 @@ class ShadeShrinkageController extends Controller
             // INITIAL WASH DATA
             $initialWashData = DB::table("mbm_store_inventory.fabric_wash_shrinkages")->select("*")->whereIn('fcr_id', $fcrIds)->get()->keyBy('id');
 
+            if (intval(collect($request->inspection_data)->first()['unit_id']) == 2) {
+                DB::table("mbm_store_inventory.fabric_wash_shrinkages")->whereIn('fcr_id', $fcrIds)->where('serial' , '>', 0)->delete();
+            }
+            
             foreach ($request->inspection_data as $data) {
                 $roll = DB::table('mbm_store_inventory.fabric_color_rolls')->where('roll_no', $data['roll_no'])->first();
                 $clrCode = $roll->aw_clr_code;;

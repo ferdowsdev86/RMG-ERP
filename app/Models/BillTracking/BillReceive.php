@@ -22,6 +22,7 @@ use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\PmsModels\Accounts\Entry;
 use App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\Merch\SubContractInvoice;
+use App\Models\Merch\MrSampleCourierChildBill;
 
 class BillReceive extends Model
 {
@@ -125,10 +126,16 @@ class BillReceive extends Model
         return $this->hasMany(BTBChildInsurance::class,'bill_rcv_id','id');
     }
 
+    public function sample_courier_bills()
+    {
+        return $this->hasMany(MrSampleCourierChildBill::class, 'bill_receive_id', 'id');
+    }
+
     // public function supplier()
     // {
     //     return $this->belongsTo(Supplier::class,'supplier_id','sup_id');
     // }
+
     public function bill()
     {
         return $this->belongsTo(BillType::class,'bill_receive_type','id');

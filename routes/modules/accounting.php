@@ -18,7 +18,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     Route::get('courier-document-approval', 'Merch\SampleCourierController@courier_document_approval_list');
     Route::get('courier-bill', 'Merch\SampleCourierController@courier_document_bill');
-    Route::get('get-sample-courier-waybills/{invoice_no}', 'Merch\SampleCourierController@getSampleCourierWaybills');
+    Route::get('get-sample-courier-waybills/{bill_receive_id}', 'Merch\SampleCourierController@getSampleCourierWaybills');
 
     Route::get('courier-bill-payment', 'Merch\SampleCourierController@courier_payments');
     Route::get('courier-bill-payment/{courier_id}', 'Merch\SampleCourierController@courier_payments');

@@ -59,7 +59,7 @@
                     @endif
                     <th style="text-align: center;font-size:10px !important;">Amount (BDT)</th>
                     <th style="text-align: center;font-size:10px !important;">Vat (BDT)</th>
-                    <th style="text-align: center;font-size:10px !important;">Transport Cost (BDT)</th>
+                    @if($bill->purchase_order->type == 1)<th style="text-align: center;font-size:10px !important;">Transport Cost (BDT)</th>@endif
                     <th style="text-align: center;font-size:10px !important;">Subtotal (BDT)</th>
                 </tr>
             </thead>
@@ -84,18 +84,18 @@
                         @endforeach
                     @endif
                 @else
-                @if(!$bill->purchase_order->relPurchaseOrderItems->isEmpty())
-                    @foreach ($bill->purchase_order->relPurchaseOrderItems as $key => $product)
-                        <tr>
-                            <td style="text-align: center;font-size:10px !important;">{{$key+1}}</td>
-                            <td style="text-align: center;font-size:10px !important;">{{$product->relProduct->name}}</td>
-                            <td style="text-align: center;font-size:10px !important;">{{$product->relProduct->category->name}}</td>
-                            <td style="text-align: right;font-size:10px !important;">{{number_format($product->sub_total_price,2,'.',',')}}</td>
-                            <td style="text-align: right;font-size:10px !important;">{{number_format($product->vat,2,'.',',')}}</td>
-                            <td style="text-align: right;font-size:10px !important;">{{number_format($product->total_price,2,'.',',')}}</td>
-                        </tr>
-                    @endforeach
-                @endif
+                    @if(!$bill->purchase_order->relPurchaseOrderItems->isEmpty())
+                        @foreach (($bill->po_amend_id ? collect($bill->purchase_order->relPurchaseOrderItems)->where('po_amend_id',$bill->po_amend_id) : $bill->purchase_order->relPurchaseOrderItems) as $key => $product)
+                            <tr>
+                                <td style="text-align: center;font-size:10px !important;">{{$key+1}}</td>
+                                <td style="text-align: center;font-size:10px !important;">{{$product->relProduct->name}}</td>
+                                <td style="text-align: center;font-size:10px !important;">{{$product->relProduct->category->name}}</td>
+                                <td style="text-align: right;font-size:10px !important;">{{number_format($product->sub_total_price,2,'.',',')}}</td>
+                                <td style="text-align: right;font-size:10px !important;">{{number_format($product->vat,2,'.',',')}}</td>
+                                <td style="text-align: right;font-size:10px !important;">{{number_format($product->total_price,2,'.',',')}}</td>
+                            </tr>
+                        @endforeach
+                    @endif
                 @endif
             </tbody>
             <tfoot>

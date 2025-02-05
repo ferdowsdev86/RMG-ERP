@@ -139,6 +139,7 @@ class ExportDocumentController extends Controller
             ->when($request->filled('search'), function ($q) use ($request) {
                 $q->where(function ($o) use ($request) {
                     $o->where('e.invoice_no', 'like', "%{$request->search}%")
+                    ->orWhere('e.shipping_bill_no', 'like', "%{$request->search}%")
                     ->orWhere('e.exp_no', 'like', "%{$request->search}%")
                     ->orWhere('e.elc_no', 'like', "%{$request->search}%")
                     ->orWhere('e.bl_no', 'like', "%{$request->search}%")

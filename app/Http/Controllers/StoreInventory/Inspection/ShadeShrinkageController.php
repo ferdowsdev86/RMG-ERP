@@ -412,6 +412,7 @@ class ShadeShrinkageController extends Controller
                 "fcr.id",
                 "fcr.fc_id",
                 "fcr.sup_roll_no",
+                "fcr.wash_type",
                 "fcr.shrinkage_group",
                 "fcr.shade",
                 "fcr.roll_no",
@@ -960,6 +961,11 @@ class ShadeShrinkageController extends Controller
 
             $data['inspection_data'] = $query->get();
 
+            // dd($data['inspection_data']);
+            if (count(null_clean_array($data['inspection_data']->pluck('wash_type')->unique()->toArray())) > 1) {
+                throw new UserDisplayableException('This shrinkage sheet contains multiple Shrinkage Sheet data. It is allowed only either all cotton or bi stretch. Please save on one type and try again. Thank you!');
+            }
+
             if ($request->has('with_use_n_use_balance') && $request->with_use_n_use_balance === 'true') {
                 $rolls = $data['inspection_data']->pluck('roll_no')->unique()->toArray();
                 $laySheetRolls = DB::table('mbm_production.laysheet_rolls')
@@ -1261,12 +1267,12 @@ class ShadeShrinkageController extends Controller
                 }
             });
             
-            DB::table("mbm_store_inventory.gate_in as g")
-                ->leftJoin('mbm_store_inventory.fabric_color_rolls as r', 'r.gi_id', 'g.id')
-                ->whereIn('roll_no', $rolls)
-                ->update([
-                    'shrinkage_sheet' => $request->shrinkage_sheet
-                ]);
+            // DB::table("mbm_store_inventory.gate_in as g")
+            //     ->leftJoin('mbm_store_inventory.fabric_color_rolls as r', 'r.gi_id', 'g.id')
+            //     ->whereIn('roll_no', $rolls)
+            //     ->update([
+            //         'shrinkage_sheet' => $request->shrinkage_sheet
+            //     ]);
 
             $mutateGateIn = DB::table("mbm_store_inventory.gate_in as g")
                 ->select("g.*")
@@ -1302,6 +1308,7 @@ class ShadeShrinkageController extends Controller
                 }
                 // dd($clrCode);
                 DB::table('mbm_store_inventory.fabric_color_rolls')->where('roll_no', $data['roll_no'])->update([
+                    'wash_type' => $request->shrinkage_sheet,
                     'shrinkage_group' => $data['shrinkage_group'],
                     'shade' => $data['shade'],
                     'act_width' => $data['act_width'],

@@ -1551,7 +1551,7 @@ class ShadeShrinkageController extends Controller
             $shrinkage_sheet = null;
             $buyer_id = null;
             if (isset($data['inspection_data'][0])) {
-                $shrinkage_sheet = $data['inspection_data'][0]->shrinkage_sheet;
+                $shrinkage_sheet = $data['inspection_data'][0]->wash_type;
                 $buyer_id = $data['inspection_data'][0]->mr_buyer_b_id;
             }
 
@@ -1613,17 +1613,14 @@ class ShadeShrinkageController extends Controller
 
             $receiverUnitId = $data['inspection_data'][0]->unit_id;
 
-            $unit_data = unit_by_id()[$receiverUnitId] ?? null;
+            $unit_data = unit_by_id()[$receiverUnitId] ?? null;            
 
-            $data['gate']->shrinkage_sheet = implode(',', $data['gate']->pluck('shrinkage_sheet')->unique()->map(function ($x) {
-                if ($x == '0') {
-                    return 'All Cotton & Spandex';
-                }
+            $washType = $data['inspection_data']->pluck('wash_type')->unique()->toArray();
+            if (count($washType) > 1) {
+                throw new UserDisplayableException('Both All Cotton & Spandex and Bi-stretch washed roll can\'t be download together. Please make their Shrinkage Sheet same by Shade Shrinkage and  try again. Thank you!');
+            }
 
-                if ($x == '1') {
-                    return 'Bi-stretch';
-                }
-            })->toArray());
+            $data['gate']->shrinkage_sheet = implode(',', $washType);
 
             $data['gate']->packages = implode(',', $data['gate']->pluck('package')->unique()->toArray());
             $data['gate']->challan_no = implode(',', $data['gate']->pluck('challan_no')->unique()->toArray());
@@ -1652,6 +1649,9 @@ class ShadeShrinkageController extends Controller
                 ->where('art_id', $articleId)
                 ->get();
 
+                // dd(collect($data['additional_info']->first()));
+            $data['measurement_date'] = collect($data['additional_info']->first())['measurement_complete_dt'];
+
             // dd($data['additional_info']);
 
             $data['gate']->composition = $compositions;
@@ -1664,6 +1664,7 @@ class ShadeShrinkageController extends Controller
             if ($unit == 2) {
                 $filename .= '.xlsx';
 
+                // dd($data);
                 return Excel::download(new ExportFabricInspectionCutMultiNew($data), $filename);
             }
             if ($unit == 1) {

@@ -2714,7 +2714,6 @@
                                                 <span class="address" style="text-transform:uppercase;font-weight:bold;margin:0;color:black;">{{ item.hr_unit_address }}</span>
                                                 <h4 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;margin: 5px 0;font-size: 15px;">COMMERCIAL INVOICE</h4>
                                             </template>
-
                                         </td>
                                     </tr>
                                 </tbody>

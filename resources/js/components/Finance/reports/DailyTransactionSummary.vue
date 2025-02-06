@@ -21,6 +21,14 @@
                             :id="'unit_id'"></v-select>
                         <label :for="'unit_id'" class="custom-input-label mb-0 font-weight-bold">Unit</label>
                     </div>
+                    <div class="col-md-2 pb-0">
+                        <v-select v-model="filters.opt"
+                            :options="attributes.options" 
+                            label="key" id="options"
+                            :reduce="(options) => options"
+                            placeholder="Select Please..."/>
+                        <label :for="'options'" class="custom-input-label mb-0 font-weight-bold">Select Option</label>
+                    </div>
                     <div class="col-lg-2">
                         <button class="btn btn-primary" @click="get_summary_data"><i class="fa fa-search"></i></button>
                     </div>
@@ -200,7 +208,8 @@ export default {
                 fdt: '',
                 tdt: '',
                 coa: '',
-                unit: ''
+                unit: '',
+                opt: ''
             }
         }
     },
@@ -223,14 +232,17 @@ export default {
         },
         async get_details_summary(date){
             let unit_id = this.filters.unit;
-            console.log(unit_id);
+            let opt = this.filters.opt;
+            console.log(opt);
             this.detailsViewModal = true;
             this.detailsData = [];
             this.modalLoader = true;
             this.detailsDr = 0;
             this.detailsCr = 0;
             this.selectedDate = date;
-            await axios.get("/accounting/daily-trasaction-details/"+date+"/"+unit_id)
+            await axios.get("/accounting/daily-trasaction-details/"+date, {
+                params: this.filters,
+            })
             .then((rsp) => {
                 console.log(rsp);
                 this.modalLoader = false;

@@ -211,7 +211,7 @@
                                                                                     style="width:100px;">Total
                                                                                     Value
                                                                                 </td>
-                                                                                <!-- <td class="text-center"
+                                                                                <td class="text-center"
                                                                                     style="width:100px;">
                                                                                     Stock Available Qty
                                                                                 </td>
@@ -222,7 +222,7 @@
                                                                                 <td class="text-center"
                                                                                     style="width:100px;">
                                                                                     Stock Booking Qty
-                                                                                </td> -->
+                                                                                </td>
 
                                                                             </tr>
                                                                             <tr>
@@ -268,7 +268,7 @@
                                                                                         parseFloat(t.total_value).toFixed(2)
                                                                                     }}
                                                                                 </td>
-                                                                                <!-- <td class="text-center">{{t.stock_qty}}</td>
+                                                                                <td class="text-center">{{t.stock_qty}}</td>
                                                                                 <td class="text-center">{{t.order_code}}</td>
                                                                                 <td class="text-center">
                                                                                     <input type="text"
@@ -276,7 +276,7 @@
                                                                                         v-model="t.stock_booking_qty"
                                                                                         @input="stockBookingQty(singleBom,t,d.qty)"
                                                                                         class="form-control text-right bg-white">
-                                                                                </td> -->
+                                                                                </td>
                                                                             </tr>
                                                                             </tbody>
                                                                         </table>
@@ -549,54 +549,54 @@ export default {
                     flag = 1;
                 }
 
-                // this.singleBoms.forEach(singleBom => {
-                //     singleBom.orderDetails.forEach(orderDetail => {
-                //         orderDetail.orderPo.forEach(po => {
-                //             let avg_price = 0;
-                //             let total_tex = 0;
-                //             this.alert_flag = false;
-                //             this.alert_msg = null;
-                //             Object.values(po.shades).forEach(shade => {
-                //                 Object.values(shade.tex).forEach(t => {
-                //                     if(parseFloat(t.price) > 0 && parseFloat(t.req_qty) > 0)
-                //                     {
-                //                         let price = 0;
-                //                         if(singleBom.uom === 'Cone')
-                //                         {
-                //                             price = t.price;
-                //                         }else if(singleBom.uom === 'Meter')
-                //                         {
-                //                             price = parseFloat(t.price)/parseInt(t.length);
-                //                         }else{
-                //                             price = (parseFloat(t.price)/parseInt(t.length)) * parseFloat(t.unit_consumption||0);
-                //                         }
-                //                         avg_price += parseFloat(price);
-                //                         total_tex++;
-                //                     }
-                //                 });
-                //             });
-                //             if(avg_price > 0 && total_tex > 0)
-                //             {
-                //                 avg_price = parseFloat(avg_price/total_tex).toFixed(2);
-                //                 const max_allowed_price = (parseFloat(singleBom.precost_unit_price) + (parseFloat(singleBom.precost_unit_price) * parseFloat(this.max_allowed_pct))).toFixed(2);
-                //                 this.alert_flag = parseFloat(avg_price) > parseFloat(max_allowed_price) ? true : false;
-                //                 this.alert_msg = this.alert_flag ? `This ${singleBom.order_code} Costing UOM is ${singleBom.uom}, which might be incorrect. This is because the costing average unit price is ${singleBom.precost_unit_price}, while the current average price is ${parseFloat(avg_price)}. The maximum allowed average price is ${max_allowed_price}, and it should not exceed this limit.` : null;
-                //             }
-                //             if(this.alert_flag)
-                //             {
-                //                 $.notify(this.alert_msg,'error');
-                //                 flag = 1;
-                //             }
-                //         });
-                //     });
-                // });
+                this.singleBoms.forEach(singleBom => {
+                    singleBom.orderDetails.forEach(orderDetail => {
+                        orderDetail.orderPo.forEach(po => {
+                            let avg_price = 0;
+                            let total_tex = 0;
+                            this.alert_flag = false;
+                            this.alert_msg = null;
+                            Object.values(po.shades).forEach(shade => {
+                                Object.values(shade.tex).forEach(t => {
+                                    if(parseFloat(t.price) > 0 && parseFloat(t.req_qty) > 0)
+                                    {
+                                        let price = 0;
+                                        if(singleBom.uom === 'Cone')
+                                        {
+                                            price = t.price;
+                                        }else if(singleBom.uom === 'Meter')
+                                        {
+                                            price = parseFloat(t.price)/parseInt(t.length);
+                                        }else{
+                                            price = (parseFloat(t.price)/parseInt(t.length)) * parseFloat(t.unit_consumption||0);
+                                        }
+                                        avg_price += parseFloat(price);
+                                        total_tex++;
+                                    }
+                                });
+                            });
+                            if(avg_price > 0 && total_tex > 0)
+                            {
+                                avg_price = parseFloat(avg_price/total_tex).toFixed(2);
+                                const max_allowed_price = (parseFloat(singleBom.precost_unit_price) + (parseFloat(singleBom.precost_unit_price) * parseFloat(this.max_allowed_pct))).toFixed(2);
+                                this.alert_flag = parseFloat(avg_price) > parseFloat(max_allowed_price) ? true : false;
+                                this.alert_msg = this.alert_flag ? `This ${singleBom.order_code} Costing UOM is ${singleBom.uom}, which might be incorrect. This is because the costing average unit price is ${singleBom.precost_unit_price}, while the current average price is ${parseFloat(avg_price)}. The maximum allowed average price is ${max_allowed_price}, and it should not exceed this limit.` : null;
+                            }
+                            if(this.alert_flag)
+                            {
+                                $.notify(this.alert_msg,'error');
+                                flag = 1;
+                            }
+                        });
+                    });
+                });
 
                 if(flag === 0){
-                    this.bookingInfo.totalBookingQty = this.totalBookingQty
-                    this.bookingInfo.totalBookingRequireQty = this.totalBookingRequireQty
-                    this.bookingInfo.totalBookingValue = this.final_total_booking_value
-                    this.bookingInfo.singleBoms = this.singleBoms
-                    this.bookingInfo.zipper_uom = this.fields.zipper_uom
+                    this.bookingInfo.totalBookingQty = this.totalBookingQty;
+                    this.bookingInfo.totalBookingRequireQty = this.totalBookingRequireQty;
+                    this.bookingInfo.totalBookingValue = this.final_total_booking_value;
+                    this.bookingInfo.singleBoms = this.singleBoms;
+                    this.bookingInfo.zipper_uom = this.fields.zipper_uom;
                     this.$emit("submitForm", this.bookingInfo);
                 }
 
@@ -613,94 +613,6 @@ export default {
             });
         },
         addMoreRow(singleBom, index, oldValue = false) {
-            // if (this.fields.buyer_id === '68') {
-            //     orderPo = JSON.parse(JSON.stringify(this.singleBom.orderDetails[0].orderPo[0]));
-            //
-            //     Object.values(orderPo.additional_shades).forEach((shade) => {
-            //         shade.total_price = 0;
-            //         shade.total_booking_qty = 0;
-            //         shade.total_value = 0;
-            //         Object.values(shade.tex).forEach((tex) => {
-            //             tex.req_qty = 0;
-            //             tex.total_value = 0;
-            //         });
-            //     });
-            //
-            //     let new_row = {
-            //         color_name: "",
-            //         clr_id: "",
-            //         remarks: "",
-            //         additional_color: "",
-            //         size_length: "",
-            //         tex_count: "",
-            //         thread_brand: "",
-            //         po_id: "",
-            //         qty: 0,
-            //         req_qty: 0,
-            //         req_value: 0,
-            //         booking_qty: 0,
-            //         booking_max_qty: 0,
-            //         shades: orderPo.additional_shades,
-            //         texCount: orderPo.texCount,
-            //         totalTexCount: orderPo.totalTexCount,
-            //         booking_consumption: 0,
-            //         booking_unit_price: 0,
-            //         variation_unit_price: 0,
-            //         booking_value: 0,
-            //         total_booking_price: 0,
-            //         checked: true,
-            //     };
-            //     this.singleBom.orderDetails[0].orderPo.push(new_row);
-            //     setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
-            // }
-            // else {
-            //     orderPo = JSON.parse(JSON.stringify(this.singleBom.orderDetails[0].orderPo[0]));
-            //
-            //     const texCount = orderPo.texCount;
-            //     let texData = JSON.parse(JSON.stringify(texCount));
-            //     Object.values(texData).forEach((t) => {
-            //         t.brand = singleBom.brand;
-            //         t.unit_consumption = 0;
-            //         t.req_qty = 0;
-            //         t.total_value = 0;
-            //     });
-            //     const tex_list = JSON.parse(JSON.stringify(texData));
-            //     let new_row = {
-            //         color_name: "",
-            //         clr_id: "",
-            //         remarks: "",
-            //         additional_color: "",
-            //         size_length: "",
-            //         tex_count: "",
-            //         thread_brand: "",
-            //         po_id: "",
-            //         qty: 0,
-            //         req_qty: 0,
-            //         req_value: 0,
-            //         booking_qty: 0,
-            //         booking_max_qty: 0,
-            //         shades: [
-            //             {
-            //                 shade_id: '',
-            //                 remarks: '',
-            //                 tex: tex_list,
-            //                 total_price: 0,
-            //                 total_booking_qty: 0,
-            //                 total_value: 0,
-            //             }
-            //         ],
-            //         texCount: texCount,
-            //         totalTexCount: orderPo.totalTexCount,
-            //         booking_consumption: 0,
-            //         booking_unit_price: 0,
-            //         variation_unit_price: 0,
-            //         booking_value: 0,
-            //         total_booking_price: 0,
-            //         checked: true,
-            //     };
-            //     this.singleBom.orderDetails[0].orderPo.push(new_row);
-            //     setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
-            // }
 
             const orderDetails = singleBom.orderDetails[0];
             const orderPos = orderDetails.orderPo;
@@ -863,25 +775,12 @@ export default {
 
             if (d.clr_id) {
                 Object.values(texData).forEach((txData) => {
-                    // Object.values(first_po_shade_tex).forEach((tex) => {
-                    //     if(parseInt(tex.id) === parseInt(txData.id) && parseInt(tex.req_qty) > 0){
-                    //         console.log('A');
-                    //         txData.brand = tex.brand;
-                    //         txData.unit_consumption = tex.unit_consumption ? parseFloat(tex.unit_consumption) : 0;
-                    //         let len = parseInt(txData.length);
-                    //         let bk_qty = len > 0 ? Math.round((d.qty * txData.unit_consumption) / len) : 0;
-                    //         txData.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
-                    //         txData.total_value = ((txData.req_qty > 0 ? parseFloat(txData.req_qty) : 0) * (txData.price > 0 ? parseFloat(txData.price) : 0)).toFixed(4);
-                    //     }else{
-                    //          console.log('B');
                     txData.brand = tex.brand;
                     txData.unit_consumption = 0;
                     let len = parseInt(txData.length);
                     let bk_qty = 0;
                     txData.req_qty = 0;
                     txData.total_value = 0;
-                    //     }
-                    // });
                 });
             }
 
@@ -929,21 +828,28 @@ export default {
 
         async fetchTexStockData(d,s,t)
         {
-            axios.post(`/merch/thread-stock-data`,{
-                clr_id: d.clr_id,
-                shade_id: s.shade_id,
-                tex_id: t.id,
-                thread_brand_id: t.brand,
-                buyer_id: this.fields.buyer_id
-            })
-            .then(response => {
-                t.order_code = response.data.order_code;
-                t.stock_id = response.data.stock_id;
-                t.stock_qty = response.data.stock_qty;
-            })
-            .catch(error => {
-                console.error('Error fetching tex data:', error);
-            });
+            if(!t.stock_id)
+            {
+                if(d.clr_id && s.shade_id && t.id && t.brand && this.fields.buyer_id)
+                {
+                    await axios.post(`/merch/thread-stock-data`,{
+                        clr_id: d.clr_id,
+                        shade_id: s.shade_id,
+                        tex_id: t.id,
+                        thread_brand_id: t.brand,
+                        buyer_id: this.fields.buyer_id,
+                        unit_id: this.fields.unit_id,
+                    })
+                    .then(response => {
+                        t.order_code = response.data.order_code;
+                        t.stock_id = response.data.stock_id;
+                        t.stock_qty = response.data.stock_qty;
+                    })
+                    .catch(error => {
+                        console.error('Error fetching tex data:', error);
+                    });
+                }
+            }
         },
 
         threadGarmentQty(singleBom, d, orderDeta) {
@@ -957,26 +863,7 @@ export default {
                 let total_order_price = orderDeta.orderBom.total_price;
                 let total_booking_price = 0;
                 let total_booking_qty = 0;
-                /*            let total_garments_qty = 0;
-                            Object.values(orderDeta.orderPo).forEach((po) => {
-                                if (parseFloat(po.qty) > 0 && po.color_name && po.checked) {
-                                    total_garments_qty += parseFloat(po.qty);
-                                } else {
-                                    total_garments_qty += 0;
-                                }
-                            });
-                            // Todo comment this.garments_qty = parseFloat(total_garments_qty).toFixed(4);
-                            singleBom.total_garments_qty = parseFloat(total_garments_qty).toFixed(4);
 
-                            orderDeta.orderBom.garments_qty = parseFloat(total_garments_qty).toFixed(4);
-                            this.qtyFlag = false;
-                            if (parseFloat(orderDeta.orderBom.garments_qty) > parseFloat(singleBom.garments_qty)) {
-                                // this.garments_qty -= parseFloat(d.qty).toFixed(4);
-                                // orderDeta.orderBom.garments_qty = parseFloat(this.garments_qty).toFixed(4);
-                                // d.qty = 0;
-                                this.qtyFlag = true;
-                                $.notify('Total booking garments quantity must be less than or equal to total order garments quantity!', 'error');
-                            }*/
                 Object.values(d.shades).forEach((s) => {
                     Object.values(s.tex).forEach((t) => {
                         if (parseFloat(t.unit_consumption) > 0 && s.shade_id) {
@@ -987,12 +874,6 @@ export default {
 
                             t.booking_price = t.length > 0 ? ((t.unit_consumption * (t.price > 0 ? parseFloat(t.price) : 0)) / parseInt(t.length)).toFixed(2) : 0;
                             t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(2);
-                            // if(parseFloat(t.price) > 0)
-                            // {
-                            //     shade_booking_price += parseFloat(t.booking_price);
-                            // }else{
-                            //     shade_booking_price += 0;
-                            // }
                             if (parseFloat(t.total_value) > 0) {
                                 shade_total_value += parseFloat(t.total_value);
                             } else {
@@ -1066,17 +947,17 @@ export default {
                 let cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
                 this.alert_flag = false;
                 this.alert_msg = null;
-                // if(parseFloat(t.price) > 0)
-                // {
-                //    this.priceAlert(singleBom);
-                // }
+                if(parseFloat(t.price) > 0)
+                {
+                   this.priceAlert(singleBom);
+                }
 
                 if (this.fields.buyer_id === '49') {
-                    qty = qty + 100;
+                    qty = parseFloat(qty) + 100;
                     const pct = this.gstar_range.find(r => qty >= r.min && (r.max === null || qty <= r.max))?.pct || 0;
-                    qty = Math.round(qty + (qty * pct));
+                    qty = Math.round(parseFloat(qty) + (parseFloat(qty) * parseFloat(pct)));
                 }
-                let bk_qty = (qty * cons) / len;
+                let bk_qty = (parseFloat(qty) * parseFloat(cons)) / parseFloat(len);
                 t.req_qty = bk_qty > 0 && bk_qty < 1 ? 1 : Math.round(bk_qty);
                 t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(2);
             }
@@ -1092,17 +973,17 @@ export default {
                 let cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
                 this.alert_flag = false;
                 this.alert_msg = null;
-                // if(parseFloat(t.price) > 0)
-                // {
-                //     this.priceAlert(singleBom);
-                // }
+                if(parseFloat(t.price) > 0)
+                {
+                    this.priceAlert(singleBom);
+                }
                 if (!t.req_qty) {
                     if (this.fields.buyer_id === '49') {
-                        qty = qty + 100;
+                        qty = parseFloat(qty) + 100;
                         const pct = this.gstar_range.find(r => qty >= r.min && (r.max === null || qty <= r.max))?.pct || 0;
-                        qty = Math.round(qty + (qty * pct));
+                        qty = Math.round(parseFloat(qty) + (parseFloat(qty) * parseFloat(pct)));
                     }
-                    let bk_qty = (qty * cons) / len;
+                    let bk_qty = (parseFloat(qty) * parseFloat(cons)) / parseFloat(len);
                     t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
                 }
 
@@ -1111,10 +992,10 @@ export default {
 
         },
         coneConsumption(singleBom,t, qty) {
-            // if(parseFloat(t.price) > 0)
-            // {
-            //     this.priceAlert(singleBom);
-            // }
+            if(parseFloat(t.price) > 0)
+            {
+                this.priceAlert(singleBom);
+            }
             t.total_value = (parseFloat(t.req_qty||0) * parseFloat(t.price)).toFixed(2);
         },
         stockBookingQty(singleBom,t,qty)
@@ -1176,14 +1057,6 @@ export default {
 
         },
         confirmTexData(singleBom,t, s, d, orderDeta) {
-            // if(parseFloat(t.price) > 0)
-            // {
-            //     this.priceAlert(singleBom);
-            // }
-            // if(this.alert_flag)
-            // {
-            //     return;
-            // }
             if (t.brand) {
                 if (t.unit_consumption || parseFloat(t.unit_consumption) == 0) {
 

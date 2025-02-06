@@ -725,6 +725,9 @@
                         })
                         .then(res => {
                             $('.app-loader').hide();
+                        })
+                        .catch(err => {
+                            $('.app-loader').hide()
                         });
 
                     // return `challan-roll-excel?${param}`;

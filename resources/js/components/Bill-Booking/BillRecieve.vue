@@ -539,6 +539,7 @@
                             <template v-else>
                                 <template v-if="fields.bill_receive_type">
                                     <template v-if="fields.transport_bill_type && parseInt(attributes.transport_bill_types.find(item => parseInt(item.id) === parseInt(fields.transport_bill_type)).ledger_type) === 1">
+                                    <!-- <template v-if="fields.bill_receive_type == 1"> -->
                                         <div class="col-3 pb-0">
                                             <div class="form-group has-float-label has-required" >
                                                 <v-select v-model="fields.supplier_id" :options="attributes.vehicles" id="vehicle_id"
@@ -548,6 +549,7 @@
                                             </div>
                                         </div>
                                     </template>
+
                                     <template v-else>
                                         <template v-if="custom_supplier">
                                             <div class="col-md-3 pr-1">

@@ -10,7 +10,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td></td>
             <td colspan="5"><b>Measurement Complete Date: {{ $export['measurement_date'] }}</b></td>
             <td colspan="4"></td>
-            <td colspan="2"><b>Sheet: </b> {{ $export['gate']->shrinkage_sheet }}</td>
+            <td colspan="2"><b>Sheet: </b> {{ $export['inspection_data'][0]->wash_type == 0 ? 'All Cotton & Spandex' : 'Bi-Stretch' }}</td>
             <td colspan="3" style="border: solid;"><b>Min Shrinkage Length(X):</b></td>
             <td style="border: solid;"><b>{{ $export['inspection_data']->min('avg_shrinkage_length') }}</b></td>
         </tr>

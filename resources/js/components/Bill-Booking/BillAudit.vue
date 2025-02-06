@@ -469,7 +469,7 @@
             <div role="document" class="modal-dialog modal-xl">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h4 class="modal-title text-primary">{{ viewData.invoice_no }} - Bill Details (N)</h4>
+                        <h4 class="modal-title text-primary">{{ viewData.invoice_no }} - Bill Details</h4>
                     </div>
                     <form id="sampleModal">
                         <div class="modal-body" style="padding: 0px 15px;">

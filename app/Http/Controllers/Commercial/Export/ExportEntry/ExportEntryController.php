@@ -3810,4 +3810,22 @@ class ExportEntryController extends Controller
         ->select('pp.id as size_id','s.mr_product_pallete_name as size_name','pp.packing_qty','pp.gender','pp.carton','pp.invoice_cbm','pp.invoice_gross_weight','pp.invoice_net_weight')
         ->get();
     }
+
+    public function apparel_invoice_update(Request $request)
+    {
+        $data['status'] = 'error';
+        try {
+            $export = ExportMaster::findOrFail($request->id)->update(collect($request->all())->except(['id'])->merge(['updated_by' => auth()->user()->id])->all());
+            if($export)
+            {
+                $data['status'] = 'success';
+                $data['message'] = 'Updated successfully';
+            }else{
+                $data['message'] = 'Failed to update';
+            }
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
 }

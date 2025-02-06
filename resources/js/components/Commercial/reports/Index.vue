@@ -2277,10 +2277,11 @@ export default {
                         { sl: 68, name: "fcc_charge" },
                         { sl: 69, name: "tax_at_source" },
                         { sl: 70, name: "rmg_fund" },
-                        { sl: 71, name: "ex_rate" },
-                        { sl: 72, name: "rdt" },
+                        { sl: 71, name: "dad" },
+                        { sl: 72, name: "ex_rate" },
+                        { sl: 73, name: "rdt" },
                     ];
-                this.fields.columns = this.availableColumn.filter(column => [1,2,3,4,5,6,14,18,19,20,21,22,23,35,36,40,49,50,51,52,63,69,70,71].includes(column.sl));
+                this.fields.columns = this.availableColumn.filter(column => [1,2,3,4,5,6,14,18,19,20,21,22,23,35,36,40,49,50,51,52,63,64,65,66,67,68,69,70,71,72,73].includes(column.sl));
             }
             if(['export_epp_charge'].includes(this.fields.report_type))
             {

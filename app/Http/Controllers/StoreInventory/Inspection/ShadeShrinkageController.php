@@ -477,6 +477,9 @@ class ShadeShrinkageController extends Controller
 
                 return $_data;
             });
+
+        $data['rolls'] = $data['inspection_data']->pluck('roll_no')->unique()->toArray();
+        // dd($data['rolls']);
         // dd(DB::getQueryLog());
 
         $data['gca'] = $data['inspection_data']->groupBy('gca')->map(function($_d) {
@@ -934,9 +937,9 @@ class ShadeShrinkageController extends Controller
             }
 
             if (isset($request->rolls)) {
-                $rolls = explode(',', $request->rolls);
+                // $rolls = explode(',', $request->rolls);
 
-                $query = $query->whereIn('fcr.roll_no', $rolls);
+                $query = $query->whereIn('fcr.roll_no', $request->rolls);
             }
 
             if (count($gateIns) > 0) {
@@ -1254,18 +1257,18 @@ class ShadeShrinkageController extends Controller
                 ->leftJoin('mbm_store_inventory.fabric_color_rolls as r', 'r.gi_id', 'g.id')
                 ->whereIn('roll_no', $rolls)->get();
 
-            $gateIns->map(function ($gateIn) use ($request) {
-            if ($gateIn->shrinkage_sheet != $request->shrinkage_sheet) {
-                    $anyRollBin = DB::table("mbm_store_inventory.fabric_color_rolls as f")
-                        ->leftJoin("mbm_store_inventory.st_inventory as s", "s.roll", "f.roll_no")
-                        ->where('f.gi_id', $gateIn->id)
-                        ->whereNotNull('s.roll')->exists();
+            // $gateIns->map(function ($gateIn) use ($request) {
+            // if ($gateIn->shrinkage_sheet != $request->shrinkage_sheet) {
+            //         $anyRollBin = DB::table("mbm_store_inventory.fabric_color_rolls as f")
+            //             ->leftJoin("mbm_store_inventory.st_inventory as s", "s.roll", "f.roll_no")
+            //             ->where('f.gi_id', $gateIn->id)
+            //             ->whereNotNull('s.roll')->exists();
 
-                    if ($anyRollBin) {
-                        throw new UserDisplayableException("You can not save this operation with another shrinkage sheet, some of the rolls are already been approved with other sheet.");
-                    }
-                }
-            });
+            //         if ($anyRollBin) {
+            //             throw new UserDisplayableException("You can not save this operation with another shrinkage sheet, some of the rolls are already been approved with other sheet.");
+            //         }
+            //     }
+            // });
             
             // DB::table("mbm_store_inventory.gate_in as g")
             //     ->leftJoin('mbm_store_inventory.fabric_color_rolls as r', 'r.gi_id', 'g.id')
@@ -1551,7 +1554,7 @@ class ShadeShrinkageController extends Controller
             $shrinkage_sheet = null;
             $buyer_id = null;
             if (isset($data['inspection_data'][0])) {
-                $shrinkage_sheet = $data['inspection_data'][0]->shrinkage_sheet;
+                $shrinkage_sheet = $data['inspection_data'][0]->wash_type;
                 $buyer_id = $data['inspection_data'][0]->mr_buyer_b_id;
             }
 
@@ -1613,17 +1616,14 @@ class ShadeShrinkageController extends Controller
 
             $receiverUnitId = $data['inspection_data'][0]->unit_id;
 
-            $unit_data = unit_by_id()[$receiverUnitId] ?? null;
+            $unit_data = unit_by_id()[$receiverUnitId] ?? null;            
 
-            $data['gate']->shrinkage_sheet = implode(',', $data['gate']->pluck('shrinkage_sheet')->unique()->map(function ($x) {
-                if ($x == '0') {
-                    return 'All Cotton & Spandex';
-                }
+            $washType = $data['inspection_data']->pluck('wash_type')->unique()->toArray();
+            if (count($washType) > 1) {
+                throw new UserDisplayableException('Both All Cotton & Spandex and Bi-stretch washed roll can\'t be download together. Please make their Shrinkage Sheet same by Shade Shrinkage and  try again. Thank you!');
+            }
 
-                if ($x == '1') {
-                    return 'Bi-stretch';
-                }
-            })->toArray());
+            $data['gate']->shrinkage_sheet = implode(',', $washType);
 
             $data['gate']->packages = implode(',', $data['gate']->pluck('package')->unique()->toArray());
             $data['gate']->challan_no = implode(',', $data['gate']->pluck('challan_no')->unique()->toArray());
@@ -1652,6 +1652,9 @@ class ShadeShrinkageController extends Controller
                 ->where('art_id', $articleId)
                 ->get();
 
+                // dd(collect($data['additional_info']->first()));
+            $data['measurement_date'] = collect($data['additional_info']->first())['measurement_complete_dt'];
+
             // dd($data['additional_info']);
 
             $data['gate']->composition = $compositions;
@@ -1664,6 +1667,7 @@ class ShadeShrinkageController extends Controller
             if ($unit == 2) {
                 $filename .= '.xlsx';
 
+                // dd($data);
                 return Excel::download(new ExportFabricInspectionCutMultiNew($data), $filename);
             }
             if ($unit == 1) {

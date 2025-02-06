@@ -701,7 +701,7 @@ class BillAuditController extends Controller
                                                     ['key'=> 'Date','value'=> $billReceive->bill_of_date]
                                                 ],
                                                 'subject_id' => $billReceive->id,
-                                                'subject_type' => 'courier-document-bill-payable',
+                                                'subject_type' => 'Bill Payable',
                                                 'unit_id' => $billReceive->unit_id
                                             ];
 

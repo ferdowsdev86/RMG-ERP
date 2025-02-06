@@ -3064,6 +3064,7 @@
                                                         <th style="text-align: center;">Buyer</th>
                                                         <th style="text-align: center;" v-for="(month_year,j) in outsideInvoice.month_years" :key="j"><i class="fa fa-calendar text-success" aria-hidden="true"></i> {{ month_year }}</th>
                                                         <th style="text-align: center;"><i class="fa fa-usd text-white bg-warning" style="padding: 3px 6px;border-radius: 50%;" aria-hidden="true"></i> Total</th>
+                                                        <th style="text-align: center;"> Buyer Percentage <i class="fa fa-percent bg-danger" style="padding: 3px 4px;border-radius: 50%;font-size:10px;" aria-hidden="true"></i></th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -3072,6 +3073,7 @@
                                                             <td style="text-align: center;">{{ buyer }}</td>
                                                             <td style="text-align: right;" v-for="(month_year,j) in outsideInvoice.month_years" :key="i+'_'+j">${{ numberFormat(outsideInvoice.buyer_month_wise_Data[buyer][month_year]||0) }}</td>
                                                             <td style="text-align: right;">${{ numberFormat(Object.values(outsideInvoice.buyer_month_wise_Data[buyer]).reduce((total,value) => parseFloat(total)+parseFloat(value||0),0)) }}</td>
+                                                            <td style="text-align: center;">{{ parseFloat(outsideInvoice.grand_total) > 0 ? ((parseFloat(Object.values(outsideInvoice.buyer_month_wise_Data[buyer]).reduce((total,value) => parseFloat(total)+parseFloat(value||0),0))/parseFloat(outsideInvoice.grand_total))*100).toFixed(2) : 0 }}%</td>
                                                         </tr>
                                                     </template>
                                                 </tbody>
@@ -3080,6 +3082,12 @@
                                                         <td style="text-align: right;"><b>Total</b></td>
                                                         <td style="text-align: right;" v-for="(month_year,j) in outsideInvoice.month_years" :key="j"><b>${{ numberFormat(outsideInvoice.month_wise_value[month_year]||0) }}</b></td>
                                                         <td style="text-align: right;"><b>${{ numberFormat(outsideInvoice.grand_total) }}</b></td>
+                                                        <td rowspan="2"></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td style="text-align: right;"><b>Month Percentage <i class="fa fa-percent bg-danger" style="padding: 3px 4px;border-radius: 50%;font-size:10px;" aria-hidden="true"></i></b></td>
+                                                        <td style="text-align: center;" v-for="(month_year,j) in outsideInvoice.month_years" :key="j"><b>{{ parseFloat(outsideInvoice.grand_total) > 0 ? (parseFloat(outsideInvoice.month_wise_value[month_year]||0)/parseFloat(outsideInvoice.grand_total)*100).toFixed(2) : 0 }}%</b></td>
+
                                                     </tr>
                                                 </tfoot>
                                             </table>

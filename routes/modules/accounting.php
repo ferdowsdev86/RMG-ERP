@@ -6,7 +6,6 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     //daily trasaction summary
     Route::get('daily-trasaction-summary', 'Myaccounting\LedgerStatementController@dailyTransactionSummary');
     Route::get('daily-trasaction-details/{date}', 'Myaccounting\LedgerStatementController@dailyTransactionDetails');
-    Route::get('daily-trasaction-details/{date}/{unit_id}', 'Myaccounting\LedgerStatementController@dailyTransactionDetails');
     //
     Route::get('supplier-aging-report', 'Pms\Accounts\SupplierLedgerController@supplier_aging_report');
     //Route::get('supplier-aging-report1', 'Pms\Accounts\SupplierLedgerController@supplier_aging_report');

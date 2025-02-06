@@ -666,7 +666,7 @@ $(document).on("click", ".courier-document-view", function(){
             $(".total_wt").text(rsp.total_wt);
             $(".total_amount").text(rsp.total_amount);
 
-            $('td.inv_no').html(rsp.info.invoice_no);
+            $('td.inv_no').html(rsp.info.inv_no);
             $('td.inv_val').html(rsp.info.inv_val);
             $('td.inv_unit').html(rsp.info.inv_unit);
             $('td.bill_date').html(rsp.info.bill_date);

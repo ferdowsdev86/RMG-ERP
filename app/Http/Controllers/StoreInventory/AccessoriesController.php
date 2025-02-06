@@ -56,7 +56,7 @@ class AccessoriesController extends Controller
     {
         try {
         $filter = isset($request->filter) ? json_decode($request->filter) : [];
-dd($filter);
+
         $unit_id        = isset($filter->unit_name) ? $this->sanitizeArrayInput($filter->unit_name) : null;
         $buyer_id       = isset($filter->b_name) ? $this->sanitizeArrayInput($filter->b_name) : null;
         $warehouse_id   = isset($filter->warehouse) ? $this->sanitizeArrayInput($filter->warehouse) : null;
@@ -69,7 +69,7 @@ dd($filter);
         $order_code     = isset($filter->order_code) ? $this->sanitizeArrayInput($filter->order_code) : null;
         $received_qty   = isset($filter->received_qty) ? $this->sanitizeArrayInput($filter->received_qty) : null;
 
-        $filters = count($filter) > 0 ? [
+        $filters = count((array)$filter) > 0 ? [
             'unit_id' => ['column' => 'g.unit_id', 'value' => $unit_id,'type' => 'general'],
             'buyer_id' => ['column' => 'g.mr_buyer_b_id', 'value' => $buyer_id, 'type' => 'general'],
             'warehouse_id' => ['column' => 'inv.ware_house_id', 'value' => $warehouse_id, 'type' => 'general'],
@@ -133,13 +133,13 @@ dd($filter);
         if(count($filters) > 0)
         {
             foreach ($filters as $filter) {
-                if($filter['type'] == 'general' && !empty($filter['values']))
+                if($filter['type'] == 'general' && !empty($filter['value']))
                 {
-                    $query->where($filter['column'], $filter['values']);
-                }elseif ($filter['type'] == 'like' && !empty($filter['values'])) {
-                    $query->where($filter['column'],'LIKE', "%".$filter['values']."%");
+                    $query->where($filter['column'], $filter['value']);
+                }elseif ($filter['type'] == 'like' && !empty($filter['value'])) {
+                    $query->where($filter['column'],'LIKE', "%".$filter['value']."%");
                 }elseif ($filter['type'] == 'in' && count($filter['value']) > 0) {
-                    $query->whereIn($filter['column'], $filter['values']);
+                    $query->whereIn($filter['column'], $filter['value']);
                 }
             }
         }

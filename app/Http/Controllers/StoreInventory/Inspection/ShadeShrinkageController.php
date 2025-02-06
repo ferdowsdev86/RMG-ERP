@@ -477,6 +477,9 @@ class ShadeShrinkageController extends Controller
 
                 return $_data;
             });
+
+        $data['rolls'] = $data['inspection_data']->pluck('roll_no')->unique()->toArray();
+        // dd($data['rolls']);
         // dd(DB::getQueryLog());
 
         $data['gca'] = $data['inspection_data']->groupBy('gca')->map(function($_d) {
@@ -934,9 +937,9 @@ class ShadeShrinkageController extends Controller
             }
 
             if (isset($request->rolls)) {
-                $rolls = explode(',', $request->rolls);
+                // $rolls = explode(',', $request->rolls);
 
-                $query = $query->whereIn('fcr.roll_no', $rolls);
+                $query = $query->whereIn('fcr.roll_no', $request->rolls);
             }
 
             if (count($gateIns) > 0) {

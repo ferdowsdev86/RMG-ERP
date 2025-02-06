@@ -963,22 +963,28 @@
                 let gis = [];
                 let clrs = [];
                 let arts = [];
+                // let rolls = [];
                 this.inspection_data.map(x => {
                     gis[x.gate_in_id] = x.gate_in_id;
                     clrs[x.aw_clr_id] = x.aw_clr_id;
                     arts[x.art_id] = x.art_id;
+                    // rolls[x.roll_no] = x.roll_no;
                 })
 
                 let _gis = [], _clrs = [], _arts = [];
                 gis.map(x => { _gis.push(x) });
                 clrs.map(x => { _clrs.push(x) });
                 arts.map(x => { _arts.push(x) });
+                // rolls.map(x => { _rolls.push(x) });
+                // console.log(rolls);
 
                 let params = {
                     challan_id: _gis,
                     color_id: _clrs,
                     article_id: _arts,
+                    rolls: this.attributes.rolls,
                 }
+                console.log(params)
 
                 this.params = params;
             
@@ -987,6 +993,7 @@
                     challan_id: _gis,
                     color_id: _clrs,
                     article_id: _arts,
+                    rolls: this.attributes.rolls
                 })}`;
             },
 

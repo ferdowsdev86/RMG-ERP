@@ -727,9 +727,20 @@ $(document).ready(function(){
 
 
     });
-    let count = 1;
-    function addMoreRow(count)
+    
+    //let count = 1;
+    function addMoreRow()
     {
+        var x = [];
+        $("#regular-iou tbody tr").each(function(){
+            var ts = $(this).attr('id');
+            ts = ts.split('_');
+            x.push(ts[1]);
+        });
+
+        let tr_lng = Math.max.apply(Math,x);
+        let count = parseInt(tr_lng) + 1;
+        console.log(tr_lng+', '+count);
         let trhtml = `<tr id="row_${count}">
                 <td style="width:200px;">
                     <select id="form_data_po_id_${count}" name="form_data[${count}][po_id]" onchange="setPoData(${count}, this)" class="form-control po_id select2 rounded" required>
@@ -744,13 +755,12 @@ $(document).ready(function(){
             </tr>`;
         $('#store_or_update_form #po_table tbody').append(trhtml);
         $('.select2').select2({
-      placeholder: 'Search for an option',
-      allowClear: true // Optional: Adds a clear button
-    });
+            placeholder: 'Search for an option',
+            allowClear: true // Optional: Adds a clear button
+        });
     }
     $(document).on('click','#addMoreRow',function(){
-        count++;
-        addMoreRow(count);
+        addMoreRow();
     });
     $(document).on('click','.removeRow',function(){
         var idn = $(this).closest('tr');

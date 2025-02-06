@@ -1061,8 +1061,10 @@ function store_data(){
     }else if(!$('#billAttachmentForm #bill_amount').val() && $('#billAttachmentForm #bill_amount').val() <= 0){
         $.notify("Total bill amount must be greater than 0!","error");
     }else{
+        const amend_id = $('#billAttachmentForm #po_id option:selected').data('amend');
         let form = document.getElementById('billAttachmentForm');
         let formData = new FormData(form);
+        formData.append('amend_id', amend_id);
         let url = "";
         if($('#billAttachmentForm #bill_id').val())
         {

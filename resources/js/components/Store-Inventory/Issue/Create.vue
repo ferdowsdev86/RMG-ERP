@@ -11,20 +11,20 @@
             <div class="panel panel-info border-panel">
                 <div class="panel-body">
                     <div class="row">
-                        <div class="col-sm-2 pr-0 pb-0">
+                        <div class="col-sm-2">
                             <div class="form-group has-float-label">
                                 <v-select v-model="fields.unit_id" :options="unitList" @input="getFloors" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="unit"></v-select>
                                 <label for="unit">Unit</label>
                             </div>
                         </div>
-                        <!-- <div class="col-sm-2 pr-0 pb-0">
+                        <div class="col-sm-2">
                             <div class="form-group has-float-label">
-                                <v-select v-model="fields.type" :options="item_type" label="key" :reduce="(type) => type.value" placeholder="Choose Type..." id="item_type"></v-select>
-                                <label for="item_type">Type</label>
+                                <v-select v-model="fields.buyer_id" :options="buyerList" label="b_shortname" :reduce="(buyer) => buyer.b_id" @input="dataChange(1)" placeholder="Choose buyer..." id="buyer"></v-select>
+                                <label for="buyer">Buyer</label>
                             </div>
-                        </div> -->
-                        
-                        <div class="col-md-3 pr-0">
+                        </div>
+
+                        <div class="col-md-2">
                             <div class="form-group has-float-label has-required">
                                 <vue-autosuggest
                                     v-model="fields.requisition.requisition_no"
@@ -32,7 +32,7 @@
                                     :input-props="{id:'autosuggest__input', class:'autosuggest_custom_input', placeholder:'Type to search type ...'}"
                                     @input="reqInputOnInputChange"
                                     @selected="reqInputOnSelected"
-                                    :get-suggestion-value="getReqValue">  
+                                    :get-suggestion-value="getReqValue">
                                     <template slot-scope="{suggestion}">
                                         <span class="my-suggestion-item">{{suggestion.item.requisition_no}}</span>
                                     </template>
@@ -41,34 +41,22 @@
                                 <small v-if="errors.requisition_no" class="text-danger">{{errors.requisition_no[0]}}</small>
                             </div>
                         </div>
-                        <div class="col-md-1 pr-0 pl-0">
-                            <div class="form-group has-float-label">
-                                <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="reset data" @click="resetData()" class="btn btn-sm btn-outline-primary"><i class="fa fa-refresh"></i></a>
-                            </div>
-                        </div>
-                        <div class="col-md-2 pr-0 pl-0">
+
+                        <div class="col-md-1">
                             <div class="form-group has-float-label has-required">
                                 <input type="number" class="form-control" id="requisition_qty" v-model="fields.requisition.requisition_qty" autocomplete="off" />
-                                <label for="requisition_qty">Requisition Qty.</label>
+                                <label for="requisition_qty">Req. Qty.</label>
                                 <small v-if="errors.requisition_qty" class="text-danger">{{errors.requisition_qty[0]}}</small>
                             </div>
                         </div>
-                        <div class="col-md-2 pr-0 pl-0">
+                        <div class="col-md-1">
                             <div class="form-group has-float-label">
                                 <input type="number" class="form-control" id="requisition_qty" v-model="fields.requisition.issue_qty" autocomplete="off" readonly />
                                 <label for="requisition_qty">Issue Qty.</label>
-                                
+
                             </div>
                         </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-sm-2 pr-0 pb-0">
-                            <div class="form-group has-float-label">
-                                <v-select v-model="fields.buyer_id" :options="buyerList" label="b_shortname" :reduce="(buyer) => buyer.b_id" @input="dataChange(1)" placeholder="Choose buyer..." id="buyer"></v-select>
-                                <label for="buyer">Buyer</label>
-                            </div>
-                        </div>
-                        <div class="col-md-3 pr-0">
+                        <div class="col-md-2">
                             <div class="form-group has-float-label has-required">
                                 <v-select v-model="fields.order" :filterable="false" :options="order_list" label="order_code"
                                     :reduce="(order) =>order" id="order_id" @search="onOrderSearch" @input="setData('manual')" placeholder="Search order No. ...">
@@ -80,21 +68,23 @@
                                 <small v-if="errors.order_id" class="text-danger">{{errors.order_id[0]}}</small>
                             </div>
                         </div>
-                        <div class="col-md-4 pr-0">
-                            <div class="form-group has-float-label has-required">
-                                <input type="text" class="form-control" id="stl_id" v-model="fields.stl_no" readonly autocomplete="off" />
-                                <label for="stl_id">Style</label>
-                            </div>
-                        </div>
-                        <div class="col-md-2 pr-0">
+                        <div class="col-md-2 ">
                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                 <input type="text" class="form-control" id="order_qty" v-model="fields.order_qty" readonly autocomplete="off" />
                                 <label for="order_qty">Order Qty</label>
                                 <small v-if="errors.order_qty" class="text-danger">{{ errors.order_qty[0] }}</small>
                             </div>
                         </div>
+                        <div class="col-md-4 ">
+                            <div class="form-group has-float-label has-required">
+                                <input type="text" class="form-control" id="stl_id" v-model="fields.stl_no" readonly autocomplete="off" />
+                                <label for="stl_id">Style</label>
+                            </div>
+                        </div>
+
                         <div class="col-sm-1">
                             <button type="button" class="btn btn-outline-success btn-sm" @click="onClickFilter('manual')"><i class="fa fa-search"></i></button>
+                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="reset data" @click="resetData()" class="btn btn-sm btn-outline-danger ml-3"><i class="fa fa-refresh"></i></a>
                         </div>
                     </div>
                 </div>
@@ -127,8 +117,10 @@
                                                 <th class="vertical-align" width="100">Inventory</th>
                                                 <th class="vertical-align" width="100">Stock</th>
                                                 <th class="vertical-align" width="80">Required Qty</th>
+                                                <th class="vertical-align" width="100">Booked Qty</th>
                                                 <th class="vertical-align" width="100">Issue Inventory</th>
                                                 <th class="vertical-align" width="100">Issue Stock</th>
+                                                <th class="vertical-align" width="100">Issue Booked</th>
                                             </tr>
                                         </thead>
                                         <tbody class="xyz-body">
@@ -143,19 +135,19 @@
                                                 </td>
                                                 <td colspan="2"></td>
                                                 <td>{{ parseFloat(details.total_qty).toFixed(2) }}</td>
-                                                <td colspan="4">{{ parseFloat(details.total_stock).toFixed(2) }}</td>
+                                                <td colspan="6">{{ parseFloat(details.total_stock).toFixed(2) }}</td>
                                             </tr>
                                             <template v-for="value in details.values">
                                                 <tr>
                                                     <td>{{ value.description }}</td>
                                                     <td>{{ value.art_name }}</td>
-                                                    <td> 
+                                                    <td>
                                                         <input type="number" step="any" v-model="value.order_qty" class="form-control cursor-pointer" @input="onChangeReq(value)">
                                                     </td>
                                                     <td> {{ value.receive_qty }}</td>
                                                     <td>{{ value.pi_consumption }}</td>
                                                     <td>{{ value.bulk_consumption }}</td>
-                                                    <td class="table-warning">
+                                                    <td>
                                                         <input type="number" step="any" v-model="value.approved_consumption" class="form-control cursor-pointer" @input="onChangeReq(value)">
                                                     </td>
                                                     <td>{{ value.total_require_qty }} {{ value.uom_name }}</td>
@@ -163,11 +155,15 @@
                                                     <td>{{ value.qty }} {{ value.uom_name }}</td>
                                                     <td>{{ value.stock }} {{ value.uom_name }}</td>
                                                     <td> {{ value.required_qty }}</td>
-                                                    <td class="table-warning">
+                                                    <td> {{ value.booking_qty }} {{ value.uom_name }}</td>
+                                                    <td>
                                                         <input type="text" step="any" v-model="value.issue_qty" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
                                                     </td>
-                                                    <td class="table-warning">
+                                                    <td>
                                                         <input type="text" step="any" v-model="value.issue_stock" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
+                                                    </td>
+                                                    <td>
+                                                        <input type="text" step="any" v-model="value.issue_booking" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
                                                     </td>
                                                 </tr>
                                             </template>
@@ -176,7 +172,7 @@
                                 </div>
                             </div>
                         </div>
-                        
+
                     </div>
                     <div class="panel panel-info border-panel">
                         <div class="panel-body">
@@ -265,7 +261,7 @@
                         </div>
                     </div>
                 </div>
-                
+
             </div>
             <div v-else class="panel panel-info border-panel">
                 <div class="panel-body">
@@ -288,7 +284,7 @@
                                 <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Choose Item </h5>
                             </div>
                             <div class="col-4 p-0 text-center">
-                                 
+
                             </div>
                             <div class="col-md-4 d-flex justify-content-end">
                                 <!-- <div class="icon-input">
@@ -323,7 +319,7 @@
                                                         </div> -->
                                                    </th>
                                                     <th class="vertical-align" style= " width:6% !important">Item Name</th>
-                                                    
+
                                                     <th class="vertical-align" style= " width:6% !important">Article</th>
                                                     <th class="vertical-align" style= " width:6% !important">Consumption</th>
                                                     <th class="vertical-align" style= " width:6% !important">UOM </th>
@@ -340,7 +336,7 @@
                                                             </div>
                                                         </template>
                                                     </td>
-                                                    
+
                                                     <td> {{ item.item_name }}</td>
                                                     <td> {{ item.art_name }}</td>
                                                     <td> {{ item.pi_consumption }}</td>
@@ -354,17 +350,17 @@
                                         </div>
                                     </div>
                                 </div>
-                                
+
                             </div>
                           </div>
                         </div>
                     </div>
                     <div class="modal-footer">
                         <div style="display: flex; justify-content: center;">
-                            
+
                         </div>
                         <div style="display: flex; justify-content: center;">
-                            
+
                         </div>
                       <div class="inner_buttons">
 
@@ -413,7 +409,7 @@
                         requisition_qty: 0,
                         issue_qty: 0,
                     }
-                    
+
                 },
                 unitList: [],
                 buyerList: [],
@@ -432,7 +428,7 @@
                 ord_search_flag:false
             };
         },
-        // 
+        //
         created() {
             this.loadAttributes();
         },
@@ -478,7 +474,7 @@
                                 this.fields.line_id = 290;
                             }else if(this.fields.unit_id == 3){
                                 this.fields.line_id = 241;
-                            }  
+                            }
                         }
                     })
                     .catch(err => {
@@ -667,18 +663,22 @@
                         Object.values(seItem.values).forEach((item) => {
                             if(parseFloat(item.issue_qty) > 0 && parseFloat(item.issue_qty) > parseFloat(item.qty))
                             {
-                                msg = 'Issue qty can not be exists stock qty';
+                                msg = 'Issue qty can not be exceed stock qty';
                                 count++;
                             }else if(parseFloat(item.issue_stock) > 0 && parseFloat(item.issue_stock) > parseFloat(item.stock))
                             {
-                                msg = 'Issue stock can not be exists stock qty';
+                                msg = 'Issue stock can not be exceed stock qty';
                                 count++;
-                            }else if(parseFloat(item.issue_qty) > 0 || parseFloat(item.issue_stock) > 0)
+                            }else if(parseFloat(item.issue_booking) > 0 && parseFloat(item.issue_booking) > parseFloat(item.booking_qty))
                             {
-                                if(typeof item.approved_consumption == 'undefined' || parseFloat(item.approved_consumption) == 0){
-                                    msg = 'Approve consumption can not be null!';
-                                    count++;
-                                } 
+                                msg = 'Issue booking can not be exceed booking qty';
+                                count++;
+                            }else if(parseFloat(item.issue_qty) > 0 || parseFloat(item.issue_stock) > 0 || parseFloat(item.issue_booking) > 0)
+                            {
+                                // if(typeof item.approved_consumption == 'undefined' || parseFloat(item.approved_consumption) == 0){
+                                //     msg = 'Approve consumption can not be null!';
+                                //     count++;
+                                // }
                                 // else if(parseFloat(item.bulk_consumption) == 0){
                                 //     msg = 'Bulk consumption can not be null!, Please Contract the CAD Manager';
                                 //     count++;
@@ -688,26 +688,26 @@
                                 //     count++;
                                 // }
                             }
-                            qty += parseFloat(item.issue_qty) + parseFloat(item.issue_stock)??0;
+                            qty += parseFloat(item.issue_qty||0) + parseFloat(item.issue_stock||0) + parseFloat(item.issue_booking||0);
                         });
                     });
-                    
+
                     if(parseFloat(qty) < 0.1){
                         msg = 'Issue qty can not be null!';
-                        count++; 
+                        count++;
                     }
                     if(this.fields.ref_order_id == null){
                         msg = 'Ref order can not be null!';
-                        count++; 
+                        count++;
                     }
-                    if(this.fields.requisition.requisition_no == ''){
-                        msg = 'Requisition no can not be null!';
-                        count++; 
-                    }
-                    if(parseFloat(this.fields.requisition.requisition_qty) == 0){
-                        msg = 'Requisition Quantity can not be null/0!';
-                        count++; 
-                    }
+                    // if(this.fields.requisition.requisition_no == ''){
+                    //     msg = 'Requisition no can not be null!';
+                    //     count++;
+                    // }
+                    // if(parseFloat(this.fields.requisition.requisition_qty) == 0){
+                    //     msg = 'Requisition Quantity can not be null/0!';
+                    //     count++;
+                    // }
                     if(count === 0)
                     {
                         $('.app-loader').show();
@@ -783,7 +783,7 @@
                                 this.errors = true;
                             })
                             .finally(() => {
-                                
+
                             });
                     }, 500);
                 }

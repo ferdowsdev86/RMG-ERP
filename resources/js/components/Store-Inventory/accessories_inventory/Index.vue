@@ -2,391 +2,363 @@
     <div class="row">
         <div class="col-sm-12">
             <div class="panel panel-info">
-                <v-app>
-                    <v-main>
-                        <!-- <v-container> -->
-                        <v-row>
-                            <v-col>
-                                <!-- <v-card> -->
-                                <div class="panel-heading">
-                                    <v-card-title class="custom-header">
-                                        Accessories Inventory List
-                                        <v-spacer></v-spacer>
-                                        <v-text-field class="search-modify" v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details></v-text-field>
-                                    </v-card-title>
-                                </div>
-                                <div class="panel-body">
-                                    <v-data-table :headers="headers" :items="filteredData" :items-per-page="15" :search="search" class="elevation-2">
-                                        <template #item.index="{ item }">
-                                            {{ tableData.indexOf(item) +1 }}
-                                        </template>
-                                        <template #item.inspection_type="{ item }">
-                                            <span v-if="item.inspection_result_status==1">
-                                                <p v-if="item.nc_inspection_result_status==1" style="margin-bottom: 0px !important; font-size: 15px;">10%</p>
-                                                <p v-else-if="item.inspection_result_status==1" style="margin-bottom: 0px !important; font-size: 15px;">1.5%</p>
-                                                <p v-else style="margin-bottom: 0px !important; font-size: 15px;"></p>
-                                            </span>
-                                        </template>
-
-                                        <template #item.actions="{ item }">
-                                            <a @click="addFinalInventory(item, tableData.indexOf(item))" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add To Final Inventory">
-                                                <i class="las la-plus-square text-yellow f-25"></i>
-                                            </a>
-                                        </template>
-                                    </v-data-table>
-                                </div>
-                                <!-- </v-card> -->
-                            </v-col>
-                        </v-row>
-                        <!-- </v-container> -->
-                    </v-main>
-                    <!-- Inventory  modal -->
-                    <v-row justify="center">
-                        <v-dialog v-model="dialog" persistent max-width="700px">
-                            <v-card>
-                                <v-card-title class="modal-card-title">
-                                    <h6 class="font-weight-bold modal-h4 text-center">Add To Inventory</h6>
-                                </v-card-title>
-
-                                <v-card-text class="card-padding" style="padding: 0 !important;">
-                                    <v-container>
-                                        <table class="table table-borderless m-0 modal-table" style="width: 100%; background: #eee;">
-                                            <tbody>
-                                                <tr>
-                                                    <td width="70%"><b>Style: </b>{{fields.stl_no}}</td>
-
-                                                    <td width="30%"><b>Supplier:</b> {{fields.sup_name}}</td>
-                                                </tr>
-                                                <tr>
-                                                    <td width="70%"><b>Color:</b> </td>
-
-                                                    <td width="30%"><b>Challan:</b> {{fields.challan_no}}</td>
-                                                </tr>
-                                                <tr>
-                                                    <td width="70%"><b>Buyer:</b> {{fields.buyer_name}}</td>
-
-                                                    <td width="30%"><b>Accessories Code:</b> {{fields.acc_code}}</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </v-container>
-                                    <!-- <v-divider></v-divider> -->
-                                    <v-container>
-                                        <div class="row">
-                                            <div class="col">
-                                                <div class="form-group has-required has-float-label">
-                                                    <v-select v-model="fields.warehouse_id" :options="wareHouseList" label="name" :reduce="sub_category=>sub_category.id" placeholder="Select Warehouse" @input="getBinInfoIdWise"> </v-select>
-                                                    <label for="sub_category">Ware House Name</label>
-                                                </div>
-                                            </div>
-                                            <div class="col">
-                                                <div class="form-group has-required has-float-label">
-                                                    <v-select v-model="fields.bin_id" :options="binList" label="name" :reduce="sub_category=>sub_category.id" placeholder="Select Bin" @input="getWareHouseInfoIdWise"> </v-select>
-                                                    <label for="sub_category">Bin Name </label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </v-container>
-                                    <small class="required-indicator-color" style="padding-left: 15px !important;">*indicates required field</small>
-                                </v-card-text>
-                                <v-divider></v-divider>
-                                <v-card-actions>
-                                    <v-spacer></v-spacer>
-                                    <v-btn color="blue darken-1" text @click="modalClose">
-                                        Close
-                                    </v-btn>
-                                    <v-btn color="blue darken-1" text @click="addtoFinalInventory()">
-                                        Add
-                                    </v-btn>
-                                </v-card-actions>
-                            </v-card>
-                        </v-dialog>
-                    </v-row>
-                </v-app>
+                <div class="panel-body approval-list">
+                    <DataTable
+                        :dataUrl="dataUrl"
+                        :columns="columns"
+                        ref="inside"
+                        :exports="exports"
+                    />
+                </div>
             </div>
         </div>
+
+        <!-- Start :: Bin Modal -->
+        <div id="splTrack-modal" v-if="binModal" tabindex="-1" role="dialog"
+            aria-labelledby="sizeLabel" class="modal fade show modal-style" aria-modal="true">
+            <div role="document" class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title text-primary">Add To Inventory</h4>
+                        <i class="fa fa-window-close pull-right text-danger" style="font-size: 20px;" aria-hidden="true" @click="binModal=false"></i>
+                    </div>
+                    <div class="modal-body px-2" style="padding-top: 20px">
+                        <div class="col-md-12">
+                            <table class="table table-borderless m-0 modal-table" style="width: 100%; background: #eee;">
+                                <tbody>
+                                    <tr>
+                                        <td><b>Unit:</b> {{library.units[fields.unit_id]?.hr_unit_name}}</td>
+                                        <td><b>Buyer:</b> {{fields.mr_buyer_b_id ? library.buyers[fields.mr_buyer_b_id] : ''}}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><b>Supplier:</b> {{library.suppliers[fields.mr_supplier_id]?.sup_name}}</td>
+                                        <td><b>Challan No.:</b> {{fields.challan_no}}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><b>Acc. Code:</b> {{fields.acc_code}}</td>
+                                        <td><b>Order Code: </b>{{fields.order_code}}</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2"><b>Style: </b>{{fields.stl_no}}</td>
+                                    </tr>
+                                </tbody>
+
+                            </table>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group has-float-label has-required">
+                                        <v-select v-model="fields.update_warehouse_id" :options="Object.values(library.ware_houses)" label="name" :reduce="warehouse=>warehouse.id" placeholder="Select Warehouse" @input="getBinList()"> </v-select>
+                                        <label for="sub_category">Warehouse</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group has-float-label has-required">
+                                        <v-select v-model="fields.update_bin_id" :options="binList" label="name" :reduce="bin=>bin.id" placeholder="Select Bin" @input="setWarehouse()"> </v-select>
+                                        <label for="sub_category">Bin</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="border-top: 1px solid #d7dbda;padding: 10px;text-align: right;">
+                        <button type="button"  class="btn btn-outline-danger btn-sm mr-2" @click="binModal = false">
+                           <i class="fa fa-times-circle-o"></i> Close
+                        </button>
+                        <button type="button" id="splTrackDone" class="btn btn-outline-primary btn-sm" @click="addtoFinalInventory()" :disabled="btnDisabled">
+                           <i class="fa fa-spinner fa-spin" v-if="btnLoader"></i><i class="fa fa-check-circle" v-else></i> Save
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- End :: Bin Modal -->
     </div>
 </template>
+
 <script>
+    import DataTable from '../../DataTable.vue';
     export default {
-        name: "accessoriesInventory",
+        name: "AccesoriesInventoryList",
+        components: {
+            DataTable
+        },
         data() {
             return {
                 url: window.location.origin,
                 loading: true,
-                totalPages: 0,
+                totalDesserts: 0,
+                to: "",
+                from: "",
+                page: "",
+                prev_page_url: "",
+                next_page_url: "",
+                currentPage: "",
+                totalPages: "",
                 options: {},
+                binModal: false,
+                fields:{},
+                index:null,
+                btnDisabled: false,
+                btnLoader: false,
                 search: "",
-                dialog: false,
+                dataUrl: "/store_inventory/final_inventory/accessories-datatable",
+                columns: [
+                    {
+                        title: "SL",
+                        type: "sl",
+                        key: "sl",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
+                        title: "Unit",
+                        type: "select",
+                        options: [],
+                        key: "unit_name",
+                        isVisible: true,
+                        isFilter: true,
+                        orderable: true,
+                        textAlign: 'center',
+                        width: '97px',
+                        render: row => this.library.units[row.unit_id]?.hr_unit_short_name
+                    },
+                    {
+                        title: "Buyer",
+                        type: "select",
+                        options: [],
+                        key: "b_name",
+                        isVisible: true,
+                        isFilter: true,
+                        orderable: true,
+                        textAlign: 'center',
+                        width: '120px',
+                        render: row => row.mr_buyer_b_id ? this.library.buyers[row.mr_buyer_b_id] : ''
+                    },
+                    {
+                        title: "Challan No",
+                        type: "text",
+                        key: "challan_no",
+                        isVisible: true,
+                        isFilter: true,
+                        orderable: true,
+                        textAlign: 'center',
+                    },
+                    {
+                        title: "Warehouse",
+                        type: "select",
+                        options: [],
+                        key: "warehouse",
+                        isVisible: true,
+                        isFilter: true,
+                        orderable: true,
+                        textAlign: 'center',
+                        width: '97px',
+                        render: row => row.warehouse_id ? this.library.ware_houses[row.warehouse_id]?.name : ''
+                    },
+                    {
+                        title: "Bin",
+                        type: "select",
+                        options: [],
+                        key: "bin",
+                        isVisible: true,
+                        isFilter: true,
+                        orderable: true,
+                        textAlign: 'center',
+                        width: '95px',
+                        render: row => row.bin_id ? this.library.bins[row.bin_id]?.name : ''
+                    },
+                    {
+                        title: "Acc. Code",
+                        type: "text",
+                        key: "acc_code",
+                        isVisible: true,
+                        isFilter: true,
+                        orderable: true,
+                        textAlign: 'center',
+                        width: '100px',
+                    },
+                    {
+                        title: "Supplier",
+                        type: "select",
+                        options: [],
+                        key: "sup_name",
+                        isVisible: true,
+                        isFilter: true,
+                        orderable: true,
+                        textAlign: 'center',
+                        // width: '150px',
+                        render: row => this.library.suppliers[row.mr_supplier_id]?.sup_name
+                    },
+                    {
+                        title: "Item",
+                        type: "select",
+                        options: [],
+                        key: "item_name",
+                        isVisible: true,
+                        isFilter: true,
+                        orderable: true,
+                        textAlign: 'center',
+                        // width: '100px',
+                        render: row => this.library.items[row.mr_cat_item_id]?.item_name
+                    },
+                    {
+                        title: "Style",
+                        type: "text",
+                        key: "stl_no",
+                        isVisible: true,
+                        isFilter: true,
+                        orderable: true,
+                        textAlign: 'center',
+                    },
+                    {
+                        title: "Order Code",
+                        type: "text",
+                        key: "order_code",
+                        isVisible: true,
+                        isFilter: true,
+                        orderable: true,
+                        textAlign: 'center',
+                        width: '100px',
+                    },
+                    {
+                        title: "Received Qty",
+                        type: "text",
+                        key: "received_qty",
+                        isVisible: true,
+                        isFilter: true,
+                        orderable: true,
+                        textAlign: 'center',
+                        width: '100px',
+                    },
 
-                fields: {
-                    item_inspection_id: "",
-                    inspection_id: "",
-                    warehouse_id: "",
-                    bin_id: "",
-                    gate_in_id: "",
-                    style_id: "",
-                    buyer_id: "",
-                    buyer_name: "",
-                    sup_id: "",
-                    sup_name: "",
-                    challan_no: "",
-                    stl_no: "",
-                    clr_id: "",
-                    inspection_data:{}
-                },
-                tableIndex: "",
-                headers: [
                     {
-                        text: "SL.",
-                        align: "center",
-                        sortable: false,
-                        value: "index",
-                        divider: true,
-                    },
-                    {
-                        text: "Accessories No",
-                        value: "acc_code",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                        sortable: false,
-                    },
-                    {
-                        text: "Ware house",
-                        value: "ware_house_name",
-                        align: "center",
-                        filterable: false,
-                        divider: true,
-                    },
-                    {
-                        text: "Bin",
-                        value: "bin_name",
-                        align: "center",
-                        filterable: false,
-                        divider: true,
-                    },
-                    {
-                        text: "Supplier",
-                        value: "sup_name",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
-
-
-                    {
-                        text: "Item Name",
-                        value: "item_name",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
-                    {
-                        text: "Order code",
-                        value: "order_code",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
-                    {
-                        text: "Receive Qty",
-                        value: "receive_qty",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
-                    {
-                        text: "Actions",
-                        value: "actions",
-                        align: "center",
-                        sortable: false,
-                        divider: true,
+                        title: "Action",
+                        type: "action",
+                        key: "actions",
+                        isVisible: true,
+                        orderable: false,
+                        componentName: "action-button",
+                        textAlign: 'center',
+                        actions: [
+                            {
+                                label: "Edit",
+                                icon: "fa-edit",
+                                action: this.binItem,
+                                disabled: row => false
+                            },
+                        ]
                     },
                 ],
-                tableData: [],
-                accessoriers: [],
-                wareHouseList: [],
-                binList: [],
-                buyerList: [],
-                sup_list: [],
-                color_list: [],
+                exports: {
+                    csv: "",
+                    excel: true,
+                    pdf: "",
+                    print: false,
+                },
+                library: {},
+                binList:[]
             };
         },
-        props: ["data"],
         created() {
-
-            this.tableData = this.data.accessoriers;
-            // console.log(this.tableData)
+            this.libraryList();
         },
+        mounted() {
 
-        computed: {
-            //
-            filteredData() {
-                let conditions = [];
-                if (conditions.length > 0) {
-                    return this.tableData.filter((data) => {
-                        return conditions.every((condition) => {
-                            return condition(data);
-                        });
-                    });
-                }
-                return this.tableData;
+        },
+        watch: {
+            options: {
+                handler() {
+                    this.getDataLoad();
+                },
+                deep: true,
             },
         },
         methods: {
-            addFinalInventory(data, k) {
+            binItem(data, k) {
+                this.btnDisabled = this.btnLoader = false;
+                this.fields = {...data,update_warehouse_id: data.warehouse_id, update_bin_id: data.bin_id};
+                delete this.fields.actions;
+                this.index = k;
+                this.getBinList();
+                this.binModal = true;
+            },
+            async libraryList() {
+                await axios
+                    .get(this.url + "/store_inventory/final_inventory/accessories-library-data")
+                    .then((response) => {
+                        this.library = response.data;
 
-                // console.log(data)
-                this.tableIndex = k;
-                this.fields.item_inspection_id = data.id;
-                this.fields.inspection_id = data.id;
-                this.fields.warehouse_id = data.ware_house_id;
-                this.fields.bin_id = data.bin_id;
-                this.fields.gate_in_id = data.gate_in_id;
-                this.fields.style_id = data.style_id;
-                this.fields.buyer_id = data.buyer_id;
-                this.fields.buyer_name = data.buyer_name;
-                this.fields.sup_id = data.sup_id;
-                this.fields.challan_no = data.challan_no;
-                this.fields.stl_no = data.stl_no;
-                this.fields.clr_id = data.clr_id;
-                this.fields.acc_code = data.acc_code;
-                this.fields.sup_name = data.sup_name;
-                this.fields.inspection_data = data;
+                        const columnMappings = [
+                            { key: 'unit_name', libraryKey: 'units', valueKey: 'hr_unit_id', labelKey: 'hr_unit_short_name' },
+                            { key: 'b_name', libraryKey: 'buyers', valueKey: 'b_id', labelKey: 'b_name' },
+                            { key: 'sup_name', libraryKey: 'suppliers', valueKey: 'sup_id', labelKey: 'sup_name' },
+                            { key: 'item_name', libraryKey: 'items', valueKey: 'id', labelKey: 'item_name' },
+                            { key: 'warehouse', libraryKey: 'ware_houses', valueKey: 'id', labelKey: 'name' },
+                            { key: 'bin', libraryKey: 'bins', valueKey: 'id', labelKey: 'name' },
+                        ];
 
-                this.getWarehouseInfo();
-                this.getBinInfo();
-                this.dialog = true;
-            },
-            getWarehouseInfo() {
-                axios
-                    .get(this.url + "/store_inventory/final_inventory/fabric_get_ware_house_list")
-                    .then((response) => {
-                        this.wareHouseList = Object.values(response.data);
+                        columnMappings.forEach(mapping => {
+                            const column = this.columns.find(column => column.key === mapping.key);
+                            if (column && this.library[mapping.libraryKey]) {
+                                if(mapping.key == 'b_name')
+                                {
+                                    column.options = Object.values(this.library[mapping.libraryKey]).map((item,key) => ({
+                                        value: key,
+                                        label: item,
+                                    }));
+                                }else{
+                                    column.options = Object.values(this.library[mapping.libraryKey]).map(item => ({
+                                        value: item[mapping.valueKey],
+                                        label: item[mapping.labelKey],
+                                    }));
+                                }
+                            }
+                        });
                     })
                     .catch((error) => {
-                        $.notify("Something wrong, please try again!", "error");
                         console.log(error);
                     });
             },
-            getBinInfo() {
-                axios
-                    .get(this.url + "/store_inventory/final_inventory/fabric_get_bin_list")
-                    .then((response) => {
-                        this.binList = Object.values(response.data);
-                    })
-                    .catch((error) => {
-                        $.notify("Something wrong, please try again!", "error");
-                        console.log(error);
-                    });
+            getBinList() {
+                this.binList = Object.values(this.library.bins).filter(bin => parseInt(bin.warehouse_id) === parseInt(this.fields.update_warehouse_id));
             },
-            getBinInfoIdWise() {
-                // console.log(this.fields.warehouse_id);
-                let wareHouseId = this.fields.warehouse_id;
-                axios
-                    .get(this.url + "/store_inventory/final_inventory/fabric_get_bin_list_id_wise/" + wareHouseId)
-                    .then((response) => {
-                        this.binList = response.data;
-                        this.fields.bin_id = "";
-                    })
-                    .catch((error) => {
-                        $.notify("Something wrong, please try again!", "error");
-                        console.log(error);
-                    });
+            setWarehouse() {
+                this.fields.update_warehouse_id = this.binList.find(bin => parseInt(bin.id) === parseInt(this.fields.bin_id)).warehouse_id;
             },
-            getWareHouseInfoIdWise() {
-                // console.log(this.fields.warehouse_id);
-                let binId = this.fields.bin_id;
-                axios
-                    .get(this.url + "/store_inventory/final_inventory/fabric_get_warehouse_id_bin_wise/" + binId)
-                    .then((response) => {
-                        // console.log(response.data);
-                        this.fields.warehouse_id = response.data.warehouse_id;
-                    })
-                    .catch((error) => {
-                        $.notify("Something wrong, please try again!", "error");
-                        console.log(error);
-                    });
-            },
-            addtoFinalInventory() {
-                // console.log(this.fields.warehouse_id);
-                axios
+            async addtoFinalInventory() {
+                if(this.btnDisabled) return;
+                if(this.fields.update_warehouse_id === null || this.fields.update_bin_id === null){
+                    $.notify("Please select warehouse and bin", "error");
+                    return;
+                }
+                this.btnDisabled = this.btnLoader = true;
+                await axios
                     .post(this.url + "/store_inventory/final_inventory/accessories", this.fields)
                     .then((response) => {
-                        console.log(response.data);
-
-                        if (response.data.type === "success") {
-                            var k = this.tableIndex;
-
-
-                            this.tableData[k].ware_house_name = response.data.warehouse_name;
-                            this.tableData[k].bin_name = response.data.bin_name;
-                            this.tableData[k].warehouse_id = response.data.warehouse_id;
-                            this.tableData[k].bin_id = response.data.bin_id;
-
-                            this.dialog = false;
-                            this.search = "";
-                            this.fields = {
-                                item_inspection_id: "",
-                                inspection_id: "",
-                                warehouse_id: "",
-                                bin_id: "",
-                                gate_in_id: "",
-                                style_id: "",
-                                buyer_id: "",
-                                sup_id: "",
-                                challan_no: "",
-                                stl_no: "",
-                                clr_id: "",
-                            };
+                        this.btnDisabled = this.btnLoader = false;
+                        $.notify(response.data.message, response.data.status);
+                        if (response.data.status === "success") {
+                            this.$refs.inside.getListData();
+                            this.binModal = false;
+                            this.fields = {};
+                            this.index = null;
                         }
-                        $.notify(response.data.message, response.data.type);
                     })
                     .catch((error) => {
-                        // $.notify(response.data.message, response.data.type);
                         console.log(error);
                     });
-            },
-            modalClose() {
-                this.dialog = false;
-                this.search = "";
             },
         },
     };
 </script>
 <style scoped>
-    .v-tag-custom-style .vue-tags-input .ti-input {
-        width: 102% !important;
-        border-radius: 6px !important;
-        height: auto !important;
-    }
-    .vs__search,
-    .vs__search:focus {
-        -webkit-appearance: none;
-        -moz-appearance: none;
-        appearance: none;
-        background: none;
-        border: 1px solid transparent;
-        border-left: none;
-        box-shadow: none;
-        color: var(--vs-search-input-color);
-        flex-grow: 1;
-        font-size: var(--vs-font-size);
-        line-height: var(--vs-line-height);
-        margin: 4px 0 0;
-        max-width: 100%;
-        outline: none;
-        padding: 0 7px;
-        width: 0;
-        z-index: 1;
-        height: 20px;
-    }
-    .modal-main-containers {
-        height: 238px;
-        overflow: auto;
-    }
-    .modal-table tr td {
-        font-size: 13px !important;
-    }
+.modal-style{
+    display: block;
+    padding-left: 0px;
+    background: rgba(0, 0, 0, 0.5);
+    overflow: scroll;
+}
 </style>

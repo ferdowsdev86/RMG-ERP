@@ -5,7 +5,6 @@
                 <div class="panel-body">
                     <div class="row">
                         <div class="col">
-                            
                             <button type="button"
                                 class="btn btn-sm btn-primary hidden-print float-right"
                                 @click="printFunction()"
@@ -17,7 +16,7 @@
                                 <i class="las la-print"></i>
                             </button>
                             &nbsp; &nbsp;
-                            <a class="btn btn-sm btn-success hidden-print"
+                            <a class="btn btn-sm btn-success hidden-print"  v-if="parseInt(tableData.type) !== 2"
                                 @click="onClickShowRoll()"
                                 data-toggle="tooltip"
                                 data-placement="top"
@@ -55,7 +54,7 @@
                                     <!-- <p><b>DATE :</b> &nbsp;{{currentDate()}}</p> -->
                                 </div>
                             </div>
-                          
+
                             <div class="row web-view ">
                                 <div class="col" style="padding:0px; margin:0px;">
                                     <!-- <div class="table-responsive" > -->
@@ -94,10 +93,16 @@
                                                     Issue Stock
                                                 </th>
                                                 <th class="text-center" style="width: 7% !important;">
+                                                    Issue Booking
+                                                </th>
+                                                <th class="text-center" style="width: 7% !important;">
                                                     Balance Inventory
                                                 </th>
                                                 <th class="text-center" style="width: 7% !important;">
                                                     Balance Stock
+                                                </th>
+                                                <th class="text-center" style="width: 7% !important;">
+                                                    Balance Booking
                                                 </th>
                                                 <!-- <th class="text-center" style="width: 7% !important;">
                                                     Balance Qty
@@ -114,12 +119,12 @@
                                                 <!-- <th v-if="tableData.type== 1" class="text-center" style="width: 7% !important;">
                                                     Shade
                                                 </th> -->
-                                                <th v-if="tableData.type== 2" class="text-center" style="width: 7% !important;">
+                                                <!-- <th v-if="tableData.type== 2" class="text-center" style="width: 7% !important;">
                                                     Tape Color
                                                 </th>
                                                 <th v-if="tableData.type== 2" class="text-center" style="width: 7% !important;">
                                                     Measurement Size
-                                                </th>
+                                                </th> -->
                                                 <!-- <th class="text-center" style="width: 7% !important;">
                                                     Remarks
                                                 </th> -->
@@ -127,7 +132,7 @@
                                         </thead>
 
                                         <tbody >
-                                            
+
                                             <tr v-if="table_length < 1">
                                                 <td colspan="12">
                                                     <h4 class="text-center">
@@ -180,6 +185,12 @@
                                                     </span>
                                                 </td>
                                                 <td class="text-center">
+                                                    {{data.booking_qty||0}}
+                                                    <span v-if="tableData.requisition.item_type == 1">
+                                                        Yds
+                                                    </span>
+                                                </td>
+                                                <td class="text-center">
                                                     {{data.balance_qty}}
                                                     <span v-if="tableData.requisition.item_type == 1">
                                                         Yds
@@ -187,6 +198,12 @@
                                                 </td>
                                                 <td class="text-center">
                                                     {{data.balance_stock}}
+                                                    <span v-if="tableData.requisition.item_type == 1">
+                                                        Yds
+                                                    </span>
+                                                </td>
+                                                <td class="text-center">
+                                                    {{data.balance_booking||0}}
                                                     <span v-if="tableData.requisition.item_type == 1">
                                                         Yds
                                                     </span>
@@ -202,17 +219,21 @@
                                                 </td> -->
                                                 <td class="text-center" v-if="tableData.type== 1">{{ data.roll_qty }}</td>
                                                 <!-- <td class="text-center" v-if="tableData.type== 1">{{data.shade_name}}</td> -->
-                                                <td class="text-center" v-if="tableData.type== 2">{{ data.tape_color}}</td>
-                                                <td class="text-center" v-if="tableData.type== 2">{{ data.size_length}}</td>
+                                                <!-- <td class="text-center" v-if="tableData.type== 2">{{ data.tape_color}}</td>
+                                                <td class="text-center" v-if="tableData.type== 2">{{ data.size_length}}</td> -->
                                                 <!-- <td class="text-center">{{data.remarks}}</td> -->
-                                             
+
                                             </tr>
                                             <tr v-if="table_length > 1">
                                                 <td colspan="4" class="text-center"><b>Total</b></td>
-                                                <td class="text-center"><b>{{ tableData.total_require_qty }}</b></td>
-                                                <td class="text-center"><b>{{ tableData.total_qty }}</b></td>
-                                                <td class="text-center"><b>{{ tableData.total_stock }}</b></td>
-                                                <td colspan="2" class="text-center"></td>
+                                                <td class="text-center"><b>{{ items.reduce((total,{issue_req_qty}) => parseFloat(total)+parseFloat(issue_req_qty||0),0) }}</b></td>
+                                                <td class="text-center"><b>{{ items.reduce((total,{qty}) => parseFloat(total)+parseFloat(qty||0),0) }}</b></td>
+                                                <td class="text-center"><b>{{ items.reduce((total,{stock}) => parseFloat(total)+parseFloat(stock||0),0) }}</b></td>
+                                                <td class="text-center"><b>{{ items.reduce((total,{booking_qty}) => parseFloat(total)+parseFloat(booking_qty||0),0) }}</b></td>
+                                                <td class="text-center"><b>{{ items.reduce((total,{balance_qty}) => parseFloat(total)+parseFloat(balance_qty||0),0) }}</b></td>
+                                                <td class="text-center"><b>{{ items.reduce((total,{balance_stock}) => parseFloat(total)+parseFloat(balance_stock||0),0) }}</b></td>
+                                                <td class="text-center"><b>{{ items.reduce((total,{balance_booking}) => parseFloat(total)+parseFloat(balance_booking||0),0) }}</b></td>
+                                                <td  v-if="tableData.type== 1" class="text-center"></td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -223,7 +244,7 @@
                                 <div class="col">
                                     <div class="print-bottom-part">
                                         <div class="row mt-5 d-flex justify-content-between">
-                                            
+
                                             <div class="col text-center">
                                                 <div class="border-bottom">
                                                     {{ tableData.req_created_by }}
@@ -256,7 +277,7 @@
 
                                                 <b>Issued By</b>
                                             </div>
-                                            
+
                                         </div>
                                         <div style="border-top: 3px solid black;" class="mt-5 print_footer_address">
                                             <div class="row mt-1">
@@ -353,7 +374,8 @@
     }
 </style>
 <script>
-    import SimplePrint from "simple-print";
+    import { parseInt } from "lodash";
+import SimplePrint from "simple-print";
     export default {
         name: "StoreInventoryRequisitionShow",
         data() {

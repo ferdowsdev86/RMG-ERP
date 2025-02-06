@@ -453,6 +453,16 @@ export default {
             sales_contract:[],
             tt_types:[{name:'Regular',value:0},{name:'TT',value:1},{name:'RTGS',value:3}],
             tt_payment_types:[{name:'No',value:0},{name:'Yes',value:1}],
+            gstar_range:[
+                {min:1,max:500,pct:0.35},
+                {min:501,max:1000,pct:0.25},
+                {min:1001,max:2000,pct:0.22},
+                {min:2001,max:3000,pct:0.20},
+                {min:3001,max:5000,pct:0.18},
+                {min:5001,max:null,pct:0.18},
+            ],
+            alert_msg:null,
+            alert_flag:false
         }
     },
     created() {

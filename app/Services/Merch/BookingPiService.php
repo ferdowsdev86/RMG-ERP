@@ -1402,6 +1402,7 @@ class BookingPiService
 
             $booking_details = count($items) > 0 ?  DB::table('mr_booking_details')->whereIn('booking_id',collect($items)->pluck('booking_id')->all())->get() : [];
             $zipper_details = count($items) > 0 ?  DB::table('mr_booking_size_details')->whereIn('booking_id',collect($items)->pluck('booking_id')->all())->get() : [];
+
             $scIds = [];
             if(count($items) > 0){
                 $scIds = array_unique(array_filter(array_column($items->toArray(), 'sales_contract_id')));
@@ -1730,7 +1731,7 @@ class BookingPiService
                                             foreach ($shades as $key => $shade) {
                                                 $total_price = $total_booking_qty = $total_value = 0;
                                                 $cs->shades[$skey]['shade_id'] = (int)$shade->shade_id;
-                                                $texes = collect($bdetails)->where('shade_id', $shade->shade_id)->where('remarks', $shade->remarks);
+                                                $texes = collect($bdetails)->where('shade_id', $shade->shade_id)->where('remarks', $shade->remarks)->where('qty','>',0);
                                                 $cs->shades[$skey]['remarks'] = $texes->count() > 0 ? $texes->first()->remarks : '';
                                                 $supplier_texes = $getTexCount[$supplier_id];
                                                 if (count($supplier_texes) > 0) {
@@ -1847,7 +1848,7 @@ class BookingPiService
                                     $poSizeGroup = $this->poSizeIndviWiseEdit($getPoSized,$booking_details,$bd,$size_measurements,$b,$booking_supplier_id, $byrItems, $cs->clr_id);
                                 }
                                 if (in_array($bd->item_name, ['Zipper', 'Hidden Zipper', 'Drawcord'])) {
-
+                                    dd($cs->clr_id,$cs->po_id,collect($zipper_details)->where('booking_id',$bd->booking_id)->where('clr_id',$cs->clr_id)->where('po_id',$cs->po_id));
                                     $bdetails = collect($zipper_details)->where('booking_id',$bd->booking_id)->where('clr_id',$cs->clr_id)->where('po_id',$cs->po_id);
 
                                     $cs->tape_id = count($bdetails) > 0 ? collect($bdetails)->first()->tape_id : '';

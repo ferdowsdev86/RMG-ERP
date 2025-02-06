@@ -62,9 +62,7 @@
    <script src="{{ mix('assets/js/all.js') }}"></script>
    <script>
         $(document).ready(function(){
-            setTimeout(function(){
-                $('body').addClass('sidebar-main');
-            }, 100);
+            $('body').addClass('sidebar-main-menu');
         });
         var count = 0;
         var refreshIntervalId =setInterval(function(){

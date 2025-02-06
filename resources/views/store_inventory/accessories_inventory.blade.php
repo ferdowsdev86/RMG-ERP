@@ -12,11 +12,19 @@
                     <li>
                         <a href="#">Accessories</a>
                     </li>
-                    <li class="active">List</li>
+                    <li class="active">Inventory List</li>
                 </ul><!-- /.breadcrumb -->
             </div>
             @include('inc/message')
-            <accessories-inventory :data="{{ json_encode($data) }}"/>
+            <accessories-inventory />
         </div>
     </div><!--main-content-->
 @endsection
+
+@push('js')
+<script type="text/javascript">
+    $(document).ready(function(){
+        $('body').addClass('sidebar-main-menu');
+    });
+</script>
+@endpush

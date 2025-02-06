@@ -3,7 +3,6 @@
 namespace App\Models\StoreInventory;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\StoreInventory\StoreInventoryRequisitionDetails;
 
 class StoreInventoryRequisitionDetails extends Model
 {
@@ -28,8 +27,14 @@ class StoreInventoryRequisitionDetails extends Model
         if($value['shade_id'] != null){
             $query->where('shade_id', $value['shade_id']);
         }
+        if($value['brand_id'] != null){
+            $query->where('brand_id', $value['brand_id']);
+        }
         if($value['tex_id'] != null){
             $query->where('tex_id', $value['tex_id']);
+        }
+        if($value['tape_id'] != null){
+            $query->where('tape_id', $value['tape_id']);
         }
         if($value['size_length'] != null){
             $query->where('size_length', $value['size_length']);

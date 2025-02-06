@@ -1254,18 +1254,18 @@ class ShadeShrinkageController extends Controller
                 ->leftJoin('mbm_store_inventory.fabric_color_rolls as r', 'r.gi_id', 'g.id')
                 ->whereIn('roll_no', $rolls)->get();
 
-            $gateIns->map(function ($gateIn) use ($request) {
-            if ($gateIn->shrinkage_sheet != $request->shrinkage_sheet) {
-                    $anyRollBin = DB::table("mbm_store_inventory.fabric_color_rolls as f")
-                        ->leftJoin("mbm_store_inventory.st_inventory as s", "s.roll", "f.roll_no")
-                        ->where('f.gi_id', $gateIn->id)
-                        ->whereNotNull('s.roll')->exists();
+            // $gateIns->map(function ($gateIn) use ($request) {
+            // if ($gateIn->shrinkage_sheet != $request->shrinkage_sheet) {
+            //         $anyRollBin = DB::table("mbm_store_inventory.fabric_color_rolls as f")
+            //             ->leftJoin("mbm_store_inventory.st_inventory as s", "s.roll", "f.roll_no")
+            //             ->where('f.gi_id', $gateIn->id)
+            //             ->whereNotNull('s.roll')->exists();
 
-                    if ($anyRollBin) {
-                        throw new UserDisplayableException("You can not save this operation with another shrinkage sheet, some of the rolls are already been approved with other sheet.");
-                    }
-                }
-            });
+            //         if ($anyRollBin) {
+            //             throw new UserDisplayableException("You can not save this operation with another shrinkage sheet, some of the rolls are already been approved with other sheet.");
+            //         }
+            //     }
+            // });
             
             // DB::table("mbm_store_inventory.gate_in as g")
             //     ->leftJoin('mbm_store_inventory.fabric_color_rolls as r', 'r.gi_id', 'g.id')

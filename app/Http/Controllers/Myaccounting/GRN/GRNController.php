@@ -468,7 +468,9 @@ class GRNController extends Controller{
             //expense codes
             165, 176, 177, 178, 179, 181, 183, 184, 185, 186, 187, 188, 217,
             //asset codes
-            137
+            137,
+            //cwip codes
+            139
         ])->select('id', 'name', 'code')->get();
         $coa_ledger = [];
         foreach($groups_n as $group_n){

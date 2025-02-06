@@ -1058,7 +1058,7 @@ class OrderPoBookingController extends Controller
                             "mpo.po_qty as po_garment_qty"
                         );
                 }
-                $query = $query->get();
+                $query = $query->where('mbd.qty','>',0)->get();
                 $getDetails[$single_booking_info->id] = $query
                     ->groupBy("crl_id")
                     ->map(function ($q, $key) {

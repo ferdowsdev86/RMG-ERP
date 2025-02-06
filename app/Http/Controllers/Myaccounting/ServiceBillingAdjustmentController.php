@@ -92,6 +92,22 @@ class ServiceBillingAdjustmentController extends BaseController{
     
     public function index()
     {
+        $qry = BillReceive::where(function($q){
+            $q->whereNull('cost_center')
+            ->orWhere('cost_center', 0);
+        })->get();
+        if(count($qry) > 0){
+            foreach($qry as $ftc){
+                $cost_center = $this->financeService->cost_center_by_unit_dept($ftc->unit_id, $ftc->department_id);
+                if($cost_center){
+                    BillReceive::where('id', $ftc->id)->update([
+                        'cost_center' => $cost_center->id,
+                        'updated_at' => $ftc->updated_at
+                    ]);
+                }
+            }
+        }
+        
         $data['billType'] = BillType::select('id', 'bill_type', 'supplier_type','coa_id','section_type')->get();
         $getAllGroupAndLedgers = getAllGroupAndLedgers();
         $data['chart_of_accounts'] = chartOfAccountsWithGroup([], 0, $getAllGroupAndLedgers, []);

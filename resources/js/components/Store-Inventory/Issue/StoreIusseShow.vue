@@ -16,7 +16,7 @@
                                 <i class="las la-print"></i>
                             </button>
                             &nbsp; &nbsp;
-                            <a class="btn btn-sm btn-success hidden-print"  v-if="tableData.type== 1"
+                            <a class="btn btn-sm btn-success hidden-print"  v-if="parseInt(tableData.type) !== 2"
                                 @click="onClickShowRoll()"
                                 data-toggle="tooltip"
                                 data-placement="top"
@@ -374,7 +374,8 @@
     }
 </style>
 <script>
-    import SimplePrint from "simple-print";
+    import { parseInt } from "lodash";
+import SimplePrint from "simple-print";
     export default {
         name: "StoreInventoryRequisitionShow",
         data() {

@@ -982,7 +982,7 @@
                     challan_id: _gis,
                     color_id: _clrs,
                     article_id: _arts,
-                    rolls: this.attributes.rolls,
+                    // rolls: this.attributes.rolls,
                 }
                 console.log(params)
 
@@ -993,7 +993,7 @@
                     challan_id: _gis,
                     color_id: _clrs,
                     article_id: _arts,
-                    rolls: this.attributes.rolls
+                    // rolls: this.attributes.rolls
                 })}`;
             },
 

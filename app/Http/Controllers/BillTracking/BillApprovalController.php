@@ -52,7 +52,7 @@ class BillApprovalController extends Controller
 
     public function dataTable(Request $request)
     {
-        $query = MrCommonApproval::with(['subject','creator'])
+        $query = MrCommonApproval::with(['subject','creator','subject.vehicle_no'])
         ->where('status',0)
         ->whereIn('approval_name',['cf_bill','bill_approval','tt_rtgs_bill','sub_contract_bill_approval'])
         ->whereIn('permission',['Cost and Freight Bill Approver','Bill Approval Approver',
@@ -126,7 +126,7 @@ class BillApprovalController extends Controller
 
             if($approval->status == 0)
             {
-                $billReceive = BillReceive::with('bill','subject','tr_bill_type','invoice')->findOrFail($approval->subject_id);
+                $billReceive = BillReceive::with('bill','subject','tr_bill_type','vehicle_no','invoice')->findOrFail($approval->subject_id);
                 //dd($billReceive->bill->approval_process_id);
                 if($billReceive->bill->approval_process_id == 11)
                 {

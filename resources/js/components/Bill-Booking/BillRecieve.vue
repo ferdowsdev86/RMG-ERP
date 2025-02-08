@@ -277,6 +277,7 @@
                                                                     <span v-else-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-PmsModels-Suppliers'">{{ row.supplier?.name }}</span>
                                                                     <span v-else>{{ row.supplier_name }}</span>
                                                                 </template>
+                                                                <span v-if="row.vehicle_no"><br>({{ row.vehicle_no.vehicle_no }})</span>
                                                             </template>
                                                             <template v-else-if="column.key === 'amount'">
                                                                 <span style="float:left;">{{row.currency_data.currency_symbol}}</span>
@@ -538,11 +539,11 @@
                             </template>
                             <template v-else>
                                 <template v-if="fields.bill_receive_type">
-                                    <template v-if="fields.transport_bill_type && parseInt(attributes.transport_bill_types.find(item => parseInt(item.id) === parseInt(fields.transport_bill_type)).ledger_type) === 1">
-                                    <!-- <template v-if="fields.bill_receive_type == 1"> -->
+                                    <!-- <template v-if="fields.transport_bill_type && parseInt(attributes.transport_bill_types.find(item => parseInt(item.id) === parseInt(fields.transport_bill_type)).ledger_type) === 1"> -->
+                                    <template v-if="fields.bill_receive_type == 1">
                                         <div class="col-3 pb-0">
                                             <div class="form-group has-float-label has-required" >
-                                                <v-select v-model="fields.supplier_id" :options="attributes.vehicles" id="vehicle_id"
+                                                <v-select v-model="fields.vehicle_id" :options="attributes.vehicles" id="vehicle_id"
                                                         label="vehicle_no" :reduce="(vehicle) => parseInt(vehicle.id)"
                                                         placeholder="Select Please..."></v-select>
                                                 <label for="vehicle_id">Vehicle</label>
@@ -550,7 +551,7 @@
                                         </div>
                                     </template>
 
-                                    <template v-else>
+                                    <template v-if="fields.bill_receive_type > 1 || (fields.transport_bill_type && parseInt(attributes.transport_bill_types.find(item => parseInt(item.id) === parseInt(fields.transport_bill_type)).ledger_type) == 2)">
                                         <template v-if="custom_supplier">
                                             <div class="col-md-3 pr-1">
                                                 <div class="form-group has-float-label has-required pr-0"
@@ -1494,6 +1495,7 @@ export default {
                 chart_of_accounts: "",
                 truck_no: "",
                 supplier_id: "",
+                vehicle_id: "",
                 unit_id: "",
                 currency: "",
                 truck: "",

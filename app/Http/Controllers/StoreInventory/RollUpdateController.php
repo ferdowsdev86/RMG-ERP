@@ -954,11 +954,11 @@ class RollUpdateController extends Controller
                             return $clr;
                         })->values();
                 }
+
                 $stlClrData = $stlColors[$order->stl_id]??null;
                 if(count($piClr) > 0 && $stlClrData != null){
                     $stlClrData = collect($stlClrData)->whereNotIn('clr_id', $piClr);
                 }
-                
                 if($stlClrData != null){
                     // $order->clr_data = collect($stlClrData)->groupBy('clr_id', true)
                     $styleClrData = collect($stlClrData)->groupBy('clr_id', true)
@@ -975,7 +975,7 @@ class RollUpdateController extends Controller
                         })->values();
                     if(count($order->clr_data) > 0 && count($styleClrData) > 0){
                         $order->clr_data = collect($order->clr_data)->merge($styleClrData);
-                    }else{
+                    }elseif(count($order->clr_data) == 0 && count($styleClrData) > 0){
                         $order->clr_data = $styleClrData;
                     }
                 }

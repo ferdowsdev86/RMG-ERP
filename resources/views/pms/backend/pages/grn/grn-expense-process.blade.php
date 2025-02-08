@@ -508,9 +508,9 @@ $("form").on("submit", function(e){
                 // }
                 modal.find(".form-error").html("<h3><i class='fa fa-check'></i> "+ rsp_msg +"</h3>");
                 setTimeout(function(){
+                    modal.modal('hide');
                     ts.parents('tr').remove(); 
-                    btn_sts.prop("disabled", false);
-                    //modal.modal('hide');
+                    btn_sts.prop("disabled", false);                    
                     $('.sln').each(function(i){
                         $(this).text(++i);
                     });

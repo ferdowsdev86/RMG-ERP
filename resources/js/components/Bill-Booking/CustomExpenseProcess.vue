@@ -163,7 +163,7 @@
                                                     </template>
                                                     <template v-else-if="column.key === 'supplier'">
                                                         {{ row.supplier ? row.supplier.name : '' }}
-                                                        
+                                                        <span v-if="row.vehicle_no"><br>({{ row.vehicle_no.vehicle_no }})</span>
                                                         <!-- <template v-if="row.supplier_id">
                                                             <span v-if="(row.supplier.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ row.supplier?.ship_company_name }}</span>
                                                         </template> -->

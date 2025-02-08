@@ -152,7 +152,7 @@ class BillReceiveController extends Controller
     {
         // dd($request->bill_type_id == 1);
         // dd($request->all());
-        $query = BillReceive::with(['subject','truck_no','supplier']);
+        $query = BillReceive::with(['subject','truck_no','vehicle_no','supplier']);
         // ->where('bill_receive_type','<>',94);//94 = Sub Contract Expense (Sewing)
         $userId = auth()->user()->id;
 
@@ -469,6 +469,11 @@ class BillReceiveController extends Controller
                 $ledger_type = TrBillType::where('id',$input->transport_bill_type)->value('ledger_type');
                 if($ledger_type == 1)
                 {
+                    if($input->supplier_id == ''){
+                        $input->supplier_id = $input->vehicle_id;
+                        $input->vehicle_id = '';
+                    }
+                    
                     if(empty($input->supplier_id))
                     {
                         $data["message"][] = 'This vehicle is required';
@@ -482,6 +487,8 @@ class BillReceiveController extends Controller
                     }
 
                 }
+
+                //dd($input);
             }
         } else if($input->bill_receive_type == BillType::BILL_TYPE_SERVICE_N_SUPPORT) {
             $validation = [];
@@ -595,7 +602,6 @@ class BillReceiveController extends Controller
         }
 
         DB::beginTransaction();
-       // dd($input);
         try {
 
             $departmentId = $input->department_id ? $input->department_id : auth()->user()->employee->as_department_id;
@@ -625,6 +631,7 @@ class BillReceiveController extends Controller
                 'sub_cost_center_id' => isset($input->sub_cost_center_id) ? $input->sub_cost_center_id : NULL,
                 'unit_id' => $input->unit_id,
                 'supplier_id' => $input->supplier_id,
+                'vehicle_id' => isset($input->vehicle_id) ? $input->vehicle_id : null,
                 'supplier_name' => $input->supplier_name,
                 'season' => $input->season ?? null,
                 'iou_adjust' => $input->iou_adjust,

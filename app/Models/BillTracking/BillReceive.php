@@ -23,6 +23,7 @@ use App\Models\PmsModels\Accounts\Entry;
 use App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\Merch\SubContractInvoice;
 use App\Models\Merch\MrSampleCourierChildBill;
+use App\Models\Transport\TrVehicle;
 
 class BillReceive extends Model
 {
@@ -100,6 +101,11 @@ class BillReceive extends Model
     public function supplier()
     {
         return $this->morphTo();
+    }
+
+    public function vehicle_no()
+    {
+        return $this->belongsTo(TrVehicle::class,'vehicle_id','id');
     }
 
     public function truck_no()

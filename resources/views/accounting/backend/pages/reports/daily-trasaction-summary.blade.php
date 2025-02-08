@@ -49,5 +49,8 @@
 .border-bottom{
     border-bottom: 1px solid #dee2e6 !important;
 }
+.vs__search, .vs__search:focus{
+    margin: 10px 0 0;
+}
 </style>
 @endpush

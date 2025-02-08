@@ -1837,6 +1837,11 @@ class RollUpdateController extends Controller
             ->whereIn('f.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE]);
 
         $data['inspection_data'] = $query->get();
+
+        if (count(null_clean_array($data['inspection_data']->pluck('wash_type')->unique()->toArray())) > 1) {
+            throw new UserDisplayableException('This shrinkage sheet contains multiple Shrinkage Sheet data. It is allowed only either all cotton or bi stretch. Please contact with Shade Shrinkage Team. Thank you!');
+        }
+
         $unitId = $data['inspection_data']->pluck('unit_id')->unique()->first();
 
         $data['challan_nos'] = implode(', ', $data['inspection_data']->pluck('challan_no')->unique()->toArray());

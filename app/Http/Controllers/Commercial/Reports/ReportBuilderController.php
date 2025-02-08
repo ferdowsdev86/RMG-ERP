@@ -3162,6 +3162,7 @@ class ReportBuilderController extends Controller
             DB::raw("(REPLACE(FORMAT(IFNULL(ba.tax_at_source,0),2),',','')) as tax_at_source"),
             DB::raw("(REPLACE(FORMAT(IFNULL(ba.rmg_fund,0),2),',','')) as rmg_fund"),
             DB::raw("(REPLACE(FORMAT(IFNULL(ba.fcc_charge,0),2),',','')) as fcc_charge"),
+            DB::raw("(REPLACE(FORMAT(IFNULL(ba.dad_amount,0),2),',','')) as dad"),
             DB::raw("(REPLACE(FORMAT(IFNULL(ba.rate,0),2),',','')) as ex_rate"),
             'ba.rdt','e.fcr_no','e.courier_no','e.fcr_date',
             'e.courier_date',

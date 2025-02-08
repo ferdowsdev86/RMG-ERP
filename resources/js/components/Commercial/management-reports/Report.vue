@@ -2596,7 +2596,7 @@
                                                     </tbody>
                                                 </table>
                                             </template>
-                                            <template v-if="carryOutInvoiceList.rim_outside_invoices.length > 0">
+                                            <template v-if="carryOutInvoiceList.rim_outside_invoices.flatMap(item => item.po_date).length > 0">
                                                 <h4 class="mt-3">Received Stage</h4>
                                                 <table class="table table-bordered table-sm custom-table rcv-data table-head" style="width:100%;margin:0 !important;" border="1">
                                                     <thead>
@@ -2629,39 +2629,40 @@
                                                         </tr>
                                                     </thead>
                                                     <tbody>
-
-                                                        <tr v-for="(po,i) in carryOutInvoiceList.rim_outside_invoices" :key="i">
-                                                            <td class="text-center" style="text-align: center;font-size:11px;">{{ i+1 }}</td>
-                                                            <td style="text-align: center;font-size:11px;">{{ po.unit }}</td>
-                                                            <td style="text-align: center;font-size:11px;">{{ po.buyer }}</td>
-                                                            <td style="text-align: center;font-size:11px;">{{ po.bank }}</td>
-                                                            <td style="text-align: center;font-size:11px;">{{ po.file_no }}</td>
-                                                            <td style="text-align: center;font-size:11px;">{{ po.file_unit }}</td>
-                                                            <td style="text-align: center;font-size:11px;">{{ po.contract_no }}</td>
-                                                            <td style="text-align: center;font-size:11px;">{{ po.order_code }}</td>
-                                                            <td style="text-align: center;font-size:11px;">{{ po.po_no }}</td>
-                                                            <td style="text-align: center;font-size:11px;">{{ po.cnt_name }}</td>
-                                                            <td style="text-align: center;font-size:11px;">{{ po.actual_po_qty }}</td>
-                                                            <td style="text-align: center;font-size:11px;">{{ po.po_qty }}</td>
-                                                            <td style="text-align: center;font-size:11px;">{{ (po.actual_po_qty - po.po_qty) > 0?(po.actual_po_qty - po.po_qty):0 }}</td>
-                                                            <td style="text-align: center;font-size:11px;">{{ (po.po_qty - po.actual_po_qty) > 0?(po.po_qty - po.actual_po_qty):0 }}</td>
-                                                            <td style="text-align:right;font-size:11px;">${{ po.selling_fob }}</td>
-                                                            <td style="text-align:right;font-size:11px;"> ${{ parseFloat(po.value).toLocaleString('en-US') }}</td>
-                                                            <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.po_ex_fty }}</td>
-                                                            <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.ex_factory_date }}</td>
-                                                            <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_date }}</td>
-                                                            <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_expected_dt }}</td>
-                                                            <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ expectedMonth(po.bl_expected_dt) }}</td>
-                                                            <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>
-                                                            <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;"  :style="`color:${daysCalculation(po.rdt,po.bl_expected_dt).bg}`">{{ daysCalculation(po.rdt,po.bl_expected_dt).daysBetween }}</td>
-                                                            <td class="text-center" style="text-align: center;font-size:11px;">{{ po.invoice_no }}</td>
-                                                            <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
-                                                        </tr>
+                                                        <template v-for="(inv,invk) in carryOutInvoiceList.rim_outside_invoices">
+                                                            <tr v-for="(po,i) in inv.po_data" :key="i+'_'+invk">
+                                                                <td class="text-center" style="text-align: center;font-size:11px;">{{ po.serial }}</td>
+                                                                <td style="text-align: center;font-size:11px;">{{ po.unit }}</td>
+                                                                <td style="text-align: center;font-size:11px;">{{ po.buyer }}</td>
+                                                                <td style="text-align: center;font-size:11px;">{{ po.bank }}</td>
+                                                                <td style="text-align: center;font-size:11px;">{{ po.file_no }}</td>
+                                                                <td style="text-align: center;font-size:11px;">{{ po.file_unit }}</td>
+                                                                <td style="text-align: center;font-size:11px;">{{ po.contract_no }}</td>
+                                                                <td style="text-align: center;font-size:11px;">{{ po.order_code }}</td>
+                                                                <td style="text-align: center;font-size:11px;">{{ po.po_no }}</td>
+                                                                <td style="text-align: center;font-size:11px;">{{ po.cnt_name }}</td>
+                                                                <td style="text-align: center;font-size:11px;">{{ po.actual_po_qty }}</td>
+                                                                <td style="text-align: center;font-size:11px;">{{ po.po_qty }}</td>
+                                                                <td style="text-align: center;font-size:11px;">{{ (po.actual_po_qty - po.po_qty) > 0?(po.actual_po_qty - po.po_qty):0 }}</td>
+                                                                <td style="text-align: center;font-size:11px;">{{ (po.po_qty - po.actual_po_qty) > 0?(po.po_qty - po.actual_po_qty):0 }}</td>
+                                                                <td style="text-align:right;font-size:11px;">${{ po.selling_fob }}</td>
+                                                                <td style="text-align:right;font-size:11px;" v-if="i === 0" :rowspan="inv.po_data.length"> ${{ inv.po_data.reduce((total,{value}) => parseFloat(total)+parseFloat(value||0),0).toLocaleString('en-US') }}</td>
+                                                                <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.po_ex_fty }}</td>
+                                                                <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.ex_factory_date }}</td>
+                                                                <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_date }}</td>
+                                                                <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_expected_dt }}</td>
+                                                                <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ expectedMonth(po.bl_expected_dt) }}</td>
+                                                                <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>
+                                                                <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;"  :style="`color:${daysCalculation(po.rdt,po.bl_expected_dt).bg}`">{{ daysCalculation(po.rdt,po.bl_expected_dt).daysBetween }}</td>
+                                                                <td class="text-center" style="text-align: center;font-size:11px;" v-if="i === 0" :rowspan="inv.po_data.length">{{ po.invoice_no }}</td>
+                                                                <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
+                                                            </tr>
+                                                        </template>
                                                         <tr>
                                                             <td colspan="11"><b>Total</b></td>
-                                                            <td style="text-align: right;"><b>{{ carryOutInvoiceList.rim_outside_invoices.reduce((total,{po_qty}) => parseFloat(total)+parseFloat(po_qty),0) }}</b></td>
+                                                            <td style="text-align: right;"><b>{{ carryOutInvoiceList.rim_outside_invoices.flatMap(inv => inv.po_data).reduce((total,{po_qty}) => parseFloat(total)+parseFloat(po_qty),0) }}</b></td>
                                                             <td colspan="3"></td>
-                                                            <td style="text-align: right;"><b>{{ carryOutInvoiceList.rim_outside_invoices.reduce((total,{value}) => parseFloat(total)+parseFloat(value),0).toLocaleString('en-US') }}</b></td>
+                                                            <td style="text-align: right;"><b>{{ carryOutInvoiceList.rim_outside_invoices.flatMap(inv => inv.po_data).reduce((total,{value}) => parseFloat(total)+parseFloat(value),0).toLocaleString('en-US') }}</b></td>
                                                             <td colspan="9"></td>
                                                         </tr>
                                                     </tbody>
@@ -3063,6 +3064,7 @@
                                                         <th style="text-align: center;">Buyer</th>
                                                         <th style="text-align: center;" v-for="(month_year,j) in outsideInvoice.month_years" :key="j"><i class="fa fa-calendar text-success" aria-hidden="true"></i> {{ month_year }}</th>
                                                         <th style="text-align: center;"><i class="fa fa-usd text-white bg-warning" style="padding: 3px 6px;border-radius: 50%;" aria-hidden="true"></i> Total</th>
+                                                        <th style="text-align: center;"> Buyer Percentage <i class="fa fa-percent bg-danger" style="padding: 3px 4px;border-radius: 50%;font-size:10px;" aria-hidden="true"></i></th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -3071,6 +3073,7 @@
                                                             <td style="text-align: center;">{{ buyer }}</td>
                                                             <td style="text-align: right;" v-for="(month_year,j) in outsideInvoice.month_years" :key="i+'_'+j">${{ numberFormat(outsideInvoice.buyer_month_wise_Data[buyer][month_year]||0) }}</td>
                                                             <td style="text-align: right;">${{ numberFormat(Object.values(outsideInvoice.buyer_month_wise_Data[buyer]).reduce((total,value) => parseFloat(total)+parseFloat(value||0),0)) }}</td>
+                                                            <td style="text-align: center;">{{ parseFloat(outsideInvoice.grand_total) > 0 ? ((parseFloat(Object.values(outsideInvoice.buyer_month_wise_Data[buyer]).reduce((total,value) => parseFloat(total)+parseFloat(value||0),0))/parseFloat(outsideInvoice.grand_total))*100).toFixed(2) : 0 }}%</td>
                                                         </tr>
                                                     </template>
                                                 </tbody>
@@ -3079,6 +3082,12 @@
                                                         <td style="text-align: right;"><b>Total</b></td>
                                                         <td style="text-align: right;" v-for="(month_year,j) in outsideInvoice.month_years" :key="j"><b>${{ numberFormat(outsideInvoice.month_wise_value[month_year]||0) }}</b></td>
                                                         <td style="text-align: right;"><b>${{ numberFormat(outsideInvoice.grand_total) }}</b></td>
+                                                        <td rowspan="2"></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td style="text-align: right;"><b>Month Percentage <i class="fa fa-percent bg-danger" style="padding: 3px 4px;border-radius: 50%;font-size:10px;" aria-hidden="true"></i></b></td>
+                                                        <td style="text-align: center;" v-for="(month_year,j) in outsideInvoice.month_years" :key="j"><b>{{ parseFloat(outsideInvoice.grand_total) > 0 ? (parseFloat(outsideInvoice.month_wise_value[month_year]||0)/parseFloat(outsideInvoice.grand_total)*100).toFixed(2) : 0 }}%</b></td>
+
                                                     </tr>
                                                 </tfoot>
                                             </table>
@@ -4113,17 +4122,28 @@ export default {
                     const invoice_expected_dt = new Date(po.invoice_expected_dt);
                     return invoice_expected_dt < fromDate || invoice_expected_dt > toDate;
                 });
-
+                let serial = 0;
+                // const rim_outside_invoices = Object.values(this.resultData.details_data.received_rim_stage_data).filter(item => {
+                //     return item.po_data.some(po => {
+                //         serial++;
+                //         po.serial = serial;
+                //         const bl_expected_dt = new Date(po.bl_expected_dt);
+                //         return !isNaN(bl_expected_dt) && (bl_expected_dt < fromDate || bl_expected_dt > toDate);
+                //     });
+                // });
                 const rim_outside_invoices = Object.values(this.resultData.details_data.received_rim_stage_data)
-                        .flatMap(inv => inv.po_data.slice(0, 1)) // Extract the first PO from each `inv.po_data`
-                        .filter(po => po?.bl_expected_dt) // Ensure `bl_expected_dt` exists
-                        .filter(po => {
-                            const bl_expected_dt = new Date(po.bl_expected_dt);
-                            return !isNaN(bl_expected_dt) && (bl_expected_dt < fromDate || bl_expected_dt > toDate);
-                        });
-
-                // Object.values(this.resultData.details_data.received_rim_stage_data)
-                // .map(inv => inv.po_data[0]) // Only take the first item
+                .map(item => ({
+                    ...item,
+                    po_data: item.po_data.filter(po => {
+                        const bl_expected_dt = new Date(po.bl_expected_dt);
+                        if (!isNaN(bl_expected_dt) && (bl_expected_dt < fromDate || bl_expected_dt > toDate)) {
+                            po.serial = ++serial; // Increment serial only for filtered results
+                            return true;
+                        }
+                        return false;
+                    })
+                }))
+                .filter(item => item.po_data.length > 0);
 
 
                 return {

@@ -84,7 +84,7 @@ class ExportMaster extends Model
             ->leftJoin('hr_as_basic_info as info', 'user.associate_id', '=', 'info.associate_id')
             ->leftJoin('hr_designation as designation', 'info.as_designation_id', '=', 'designation.hr_designation_id')
             ->select(
-                'a.id','a.lc_type',
+                'a.id','a.lc_type','a.apparel_inv_no','a.apparel_inv_date',
                 'a.staffing_date',
                 'a.invoice_no', DB::raw('DATE_FORMAT(a.invoice_date,"%d-%m-%Y") as invoice_date'),
                 'a.exp_no', DB::raw('DATE_FORMAT(a.exp_date,"%d-%m-%Y") as exp_date'),'lsa_bnk.bank_name as lsa_bank_name','lsa_branch.address as lsa_bank_branch_address',

@@ -196,10 +196,11 @@ class CourierServiceNameController extends Controller
             'cnt.cnt_name as country',
             'cnt.cnt_id',
         )
-        ->where('msc.status', 3)
+        //->where('msc.status', 3)
+        ->where('msc.status', '>', 2)
         ->where('msc.shipper_id', $e->unit_id)
         ->where('msc.courier_company_id', $e->courier_id)
-        ->whereNull('msc.invoice_number')
+        //->whereNull('msc.invoice_number')
         ->get();
         return $qry;
     }

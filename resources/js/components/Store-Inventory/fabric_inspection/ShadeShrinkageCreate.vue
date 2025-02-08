@@ -1,5 +1,11 @@
 <template>
     <div>
+        <div v-if="attentionMsg" class="text-danger" style="position: absolute; top: 84px; right: 40px; font-weight: 700; display: inline-flex;">
+            <span class="bell fa fa-bell"></span>
+            <span>
+                {{ attentionMsg }}
+            </span>
+        </div>
         <div class="panel panel-info">
             <div class="panel-body">
                 <v-app>
@@ -889,6 +895,7 @@
                 },
                 colorList: null,
                 expand_summary: true,
+                attentionMsg: null,
             };
         },
         mounted(){
@@ -896,6 +903,12 @@
             let remarks = this.attributes.inspection_data.map(data => {
                 return data.remarks == null ? '(blank)' : data.remarks
             })
+
+            const washTypes = [...new Set(this.attributes.inspection_data.map(item => item.wash_type))];
+            
+            if (washTypes.length > 1) {
+                this.attentionMsg = "This shrinkage sheet contains multiple Shrinkage Sheet data. It is allowed only either all cotton or bi stretch.";
+            }
 
             this.filters.remarks = remarks.filter((item, index) => remarks.indexOf(item) === index);
             
@@ -915,7 +928,7 @@
 
             this.loader = false;
 
-            this.shrinkage_sheet = this.inspection_data[0].shrinkage_sheet;
+            this.shrinkage_sheet = this.inspection_data[0].wash_type;
             this.shrinkage_group = this.attributes.shrinkage_group;
             this.shrinkage_group_data = this.attributes.shrinkage_group;
 
@@ -950,22 +963,28 @@
                 let gis = [];
                 let clrs = [];
                 let arts = [];
+                // let rolls = [];
                 this.inspection_data.map(x => {
                     gis[x.gate_in_id] = x.gate_in_id;
                     clrs[x.aw_clr_id] = x.aw_clr_id;
                     arts[x.art_id] = x.art_id;
+                    // rolls[x.roll_no] = x.roll_no;
                 })
 
                 let _gis = [], _clrs = [], _arts = [];
                 gis.map(x => { _gis.push(x) });
                 clrs.map(x => { _clrs.push(x) });
                 arts.map(x => { _arts.push(x) });
+                // rolls.map(x => { _rolls.push(x) });
+                // console.log(rolls);
 
                 let params = {
                     challan_id: _gis,
                     color_id: _clrs,
                     article_id: _arts,
+                    // rolls: this.attributes.rolls,
                 }
+                console.log(params)
 
                 this.params = params;
             
@@ -974,6 +993,7 @@
                     challan_id: _gis,
                     color_id: _clrs,
                     article_id: _arts,
+                    // rolls: this.attributes.rolls
                 })}`;
             },
 
@@ -2006,6 +2026,7 @@
                 }
             },
             save(event) {
+                
                 // console.log('saving');
                 $(".app-loader").show();
                 event.preventDefault();
@@ -2016,6 +2037,13 @@
                 //         counter++;
                 //     }
                 // });
+                if (parseInt(this.inspection_data[0].unit_id) == 2 && this.inspection_data[0].wash_data.length > 1) {
+                    $.notify("You can not save multiple wash data.", "error");
+                    $(".app-loader").hide();
+                    counter = 1;
+                }
+                // console.log(parseInt(this.inspection_data[0].unit_id) == 2, this.inspection_data[0].wash_data.length > 1)
+                // // counter = 1;
                 if (counter === 0) {
                     
                     self.btnLoader = true;
@@ -2036,10 +2064,11 @@
                             self.btnLoader = false;
                         });
 
-                } else {
-                    $(".app-loader").hide();
-                    $.notify('Please select order', 'error');
                 }
+                //  else {
+                //     $(".app-loader").hide();
+                //     $.notify('Please select order', 'error');
+                // }
 
             },
             filterShrinkageGroup(type) {
@@ -2132,4 +2161,103 @@
     /* .v-overlay.v-overlay--active.theme--dark {
         z-index: 1021;
     } */
+
+    .bell {
+        display:block;
+        width: 40px;
+        height: 40px;
+        font-size: 27px;
+        /* margin:50px auto 0; */
+        color: inherit;
+        -webkit-animation: ring 4s .7s ease-in-out infinite;
+        -webkit-transform-origin: 50% 4px;
+        -moz-animation: ring 4s .7s ease-in-out infinite;
+        -moz-transform-origin: 50% 4px;
+        animation: ring 4s .7s ease-in-out infinite;
+        transform-origin: 50% 4px;
+    }
+
+    @-webkit-keyframes ring {
+        0% { -webkit-transform: rotateZ(0); }
+        1% { -webkit-transform: rotateZ(30deg); }
+        3% { -webkit-transform: rotateZ(-28deg); }
+        5% { -webkit-transform: rotateZ(34deg); }
+        7% { -webkit-transform: rotateZ(-32deg); }
+        9% { -webkit-transform: rotateZ(30deg); }
+        11% { -webkit-transform: rotateZ(-28deg); }
+        13% { -webkit-transform: rotateZ(26deg); }
+        15% { -webkit-transform: rotateZ(-24deg); }
+        17% { -webkit-transform: rotateZ(22deg); }
+        19% { -webkit-transform: rotateZ(-20deg); }
+        21% { -webkit-transform: rotateZ(18deg); }
+        23% { -webkit-transform: rotateZ(-16deg); }
+        25% { -webkit-transform: rotateZ(14deg); }
+        27% { -webkit-transform: rotateZ(-12deg); }
+        29% { -webkit-transform: rotateZ(10deg); }
+        31% { -webkit-transform: rotateZ(-8deg); }
+        33% { -webkit-transform: rotateZ(6deg); }
+        35% { -webkit-transform: rotateZ(-4deg); }
+        37% { -webkit-transform: rotateZ(2deg); }
+        39% { -webkit-transform: rotateZ(-1deg); }
+        41% { -webkit-transform: rotateZ(1deg); }
+
+        43% { -webkit-transform: rotateZ(0); }
+        100% { -webkit-transform: rotateZ(0); }
+    }
+
+    @-moz-keyframes ring {
+        0% { -moz-transform: rotate(0); }
+        1% { -moz-transform: rotate(30deg); }
+        3% { -moz-transform: rotate(-28deg); }
+        5% { -moz-transform: rotate(34deg); }
+        7% { -moz-transform: rotate(-32deg); }
+        9% { -moz-transform: rotate(30deg); }
+        11% { -moz-transform: rotate(-28deg); }
+        13% { -moz-transform: rotate(26deg); }
+        15% { -moz-transform: rotate(-24deg); }
+        17% { -moz-transform: rotate(22deg); }
+        19% { -moz-transform: rotate(-20deg); }
+        21% { -moz-transform: rotate(18deg); }
+        23% { -moz-transform: rotate(-16deg); }
+        25% { -moz-transform: rotate(14deg); }
+        27% { -moz-transform: rotate(-12deg); }
+        29% { -moz-transform: rotate(10deg); }
+        31% { -moz-transform: rotate(-8deg); }
+        33% { -moz-transform: rotate(6deg); }
+        35% { -moz-transform: rotate(-4deg); }
+        37% { -moz-transform: rotate(2deg); }
+        39% { -moz-transform: rotate(-1deg); }
+        41% { -moz-transform: rotate(1deg); }
+
+        43% { -moz-transform: rotate(0); }
+        100% { -moz-transform: rotate(0); }
+    }
+
+    @keyframes ring {
+        0% { transform: rotate(0); }
+        1% { transform: rotate(30deg); }
+        3% { transform: rotate(-28deg); }
+        5% { transform: rotate(34deg); }
+        7% { transform: rotate(-32deg); }
+        9% { transform: rotate(30deg); }
+        11% { transform: rotate(-28deg); }
+        13% { transform: rotate(26deg); }
+        15% { transform: rotate(-24deg); }
+        17% { transform: rotate(22deg); }
+        19% { transform: rotate(-20deg); }
+        21% { transform: rotate(18deg); }
+        23% { transform: rotate(-16deg); }
+        25% { transform: rotate(14deg); }
+        27% { transform: rotate(-12deg); }
+        29% { transform: rotate(10deg); }
+        31% { transform: rotate(-8deg); }
+        33% { transform: rotate(6deg); }
+        35% { transform: rotate(-4deg); }
+        37% { transform: rotate(2deg); }
+        39% { transform: rotate(-1deg); }
+        41% { transform: rotate(1deg); }
+
+        43% { transform: rotate(0); }
+        100% { transform: rotate(0); }
+    }
 </style>

@@ -1848,7 +1848,7 @@ class BookingPiService
                                     $poSizeGroup = $this->poSizeIndviWiseEdit($getPoSized,$booking_details,$bd,$size_measurements,$b,$booking_supplier_id, $byrItems, $cs->clr_id);
                                 }
                                 if (in_array($bd->item_name, ['Zipper', 'Hidden Zipper', 'Drawcord'])) {
-                                    dd($cs->clr_id,$cs->po_id,collect($zipper_details)->where('booking_id',$bd->booking_id)->where('clr_id',$cs->clr_id)->where('po_id',$cs->po_id));
+                                    // dd($cs->clr_id,$cs->po_id,collect($zipper_details)->where('booking_id',$bd->booking_id)->where('clr_id',$cs->clr_id)->where('po_id',$cs->po_id));
                                     $bdetails = collect($zipper_details)->where('booking_id',$bd->booking_id)->where('clr_id',$cs->clr_id)->where('po_id',$cs->po_id);
 
                                     $cs->tape_id = count($bdetails) > 0 ? collect($bdetails)->first()->tape_id : '';

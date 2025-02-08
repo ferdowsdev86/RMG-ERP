@@ -262,20 +262,27 @@ class ProfitLossReportController extends Controller
             {
                 $wash_salary = $this->wash_salary($excludeEmployeeIds,$startDate, $endDate,$commonLocationIds,$sub_unit_id);
             }
-
         }
 
-        $other_charges_unit_ratio = DB::table('mbmcomm.export_master as e')
+        $other_charges_unit_ratio = DB::table('mbm_production.pr_challan_child as x')
+        ->join('mbm_production.pr_challan_master as m', 'x.pr_challan_master_id', '=', 'm.id')
+        ->join('cuttingedgedb.mr_purchase_order as po', 'x.po_id', '=', 'po.po_id')
+        ->join('mbmcomm.export_child_po_info as ep', function ($join) {
+            $join->on('x.po_id', '=', 'ep.mr_purchase_order_id')
+                 ->where('ep.export_master_id', '<>', '0');
+        })
+        ->join('mbmcomm.export_master as e', 'ep.export_master_id', '=', 'e.id')
         ->join('cm_file as f','e.file_id','f.id')
-        ->whereIn('f.hr_unit',[1,2,3])
-        ->whereBetween('e.ex_factory_date',[$startDate,$endDate])
-        ->selectRaw("f.hr_unit, DATE_FORMAT(e.ex_factory_date, '%b-%y') as month_year,e.total_invoice_value")
+        ->selectRaw("DATE_FORMAT(m.challan_date, '%b-%y') as month_year,f.hr_unit,e.invoice_no, e.total_invoice_value,CONCAT_WS('-',DATE_FORMAT(m.challan_date, '%b-%y'),e.invoice_no) as gkey")
+        ->whereBetween('m.challan_date', [$startDate, $endDate])
+        ->where('m.challan_type', '0')
+        ->where('x.shift_qty', '>', 0)
         ->get()->groupBy('month_year')->map(function($m){
-            $total_value = $m->sum('total_invoice_value');
+            $total_value = $m->unique('invoice_no')->sum('total_invoice_value');
             return [
                 'total_value' => $total_value,
                 'units' => $m->sortBy('hr_unit')->groupBy('hr_unit')->map(function($u) use ($total_value){
-                    $unit_value = $u->sum('total_invoice_value');
+                    $unit_value = $u->unique('invoice_no')->sum('total_invoice_value');
                     return [
                         'total_value' => $unit_value,
                         'pct' => $unit_value/$total_value
@@ -284,6 +291,26 @@ class ProfitLossReportController extends Controller
             ];
         })->all();
 
+
+        // $other_charges_unit_ratio = DB::table('mbmcomm.export_master as e')
+        // ->join('cm_file as f','e.file_id','f.id')
+        // ->whereIn('f.hr_unit',[1,2,3])
+        // ->whereBetween('e.ex_factory_date',[$startDate,$endDate])
+        // ->selectRaw("f.hr_unit, DATE_FORMAT(e.ex_factory_date, '%b-%y') as month_year,e.total_invoice_value")
+        // ->get()->groupBy('month_year')->map(function($m){
+        //     $total_value = $m->sum('total_invoice_value');
+        //     return [
+        //         'total_value' => $total_value,
+        //         'units' => $m->sortBy('hr_unit')->groupBy('hr_unit')->map(function($u) use ($total_value){
+        //             $unit_value = $u->sum('total_invoice_value');
+        //             return [
+        //                 'total_value' => $unit_value,
+        //                 'pct' => $unit_value/$total_value
+        //             ];
+        //         })->all()
+        //     ];
+        // })->all();
+        // dd($other_charges_unit_ratio,$challan_po);
         $month_wise_total_expense = [];
         $expense_heads = $expense_ledgers->groupBy('expense_group_id')->map(function ($group) use ($months, $transactions,$unit_id,
         $unit_pct_ratio,$unit_mkt_pct_ratio,$foreign_employee_ids,$excludeEmployeeIds,$foreign_employee_salary,$month_year_rates,

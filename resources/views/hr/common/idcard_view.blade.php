@@ -307,9 +307,12 @@
                         {{str_replace($position, $bnValue, (date("d M, Y", strtotime($associate->as_doj))))}} ইং
 
                     </strong>
-                    @if(!in_array($associate->as_unit_id, [1,3,4,5,9]))
+                    <!-- @if(!in_array($associate->as_unit_id, [1,2,3,4,5,9]))
                     <strong style="display:block;font-size:9px;">পূর্বের আইডিঃ {{($associate->as_oracle_code?$associate->as_oracle_code:null)}}</strong>
-                    @endif
+                    @endif -->
+                    <strong style="display:block;font-size:9px;text-align: center;">প্রদানের তারিখ: 
+                        {{str_replace($position, $bnValue, (date("d M, Y", strtotime($issueDate))))}} ইং
+                    </strong>
                 </td>
             </tr>
             <tr>
@@ -397,9 +400,10 @@
                     <strong style="display:block;font-size: 11px; text-align: center;">
                         টেলিফোন নং: {{$associate->hr_unit_telephone??''}}
                     </strong>
-                    <strong style="display:block;font-size:9px;text-align: center;">প্রদানের তারিখ: 
+                    <!-- <strong style="display:block;font-size:9px;text-align: center;">প্রদানের তারিখ: 
                         {{str_replace($position, $bnValue, (date("d M, Y", strtotime($issueDate))))}} ইং
-
+                    </strong> -->
+                    <strong style="display:block;font-size:9px;text-align: center;">মেয়াদঃ চাকুরী নিষ্পত্তি র্পযন্ত
                     </strong>
                 </td>
             </tr>

@@ -557,6 +557,7 @@ class ReportBuilderController extends Controller
             ->leftJoin('mbm_store_inventory.st_requisition as sr', 'si.requisition_id', 'sr.id')
             ->leftJoin('mr_order_entry as o', 'sid.order_id', 'o.order_id')
             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+            ->leftJoin("mr_cat_item as i", "i.id", "sid.item_id")
             ->selectRaw("s.stl_no,o.order_code, o.order_qty,sid.qty, sid.stock,DATE_FORMAT(si.issue_date,'%d-%b-%y') as issue_date,
              CASE WHEN si.type = 1 THEN 'FABRIC' ELSE 'ACCESSORIES' END as category,
              CONCAT(sid.order_id,'_',CONCAT(sid.item_id,'_',REPLACE(DATE_FORMAT(si.issue_date,'%d-%b-%y'),'-','_'))) as item_date, si.issue_no, sid.approved_consumption, sid.clr_id, si.created_by, sid.uom_id, sid.item_id, si.buyer_id, si.unit_id, si.id, sr.requisition_no, si.requisition_id")
@@ -578,8 +579,10 @@ class ReportBuilderController extends Controller
             ->when($from_date && $to_date, function ($q) use ($from_date, $to_date) {
                 $q->whereBetween('si.issue_date', [$from_date, $to_date]);
             })
+            ->where('i.mcat_id', 1)
             ->orderBy('sid.id', 'asc')
             ->get();
+
         $getUserId = collect($query)->pluck('created_by')->unique();
         $users = DB::table('users')->select('id', 'name', 'associate_id')->whereIn('id', $getUserId)->get()->keyBy('id');
         $getColor = material_color_by_id();
@@ -736,7 +739,6 @@ class ReportBuilderController extends Controller
 
     public function direct_received_report($input)
     {
-
         $from_date = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date'] : '';
         $to_date = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] : '';
         $query = DB::table('st_dir_material_rcv as si')
@@ -1555,10 +1557,10 @@ class ReportBuilderController extends Controller
                 $ocas = $inv->pluck('oca')->unique()->toArray();
 
                 $pendingRolls = $this->_initialQuery($input, [
-                    // 'rolls' => $rolls, 
-                    // 'orders' => $orders, 
-                    // 'colors' => $colors, 
-                    // 'articles' => $articles, 
+                    // 'rolls' => $rolls,
+                    // 'orders' => $orders,
+                    // 'colors' => $colors,
+                    // 'articles' => $articles,
                     'ocas' => $ocas
                 ]);
 

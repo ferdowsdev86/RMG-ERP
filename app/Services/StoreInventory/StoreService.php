@@ -21,7 +21,7 @@ class StoreService extends BaseService
             // dd($data);
             // Generate the Excel file in memory (not stored on the local disk)
             $excelData = Excel::raw(new ReceiveDataExport($input, $this), \Maatwebsite\Excel\Excel::XLSX);
-            
+
             $subject = 'Store Receive Report - '.$input['from_date'];
             // Send email with the Excel file as an attachment
             $email_users = ['ferdows.alam@mbm.group', 'ali.zinnah@mbm.group'];
@@ -48,6 +48,9 @@ class StoreService extends BaseService
         $from_date = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date'] : '';
         $to_date = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] : '';
 
+        // $from_date = $from_date1 . ' 00:00:00';
+        // $to_date = $to_date1 . ' 23:59:59';
+
         $query = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
             ->select(
                 'gi.receive_date',
@@ -63,8 +66,17 @@ class StoreService extends BaseService
                 'gi.gate_in_code',
                 'gi.import_master_id',
                 'fcr.unit_id',
-                DB::raw('SUM(fcr.inv_yds) as receive_qty'),
+                // DB::raw('SUM(fcr.inv_yds) as receive_qty'),
+                DB::raw("
+                SUM(
+                    CASE
+                        WHEN fcr.ref_act_yds IS NOT NULL THEN fcr.ref_act_yds
+                        ELSE fcr.inv_yds
+                    END
+                ) as receive_qty
+            "),
                 DB::raw('count(fcr.roll_no) as roll'),
+                DB::raw("CONCAT_WS('-', CASE WHEN fcr.order_id IS NOT NULL THEN fcr.order_id ELSE fcr.gi_order_id END, CASE WHEN fcr.aw_clr_id > 0 THEN fcr.aw_clr_id ELSE 'n/a' END, fcr.unit_id) as ocu_key"),
                 // 'btb.lc_number',
                 // 'f.file_no',
                 'fcr.art_id',
@@ -86,14 +98,25 @@ class StoreService extends BaseService
             // ->when(isset($input['styles']) && count($input['styles']), function ($q) use ($input) {
             //     $q->whereIn('o.mr_style_stl_id', $input['styles']);
             // })
+            // ->when(isset($input['orders']) && count($input['orders']), function ($q) use ($input) {
+            //     $q->whereIn('fcr.gi_order_id', $input['orders']);
+            // })
             ->when(isset($input['orders']) && count($input['orders']), function ($q) use ($input) {
-                $q->whereIn('fcr.gi_order_id', $input['orders']);
-            })
-            ->whereNotNull('fcr.gi_order_id')
-            ->groupBy('fcr.gi_order_id', 'fcr.gi_clr_id')
+                $q->where(function ($query) use ($input) {
+                    $query->whereIn('fcr.order_id', $input['orders'])
+                          ->orWhere(function ($q2) use ($input) {
+                              $q2->whereNull('fcr.order_id')
+                                 ->whereIn('fcr.gi_order_id', $input['orders']);
+                          });
+                });
+            })->whereIn('fcr.roll_type', [1, 3])
+            ->whereNotNull('fcr.created_at')
+            // ->whereNotNull('fcr.gi_order_id')
+            // ->groupBy('fcr.gi_order_id', 'fcr.gi_clr_id')
+            ->groupBy('ocu_key')
             ->get();
 
-        // dd($query);         
+        // dd(collect($query)->sum('receive_qty'));
 
         $dirGateIn = collect($query)->where('direct_status', '1')->pluck('gi_id')->flatten()->unique()->all();
         $importMasterIds = collect($query)->where('direct_status', '0')->pluck('import_master_id')->unique()->all();
@@ -107,14 +130,14 @@ class StoreService extends BaseService
                 ->leftJoin('mbmcomm.btb_master as bm', 'bcp.btb_master_id', 'bm.id')
                 ->whereIn('dgic.gate_in_id', $dirGateIn)
                 ->select('cpd.id as cm_pi_details_id', 'cpd.order_id', 'cpd.garments_qty as qty',
-                    DB::raw('COALESCE(cpsd.clr_id, cpd.clr_id) as clr_id'), 
+                    DB::raw('COALESCE(cpsd.clr_id, cpd.clr_id) as clr_id'),
                     'cpd.consumption', 'cpd.mr_cat_item_id as item_id', 'cpd.pi_id', DB::raw('COALESCE(cpsd.pi_qty, cpd.pi_qty) as pi_qty'), DB::raw("CONCAT_WS('-',cpd.order_id, COALESCE(cpsd.clr_id, cpd.clr_id)) as group_key"), 'bm.lc_number', 'bm.file_id')
                 ->groupBy(DB::raw('COALESCE(cpsd.id, cpd.id)'))
                 ->get()
                 ->toArray();
             $orderInfo = array_merge($orderInfo, $dirGateInOrderInfo);
         }
-        
+
         // Fetch order information for consignment gate-ins
         if (!empty($importMasterIds)) {
             // $consignmentOrderInfo = DB::table('mbmcomm.import_child as ic')
@@ -155,7 +178,7 @@ class StoreService extends BaseService
         $details = collect($orderInfo)->groupBy('group_key');
         // return $details;
         $ordIds = collect($orderInfo)->pluck('order_id')->unique()->values();
-        
+
         $orders = DB::table('mr_order_entry as o')
             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
             ->whereIn('o.order_id', $ordIds)
@@ -163,7 +186,7 @@ class StoreService extends BaseService
             ->get()
             ->keyBy('order_id');
         // dd($orders);
-         
+
         // return $orders;
 
         $data = collect([]);

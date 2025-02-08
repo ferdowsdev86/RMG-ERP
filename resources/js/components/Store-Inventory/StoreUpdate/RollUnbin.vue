@@ -113,7 +113,7 @@
     import { http } from '@/http';
 
     export default {
-        name: "RollUpdate",
+        name: "RollUnbin",
         components: { Pagination },
         data() {
             return {

@@ -970,7 +970,7 @@ class RollUpdateController extends Controller
                             $clr->clr_addt_name = $getColor[$clr->clr_id]->clr_addt_name ?? null;
                             $clr->color = $clr->clr_name;
                             $clr->clr_name = $clr->clr_name . ' - ' . $clr->clr_addt_name;
-                            $clr->clr_qty = $order->order_qty ?? 0;
+                            $clr->clr_qty = count($order->clr_data) > 0?0:($order->order_qty ?? 0);
                             $clr->consumption = collect($ordPiData)->max('consumption') ?? collect($pi)->max('consumption');
                             return $clr;
                         })->values();

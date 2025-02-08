@@ -298,6 +298,9 @@
                 <td colspan="2" style="text-align: center;">
                     <strong style="display:block;font-size:10px;font-weight:700"> {{($associate->hr_bn_associate_name?$associate->hr_bn_associate_name:null)}}</strong>
                     <strong style="display:block;font-size:9px">পদবীঃ {{$associate->hr_designation_name_bn?$associate->hr_designation_name_bn:null}}</strong>
+                    @if($associate->as_unit_id == 2)
+                    <strong style="display:block;font-size:9px">কাজের ধরন: স্থায়ী</strong>
+                    @endif
                     @if($associate->as_unit_id == 3)
                     <strong style="display:block;font-size:9px">গ্রেডঃ {{ eng_to_bn($associate->grade_name) }}, লাইনঃ {{ $associate->hr_line_name }}</strong>
                     @endif

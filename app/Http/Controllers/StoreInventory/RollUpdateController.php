@@ -924,7 +924,7 @@ class RollUpdateController extends Controller
                 $poData = $getPO[$order->order_id] ?? '';
                 $ordPiData = $orderWisePi->get($order->order_id, collect());
                 $piData = collect($ordPiData)->whereNotIn('clr_id', [0,'']);
-                $piClr = collect($piData)->pluck('clr_id')->unique()->values();
+                
                 if ($poData == '') {
                     $order->clr_data = collect($piData)->groupBy('clr_id', true)
                         ->map(function ($c) use ($getColor) {
@@ -954,11 +954,12 @@ class RollUpdateController extends Controller
                             return $clr;
                         })->values();
                 }
-
+                $alClr = collect($order->clr_data)->pluck('clr_id')->unique()->values();
                 $stlClrData = $stlColors[$order->stl_id]??null;
-                if(count($piClr) > 0 && $stlClrData != null){
-                    $stlClrData = collect($stlClrData)->whereNotIn('clr_id', $piClr);
+                if(count($alClr) > 0 && $stlClrData != null){
+                    $stlClrData = collect($stlClrData)->whereNotIn('clr_id', $alClr);
                 }
+
                 if($stlClrData != null){
                     // $order->clr_data = collect($stlClrData)->groupBy('clr_id', true)
                     $styleClrData = collect($stlClrData)->groupBy('clr_id', true)

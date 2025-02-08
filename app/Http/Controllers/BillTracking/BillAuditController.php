@@ -244,7 +244,7 @@ class BillAuditController extends Controller
     {
         $request['bill_type_id'] = $request->bill_type_id ? $request->bill_type_id : 1;
         $status = $request->status ? $request->status : 9;
-        $qry = BillReceive::with(['items', 'supplier'])->whereStatus($status)
+        $qry = BillReceive::with(['items', 'supplier', 'vehicle_no'])->whereStatus($status)
         ->when(isset($request->bill_type_id) && !empty($request->bill_type_id),function($q) use ($request){
             $q->where('bill_receive_type',$request->bill_type_id);
         })
@@ -329,7 +329,7 @@ class BillAuditController extends Controller
 
     public function dataTable(Request $request)
     {
-        $query = MrCommonApproval::with(['subject','creator','approver']);
+        $query = MrCommonApproval::with(['subject', 'subject.vehicle_no','creator','approver']);
         // if(auth()->user()->canany(['Cost and Freight Bill Audit Head','Bill Approval Audit Head']))
         // {
         //     $query->select(DB::raw('MAX(mr_common_approval.id) as id'),
@@ -524,7 +524,7 @@ class BillAuditController extends Controller
             $approval = MrCommonApproval::with('process_details')->findOrFail($id);
             if($approval->status == 0)
             {
-                $billReceive = BillReceive::with('bill','subject','tr_bill_type','invoice')->findOrFail($approval->subject_id);
+                $billReceive = BillReceive::with('bill','subject','tr_bill_type', 'vehicle_no', 'invoice')->findOrFail($approval->subject_id);
                 //dd($billReceive);
                 $approval->update([
                     'comment' => $request->comment ?? '',
@@ -701,7 +701,7 @@ class BillAuditController extends Controller
                                                     ['key'=> 'Date','value'=> $billReceive->bill_of_date]
                                                 ],
                                                 'subject_id' => $billReceive->id,
-                                                'subject_type' => 'courier-document-bill-payable',
+                                                'subject_type' => 'Bill Payable',
                                                 'unit_id' => $billReceive->unit_id
                                             ];
 

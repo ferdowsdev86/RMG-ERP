@@ -16,7 +16,7 @@ class RollTransferController extends Controller
     public function index()
     {
         if (auth()->user()->canany(['Fabric Internal Roll Transfer'])) {
-            $data['units'] = Unit::select('hr_unit_id', 'hr_unit_short_name')->whereIn('hr_unit_id', [1, 2, 3])->get();
+            $data['units'] = Unit::select('hr_unit_id', 'hr_unit_short_name')->whereIn('hr_unit_id', [1, 2, 3, 16])->get();
             return view('store_inventory.roll-transfer.index', compact('data'));
         }
     }

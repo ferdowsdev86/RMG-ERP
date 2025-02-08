@@ -269,6 +269,7 @@
                                                                     <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-PmsModels-Suppliers'">{{ row.subject.supplier?.name }}</span>
                                                                     <span v-else>{{ row.subject.supplier_name }}</span>
                                                                 </template>
+                                                                <span v-if="row.subject.vehicle_no"><br>({{ row.subject.vehicle_no.vehicle_no }})</span>
                                                             </template>
                                                         <!-- <template v-else-if="column.key === 'sent_date'">
                                                             {{ dateFormat(row.created_at) }}
@@ -1296,6 +1297,7 @@ import BillCardAudit from "./BillCardAudit.vue";
                 await axios
                     .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter) })
                     .then((res) => {
+                        console.log(res);
                         if (res.data.download) {
                             window.open(res.data.download, '_blank');
                         }

@@ -269,7 +269,7 @@
                                                                                     }}
                                                                                 </td>
                                                                                 <td class="text-center">{{t.stock_qty}}</td>
-                                                                                <td class="text-center">{{t.order_code}}</td>
+                                                                                <td class="text-center">{{ t.stock_data.length > 0 ? t.stock_data.map(st => st.order_code).join(', ') : null}}</td>
                                                                                 <td class="text-center">
                                                                                     <input type="text"
                                                                                         :id="`stock_booking_qty-${sIndx+tIndx}`"
@@ -828,12 +828,12 @@ export default {
 
         async fetchTexStockData(d,s,t)
         {
-            if(!t.stock_id)
+            if(parseFloat(t.stock_qty||0) <= 0)
             {
-                if(d.clr_id && s.shade_id && t.id && t.brand && this.fields.buyer_id)
+                if(s.shade_id && t.id && t.brand && this.fields.buyer_id)
                 {
                     await axios.post(`/merch/thread-stock-data`,{
-                        clr_id: d.clr_id,
+                        // clr_id: d.clr_id,
                         shade_id: s.shade_id,
                         tex_id: t.id,
                         thread_brand_id: t.brand,
@@ -841,8 +841,8 @@ export default {
                         unit_id: this.fields.unit_id,
                     })
                     .then(response => {
-                        t.order_code = response.data.order_code;
-                        t.stock_id = response.data.stock_id;
+                        // t.order_code = response.data.order_code;
+                        t.stock_data = response.data.stock_data;
                         t.stock_qty = response.data.stock_qty;
                     })
                     .catch(error => {

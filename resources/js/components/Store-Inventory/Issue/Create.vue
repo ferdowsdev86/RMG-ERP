@@ -119,8 +119,8 @@
                                                 <th class="vertical-align" width="80">Required Qty</th>
                                                 <th class="vertical-align" width="100">Booked Qty</th>
                                                 <th class="vertical-align" width="100">Issue Inventory</th>
-                                                <th class="vertical-align" width="100">Issue Stock</th>
-                                                <th class="vertical-align" width="100">Issue Booked</th>
+                                                <!-- <th class="vertical-align" width="100">Issue Stock</th> -->
+                                                <!-- <th class="vertical-align" width="100">Issue Booked</th> -->
                                             </tr>
                                         </thead>
                                         <tbody class="xyz-body">
@@ -134,7 +134,7 @@
                                                     <input type="number" step="any" v-model="details.approved_consumption" class="form-control cursor-pointer" @input="onGlobalChagne(details, 'approved_consumption')">
                                                 </td>
                                                 <td colspan="2"></td>
-                                                <td>{{ parseFloat(details.total_qty).toFixed(2) }}</td>
+                                                <td>{{ (parseFloat(details.total_qty) + details.values.reduce((total,{booking_qty}) => parseFloat(total)+parseFloat(booking_qty||0),0)).toFixed(2)}}</td>
                                                 <td colspan="6">{{ parseFloat(details.total_stock).toFixed(2) }}</td>
                                             </tr>
                                             <template v-for="value in details.values">
@@ -152,19 +152,19 @@
                                                     </td>
                                                     <td>{{ value.total_require_qty }} {{ value.uom_name }}</td>
                                                     <td>{{ parseFloat(parseFloat(value.issued_qty)+parseFloat(value.issued_stock)).toFixed(2) }} {{ value.uom_name }}</td>
-                                                    <td>{{ value.qty }} {{ value.uom_name }}</td>
+                                                    <td>{{ parseFloat(value.qty||0)+parseFloat(value.booking_qty||0) }} {{ value.uom_name }}</td>
                                                     <td>{{ value.stock }} {{ value.uom_name }}</td>
                                                     <td> {{ value.required_qty }}</td>
                                                     <td> {{ value.booking_qty }} {{ value.uom_name }}</td>
                                                     <td>
                                                         <input type="text" step="any" v-model="value.issue_qty" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
                                                     </td>
-                                                    <td>
+                                                    <!-- <td>
                                                         <input type="text" step="any" v-model="value.issue_stock" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
                                                     </td>
                                                     <td>
                                                         <input type="text" step="any" v-model="value.issue_booking" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
-                                                    </td>
+                                                    </td> -->
                                                 </tr>
                                             </template>
                                         </tbody>
@@ -661,20 +661,21 @@
                     let msg = '';
                     Object.values(this.selectedItems).forEach((seItem) => {
                         Object.values(seItem.values).forEach((item) => {
-                            if(parseFloat(item.issue_qty) > 0 && parseFloat(item.issue_qty) > parseFloat(item.qty))
+                            if(parseFloat(item.issue_qty) > 0 && parseFloat(item.issue_qty) > (parseFloat(item.qty||0)+parseFloat(item.booking_qty||0)))
                             {
-                                msg = 'Issue qty can not be exceed stock qty';
+                                msg = 'Issue qty can not be exceed inventory qty';
                                 count++;
-                            }else if(parseFloat(item.issue_stock) > 0 && parseFloat(item.issue_stock) > parseFloat(item.stock))
-                            {
-                                msg = 'Issue stock can not be exceed stock qty';
-                                count++;
-                            }else if(parseFloat(item.issue_booking) > 0 && parseFloat(item.issue_booking) > parseFloat(item.booking_qty))
-                            {
-                                msg = 'Issue booking can not be exceed booking qty';
-                                count++;
-                            }else if(parseFloat(item.issue_qty) > 0 || parseFloat(item.issue_stock) > 0 || parseFloat(item.issue_booking) > 0)
-                            {
+                            }
+                            // else if(parseFloat(item.issue_stock) > 0 && parseFloat(item.issue_stock) > parseFloat(item.stock))
+                            // {
+                            //     msg = 'Issue stock can not be exceed stock qty';
+                            //     count++;
+                            // }else if(parseFloat(item.issue_booking) > 0 && parseFloat(item.issue_booking) > parseFloat(item.booking_qty))
+                            // {
+                            //     msg = 'Issue booking can not be exceed booking qty';
+                            //     count++;
+                            // }else if(parseFloat(item.issue_qty) > 0)
+                            // {
                                 // if(typeof item.approved_consumption == 'undefined' || parseFloat(item.approved_consumption) == 0){
                                 //     msg = 'Approve consumption can not be null!';
                                 //     count++;
@@ -687,8 +688,8 @@
                                 //     msg = 'Approve consumption can not be greater than bulk consumption!';
                                 //     count++;
                                 // }
-                            }
-                            qty += parseFloat(item.issue_qty||0) + parseFloat(item.issue_stock||0) + parseFloat(item.issue_booking||0);
+                            // }
+                            qty += parseFloat(item.issue_qty||0);
                         });
                     });
 

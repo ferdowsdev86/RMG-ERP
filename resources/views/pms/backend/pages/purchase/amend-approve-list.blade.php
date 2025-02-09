@@ -303,13 +303,13 @@ $(document).ready(function(){
             },
             @endif
 
-            {
-                'className':'btn btn-success btn-sm filter-btn text-white',
-                'text':'<i class="fa fa-filter"></i> Filter',
-                action:function(e,dt,node,config){
-                    $('#right_modal_navbar').modal('show');
-                }
-            },
+            // {
+            //     'className':'btn btn-success btn-sm filter-btn text-white',
+            //     'text':'<i class="fa fa-filter"></i> Filter',
+            //     action:function(e,dt,node,config){
+            //         $('#right_modal_navbar').modal('show');
+            //     }
+            // },
             {
                 'extend':'colvis','className':'btn btn-secondary btn-sm text-white','text':'Column'
             },

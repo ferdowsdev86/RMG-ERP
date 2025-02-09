@@ -7,7 +7,8 @@ Vue.component('order-costing', require('./../components/Merch/order_costing/Repo
 Vue.component('po-costing', require('./../components/Merch/po_costing/Report.vue').default);
 Vue.component('po-list', require('./../components/Merch/po_list.vue').default);
 Vue.component('pi-list', require('./../components/Merch/pi_list.vue').default);
-Vue.component('order-list', require('./../components/Merch/order_list.vue').default);
+Vue.component('order-create', require('./../components/Merch/order/create.vue').default);
+Vue.component('order-list', require('./../components/Merch/order/list.vue').default);
 Vue.component('style-list', require('./../components/Merch/style_list.vue').default);
 Vue.component('salescontract-list', require('./../components/Merch/salescontract_list.vue').default);
 Vue.component('merch-team', require('./../components/Merch/setup/Team.vue').default);
@@ -89,3 +90,8 @@ Vue.component('order-reconciliation', require('./../components/Merch/reconciliat
 
 //courier sample document
 Vue.component('sample-courier-document', require('./../components/Merch/SampleCourier/DocumentList.vue').default);
+
+
+// reservation
+
+Vue.component('reservation-list', require('./../components/Merch/Reservation/Index.vue').default);

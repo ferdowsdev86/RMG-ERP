@@ -161,7 +161,11 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch', 'middleware' => ['per
 */
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('orders', 'OrderController');
+    Route::get('orders-create-attributes', 'OrderController@attributes');
+    Route::get('orders-create', 'OrderController@create_old');
+    Route::post('orders-store', 'OrderController@ordStore');
     Route::get('orders-modify-info', 'OrderController@modify');
+    Route::get('get-order-liability', 'OrderController@ordLiability');
     Route::post('orders-modify-update', 'OrderController@modifyUpdate');
     Route::post('order-ref-include', 'OrderController@ordRefInc');
     Route::get('orders/unlock-order/{order_id}', 'OrderController@unlockOrder');
@@ -242,8 +246,25 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
 *--------------------------------------------------------------
 */
 
+// Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
+//     Route::resource('reservation', 'ReservationController');
+//     Route::get('reservation_list_data', 'ReservationController@getData');
+//     Route::get('reservation/order-entry/{resid}', 'ReservationController@orderEntry');
+//     // Route::post('reservation/order-entry-store', 'ReservationController@orderStore');
+//     Route::get('reservation/order-list/{resid}', 'ReservationController@orderList');
+//     Route::get('check-reservation', 'ReservationController@checkForOrder');
+//     Route::get('filter-wise-reservation', 'ReservationController@resFilter');
+// });
+
+
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('reservation', 'ReservationController');
+    Route::get('/reservation-data-lists','ReservationController@dataTable');
+    Route::get('/reservation-create','ReservationController@createNew');
+    Route::post('/reservation-store','ReservationController@storeNew');
+
+
+    Route::get('reservationreservation-old', 'ReservationController@indexOld');
     Route::get('reservation_list_data', 'ReservationController@getData');
     Route::get('reservation/order-entry/{resid}', 'ReservationController@orderEntry');
     // Route::post('reservation/order-entry-store', 'ReservationController@orderStore');
@@ -251,6 +272,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::get('check-reservation', 'ReservationController@checkForOrder');
     Route::get('filter-wise-reservation', 'ReservationController@resFilter');
 });
+
 
 /*
 *--------------------------------------------------------------
@@ -332,6 +354,7 @@ Route::group(['prefix' => 'merch/search', 'namespace' => 'Merch\Search'], functi
     Route::get('get-order-search', 'AjaxSearchController@orderSearch');
     Route::get('buyer-order-info-list', 'AjaxSearchController@orderByrSearch');
     Route::get('buyer-style-info-list', 'AjaxSearchController@styleByrSearch');
+    Route::get('style-info-by-id', 'AjaxSearchController@styleById');
     Route::get('order-wise-po-color/{ord_id}', 'AjaxSearchController@poColorList');
     Route::get('po-no', 'AjaxSearchController@poNo');
     Route::get('group-po-no', 'AjaxSearchController@groupPoNo');
@@ -703,6 +726,7 @@ Route::get('merch/reservation/reservation_list', 'Merch\Reservation\ReservationC
 Route::get('merch/reservation/reservation_list_data', 'Merch\Reservation\ReservationController@getReservationListData');
 Route::get('merch/reservation/reservation_edit/{res_id}', 'Merch\Reservation\ReservationController@resEdit');
 Route::post('merch/reservation/reservation_update', 'Merch\Reservation\ReservationController@resUpdate');
+
 
 
 /*Route::get('merch/orders/order_entry/{res_id}', 'Merch\Orders\OrderController@orderEntry');

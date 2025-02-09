@@ -88,322 +88,23 @@ class BillingMasterController extends BaseController
         return $arr;
     }
 
-    public function supplier_aging_report_info(Request $e){
-        $supplier_id    = $e->supplier_id;
-        $date           = $e->date;
-        $today          = date('Y-m-d');
-        $_30days        = date('Y-m-d', strtotime('-30 days'));
-        $_30days1       = date('Y-m-d', strtotime('-31 days'));
-        $_60days        = date('Y-m-d', strtotime('-60 days'));
-        $_60days1       = date('Y-m-d', strtotime('-61 days'));
-        $_90days        = date('Y-m-d', strtotime('-90 days'));
-
-        $data['data'] = DB::table('pms.supplier_payments as bm')
-            ->join('pms.purchase_orders as po', 'po.id', 'bm.purchase_order_id')
-            ->select(
-                'po.reference_no',
-                DB::raw("sum(bm.bill_amount) as bill_amount")
-            )
-            ->selectRaw('DATE_FORMAT(bm.created_at,"%Y-%m-%d") as bill_date')
-            ->where('bm.supplier_id', $supplier_id)
-            ->whereIn('bm.payment_status', [0, 1])
-            ->where('bm.bill_amount', '>', 0);
-
-            if($date){
-                $data['data'] = $data['data']->whereDate('bm.created_at', '<=', $date);
-            }
-
-            $data['data'] = $data['data']->groupBy('bm.id')
-            ->get();
-
-        $data['total'] = number_format($data['data']->sum('bill_amount'));
-
-        $data['invoice_info'] = DB::table('pms.supplier_payments as bm')
-            //->join('pms.purchase_orders as po', 'po.id', 'bm.purchase_order_id')
-            ->select(
-                DB::raw("sum(bm.bill_amount) as invoice_amount"),
-                DB::raw("sum(case when bm.paid_amount then bm.paid_amount + bm.vat_paid + bm.tax_amount else 0 end) as paid_amount"),
-                DB::raw("sum(bm.bill_amount - (case when bm.paid_amount then bm.paid_amount + bm.vat_paid + bm.tax_amount else 0 end)) as due_amount"),
-            )
-            ->where('bm.supplier_id', $supplier_id);
-            if($date){
-                $data['invoice_info'] = $data['invoice_info']->whereDate('bm.created_at', '<=', $date);
-            }
-            
-            $data['invoice_info'] = $data['invoice_info']->groupBy('bm.supplier_id')->first();
-
-        $d_one = DB::table('pms.supplier_payments as bm')
-            ->join('pms.purchase_orders as po', 'po.id', 'bm.purchase_order_id')
-            ->select(
-                'bm.bill_amount',
-                'po.reference_no'
-            )
-            ->selectRaw('DATE_FORMAT(bm.created_at,"%Y-%m-%d") as bill_date')
-            ->whereDate('bm.created_at', '>', $_30days);
-
-            if($date){
-                $d_one = $d_one->whereDate('bm.created_at', '<=', $date);
-            }
-
-            $d_one = $d_one->where('bm.supplier_id', $supplier_id)
-            ->whereIn('bm.payment_status', [0, 1])
-            ->where('bm.bill_amount', '>', 0)
-            ->sum('bm.bill_amount');
-
-        $data['one'] = number_format($d_one);
-
-        $d_two = DB::table('pms.supplier_payments as bm')
-            ->join('pms.purchase_orders as po', 'po.id', 'bm.purchase_order_id')
-            ->select(
-                'bm.bill_amount',
-                'po.reference_no'
-            )
-            ->selectRaw('DATE_FORMAT(bm.created_at,"%Y-%m-%d") as bill_date')
-            ->whereBetween('bm.created_at', [$_60days.' 00:00:00', $_30days1.' 23:23:59'])
-            ->where('bm.supplier_id', $supplier_id)
-            ->whereIn('bm.payment_status', [0, 1])
-            ->where('bm.bill_amount', '>', 0);
-            if($date){
-                $d_two = $d_two->whereDate('bm.created_at', '<=', $date);
-            }
-
-            $d_two = $d_two->sum('bm.bill_amount');
-        
-        $data['two'] = number_format($d_two);
-
-        $d_three = DB::table('pms.supplier_payments as bm')
-            ->join('pms.purchase_orders as po', 'po.id', 'bm.purchase_order_id')
-            ->select(
-                'bm.bill_amount',
-                'po.reference_no'
-            )
-            ->selectRaw('DATE_FORMAT(bm.created_at,"%Y-%m-%d") as bill_date')
-            ->whereBetween('bm.created_at', [$_90days.' 00:00:00', $_60days1.' 23:23:59'])
-            ->where('bm.supplier_id', $supplier_id)
-            ->whereIn('bm.payment_status', [0, 1])
-            ->where('bm.bill_amount', '>', 0);
-            if($date){
-                $d_three = $d_three->whereDate('bm.created_at', '<=', $date);
-            }
-
-            $d_three = $d_three->sum('bm.bill_amount');
-        $data['three'] = number_format($d_three);
-
-        $d_four = DB::table('pms.supplier_payments as bm')
-            ->join('pms.purchase_orders as po', 'po.id', 'bm.purchase_order_id')
-            ->select(
-                'bm.bill_amount',
-                'po.reference_no'
-            )
-            ->selectRaw('DATE_FORMAT(bm.created_at,"%Y-%m-%d") as bill_date')
-            ->whereDate('bm.created_at', '<', $_90days)
-            ->where('bm.supplier_id', $supplier_id)
-            ->whereIn('bm.payment_status', [0, 1])
-            ->where('bm.bill_amount', '>', 0);
-            if($date){
-                $d_four = $d_four->whereDate('bm.created_at', '<=', $date);
-            }
-
-            $d_four = $d_four->sum('bm.bill_amount');
-        $data['four'] = number_format($d_four);
-
-        return $data;
-    }
-
-    public function get_supplier_aging_report(){
-        $date = request()->has('date') ? request()->date : '';
-        $supplier_id = request()->has('supplier_id') ? request()->supplier_id : '';
-        
-        $_30days = date('Y-m-d', strtotime('-30 days'));
-        $_30days1 = date('Y-m-d', strtotime('-31 days'));
-        $_60days = date('Y-m-d', strtotime('-60 days'));
-        $_60days1 = date('Y-m-d', strtotime('-61 days'));
-        $_90days = date('Y-m-d', strtotime('-90 days'));
-
-        $unit_summary = DB::table('pms.supplier_payments as ss')
-        ->join('pms.purchase_orders as po', 'po.id', 'ss.purchase_order_id')
-        ->join('hr_unit as unit', 'unit.hr_unit_id', 'po.hr_unit_id')
-        ->select(
-            'unit.hr_unit_short_name as unit',
-            DB::raw("sum(ss.bill_amount) as amount"),
-            DB::raw("sum(ss.pay_amount) as pay_amount"),
-        )
-        //->havingRaw('amount > 0')
-        ->whereIn('ss.payment_status', [0, 1]);
-        if($date){
-            $unit_summary = $unit_summary->whereDate('ss.created_at', '<=', $date);
-        }
-
-        if($supplier_id){
-            $unit_summary = $unit_summary->where('ss.supplier_id', $supplier_id);
-        }
-
-        $unit_summary = $unit_summary->groupBy('po.hr_unit_id')
-        ->get();
-
-        $suppliers = DB::table('pms.supplier_payments as ss')
-            ->join('pms.suppliers as s', 's.id', 'ss.supplier_id')
-            ->leftJoin('pms.supplier_addresses as adrs', 'adrs.supplier_id', 's.id')
-            ->select(
-                's.id',
-                's.name',
-                'adrs.address',
-                DB::raw("sum(case when ss.created_at > '". $_30days ." 00:00:00' then ss.bill_amount - (case when ss.paid_amount then ss.paid_amount else 0 end) else 0 end) / 2 due_30"),
-                DB::raw("sum(case when ss.created_at > '". $_60days ." 00:00:00' and ss.created_at < '". $_30days1." 23:59:59' then ss.bill_amount - (case when ss.paid_amount then ss.paid_amount else 0 end) else 0 end) / 2 due_60"),
-                DB::raw("sum(case when ss.created_at >= '". $_90days ." 00:00:00' and ss.created_at < '". $_60days1." 23:59:59' then ss.bill_amount - (case when ss.paid_amount then ss.paid_amount else 0 end) else 0 end) / 2 due_90"),
-                DB::raw("sum(case when ss.created_at < '". $_90days ." 00:00:00' then ss.bill_amount - (case when ss.paid_amount then ss.paid_amount else 0 end) else 0 end) / 2 due_120"),
-            )
-            ->where('ss.bill_amount', '>', 0)
-            ->whereIn('ss.payment_status', [0, 1]);
-
-            if($date){
-                $suppliers = $suppliers->whereDate('ss.created_at', '<=', $date);
-            }
-
-            if($supplier_id){
-                $suppliers = $suppliers->where('ss.supplier_id', $supplier_id);
-            }
-
-            $suppliers = $suppliers->havingRaw('due_30 > 0')
-            ->orHavingRaw('due_60 > 0')
-            ->orHavingRaw('due_90 > 0')
-            ->orHavingRaw('due_120 > 0')
-            ->groupBy('ss.supplier_id')
-            ->orderBy('s.name', 'asc')
-            ->get();
-
-        $data = [];
-        $total_due_30 = $total_due_60 = $total_due_90 = $total_due_gt_90 = $total_due = 0;
-        foreach($suppliers as $supplier){
-            $total_due_30 += $supplier->due_30;
-            $total_due_60 += $supplier->due_60;
-            $total_due_90 += $supplier->due_90;
-            $total_due_gt_90 += $supplier->due_120;
-            $total_due += $supplier->due_30 + $supplier->due_60 + $supplier->due_90 + $supplier->due_120;
-
-            $data[] = [
-                'id' => $supplier->id,
-                'name' => $supplier->name,
-                'address' => $supplier->address,
-                'total' => number_format($supplier->due_30 + $supplier->due_60 + $supplier->due_90 + $supplier->due_120),
-                'due_30' => number_format($supplier->due_30),
-                'due_60' => number_format($supplier->due_60),
-                'due_90' => number_format($supplier->due_90),
-                'due_120' => number_format($supplier->due_120),
-            ];
-        }
-
-        $data['suppliers'] = $data;        
-        $data['total'] = [
-            'total_due' => number_format($total_due),
-            'due_30' => number_format($total_due_30),
-            'due_60' => number_format($total_due_60),
-            'due_90' => number_format($total_due_90),
-            'due_120' => number_format($total_due_gt_90),
-        ];
-        $data['unit_summary'] = $unit_summary;
-        $data['unit_summary_total'] = $unit_summary->sum('amount');
-        return response()->json($data);
-    }
-
-    public function supplier_aging_report(){
-        $today = date('Y-m-d');
-        $_30days = date('Y-m-d', strtotime('-30 days'));
-        $_30days1 = date('Y-m-d', strtotime('-31 days'));
-        $_60days = date('Y-m-d', strtotime('-60 days'));
-        $_60days1 = date('Y-m-d', strtotime('-61 days'));
-        $_90days = date('Y-m-d', strtotime('-90 days'));
-
-        $unit_summary = DB::table('pms.supplier_payments as ss')
-        ->join('pms.purchase_orders as po', 'po.id', 'ss.purchase_order_id')
-        ->join('hr_unit as unit', 'unit.hr_unit_id', 'po.hr_unit_id')
-        ->select(
-            'unit.hr_unit_short_name as unit',
-            DB::raw("sum(ss.bill_amount) as amount"),
-            DB::raw("sum(ss.pay_amount) as pay_amount"),
-        )
-        //->havingRaw('amount > 0')
-        ->whereIn('ss.payment_status', [0, 1])
-        ->groupBy('po.hr_unit_id')
-        ->get();
-
-        $suppliers = DB::table('pms.supplier_payments as ss')
-            ->join('pms.suppliers as s', 's.id', 'ss.supplier_id')
-            ->leftJoin('pms.supplier_addresses as adrs', 'adrs.supplier_id', 's.id')
-            ->select(
-                's.id',
-                's.name',
-                'adrs.address',
-                DB::raw("sum(case when ss.created_at > '". $_30days ." 00:00:00' then ss.bill_amount - (case when ss.paid_amount then ss.paid_amount else 0 end) else 0 end) / 2 due_30"),
-                DB::raw("sum(case when ss.created_at > '". $_60days ." 00:00:00' and ss.created_at < '". $_30days1." 23:59:59' then ss.bill_amount - (case when ss.paid_amount then ss.paid_amount else 0 end) else 0 end) / 2 due_60"),
-                DB::raw("sum(case when ss.created_at >= '". $_90days ." 00:00:00' and ss.created_at < '". $_60days1." 23:59:59' then ss.bill_amount - (case when ss.paid_amount then ss.paid_amount else 0 end) else 0 end) / 2 due_90"),
-                DB::raw("sum(case when ss.created_at < '". $_90days ." 00:00:00' then ss.bill_amount - (case when ss.paid_amount then ss.paid_amount else 0 end) else 0 end) / 2 due_120"),
-            )
-            ->where('ss.bill_amount', '>', 0)
-            ->whereIn('ss.payment_status', [0, 1])
-            ->havingRaw('due_30 > 0')
-            ->orHavingRaw('due_60 > 0')
-            ->orHavingRaw('due_90 > 0')
-            ->orHavingRaw('due_120 > 0')
-            ->groupBy('ss.supplier_id')
-            ->orderBy('s.name', 'asc')
-            ->get();
-
-        $data = [];
-        $total_due_30 = $total_due_60 = $total_due_90 = $total_due_gt_90 = $total_due = 0;
-        foreach($suppliers as $supplier){
-            $total_due_30 += $supplier->due_30;
-            $total_due_60 += $supplier->due_60;
-            $total_due_90 += $supplier->due_90;
-            $total_due_gt_90 += $supplier->due_120;
-            $total_due += $supplier->due_30 + $supplier->due_60 + $supplier->due_90 + $supplier->due_120;
-
-            $data[] = [
-                'id' => $supplier->id,
-                'name' => $supplier->name,
-                'address' => $supplier->address,
-                'total' => number_format($supplier->due_30 + $supplier->due_60 + $supplier->due_90 + $supplier->due_120),
-                'due_30' => number_format($supplier->due_30),
-                'due_60' => number_format($supplier->due_60),
-                'due_90' => number_format($supplier->due_90),
-                'due_120' => number_format($supplier->due_120),
-            ];
-        }
-
-        $data['suppliers'] = $data;
-        $data['supplier_data'] = DB::table('pms.supplier_payments as ss')
-            ->join('pms.suppliers as s', 's.id', 'ss.supplier_id')
-            ->where('ss.bill_amount', '>', 0)
-            ->whereIn('ss.payment_status', [0, 1])
-            ->groupBy('ss.supplier_id')
-            ->orderBy('s.name', 'asc')
-            ->select('s.name', 's.id')
-            ->get();
-        $data['total'] = [
-            'total_due' => number_format($total_due),
-            'due_30' => number_format($total_due_30),
-            'due_60' => number_format($total_due_60),
-            'due_90' => number_format($total_due_90),
-            'due_120' => number_format($total_due_gt_90),
-        ];
-        $data['unit_summary'] = $unit_summary;
-        $data['unit_summary_total'] = $unit_summary->sum('amount');
-        //return $data;
-        return view('accounting.backend.pages.reports.supplier-aging-report', $data);
-    }
-
     public function bill_po_list()
     {
 
         $regularPurchase = PurchaseOrder::whereHas('relGoodReceiveNote')->whereDoesntHave('amends')->with('relQuotation.relSuppliers')->where([['bill_status','<>',1],['is_send','yes']])->get();
         $servicePurchase = PurchaseOrder::with(['relQuotation.relSuppliers'])->whereDoesntHave('amends')->where([['bill_status','<>',1],['is_send','yes'],['type',2]])->get();
         $amendPurchase = PurchaseOrder::whereHas('last_locked_amend',function($q){
-            $q->where([['bill_status','<>',1],['grn_status',1],['lock_status',1]]);
+            $q->where([['bill_status','<>',1],['grn_status',1],['lock_status',1]])->whereIn('approval_status',[4,5]);
         })->with(['relQuotation.relSuppliers','last_locked_amend' => function($q) {
-            $q->where([['bill_status', '<>', 1], ['grn_status', 1],['lock_status',1]]);
-        }])->get();
+            $q->where([['bill_status', '<>', 1], ['grn_status', 1],['lock_status',1]])->whereIn('approval_status',[4,5]);
+        }])->where('type',1)->get();
+        $serviceAmendPurchase = PurchaseOrder::whereHas('last_locked_amend',function($q){
+            $q->where([['bill_status','<>',1],['lock_status',1]])->whereIn('approval_status',[4,5]);
+        })->with(['relQuotation.relSuppliers','last_locked_amend' => function($q) {
+            $q->where([['bill_status', '<>', 1], ['lock_status',1]])->whereIn('approval_status',[4,5]);
+        }])->where('type',2)->get();
         // dd($amendPurchase);
-        $purchaseOrders  = collect($regularPurchase)->merge($servicePurchase)->merge($amendPurchase);
+        $purchaseOrders  = collect($regularPurchase)->merge($servicePurchase)->merge($amendPurchase)->merge($serviceAmendPurchase);
         return response()->json($purchaseOrders);
     }
 
@@ -627,9 +328,30 @@ class BillingMasterController extends BaseController
     {
 
         $data['status'] = 'error';
-        $purchaseOrder = PurchaseOrder::with('relPurchaseOrderItems.relProduct.category')->find($po_id);
+        $purchaseOrder = PurchaseOrder::with(['amends' => function ($query) use ($request) {
+            if (!empty($request->amend_id)) {
+                $query->where('id', $request->amend_id);
+            }
+        },
+            'relPurchaseOrderItems' => function ($query) use ($request) {
+                if (!empty($request->amend_id)) {
+                    $query->where('po_amend_id', $request->amend_id);
+                }
+            },
+            'relPurchaseOrderItems.relProduct.category' // Load related data properly
+        ])
+        ->where('id', $po_id)
+        ->first();
         if($purchaseOrder->type == 2)
         {
+            if($request->amend_id)
+            {
+                $amend = count($purchaseOrder->amends) > 0 ? collect($purchaseOrder->amends)->first() : [];
+                $purchaseOrder->total_price = $amend->total_price ?? null;
+                $purchaseOrder->vat = $amend->vat ?? null;
+                $purchaseOrder->gross_price = $amend->gross_price ?? null;
+            }
+
             $data['status'] = 'success';
             $data['po'] = $purchaseOrder;
         }else{
@@ -681,7 +403,8 @@ class BillingMasterController extends BaseController
             $collection = collect($request->all())->only(["po_id", "bill_no","bill_date","sub_total_amount","vat_amount","bill_amount","supplier_id", "remarks","transport_cost"])->merge([
                 'created_by' => auth()->user()->id,
                 'invoice_file' => $invoice_file,
-                'vat_file' => $vat_challan_file
+                'vat_file' => $vat_challan_file,
+                'po_amend_id' => $request->amend_id
             ])->all();
 
             $billing_master = $this->model->create($collection);
@@ -744,6 +467,11 @@ class BillingMasterController extends BaseController
                 }else{
                     $purchase_order->bill_status = 1;
                     $purchase_order->update();
+                    if(!empty($request->amend_id))
+                    {
+                        PurchaseOrderAmend::find($request->amend_id)->update(['bill_status' => 1]);
+                    }
+
                 }
 
                 $data['status'] = 'success';

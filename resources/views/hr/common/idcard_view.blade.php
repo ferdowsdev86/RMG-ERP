@@ -298,6 +298,7 @@
                 <td colspan="2" style="text-align: center;">
                     <strong style="display:block;font-size:10px;font-weight:700"> {{($associate->hr_bn_associate_name?$associate->hr_bn_associate_name:null)}}</strong>
                     <strong style="display:block;font-size:9px">পদবীঃ {{$associate->hr_designation_name_bn?$associate->hr_designation_name_bn:null}}</strong>
+                    
                     @if($associate->as_unit_id == 3)
                     <strong style="display:block;font-size:9px">গ্রেডঃ {{ eng_to_bn($associate->grade_name) }}, লাইনঃ {{ $associate->hr_line_name }}</strong>
                     @endif
@@ -307,9 +308,10 @@
                         {{str_replace($position, $bnValue, (date("d M, Y", strtotime($associate->as_doj))))}} ইং
 
                     </strong>
-                    @if(!in_array($associate->as_unit_id, [1,3,4,5,9]))
+                    <!-- @if(!in_array($associate->as_unit_id, [1,2,3,4,5,9]))
                     <strong style="display:block;font-size:9px;">পূর্বের আইডিঃ {{($associate->as_oracle_code?$associate->as_oracle_code:null)}}</strong>
-                    @endif
+                    @endif -->
+                    
                 </td>
             </tr>
             <tr>
@@ -354,7 +356,7 @@
                 <td style="padding-left:5px; position:relative;">
                     
                     <strong style="display:block;font-size: 10px;padding-bottom:5px;">রক্তের গ্রুপঃ &nbsp;{{($associate->med_blood_group?$associate->med_blood_group:null)}}</strong>
-                    <strong style="display:block;font-size: 10px;padding-bottom:10px;">স্থায়ী ঠিকানাঃ &nbsp;{{($associate->hr_bn_permanent_village?$associate->hr_bn_permanent_village.", ":null)}} {{($associate->hr_bn_permanent_po?$associate->hr_bn_permanent_po.", ":null)}}
+                    <strong style="display:block;font-size: 10px;padding-bottom:5px;">স্থায়ী ঠিকানাঃ &nbsp;{{($associate->hr_bn_permanent_village?$associate->hr_bn_permanent_village.", ":null)}} {{($associate->hr_bn_permanent_po?$associate->hr_bn_permanent_po.", ":null)}}
                         @if($associate->emp_adv_info_per_upz)
                             @if(isset($upzillas[$associate->emp_adv_info_per_upz]))
                                 {{$upzillas[$associate->emp_adv_info_per_upz]}},
@@ -366,6 +368,12 @@
                             @endif
                         @endif
 
+                    </strong>
+                    @if($associate->as_unit_id == 2)
+                    <strong style="display:block;font-size:9px">কাজের ধরন: স্থায়ী</strong>
+                    @endif
+                    <strong style="display:block;font-size:9px;padding-bottom:5px;">প্রদানের তারিখ: 
+                        {{str_replace($position, $bnValue, (date("d M, Y", strtotime($issueDate))))}} ইং
                     </strong>
                     <strong style="display:block;font-size: 10px;padding-bottom:5px;">জরুরী মোবাইল নং -  
                         @if($associate->as_contact)
@@ -397,9 +405,10 @@
                     <strong style="display:block;font-size: 11px; text-align: center;">
                         টেলিফোন নং: {{$associate->hr_unit_telephone??''}}
                     </strong>
-                    <strong style="display:block;font-size:9px;text-align: center;">প্রদানের তারিখ: 
+                    <!-- <strong style="display:block;font-size:9px;text-align: center;">প্রদানের তারিখ: 
                         {{str_replace($position, $bnValue, (date("d M, Y", strtotime($issueDate))))}} ইং
-
+                    </strong> -->
+                    <strong style="display:block;font-size:9px;text-align: center;">মেয়াদঃ চাকুরী নিষ্পত্তি র্পযন্ত
                     </strong>
                 </td>
             </tr>

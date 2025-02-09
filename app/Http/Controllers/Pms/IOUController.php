@@ -199,10 +199,14 @@ class IOUController extends BaseController
                     $data['message'] = $text ;
                     return response()->json($data);
                 }
+
+                $request['total_amount'] = collect($request->form_data)->sum('amount');
+                //dd($request->all());
                 if(empty($request->update_id))
                 {
                     $iou_code = $this->generateIOUNO();
                     $cost_center = CostCentre::where(['hr_unit_id'=>$request->hr_unit_id,'hr_department_id'=>auth()->user()->employee->as_department_id])->first();
+                    //dd($request->all());
                     $iou = IOU::create(collect($request->all())->only(['iou_date','total_amount','remarks'])->merge([
                         'iou_code'=>$iou_code,
                         'hr_unit_id'=>$request->hr_unit_id,
@@ -213,6 +217,7 @@ class IOUController extends BaseController
                     $iou_data = IOU::with('po')->findOrFail($iou->id);
                 }else{
                     $iou_data = IOU::with('po')->findOrFail($request->update_id);
+                    //dd($request->all());
                     $iou_data->update(collect($request->all())->only(['iou_date','total_amount','remarks','hr_unit_id'])->merge(['updated_by'=>auth()->user()->id])->all());
                 }
                 if($iou_data)

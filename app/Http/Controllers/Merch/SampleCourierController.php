@@ -6,6 +6,7 @@ use App\User;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Merch\MrSampleCourier;
+use App\Models\Merch\MrSampleCourierChildBill;
 use App\Models\Merch\MrCommonApproval;
 use App\Services\Finance\FinanceService;
 use App\Models\PmsModels\Accounts\BankAccount;
@@ -48,6 +49,28 @@ class SampleCourierController extends Controller{
         $this->financeService = $financeService;
         $this->billTrackingService = $billTrackingService;
     }
+
+    protected const STATUS = [
+        0 => 'Initial',
+        1 => 'Sent to HOD',
+        2 => 'HOD Rejected',
+        3 => 'Sent to Merchant',
+        4 => 'Merchant Rejected',
+        5 => 'Sent to Audit',
+        6 => 'Audit Rejected',
+        7 => 'Sent to Finance',
+        8 => 'Finance Rejected',
+        9 => 'Finance Approved',
+        10 => 'Sent Bill Reveiwer',
+        11 => 'Bill Reviewer Accept',
+        12 => 'Bill Reviewer Reject',
+        13 => 'Audit Review',
+        14 => 'Finance Reviewer',
+        15 => 'Finance Rejected',
+        16 => 'Complete',
+        51 => 'Sent to CEO',
+        52 => 'Sent to DMD'
+    ];
 
     public function order_create(Request $request){
         // return $request->all();
@@ -704,6 +727,8 @@ class SampleCourierController extends Controller{
     }
 
     public function courier_document_bill(){
+        $data['title'] = 'Courier Document Bill List';
+        $data['reset'] = '';
         $spid = $data['spid'] = isset($_GET['spid']) ? $_GET['spid'] : '';
         $rcid = $data['rcid'] = isset($_GET['rcid']) ? $_GET['rcid'] : '';
         $ccid = $data['ccid'] = isset($_GET['ccid']) ? $_GET['ccid'] : '';
@@ -712,6 +737,42 @@ class SampleCourierController extends Controller{
         $data['couriers'] = $this->get_couriers();
         $data['units']  = unit_by_id()->values();
         $data['buyers'] = buyer_by_id();
+
+        $qry = BillReceive::where('bill_receive_type', 115)->latest()->get();
+        $arr = [];
+        foreach($qry as $ftc){
+            $buyers = $ftc->json_data ? json_decode($ftc->json_data) : [];
+            $buyer_name = "";
+            if(count($buyers) > 0){
+                foreach($buyers as $k => $buyer){
+                    if($k == 0){
+                        $buyer_name = @$buyer->value;
+                    }
+                }    
+            }
+
+            $arr[] = (object) [
+                'id' => $ftc->id,
+                'unit' => $ftc->unit->hr_unit_short_name,
+                'amount' => $ftc->amount,
+                'invoice_no' => $ftc->invoice_no,
+                'date' => $ftc->bill_of_date,
+                'status' => self::STATUS[$ftc->status],
+                'generated_by' => $ftc->submitted_by->name.' <br>('.$ftc->submitted_by->associate_id.')',
+                'supplier' => $ftc->supplier ? $ftc->supplier->ship_company_name : '', //.' ('.$ftc->supplier->short_name.')' : '',
+                'files' => $ftc->bill_receive_file,
+                'buyer' => $buyer_name
+            ];
+        }
+
+        $data['qry'] = $arr;
+        //return $arr;
+        return view('merch.sample-courier.document-bill-list', $data);
+
+        $spid = $data['spid'] = isset($_GET['spid']) ? $_GET['spid'] : '';
+        $rcid = $data['rcid'] = isset($_GET['rcid']) ? $_GET['rcid'] : '';
+        $ccid = $data['ccid'] = isset($_GET['ccid']) ? $_GET['ccid'] : '';
+        $wbno = $data['wbno'] = isset($_GET['wbno']) ? $_GET['wbno'] : '';
         $data['reset'] = '';
 
         $data['title'] = 'Courier Document Bill List';
@@ -761,7 +822,69 @@ class SampleCourierController extends Controller{
         return view('merch.sample-courier.document-bill-list', $data);
     }
 
+    public function getSampleCourierWaybills($id){
+        $qry = BillReceive::with([
+            'sample_courier_bills',
+            'sample_courier_bills.sample_courier',
+            'sample_courier_bills.sample_courier.shipper',
+            'sample_courier_bills.sample_courier.receiver',
+            'sample_courier_bills.sample_courier.destination'
+        ])->find($id);
+        $invoice_no = $qry->invoice_no;
+        $files = '';
+        foreach($qry->bill_receive_file as $file){
+            $files .= "<a href='". url($file->file_path) ."'>".$file->file_name."</a>, ";
+        }
+        $arr['info'] = [
+            'inv_no' => $qry->invoice_no,
+            'inv_val' => $qry->amount,
+            'inv_unit' => $qry->unit->hr_unit_name,
+            'bill_date' => $qry->bill_of_date,
+            'inv_supplier' => $qry->supplier ? $qry->supplier->ship_company_name : '',
+            'inv_created_at' => date('M d, Y h:i A', strtotime($qry->created_at)),
+            'files' => $files,
+            'submitted_by' => $qry->submitted_by->name.'<br>('.$qry->submitted_by->associate_id.')',
+            'remarks' => $qry->remarks
+        ];
+        $arr['data'] = [];
+        if(count($qry->sample_courier_bills) > 0){
+            foreach($qry->sample_courier_bills as $ftc){
+                $arr['data'][] = [
+                    'wbn' => $ftc->sample_courier->way_bill_number,
+                    'shipper' => $ftc->sample_courier->shipper->hr_unit_short_name,
+                    'receiver' => $ftc->sample_courier->receiver->b_name,
+                    'destination' => $ftc->sample_courier->destination->cnt_name,
+                    'weight' => $ftc->weight,
+                    'rate' => number_format($ftc->rate,2),
+                    'total' => number_format($ftc->total_amount,2)
+                ];
+            }
+        } else {
+            $qry2 = MrSampleCourier::with(['shipper', 'receiver', 'destination'])->select(
+                'id', 'shipper_id', 'receiver_id', 'destination_id', 'way_bill_number', 'courier_company_id', 'created_by', 'order_json_data',
+                'weight', 'rate'
+            )->whereInvoiceNumber($invoice_no)->get();
+            //dd($qry2);
+            foreach($qry2 as $ftc){
+                $arr['data'][] = [
+                    'wbn' => $ftc->way_bill_number,
+                    'shipper' => $ftc->shipper->hr_unit_short_name,
+                    'receiver' => $ftc->receiver->b_name,
+                    'destination' => $ftc->destination->cnt_name,
+                    'weight' => $ftc->weight,
+                    'rate' => number_format($ftc->rate,2),
+                    'total' => number_format($ftc->weight*$ftc->rate,2)
+                ];
+            }
+        }
+        //return $arr['data'];
+        $arr['total_wt'] = collect($arr['data'])->sum('weight');
+        $arr['total_amount'] = number_format(collect($arr['data'])->sum('total'), 2);
+        return $arr;
+    }
+
     public function courier_document_bill_submit(Request $e){
+        //dd($e->all());
         $error = true;
         $msg = 'Error: ';
         $back = url()->previous();
@@ -774,7 +897,7 @@ class SampleCourierController extends Controller{
 
             $approval = MrCommonApproval::with('process_details')->findOrFail($approval->first()->id);
             $approval->update([
-                'status' => 1,
+                //'status' => 1,
                 'causer_id' =>  auth()->user()->id,
                 'updated_by' => auth()->user()->id
             ]);
@@ -783,7 +906,7 @@ class SampleCourierController extends Controller{
             $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
             $approvalProcessKeys = array_keys($approvalProcess->toArray());
 
-            if($approval->status == 1){
+            //if($approval->status == 1){
                 $notification_data = [];
 
                 $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
@@ -794,14 +917,14 @@ class SampleCourierController extends Controller{
                 $pbdt->status           = 4;
                 $pbdt->invoice_number   = $e->invoice_number;
                 $pbdt->invoice_date     = $e->invoice_date;
-                $pbdt->weight           = $e->weight[$pb];
+                $pbdt->weight           = $pbdt->weight + $e->weight[$pb];
                 $pbdt->rate             = $e->rate[$pb];
-                $pbdt->total_price      = $e->total_price[$pb];
+                $pbdt->total_price      = $pbdt->total_price + $e->total_price[$pb];
                 $pbdt->currency_id      = $e->currency_id;
                 $pbdt->save();
                 $cost_center_id = $pbdt->cost_center_id;
 
-                $wb_json_data = [
+                $wb_json_data[] = [
                     ['key' => 'Buyer', 'value' => $e->buyer[$pb]],
                     ['key' => 'Destination', 'value' => $e->country[$pb]],
                     ['key' => 'Way Bill Number', 'value' => $pbdt->way_bill_number],
@@ -810,11 +933,11 @@ class SampleCourierController extends Controller{
                     ['key' => 'Rate', 'value' => $pbdt->rate],
                     ['key' => 'Total Price', 'value' => $pbdt->total_price]
                 ];
-            }
+            //}
         }
 
         //process bill receive module
-        $courier = ShippingCompany::find($e->doc_sub_courier_id);
+        //$courier = ShippingCompany::find($e->doc_sub_courier_id);
         $billReceive = [
             'code'              => 'BL'.date('ymdHis'),
             'invoice_no'        => $e->invoice_number,
@@ -827,7 +950,7 @@ class SampleCourierController extends Controller{
             'cost_center'       => $cost_center_id,
             'unit_id'           => $e->doc_sub_unit_id,
             'supplier_id'       => $e->doc_sub_courier_id,
-            'supplier_name'     => $courier->short_name,
+            //'supplier_name'     => $courier->short_name,
             'supplier_type'     => 'App\Models\Commercial\Setup\ShippingCompany',
             'bill_of_date'      => $e->doc_sub_invoice_date ? $e->doc_sub_invoice_date : date('Y-m-d'),
             'created_by'        => auth()->user()->id,
@@ -837,6 +960,30 @@ class SampleCourierController extends Controller{
         ];
 
         $result = BillReceive::create($billReceive);
+
+        for($cb = 0; $cb < count($e->way_bill_id); $cb++){
+            if(isset($e->way_bill_id[$cb])){
+                DB::table('mr_sample_courier_child_bills')->insert([
+                    'mr_sample_courier_id' => $e->way_bill_id[$cb],
+                    'weight' => $e->weight[$cb],
+                    'rate' => $e->rate[$cb],
+                    'total_amount' => $e->total_price[$cb],
+                    'created_by' => auth()->user()->id,
+                    'bill_receive_id' => $result->id,
+                    'created_at' => now()
+                ]);    
+            }
+
+            // $pbdt = new MrSampleCourierChildBill;
+            // $pbdt->mr_sample_courier_id = $e->way_bill_id[$cb];
+            // $pbdt->weight           = $e->weight[$pb];
+            // $pbdt->rate             = $e->rate[$pb];
+            // $pbdt->total_amount     = $e->total_price[$pb];
+            // $pbdt->created_by       = auth()->user()->id;
+            // $pbdt->bill_receive_id  = $result->id;
+            // $pbdt->save();
+        }
+
         BillReceiveHistory::create([
             'bill_recieve_id' => $result->id,
             'status' => 0,
@@ -1629,6 +1776,8 @@ class SampleCourierController extends Controller{
         $e->validate([
             "way_bill_number" => "required|unique:mr_sample_courier,way_bill_number". ($e->id ? ",$e->id" : '')
         ]);
+        
+        $inv_no = time();
         $cost_center = @$this->financeService->cost_center_by_unit_dept($e->shipper_id, auth()->user()->employee['as_department_id'])->id;
         $qry = $e->id ? MrSampleCourier::find($e->id) : new MrSampleCourier;
         $qry->cost_center_id = $cost_center;
@@ -1648,6 +1797,7 @@ class SampleCourierController extends Controller{
         $qry->courier_date = $e->courier_date;
         $qry->payment_receive_from_buyer = $e->payment_receive_from_buyer == 'on' ? 1 : null;
         $qry->payment_receive_channel_from_buyer = $e->payment_receive_channel_from_buyer;
+        $qry->invoice_number = $e->id ? $qry->invoice_number : $inv_no;
 
         $order_codes = [];
         $codes = "";

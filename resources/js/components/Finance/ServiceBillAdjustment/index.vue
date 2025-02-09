@@ -208,7 +208,7 @@
                                                             <template v-else>
                                                                 <span class="text-danger font-weight-bold"> {{ row.subject.supplier_name ? row.subject.supplier_name : 'Non Supplier' }} </span>
                                                             </template>
-
+                                                            <span v-if="row.subject.vehicle_no"><br>({{ row.subject.vehicle_no.vehicle_no }})</span>
                                                         </template>
                                                         <template v-else-if="column.key === 'bill_date'">
                                                             {{ dateFormat(row.subject.bill_of_date) }}

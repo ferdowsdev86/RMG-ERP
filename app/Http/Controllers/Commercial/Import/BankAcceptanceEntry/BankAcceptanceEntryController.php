@@ -638,7 +638,6 @@ class BankAcceptanceEntryController extends Controller
                 }
             }
 
-
             if(!Entry::where(['subject_id' => $bank_acceptance->id,'subject_type' => 'git_bank_acceptane_imp'])->exists())
             {
                 $json_data = (object)[
@@ -788,6 +787,8 @@ class BankAcceptanceEntryController extends Controller
                 }else{
                     $accpt_comm_jnl_flag = true;
                 }
+            }else{
+                $accpt_comm_jnl_flag = true;
             }
 
             if($accpt_jnl_flag == true && $accpt_comm_jnl_flag == true && $supplier_ledger_flag == true)

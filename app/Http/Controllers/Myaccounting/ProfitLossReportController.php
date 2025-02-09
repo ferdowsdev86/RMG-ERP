@@ -276,7 +276,7 @@ class ProfitLossReportController extends Controller
         ->selectRaw("DATE_FORMAT(m.challan_date, '%b-%y') as month_year,f.hr_unit,e.invoice_no, e.total_invoice_value,CONCAT_WS('-',DATE_FORMAT(m.challan_date, '%b-%y'),e.invoice_no) as gkey")
         ->whereBetween('m.challan_date', [$startDate, $endDate])
         ->where('m.challan_type', '0')
-        ->where('x.shift_qty', '>', 0)
+        // ->where('x.shift_qty', '>', 0)
         ->get()->groupBy('month_year')->map(function($m){
             $total_value = $m->unique('invoice_no')->sum('total_invoice_value');
             return [

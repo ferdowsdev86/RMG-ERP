@@ -285,6 +285,12 @@ class ChallanController extends Controller
                 $totalPrice = 0;
                 $totalQty = 0;
                 $pr_challan_child = [];
+                if(collect($request->order)->whereNull('shift_qty')->count() > 0)
+                {
+                    $data['type'] = 'error';
+                    $data['message'] = 'Please enter shift qty';
+                    return $data;
+                }
                 foreach ($request->order as $order) {
                     $childInsert = [
                         'pr_challan_master_id' => $pr_challan_master_id,
@@ -1033,7 +1039,12 @@ class ChallanController extends Controller
                 $previous_challan_info = DB::table('mbm_production.pr_challan_child')->where('pr_challan_master_id', $id)->get();
                 $previous_challan_info_ids = $previous_challan_info->pluck('id')->toArray();
                 $existing_ids = [];
-
+                if(collect($request->order)->whereNull('shift_qty')->count() > 0)
+                {
+                    $data['type'] = 'error';
+                    $data['message'] = 'Please enter shift qty';
+                    return $data;
+                }
                 foreach ($request->order as $challan_info) {
                     $exist_id = $challan_info['id'] ?? null;
                     if ($exist_id) {

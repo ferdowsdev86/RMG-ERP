@@ -90,3 +90,8 @@ Vue.component('order-reconciliation', require('./../components/Merch/reconciliat
 
 //courier sample document
 Vue.component('sample-courier-document', require('./../components/Merch/SampleCourier/DocumentList.vue').default);
+
+
+// reservation
+
+Vue.component('reservation-list', require('./../components/Merch/Reservation/Index.vue').default);

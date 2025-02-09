@@ -296,7 +296,6 @@ import { parse } from 'dotenv';
             performCalculation()
             {
                 // perform calculation
-                console.log('dd')
                 this.data.duties[0].base = parseFloat(this.data.ass_value);
                 this.data.duties[0].amount = (this.data.duties[0].base / 100) * parseFloat(this.data.duties[0].rate);
 
@@ -315,11 +314,12 @@ import { parse } from 'dotenv';
                 this.data.duties[5].base = parseFloat(this.data.ass_value) + this.data.duties[0].amount + this.data.duties[1].amount + this.data.duties[2].amount
                 this.data.duties[5].amount = (this.data.duties[5].base / 100) * parseFloat(this.data.duties[5].rate);
 
-                this.data.duties[6].base = parseFloat(this.data.ass_value) + this.data.duties[0].amount + this.data.duties[1].amount + this.data.duties[2].amount
+                this.data.duties[6].base = (parseFloat(this.data.ass_value) + this.data.duties[0].amount + this.data.duties[1].amount + this.data.duties[2].amount) * 1.3334
                 this.data.duties[6].amount = (this.data.duties[6].base / 100) * parseFloat(this.data.duties[6].rate);
 
-                this.data.total_duty_rate = parseFloat(this.data.duties[0].rate) + parseFloat(this.data.duties[1].rate) + parseFloat(this.data.duties[2].rate) + parseFloat(this.data.duties[3].rate) + parseFloat(this.data.duties[4].rate) + parseFloat(this.data.duties[5].rate) + parseFloat(this.data.duties[6].rate)
                 this.data.total_duty_amount = this.data.duties[0].amount + this.data.duties[1].amount + this.data.duties[2].amount + this.data.duties[3].amount + this.data.duties[4].amount + this.data.duties[5].amount + this.data.duties[6].amount
+
+                this.data.total_duty_rate = (this.data.total_duty_amount) / parseFloat(this.data.ass_value) * 100
             }
         }
 

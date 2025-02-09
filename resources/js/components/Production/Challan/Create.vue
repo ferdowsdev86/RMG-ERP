@@ -326,7 +326,7 @@
                                                     </td>
                                                     <td class="p-1">
                                                         <input type="number" v-model="order_item.invoice"
-                                                            class="form-control p-0" style="text-align: center;"
+                                                            class="form-control p-0" :id="`invoice_${index}`" style="text-align: center;"
                                                             autocomplete="off" />
                                                     </td>
                                                     <td>{{ order_item.inv_qty }}</td>

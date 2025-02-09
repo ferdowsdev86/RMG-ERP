@@ -90,8 +90,8 @@
                 <p>Credit: {{ $item->credit_items }}</p>
             </a>
         </td>
-        <td style="white-space: normal;">
-            <div style="white-space: normal;">
+        <td style="word-wrap: break-word;">
+            <div style="width: 500px;">
                 {{ $item->notes }}
                 @if($item->supplier_info)
                 Supplier: {{ $item->supplier_info }}

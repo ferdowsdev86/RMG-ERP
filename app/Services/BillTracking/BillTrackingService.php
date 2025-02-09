@@ -554,7 +554,7 @@ class BillTrackingService
                                             'tax' => $tax_amount,
                                             'vat' => $vat_amount,
                                             'json_journal' => json_encode($json_journal)
-                                        ];    
+                                        ];
                                     }
 
                                     $register = ChequeRegister::updateOrCreate($cr_data, $update_data);
@@ -587,7 +587,7 @@ class BillTrackingService
                 }else{
                     $data['message'] = 'No Insurance Data Found!';
                 }
-            } 
+            }
             elseif($billReceive->bill_receive_type == 115){
                 $courier = ShippingCompany::find($billReceive->supplier_id);
                 $json_data = (object)[
@@ -1085,7 +1085,7 @@ class BillTrackingService
                                 } else {
                                     $cheque_book_page = $cheque_book_page->whereNull('cr.id');
                                 }
-                                
+
                                 $cheque_book_page = $cheque_book_page->select('cbp.*')
                                 ->orderBy('cbp.id','asc')
                                 ->first();
@@ -1149,7 +1149,7 @@ class BillTrackingService
                                             'tax' => $tax_amount,
                                             'vat' => $vat_amount,
                                             'json_journal' => json_encode($json_journal)
-                                        ];    
+                                        ];
                                     }
 
                                     $register = ChequeRegister::updateOrCreate($cr_data, $update_data);
@@ -1165,8 +1165,8 @@ class BillTrackingService
                                         $data['message'] = 'Cheque book register failed';
                                         return $data;
                                     }
-                                    
-                                    
+
+
                                     //ChequeBookPage::find($cheque_book_page->id)->update(['entry_id'=>$journal['entry']->id]);
                                     // $register = ChequeRegister::create([
                                     //     'bank_account_id' => $billReceive->bank_id,
@@ -1361,11 +1361,11 @@ class BillTrackingService
             }
 
             $debit_acc_id = $credit_acc_id = '';
-            if(in_array($billReceive->bill_receive_type,[13]))//Insurance charge (import)
-            {
-                $debit_acc_id = $default_coa['git_ins_pre_acc_id'];
-                $credit_acc_id = $supplier['credit_account_id'];
-            }else{
+            // if(in_array($billReceive->bill_receive_type,[13]))//Insurance charge (import)
+            // {
+            //     $debit_acc_id = $supplier['debit_account_id'];
+            //     $credit_acc_id = $supplier['credit_account_id'];
+            // }else{
                 if($billReceive->bill->grir_status == 1)
                 {
                     $debit_acc_id = $default_coa['grir_account'];
@@ -1374,7 +1374,7 @@ class BillTrackingService
                     $debit_acc_id = $supplier['debit_account_id'];
                     $credit_acc_id = $supplier['credit_account_id'];
                 }
-            }
+            // }
             if(str_replace('\\', '-', $billReceive->supplier_type) == 'App-Models-Transport-TrVehicle')
             {
                 if($billReceive->supplier_id)
@@ -2826,7 +2826,7 @@ class BillTrackingService
                             $vat_amount30 += $ex_cr_data->vat;
                             $notes .= $ex_cr_data->narration;
                         }
-                        
+
                         $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
                         ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
                         ->leftJoin('pms.cheque_registers as cr','cbp.id','cr.cheque_book_page_id')

@@ -286,115 +286,6 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <template v-if="piNDutyInfo">
-                                            <div class="row mt-2 mb-2" style="border: 1px solid #efefef;" v-for="(pi, p) in piNDutyInfo" :key="p">
-                                                <div class="col-md-12">
-                                                    <table class="table table-bordered">
-                                                        <tr>
-                                                            <th colspan="4">ITEM: {{ pi.item_name }}</th>
-                                                        </tr>
-                                                        <tr>
-                                                            <td class="p-2">
-                                                                <div class="form-group m-0 has-float-label mt-2">
-                                                                    <input type="text" id="dec_unit_price" class="form-control text-right" v-model="pi.dec_unit_price" autocomplete="off" required />
-                                                                    <label for="dec_unit_price">Dec Unit Price</label>
-                                                                </div>
-                                                            </td>
-                                                            <td class="p-2">
-                                                                <div class="form-group m-0 has-float-label mt-2">
-                                                                    <input type="text" id="dec_unit_price" class="form-control text-right" v-model="pi.ass_unit_price" autocomplete="off" required />
-                                                                    <label for="dec_unit_price">Ass Unit Price</label>
-                                                                </div>
-                                                            </td>
-                                                            <td class="p-2">
-                                                                <div class="form-group m-0 has-float-label mt-2">
-                                                                    <input type="text" id="adjustment" class="form-control text-right" v-model="pi.adjustment" autocomplete="off" required />
-                                                                    <label for="adjustment">Adjustment</label>
-                                                                </div>
-                                                            </td>
-                                                            <td class="p-2">
-                                                                <div class="form-group m-0 has-float-label mt-2">
-                                                                    <input type="text" id="ass_value" class="form-control text-right" v-model="pi.ass_value" autocomplete="off" required />
-                                                                    <label for="ass_value">Ass Value</label>
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <th>Item Taxes</th>
-                                                            <th>Tax Base</th>
-                                                            <th>Rate</th>
-                                                            <th>Amount</th>
-                                                        </tr>
-                                                        <tr :key="`${p}_1`">
-                                                            <td>Custom Duty (CD)</td>
-                                                            <td>{{ pi.duties[0].base }}</td>
-                                                            <td>
-                                                                <div class="form-group m-0 has-float-label mt-2">
-                                                                    <input type="number" :id="`rate_${p}_1`" class="form-control text-right" v-model="pi.duties[0].rate" autocomplete="off" required />
-                                                                    <label :for="`rate_${p}_1`">Rate</label>
-                                                                </div>
-                                                            </td>
-                                                            <td>{{ pi.duties[0].amount }}</td>
-                                                        </tr>
-                                                        <tr :key="`${p}_2`">
-                                                            <td>Regulatory Duty (RD)</td>
-                                                            <td>{{ pi.duties[1].base }}</td>
-                                                            <td>
-                                                                <div class="form-group m-0 has-float-label mt-2">
-                                                                    <input type="number" :id="`rate_${p}_2`" class="form-control text-right" v-model="pi.duties[1].rate" autocomplete="off" required />
-                                                                    <label :for="`rate_${p}_2`">Rate</label>
-                                                                </div>
-                                                            </td>
-                                                            <td>{{ pi.duties[2].amount }}</td>
-                                                        </tr>
-                                                        <tr :key="`${p}_3`">
-                                                            <td>Supplimentory Duty (SD)</td>
-                                                            <td>{{ pi.duties[2].base }}</td>
-                                                            <td>
-                                                                <div class="form-group m-0 has-float-label mt-2">
-                                                                    <input type="number" :id="`rate_${p}_3`" class="form-control text-right" v-model="pi.duties[2].rate" autocomplete="off" required />
-                                                                    <label :for="`rate_${p}_3`">Rate</label>
-                                                                </div>
-                                                            </td>
-                                                            <td>{{ pi.duties[2].amount }}</td>
-                                                        </tr>
-                                                        <tr :key="`${p}_4`">
-                                                            <td>Value Added Tax (VAT)</td>
-                                                            <td>{{ pi.duties[3].base }}</td>
-                                                            <td>
-                                                                <div class="form-group m-0 has-float-label mt-2">
-                                                                    <input type="number" :id="`rate_${p}_4`" class="form-control text-right" v-model="pi.duties[3].rate" autocomplete="off" required />
-                                                                    <label :for="`rate_${p}_4`">Rate</label>
-                                                                </div>
-                                                            </td>
-                                                            <td>{{ pi.duties[3].amount }}</td>
-                                                        </tr>
-                                                        <tr :key="`${p}_5`">
-                                                            <td>Advance Income Tax (AIT)</td>
-                                                            <td>{{ pi.duties[4].base }}</td>
-                                                            <td>
-                                                                <div class="form-group m-0 has-float-label mt-2">
-                                                                    <input type="number" :id="`rate_${p}_5`" class="form-control text-right" v-model="pi.duties[4].rate" autocomplete="off" required />
-                                                                    <label :for="`rate_${p}_5`">Rate</label>
-                                                                </div>
-                                                            </td>
-                                                            <td>{{ pi.duties[4].amount }}</td>
-                                                        </tr>
-                                                        <tr :key="`${p}_6`">
-                                                            <td>Advance Tax (AT)</td>
-                                                            <td>{{ pi.duties[5].base }}</td>
-                                                            <td>
-                                                                <div class="form-group m-0 has-float-label mt-2">
-                                                                    <input type="number" :id="`rate_${p}_6`" class="form-control text-right" v-model="pi.duties[5].rate" autocomplete="off" required />
-                                                                    <label :for="`rate_${p}_6`">Rate</label>
-                                                                </div>
-                                                            </td>
-                                                            <td>{{ pi.duties[5].amount }}</td>
-                                                        </tr>
-                                                    </table>
-                                                </div>
-                                            </div>
-                                        </template>
                                     </div>
                                     <div class="container">
                                         <div class="row pt-3">
@@ -415,6 +306,14 @@
                                                 <label for="value">Value</label>
                                             </div>
                                         </div>
+                                    </div>
+                                    <div class="container">
+
+                                        <template v-if="piNDutyInfo">
+                                            <div class="row mt-2 mb-2" style="border: 1px solid #efefef;" v-for="(pi, p) in piNDutyInfo" :key="p">
+                                                <ItemDutyTable :data="pi" :key="p" :index="p" />
+                                            </div>
+                                        </template>
                                     </div>
                                 </div>
                                 <div class="modal-footer">
@@ -540,7 +439,9 @@
 </template>
 
 <script>
-import { http } from '@/http';
+    import { http } from '@/http';
+    import ItemDutyTable from './ItemDutyTable.vue';
+
     export default {
         name: "Bill_Of_Entry_List",
         data() {
@@ -720,6 +621,8 @@ import { http } from '@/http';
                 piNDutyInfo: null,
             };
         },
+
+        components: { ItemDutyTable },
 
         props: ["attributes"],
 
@@ -988,6 +891,7 @@ import { http } from '@/http';
             save() {
                 this.btn_loader = true;
                 try {
+                    this.fields.pi_n_duty_info = this.piNDutyInfo;
                     axios.post("/commercial/import/bill-of-entry/store", this.fields).then((response) => {
                         if (response.data.status === true) {
                             this.getListData();

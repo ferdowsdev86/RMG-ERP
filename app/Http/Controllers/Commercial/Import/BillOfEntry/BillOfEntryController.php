@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Commercial\BillOfEntry;
 use App\Models\Commercial\ImportMaster;
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Models\Commercial\BillOfEntryChemicalDuty;
 use App\Http\Requests\Commercial\BillOfEntryRequest;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
@@ -84,7 +85,7 @@ class BillOfEntryController extends Controller
             {
                 $bill_entry = BillOfEntry::findOrFail($request->id);
                 $bill_entry->update(
-                    collect($request->all())->except(['id'])->merge([
+                    collect($request->all())->except(['id', 'pi_n_duty_info'])->merge([
                         'updated_by' => auth()->user()->id,
                         'updated_at' => date('Y-m-d H:i:s'),
                         'due_amount' => (($import_data->value ?? 0) - ($bill_entry->paid_amount ?? 0))
@@ -98,6 +99,59 @@ class BillOfEntryController extends Controller
                     'due_amount' => $import_data->value ?? 0
                 ])->all());
             }
+
+            if($request->has('pi_n_duty_info') && gettype($request->pi_n_duty_info) && count($request->pi_n_duty_info) > 0) {
+                // $importMaster = ImportMaster::find($request->import_master_id);
+
+                // // Ensure correct eager loading
+                // $import = $importMaster->load('import_child.import_child_pi.item');
+
+                // // Extract the PI list
+                // $piList = $import->import_child->flatMap->import_child_pi;
+
+                // // Extract only required data
+                // $filteredPiList = $piList->map(function ($pi) {
+                //     return [
+                //         'cm_pi_details_id' => $pi->cm_pi_details_id,
+                //         'mr_cat_item_id'   => $pi->mr_cat_item_id,
+                //         'item_name'        => $pi->item ? $pi->item->item_name : NULL, // Debugging fallback
+                //         'pi_item_key'      => $pi->cm_pi_details_id . '-' . $pi->mr_cat_item_id
+                //     ];
+                // })->keyBy('pi_item_key');
+                // dd($filteredPiList);
+
+                collect($request->pi_n_duty_info)->map(function ($item) {
+                    // dd($item);
+                    $becd = BillOfEntryChemicalDuty::updateOrCreate(
+                        [
+                            'cm_pi_details_id' => $item['cm_pi_details_id'], 'item_id' => $item['item_id']
+                        ], // Search condition
+                        [
+                            'dec_unit_price' => $item['dec_unit_price'],
+                            'ass_unit_price' => $item['ass_unit_price'],
+                            'adjustment' => $item['adjustment'],
+                            'ass_value' => $item['ass_value'],
+                            'total_duty_rate' => $item['total_duty_rate'],
+                            'total_duty_amount' => $item['total_duty_amount'],
+                        ] // Update or insert data
+                    );
+
+                    collect($item['duties'])->map(function ($duty) use ($becd) {
+                        DB::table('mbmcomm.chemical_duty_details')->updateOrInsert(
+                            [
+                                'becd_id' => $becd->id,
+                                'cd_id' => $duty['cd_id']
+                            ], // Condition
+                            [
+                                'base' => $duty['base'], 
+                                'rate' => $duty['rate'],
+                                'amount' => $duty['amount'],
+                            ] // Values to update/insert
+                        );
+                    });
+                });
+            }
+
             if($bill_entry)
             {
                 $data['value'] = $bill_entry;
@@ -113,37 +167,6 @@ class BillOfEntryController extends Controller
         }
         return response()->json($data);
     }
-
-    // public function getPiNDutyInfo(ImportMaster $import_id) 
-    // {
-    //     // Ensure correct eager loading
-    //     $import = $import_id->load('import_child.import_child_pi.item');
-    
-    //     // return $import;
-    //     // Extract the PI list
-    //     $piList = $import->import_child->flatMap->import_child_pi;
-    
-    //     // Debugging: Check if the item relationship is loaded
-    //     foreach ($piList as $pi) {
-    //         logger()->info('Item:', ['mr_cat_item_id' => $pi->mr_cat_item_id, 'item' => $pi->item]);
-    //     }
-    
-    //     // Extract only required data
-    //     $filteredPiList = $piList->map(function ($pi) {
-    //         return [
-    //             'cm_pi_details_id' => $pi->cm_pi_details_id,
-    //             'mr_cat_item_id'   => $pi->mr_cat_item_id,
-    //             'item_name'        => $pi->item ? $pi->item->item_name : NULL, // Debugging fallback
-    //             'pi_item_key'      => $pi->cm_pi_details_id . '-' . $pi->mr_cat_item_id
-    //         ];
-    //     })->keyBy('pi_item_key');
-
-    //     $piItemKeys = $filteredPiList->pluck('pi_item_key')->unique()->toArray();
-
-    //     DB::table("mbmcomm.bill_of_entry_chemical_duties")->whereIn(DB::raw("CONCAT_WS('-', cm_pi_details_id, item_id)", $piItemKeys))->get();
-    
-    //     return response()->json($filteredPiList);
-    // }
 
     public function getPiNDutyInfo(ImportMaster $import_id) 
     {
@@ -179,7 +202,7 @@ class BillOfEntryController extends Controller
             $alreadyExistsDutyEntires = DB::table("mbmcomm.bill_of_entry_chemical_duties as becd")
                 ->select(
                     DB::raw("CONCAT_WS('-', becd.cm_pi_details_id, becd.item_id) as pi_item_key"),
-                    'becd.dec_unit_price', 'becd.ass_unit_price', 'becd.adjustment', 'becd.ass_value', 'cdd.becd_id',
+                    'becd.dec_unit_price', 'becd.ass_unit_price', 'becd.adjustment', 'becd.ass_value', 'becd.total_duty_rate', 'becd.total_duty_amount', 'cdd.becd_id',
                     'cdd.base', 'cdd.rate', 'cdd.amount', 'cdd.cd_id', 'cd.name'
                 )
                 ->leftJoin("mbmcomm.chemical_duty_details as cdd", "cdd.becd_id", "=", "becd.id")
@@ -202,6 +225,8 @@ class BillOfEntryController extends Controller
                     $item['ass_unit_price'] = 0.0;
                     $item['adjustment'] = 0.0;
                     $item['ass_value'] = 0.0;
+                    $item['total_duty_rate'] = 0.0;
+                    $item['total_duty_amount'] = 0.0;
                     $item['duties'] = $this->_setMissingDutyValues([]);
 
                     if (isset($results[$k])) {
@@ -211,6 +236,8 @@ class BillOfEntryController extends Controller
                         $item['ass_unit_price'] = $_firstDuty->ass_unit_price;
                         $item['adjustment'] = $_firstDuty->adjustment;
                         $item['ass_value'] = $_firstDuty->ass_value;
+                        $item['total_duty_rate'] = $_firstDuty->total_duty_rate;
+                        $item['total_duty_amount'] = $_firstDuty->total_duty_amount;
                         $item['duties'] = $results[$k]->keyBy('cd_id')->toArray();
 
                         $item['duties'] = $this->_setMissingDutyValues($item['duties']);
@@ -227,6 +254,8 @@ class BillOfEntryController extends Controller
                     $item['ass_unit_price'] = 0.0;
                     $item['adjustment'] = 0.0;
                     $item['ass_value'] = 0.0;
+                    $item['total_duty_rate'] = 0.0;
+                    $item['total_duty_amount'] = 0.0;
                     $item['duties'] = $this->_setMissingDutyValues([]);
 
                     return $item;
@@ -234,7 +263,7 @@ class BillOfEntryController extends Controller
             }
         }
 
-        return JsonResource::collection($data);
+        return JsonResource::collection($data->values());
     }
 
     private function _setMissingDutyValues($items)

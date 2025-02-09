@@ -275,6 +275,7 @@ class ChallanController extends Controller
                 'transport_in_date' => $request->transport_in_date ?? null,
                 'to_unit_id' => $request->to_unit ?? null,
                 'remarks' => $request->remarks ?? null,
+                'is_hub' => isset($request->is_hub) ? ($request->is_hub == true  ? 1 : 0 ): 0,
             ]);
             if (isset($request->tracking_id)) {
                 DB::table('tracking_booking')->where('id', $request->tracking_id)->update(['vehicle_no' => $request->vehicle_no, 'truck_load_date' => $request->challan_date]);
@@ -293,6 +294,8 @@ class ChallanController extends Controller
                         'carton_qty' => $order['carton_qty'] ?? null,
                         'uom_id' => $order['uom'] ?? null,
                         'invoice' => $order['invoice'] ?? null,
+                        'export_master_id' => $order['export_master_id'] ?? null,
+                        'export_child_id' => $order['export_child_id'] ?? null,
                         'remarks' => $order['rmks'] ?? null,
                         'po_delivery_country' => $order['po_delivery_country'] ?? null,
                     ];
@@ -1004,6 +1007,7 @@ class ChallanController extends Controller
     {
         DB::beginTransaction();
         try {
+
             DB::table('mbm_production.pr_challan_master')->where('id', $id)->update([
                 'ship_mode_id' => $request->ship_mode,
                 // 'challan_type' => $request->challan_type,
@@ -1017,6 +1021,7 @@ class ChallanController extends Controller
                 'to_address' => $request->to_address,
                 'created_by' => auth()->user()->id,
                 'transport_in_date' => $request->transport_in_date ?? null,
+                'is_hub' => isset($request->is_hub) ? ($request->is_hub == true  ? 1 : 0 ): 0,
             ]);
             if (isset($request->tracking_booking_id)) {
                 DB::table('tracking_booking')->where('id', $request->tracking_booking_id)->update(['vehicle_no' => $request->vehicle_no, 'truck_load_date' => $request->challan_date]);
@@ -1139,6 +1144,8 @@ class ChallanController extends Controller
                 ->leftJoin('mr_material_color as d', 'a.clr_id', 'd.clr_id')
                 ->leftJoin('mr_country as e', 'a.po_delivery_country', 'e.cnt_id')
                 ->leftJoin('hr_unit as u', 'b.prod_unit', 'u.hr_unit_id')
+                ->leftJoin('mbmcomm.export_child_po_info as epo', 'a.po_id', 'epo.mr_purchase_order_id')
+                ->leftJoin('mbmcomm.export_master as em', 'epo.export_master_id', 'em.id')
                 // ->where('a.sent_commercial', 1)
                 ->where('b.prod_unit', $unit_id)
                 ->where('b.mr_buyer_b_id', $buyer_id);
@@ -1156,7 +1163,7 @@ class ChallanController extends Controller
                     'c.stl_description',
                     'd.clr_name',
                     'b.prod_unit as unit_id',
-                    'b.mr_buyer_b_id',
+                    'b.mr_buyer_b_id','em.invoice_no as invoice','epo.inv_qty','em.id as export_master_id','epo.id as export_child_id',
                     'e.cnt_name','u.hr_unit_short_name as prod_unit'
                 )->get();
 
@@ -1174,7 +1181,7 @@ class ChallanController extends Controller
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {
-            $data['value'] = [];
+            $data['value'] = $e->getMessage();
             $data['type'] = 'error';
             return $data;
         }

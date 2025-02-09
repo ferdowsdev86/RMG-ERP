@@ -250,11 +250,17 @@
                             </div>
                             <hr class="my-1" />
                             <template v-if="inputField.challan_type == 0">
-                                <div class="col-md-12 text-right p-0 mb-4">
-                                    <a class="btn btn-primary btn-sm" @click="addOrder" style="color: white">
-                                        <i class="las la-plus-circle"></i> Add Order
-                                    </a>
+                                <div class="row">
+                                    <div class="col-md-4 mb-4">
+                                        <input type="checkbox" v-model="inputField.is_hub" /> Challan for HUB
+                                    </div>
+                                    <div class="col-md-8 text-right p-0 mb-4">
+                                        <a class="btn btn-primary btn-sm" @click="addOrder" style="color: white">
+                                            <i class="las la-plus-circle"></i> Add Order
+                                        </a>
+                                    </div>
                                 </div>
+
                                 <div class="row">
                                     <div class="px-3 w-100 table-responsive"
                                         style="max-height: calc(100vh - 345px);">
@@ -272,7 +278,8 @@
                                                     <th scope="col">UOM</th>
                                                     <th scope="col" style="width: 62px">PKG Qty</th>
                                                     <th scope="col">UOM</th>
-                                                    <th scope="col" style="width: 110px">Invoice</th>
+                                                    <th scope="col" style="width: 110px">Invoice No</th>
+                                                    <th scope="col" style="width: 110px">Invoice Qty</th>
                                                     <th scope="col" style="width: 110px">Remarks</th>
                                                     <th scope="col">Action</th>
                                                 </tr>
@@ -318,11 +325,9 @@
                                                             placeholder="UOM"></v-select>
                                                     </td>
                                                     <td class="p-1">
-                                                        <input type="text" v-model="order_item.invoice
-                                                            " class="form-control p-0" style="
-                                                                text-align: center;
-                                                            " autocomplete="off" />
+                                                        {{ order_item.invoice }}
                                                     </td>
+                                                    <td>{{ order_item.inv_qty }}</td>
                                                     <td class="p-1">
                                                         <textarea class="p-0 remarks" v-model="order_item.rmks
                                                             " style="
@@ -650,6 +655,8 @@
                                                         <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && ![2,4,5].includes(parseInt(inputField.challan_type))">Description</th>
                                                         <th class="text-center sticky-head" scope="col">Color</th>
                                                         <th class="text-center sticky-head" scope="col">Po Qty</th>
+                                                        <th class="text-center sticky-head" scope="col" v-if="![2,4,5].includes(parseInt(inputField.challan_type))">Invoice No</th>
+                                                        <th class="text-center sticky-head" scope="col" v-if="![2,4,5].includes(parseInt(inputField.challan_type))">Invoice Qty</th>
                                                         <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && [2,4,5].includes(parseInt(inputField.challan_type))">Transferable Qty</th>
                                                     </tr>
                                                 </thead>
@@ -676,6 +683,8 @@
                                                         <td class="text-center" v-if="inputField.challan_type && ![2,4,5].includes(parseInt(inputField.challan_type))">{{ order_item.stl_description }}</td>
                                                         <td class="text-center">{{ order_item.clr_name }}</td>
                                                         <td class="text-center">{{ order_item.po_qty }}</td>
+                                                        <td class="text-center" v-if="![2,4,5].includes(parseInt(inputField.challan_type))">{{ order_item.invoice }}</td>
+                                                        <td class="text-center" v-if="![2,4,5].includes(parseInt(inputField.challan_type))">{{ order_item.inv_qty }}</td>
                                                         <td class="text-center" v-if="inputField.challan_type && [2,4,5].includes(parseInt(inputField.challan_type))">{{ order_item.wash_qty }}</td>
                                                     </tr>
                                                 </tbody>
@@ -732,7 +741,8 @@ export default {
                 challan_type: 0,
                 order: [],
                 wash_po_data:[],
-                remarks:''
+                remarks:'',
+                is_hub:false
             },
             poLoader: false,
             dialog: false,

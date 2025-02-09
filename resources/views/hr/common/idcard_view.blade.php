@@ -372,7 +372,7 @@
                     @if($associate->as_unit_id == 2)
                     <strong style="display:block;font-size:9px">কাজের ধরন: স্থায়ী</strong>
                     @endif
-                    <strong style="display:block;font-size:9px;">প্রদানের তারিখ: 
+                    <strong style="display:block;font-size:9px;padding-bottom:5px;">প্রদানের তারিখ: 
                         {{str_replace($position, $bnValue, (date("d M, Y", strtotime($issueDate))))}} ইং
                     </strong>
                     <strong style="display:block;font-size: 10px;padding-bottom:5px;">জরুরী মোবাইল নং -  

@@ -3456,7 +3456,7 @@
                                             <td style="text-align:center;"><b>{{ parseInt(item.total_ctn_qty) }}</b></td>
                                             <td style="text-align:center;"><b>{{ parseInt(item.total_invoice_qty) }}</b></td>
                                             <td></td>
-                                            <td style="text-align:right;padding-right:3px;"><b>{{ item.currency_symbol }} {{ parseFloat(item.po_info.reduce((total,po) => parseFloat(total) + parseFloat((parseFloat(po.actual_unit_price) * parseFloat(po.inv_qty)).toFixed(2)||0),0)).toFixed(2) }}</b></td>
+                                            <td style="text-align:right;padding-right:3px;"><b>{{ item.currency_symbol }} {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(item.po_info.reduce((total,po) => parseFloat(total) + parseFloat((parseFloat(po.actual_unit_price) * parseFloat(po.inv_qty)).toFixed(2)||0),0)) }}</b></td>
                                         </tr>
                                         <tr>
                                             <td colspan="10" style="text-transform:uppercase;text-align:center;">

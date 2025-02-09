@@ -1,7 +1,7 @@
 <template>
     <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show"
         aria-modal="true" style="display: block">
-        <div class="modal-dialog modal-lg right-modal-width" role="document">
+        <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 95% !important;">
             <div v-if="loader" class="modal-content">
 
                 <div class="row">
@@ -166,11 +166,16 @@
                             </div>
                             <hr class="my-1" />
                             <template v-if="inputField.challan_type == 0">
-                                <div class="col-md-12 text-right p-0 mb-4">
+                               <div class="row">
+                                <div class="col-md-4 mb-4">
+                                        <input type="checkbox" v-model="inputField.is_hub" /> Challan for HUB
+                                    </div>
+                                <div class="col-md-8 text-right p-0 mb-4">
                                     <a class="btn btn-primary btn-sm" @click="addOrder" style="color: white">
                                         <i class="las la-plus-circle"></i> Add Order
                                     </a>
                                 </div>
+                               </div>
                                 <div class="row" style="height: 100vh">
                                     <div class="px-3 w-100 table-responsive"
                                         style="max-height: calc(100vh - 345px); z-index: 0">
@@ -188,7 +193,8 @@
                                                     <th scope="col">UOM</th>
                                                     <th scope="col" style="width: 62px">PKG Qty</th>
                                                     <th scope="col">UOM</th>
-                                                    <th scope="col" style="width: 110px">Invoice</th>
+                                                    <th scope="col" style="width: 110px">Invoice No</th>
+                                                    <th scope="col" style="width: 110px">Invoice Qty</th>
                                                     <th scope="col" style="width: 110px">Remarks</th>
                                                     <th scope="col">Action</th>
                                                 </tr>
@@ -234,13 +240,16 @@
                                                             placeholder="UOM"></v-select>
                                                     </td>
                                                     <td class="p-1">
-                                                        <input type="text" v-model="order_item.invoice" class="form-control p-0" style="text-align: center;" autocomplete="off" />
+                                                        {{ order_item.invoice }}
                                                     </td>
                                                     <td class="p-1">
-                                                        <textarea class="p-0" 
-                                                            v-model="order_item.remarks" 
-                                                            style="border-radius: 6px; border: 1px solid #d7dbda; height: 35px; border-color: #d7dbda; width: 100%; padding: 5px 12px!important;" 
-                                                            autocomplete="off" 
+                                                        {{ order_item.inv_qty }}
+                                                    </td>
+                                                    <td class="p-1">
+                                                        <textarea class="p-0"
+                                                            v-model="order_item.remarks"
+                                                            style="border-radius: 6px; border: 1px solid #d7dbda; height: 35px; border-color: #d7dbda; width: 100%; padding: 5px 12px!important;"
+                                                            autocomplete="off"
                                                             rows="1"></textarea>
                                                     </td>
                                                     <td class="p-1" style="
@@ -447,10 +456,10 @@
                                     </div>
                                     <div>
                                         <input type="text"
-                                            v-model="search_po_no" 
+                                            v-model="search_po_no"
                                             @keyup.enter="addOrder"
-                                            class="form-control" 
-                                            autocomplete="off" 
+                                            class="form-control"
+                                            autocomplete="off"
                                             placeholder="Search PO No" />
                                     </div>
                                 </div>
@@ -470,6 +479,8 @@
                                                     <th scope="col">Description</th>
                                                     <th scope="col">Color</th>
                                                     <th scope="col">Po Qty</th>
+                                                    <th scope="col">Invoice No</th>
+                                                    <th scope="col">Invoice Qty</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -480,7 +491,7 @@
                                                 </tr>
                                                 <tr v-for="(order_item, index) in filteredPoData" :key="index">
                                                     <td>
-                                                        <input type="checkbox" 
+                                                        <input type="checkbox"
                                                             v-model="order_item.check"
                                                             @change="toggleChk(order_item)" />
                                                     </td>
@@ -491,6 +502,8 @@
                                                     <td>{{ order_item.stl_description }}</td>
                                                     <td>{{ order_item.clr_name }}</td>
                                                     <td>{{ order_item.po_qty }}</td>
+                                                    <td>{{ order_item.invoice }}</td>
+                                                    <td>{{ order_item.inv_qty }}</td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -535,6 +548,7 @@ export default {
                 transport_name: null,
                 tracking_id: null,
                 order: [],
+                is_hub:false
             },
             dialog: false,
             order: [],
@@ -557,7 +571,7 @@ export default {
                     // this.challan_id = this.resultData.challan_id;
 
                     let master_data = this.resultData.master_data;
-                    
+
                     this.inputField.unit = master_data.hr_unit_short_name ?? null;
                     this.inputField.buyer = master_data.b_name ?? null;
                     this.inputField.challan_no = master_data.challan_no ?? null;
@@ -579,6 +593,7 @@ export default {
                     this.inputField.transport_in_date = master_data.transport_in_date ?? null;
                     this.inputField.destination = master_data.destination ?? null;
                     this.inputField.vehicle_no = master_data.vehicle_no ?? null;
+                    this.inputField.is_hub = master_data.is_hub ?? false;
 
                     // this.order = this.resultData.po_order;
 
@@ -608,7 +623,7 @@ export default {
                             }
                         );
                     }
-                    
+
                     this.inputField.vehicle_sl = master_data.vehicle_sl;
                     this.inputField.to_address = master_data.to_address;
                     this.inputField.tracking_booking_id = master_data.tracking_booking_id;

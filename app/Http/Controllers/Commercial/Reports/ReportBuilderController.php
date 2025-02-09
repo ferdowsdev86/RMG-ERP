@@ -199,6 +199,20 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
+                return response()->json($result);
+            } elseif ($input['report_type'] == 'import_bank_charge_monitoring') {
+                $data = $this->import_bank_charge_monitoring($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
             } elseif ($input['report_type'] == 'fund_position_summary') {
                 $data = $this->fund_position_summary($input);
                 $urldata = http_build_query($input) . "\n";
@@ -744,6 +758,116 @@ class ReportBuilderController extends Controller
             $result['message'] = $e->getMessage();
         }
         return response()->json($result);
+    }
+
+    public function import_bank_charge_monitoring($input)
+    {
+        $from_date = $input['from_date'] ?? null;
+        $to_date = $input['to_date'] ?? null;
+        $lc_id = $input['lc_no'] ?? null;
+        $file_id = $input['file_no'] ?? [];
+        $bank_id = $input['bank'] ?? [];
+
+
+        $importMasters = DB::table('mbmcomm.import_master as im')
+        ->join('mbmcomm.cm_bank_acceptance_imp as acc', 'im.cm_bank_acpt_id', 'acc.id')
+        ->join('mbmcomm.btb_master as btb', 'im.btb_master_id', 'btb.id')
+        ->leftJoinSub(
+            DB::table('mbmcomm.import_child as ic')
+                ->join('mbmcomm.btb_child_pi as bcp', 'ic.cm_pi_master_id', 'bcp.cm_pi_master_id')
+                ->selectRaw("ic.import_id, MIN(bcp.btb_child_id) as btb_child_id")
+                ->groupBy('ic.import_id'),
+            'ic',
+            'ic.import_id',
+            'im.id'
+        )
+        ->when($from_date && $to_date, function ($q) use ($from_date, $to_date) {
+            $q->whereBetween('acc.acceptance_date', [$from_date, $to_date]);
+        })
+        ->when($lc_id,function($q) use ($lc_id){
+            $q->where('im.btb_master_id',$lc_id);
+        })
+        ->when(count($bank_id) > 0,function($q) use ($bank_id){
+            $q->whereIn('btb.bank_id',$bank_id);
+        })
+        ->when(count($file_id) > 0,function($q) use ($file_id){
+            $q->whereIn('btb.file_id',$file_id);
+        })
+        ->selectRaw("
+            acc.acceptance_date,
+            acc.btb_master_id,
+            im.cm_bank_acpt_id,
+            im.transp_doc_no1,
+            acc.value,
+            acc.acceptance_comm,
+            acc.acceptance_comm_date,
+            ic.btb_child_id,acc.bank_bill_no
+        ")
+        ->get()->whereNotNull('btb_child_id')->groupBy('btb_child_id')->map(function($q){
+            return $q->groupBy('cm_bank_acpt_id')->map(function($m){
+                $acpt = $m->first();
+                return (Object)[
+                    'bank_bill_no' => $acpt->bank_bill_no,
+                    'acceptance_date' => $acpt->acceptance_date,
+                    'value' => $acpt->value,
+                    'acceptance_comm' => $acpt->acceptance_comm,
+                    'acceptance_comm_date' => $acpt->acceptance_comm_date,
+                    'bl_no' => implode(', ',$m->pluck('transp_doc_no1')->all())
+                ];
+            })->all();
+        })->all();
+
+    $btbMasters = DB::table("mbmcomm.btb_master as btb")
+    ->join("mbmcomm.btb_child as bc",'btb.id','bc.btb_master_id')
+    ->leftJoin('bank as bnk', 'btb.bank_id', 'bnk.id')
+    ->leftJoin('mr_supplier as sup', 'btb.mr_supplier_id', 'sup.sup_id')
+    ->leftJoin('cm_file as f', 'btb.file_id', 'f.id')
+    ->leftJoin('hr_unit as u', 'f.hr_unit', 'u.hr_unit_id')
+    ->leftJoin('mbmcomm.setup_lc_type as slt', 'btb.lc_type_id', 'slt.id')
+    ->leftJoin('mbmcomm.setup_btb_from_date as sfd', 'btb.from_date_id', 'sfd.id')
+    ->when($from_date && $to_date, function ($q) use ($from_date, $to_date) {
+        $q->whereBetween('bc.lc_charge_date', [$from_date, $to_date]);
+    })
+    ->when($lc_id,function($q) use ($lc_id){
+        $q->where('btb.id',$lc_id);
+    })
+    ->when(count($bank_id) > 0,function($q) use ($bank_id){
+        $q->whereIn('btb.bank_id',$bank_id);
+    })
+    ->when(count($file_id) > 0,function($q) use ($file_id){
+        $q->whereIn('btb.file_id',$file_id);
+    })
+    ->selectRaw("btb.id,btb.lc_number,btb.lc_date,bc.amend_no,bc.id as amend_id,
+        bc.amend_date,
+        bc.lc_charge,
+        bc.lc_charge_date,
+        slt.lc_type_name, sfd.name as from_date_name,
+        sup.sup_name,btb.lc_status,bnk.short_code as bank,f.file_no,u.hr_unit_short_name as unit")
+    ->get()->groupBy('id')->map(function($q) use ($importMasters){
+        $btb = collect($q)->first();
+        $btb->amends = collect($q)->sortBy('amend_no')->map(function($a) use ($importMasters){
+            $amend = (Object)[];
+            $amend->amend_no = $a->amend_no;
+            $amend->amend_date = $a->amend_date;
+            $amend->lc_charge = $a->lc_charge;
+            $amend->lc_charge_date = $a->lc_charge_date;
+            $amend->acceptances = $importMasters[$a->amend_id] ?? [];
+            $amend->total_row = count($amend->acceptances) > 1 ? count($amend->acceptances) : 0;
+            return $amend;
+        })->values()->all();
+        $btb->total_row = count($btb->amends) + collect($btb->amends)->sum('total_row');
+        unset($btb->amend_no);
+        unset($btb->amend_id);
+        unset($btb->amend_date);
+        return $btb;
+    })->values()->all();
+
+        $data = [
+            'master_data' => $btbMasters,
+            'user' => auth()->user()->name,
+            'run_time' => date('l, M d Y').' '.date('h:i A')
+        ];
+        return $data;
     }
 
     protected function getFilterAll($input, $dataRow)

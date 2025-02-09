@@ -54,6 +54,7 @@
                                             || fields.report_type === 'export_elc_monitoring'
                                             || fields.report_type === 'import_payment_monitoring'
                                             || fields.report_type === 'import_export_performance'
+                                            || fields.report_type === 'import_bank_charge_monitoring'
 
                                         "
                                         v-model="fields.file_no"
@@ -235,7 +236,7 @@
                                     ></v-select>
 
                                     <v-select
-                                        v-else-if="['import_monitoring','export_history','import_payment_monitoring','export_epp_charge','export_outstanding','erp_oracle_export_monitoring','export_prc','export_sms_and_photo_sample_history','export_elc_monitoring'].includes(fields.report_type)"
+                                        v-else-if="['import_monitoring','export_history','import_payment_monitoring','export_epp_charge','export_outstanding','erp_oracle_export_monitoring','export_prc','export_sms_and_photo_sample_history','export_elc_monitoring','import_bank_charge_monitoring'].includes(fields.report_type)"
                                         v-model="fields.bank" multiple
                                         :options="attributes.erp_banks"
                                         label="bank_name"
@@ -531,8 +532,8 @@
 
                                 <label for="preference_criterion">Preference Criterion </label>
                             </div>
-                            <div class="form-group has-float-label select-search-group"  :class="fields.report_type !== 'import_payment_monitoring' ? 'has-required' : ''"
-                            v-if="fields.report_type === 'lcaf' || fields.report_type === 'lc' || fields.report_type === 'import_payment_monitoring'">
+                            <div class="form-group has-float-label select-search-group"  :class="!(['import_bank_charge_monitoring','import_payment_monitoring' ]).includes(fields.report_type) ? 'has-required' : ''"
+                            v-if="(['lcaf','lc','import_payment_monitoring','import_bank_charge_monitoring']).includes(fields.report_type)">
                                 <v-select
                                     v-model="fields.lc_no"
                                     :options="attributes.lc_no"
@@ -1406,6 +1407,7 @@ export default {
                 { key: "Import Monitoring", value: "import_monitoring" },
                 { key: "File Wise Import Monitoring", value: "file_wise_import_monitoring" },
                 { key: "Import Payment Monitoring", value: "import_payment_monitoring" },
+                { key: "Import Bank Charge Monitoring", value: "import_bank_charge_monitoring" },
                 // { key: "Import Bill Due Monitoring", value: "import_bill_due_monitoring" },
                 // { key: "Import Bill Due Summary", value: "import_bill_due_summary" },
                 // { key: "Export Bill Receive", value: "export_bill_receive" },
@@ -2158,6 +2160,15 @@ export default {
 
                     ];
                 this.fields.columns = this.availableColumn;
+            }
+            if(this.fields.report_type ==='export_apparel_payment_monitoring')
+            {
+                this.columnSection = false;
+                this.showAttributes.reference_code.show = true;
+            }
+            if(this.fields.report_type ==='import_bank_charge_monitoring')
+            {
+                this.columnSection = false;
             }
             if(this.fields.report_type ==='export_apparel_payment_monitoring')
             {

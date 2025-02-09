@@ -737,8 +737,9 @@ export default {
                     this.inputField
                 )
                 .then((response) => {
+                    $.notify(response.data.message, response.data.type);
                     if (response.data.type === "success") {
-                        $.notify(response.data.message, response.data.type);
+
 
                         setTimeout(() => {
                             window.location.href = "/production/challan/list";

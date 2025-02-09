@@ -325,7 +325,7 @@
                                                             placeholder="UOM"></v-select>
                                                     </td>
                                                     <td class="p-1">
-                                                        <input type="number" v-model="order_item.invoice"
+                                                        <input type="text" v-model="order_item.invoice"
                                                             class="form-control p-0" :id="`invoice_${index}`" style="text-align: center;"
                                                             autocomplete="off" />
                                                     </td>

@@ -57,10 +57,12 @@ class UDController extends Controller
             $pi_items = collect([]);
             $pi_items = collect($pi_items)->merge($request->pi_items['Fabric']);
             $pi_items = collect($pi_items)->merge($request->pi_items['Accessories']);
+            $pi_items = $pi_items->whereNotNull('mr_cat_item_id');
 
             $foc_items = collect([]);
             $foc_items = collect($foc_items)->merge($request->foc_items['Fabric']);
             $foc_items = collect($foc_items)->merge($request->foc_items['Accessories']);
+            $foc_items = $foc_items->whereNotNull('mr_cat_item_id');
 
             $ud_no_exist_check = DB::table('mbmcomm.ud_master')->where('ud_no',$request->ud_no)->when(!empty($request->id),function($q) use ($request){
                 $q->where('id','<>',$request->id);
@@ -79,6 +81,7 @@ class UDController extends Controller
                 $ud_amend = UdAmend::create(['ud_master_id'=>$ud_master->id,'amend_no'=>0,'amend_date'=>$request->amend_date,'type'=>$request->type,'summary' => json_encode($request->summary)]);
 
                 //UD Amend PI
+
                 if(count($pi_items) > 0)
                 {
                     $ud_amend_pi = [];
@@ -376,10 +379,12 @@ class UDController extends Controller
                         $pi_items = collect([]);
                         $pi_items = collect($pi_items)->merge($amend['pi_items']['Fabric']);
                         $pi_items = collect($pi_items)->merge($amend['pi_items']['Accessories']);
+                        $pi_items = $pi_items->whereNotNull('mr_cat_item_id');
 
                         $foc_items = collect([]);
                         $foc_items = collect($foc_items)->merge($amend['foc_items']['Fabric']);
                         $foc_items = collect($foc_items)->merge($amend['foc_items']['Accessories']);
+                        $foc_items = $foc_items->whereNotNull('mr_cat_item_id');
 
                         $amend_pi = collect($ud_master->amend_pi)->where('ud_amend_id',$amend['id'])->pluck('cm_pi_details_id')->values()->all();
                         $amend_foc = collect($ud_master->amend_foc)->where('ud_amend_id',$amend['id'])->pluck('import_foc_item_id')->values()->all();

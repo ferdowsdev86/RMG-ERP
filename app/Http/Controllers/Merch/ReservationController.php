@@ -24,7 +24,7 @@ class ReservationController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function indexOld()
     {
         $unitList = unit_by_id();
         $unitList = collect($unitList)->pluck('hr_unit_name', 'hr_unit_id');
@@ -140,7 +140,7 @@ class ReservationController extends Controller
     }
 
 
-    public function indexOld()
+    public function index()
     {
         $unitList = unit_by_id();
         $unitList = collect($unitList)->pluck('hr_unit_name', 'hr_unit_id');

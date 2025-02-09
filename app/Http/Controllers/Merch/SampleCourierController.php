@@ -1776,6 +1776,8 @@ class SampleCourierController extends Controller{
         $e->validate([
             "way_bill_number" => "required|unique:mr_sample_courier,way_bill_number". ($e->id ? ",$e->id" : '')
         ]);
+        
+        $inv_no = time();
         $cost_center = @$this->financeService->cost_center_by_unit_dept($e->shipper_id, auth()->user()->employee['as_department_id'])->id;
         $qry = $e->id ? MrSampleCourier::find($e->id) : new MrSampleCourier;
         $qry->cost_center_id = $cost_center;
@@ -1795,6 +1797,7 @@ class SampleCourierController extends Controller{
         $qry->courier_date = $e->courier_date;
         $qry->payment_receive_from_buyer = $e->payment_receive_from_buyer == 'on' ? 1 : null;
         $qry->payment_receive_channel_from_buyer = $e->payment_receive_channel_from_buyer;
+        $qry->invoice_number = $e->id ? $qry->invoice_number : $inv_no;
 
         $order_codes = [];
         $codes = "";

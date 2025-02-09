@@ -89,9 +89,9 @@
                                                 <th class="text-center" style="width: 7% !important;">
                                                     Issue Inventory
                                                 </th>
-                                                <th class="text-center" style="width: 7% !important;">
+                                                <!-- <th class="text-center" style="width: 7% !important;">
                                                     Issue Stock
-                                                </th>
+                                                </th> -->
                                                 <th class="text-center" style="width: 7% !important;">
                                                     Issue Booking
                                                 </th>
@@ -178,12 +178,12 @@
                                                         Yds
                                                     </span>
                                                 </td>
-                                                <td class="text-center">
+                                                <!-- <td class="text-center">
                                                     {{data.stock}}
                                                     <span v-if="tableData.requisition.item_type == 1">
                                                         Yds
                                                     </span>
-                                                </td>
+                                                </td> -->
                                                 <td class="text-center">
                                                     {{data.booking_qty||0}}
                                                     <span v-if="tableData.requisition.item_type == 1">

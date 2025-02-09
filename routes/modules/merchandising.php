@@ -163,7 +163,9 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('orders', 'OrderController');
     Route::get('orders-create-attributes', 'OrderController@attributes');
     Route::get('orders-create', 'OrderController@create_old');
+    Route::post('orders-store', 'OrderController@ordStore');
     Route::get('orders-modify-info', 'OrderController@modify');
+    Route::get('get-order-liability', 'OrderController@ordLiability');
     Route::post('orders-modify-update', 'OrderController@modifyUpdate');
     Route::post('order-ref-include', 'OrderController@ordRefInc');
     Route::get('orders/unlock-order/{order_id}', 'OrderController@unlockOrder');

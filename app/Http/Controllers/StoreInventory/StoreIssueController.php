@@ -1540,7 +1540,7 @@ class StoreIssueController extends Controller
                 ->max('bulk_consumption')??0;
 
             $getStock = DB::table('mbm_store_inventory.st_stocks as s')
-            ->leftJoin('mr_purchase_order as po', 's.po_id', 'po.po_id')
+                ->leftJoin('mr_purchase_order as po', 's.po_id', 'po.po_id')
                 ->selectRaw("s.id, s.item_id, s.stock, s.qty, s.booking_qty, s.clr_id, s.pi_consumption, s.uom_id, s.size_length, s.art_id, s.shade_id, s.po_id,
                 s.thread_brand, s.tex_id, s.depends_on, s.tape_id, s.size_id, s.receive_qty, s.order_qty, s.issued_qty, s.issued_stock, s.approved_consumption,
                 $bulkCon as bulk_consumption,s.bom_id,po.po_no,s.po_id")
@@ -1892,7 +1892,7 @@ class StoreIssueController extends Controller
             $totalIssueQty = 0;
             foreach ($request->items as $items) {
                 foreach ($items['values'] as $key => $value) {
-                    if($value['issue_qty'] > 0 || $value['issue_stock'] > 0 || $value['issue_booking'] > 0){
+                    if($value['issue_qty'] > 0){
 
                         // re issue/ stock qty inventory not calculate
                         if(!isset($value['qty_inv_seg']) || count($value['qty_inv_seg']) == 0){
@@ -1970,7 +1970,7 @@ class StoreIssueController extends Controller
                             $singleInv['item_per_price'] = $item_per_price == 0?$singleInv['unit_price']:$item_per_price;
                             $inv_details[] = $singleInv;
                         }
-                        $issueQty = (float)$value['issue_qty'] + (float)$value['issue_stock']+ (float)$value['issue_booking'];
+                        $issueQty = (float)$value['issue_qty'];
                         $totalIssueQty += $issueQty;
                         $avaQty = (float)$value['qty'] + (float)$value['stock']+ + (float)$value['issue_stock'];
                         // dd($value);
@@ -2002,27 +2002,61 @@ class StoreIssueController extends Controller
                         // stock update
 
                         // dd($getStock);
-                        if($getStock != null && ((float)$getStock->qty >= (float)$value['issue_qty']) && ((float)$getStock->stock >= (float)$value['issue_stock']) && ((float)$getStock->booking_qty >= (float)$value['issue_booking'])){
-                            $qty = (float)$getStock->qty - (float)$value['issue_qty'];
-                            $stock = (float)$getStock->stock - (float)$value['issue_stock'];
-                            $booking = (float)$getStock->booking_qty - (float)$value['issue_booking'];
+                        if($getStock != null && (((float)$getStock->qty+(float)$getStock->booking_qty) >= (float)$value['issue_qty'])){
+                            $issue_quantity = (float)$value['issue_qty'];
+                            if($getStock->booking_qty > 0)
+                            {
+                                if($issue_quantity >  ($getStock->booking_qty ?? 0))
+                                {
+                                    $issue_quantity = $issue_quantity - $getStock->booking_qty;
+                                    $stockIssueQty = $issue_quantity;
+                                    $qty = $getStock->qty - $issue_quantity;
+                                    $booking = 0;
+                                    $bookingIssueQty = $getStock->booking_qty;
+                                }else{
+                                    $booking = $getStock->booking_qty -  $issue_quantity;
+                                    $bookingIssueQty = $issue_quantity;
+                                    $stockIssueQty = 0;
+                                    $qty = $getStock->qty;
+                                }
+                            }else{
+                                $qty = $getStock->qty - $issue_quantity;
+                                $stockIssueQty = $issue_quantity;
+                                $booking = 0;
+                                $bookingIssueQty = 0;
+                            }
+
+                            // dd($booking,$stockIssueQty,$bookingIssueQty,$qty);
+                            // $qty = (float)$getStock->qty - (float)$value['issue_qty'];
+                            $stock = $getStock->stock;
+                            // $booking = $getStock->booking_qty - $bookingIssueQty;
                             $appConsumption = $value['approved_consumption'] > 0?$value['approved_consumption']:$getStock->approved_consumption;
                             $ordQty = $value['order_qty'] > 0?$value['order_qty']:$getStock->order_qty;
-                            $issuedQty = ($getStock->issued_qty+$value['issue_qty']);
-                            $issuedStock = ($getStock->issued_stock+$value['issue_stock']);
-                            $issuedBooking = ($getStock->issued_booking+$value['issue_booking']);
+                            $issuedQty = $getStock->issued_qty+$stockIssueQty;
+                            // $issuedStock = ($getStock->issued_stock+$value['issue_stock']);
+                            $issuedBooking = $getStock->issued_booking+$bookingIssueQty;
+                            // dd( [
+                            //     'qty' => $qty,
+                            //     // 'stock' => $stock,
+                            //     'booking_qty' => $booking,
+                            //     'order_qty' => $ordQty,
+                            //     'approved_consumption' => $appConsumption,
+                            //     'issued_qty' => $issuedQty,
+                            //     // 'issued_stock' => $issuedStock,
+                            //     'issued_booking' => $issuedBooking,
+                            // ]);
                             $getStock->update(
                                 [
                                     'qty' => $qty,
-                                    'stock' => $stock,
+                                    // 'stock' => $stock,
                                     'booking_qty' => $booking,
                                     'order_qty' => $ordQty,
                                     'approved_consumption' => $appConsumption,
                                     'issued_qty' => $issuedQty,
-                                    'issued_stock' => $issuedStock,
+                                    // 'issued_stock' => $issuedStock,
                                     'issued_booking' => $issuedBooking,
                                 ]);
-                            if($value['issue_booking'] > 0)
+                            if($bookingIssueQty > 0)
                             {
 
                                 $stockBookings = StockBooking::selectRaw("id,booking_qty-delivered_qty as remaining_qty,booking_qty,delivered_qty,delivery_status")
@@ -2031,7 +2065,7 @@ class StoreIssueController extends Controller
                                 ->get();
                                 if(!$stockBookings->isEmpty())
                                 {
-                                    $stockBookingQty = $value['issue_booking'];
+                                    $stockBookingQty = $bookingIssueQty;
                                     foreach ($stockBookings as $key => $stockBooking) {
                                         if($stockBookingQty > 0)
                                         {
@@ -2062,9 +2096,9 @@ class StoreIssueController extends Controller
                             'item_id' => $value['item_id'],
                             'clr_id' => $value['clr_id']??null,
                             'uom_id' => $value['uom_id'],
-                            'qty' => $value['issue_qty'],
-                            'stock' => $value['issue_stock'],
-                            'booking_qty' => $value['issue_booking'],
+                            'qty' => $issuedQty,
+                            // 'stock' => $value['issue_stock'],
+                            'booking_qty' => $issuedBooking,
                             'req_qty' => $value['required_qty'],
                             'balance_qty' => $qty,
                             'balance_stock' => $stock,
@@ -2111,6 +2145,7 @@ class StoreIssueController extends Controller
                     }
                 }
             }
+            // dd('ok');
             DB::commit();
             $data['type'] = 'success';
             $data['url'] = url("/store_inventory/store-issue/$issueId?send=issue");

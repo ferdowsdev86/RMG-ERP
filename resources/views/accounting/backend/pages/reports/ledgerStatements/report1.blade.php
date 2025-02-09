@@ -44,18 +44,23 @@
         <td></td>
     </tr> --}}
 
-    <!-- <tr class="bg-lightgreen">   
-        <td colspan="7">            
+    @php
+    $grand_ob = 0;
+    foreach($entries as $gob){
+        $grand_ob += $gob->op_bal;
+    }
+    @endphp
+
+    <tr class="bg-lightgreen">   
+        <td colspan="6">
             <h4 class="py-2 font-weight-bold">
-                {{ '['.$account->accountGroup->code.'] '.$account->accountGroup->name }}
-                {{ '['.$account->code.'] '.$account->name }}
-                <label class="float-right font-weight-bold">Ledger Opening Balance</label>
+                <label class="float-right font-weight-bold">Grand Opening</label>
             </h4>
         </td>
-        <td class="text-right" width="150">{{ $account->type == 'D' ? systemMoneyFormat($account->opening_balance) : 0 }}</td>
-        <td class="text-right" width="150">{{ $account->type == 'C' ? systemMoneyFormat($account->opening_balance) : 0 }}</td>
+        <td class="text-right" width="150">{{ $grand_ob > 0 ? systemMoneyFormat($grand_ob) : 0 }}</td>
+        <td class="text-right" width="150">{{ $grand_ob < 0 ? systemMoneyFormat(-$grand_ob) : 0 }}</td>
         <td width="150"></td>
-    </tr> -->
+    </tr>
 
     @php 
     $grand_debit = $grand_credit = $unit_ob = 0; 
@@ -85,11 +90,13 @@
                 <p>Credit: {{ $item->credit_items }}</p>
             </a>
         </td>
-        <td>
-            {{ $item->notes }}
-            @if($item->supplier_info)
-            Supplier: {{ $item->supplier_info }}
-            @endif
+        <td style="word-wrap: break-word;">
+            <div style="width: 500px;">
+                {{ $item->notes }}
+                @if($item->supplier_info)
+                Supplier: {{ $item->supplier_info }}
+                @endif    
+            </div>
         </td>
         <td class="text-right">{{ $item->debit > 0 ? systemMoneyFormat($item->debit) : 0 }}</td>
         <td class="text-right">{{ $item->credit > 0 ? systemMoneyFormat($item->credit) : 0 }}</td>

@@ -244,8 +244,25 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
 *--------------------------------------------------------------
 */
 
+// Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
+//     Route::resource('reservation', 'ReservationController');
+//     Route::get('reservation_list_data', 'ReservationController@getData');
+//     Route::get('reservation/order-entry/{resid}', 'ReservationController@orderEntry');
+//     // Route::post('reservation/order-entry-store', 'ReservationController@orderStore');
+//     Route::get('reservation/order-list/{resid}', 'ReservationController@orderList');
+//     Route::get('check-reservation', 'ReservationController@checkForOrder');
+//     Route::get('filter-wise-reservation', 'ReservationController@resFilter');
+// });
+
+
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('reservation', 'ReservationController');
+    Route::get('/reservation-data-lists','ReservationController@dataTable');
+    Route::get('/reservation-create','ReservationController@createNew');
+    Route::post('/reservation-store','ReservationController@storeNew');
+
+
+    Route::get('reservationreservation-old', 'ReservationController@indexOld');
     Route::get('reservation_list_data', 'ReservationController@getData');
     Route::get('reservation/order-entry/{resid}', 'ReservationController@orderEntry');
     // Route::post('reservation/order-entry-store', 'ReservationController@orderStore');
@@ -253,6 +270,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::get('check-reservation', 'ReservationController@checkForOrder');
     Route::get('filter-wise-reservation', 'ReservationController@resFilter');
 });
+
 
 /*
 *--------------------------------------------------------------
@@ -706,6 +724,7 @@ Route::get('merch/reservation/reservation_list', 'Merch\Reservation\ReservationC
 Route::get('merch/reservation/reservation_list_data', 'Merch\Reservation\ReservationController@getReservationListData');
 Route::get('merch/reservation/reservation_edit/{res_id}', 'Merch\Reservation\ReservationController@resEdit');
 Route::post('merch/reservation/reservation_update', 'Merch\Reservation\ReservationController@resUpdate');
+
 
 
 /*Route::get('merch/orders/order_entry/{res_id}', 'Merch\Orders\OrderController@orderEntry');

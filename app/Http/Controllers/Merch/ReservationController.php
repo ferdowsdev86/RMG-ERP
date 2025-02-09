@@ -15,6 +15,7 @@ use DB,Excel;
 use Illuminate\Http\Request;
 use App\Exports\Merch\ReservationReportExport;
 use Yajra\DataTables\DataTables;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class ReservationController extends Controller
 {
@@ -23,6 +24,122 @@ class ReservationController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
+    public function indexOld()
+    {
+        $unitList = unit_by_id();
+        $unitList = collect($unitList)->pluck('hr_unit_name', 'hr_unit_id');
+        $buyerList = buyer_by_id();
+        $buyerList = collect($buyerList)->pluck('b_name', 'b_id');
+        $prdtypList = product_type_by_id();
+        $prdtypLists = collect($prdtypList)->pluck('prd_type_name', 'prd_type_id');
+        return view('merch.reservation.index_new', [
+            'title' => 'Reservation',
+            'unitList' => $unitList,
+            'buyerList' => $buyerList,
+            'prdtypList' => $prdtypLists
+        ]);
+    }
+
+    public function dataTable(Request $request)
+    {
+        $buyer_permissions = auth()->user()->buyer_permissions();
+        //    dd($request->all());
+
+        // $month_year = date('F', mktime(0, 0, 0, $data->res_month, 10)) . "-" . $data->res_year;
+
+        $data = DB::table('mr_capacity_reservation as mcr')
+        ->leftJoin('mr_buyer as mb', function ($join) use ($buyer_permissions) {
+            $join->on('mcr.b_id', '=', 'mb.b_id')
+                ->whereIn('mb.b_id', $buyer_permissions);
+        })
+        ->leftJoin('mr_order_entry as moe', 'mcr.id', '=', 'moe.res_id')
+        ->groupBy('res_id')
+        ->leftJoin('hr_unit as hu', 'mcr.hr_unit_id', '=', 'hu.hr_unit_id')
+        ->leftJoin('mr_product_type as mpt', 'mcr.prd_type_id', '=', 'mpt.prd_type_id')
+        ->select(
+            'mcr.res_sah as sah_name',
+            'hu.hr_unit_name',
+            'mcr.hr_unit_id as unit_id',
+            'mb.b_name',
+            'mcr.b_id as mr_buyer_b_id',
+            'mcr.prd_type_id',
+            'mpt.prd_type_name',
+            'mcr.res_month',
+            'mcr.res_year',
+            DB::raw("CONCAT(DATE_FORMAT(STR_TO_DATE(CONCAT(mcr.res_month, '-', mcr.res_year), '%m-%Y'), '%M'), '-', mcr.res_year) AS month_year"),
+            DB::raw("SUM(moe.order_qty) AS confirmed"),
+            DB::raw("(mcr.res_quantity - SUM(moe.order_qty)) AS balance"),
+            'mcr.res_quantity AS projection',
+        )
+        ->when($request->filled('search'), function ($q) use ($request) {
+            $q->where(function ($o) use ($request) {
+                $o->where('hu.hr_unit_name', 'like', "%{$request->search}%")
+                    ->orWhere('mb.b_name', 'like', "%{$request->search}%")
+                    ->orWhere('mcr.hr_unit_id', 'like', "%{$request->search}%")
+                    ->orWhere(DB::raw("CONCAT(DATE_FORMAT(STR_TO_DATE(CONCAT(mcr.res_month, '-', mcr.res_year), '%m-%Y'), '%M'), '-', mcr.res_year)"), 'like', "%{$request->search}%")
+                    ->orWhere('confirmed', 'like', "%{$request->search}%")
+                    ->orWhere('mcr.res_quantity', 'like', "%{$request->search}%")
+                    ->orWhere('mpt.prd_type_name', 'like', "%{$request->search}%");
+            });
+        })
+        ->when($request->filled('filter'), function ($q) use ($request) {
+            $filter = json_decode($request->filter, true);
+            if ($filter) {
+                foreach ($filter as $name => $value) {
+                    $value = trim($value);
+                    if (!empty($value)) {
+                        switch ($name) {
+                            case 'unit_id':
+                                $q->where('mcr.hr_unit_id', $value);
+                                break;
+                            case 'mr_buyer_b_id':
+                                $q->where('mb.b_name', $value);
+                                break;
+                            case 'month_year':
+                                // Filter using the same expression for 'month_year'
+                                $q->whereRaw("CONCAT(DATE_FORMAT(STR_TO_DATE(CONCAT(mcr.res_month, '-', mcr.res_year), '%m-%Y'), '%M'), '-', mcr.res_year) = ?", [$value]);
+                                break;
+                            case 'prd_type_id':
+                                $q->where('mcr.prd_type_id', $value);
+                                break;
+                            case 'confirmed':
+                                // Use havingRaw for confirmed because it's an aggregate
+                                $q->havingRaw("SUM(moe.order_qty) = ?", [$value]);
+                                break;
+                            case 'projection':
+                                $q->where('mcr.res_quantity', $value);
+                                break;
+                            default:
+                                $q->where($name, 'like', "%{$value}%");
+                                break;
+                        }
+                    }
+                }
+            }
+        })
+        ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+        })
+        ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) {
+            $q->orderByDesc('mcr.id');
+        });
+
+
+            // ->get();
+            // dd( $data);
+        $perPage = $request->filled('per_page') ? $request->per_page : 20;
+        if ($perPage === 'All' && $data->count() > 0) {
+            $perPage = $data->count();
+        } else if ($perPage === 'All' && $data->count() == 0) {
+            $perPage = 1;
+        }
+
+        $paginatedData =  $data->paginate($perPage);
+
+        return new QueryBuilderBaseDataTableCollection($paginatedData);
+    }
+
+
     public function index()
     {
         $unitList = unit_by_id();
@@ -33,9 +150,10 @@ class ReservationController extends Controller
         $prdtypList = collect($prdtypList)->pluck('prd_type_name', 'prd_type_id');
         return view('merch/reservation/index', compact('unitList', 'buyerList', 'prdtypList'));
     }
-    public function getData(){
+    public function getData()
+    {
 
-        $team =[];
+        $team = [];
         $data = Reservation::getReservationData($team);
         $ordered = OrderEntry::getReservationWiseOrderQty();
         // dd($ordered);
@@ -44,30 +162,29 @@ class ReservationController extends Controller
         $getProductType = product_type_by_id();
         return DataTables::of($data)
             ->addIndexColumn()
-            ->addColumn('hr_unit_name', function($data) use ($getUnit){
-                return $getUnit[$data->hr_unit_id]['hr_unit_name']??'';
+            ->addColumn('hr_unit_name', function ($data) use ($getUnit) {
+                return $getUnit[$data->hr_unit_id]['hr_unit_name'] ?? '';
             })
-            ->addColumn('b_name', function($data) use ($getBuyer){
-                return $getBuyer[$data->b_id]->b_name??'';
+            ->addColumn('b_name', function ($data) use ($getBuyer) {
+                return $getBuyer[$data->b_id]->b_name ?? '';
             })
-            ->addColumn('month_year', function($data){
-                $month_year= date('F', mktime(0, 0, 0, $data->res_month, 10)). "-". $data->res_year;
+            ->addColumn('month_year', function ($data) {
+                $month_year = date('F', mktime(0, 0, 0, $data->res_month, 10)) . "-" . $data->res_year;
                 return $month_year;
             })
-            ->addColumn('prd_type_name', function($data) use ($getProductType){
-                return $getProductType[$data->prd_type_id]->prd_type_name??'';
+            ->addColumn('prd_type_name', function ($data) use ($getProductType) {
+                return $getProductType[$data->prd_type_id]->prd_type_name ?? '';
             })
-            ->addColumn('projection', function($data){
+            ->addColumn('projection', function ($data) {
                 return $data->res_quantity;
             })
-            ->addColumn('confirmed', function($data) use ($ordered){
-                return $ordered[$data->id]->qty??0;
-
+            ->addColumn('confirmed', function ($data) use ($ordered) {
+                return $ordered[$data->id]->qty ?? 0;
             })
-            ->addColumn('balance', function($data) use ($ordered){
-                return $data->res_quantity - (isset($ordered[$data->id])?($ordered[$data->id]->qty??0):0);
-
+            ->addColumn('balance', function ($data) use ($ordered) {
+                return $data->res_quantity - (isset($ordered[$data->id]) ? ($ordered[$data->id]->qty ?? 0) : 0);
             })
+
             // ->addColumn('action', function($data) use ($ordered){
             //     $yearMonth = $data->res_year.'-'.$data->res_month;
             //     $resLastMonth = date('Y-m', strtotime('-1 month', strtotime($yearMonth)));
@@ -91,40 +208,39 @@ class ReservationController extends Controller
             //     return $action_buttons;
             // })
 
-            ->addColumn('action', function($data) use ($ordered){
-                $yearMonth = $data->res_year.'-'.$data->res_month;
+            ->addColumn('action', function ($data) use ($ordered) {
+                $yearMonth = $data->res_year . '-' . $data->res_month;
                 $resLastMonth = date('Y-m', strtotime('-1 month', strtotime($yearMonth)));
                 $flag = 0;
-                if(strtotime(date('Y-m')) > strtotime($resLastMonth)){
+                if (strtotime(date('Y-m')) > strtotime($resLastMonth)) {
                     $flag = 1;
                 }
                 $action_buttons = "<center><div class=\"btn-group\">
                 <a type=\"button\" class=\" dropdown-toggle\" data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"false\" title=\"Action\">
                     <i class=\"las la-cog action-icon-group\"></i>
                 </a>";
-                $action_buttons.= "<div class=\"dropdown-menu\">
+                $action_buttons .= "<div class=\"dropdown-menu\">
                     <a class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-id=\"$data->id\" data-type=\"Edit reservation\" data-toggle=\"tooltip\" title=\"Edit Reservation\">
                     <center><i class=\"ace-icon fa fa-pencil icon-color-edit\"></i></center>
                     </a>";
 
-                    
-                    // if($data->res_quantity > (isset($ordered[$data->id])?($ordered[$data->id]->qty??0):0) && $flag == 0) {
-                    //     $action_buttons.= "<a class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Order Entry\" data-type=\"Order Entry\" data-resid=\"$data->id\">
-                    //     <center><i class=\"ace-icon fa fa-cart-plus icon-color-orderTOpo\"></i></center>
-                    //     </a>";
-                    // }
-                    $action_buttons.= "<a class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Order List\" data-type=\"Order List\" data-resid=\"$data->id\">
+
+                // if($data->res_quantity > (isset($ordered[$data->id])?($ordered[$data->id]->qty??0):0) && $flag == 0) {
+                //     $action_buttons.= "<a class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Order Entry\" data-type=\"Order Entry\" data-resid=\"$data->id\">
+                //     <center><i class=\"ace-icon fa fa-cart-plus icon-color-orderTOpo\"></i></center>
+                //     </a>";
+                // }
+                $action_buttons .= "<a class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Order List\" data-type=\"Order List\" data-resid=\"$data->id\">
                     <center><i class=\"ace-icon fa fa-list icon-color-edit\"></i></center>
                         </a>";
-                $action_buttons.= "</div></div></center>";
+                $action_buttons .= "</div></div></center>";
                 return $action_buttons;
             })
 
 
-           
-            ->rawColumns(['hr_unit_name', 'b_name', 'month_year', 'prd_type_name', 'res_sah', 'projection', 'confirmed', 'balance','action'])
-            ->make(true);
 
+            ->rawColumns(['hr_unit_name', 'b_name', 'month_year', 'prd_type_name', 'res_sah', 'projection', 'confirmed', 'balance', 'action'])
+            ->make(true);
     }
 
     /**
@@ -139,6 +255,21 @@ class ReservationController extends Controller
         return view('merch/reservation/create', compact('unitList'));
     }
 
+    public function createNew()
+    {
+        // $unitList = unit_by_id();
+        $data['unit'] = unit_by_id();
+        // $buyerList = buyer_by_id();
+        $data['buyerList'] = buyer_by_id();
+        // $prdtypList = product_type_by_id();
+        $data['prdtypList'] = product_type_by_id();
+        $data['res_quantity'] = 0;
+        $data['res_sewing_smv'] = 0;
+        $data['res_sah'] = 0;
+        $data['res_year_month'] = date('Y-m', strtotime('+1 months'));
+
+        return response()->json($data);
+    }
     /**
      * Store a newly created resource in storage.
      *
@@ -149,7 +280,7 @@ class ReservationController extends Controller
     {
         $input = $request->all();
         $data['type'] = 'error';
-        
+
         DB::beginTransaction();
         try {
             $resYearMonth = explode('-', $input['res_year_month']);
@@ -164,7 +295,7 @@ class ReservationController extends Controller
             // create reservation
             $input['created_by'] = auth()->user()->id;
             $resId = Reservation::create($input)->id;
-            
+
             $data['url'] = url()->previous();
             $data['message'] = "Reservation Successfully Save.";
 
@@ -178,6 +309,63 @@ class ReservationController extends Controller
             return response()->json($data);
         }
     }
+
+    public function storeNew(Request $request)
+    {
+        $status = 'error';
+        try {
+            if($request->id) { // Update the data in the database
+                $validatedData = $request->validate([
+                    'hr_unit_id' => 'required',
+                    'b_id' => 'required|integer',
+                    'prd_type_id' => 'required',
+                    'res_year_month' => 'required',
+                    'res_quantity' => 'required',
+                    'res_sewing_smv' => 'required',
+                    'res_sah' => 'required',
+                ]);
+                $data = Reservation::find($request->id);
+                $validatedData['updated_by'] = Auth::user()->id;
+                $validatedData['updated_at'] = date('Y-m-d H:i:s');
+                $data->update($validatedData);
+                $statusCode = 200;
+            } else { // Store the data in the database
+                $validatedData = $request->validate([
+                    'hr_unit_id' => 'required',
+                    'b_id' => 'required|integer',
+                    'prd_type_id' => 'required',
+                    'res_year_month' => 'required',
+                    'res_quantity' => 'required',
+                    'res_sewing_smv' => 'required',
+                    'res_sah' => 'required',
+                ]);
+                $data = Reservation::create([
+                    'hr_unit_id' => $request->hr_unit_id,
+                    'b_id' => $request->b_id,
+                    'prd_type_id' => $request->prd_type_id,
+                    'res_year_month' => $request->res_year_month,
+                    'res_quantity' => $request->res_quantity,
+                    'res_sewing_smv' => $request->res_sewing_smv,
+                    'res_sah' => $request->res_sah,
+                    'created_by' => Auth::user()->id,
+                    'created_at' => date('Y-m-d H:i:s'),
+                ]);
+                $statusCode = 201;
+            }
+
+            $status = 'success';
+            $message = 'Data saved successfully';
+        } catch (\Exception $e) {
+            $status = 'error';
+            $statusCode = 400;
+            $message = $e->getMessage();
+        }
+
+        return response()->json(['status' => $status, 'message' => $message], $statusCode);
+
+    }
+
+
 
     /**
      * Display the specified resource.
@@ -235,16 +423,16 @@ class ReservationController extends Controller
                     $data['message'] = "Reservation already exists.";
                     return response()->json($data);
                 }
-                
+
             }
             $reservation = Reservation::findOrFail($id);
-            
+
             // update reservation
             $input['updated_by'] = auth()->user()->id;
             $reservation->update($input);
             $data['url'] = url()->previous();
             $data['message'] = "Reservation Successfully Update.";
-            
+
             DB::commit();
             $data['type'] = 'success';
             return response()->json($data);
@@ -283,14 +471,14 @@ class ReservationController extends Controller
         } catch (\Exception $e) {
             return 'error';
         }
-        
+
     }
 
     public function orderStore(Request $request)
     {
         $input = $request->all();
         // dd($input);
-        
+
         $data['type'] = 'error';
         $yearMonth = explode('-', $input['order_year_month']);
         $input['order_month'] = $yearMonth[1];
@@ -333,7 +521,7 @@ class ReservationController extends Controller
             $orderId = OrderEntry::insertGetId($order);
             $data['url'] = url('/merch/order/bom/').'/'.$orderId;
             $data['message'] = "Order Entry Successfully.";
-            
+
             DB::commit();
             $data['type'] = 'success';
             return response()->json($data);
@@ -365,7 +553,7 @@ class ReservationController extends Controller
     {
         $input = $request->all();
         try {
-            // check reservation 
+            // check reservation
             $reservation = Reservation::getReservationForOrder($input);
             if($reservation != null){
                 $order = OrderEntry::getResIdWiseOrder($reservation->id);
@@ -379,7 +567,7 @@ class ReservationController extends Controller
                 $reservationQty = $input['order_qty'];
             }
             return view('merch.reservation.for_order', compact('reservation', 'input', 'reservationQty'));
-           
+
         } catch (\Exception $e) {
             // return $e->getMessage();
             return 'error';
@@ -401,7 +589,7 @@ class ReservationController extends Controller
                 if(isset($request->buyer)){
                     $query->whereIn('b_id', $request->buyer);
                 }
-                
+
             $getRes = $query->get();
 
             $ordered = OrderEntry::getReservationWiseOrderQty();
@@ -425,7 +613,7 @@ class ReservationController extends Controller
             $totalResQty = collect($getRes)->sum('res_quantity')??0;
             $data['value'] = $getRes;
             $data['totalResQty'] = $totalResQty;
-            
+
             $urldata = http_build_query($input) . "\n";
             $data['url_data'] = url("/merch/filter-wise-reservation?$urldata&excel=download");
             $data['type'] = 'success';
@@ -449,5 +637,5 @@ class ReservationController extends Controller
         }
     }
 
-    
+
 }

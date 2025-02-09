@@ -269,7 +269,7 @@
                                                                                     }}
                                                                                 </td>
                                                                                 <td class="text-center">{{t.stock_qty}}</td>
-                                                                                <td class="text-center">{{t.order_code}}</td>
+                                                                                <td class="text-center">{{ t.stock_data.length > 0 ? t.stock_data.map(st => st.order_code).join(', ') : null}}</td>
                                                                                 <td class="text-center">
                                                                                     <input type="text"
                                                                                         :id="`stock_booking_qty-${sIndx+tIndx}`"
@@ -411,6 +411,8 @@
 </template>
 
 <script>
+import { join } from 'lodash';
+
 export default {
     name: "ThreadEditComponent",
     props: ['singleBoms', 'shades', 'thread_brands', 'fields','booking_master'],
@@ -699,12 +701,12 @@ export default {
         },
         async fetchTexStockData(d,s,t)
         {
-            if(!t.stock_id)
-            {
-                if(d.clr_id && s.shade_id && t.id && t.brand && this.fields.buyer_id)
+            // if(parseFloat(t.stock_qty||0) <= 0)
+            // {
+                if(s.shade_id && t.id && t.brand && this.fields.buyer_id)
                 {
                     await axios.post(`/merch/thread-stock-data`,{
-                        clr_id: d.clr_id,
+                        // clr_id: d.clr_id,
                         shade_id: s.shade_id,
                         tex_id: t.id,
                         thread_brand_id: t.brand,
@@ -712,15 +714,29 @@ export default {
                         unit_id: this.fields.unit_id,
                     })
                     .then(response => {
-                        t.order_code = response.data.order_code;
-                        t.stock_id = response.data.stock_id;
-                        t.stock_qty = response.data.stock_qty;
+                        if(response.data.stock_data.length > 0 && t.stock_data.length > 0)
+                        {
+                            t.stock_data.forEach(item => {
+                                const st_item = response.data.stock_data.find(st => parseInt(st.id) === parseInt(item.id));
+                                if(st_item)
+                                {
+                                    item.stock = parseFloat(st_item.stock||0) + parseFloat(item.booking_qty||0);
+                                }
+                            });
+                            const missingStockData = response.data.stock_data.filter(st =>
+                                !t.stock_data.some(item => parseInt(item.id) === parseInt(st.id))
+                            );
+                            t.stock_data.push(...missingStockData);
+
+                            t.stock_qty = t.stock_data.reduce((total,{stock}) => parseFloat(total)  +parseFloat(stock||0),0);
+                        }
+
                     })
                     .catch(error => {
                         console.error('Error fetching tex data:', error);
                     });
                 }
-            }
+            // }
 
         },
         threadGarmentQty(singleBom, d, orderDeta) {

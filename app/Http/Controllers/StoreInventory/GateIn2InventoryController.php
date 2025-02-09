@@ -606,7 +606,7 @@ class GateIn2InventoryController extends Controller
 
                 // DB::enableQueryLog();
                 $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
-                        // ->whereNotNull('f.created_at')
+                        ->whereNotNull('f.created_at')
                         ->whereIn('f.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_CLAIMED, FabricColorRoll::FABRIC_REPLACE])
 
                         // ->whereIn('f.roll_type', [1, 3])
@@ -659,7 +659,7 @@ class GateIn2InventoryController extends Controller
                     ->leftJoin('mbm_store_inventory.st_inventory as inv', "inv.roll", "f.roll_no")
                     ->leftJoin('mr_buyer as b', 'b.b_id', 'gi.mr_buyer_b_id')
                     ->leftJoin('mr_supplier as sup', 'sup.sup_id', 'gi.mr_supplier_id')
-                    // ->where('inv.qty', NULL)
+                    ->where('inv.qty', NULL)
                     // ->where('f.order_id',9992)
                     // ->whereNotNull('f.created_at')
                     ->where('f.unit_id', $request->unit);

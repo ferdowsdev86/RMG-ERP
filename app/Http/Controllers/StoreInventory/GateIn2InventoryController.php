@@ -606,7 +606,7 @@ class GateIn2InventoryController extends Controller
 
                 // DB::enableQueryLog();
                 $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
-                        ->whereNotNull('f.created_at')
+                        // ->whereNotNull('f.created_at')
                         ->whereIn('f.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_CLAIMED, FabricColorRoll::FABRIC_REPLACE])
 
                         // ->whereIn('f.roll_type', [1, 3])
@@ -659,7 +659,7 @@ class GateIn2InventoryController extends Controller
                     ->leftJoin('mbm_store_inventory.st_inventory as inv', "inv.roll", "f.roll_no")
                     ->leftJoin('mr_buyer as b', 'b.b_id', 'gi.mr_buyer_b_id')
                     ->leftJoin('mr_supplier as sup', 'sup.sup_id', 'gi.mr_supplier_id')
-                    ->where('inv.qty', NULL)
+                    // ->where('inv.qty', NULL)
                     // ->where('f.order_id',9992)
                     // ->whereNotNull('f.created_at')
                     ->where('f.unit_id', $request->unit);
@@ -1039,6 +1039,7 @@ class GateIn2InventoryController extends Controller
                 if (gettype($finalData) == 'array') {
                     $finalData = collect($finalData);
                 }
+                
 
                 // dd($request->all(), $finalData->map(function ($_o) {
                 //     return [
@@ -1079,7 +1080,7 @@ class GateIn2InventoryController extends Controller
                         (empty($searchPi) || strpos($pi_no, $searchPi) !== false);
                 });
 
-                $data = collect($finalData)->keyBy('serial')->unique('serial');
+                $data = collect($finalData)->where('unit_id',$request->unit)->keyBy('serial')->unique('serial');
 
                 // dd(collect($finalData), $data);
 
@@ -1156,7 +1157,7 @@ class GateIn2InventoryController extends Controller
                 ];
 
                 $page = $request->has('page') ? $request->page : 1;
-                $perPage = 1000000000000;
+                $perPage = 200;
                 if ($request->has('per_page')) $perPage = $request->per_page;
 
                 $offset = max(0, ($page - 1) * $perPage);
@@ -1196,18 +1197,31 @@ class GateIn2InventoryController extends Controller
                 $brand =  thread_brand_by_id();
                 DB::enableQueryLog();
 
+                // $aid = DB::table('mbm_store_inventory.st_accessories_details as sad')
+                //         ->Join('mbm_store_inventory.st_inventory as sti', "sti.item_inspection_id", "sad.st_acc_inspection_sum_id")
+                //         // ->leftJoin('mbm_store_inventory.gate_in as gi', "gi.id", "sad.gate_in_id")
+                //         // ->leftJoin('mr_order_entry as o', 'o.order_id', "sad.order_id")
+                //     //     ->select('sad.*','sti.qty','sti.stock_qty','sti.remaining_qty','sti.uom_id','sti.buyer_id','o.order_code','o.order_qty',
+                //     //         DB::raw("DATE_FORMAT(gi.receive_date, '%d %M, %Y') as receive_date"),
+                //     //         DB::raw("CONCAT_WS('-', 'po:', sad.po_id,'i:', sad.mr_cat_item_id, 'o:', sad.order_id, 'a:', sad.art_id, 'sz:', sad.size_id, 'szl:', sad.size_length, 'tp:', sad.tape_id, 's:', sad.shade_id, 'tx:', sad.tex_id, 'tb:', sti.thread_brand) as grp_key"),
+                //     //     )
+                //     //   ->where('sad.unit_id', $request->unit)
+                //     //   ->where('sti.inspection_type', 'Accessories')
+                //       ->get();
+                //     //   ->keyBy('grp_key');
+
                 $aid = DB::table('mbm_store_inventory.st_accessories_details as sad')
-                        ->leftJoin('mbm_store_inventory.st_inventory as sti', "sti.item_inspection_id", "sad.st_acc_inspection_sum_id")
-                        ->leftJoin('mbm_store_inventory.gate_in as gi', "gi.id", "sad.gate_in_id")
-                        ->leftJoin('mr_order_entry as o', 'o.order_id', "sad.order_id")
-                        ->select('sad.*','sti.qty','sti.stock_qty','sti.remaining_qty','sti.uom_id','sti.buyer_id','o.order_code','o.order_qty',
-                            DB::raw("DATE_FORMAT(gi.receive_date, '%d %M, %Y') as receive_date"),
-                            DB::raw("CONCAT_WS('-', 'po:', sad.po_id,'i:', sad.mr_cat_item_id, 'o:', sad.order_id, 'a:', sad.art_id, 'sz:', sad.size_id, 'szl:', sad.size_length, 'tp:', sad.tape_id, 's:', sad.shade_id, 'tx:', sad.tex_id, 'tb:', sti.thread_brand) as grp_key"),
-                        )
-                      ->where('sad.unit_id', $request->unit)
-                    //   ->where('sti.inspection_type', 'Accessories')
-                      ->get()
-                      ->keyBy('grp_key');
+                // ->Join('mbm_store_inventory.st_inventory as sti', "sti.item_inspection_id", "sad.st_acc_inspection_sum_id")
+                ->leftJoin('mbm_store_inventory.gate_in as gi', "gi.id", "sad.gate_in_id")
+                ->leftJoin('mr_order_entry as o', 'o.order_id', "sad.order_id")
+                    ->select('sad.*','o.order_code','o.order_qty','o.mr_buyer_b_id as buyer_id','sad.pi_uom_id as uom_id',
+                        DB::raw("DATE_FORMAT(gi.receive_date, '%d %M, %Y') as receive_date"),
+                        DB::raw("CONCAT_WS('-', 'po:', sad.po_id,'i:', sad.mr_cat_item_id, 'o:', sad.order_id, 'a:', sad.art_id, 'sz:', sad.size_id, 'szl:', sad.size_length, 'tp:', sad.tape_id, 's:', sad.shade_id, 'tx:', sad.tex_id, 'tb:', sad.brand) as grp_key"),
+                    )
+                  ->where('sad.unit_id', $request->unit)
+                //   ->where('sti.inspection_type', 'Accessories')
+              ->get()->keyBy('grp_key');
+              $aidKey = collect($aid)->pluck('grp_key')->toArray();
 
                 $stks = DB::table("mbm_store_inventory.st_stocks as st")
                       ->select(
@@ -1234,25 +1248,32 @@ class GateIn2InventoryController extends Controller
                     //   ->where('id',8850)
                       ->get()->keyBy('grp_key');
 
-                // dd($stks);
+                
+                $stkKey = collect($stks)->pluck('grp_key')->toArray();
+                $allGrpKey = collect(array_merge($stkKey,$aidKey))->unique()->values()->all();
+              
+
+              
                     //   stock_id
 
                 $issue = DB::table('mbm_store_inventory.st_issue_details as id')
                         ->leftJoin('mbm_store_inventory.st_stocks as st', "st.id", "id.stock_id")
-                //         ->leftJoin('mbm_store_inventory.st_requisition_details as rd', "rd.requisition_id", "i.requisition_id")
                         ->select(
                             'id.id',
                             DB::raw("sum(id.qty) as issue_qty"),
                             DB::raw("CONCAT_WS('-', 'po:', st.po_id,'i:', st.item_id, 'o:', st.order_id, 'a:', st.art_id, 'sz:', st.size_id, 'szl:', st.size_length, 'tp:', st.tape_id, 's:', st.shade_id, 'tx:', st.tex_id, 'tb:', st.thread_brand) as grp_key"),
                         )
                         ->where('st.unit_id', $request->unit)
+                        ->groupBy('grp_key')
                         ->get()
                         ->keyBy('grp_key');
 
                       $serial = 1;
                     
                     //   $data = [];
+                    // dd(collect($stks)->where('order_id',5387)->first());
 
+                    // allGrpKey
                     $data = collect($aid)->map(function ($d) use (&$serial, $issue, $aid, $stks, $styles, $articles, $pis, $items, $orders, $tapes, $shades, $texs, $pos, $sizes, $buyers, $suppliers, $units, $colors, $uoms, $brand) {
                         $d->serial = $serial;
                         $clr_name = '';
@@ -1263,9 +1284,15 @@ class GateIn2InventoryController extends Controller
                         }
                         $d->clr_name_id = $colors[$d->clr_id]->clr_name??'';
                         $d->clr_name = $clr_name;
-
-                        $d->size_name = $d->size_id !=null?', #<b>Size:</b>'.$sizes[$d->size_id]->mr_product_pallete_name:'';
+                        $size_name ='';
+                        if($d->size_id != null && $d->size_id != '' && !empty($sizes[$d->size_id])){
+                            $size_name = $d->size_id !=null?', #<b>Size:</b>'.$sizes[$d->size_id]->mr_product_pallete_name:'';
+                            $d->size_name_id = $sizes[$d->size_id]->mr_product_pallete_name ?? '';
+                        }
+                        $d->size_name = $size_name;
                         $d->size_name_id = $sizes[$d->size_id]->mr_product_pallete_name ?? '';
+                        // $d->size_name = $d->size_id !=null?', #<b>Size:</b>'.$sizes[$d->size_id]->mr_product_pallete_name:'';
+                        // $d->size_name_id = $sizes[$d->size_id]->mr_product_pallete_name ?? '';
 
                         $d->tape_name = $d->tape_id !=null?', #<b>Tape:</b>'.$tapes[$d->tape_id]->tape_color:'';
                         $d->tape_name_id = $d->tape_id !=null? $tapes[$d->tape_id]->tape_color:'';
@@ -1303,12 +1330,14 @@ class GateIn2InventoryController extends Controller
                         $d->stock_qty = isset($stks[$d->grp_key]) ? $stks[$d->grp_key]->stock : 0;
                         $d->leftover = isset($stks[$d->grp_key]) ? $stks[$d->grp_key]->leftover : 0;
                         $d->booking_qty = isset($stks[$d->grp_key]) ? $stks[$d->grp_key]->booking_qty : 0;
-                        $d->receive = $d->receive_qty;
+                        $d->receive = $d->receive_qty ?? 0;
                         $d->incomplete_stock_qty = ($d->receive - $d->inventory_qty) ?? 0;
                         $d->issue = isset($issue[$d->grp_key]) ? $issue[$d->grp_key]->issue_qty : 0;
                         $serial++;
                         return $d;
                     });
+
+                   
 
 
                 if (isset($request->search)) {
@@ -1348,8 +1377,6 @@ class GateIn2InventoryController extends Controller
 
                     }
                 }
-
-
 
 
                    

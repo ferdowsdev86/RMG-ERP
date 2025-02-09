@@ -744,6 +744,7 @@ class GateIn2InventoryController extends Controller
                         "s.leftover_qty as leftover",
                         "s.uom_id",
                         "o.unit_id",
+                        "o.prod_unit",
                         "o.mr_buyer_b_id",
                         "o.order_code",
                         "o.order_month",
@@ -1080,7 +1081,7 @@ class GateIn2InventoryController extends Controller
                         (empty($searchPi) || strpos($pi_no, $searchPi) !== false);
                 });
 
-                $data = collect($finalData)->where('unit_id',$request->unit)->keyBy('serial')->unique('serial');
+                $data = collect($finalData)->keyBy('serial')->unique('serial');
 
                 // dd(collect($finalData), $data);
 
@@ -1413,7 +1414,7 @@ class GateIn2InventoryController extends Controller
             return response()->json(['type' => 'error', 'message' => $e->getMessage()], 400);
         }
     }
-
+  
     public function getStocksReport(Request $request){
         try {
             if (!$request->has('unit')) {

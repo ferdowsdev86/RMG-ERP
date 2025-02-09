@@ -101,27 +101,7 @@ class BillOfEntryController extends Controller
             }
 
             if($request->has('pi_n_duty_info') && gettype($request->pi_n_duty_info) && count($request->pi_n_duty_info) > 0) {
-                // $importMaster = ImportMaster::find($request->import_master_id);
-
-                // // Ensure correct eager loading
-                // $import = $importMaster->load('import_child.import_child_pi.item');
-
-                // // Extract the PI list
-                // $piList = $import->import_child->flatMap->import_child_pi;
-
-                // // Extract only required data
-                // $filteredPiList = $piList->map(function ($pi) {
-                //     return [
-                //         'cm_pi_details_id' => $pi->cm_pi_details_id,
-                //         'mr_cat_item_id'   => $pi->mr_cat_item_id,
-                //         'item_name'        => $pi->item ? $pi->item->item_name : NULL, // Debugging fallback
-                //         'pi_item_key'      => $pi->cm_pi_details_id . '-' . $pi->mr_cat_item_id
-                //     ];
-                // })->keyBy('pi_item_key');
-                // dd($filteredPiList);
-
                 collect($request->pi_n_duty_info)->map(function ($item) {
-                    // dd($item);
                     $becd = BillOfEntryChemicalDuty::updateOrCreate(
                         [
                             'cm_pi_details_id' => $item['cm_pi_details_id'], 'item_id' => $item['item_id']

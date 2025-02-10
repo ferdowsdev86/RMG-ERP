@@ -218,6 +218,9 @@
                                                             <template v-if="column.key === 'destination'">
                                                                 {{ row.to_unit_id ? attributes.unit.find(item => parseInt(item.hr_unit_id) === parseInt(row.to_unit_id))?.hr_unit_short_name : row[column.key] }}
                                                             </template>
+                                                            <template v-if="column.key === 'dispatch_by'">
+                                                                {{ row.dispatch_by }} <br> {{ dateTime(row.dispatch_datetime) }}
+                                                            </template>
                                                            <template v-else>
                                                                 {{ row[column.key] }}
                                                            </template>
@@ -240,14 +243,18 @@
                                                                         <span class="text-black">View </span>
                                                                     </button>
                                                                     <template v-if="![2,4,5].includes(parseInt(row.challan_type))">
-                                                                    <a v-if="attributes.edit || attributes.user_id === row.created_by" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="edit(row.id)">
-                                                                        <i class="ace-icon fa fa-pencil bigger-120"></i>
-                                                                        <span class="text-black">Edit </span>
-                                                                    </a>
-                                                                    <a  v-if="attributes.delete || attributes.user_id === row.created_by"  class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="deleteChallan(row.id,tableData.indexOf(row))">
-                                                                        <i class="fa fa-trash text-danger"></i>
-                                                                        <span class="text-black">Delete </span>
-                                                                    </a>
+                                                                        <a v-if="parseInt(row.dispatch_status) !== 1 && attributes.edit || attributes.user_id === row.created_by" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="edit(row.id)">
+                                                                            <i class="ace-icon fa fa-pencil bigger-120"></i>
+                                                                            <span class="text-black">Edit </span>
+                                                                        </a>
+                                                                        <a  v-if="parseInt(row.dispatch_status) !== 1 && (attributes.delete || attributes.user_id === row.created_by)"  class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="deleteChallan(row.id,tableData.indexOf(row))">
+                                                                            <i class="fa fa-trash text-danger"></i>
+                                                                            <span class="text-black">Delete </span>
+                                                                        </a>
+                                                                        <a  v-if="parseInt(row.dispatch_status) !== 1"  class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="dispatchChallan(row,tableData.indexOf(row))">
+                                                                            <i class="fa fa-check-square-o text-success" aria-hidden="true"></i>
+                                                                            <span class="text-black">Challan Dispatch </span>
+                                                                        </a>
                                                                     </template>
                                                                 </div>
                                                             </div>
@@ -313,6 +320,7 @@
     import ViweModal from "./View";
     import CreateModal from "./Create";
     import EditModal from "./Edit";
+import moment from "moment-timezone";
 
     export default {
         name: "Challan_List",
@@ -427,6 +435,14 @@
                             orderable: true,
                             textAlign: "center",
                         },
+                        {
+                            title: "Dispatch By",
+                            type: "text",
+                            key: "dispatch_by",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
 
                         {
                             title: "Action",
@@ -464,6 +480,7 @@
                 },
                 tableData: [],
                 isReqActive: false,
+
             };
         },
 
@@ -501,6 +518,31 @@
         created() {},
         computed: {},
         methods: {
+            dateTime(value)
+            {
+                return moment(value).format('DD-MMM-YY  hh:mm A');
+            },
+            async dispatchChallan(row,index)
+            {
+                if(confirm(`Are you sure to dispatch this challan ${row.challan_no}?`))
+                {
+                    $(".app-loader").show();
+                    await axios.get("/production/challan/dispatch/"+row.id)
+                        .then((response) => {
+                            $(".app-loader").hide();
+                            $.notify(response.data.message,response.data.status);
+                            if(response.data.status === 'success')
+                            {
+                                this.getListData();
+                            }
+                        })
+                        .catch((error) => {
+                            $(".app-loader").hide();
+                            $.notify("Something wrong, please try again!", "error");
+                            console.log(error);
+                        });
+                }
+            },
             challanTypeChange(){
                 this.getListData();
             },

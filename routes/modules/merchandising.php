@@ -477,9 +477,14 @@ Route::group(['prefix' => 'merch/setup', 'namespace' => 'Merch\Setup'], function
 
 
     //Materials item
-    Route::get('item', 'MaterialController@itemForm');
+    Route::get('item', 'MaterialController@itemForm'); ///New Vue file converts
+    Route::get('item-old', 'MaterialController@itemFormOld');
     Route::get('item_data', 'MaterialController@itemData');
+    Route::get('itemsDatas', 'MaterialController@itemsData'); ///New Vue file converts
+    Route::get('items-index', 'MaterialController@indexItems');
+
     Route::post('item_store', 'MaterialController@itemStore');
+    Route::post('item-store-new', 'MaterialController@itemStoreNew');  ///New Vue file converts
     Route::post('item_store_ajax', 'MaterialController@itemStoreAjax');
     Route::post('main_category_store', 'MaterialController@mainCategoryStore');
     Route::get('main_category_delete/{mcat_id}', 'MaterialController@mainCategoryDelete');

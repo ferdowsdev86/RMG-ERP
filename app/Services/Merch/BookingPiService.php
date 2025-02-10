@@ -1320,9 +1320,11 @@ class BookingPiService
         $color = material_color_by_id();
         $article = article_by_id();
         $season = season_by_id();
-
-        return collect($items)->map(function($q)use($supplier, $item, $color, $article, $season){
+        $subCategory = item_subcategory_by_id();
+        return collect($items)->map(function($q)use($supplier, $item, $color, $article, $season, $subCategory){
             $q->item_name = isset($item[$q->mr_cat_item_id]) ? $item[$q->mr_cat_item_id]->item_name : '';
+            $q->subcate_id = isset($item[$q->mr_cat_item_id]) ? $item[$q->mr_cat_item_id]->mr_material_sub_cat_id : '';
+            $q->item_sub_category_name = $q->subcate_id != '' ? ($subCategory[$q->subcate_id]->msubcat_name??'') : '';
             $q->article_name = isset($article[$q->mr_article_id]) ? $article[$q->mr_article_id]->art_name : '';
             $q->composition = isset($article[$q->mr_article_id]) ? $article[$q->mr_article_id]->composition : '';
             $q->construction = isset($article[$q->mr_article_id]) ? $article[$q->mr_article_id]->construction : '';

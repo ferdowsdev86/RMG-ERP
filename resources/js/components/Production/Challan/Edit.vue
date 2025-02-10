@@ -593,7 +593,7 @@ export default {
                     this.inputField.transport_in_date = master_data.transport_in_date ?? null;
                     this.inputField.destination = master_data.destination ?? null;
                     this.inputField.vehicle_no = master_data.vehicle_no ?? null;
-                    this.inputField.is_hub = master_data.is_hub ?? false;
+                    this.inputField.is_hub = parseInt(master_data.is_hub) === 1 ? true : false;
 
                     // this.order = this.resultData.po_order;
 

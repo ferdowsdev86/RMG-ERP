@@ -125,8 +125,8 @@
                                 </div>
                                 <div class="col-md-3 pb-1">
                                     <div class="form-group mb-0 has-float-label">
-                                        <input type="date" v-model="inputField.challan_date"
-                                            class="datepicker form-control" id="challan_date" autocomplete="off"
+                                        <input :type="parseInt(inputField.challan_type) === 0 ? 'text' : 'date'" v-model="inputField.challan_date"
+                                            class="datepicker form-control" id="challan_date" autocomplete="off" :readonly="parseInt(inputField.challan_type) === 0 ? true : false"
                                              />
                                         <label for="challan_date">Challan Date</label>
                                     </div>
@@ -252,9 +252,9 @@
                             <template v-if="inputField.challan_type == 0">
                                 <div class="row">
                                     <div class="col-md-4 mb-4">
-                                        <input type="checkbox" v-model="inputField.is_hub" /> Challan for HUB
+                                        <input type="checkbox" v-model="inputField.is_hub" /> <b>Challan for HUB</b>
                                     </div>
-                                    <div class="col-md-8 text-right p-0 mb-4">
+                                    <div class="col-md-8 text-right mb-4">
                                         <a class="btn btn-primary btn-sm" @click="addOrder" style="color: white">
                                             <i class="las la-plus-circle"></i> Add Order
                                         </a>
@@ -325,9 +325,7 @@
                                                             placeholder="UOM"></v-select>
                                                     </td>
                                                     <td class="p-1">
-                                                        <input type="text" v-model="order_item.invoice"
-                                                            class="form-control p-0" :id="`invoice_${index}`" style="text-align: center;"
-                                                            autocomplete="off" />
+                                                        {{order_item.invoice}}
                                                     </td>
                                                     <td>{{ order_item.inv_qty }}</td>
                                                     <td class="p-1">
@@ -638,6 +636,9 @@
                                             </div>
                                         </div>
                                         <div v-else class="w-100 table-responsive mt-4" style="height: 400px;">
+                                            <marquee behavior="scroll" direction="left" v-if="parseInt(inputField.challan_type) === 0">
+                                                <strong class="text-danger font-weight-bold">এক্সপোর্ট চালান করতে হলে অবশ্যই প্রত্যেক  পি.ও. (PO) এর কমার্শিয়াল ইনভয়েস লাগবে অন্যথায় চালান করতে পারবেন না। এক্সপোর্ট চালান করার সময় কোনো পি.ও. (PO) না পাওয়া গেলে কমার্শিয়াল টীমের সাথে যোগাযোগ করুন ইনভয়েস যুক্ত করার জন্য। </strong>
+                                            </marquee>
                                             <table class="table table-sm table-bordered table-hover" id="poTable" style="display: table">
                                                 <thead>
                                                     <tr class="sticky-top bg-primary" style="background: aliceblue">
@@ -717,6 +718,7 @@
 </template>
 
 <script>
+import moment from 'moment-timezone';
 export default {
     name: "Challan_Create",
     props: ["data"],
@@ -770,6 +772,7 @@ export default {
         //     }
         // });
         // this.resultData = this.data;
+        this.inputField.challan_date = moment().tz('Asia/Dhaka').format('YYYY-MM-DD');
     },
     computed: {
         filteredPoData: function () {

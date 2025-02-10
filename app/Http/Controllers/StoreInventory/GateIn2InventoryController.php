@@ -662,8 +662,8 @@ class GateIn2InventoryController extends Controller
                     if($request->unit == 2){
                         $data->where('inv.qty', NULL);
                     }
-            
-                    // 
+
+                    //
                     // ->where('f.order_id',16806)
                     // ->whereNotNull('f.created_at')
                     $data->where('f.unit_id', $request->unit);
@@ -1044,7 +1044,7 @@ class GateIn2InventoryController extends Controller
                 if (gettype($finalData) == 'array') {
                     $finalData = collect($finalData);
                 }
-                
+
 
                 // dd($request->all(), $finalData->map(function ($_o) {
                 //     return [
@@ -1253,12 +1253,12 @@ class GateIn2InventoryController extends Controller
                     //   ->where('id',8850)
                       ->get()->keyBy('grp_key');
 
-                
+
                 $stkKey = collect($stks)->pluck('grp_key')->toArray();
                 $allGrpKey = collect(array_merge($stkKey,$aidKey))->unique()->values()->all();
-              
 
-              
+
+
                     //   stock_id
 
                 $issue = DB::table('mbm_store_inventory.st_issue_details as id')
@@ -1274,7 +1274,7 @@ class GateIn2InventoryController extends Controller
                         ->keyBy('grp_key');
 
                       $serial = 1;
-                    
+
                     //   $data = [];
                     // dd(collect($stks)->where('order_id',5387)->first());
 
@@ -1342,7 +1342,7 @@ class GateIn2InventoryController extends Controller
                         return $d;
                     });
 
-                   
+
 
 
                 if (isset($request->search)) {
@@ -1384,7 +1384,7 @@ class GateIn2InventoryController extends Controller
                 }
 
 
-                   
+
                 $total = [
                     'serial' => -1,
                     'order_qty' => 0,
@@ -1449,7 +1449,7 @@ class GateIn2InventoryController extends Controller
             if ($searchParams instanceof \stdClass) {
                 $searchParams = collect($searchParams)->toArray();
             }
-            // 
+            //
             // dd($searchParams);
             if (isset($searchParams['buyer']) && strlen($searchParams['buyer'])) {
                 $searchParams['buyer'];
@@ -1858,6 +1858,7 @@ class GateIn2InventoryController extends Controller
                     $art_name = strtolower($_data->art_name ?? '');
                     $challan_no = strtolower($_data->challan_no ?? ''); // Added check for 'challan_no'
                     $pi_no = strtolower($_data->pi_no ?? '');
+                    $item_name = strtolower($_data->item_name ?? '');
 
                     // Convert search parameters to lowercase
                     $searchMill = isset($searchParams['mill']) ? strtolower($searchParams['mill']) : '';
@@ -1867,6 +1868,8 @@ class GateIn2InventoryController extends Controller
                     $searchArticle = isset($searchParams['article']) ? strtolower($searchParams['article']) : '';
                     $searchChallan = isset($searchParams['challan_no']) ? strtolower($searchParams['challan_no']) : '';
                     $searchPi = isset($searchParams['pi']) ? strtolower($searchParams['pi']) : '';
+                    $searchitem_name = isset($searchParams['item_name']) ? strtolower($searchParams['item_name']) : '';
+
 
                     return (empty($searchMill) || strpos($sup_name, $searchMill) !== false) &&
                         (empty($searchBuyer) || strpos($buyer, $searchBuyer) !== false) &&
@@ -1874,6 +1877,7 @@ class GateIn2InventoryController extends Controller
                         (empty($searchStyle) || strpos($stl_no, $searchStyle) !== false) &&
                         (empty($searchArticle) || strpos($art_name, $searchArticle) !== false) &&
                         (empty($searchChallan) || strpos($challan_no, $searchChallan) !== false) &&
+                        (empty($searchitem_name) || strpos($item_name, $searchitem_name) !== false) &&
                         (empty($searchParams['package']) || intval($_data->package ?? 0) === intval($searchParams['package'])) &&
                         (empty($searchParams['odr_qty']) || intval($_data->order_qty ?? 0) === intval($searchParams['odr_qty'])) &&
                         (empty($searchParams['ex_fty_date']) || ($_data->ex_factory_date ?? '') === $searchParams['ex_fty_date']) &&
@@ -1979,7 +1983,7 @@ class GateIn2InventoryController extends Controller
                 // ->Join('mbm_store_inventory.st_inventory as sti', "sti.item_inspection_id", "sad.st_acc_inspection_sum_id")
                 ->leftJoin('mbm_store_inventory.gate_in as gi', "gi.id", "sad.gate_in_id")
                 ->leftJoin('mr_order_entry as o', 'o.order_id', "sad.order_id")
-                    ->select('sad.*','o.order_code','o.order_qty','o.mr_buyer_b_id as buyer_id','sad.pi_uom_id as uom_id',
+                    ->select('sad.*','o.order_code','o.order_qty','o.mr_buyer_b_id as buyer_id','sad.pi_uom_id as uom_id','gi.mr_supplier_id',
                         DB::raw("DATE_FORMAT(gi.receive_date, '%d %M, %Y') as receive_date"),
                         DB::raw("CONCAT_WS('-', 'po:', sad.po_id,'i:', sad.mr_cat_item_id, 'o:', sad.order_id, 'a:', sad.art_id, 'sz:', sad.size_id, 'szl:', sad.size_length, 'tp:', sad.tape_id, 's:', sad.shade_id, 'tx:', sad.tex_id, 'tb:', sad.brand) as grp_key"),
                     )
@@ -2013,12 +2017,12 @@ class GateIn2InventoryController extends Controller
                     //   ->where('id',8850)
                       ->get()->keyBy('grp_key');
 
-                
+
                 $stkKey = collect($stks)->pluck('grp_key')->toArray();
                 $allGrpKey = collect(array_merge($stkKey,$aidKey))->unique()->values()->all();
-              
 
-              
+
+
                     //   stock_id
 
                 $issue = DB::table('mbm_store_inventory.st_issue_details as id')
@@ -2034,7 +2038,7 @@ class GateIn2InventoryController extends Controller
                         ->keyBy('grp_key');
 
                       $serial = 1;
-                    
+
                     //   $data = [];
                     // dd(collect($stks)->where('order_id',5387)->first());
 
@@ -2096,13 +2100,15 @@ class GateIn2InventoryController extends Controller
                         $d->leftover = isset($stks[$d->grp_key]) ? $stks[$d->grp_key]->leftover : 0;
                         $d->booking_qty = isset($stks[$d->grp_key]) ? $stks[$d->grp_key]->booking_qty : 0;
                         $d->receive = $d->receive_qty ?? 0;
+                        $d->mr_supplier_id = isset($suppliers[$d->mr_supplier_id]) ? $suppliers[$d->mr_supplier_id]->sup_name : 'n/a';
                         $d->incomplete_stock_qty = ($d->receive - $d->inventory_qty) ?? 0;
                         $d->issue = isset($issue[$d->grp_key]) ? $issue[$d->grp_key]->issue_qty : 0;
+                        $d->claimed_roll_count = 0;
                         $serial++;
                         return $d;
                     });
 
-                   
+
 
 
                 if (isset($request->search)) {
@@ -2110,12 +2116,30 @@ class GateIn2InventoryController extends Controller
                     $searchData = json_decode($search);
 
                     if ($searchData) {
-
                         $data = collect($data)->filter(function ($item) use ($searchData) {
+                            $buyer= strtolower($item->buyer ?? '');
+                            $order_code = strtolower($item->order_code ?? '');
+                            $item_name = strtolower($item->item_name ?? '');
+                            $order_qty = strtolower($item->order_qty ?? '');
+                            $mr_supplier_id = strtolower($item->mr_supplier_id ?? '');
+
+
+                            $searchBuyer = isset($searchData->buyer) ? strtolower($searchData->buyer) : '';
+                            $searchOrderCode = isset($searchData->order_code) ? strtolower($searchData->order_code) : '';
+                            $searchItemName = isset($searchData->item_name) ? strtolower($searchData->item_name) : '';
+                            $searchOrderQty = isset($searchData->order_qty) ? strtolower($searchData->order_qty) : '';
+                            $searchSupplier = isset($searchData->mr_supplier_id) ? strtolower($searchData->mr_supplier_id) : '';
                             return
-                                (!isset($searchData->buyer) || stripos($item->buyer, trim($searchData->buyer)) !== false) &&
-                                (!isset($searchData->order_code) || stripos($item->order_code, trim($searchData->order_code)) !== false) &&
-                                (!isset($searchData->order_qty) || stripos($item->order_qty, trim($searchData->order_qty)) !== false);
+                                (empty($searchBuyer) || strpos($buyer, $searchBuyer) !== false) &&
+                                (empty($searchOrderCode) || strpos($order_code, $searchOrderCode) !== false) &&
+                                (empty($searchItemName) || strpos($item_name, $searchItemName) !== false) &&
+                                (empty($searchSupplier) || strpos($mr_supplier_id, $searchSupplier) !== false) &&
+                                (empty($searchOrderQty) || strpos($order_qty, $searchOrderQty) !== false);
+
+                                // (!isset($searchData->buyer) || stripos($item->buyer, trim($searchData->buyer)) !== false) &&
+                                // (!isset($searchData->order_code) || stripos($item->order_code, trim($searchData->order_code)) !== false) &&
+                                // (!isset($searchData->item_name) || stripos($item->item_name, trim($searchData->item_name)) !== false) &&
+                                // (!isset($searchData->order_qty) || stripos($item->order_qty, trim($searchData->order_qty)) !== false);
                         })->toArray();
 
                         if (!empty($searchData->description)) {
@@ -2143,8 +2167,33 @@ class GateIn2InventoryController extends Controller
                     }
                 }
 
+                if ($request->has('action')) {
+                    // $data = $data->toArray();
 
-                   
+                    array_push($data, (object)[
+                        'serial' => -1,
+                        'order_qty' => collect($data)->sum('order_qty'),
+                        'incomplete_stock_qty' => collect($data)->sum('incomplete_stock_qty'),
+                        'inventory_qty' => collect($data)->sum('inventory_qty'),
+                        'stock_qty' => collect($data)->sum('stock_qty'),
+                        'leftover' => collect($data)->sum('leftover'),
+                        'receive' => collect($data)->sum('receive'),
+                        'issue' => collect($data)->sum('issue'),
+                        'booking_qty' => collect($data)->sum('booking_qty'),
+                        'claimed_roll_count' => collect($data)->sum('claimed_roll_count'),
+                    ]);
+
+                    return Excel::download(new GateInToInventory(
+                        $data,
+                        [
+                            'title' => "Gate In To Inventory Report",
+                            'prev_request' => $request->all(),
+                        ]
+                    ), "gate-in-to-inventory.xlsx");
+                }
+
+
+
                 $total = [
                     'serial' => -1,
                     'order_qty' => 0,
@@ -2154,8 +2203,11 @@ class GateIn2InventoryController extends Controller
                     'leftover' => collect($data)->sum('leftover'),
                     'booking_qty' => collect($data)->sum('booking_qty'),
                     'receive' => collect($data)->sum('receive'),
+                    'issue' => collect($data)->sum('issue'),
                 ];
 
+
+                // dd($total)
 
 
                 $page = $request->has('page') ? $request->page : 1;
@@ -2175,13 +2227,13 @@ class GateIn2InventoryController extends Controller
                 return response()->json($data);
             }
 
-           
+
         } catch (Exception $e) {
             return response()->json(['type' => 'error', 'message' => $e->getMessage()], 400);
         }
     }
 
-  
+
     public function getStocksReport(Request $request){
         try {
             if (!$request->has('unit')) {
@@ -2283,14 +2335,33 @@ class GateIn2InventoryController extends Controller
                 if (isset($request->search)) {
                     $search = is_array($request->search) ? json_encode($request->search) : $request->search;
                     $searchData = json_decode($search);
-
                     if ($searchData) {
                         $data = collect($data)->filter(function ($item) use ($searchData) {
+                            $buyer= strtolower($item->buyer ?? '');
+                            $mill= strtolower($item->mill ?? '');
+                            $color= strtolower($item->color ?? '');
+                            $item_name= strtolower($item->item_name ?? '');
+                            $article= strtolower($item->article ?? '');
+
+                            $searchBuyer = isset($searchData->buyer) ? strtolower($searchData->buyer) : '';
+                            $searchMill = isset($searchData->mill) ? strtolower($searchData->mill) : '';
+                            $searchColor = isset($searchData->color) ? strtolower($searchData->color) : '';
+                            $searchItemName = isset($searchData->item_name) ? strtolower($searchData->item_name) : '';
+                            $searchArticle = isset($searchData->article) ? strtolower($searchData->article) : '';
+
+
                             return
-                                (!isset($searchData->buyer) || stripos($item->buyer, trim($searchData->buyer)) !== false) &&
-                                (!isset($searchData->mill) || stripos($item->sup_name, trim($searchData->mill)) !== false) &&
-                                (!isset($searchData->color) || stripos($item->color, trim($searchData->color)) !== false) &&
-                                (!isset($searchData->article) || stripos($item->art_name, trim($searchData->article)) !== false);
+                            (empty($searchBuyer) || strpos($buyer, $searchBuyer) !== false) &&
+                            (empty($searchMill) || strpos($mill, $searchMill) !== false) &&
+                            (empty($searchColor) || strpos($color, $searchColor) !== false) &&
+                            (empty($searchItemName) || strpos($item_name, $searchItemName) !== false) &&
+                            (empty($searchArticle) || strpos($article, $searchArticle) !== false);
+
+                                // (!isset($searchData->buyer) || stripos($item->buyer, trim($searchData->buyer)) !== false) &&
+                                // (!isset($searchData->mill) || stripos($item->sup_name, trim($searchData->mill)) !== false) &&
+                                // (!isset($searchData->color) || stripos($item->color, trim($searchData->color)) !== false) &&
+                                // (!isset($searchData->item_name) || stripos($item->item_name, trim($searchData->item_name)) !== false) &&
+                                // (!isset($searchData->article) || stripos($item->art_name, trim($searchData->article)) !== false);
                         })->toArray();
                     }
                 }
@@ -2455,14 +2526,40 @@ class GateIn2InventoryController extends Controller
                     if ($searchData) {
 
                         $data = collect($data)->filter(function ($item) use ($searchData) {
+                            $buyer= strtolower($item->buyer ?? '');
+                            $order_code= strtolower($item->order_code ?? '');
+                            $unit= strtolower($item->unit ?? '');
+                            $mill= strtolower($item->mill ?? '');
+                            $item_name= strtolower($item->item_name ?? '');
+                            $color= strtolower($item->color ?? '');
+                            $article= strtolower($item->article ?? '');
+
+                            $searchBuyer = isset($searchData->buyer) ? strtolower($searchData->buyer) : '';
+                            $searchOrderCode = isset($searchData->order_code) ? strtolower($searchData->order_code) : '';
+                            $searchUnit = isset($searchData->unit) ? strtolower($searchData->unit) : '';
+                            $searchMill = isset($searchData->mill) ? strtolower($searchData->mill) : '';
+                            $searchItemName = isset($searchData->item_name) ? strtolower($searchData->item_name) : '';
+                            $searchColor = isset($searchData->color) ? strtolower($searchData->color) : '';
+                            $searchArticle = isset($searchData->article) ? strtolower($searchData->article) : '';
+
+
+
                             return
-                                (!isset($searchData->buyer) || stripos($item->buyer, trim($searchData->buyer)) !== false) &&
-                                (!isset($searchData->order_code) || stripos($item->order_code, trim($searchData->order_code)) !== false) &&
-                                (!isset($searchData->unit) || stripos($item->unit, trim($searchData->unit)) !== false) &&
-                                (!isset($searchData->mill) || stripos($item->sup_name, trim($searchData->mill)) !== false) &&
-                                (!isset($searchData->item_name) || stripos($item->item_name, trim($searchData->item_name)) !== false) &&
-                                (!isset($searchData->color) || stripos($item->color, trim($searchData->color)) !== false) &&
-                                (!isset($searchData->article) || stripos($item->art_name, trim($searchData->article)) !== false);
+                            (empty($searchBuyer) || strpos($buyer, $searchBuyer) !== false) &&
+                            (empty($searchOrderCode) || strpos($order_code, $searchOrderCode) !== false) &&
+                            (empty($searchUnit) || strpos($unit, $searchUnit) !== false) &&
+                            (empty($searchMill) || strpos($mill, $searchMill) !== false) &&
+                            (empty($searchItemName) || strpos($item_name, $searchItemName) !== false) &&
+                            (empty($searchColor) || strpos($color, $searchColor) !== false) &&
+                            (empty($searchArticle) || strpos($article, $searchArticle) !== false);
+
+                                // (!isset($searchData->buyer) || stripos($item->buyer, trim($searchData->buyer)) !== false) &&
+                                // (!isset($searchData->order_code) || stripos($item->order_code, trim($searchData->order_code)) !== false) &&
+                                // (!isset($searchData->unit) || stripos($item->unit, trim($searchData->unit)) !== false) &&
+                                // (!isset($searchData->mill) || stripos($item->sup_name, trim($searchData->mill)) !== false) &&
+                                // (!isset($searchData->item_name) || stripos($item->item_name, trim($searchData->item_name)) !== false) &&
+                                // (!isset($searchData->color) || stripos($item->color, trim($searchData->color)) !== false) &&
+                                // (!isset($searchData->article) || stripos($item->art_name, trim($searchData->article)) !== false);
                         })->toArray();
 
                         if (!empty($searchData->description)) {

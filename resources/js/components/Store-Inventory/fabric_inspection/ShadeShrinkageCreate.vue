@@ -984,7 +984,7 @@
                     article_id: _arts,
                     // rolls: this.attributes.rolls,
                 }
-                console.log(params)
+                // console.log(params)
 
                 this.params = params;
             
@@ -1094,10 +1094,15 @@
             shrinkageGroupSummary: function() {
                 if (this.filteredInspectionDataWithPagination != undefined) {
                     let buyer = this.filteredInspectionDataWithPagination[0]?.b_id;
+                    // console.log(buyer);
                     let shrinkageGrps = [];
                     let shrinkageCounts = [];
                     let totalYds = [];
+                    let washTypes = []
                     this.filteredInspectionDataWithPagination.map((roll) => {
+                        if (!washTypes.includes(roll.wash_type)) {
+                            washTypes.push(roll.wash_type)
+                        }
                         if (!shrinkageGrps.includes(roll.shrinkage_group)) {
                             shrinkageGrps.push(roll.shrinkage_group)
                         }
@@ -1107,14 +1112,43 @@
                         totalYds[roll.shrinkage_group] = totalYds[roll.shrinkage_group] != undefined ? totalYds[roll.shrinkage_group] + parseFloat(roll.inv_yds) : parseFloat(roll.inv_yds);
                     });
 
+                    // console.log(washTypes[0], buyer);
                     let ssSummary = [];
 
+
                     if (this.shrinkage_group != undefined) {
-                        let x = this.shrinkage_group.filter((ss) => {
+
+                        let shrinkage_group = null;
+
+                        if (this.number_of_wash == 1) {
+                            shrinkage_group = this.shrinkage_group.filter(ss => {
+                                return ss.stage == 'one'
+                            })
+                        } else {
+                            shrinkage_group = this.shrinkage_group.filter(ss => {
+                                return ss.stage == 'many'
+                            })
+                        }
+                        // console.log(shrinkage_group)
+
+                        if (buyer == '68' && washTypes[0] == '1') {
+                            shrinkage_group = shrinkage_group.filter(ss => {
+                                return ss.buyer_id == '68'
+                            })
+                        } else {
+                            shrinkage_group = shrinkage_group.filter(ss => {
+                                return ss.buyer_id == '0'
+                            })
+                        }
+
+                        // console.log(shrinkage_group)
+
+                        let x = shrinkage_group.filter((ss) => {
+                            // console.log(ss);
                         
-                            for (let x = 0; x <= shrinkageGrps.length - 1; x++) {
-                                if (shrinkageGrps[x] != null) {
-                                    if (ss.group == shrinkageGrps[x] && ss.buyer_id == buyer) {
+                            for (let i = 0; i <= shrinkageGrps.length - 1; i++) {
+                                if (shrinkageGrps[i] != null) {
+                                    if (ss.group == shrinkageGrps[i]) {
                                         return true;
                                     }
                                 }

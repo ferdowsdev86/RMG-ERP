@@ -41,10 +41,24 @@ class ProfitLossReportController extends Controller
         $sub_unit_id        = isset($request->sub_unit_id) ? $request->sub_unit_id : null;
         $startDate          = $request->from_date;
         $endDate            = $request->to_date;
-        $revenue_coa_code   = [40101,40102,40103,40104,40105];
+                                $revenue_coa_code   = [40101,40102,40103,40104,40105,40106,40107,40108,40109,40110,40111];
         $cost_coa_code      = [5010101,5010104,5010105,5010106,5010107];
         $wash_unit_ids = [8,17];//8=CEW1,17=CEW2
 
+        $wash_revenue = [
+            '40105' => [
+                'Jan-25' => [
+                    '8' => 51835,
+                    '17' => 95817,
+                ]
+            ],
+            '40111' => [
+                'Jan-25' => [
+                    '8' => 103596,
+                    '17' => 69024,
+                ]
+            ],
+        ];
 
         $export_freight_insurance_charge_unit_ratio = [
             1=> 0.6,
@@ -277,20 +291,42 @@ class ProfitLossReportController extends Controller
         ->whereBetween('m.challan_date', [$startDate, $endDate])
         ->where('m.challan_type', '0')
         // ->where('x.shift_qty', '>', 0)
-        ->get()->groupBy('month_year')->map(function($m){
-            $total_value = $m->unique('invoice_no')->sum('total_invoice_value');
-            return [
-                'total_value' => $total_value,
-                'units' => $m->sortBy('hr_unit')->groupBy('hr_unit')->map(function($u) use ($total_value){
-                    $unit_value = $u->unique('invoice_no')->sum('total_invoice_value');
-                    return [
-                        'total_value' => $unit_value,
-                        'pct' => $unit_value/$total_value
-                    ];
-                })->all()
-            ];
-        })->all();
+        ->get()->groupBy('month_year')->map(function($m,$key){
+            if($key == 'Jan-25')
+            {
+                return [
+                    'total_value' => 10350666,
+                    'units' => [
+                        1 => [
+                            'total_value' => 3042260,
+                            'pct' => 0.2939192511863488
+                        ],
+                        2 => [
+                            'total_value' => 6332350,
+                            'pct' => 0.6117818892040377
+                        ],
+                        3 => [
+                            'total_value' => 976056,
+                            'pct' => 0.0942988596096135
+                        ],
+                    ]
+                ];
+            }else{
+                $total_value = $m->unique('invoice_no')->sum('total_invoice_value');
+                return [
+                    'total_value' => $total_value,
+                    'units' => $m->sortBy('hr_unit')->groupBy('hr_unit')->map(function($u) use ($total_value){
+                        $unit_value = $u->unique('invoice_no')->sum('total_invoice_value');
+                        return [
+                            'total_value' => $unit_value,
+                            'pct' => $unit_value/$total_value
+                        ];
+                    })->all()
+                ];
+            }
 
+        })->all();
+// dd( $other_charges_unit_ratio);
 
         // $other_charges_unit_ratio = DB::table('mbmcomm.export_master as e')
         // ->join('cm_file as f','e.file_id','f.id')
@@ -561,6 +597,7 @@ class ProfitLossReportController extends Controller
         $month_wise_total_earning = [];
         $month_wise_total_profit_loss = [];
         foreach ($months as $month) {
+            $dollar_rate = $request->currency == 'BDT' ? ($month_year_rates[date('M-Y',strtotime($month['start']))] ?? 0) : 1;
             foreach ($revenue_cost_ledgers as $ledger) {
                 $type = in_array($ledger->code,$revenue_coa_code) ? 'shipment_ledger_data' : 'cost_ledger_data';
                 if(!isset($data[$type]['ledgers'][$ledger->id]))
@@ -573,9 +610,28 @@ class ProfitLossReportController extends Controller
                         'total_amount' => 0,
                     ];
                 }
-                if($ledger->code == '40101')
+                if(in_array($ledger->code,['40105','40111']))
                 {
-                    $dollar_rate = $request->currency == 'BDT' ? ($month_year_rates[date('M-Y',strtotime($month['start']))] ?? 0) : 1;
+                    if($unit_id == -2)
+                    {
+                        if(isset($wash_revenue[$ledger->code][$month['month_year']]))
+                        {
+                            $amount = $sub_unit_id ? $wash_revenue[$ledger->code][$month['month_year']][$sub_unit_id] : collect($wash_revenue[$ledger->code][$month['month_year']])->sum();
+                            $amount = round($amount * $dollar_rate);
+                        }else{
+                            $amount = $revenue_cost_transactions[$ledger->id.'-'.$month['month_year']]->amount ?? 0;
+                            $amount = $month['rate'] > 0 ? round($amount/$month['rate']) : 0;
+                        }
+
+                    }else{
+                        $amount = $revenue_cost_transactions[$ledger->id.'-'.$month['month_year']]->amount ?? 0;
+                        $amount = $month['rate'] > 0 ? round($amount/$month['rate']) : 0;
+                    }
+
+
+                }elseif($ledger->code == '40101')
+                {
+
                     $amount = $unit_id == - 1 ? ($other_charges_unit_ratio[$month['month_year']]['total_value'] ?? 0) : ($other_charges_unit_ratio[$month['month_year']]['units'][$unit_id]['total_value'] ?? 0);
                     $amount = round($amount * $dollar_rate);
                     // dd($dollar_rate,$amount);

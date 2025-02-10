@@ -285,6 +285,22 @@
                                                     <!-- <small v-if="errors.assesment_value" class="text-danger">{{ errors.assesment_value[0] }}</small> -->
                                                 </div>
                                             </div>
+                                            <template v-if="chemicalBillOfEntry">
+                                                <div class="col-md-3">
+                                                    <div class="form-group m-0 has-float-label">
+                                                        <input type="text" id="exchange_rate" class="form-control text-right" v-model="fields.exchange_rate" autocomplete="off" />
+                                                        <label for="exchange_rate">Exchange Rate</label>
+                                                        <!-- <small v-if="errors.assesment_value" class="text-danger">{{ errors.assesment_value[0] }}</small> -->
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <div class="form-group m-0 has-float-label">
+                                                        <input type="text" id="other_cost" class="form-control text-right" v-model="fields.other_cost" autocomplete="off" />
+                                                        <label for="other_cost">Other Cost</label>
+                                                        <!-- <small v-if="errors.assesment_value" class="text-danger">{{ errors.assesment_value[0] }}</small> -->
+                                                    </div>
+                                                </div>
+                                            </template>
                                         </div>
                                     </div>
                                     <div class="container">
@@ -307,9 +323,17 @@
                                             </div>
                                         </div>
                                     </div>
+                                    <div class="container">
+
+                                        <template v-if="piNDutyInfo">
+                                            <div class="row mt-2 mb-2" style="border: 1px solid #efefef;" v-for="(pi, p) in piNDutyInfo" :key="p">
+                                                <ItemDutyTable :data="pi" :key="p" :index="p" />
+                                            </div>
+                                        </template>
+                                    </div>
                                 </div>
                                 <div class="modal-footer">
-                                    <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="billEntryModal = false">Close</button>
+                                    <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="billEntryModal = false; piNDutyInfo = null">Close</button>
                                     <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="save()" :disabled="btn_loader">
                                         <i class="fa fa-save" v-if="!btn_loader"></i>
                                         <i class="fa fa-spinner fa-spin" v-else></i>
@@ -410,6 +434,16 @@
                                                         <td><b>Assesment Value</b></td>
                                                         <td>{{ parseFloat(fields.assesment_value).toFixed(2) }}</td>
                                                     </tr>
+                                                    <template v-if="chemicalBillOfEntry">
+                                                        <tr>
+                                                            <td><b>Exchange Rate</b></td>
+                                                            <td>{{ parseFloat(fields.exchange_rate).toFixed(2) }}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><b>Other Cost</b></td>
+                                                            <td>{{ parseFloat(fields.other_cost).toFixed(2) }}</td>
+                                                        </tr>
+                                                    </template>
                                                 </tbody>
                                             </table>
                                         </div>
@@ -431,6 +465,9 @@
 </template>
 
 <script>
+    import { http } from '@/http';
+    import ItemDutyTable from './ItemDutyTable.vue';
+
     export default {
         name: "Bill_Of_Entry_List",
         data() {
@@ -599,6 +636,8 @@
                     duty_amount: "",
                     hs_code: "",
                     assesment_value: "",
+                    exchange_rate: "",
+                    other_cost: ""
                 },
                 file_no: "",
                 lc_no: "",
@@ -606,8 +645,12 @@
                 value: "",
                 errors: {},
                 editIndex: "",
+                chemicalBillOfEntry: false,
+                piNDutyInfo: null,
             };
         },
+
+        components: { ItemDutyTable },
 
         props: ["attributes"],
 
@@ -769,6 +812,19 @@
                 return item.sup_name?.toLowerCase().includes(this.filterSupplierNameInput.toLowerCase());
             },
             formData(item) {
+                this.chemicalBillOfEntry = false;
+                console.log(item);
+                if (item.is_chemical == '1') {
+                    this.chemicalBillOfEntry = true;
+
+                    http.get(`/commercial/import/bill-of-entry/${item.id}/get-pi-n-duty-info`)
+                        .then(res => {
+                            this.piNDutyInfo = res.data.data;
+                        })
+                        .catch(err => {
+                            console.log(err)
+                        })
+                }
                 (this.fields = {
                     id: "",
                     import_master_id: "",
@@ -782,6 +838,9 @@
                     duty_amount: "",
                     hs_code: "",
                     assesment_value: "",
+                    exchange_rate: "",
+                    other_cost: ""
+
                 }),
                     (this.errors = {});
                 this.file_no = item.file_no;
@@ -805,6 +864,8 @@
                             this.fields.duty_amount = data.duty_amount;
                             this.fields.hs_code = data.hs_code;
                             this.fields.assesment_value = data.assesment_value;
+                            this.fields.exchange_rate = data.exchange_rate;
+                            this.fields.other_cost = data.other_cost;
                         }
                     })
                     .catch((error) => {
@@ -828,6 +889,8 @@
                     duty_amount: "",
                     hs_code: "",
                     assesment_value: "",
+                    exchange_rate: "",
+                    other_cost: "",
                 }),
                     axios
                         .get(`/commercial/import/bill-of-entry/${item.id}/data`)
@@ -850,6 +913,8 @@
                                 this.fields.duty_amount = data.duty_amount;
                                 this.fields.hs_code = data.hs_code;
                                 this.fields.assesment_value = data.assesment_value;
+                                this.fields.exchange_rate = data.exchange_rate;
+                                this.fields.other_cost = data.other_cost;
                                 this.billEntryModalView = true;
                             } else {
                                 $.notify("No Data Found", "error");
@@ -863,6 +928,7 @@
             save() {
                 this.btn_loader = true;
                 try {
+                    this.fields.pi_n_duty_info = this.piNDutyInfo;
                     axios.post("/commercial/import/bill-of-entry/store", this.fields).then((response) => {
                         if (response.data.status === true) {
                             this.getListData();
@@ -872,6 +938,7 @@
                             this.errors = response.data.errors;
                         }
                         $.notify(response.data.message, response.data.status === true ? "success" : "error");
+                        this.piNDutyInfo = null;
                         this.btn_loader = false;
                     });
                 } catch (e) {

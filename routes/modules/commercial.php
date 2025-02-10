@@ -82,6 +82,8 @@ Route::group(['prefix' => 'commercial'], function () {
     Route::post('import/bill-of-entry/store', 'Commercial\Import\BillOfEntry\BillOfEntryController@store');
     Route::get('import/bill-of-entry/{import_id}/data', 'Commercial\Import\BillOfEntry\BillOfEntryController@import_bill_entry_data');
     Route::get('import/bill-of-entry-list', 'Commercial\Import\BillOfEntry\BillOfEntryController@dataTable');
+
+    Route::get('import/bill-of-entry/{import_id}/get-pi-n-duty-info', 'Commercial\Import\BillOfEntry\BillOfEntryController@getPiNDutyInfo');
 });
 
 /*----------- Import Data Entry Routes -------------------*/

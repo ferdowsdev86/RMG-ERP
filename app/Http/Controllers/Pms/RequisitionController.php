@@ -622,12 +622,10 @@ class RequisitionController extends Controller
         if($project)
         {
             $project_requisitions = Requisition::where('project_id',$project->id)->count();
-            $refNo = $prefix.str_replace(' ','_',$project->short_name).'-'.($project_requisitions > 0 ? ($project_requisitions+1) : 1);
+            $refNo = $prefix.str_replace(' ','_',$project->short_name).'-'.($project_requisitions > 0 ? ($project_requisitions+rand(11,99)) : 1);
         }else{
             $refNo = uniqueCode(16,$prefix,'pms.requisitions','id');
         }
-
-
         if(Requisition::where('reference_no',$refNo)->exists())
         {
             return $this->referenceNo($prefix,$project);
@@ -638,7 +636,7 @@ class RequisitionController extends Controller
 
     public function store(Request $request, $edit = false)
     {
-
+        // dd($request->all());
         if(!in_array($request->type,[1,2,3]))
         {
             $request->validate([

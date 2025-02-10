@@ -4223,6 +4223,11 @@ export default {
                     return acc;
                 }, { grandTotal: 0 });
 
+                 // Sort buyers by total value (descending order)
+                const sortedBuyers = Object.keys(dataByBuyer)
+                    .filter(buyer => buyer !== "grandTotal")
+                    .sort((a, b) => dataByBuyer[b].total - dataByBuyer[a].total);
+
                 // Extract month-wise totals
                 const monthWiseTotals = monthYears.reduce((acc, month) => {
                     acc[month] = buyers.reduce((sum, buyer) => sum + (dataByBuyer[buyer]?.months[month] || 0), 0);
@@ -4235,7 +4240,7 @@ export default {
                 );
 
                 return {
-                    buyers,
+                    buyers:sortedBuyers,
                     month_years: monthYears,
                     month_wise_value: monthWiseTotals,
                     buyer_month_wise_Data: buyerMonthWiseData,

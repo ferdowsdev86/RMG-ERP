@@ -128,13 +128,21 @@
         <th width="10">Price</th>
         --}}
         <th style="font-weight: bold; font-size: 11px; border: 1px solid black; text-align: center;" width="15">
+            Required qty <br/>
+            (in Cone)
+        </th>
+        <th style="font-weight: bold; font-size: 11px; border: 1px solid black; text-align: center;" width="15">
             Booking qty <br/>
+            (in Cone)
+        </th>
+        <th style="font-weight: bold; font-size: 11px; border: 1px solid black; text-align: center;" width="15">
+            Stock qty <br/>
             (in Cone)
         </th>
         <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="12">Garment qty</th>
         <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">Trade Term</th>
     </tr>
-
+    @php $totalRequired = 0;$totalStock = 0; @endphp
     @if(count($getDetails) > 0)
         @foreach ($getDetails as $items)
             @foreach ($items as $colorWise)
@@ -181,7 +189,13 @@
                             {{--
                             <td>{{ $details->price??0 }}</td>
                             --}}
+                            <td style="font-size: 11px; border: 1px solid black;">{{ $details->req_qty??0 }}</td>
                             <td style="font-size: 11px; border: 1px solid black;">{{ $details->qty??0 }}</td>
+                            <td style="font-size: 11px; border: 1px solid black;">{{ $details->stock_booking_qty??0 }}</td>
+                            @php
+                            $totalRequired += $details->req_qty??0;
+                            $totalStock += $details->stock_booking_qty??0;
+                            @endphp
                             <td style="font-size: 11px; border: 1px solid black;">{{ $details->garment_qty??0 }}</td>
                             <td style="font-size: 11px; border: 1px solid black;">{{ $booking->bom_term??'' }}</td>
                         </tr>
@@ -200,7 +214,9 @@
             <td colspan="13" class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;"><b>Total</b>
             </td>
         @endif
+        <td style="font-size: 11px; border: 1px solid black;">{{ $totalRequired }}</td>
         <td style="font-size: 11px; border: 1px solid black;">{{ $total_booking_qty_master }}</td>
+        <td style="font-size: 11px; border: 1px solid black;">{{ $totalStock }}</td>
         <td style="font-size: 11px; border: 1px solid black;"></td>
         <td style="font-size: 11px; border: 1px solid black;"></td>
 

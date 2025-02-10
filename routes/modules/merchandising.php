@@ -477,9 +477,14 @@ Route::group(['prefix' => 'merch/setup', 'namespace' => 'Merch\Setup'], function
 
 
     //Materials item
-    Route::get('item', 'MaterialController@itemForm');
+    Route::get('item', 'MaterialController@itemForm'); ///New Vue file converts
+    Route::get('item-old', 'MaterialController@itemFormOld');
     Route::get('item_data', 'MaterialController@itemData');
+    Route::get('itemsDatas', 'MaterialController@itemsData'); ///New Vue file converts
+    Route::get('items-index', 'MaterialController@indexItems');
+
     Route::post('item_store', 'MaterialController@itemStore');
+    Route::post('item-store-new', 'MaterialController@itemStoreNew');  ///New Vue file converts
     Route::post('item_store_ajax', 'MaterialController@itemStoreAjax');
     Route::post('main_category_store', 'MaterialController@mainCategoryStore');
     Route::get('main_category_delete/{mcat_id}', 'MaterialController@mainCategoryDelete');
@@ -899,6 +904,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('order-booking', 'OrderBookingController');
     Route::get('order-booking-get-item', 'OrderBookingController@getItem');
     Route::post('thread-stock-data', 'OrderBookingController@threadStockData');
+    Route::post('thread-all-stock-data', 'OrderBookingController@threadAllStockData');
     Route::post('thread-library-data', 'OrderBookingController@fetchThreadLibraryData');
     Route::get('thread-tex-data/{id}', 'OrderBookingController@fetchThreadTexData');
     Route::post('selected-order-item-booking', 'OrderBookingController@seletedItem');

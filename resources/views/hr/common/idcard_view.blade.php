@@ -395,14 +395,14 @@
             <tr>
                 <td style="padding-left:5px; padding-top:10px;">
                     <strong style="display:block;font-size: 10px;"> &nbsp; </strong>
-                    <strong style="display:block;font-size: 11px; text-align: center;">
+                    <strong style="display:block;font-size: 10px; text-align: center;">
                         কারখানা/প্রতিষ্ঠানের ঠিকানাঃ <br>  
                         @if($associate->hr_unit_address_bn)
                         {!!$associate->hr_unit_address_bn!!}
                         @endif
                     </strong>
                     <br>
-                    <strong style="display:block;font-size: 11px; text-align: center;">
+                    <strong style="display:block;font-size: 10px; text-align: center;">
                         টেলিফোন নং: {{$associate->hr_unit_telephone??''}}
                     </strong>
                     <!-- <strong style="display:block;font-size:9px;text-align: center;">প্রদানের তারিখ: 

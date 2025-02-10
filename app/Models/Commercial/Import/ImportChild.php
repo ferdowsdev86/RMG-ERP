@@ -20,4 +20,9 @@ class ImportChild extends Model
     {
         return $this->belongsTo(CmPiMaster::class, 'cm_pi_master_id', 'id')->select(['id', 'mr_buyer_b_id']);
     }
+
+    public function import_child_pi()
+    {
+        return $this->hasMany(ImportChildPi::class,'import_child_id','id');
+    }
 }

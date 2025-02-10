@@ -30,7 +30,7 @@ class MaterialController extends Controller
         return view('merch.setup.colors');
     }
 
-    public function itemForm()
+    public function itemFormOld()
     {
         $groups = AccountGroup::where('code', 10201)->get();
         $categoryList = MainCategory::get();
@@ -51,6 +51,189 @@ class MaterialController extends Controller
         $accounts = chartOfAccountsOptions(!$groups->isEmpty() ? $groups : [], 0, 2, getAllGroupAndLedgers());
 
         return view('merch.setup.item', compact('categoryList', 'cat_list', 'itemList', 'uom', 'buyerList', 'accounts'));
+    }
+    public function itemForm()
+    {
+        return view('merch.setup.items');
+    }
+
+    public function indexItems(){
+        $data['groups'] = AccountGroup::where('code', 10201)->get();
+        $data['categoryList'] = MainCategory::get();
+        $data['cat_list'] = MainCategory::pluck('mcat_name', 'mcat_id');
+        // where('status',1)->
+        $data['subCategoryList'] = SubCategory::where('status',1)->orderBy('subcat_index', 'asc')->get()->groupBy('mcat_id')->all();
+        $data['itemList'] = DB::table('mr_cat_item AS mi')
+            ->select([
+                'mi.*',
+                'mc.*',
+                'msub.msubcat_id as mr_material_sub_cat_id',
+                'msub.msubcat_name'
+            ])
+            ->leftJoin('mr_material_category AS mc', 'mc.mcat_id', 'mi.mcat_id')
+            ->leftJoin('mr_material_sub_cat AS msub', 'msub.msubcat_id', 'mi.mr_material_sub_cat_id')
+            ->get();
+
+        $data['uom'] = DB::table('uom')->get();
+        $data['dependsOn'] = [
+                                [
+                                    'id' => 1,
+                                    'name' => 'Color',
+                                ],
+                                [
+                                    'id' => 2,
+                                    'name' => 'Size',
+                                ],
+                                [
+                                    'id' => 3,
+                                    'name' => 'Size & Color',
+                                ],
+                                [
+                                    'id' => 4,
+                                    'name' => 'Country',
+                                ],
+                                [
+                                    'id' => 5,
+                                    'name' => 'PO',
+                                ],
+                                [
+                                    'id' => 6,
+                                    'name' => 'Waist Wise',
+                                ],
+                                [
+                                    'id' => 0,
+                                    'name' => 'None',
+                                ],
+                            ];
+
+        $data['buyerList'] = Buyer::pluck("b_name", "b_id");
+
+        return response()->json($data);
+    }
+    public function itemsData(Request $request)
+    {
+
+        $query = DB::table('mr_cat_item AS mi')
+            ->select([
+                'mi.*',
+                'mc.*',
+                'mi.id',
+                'msub.msubcat_id as mr_material_sub_cat_id',
+                'msub.msubcat_name',
+                // 'uom.measurement_name',
+                DB::raw("
+                        CASE
+                            WHEN mi.dependent_on = 1 THEN 'Color'
+                            WHEN mi.dependent_on = 2 THEN 'Size'
+                            WHEN mi.dependent_on = 3 THEN 'Color & Size'
+                            WHEN mi.dependent_on = 4 THEN 'Country'
+                            WHEN mi.dependent_on = 5 THEN 'PO'
+                            WHEN mi.dependent_on = 6 THEN 'Waist Wise'
+                            ELSE 'None'
+                        END as dependent
+                    ")
+            ])
+            ->leftJoin('mr_material_category AS mc', 'mc.mcat_id', 'mi.mcat_id')
+            ->leftJoin('mr_material_sub_cat AS msub', 'msub.msubcat_id', 'mi.mr_material_sub_cat_id')
+            // ->leftJoin('mr_cat_item_uom AS iu', 'iu.mr_cat_item_id', 'mi.id')
+            // ->leftJoin('uom', 'iu.uom_id', '=', 'uom.id')
+
+
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $searchValue = "%{$request->search}%";
+                $q->where(function ($q) use ($searchValue) {
+                    $q->where('mi.item_name', 'like', $searchValue)
+                        ->orWhere('mc.mcat_name', 'like', $searchValue)
+                        ->orWhere('msub.msubcat_name', 'like', $searchValue);
+                        // ->orWhere('ma.art_name', 'like', $searchValue);
+                });
+            })
+
+            // Order functionality (if provided)
+            ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+                $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+            })
+
+            // Default ordering by 'id' descending
+            ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) {
+                $q->orderByDesc('mi.id');
+            });
+
+
+            if ($request->per_page == 'All' && $query->count() > 0) {
+                $per_page = $query->count();
+            } else if ($request->per_page == 'All' && $query->count() == 0) {
+                $per_page = 1;
+            } else {
+                $per_page = $request->per_page;
+            }
+
+            $uoms = DB::table('mr_cat_item_uom as item')
+            ->select('measurement_name', 'mr_cat_item_id')
+            ->leftJoin('uom', 'item.uom_id', '=', 'uom.id')
+            ->groupBy('mr_cat_item_id')
+            ->get()->keyby('mr_cat_item_id');
+
+            $results = $query->paginate($per_page);
+            $results->getCollection()->transform(function ($q) use ($uoms) {
+                $q->uom = isset($uoms[$q->id]) ?  $uoms[$q->id]->measurement_name : '';
+                return $q;
+            });
+
+
+            return new QueryBuilderBaseDataTableCollection($results);
+
+        // $query = DB::table("mr_material_color as mmc")
+        //     ->select(
+        //         "mmc.clr_name",
+        //         "mmc.clr_code",
+        //         "mmc.clr_addt_name",
+        //         "mmc.tape_clr_id",
+        //         "mmc.article",
+        //         "mmc.clr_id as id",
+        //         "mtc.tape_color",
+        //         "ma.art_name",
+        //         "mmca.*"
+        //     )
+        //     ->leftJoin('mr_tape_color as mtc', 'mmc.tape_clr_id', 'mtc.id')
+        //     ->leftJoin('mr_article as ma', 'mmc.article', 'ma.id')
+        //     ->leftJoin('mr_mat_color_attach as mmca', 'mmc.clr_id', 'mmca.clr_id')
+
+        //     // Search functionality
+        //     ->when($request->filled('search'), function ($q) use ($request) {
+        //         $searchValue = "%{$request->search}%";
+        //         $q->where(function ($q) use ($searchValue) {
+        //             $q->where('mmc.clr_name', 'like', $searchValue)
+        //                 ->orWhere('mmc.clr_code', 'like', $searchValue)
+        //                 ->orWhere('mmc.clr_addt_name', 'like', $searchValue)
+        //                 ->orWhere('mtc.tape_color', 'like', $searchValue)
+        //                 ->orWhere('ma.art_name', 'like', $searchValue);
+        //         });
+        //     })
+
+        //     // Order functionality (if provided)
+        //     ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+        //         $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+        //     })
+
+        //     // Default ordering by 'id' descending
+        //     ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) {
+        //         $q->orderByDesc('mmc.clr_id');
+        //     });
+
+
+        // if ($request->per_page == 'All' && $query->count() > 0) {
+        //     $per_page = $query->count();
+        // } else if ($request->per_page == 'All' && $query->count() == 0) {
+        //     $per_page = 1;
+        // } else {
+        //     $per_page = $request->per_page;
+        // }
+
+        // $results = $query->paginate($per_page);
+
+
+        // return new QueryBuilderBaseDataTableCollection($results);
     }
 
     public function itemData(Request $request)
@@ -146,6 +329,90 @@ class MaterialController extends Controller
         }
         //dd($data);
         return $data;
+    }
+
+    public function itemStoreNew(Request $request)
+    {
+
+        $status = 'error';
+        try {
+            $validator = Validator::make($request->all(), [
+                'mcat_id' => 'required',
+                'msubcat_id' => 'required',
+                'item_name' => 'required',
+                'uom' => 'required',
+                'dependent_on' => 'required',
+                'inventory_account_id' => 'required',
+                'cogs_account_id' => 'required',
+                'debit_account' => 'required',
+            ]);
+
+            DB::beginTransaction();
+
+            if($request->id) { // Update the data in the database
+                McatItem::where('id', $request->id)->update([
+                    'mcat_id' => $request->mcat_id,
+                    'mr_material_sub_cat_id' => $request->msubcat_id,
+                    'item_name' => $this->quoteReplaceHtmlEntry($request->item_name),
+                    //'item_code'    => $item_code,
+                    'description' => $request->description,
+                    'dependent_on' => $request->depends,
+                    'inventory_account_id' => $request->inventory_account_id,
+                    'cogs_account_id' => $request->cogs_account_id,
+                    'debit_account' => $request->debit_account,
+                ]);
+                CatItemUom::where('mr_cat_item_id', $request->id)->update([
+                    'uom_id' => $request->uom,
+                ]);
+
+                if (Cache::has('item_category_by_id')) {
+                    Cache::forget('item_category_by_id');
+                }
+                Cache::forget('item_by_id');
+                $this->logFileWrite("Material Category Item Saved", $request->id);
+                $statusCode = 200;
+            }else {
+
+                McatItem::insert([
+                    'mcat_id' => $request->mcat_id,
+                    'mr_material_sub_cat_id' => $request->msubcat_id,
+                    'item_name' => $this->quoteReplaceHtmlEntry($request->item_name),
+                    //'item_code'    => $item_code,
+                    'description' => $request->description,
+                    'dependent_on' => $request->depends,
+                    'inventory_account_id' => $request->inventory_account_id,
+                    'cogs_account_id' => $request->cogs_account_id,
+                    'debit_account' => $request->debit_account,
+                ]);
+
+                $id = DB::getPdo()->lastInsertId();
+                McatItem::where('id', $id)->update([
+                    'tab_index' => $id
+                ]);
+
+                $CatItemUom = new CatItemUom;
+                $CatItemUom->mr_cat_item_id = $id;
+                $CatItemUom->uom_id = $request->uom;
+                $CatItemUom->save();
+
+                if (Cache::has('item_category_by_id')) {
+                    Cache::forget('item_category_by_id');
+                }
+                Cache::forget('item_by_id');
+
+                $this->logFileWrite("Material Category Item Saved", $id);
+                $statusCode = 201;
+            }
+            DB::commit();
+            $status = 'success';
+            $message = 'Data saved successfully';
+        } catch (\Exception $e) {
+            $status = 'error';
+            $statusCode = 400;
+            $message = $e->getMessage();
+        }
+
+        return response()->json(['status' => $status, 'message' => $message], $statusCode);
     }
 
     public function itemStore(Request $request)

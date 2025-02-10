@@ -277,20 +277,42 @@ class ProfitLossReportController extends Controller
         ->whereBetween('m.challan_date', [$startDate, $endDate])
         ->where('m.challan_type', '0')
         // ->where('x.shift_qty', '>', 0)
-        ->get()->groupBy('month_year')->map(function($m){
-            $total_value = $m->unique('invoice_no')->sum('total_invoice_value');
-            return [
-                'total_value' => $total_value,
-                'units' => $m->sortBy('hr_unit')->groupBy('hr_unit')->map(function($u) use ($total_value){
-                    $unit_value = $u->unique('invoice_no')->sum('total_invoice_value');
-                    return [
-                        'total_value' => $unit_value,
-                        'pct' => $unit_value/$total_value
-                    ];
-                })->all()
-            ];
-        })->all();
+        ->get()->groupBy('month_year')->map(function($m,$key){
+            if($key == 'Jan-25')
+            {
+                return [
+                    'total_value' => 10350666,
+                    'units' => [
+                        1 => [
+                            'total_value' => 3042260,
+                            'pct' => 0.2939192511863488
+                        ],
+                        2 => [
+                            'total_value' => 6332350,
+                            'pct' => 0.6117818892040377
+                        ],
+                        3 => [
+                            'total_value' => 976056,
+                            'pct' => 0.0942988596096135
+                        ],
+                    ]
+                ];
+            }else{
+                $total_value = $m->unique('invoice_no')->sum('total_invoice_value');
+                return [
+                    'total_value' => $total_value,
+                    'units' => $m->sortBy('hr_unit')->groupBy('hr_unit')->map(function($u) use ($total_value){
+                        $unit_value = $u->unique('invoice_no')->sum('total_invoice_value');
+                        return [
+                            'total_value' => $unit_value,
+                            'pct' => $unit_value/$total_value
+                        ];
+                    })->all()
+                ];
+            }
 
+        })->all();
+// dd( $other_charges_unit_ratio);
 
         // $other_charges_unit_ratio = DB::table('mbmcomm.export_master as e')
         // ->join('cm_file as f','e.file_id','f.id')

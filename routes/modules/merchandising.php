@@ -899,6 +899,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('order-booking', 'OrderBookingController');
     Route::get('order-booking-get-item', 'OrderBookingController@getItem');
     Route::post('thread-stock-data', 'OrderBookingController@threadStockData');
+    Route::post('thread-all-stock-data', 'OrderBookingController@threadAllStockData');
     Route::post('thread-library-data', 'OrderBookingController@fetchThreadLibraryData');
     Route::get('thread-tex-data/{id}', 'OrderBookingController@fetchThreadTexData');
     Route::post('selected-order-item-booking', 'OrderBookingController@seletedItem');

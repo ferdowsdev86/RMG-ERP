@@ -298,6 +298,7 @@ class OrderBookingController extends Controller
                                                             'brand' => $value['brand'],
                                                             'size_length' => $value['length'],
                                                             'qty' => $value['req_qty'],
+                                                            'req_qty' => $value['booking_req_qty'],
                                                             'garment_qty' => $po['qty'],
                                                             'price' => $value['price'],
                                                             'remarks' => $shade['remarks'],
@@ -1965,7 +1966,7 @@ class OrderBookingController extends Controller
             $previous_value      =  collect($regularPi)->merge($revisionPi)->merge($booking_items)->groupBy('group_key')->map(function($q){
                 return collect($q)->sum('value');
             });
-            // liability qty 
+            // liability qty
             $mainFabOrderIds = collect($itemDetails)->whereIn('item_sub_category_name', ['Main Fabric', ['Shell Fabric']])->pluck('order_id')->unique();
             $ordLiabilityQty = [];
             if(count($mainFabOrderIds) > 0){
@@ -2114,7 +2115,7 @@ class OrderBookingController extends Controller
                         $tex_type = $b->thread_brand == "D-CORE" ? 'D-CORE' : 'Thread';
                         $getTexCount = DB::table('mr_tex_count')
                             ->select('id', 'supplier_id', 'b_id','tex_name', 'length', 'price', 'tex_type', DB::raw("'' as brand"),
-                                DB::raw("'' as unit_consumption"), DB::raw("'0' as req_qty"), DB::raw("'0' as booking_qty"),
+                                DB::raw("'' as unit_consumption"), DB::raw("'0' as req_qty"), DB::raw("'0' as booking_qty"),DB::raw("'0' as booking_req_qty"),
                                 DB::raw("'0' as booking_price"), DB::raw("'' as price_difference"), DB::raw("'0' as total_value"),DB::raw("null as stock_data"),
                                 DB::raw("'0' as stock_qty"),DB::raw("'0' as stock_booking_qty"))
                             ->where('tex_type', $tex_type)
@@ -2410,6 +2411,7 @@ class OrderBookingController extends Controller
                                                                     $t_e_x->req_qty = round($bk_qty);
                                                                 }
                                                             }
+                                                            $t_e_x->booking_req_qty = $t_e_x->req_qty;
                                                             // dd($qty,$q->unit_consumption,$q->length,$bk_qty,$q->req_qty);
                                                             $t_e_x->total_value = number_format(($t_e_x->req_qty > 0 ? $t_e_x->req_qty : 0) * ($t_e_x->price > 0 ? $t_e_x->price : 0), 2, '.', '');
                                                             $s_Tex[] = $t_e_x;
@@ -2492,6 +2494,7 @@ class OrderBookingController extends Controller
                                                                     $t_e_x->req_qty = round($bk_qty);
                                                                 }
                                                             }
+                                                            $t_e_x->booking_req_qty = $t_e_x->req_qty;
                                                             $t_e_x->total_value = number_format(($t_e_x->req_qty > 0 ? $t_e_x->req_qty : 0) * ($t_e_x->price > 0 ? $t_e_x->price : 0), 2, '.', '');
                                                             $s_Tex[] = $t_e_x;
                                                         }
@@ -2562,6 +2565,7 @@ class OrderBookingController extends Controller
                                                                 }
 
                                                             }
+                                                            $t_e_x->booking_req_qty = $t_e_x->req_qty;
                                                             // dd($qty,$q->unit_consumption,$q->length,$bk_qty,$q->req_qty);
                                                             $t_e_x->total_value = number_format(($t_e_x->req_qty > 0 ? $t_e_x->req_qty : 0) * ($t_e_x->price > 0 ? $t_e_x->price : 0), 2, '.', '');
                                                             $s_Tex[] = $t_e_x;
@@ -2632,6 +2636,7 @@ class OrderBookingController extends Controller
                                                                     $t_e_x->req_qty = round($bk_qty);
                                                                 }
                                                             }
+                                                            $t_e_x->booking_req_qty = $t_e_x->req_qty;
                                                             $t_e_x->total_value = number_format(($t_e_x->req_qty > 0 ? $t_e_x->req_qty : 0) * ($t_e_x->price > 0 ? $t_e_x->price : 0), 2, '.', '');
                                                             $s_Tex[] = $t_e_x;
                                                         }
@@ -2673,6 +2678,7 @@ class OrderBookingController extends Controller
                                             'remarks' => '',
                                             'unit_consumption' => '',
                                             'req_qty' => '',
+                                            'booking_req_qty' => '',
                                             'price' => '',
                                             'total_value' => 0,
                                             'stock_data' => [],
@@ -2687,6 +2693,7 @@ class OrderBookingController extends Controller
                                             'remarks' => '',
                                             'unit_consumption' => '',
                                             'req_qty' => '',
+                                            'booking_req_qty' => '',
                                             'price' => '',
                                             'total_value' => 0,
                                             'stock_data' => [],
@@ -6613,9 +6620,11 @@ class OrderBookingController extends Controller
     {
         $stockData = DB::table('mbm_store_inventory.st_stocks as ss')
         ->join('mr_order_entry as o','ss.order_id','o.order_id')
+        ->join('mr_supplier_shades as s','ss.shade_id','s.id')
         ->where([
             'ss.unit_id' => $request->unit_id,
             'o.mr_buyer_b_id' => $request->buyer_id,
+            's.supplier_id' => $request->booking_supplier_id,
             // 'ss.clr_id' => $request->clr_id,
             'ss.shade_id' => $request->shade_id,
             'ss.tex_id' => $request->tex_id,
@@ -6631,5 +6640,23 @@ class OrderBookingController extends Controller
             'stock_qty' => $stockData->sum('stock') ?? 0,
         ];
         return response()->json($data);
+    }
+
+    public function threadAllStockData(Request $request)
+    {
+        $stockData = DB::table('mbm_store_inventory.st_stocks as ss')
+        ->join('mr_order_entry as o','ss.order_id','o.order_id')
+        ->join('mr_supplier_shades as s','ss.shade_id','s.id')
+        ->where([
+            'ss.unit_id' => $request->unit_id,
+            'o.mr_buyer_b_id' => $request->buyer_id,
+            's.supplier_id' => $request->booking_supplier_id,
+        ])
+        ->where('ss.stock','>',0)
+        ->selectRaw("ss.shade_id,ss.tex_id,ss.thread_brand,ss.stock,CONCAT_WS('_',ss.shade_id,ss.tex_id,ss.thread_brand) as gkey")
+        ->get()->groupBy('gkey')->map(function($q){
+            return $q->sum('stock');
+        })->all();
+        return response()->json($stockData);
     }
 }

@@ -262,11 +262,12 @@
                                                                                 </td>
                                                                                 <td class="text-right"
                                                                                     :class="t.booking_req_qty ? 'table-warning' : 'table-danger'">
-                                                                                    <input type="text"
+                                                                                    <!-- <input type="text"
                                                                                         :id="`booking_req_qty-${sIndx+tIndx}`"
                                                                                         v-model="t.booking_req_qty"
-                                                                                        @input="coneConsumption(singleBom,t,d.qty)"
-                                                                                        class="form-control text-right bg-white">
+                                                                                        @input="coneConsumption(singleBom,t,d.qty)" readonly
+                                                                                        class="form-control text-right bg-white"> -->
+                                                                                        {{ t.booking_req_qty }}
                                                                                 </td>
                                                                                 <td class="text-right"
                                                                                     :class="t.req_qty ? 'table-warning' : 'table-danger'">

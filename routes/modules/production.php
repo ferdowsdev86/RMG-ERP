@@ -80,6 +80,7 @@ Route::group(['prefix' => 'production'], function () {
         Route::post('receive-list-acknowledge', 'ChallanReceiveController@store');
         Route::post('get-new-challan-no', 'ChallanController@getChallanNo');
         Route::get('dispatch/{id}', 'ChallanController@challanDispatch');
+
         Route::get('wash-transfer-po-list/{unit_id}', 'ChallanController@wash_trasnsfer_po_list');
         Route::resource('list', ChallanController::class);
         Route::get('challan_list','ChallanController@dataTable');

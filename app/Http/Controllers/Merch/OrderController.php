@@ -3453,6 +3453,7 @@ class OrderController extends Controller
                 return $q;
             });
             $po_ids = collect($getPo)->pluck('po_id');
+
             $color_ids = [];
             if(count($po_ids) == 0){
                 $getColorIds = [];
@@ -3463,15 +3464,17 @@ class OrderController extends Controller
                         ->where('b.mr_order_bom_costing_booking_id', $bomId)
                         ->pluck('clr_id');
                 }
+
                 if(count($otherLiability) > 0){
                     foreach ($otherLiability as $key => $value) {
                         $metaData = json_decode($value->meta_data);
                         $clrId = collect($metaData)->pluck('clr_id')->unique();
                         if(count($clrId) > 0){
-                            $getColorIds = collect($getColorIds)->merge($clrId);
+                            $getColorIds = collect($getColorIds)->merge($clrId)->filter();
                         }
                     }
                 }
+                
                 if(count($getColorIds) > 0){
                     foreach (collect($getColorIds)->unique()->all() as $key => $clr) {
                         $color_ids[] = [

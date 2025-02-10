@@ -1965,7 +1965,16 @@ class OrderBookingController extends Controller
             $previous_value      =  collect($regularPi)->merge($revisionPi)->merge($booking_items)->groupBy('group_key')->map(function($q){
                 return collect($q)->sum('value');
             });
-
+            // liability qty 
+            $mainFabOrderIds = collect($itemDetails)->whereIn('item_sub_category_name', ['Main Fabric', ['Shell Fabric']])->pluck('order_id')->unique();
+            $ordLiabilityQty = [];
+            if(count($mainFabOrderIds) > 0){
+                $ordLiabilityQty = DB::table('mr_order_ref_liability')
+                    ->select('order_id', DB::raw('SUM(qty) as liability_qty'))
+                    ->whereIn('order_id', $mainFabOrderIds)
+                    ->groupBy('order_id')
+                    ->pluck('liability_qty', 'order_id');
+            }
 
             $getItemNames = collect($itemDetails)->pluck('item_name')->unique()->toArray();
             $getOrderIds = collect($itemDetails)->pluck('order_id')->unique();
@@ -2084,7 +2093,7 @@ class OrderBookingController extends Controller
             // });
 
             $data = collect($itemDetails)->groupBy('id', true)
-                ->map(function ($s,$skey) use ($previous_value,$purchaseOrder, $poSizes, $getSize, $getColor, $size_measurements, $booking_supplier_id, $booking_buyer_id,
+                ->map(function ($s,$skey) use ($previous_value, $ordLiabilityQty,$purchaseOrder, $poSizes, $getSize, $getColor, $size_measurements, $booking_supplier_id, $booking_buyer_id,
                 $bookCategory, $styleColor, $byrItems, $common_shades_library, $additional_shades_library, $color_shades_texes, $color_shades, $getBooking,
                 $libraryType,$request,&$clr_addt_name_missing,&$clr_addt_name_missing_order) {
                     $b = (object)[];
@@ -2136,7 +2145,7 @@ class OrderBookingController extends Controller
                     unset($b->item_group);
                     // $b->details = $s;
 
-                    $b->orderDetails = collect($s)->map(function ($bd) use ($poSizes, $purchaseOrder, $getSize, $getColor, $getTexCount, $size_measurements, $b, $booking_supplier_id,
+                    $b->orderDetails = collect($s)->map(function ($bd) use ($previous_value, $ordLiabilityQty, $poSizes, $purchaseOrder, $getSize, $getColor, $getTexCount, $size_measurements, $b, $booking_supplier_id,
                     $booking_buyer_id, $bookCategory, $styleColor, $byrItems, $common_shades_library, $additional_shades_library, $color_shades_texes, $color_shades,
                     $getBooking,$libraryType,$request,&$clr_addt_name_missing,&$clr_addt_name_missing_order) {
 
@@ -2145,6 +2154,7 @@ class OrderBookingController extends Controller
                         }*/
                         // $mr_costing_booking = MrBooking::where(['mr_order_bom_costing_booking_id' => $bd->id, 'booking_status' => 3]);
                         $bd->previous_booking_value = $previous_value[$bd->id.'_'.$bd->order_id.'_'.$bd->booking_type.'_'.$bd->mr_cat_item_id] ?? 0;
+                        $bd->liability_qty = $ordLiabilityQty[$bd->order_id] ?? 0;
 
                         $mr_costing_booking = $getBooking[$bd->id]??collect([]);
                         if (in_array($bd->item_name, ['Thread', 'D-CORE'])) {
@@ -3606,6 +3616,18 @@ class OrderBookingController extends Controller
             $total_booking_value = 0.00;
             foreach ($request->data as $bookData) {
                 foreach ($bookData['orderDetails'] as $details) {
+                    if(isset($details['orderBom']['item_sub_category_name']) && in_array($details['orderBom']['item_sub_category_name'], ['Main Fabric', 'Shell Fabric']) && (int)$details['orderBom']['liability_qty'] > 0){
+                        if($details['orderBom']['depends_on'] == 0){
+                            $gmtQty = $details['orderBom']['gmt_qty'];
+                        }else{
+                            $gmtQty = $details['orderBom']['garments_qty'];
+                        }
+                        $checkLib = ($gmtQty - (int)$details['orderBom']['liability_qty']);
+                        if($checkLib < $details['total_garments']){
+                            $result['message'] = 'The quantity of Booking Quantity cannot exceed the order quantity.';
+                            return $result;
+                        }
+                    }
                     $total_booking_require_qty += $details['orderBom']['total_booking_require_qty'] ?? 0;
                     $total_booking_qty += $details['orderBom']['booking_qty'] ?? 0;
                     $total_booking_value += $details['orderBom']['total_booking_value'] ?? 0;

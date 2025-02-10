@@ -1,4 +1,4 @@
-@php $i =1;   $totalBooking = 0; @endphp
+@php $i =1;   $totalRequired = 0;$totalBooking = 0;$totalStock = 0; @endphp
 @if ($buyer_id == 68)
     @if(count($getDetails) > 0)
         @foreach ($getDetails as $items )
@@ -6,7 +6,9 @@
                 @foreach($colorWise->colors as $colors)
                     @foreach ($colors->shades as $details)
                         @php
-                            $totalBooking += $details->qty
+                            $totalRequired += $details->req_qty ?? 0;
+                            $totalBooking += $details->qty ?? 0;
+                            $totalStock += $details->stock_booking_qty ?? 0;
                         @endphp
                     @endforeach
                 @endforeach
@@ -57,7 +59,9 @@
                 <th width="5%">Remarks</th>
                 <th width="5%">Thread Brand</th>
                 <th width="10%">Tex</th>
+                <th width="5%">Required qty</th>
                 <th width="5%">Booking qty</th>
+                <th width="5%">Stock qty</th>
                 <th width="5%">UOM</th>
                 {{-- <th width="10">Price</th> --}}
                 {{-- <th width="5%">Consumption</th> --}}
@@ -107,7 +111,9 @@
                                     </td>
                                     {{-- <td>{{ $details->unit_consumption??0 }}</td> --}}
                                     {{-- <td>{{ $details->price??0 }}</td>                   --}}
+                                    <td>{{ $details->req_qty??0 }}</td>
                                     <td>{{ $details->qty??0 }}</td>
+                                    <td>{{ $details->stock_booking_qty??0 }}</td>
                                     @if ($loop->parent->index == 0 && $loop->index == 0)
                                         <td rowspan="{{$colorWise->colorRowSpan}}">{{ $booking->uom??'' }}</td>
                                     @endif
@@ -129,7 +135,9 @@
 
             <tr class="font-bold text-center">
                 <td colspan="8" class="text-right">Total</td>
+                <td>{{ $totalRequired }}</td>
                 <td>{{ $total_booking_qty_master }}</td>
+                <td>{{ $totalStock }}</td>
                 <td></td>
                 <td></td>
                 @if ($buyer_id == 68)

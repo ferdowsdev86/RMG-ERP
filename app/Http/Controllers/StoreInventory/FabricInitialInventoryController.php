@@ -514,6 +514,7 @@ class FabricInitialInventoryController extends Controller
 
     public function packingDataStore(Request $request)
     {
+        // dd($request->gi_id);
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
@@ -561,8 +562,9 @@ class FabricInitialInventoryController extends Controller
             }
             $colors = collect($request->colors)->where('deletable', true)->all();
             $total_color = count($colors);
-            
+            $dataTest = [];
             foreach ($colors as $key => $value) {
+
                 $color = FabricColor::updateOrCreate(['id' => $value['id']], [
                     'gi_id' => $request->gi_id,
                     'art_id' => $value['art_id'],
@@ -590,7 +592,7 @@ class FabricInitialInventoryController extends Controller
                                 ->leftJoin('mr_order_entry as o', 'icp.order_id', 'o.order_id')
                                 ->where('ic.import_id',  $gateIn->import_master_id)
                                 ->where('icp.mr_cat_item_mcat_id', 1)
-                                ->selectRaw("icp.order_id,o.order_code,o.order_delivery_date,ic.cm_pi_master_id as pi_id,icp.clr_id,icp.qty as import_qty,icp.pi_qty,
+                                ->selectRaw("icp.order_id,o.order_code,o.order_delivery_date,ic.cm_pi_master_id as pi_id,icp.clr_id,icp.qty as import_qty,icp.pi_qty,icp.consumption as pi_consumption,
                             CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id,icp.clr_id) as order_color")
                                 // ->groupBy('icp.order_id','icp.clr_id')
                                 ->orderBy('o.order_delivery_date', 'asc')
@@ -604,7 +606,7 @@ class FabricInitialInventoryController extends Controller
                                 ->leftJoin('mr_order_entry as o', 'pd.order_id', 'o.order_id')
                                 ->where('dgi.gate_in_id', $request->gi_id)
                                 ->where('pd.mr_cat_item_mcat_id', 1)
-                                ->selectRaw("pd.id,pd.order_id,o.order_code,dgi.pi_id,pd.clr_id,o.order_delivery_date,pd.pi_qty as import_qty,pd.pi_qty,
+                                ->selectRaw("pd.id,pd.order_id,o.order_code,dgi.pi_id,pd.clr_id,o.order_delivery_date,pd.pi_qty as import_qty,pd.pi_qty,pd.consumption as pi_consumption,
                             CONCAT_WS('_',dgi.pi_id,pd.order_id,pd.clr_id) as order_color")
                                 // ->groupBy('pd.order_id','pd.clr_id')
                                 ->orderBy('o.order_delivery_date', 'asc')
@@ -619,7 +621,7 @@ class FabricInitialInventoryController extends Controller
                                     ->leftJoin('mr_order_entry as o', 'pd.order_id', 'o.order_id')
                                     ->where('dgi.gate_in_id', $request->gi_id)
                                     ->where('pd.mr_cat_item_mcat_id', 1)
-                                    ->selectRaw("pd.id,dgi.pi_id,pd.order_id,o.order_code,o.order_delivery_date,cs.clr_id,cs.pi_qty as import_qty,cs.pi_qty,CONCAT_WS('_',dgi.pi_id,pd.order_id,cs.clr_id) as order_color")
+                                    ->selectRaw("pd.id,dgi.pi_id,pd.order_id,o.order_code,o.order_delivery_date,cs.clr_id,cs.pi_qty as import_qty,cs.pi_qty,cs.pi_unit_consumption as pi_consumption,CONCAT_WS('_',dgi.pi_id,pd.order_id,cs.clr_id) as order_color")
                                     // ->groupBy('pd.order_id','cs.clr_id')
                                     ->get()->groupBy('id');
 
@@ -649,10 +651,41 @@ class FabricInitialInventoryController extends Controller
                             ->groupBy('gi_pi_id', 'gi_order_id', 'gi_clr_id')
                             ->get()
                             ->keyBy('order_color');
-
+                        $ordIds = collect($pi_wise_order_color)->pluck('order_id')->unique()->all();
+                        $orderRef = DB::table('mr_order_ref_liability')
+                            ->select('order_id', 'qty', 'meta_data', 'master_order_id')
+                            ->whereIn('master_order_id', $ordIds)
+                            ->whereIn('order_id', $ordIds)
+                            ->get()
+                            ->groupBy('order_id');
+                        // dd($pi_wise_order_color, $orderRef);
                         // $piId = null;
-                        $orderData = collect($pi_wise_order_color)->groupBy('order_color')->map(function ($q) use ($order_store_received, &$piId) {
+                        $orderData = collect($pi_wise_order_color)->groupBy('order_color')->map(function ($q) use ($order_store_received,$orderRef, &$piId) {
                             $oc = collect($q)->first();
+                            $piQty = collect($q)->sum('pi_qty');
+                            $addOrd = [];
+                            if(count($orderRef) > 0 && isset($orderRef[$oc->order_id])){
+                                $ordData = $orderRef[$oc->order_id];
+                                foreach ($ordData as $ordkey => $mulOrd) {
+                                    $metaData = json_decode($mulOrd->meta_data);
+                                    $clrData = collect($metaData)->where('clr_id', $oc->clr_id)->all();
+                                    if(count($clrData) > 0){
+                                        foreach ($clrData as $key => $value) {
+                                            $addPiQty = (int)($value->clr_qty*collect($q)->avg('pi_consumption'))??0;
+                                            $addOrd[] = (object)[
+                                                'order_code' => $value->order_code,
+                                                'order_id' => $value->order_id,
+                                                'clr_id' => $value->clr_id,
+                                                'pi_qty' => $addPiQty,
+                                                'import_qty' => $addPiQty,
+                                            ];
+
+                                            $piQty -= $addPiQty;
+                                        }
+                                    }
+                                }
+                            }
+                            
                             $ord_clr = (object)[];
                             // $piId =
                             $ord_clr->pi_id = $oc->pi_id;
@@ -660,24 +693,40 @@ class FabricInitialInventoryController extends Controller
                             $ord_clr->clr_id = $oc->clr_id;
                             $ord_clr->order_color = $oc->order_color;
                             $ord_clr->delivery_date = $oc->order_delivery_date;
-                            $ord_clr->pi_qty = collect($q)->sum('pi_qty');
-                            $ord_clr->import_qty = collect($q)->sum('import_qty');
+                            $ord_clr->pi_qty = $piQty;// collect($q)->sum('pi_qty');
+                            $ord_clr->import_qty = $piQty;// collect($q)->sum('import_qty');
                             $ord_clr->received_qty = isset($order_store_received[$ord_clr->order_color]) ? $order_store_received[$ord_clr->order_color]->received_qty : 0;
                             $ord_clr->remaining_qty = $ord_clr->pi_qty - $ord_clr->received_qty;
-                            return collect($ord_clr)->all();
-                        })
+                            $data_ord = [];
+                            $data_ord[] = collect($ord_clr)->all();
+                            if(count($addOrd) > 0){
+                                foreach ($addOrd as $key => $ord) {
+                                    $add_ord_clr = (object)[];
+                                    $add_ord_clr->pi_id = $oc->pi_id;
+                                    $add_ord_clr->order_id = $ord->order_id;
+                                    $add_ord_clr->clr_id = $ord->clr_id;
+                                    $add_ord_clr->order_color = $oc->order_color;
+                                    $add_ord_clr->delivery_date = $oc->order_delivery_date;
+                                    $add_ord_clr->pi_qty = $ord->pi_qty;
+                                    $add_ord_clr->import_qty = $ord->import_qty;
+                                    $add_ord_clr->received_qty = 0;
+                                    $add_ord_clr->remaining_qty = $add_ord_clr->pi_qty - $add_ord_clr->received_qty;
+                                    $data_ord[] = collect($add_ord_clr)->all();
+                                }
+                            }
+                            return collect($data_ord)->all();
+                            // return collect($ord_clr)->all();
+                        })->flatten(1)
                             ->where('remaining_qty', '>', 0)
                             ->whereIn('clr_id', collect($color_pi_clr)->pluck('clr_id')->unique()->all())
                             ->values()
                             ->sortBy('remaining_qty')
                             ->sortBy('delivery_date')
                             ->all();
-
-
-
-                        // dd($orderData);
+                        if(is_array($orderData)){
+                            $orderData = array_values($orderData);
+                        }
                         // $clrOrderData = isset($orderData[])
-
                         if (collect($orderData)->sum('remaining_qty') > 0) {
                             // $piInfo = DB::table('cm_pi_details')->select('uom', 'gsm')->where('pi_id', $piId)->first();
                             // if ($piInfo->uom == 3) { // Meter
@@ -709,11 +758,13 @@ class FabricInitialInventoryController extends Controller
                         $lastIndex = array_key_last($orderData);
                         // dd($currentIndex,$lastIndex,$orderData);
                     }
+                    
                     $supplier_rolls[$color->id] = [];
                     $color_keys[] = $key;
                     $count_color++;
                     $color_new_rolls = array_merge($color_new_rolls,  collect($value['rolls'])->pluck('id')->filter()->all());
                     $chunk = collect($value['rolls'])->chunk(50);
+                    // dd($chunk);
                     foreach ($chunk as $n) {
                         foreach (collect($n)->toArray() as $rollInfo) {
 
@@ -790,6 +841,7 @@ class FabricInitialInventoryController extends Controller
                                         'gi_order_id' => $gi_order_id,
                                         'gi_clr_id' => $gi_clr_id,
                                     ])->all();
+                                    $dataTest[] = $rollData;
                                     $roll = FabricColorRoll::create($rollData);
                                 }
                                 if ($roll) {
@@ -800,6 +852,7 @@ class FabricInitialInventoryController extends Controller
                     }
                 }
             }
+            // dd($dataTest);
             if ($count_color == $total_color) {
                 // $color_removed_rolls = array_diff($color_old_rolls,$color_new_rolls);
                 // if(count($color_removed_rolls) > 0)

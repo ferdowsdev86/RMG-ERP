@@ -178,7 +178,7 @@ class StoreService extends BaseService
         $details = collect($orderInfo)->groupBy('group_key');
         // return $details;
         $ordIds = collect($orderInfo)->pluck('order_id')->unique()->values();
-
+        $ordIds = collect($query)->pluck('gi_order_id')->merge($ordIds)->unique()->values();
         $orders = DB::table('mr_order_entry as o')
             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
             ->whereIn('o.order_id', $ordIds)

@@ -25,7 +25,7 @@
                                                 </div>
                                                 <div class='col-xs-12 col-sm-2 pr-0'>
                                                     <div class="form-group has-float-label">
-                                                        <input type="text" class="form-control" id="item-name" :value="detailSingle.orderBom.item_name" placeholder="Item Name" readonly>
+                                                        <input type="text" class="form-control" id="item-name" :value="detailSingle.orderBom.item_name+'-'+detailSingle.orderBom.item_sub_category_name" placeholder="Item Name" readonly>
                                                         <label for="item-name">Item Name</label>
                                                     </div>
                                                 </div>
@@ -108,7 +108,10 @@
                                                         </td>
                                                     </template>
                                                     <template v-else-if="details.depends_on !== '0' && details.depends_on !== '' && details.item_name !== 'Carton' && details.depends_on !== '4'">
-                                                        <td :colspan="11" class="text-right">
+                                                        <td :colspan="3" class="text-right">
+                                                            <span v-if="['Main Fabric', 'Shell Fabric'].includes(orderDeta.orderBom.item_sub_category_name) && parseInt(orderDeta.orderBom.liability_qty) > 0"><b>Liability Qty: </b><b class='text-red'>{{ orderDeta.orderBom.liability_qty }}</b>, Now Book Garment Qty: {{ orderDeta.orderBom.depends_on === '0'?orderDeta.orderBom.gmt_qty - orderDeta.orderBom.liability_qty:orderDeta.orderBom.garments_qty - orderDeta.orderBom.liability_qty }}</span>
+                                                        </td>
+                                                        <td :colspan="9" class="text-right">
                                                             <span><b>Required Value: </b>{{ orderDeta.orderBom.precost_value }}</span>
                                                             <span class="mx-3"><b>Prev. Booking Value: </b>{{ orderDeta.orderBom.previous_booking_value }}</span>
                                                             <span><b>Remaining Booking Value: </b>{{ orderDeta.orderBom.remaining_value }}</span>

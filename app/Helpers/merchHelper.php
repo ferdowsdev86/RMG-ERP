@@ -122,6 +122,15 @@ if(!function_exists('item_by_id')){
     }
 }
 
+if(!function_exists('item_subcategory_by_id')){
+    function item_subcategory_by_id()
+    {
+        return Cache::rememberForever('item_subcategory_by_id', function () {
+            return DB::table('mr_material_sub_cat')->get()->keyBy('msubcat_id')->toArray();
+        });
+    }
+}
+
 if(!function_exists('buyer_by_id')){
     function buyer_by_id()
     {
@@ -663,7 +672,8 @@ if(!function_exists('order_type_category')){
             ["key" => "SMS", "value" => '5'],
             ["key" => "Sample Courier", "value" => '6'],
             ["key" => "2nd Quality", "value" => '7'],
-            ["key" => "Liability", "value" => '8']
+            ["key" => "Liability", "value" => '8'],
+            ["key" => "Excess Quantity", "value" => '9']
         ];
         return $set;
     }

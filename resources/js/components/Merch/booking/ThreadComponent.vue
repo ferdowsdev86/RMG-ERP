@@ -175,7 +175,7 @@
                                                     :id="`tax-modal-${index}-${k}-${dIndx}-${sIndx}-${tIndx}`"
                                                     data-backdrop="static" data-keyboard="false" tabindex="-1"
                                                     :aria-labelledby="`staticBackdropLabel-${index}-${k}-${dIndx}-${sIndx}-${tIndx}`" aria-hidden="true">
-                                                    <div class="modal-dialog" style="min-width: 65%">
+                                                    <div class="modal-dialog" style="min-width: 75%">
                                                         <div class="modal-content">
                                                             <button hidden="" type="button" class="modal-close"
                                                                     data-dismiss="modal" aria-label="Close">x
@@ -200,7 +200,7 @@
                                                                                 <td class="text-center">Length</td>
                                                                                 <td class="text-center"
                                                                                     style="width:170px;">
-                                                                                    Consumption (Meter)
+                                                                                    Consumption <br>(Meter)
                                                                                 </td>
                                                                                 <td class="text-center">Unit Price</td>
                                                                                 <td class="text-center"

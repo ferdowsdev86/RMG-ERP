@@ -356,6 +356,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     //Profit Loss Report
     Route::get('profit-loss-report','Myaccounting\ProfitLossReportController@index');
     Route::get('profit-loss-report-data','Myaccounting\ProfitLossReportController@report_data');
+    Route::post('profit-loss-report-data/group-ledgers','Myaccounting\ProfitLossReportController@group_ledgers');
 
     Route::resource('monthly-dollar-rate','Myaccounting\MonthlyDollarRateController');
     Route::get('monthly-dollar-rate-datatable','Myaccounting\MonthlyDollarRateController@dataTable');

@@ -77,6 +77,7 @@ class BillOfEntryController extends Controller
         $data['status'] = false;
         DB::beginTransaction();
         try {
+
             $import_data = DB::table('mbmcomm.import_master AS a')
             ->select(DB::raw('(IFNULL(a.fab_value,0) + IFNULL(a.acc_value,0)) AS value' ))
             ->where('id',$request->import_master_id)
@@ -93,7 +94,7 @@ class BillOfEntryController extends Controller
                 );
 
             }else{
-                $bill_entry = BillOfEntry::create(collect($request->all())->except(['id'])->merge([
+                $bill_entry = BillOfEntry::create(collect($request->all())->except(['id','pi_n_duty_info'])->merge([
                     'created_by' => auth()->user()->id,
                     'created_at' => date('Y-m-d H:i:s'),
                     'due_amount' => $import_data->value ?? 0

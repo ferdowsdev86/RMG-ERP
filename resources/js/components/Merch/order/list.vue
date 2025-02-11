@@ -1499,10 +1499,8 @@ export default {
             }
             
             if(data != null){
-                console.log(this.order_edit.other_info.po_ids.length)
-                if(this.order_edit.other_info.po_ids.length == 0){
-                    data.clr_ids = JSON.parse(JSON.stringify(this.order_edit.other_info.clr_ids));
-                }
+                // console.log(this.order_edit.other_info.po_ids.length)
+                data.clr_ids = JSON.parse(JSON.stringify(this.order_edit.other_info.clr_ids));
                 data.error_msg = '';
                 this.remaining_bucket.push(data);
                 $('#bucket-details').modal('hide');

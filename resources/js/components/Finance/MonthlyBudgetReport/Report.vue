@@ -307,8 +307,8 @@
                                                                     <td style="border-bottom: none;border-left: none;" :class="parseInt(report_data.unit_id) === -1 ? 'text-primary ledger-text' : ''" @click="parseInt(report_data.unit_id) === -1 ? showLedger(ledger) : null" :style="k !== 0 ? 'border-top: none;' : ''">{{ ledger.name }}</td>
                                                                 </template>
                                                                 <template v-else>
-                                                                    <td style="border-right: none;border-bottom: none;" :class="ledger.code ? 'text-primary ledger-text' : ''" @click="ledger.code ? showLedger(ledger) : null" :style="k !== 0 ? 'border-top: none;' : ''">{{ ledger.code }}</td>
-                                                                    <td style="border-bottom: none;border-left: none;" :class="ledger.code ? 'text-primary ledger-text' : ''" @click="ledger.code ? showLedger(ledger) : null" :style="k !== 0 ? 'border-top: none;' : ''">{{ ledger.name }}</td>
+                                                                    <td style="border-right: none;border-bottom: none;" :class="ledger.account_group_id ? 'text-primary ledger-text' : ''" @click="ledger.account_group_id ? showLedger(ledger) : (parseInt(report_data.unit_id) === -1 ? showGroup(ledger) : null)" :style="k !== 0 ? 'border-top: none;' : ''">{{ ledger.code }}</td>
+                                                                    <td style="border-bottom: none;border-left: none;" :class="ledger.account_group_id ? 'text-primary ledger-text' : ''" @click="ledger.account_group_id ? showLedger(ledger) : (parseInt(report_data.unit_id) === -1 ? showGroup(ledger) : null)" :style="k !== 0 ? 'border-top: none;' : ''">{{ ledger.name }}</td>
                                                                 </template>
 
                                                                 <td style="text-align: right;white-space: nowrap;border-right: none;border-bottom: none;border-top: none;"
@@ -349,6 +349,143 @@
             </div>
         </div>
 
+
+
+        <div v-if="groupDetailsModal" id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show"
+            aria-modal="true" style="display: block;background: rgba(0,0,0,0.5);">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 95% !important;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <a class="view prev_btn-job float-left" @click="groupDetailsModal = false" data-toggle="tooltip" data-dismiss="modal"
+                            data-placement="top" title="" data-original-title="Back">
+                            <i class="las la-chevron-right"></i>
+                        </a>
+                        <h5 class="modal-title right-modal-title text-center capitalize float-left" id="modal-title-right">Account Group Ledger Details</h5>
+                        <!-- <button class="btn btn-outline-warning btn-sm mr-2 float-right"
+                            @click="printLedgerReport"><i class="fa fa-print"></i>
+                        </button>
+                        <button class="btn btn-outline-success btn-sm mr-2 float-right"
+                            @click="excelLedgerDownload"><i class="fa fa-file-excel-o"></i>
+                        </button> -->
+                    </div>
+                    <div class="modal-body">
+                        <div class="col-md-12 p-0" id="report-section-container">
+                            <div class="row" v-if="groupLoader">
+                                <div class="col">
+                                    <div class="panel">
+                                        <div class="panel-body pt-5">
+                                            <div class="pageload report-section-fixed">
+                                                <div class="animationLoading">
+                                                    <div id="container-loader">
+                                                        <div id="one"></div>
+                                                        <div id="two"></div>
+                                                        <div id="three"></div>
+                                                    </div>
+                                                    <div id="four"></div>
+                                                    <div id="five"></div>
+                                                    <div id="six"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div v-else class="row">
+                                <div class="col-md-12">
+                                    <div class="panel">
+                                        <div class="panel-body p-0" id="report-section-ledger">
+                                            <div class="headline">
+                                                <table class="table table-borderless table-sm" style="width:100%;">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td style="text-align: center;padding: 0;width: 100%;" colspan="9">
+                                                                <h4 class="unit_name" style="font-weight:bold;margin: 0;">ACCOUNT GROUP LEDGER DETAILS</h4>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="text-align: center;padding: 0;width: 100%;" colspan="9">
+                                                                <h5 class="report_name" style="font-weight:bold;margin: 0;">ALL UNIT</h5>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="text-align: center;padding: 0;width: 100%;" colspan="9">
+                                                                <h5 class="report_name" style="font-weight:bold;margin: 0;">{{ groupData.name+' ('+groupData.code+')' }}</h5>
+                                                            </td>
+                                                        </tr>
+                                                        <!-- <tr>
+                                                            <td style="padding: 0;text-align: left;width: 33%;" colspan="3"><h6 class="date_time" style="font-weight:bold;margin: 0 0 5px 0;">Generated At: {{ report_data.generated_at }}</h6></td>
+                                                            <td style="text-align: center;padding: 0;width: 34%;" colspan="3">
+                                                                <h6 class="date_range" style="font-weight:bold;margin: 0 0 5px 0;">Date: {{ report_data.start_date && report_data.end_date ? dateFormat(report_data.start_date)+' To '+dateFormat(report_data.end_date) : '' }}</h6>
+                                                            </td>
+                                                            <td style="padding: 0;text-align: right;width: 33%;" colspan="3"><h6 class="date_time" style="font-weight:bold;margin: 0 0 5px 0;text-transform: capitalize !important;">Generated By: {{ report_data.generated_by }}</h6></td>
+                                                        </tr> -->
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            <div class="report-section-fixed pb-0">
+                                                <table class="table table-bordered table-hover table-sm" border="1" style="width:100%;">
+                                                    <thead>
+                                                        <tr class="sticky-head bg-primary">
+                                                            <th style="text-align: center;white-space: nowrap;border-right: none;">Code</th>
+                                                            <th style="text-align: center;white-space: nowrap;border-left: none;">Name</th>
+                                                            <th class="sticky-head bg-primary text-white"
+                                                                style="text-align: center;white-space: nowrap;border-right: none;" :style="i !== 0 ? 'border-left: none;' : ''"
+                                                                v-for="(month,i) in groupData.months" :key="i">
+                                                                {{month.month_year}} ({{ groupData.currency }})
+                                                            </th>
+                                                            <th class="sticky-head bg-primary text-white"
+                                                                style="text-align: center;white-space: nowrap;border-left: none;">Total
+                                                            </th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+
+                                                        <template v-if="Object.values(groupData.ledger_data).length > 0">
+                                                            <template v-for="(ledger,i) in Object.values(groupData.ledger_data)">
+                                                                <tr :key="i">
+                                                                    <td :style="i !== 0 ? 'border-top:none;' : ''" style="border-right: none;border-bottom: none;" :class="ledger.code ? 'text-primary ledger-text' : ''" @click="ledger.account_group_id ? showLedger(ledger) : null">{{ ledger.code }}</td>
+                                                                    <td :style="i !== 0 ? 'border-top:none;' : ''" style="border-bottom: none;border-left: none;" :class="ledger.code ? 'text-primary ledger-text' : ''" @click="ledger.account_group_id ? showLedger(ledger)  : null">{{ ledger.name }}</td>
+                                                                    <td style="text-align: right;white-space: nowrap;border-right: none;border-bottom: none;border-top: none;"
+                                                                        v-for="(month,j) in groupData.months"
+                                                                        :key="i+'_'+j" :style="j !== 0 ? 'border-left: none;' : ''">
+                                                                        {{ numberFormat(ledger.months[month.month_year]) }}
+                                                                    </td>
+                                                                    <td style="text-align: right;white-space: nowrap;border-bottom: none;border-top: none;border-left: none;">
+                                                                        {{ numberFormat(ledger.total_amount) }}
+                                                                    </td>
+                                                                </tr>
+
+
+
+                                                            </template>
+                                                            <tr>
+                                                                    <td colspan="2" style="text-transform: capitalize;">
+                                                                        <b>Total</b>
+                                                                    </td>
+                                                                    <td style="text-align: right;white-space: nowrap;border-right: none;"
+                                                                        v-for="(month,j) in groupData.months"
+                                                                        :key="j+'_l'" :style="j !== 0 ? 'border-left: none;' : ''">
+                                                                        <b>{{ numberFormat(groupData.month_wise_total[month.month_year]) }}</b></td>
+                                                                    <td style="text-align: right;white-space: nowrap;border-left: none;">
+                                                                        <b>{{ numberFormat(Object.values(groupData.month_wise_total).reduce((total,value) => parseFloat(total)+parseFloat(value||0),0)) }}</b></td>
+                                                                </tr>
+                                                        </template>
+                                                        <template v-else>
+                                                            <tr><td :colspan="groupData.months.length+3" style="text-align: center;font-weight: bold;color: red;">No Records Available</td></tr>
+                                                        </template>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <ledger-details v-if="ledgerDetailsModal" :item="ledgerData" @hideModal="ledgerDetailsModal = false" />
     </div>
 </template>
@@ -362,7 +499,9 @@ export default {
     data() {
         return {
             loader:false,
+            groupLoader:false,
             ledgerDetailsModal:false,
+            groupDetailsModal:false,
             report_data:{},
             fields:{
                 unit_id:'',
@@ -373,6 +512,7 @@ export default {
                 show_ledger:false
             },
             ledgerData:{},
+            groupData:{},
             month:null,
             options:[
                 { id: 8, name: "CEW-1" },
@@ -501,6 +641,32 @@ export default {
                 sub_cost_center_id:'',
                 account_group_id:'',
             };
+        },
+        async showGroup(ledger)
+        {
+            this.groupDetailsModal = true;
+            this.groupLoader = true;
+            this.groupData = {
+                coa_id:ledger.id,
+                code:ledger.code,
+                name:ledger.name,
+                unit_id:this.report_data.unit_id,
+                from_date:moment(this.fields.to_date).startOf('month').format('YYYY-MM-DD'),
+                to_date:this.fields.to_date,
+                currency:this.report_data.currency,
+                months:this.report_data.months
+            };
+            await axios
+                    .post('/accounting/profit-loss-report-data/group-ledgers', this.groupData)
+                    .then((res) => {
+                        this.groupData = {...this.groupData,...res.data};
+                        this.groupLoader = false;
+                    })
+                    .catch((err) => {
+                        console.log(err);
+                    });
+
+
         }
     }
 }

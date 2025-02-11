@@ -4282,7 +4282,7 @@ class ManagementReportBuilderController extends Controller
 
         $noExportQty = collect($data['master_data'])->whereNull('invoice_ex_fty')->sum('qty')??0;
 
-        $remainingPoData = collect($data['master_data'])->where('sample_courier_document','<>',1)->whereIn('export_status',[2,3])->where('qty','>',0)
+        $remainingPoData = collect($data['master_data'])->where('sample_courier_document','<>',1)->where('export_status',2)->where('qty','>',0)
         ->whereBetween('expected_dt',[$from_date,$to_date])->map(function($q){
             $q->short_qty = ($q->qty - $q->po_qty) > 0 && $q->po_qty > 0 ? ($q->qty - $q->po_qty) : 0;
             if($q->short_qty > 0)

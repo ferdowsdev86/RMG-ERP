@@ -1816,7 +1816,7 @@
                                                              + parseInt(resultData.summary.courier_stage_po_qty) + parseInt(resultData.summary.courier_stage_order_qty) }}</b>
                                                             &nbsp; &nbsp;
                                                             <a @click="onClickBankDetails(['invoice', 'bl', 'received','sample_courier'], 'PO & Invoice Details', 'po')" class="btn btn-success btn-xs">Bank Details</a>
-                                                            <a @click="showMonthWiseBuyerReceivable = true" class="btn btn-primary btn-xs pull-right" >Buyer Details</a>
+                                                            <a @click="showMonthWiseBuyerReceivable = true;showAllBuyerData=false;" class="btn btn-primary btn-xs pull-right" >Buyer Details</a>
                                                         </td>
 
                                                         <td class="text-right">
@@ -1863,10 +1863,13 @@
                                                     </tr>
                                                     <tr>
                                                         <td colspan="2" class="text-center"><b>Grand Total</b></td>
-                                                        <td class="text-right">
+                                                        <td class="text-left font-weight-bold">
                                                             <a class="cursor-pointer fwb" @click="onClickBankDetails([], 'Shipment Plan', 'exfactory_month')">{{ parseInt(resultData.summary.order_stage_qty) + parseInt(resultData.summary.po_stage_current_qty) + parseInt(resultData.summary.invoice_stage_qty) + parseInt(resultData.summary.bl_stage_qty) + parseInt(resultData.summary.export_receive_qty) }}</a>
+                                                            <a @click="showMonthWiseBuyerReceivable = true;showAllBuyerData=true;" class="btn btn-primary btn-xs pull-right" >Buyer Details</a>
                                                         </td>
-                                                        <td></td>
+                                                        <td class="text-right font-weight-bold">
+                                                            ${{parseFloat(resultData.summary.order_stage_value+resultData.summary.po_stage_current_value+resultData.summary.invoice_stage_value + resultData.summary.bl_stage_value + resultData.summary.export_receive_value + resultData.summary.courier_stage_po_value + resultData.summary.courier_stage_order_value).toLocaleString('en-US')}}
+                                                        </td>
                                                     </tr>
                                                 </table>
                                             </div>
@@ -3998,6 +4001,7 @@ export default {
             changedModal:false,
             changedTitle:null,
             outsideMonthDataModal:false,
+            showAllBuyerData:false
         };
     },
     props: ["attributes", "fields", "availcolumn","static_reports"],
@@ -4195,9 +4199,26 @@ export default {
                     value: parseFloat(po.po_value),
                     monthYear: formatMonthYear(po.po_ex_fty)
                 }));
+                let allInvoices = [];
+                if(this.showAllBuyerData)
+                {
+                    const poStageData = Object.values(this.resultData.po_confirm_data['PO'].data).map(po => ({
+                        buyer: po.buyer,
+                        expectedDate: po.po_ex_fty,
+                        value: parseFloat(po.po_value),
+                        monthYear: formatMonthYear(po.po_ex_fty)
+                    }));
+                    const orderStageData = Object.values(this.resultData.po_confirm_data['order'].data).map(po => ({
+                        buyer: po.buyer,
+                        expectedDate: po.po_ex_fty,
+                        value: parseFloat(po.value),
+                        monthYear: formatMonthYear(po.po_ex_fty)
+                    }));
 
-
-                const allInvoices = [...blInvoices, ...rimInvoices, ...sampleCourierPoStage, ...sampleCourierOrderStage];
+                    allInvoices = [...blInvoices, ...rimInvoices, ...sampleCourierPoStage, ...sampleCourierOrderStage, ...poStageData, ...orderStageData];
+                }else{
+                    allInvoices = [...blInvoices, ...rimInvoices, ...sampleCourierPoStage, ...sampleCourierOrderStage];
+                }
 
                 // Extract unique buyers and months
                 const buyers = [...new Set(allInvoices.map(po => po.buyer))];

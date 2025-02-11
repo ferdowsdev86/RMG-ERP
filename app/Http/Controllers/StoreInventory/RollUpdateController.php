@@ -850,6 +850,7 @@ class RollUpdateController extends Controller
                     'fcr.inv_mtr',
                     'fcr.avg_shrinkage_length',
                     'fcr.avg_shrinkage_width',
+                    'fcr.wash_type',
                     DB::raw("CONCAT(aw_clr_name, '-', IFNULL (aw_clr_addt_name, '')) as color_name")
                 )
                 ->whereIn('fcr.gi_id', $giInIds)
@@ -1103,6 +1104,8 @@ class RollUpdateController extends Controller
                 return $roll;
             });
 
+            $shrinkage_sheet = $rolls->first()->wash_type;
+
             $shrinkage_group_id = collect($rolls)->pluck('shrinkage_group')->unique()->values()->toArray();
             if (count($shrinkage_group_id) > 0) {
                 $shrinkageSheetQuery = DB::table('mbm_store_inventory.st_shrinkage_group')
@@ -1117,8 +1120,13 @@ class RollUpdateController extends Controller
                 $shrinkageSheetQuery->where('stage', 'one');
                 $shrinkageSheet = $shrinkageSheetQuery->get()->keyBy('group');
             } else {
-                $shrinkageSheet = [];
+                $shrinkageSheet = collect([]);
             }
+
+            if ($shrinkageSheet->count() > 0) {
+                $shrinkageSheet = $shrinkageSheet->sortKeys();
+            }
+            
             // pi order allocation
             $piOrdAllow = collect($rolls)->groupBy('gi_ord_clr', true)
                 ->map(function ($q) use ($getOrder, $getColor) {
@@ -1237,6 +1245,7 @@ class RollUpdateController extends Controller
                 ->map(function($q){
                     return $q->count();
                 });*/
+            
             $result['shrinkageWiseRoll'] = collect($rolls)->sortBy('shrinkage_filter')->groupBy('shrinkage_filter', true)
                 ->map(function ($q) {
                     $p = (object)[];
@@ -1819,7 +1828,8 @@ class RollUpdateController extends Controller
                 'art.art_name',
                 'g.shrinkage_sheet',
                 'g.mr_buyer_b_id',
-                'f.unit_id'
+                'f.unit_id',
+                'f.wash_type'
             )
             // ->leftJoin('mbm_store_inventory.st_inspection_master AS inm', 'f.inspection_id', 'inm.id')
             // ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
@@ -1976,7 +1986,7 @@ class RollUpdateController extends Controller
         $shrinkage_sheet = null;
         $buyer_id = null;
         if (isset($data['inspection_data'][0])) {
-            $shrinkage_sheet = $data['inspection_data'][0]->shrinkage_sheet;
+            $shrinkage_sheet = $data['inspection_data'][0]->wash_type;
             $buyer_id = $data['inspection_data'][0]->mr_buyer_b_id;
         }
 
@@ -2017,6 +2027,10 @@ class RollUpdateController extends Controller
             });
         } else {
             $data['shrinkageGroupData'] = collect([]);
+        }
+
+        if ($data['shrinkageGroupData']->count() > 0) {
+            $data['shrinkageGroupData'] = $data['shrinkageGroupData']->sortKeys();
         }
 
         $_ss = [];

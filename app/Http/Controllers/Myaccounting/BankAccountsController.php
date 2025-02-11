@@ -39,11 +39,16 @@ class BankAccountsController extends Controller
         try {
             if (request()->ajax()) {
                 return DataTables::of(BankAccount::with([
-                        'currency', 'chartOfAccount', 'bankChargesAccount'
+                        'currency', 'chartOfAccount', 'bankChargesAccount','type'
                     ])->orderByDesc('id'))
                     ->addIndexColumn()
                     ->addColumn('type', function ($bankAccount) {
                         return bankAccountTypes()[$bankAccount->type]['name'];
+                    })
+                    ->filterColumn('type', function ($query, $keyword) {
+                        return $query->whereHas('type', function ($query) use ($keyword) {
+                            $query->where('type', 'LIKE', '%' . $keyword . '%');
+                        });
                     })
                     ->addColumn('currency', function ($bankAccount) {
                         return $bankAccount->currency->code;

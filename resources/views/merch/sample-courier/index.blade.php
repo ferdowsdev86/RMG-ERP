@@ -110,6 +110,7 @@
                                     <th>Destination</th>
                                     <th width="180">Order Code</th>
                                     <th width="150">Way Bill Number</th>
+                                    <th width="150">Invoice No</th>
                                     <th>Courier</th>
                                     <th>Created By</th>
                                     <th width="100">Status</th>
@@ -125,6 +126,7 @@
                                     <td>{{ $ftc->country }}</td>
                                     <td>{{ $ftc->order_details }}</td>
                                     <td>{{ $ftc->way_bill_number }}</td>
+                                    <td>{{ $ftc->invoice_number }}</td>
                                     <td>{{ $ftc->courier }}</td>
                                     <td>{{ $ftc->created_by }} <br> ({{ $ftc->associate_id }})</td>
                                     <td class="text-center">

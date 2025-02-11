@@ -165,7 +165,7 @@
                                             <td v-for="(t, tIndx) in s.tex"
                                                 class="tax-input text-center tooltip-wrapper"
                                                 :id="`style-${index}-${k}-${dIndx}-${sIndx}-${tIndx}`"
-                                                style="position:relative;cursor:pointer;">
+                                                style="position:relative;cursor:pointer;" :style="(allStockData?.[s.shade_id + '_' + t.id + '_' + t.brand] ?? 0) > 0 ? { background: '#b7ff81' } : {}"                                                >
                                                 <!-- <button type="button" hidden=""
                                                         :id="`modal-btn-${index}-${k}-${dIndx}-${sIndx}-${tIndx}`"
                                                         class="btn btn-primary" data-toggle="modal"
@@ -175,7 +175,7 @@
                                                     :id="`tax-modal-${index}-${k}-${dIndx}-${sIndx}-${tIndx}`"
                                                     data-backdrop="static" data-keyboard="false" tabindex="-1"
                                                     :aria-labelledby="`staticBackdropLabel-${index}-${k}-${dIndx}-${sIndx}-${tIndx}`" aria-hidden="true">
-                                                    <div class="modal-dialog" style="min-width: 65%">
+                                                    <div class="modal-dialog" style="min-width: 75%">
                                                         <div class="modal-content">
                                                             <button hidden="" type="button" class="modal-close"
                                                                     data-dismiss="modal" aria-label="Close">x
@@ -200,12 +200,16 @@
                                                                                 <td class="text-center">Length</td>
                                                                                 <td class="text-center"
                                                                                     style="width:170px;">
-                                                                                    Consumption (Meter)
+                                                                                    Consumption <br>(Meter)
                                                                                 </td>
                                                                                 <td class="text-center">Unit Price</td>
                                                                                 <td class="text-center"
                                                                                     style="width:115px;">Cone
-                                                                                    Quantity
+                                                                                    Required Quantity
+                                                                                </td>
+                                                                                <td class="text-center"
+                                                                                    style="width:100px;">
+                                                                                    Actual Booking Qty
                                                                                 </td>
                                                                                 <td class="text-center"
                                                                                     style="width:100px;">Total
@@ -223,6 +227,7 @@
                                                                                     style="width:100px;">
                                                                                     Stock Booking Qty
                                                                                 </td>
+
 
                                                                             </tr>
                                                                             <tr>
@@ -256,11 +261,20 @@
                                                                                         class="form-control text-right bg-white">
                                                                                 </td>
                                                                                 <td class="text-right"
+                                                                                    :class="t.booking_req_qty ? 'table-warning' : 'table-danger'">
+                                                                                    <!-- <input type="text"
+                                                                                        :id="`booking_req_qty-${sIndx+tIndx}`"
+                                                                                        v-model="t.booking_req_qty"
+                                                                                        @input="coneConsumption(singleBom,t,d.qty)" readonly
+                                                                                        class="form-control text-right bg-white"> -->
+                                                                                        {{ t.booking_req_qty }}
+                                                                                </td>
+                                                                                <td class="text-right"
                                                                                     :class="t.req_qty ? 'table-warning' : 'table-danger'">
                                                                                     <input type="text"
                                                                                         :id="`req_qty-${sIndx+tIndx}`"
                                                                                         v-model="t.req_qty"
-                                                                                        @input="coneConsumption(singleBom,t,d.qty)"
+                                                                                        @input="coneValue(singleBom,t,d.qty)"
                                                                                         class="form-control text-right bg-white">
                                                                                 </td>
                                                                                 <td class="text-right">
@@ -277,6 +291,7 @@
                                                                                         @input="stockBookingQty(singleBom,t,d.qty)"
                                                                                         class="form-control text-right bg-white">
                                                                                 </td>
+
                                                                             </tr>
                                                                             </tbody>
                                                                         </table>
@@ -447,6 +462,7 @@ export default {
             alert_msg:null,
             alert_flag:false,
             max_allowed_pct:0.15,
+            allStockData:[]
         }
     },
     created() {
@@ -459,6 +475,9 @@ export default {
         if (this.fields.buyer_id === '68') {
             this.singleBoms.forEach((singleBom, index) => this.addMoreRow(singleBom, index, true))
         }
+        this.fetchAllStockData();
+    },
+    mounted() {
 
     },
     methods: {
@@ -519,9 +538,6 @@ export default {
 
                     });
                 });
-
-
-
                 this.$parent.btnReloader = false;
             })
             .catch(error => {
@@ -704,7 +720,6 @@ export default {
                         checked: true,
                     };
                     orderDetails.orderPo.push(new_row);
-
                 }
                 setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
             } else {
@@ -784,7 +799,6 @@ export default {
                 });
             }
 
-
             d.shades.push({
                 shade_id: '',
                 remarks: '',
@@ -839,6 +853,7 @@ export default {
                         thread_brand_id: t.brand,
                         buyer_id: this.fields.buyer_id,
                         unit_id: this.fields.unit_id,
+                        booking_supplier_id: this.fields.booking_supplier_id
                     })
                     .then(response => {
                         // t.order_code = response.data.order_code;
@@ -850,6 +865,22 @@ export default {
                     });
                 }
             }
+        },
+
+        async fetchAllStockData()
+        {
+            this.allStockData = [];
+            await axios.post(`/merch/thread-all-stock-data`,{
+                        buyer_id: this.fields.buyer_id,
+                        unit_id: this.fields.unit_id,
+                        booking_supplier_id: this.fields.booking_supplier_id
+                    })
+                    .then(response => {
+                        this.allStockData = response.data;
+                    })
+                    .catch(error => {
+                        console.error('Error fetching tex data:', error);
+                    });
         },
 
         threadGarmentQty(singleBom, d, orderDeta) {
@@ -870,6 +901,7 @@ export default {
                             let qty = d.qty > 0 ? d.qty : 0;
                             let len = parseInt(t.length);
                             let bk_qty = (d.qty * t.unit_consumption) / len;
+                            t.booking_req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
                             t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
 
                             t.booking_price = t.length > 0 ? ((t.unit_consumption * (t.price > 0 ? parseFloat(t.price) : 0)) / parseInt(t.length)).toFixed(2) : 0;
@@ -958,6 +990,7 @@ export default {
                     qty = Math.round(parseFloat(qty) + (parseFloat(qty) * parseFloat(pct)));
                 }
                 let bk_qty = (parseFloat(qty) * parseFloat(cons)) / parseFloat(len);
+                t.booking_req_qty = bk_qty > 0 && bk_qty < 1 ? 1 : Math.round(bk_qty);
                 t.req_qty = bk_qty > 0 && bk_qty < 1 ? 1 : Math.round(bk_qty);
                 t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(2);
             }
@@ -984,7 +1017,7 @@ export default {
                         qty = Math.round(parseFloat(qty) + (parseFloat(qty) * parseFloat(pct)));
                     }
                     let bk_qty = (parseFloat(qty) * parseFloat(cons)) / parseFloat(len);
-                    t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
+                    t.booking_req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
                 }
 
                t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(2);
@@ -996,6 +1029,10 @@ export default {
             {
                 this.priceAlert(singleBom);
             }
+            t.total_value = (parseFloat(t.req_qty||0) * parseFloat(t.price)).toFixed(2);
+        },
+        coneValue(singleBom,t, qty)
+        {
             t.total_value = (parseFloat(t.req_qty||0) * parseFloat(t.price)).toFixed(2);
         },
         stockBookingQty(singleBom,t,qty)
@@ -1218,6 +1255,7 @@ export default {
                                     tex.brand = texes.filter((t) => parseInt(t.tex_id) == parseInt(tex.id))[0].brand;
                                     let len = parseInt(tex.length);
                                     let bk_qty = len > 0 ? ((d.qty * tex.unit_consumption) / len) : 0;
+                                    tex.booking_req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
                                     tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
                                     tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(2);
                                 } else {
@@ -1225,6 +1263,7 @@ export default {
                                     tex.brand = singleBom.brand;
                                     let len = parseInt(tex.length);
                                     let bk_qty = 0;
+                                    tex.booking_req_qty = 0;
                                     tex.req_qty = 0;
                                     tex.total_value = 0;
                                 }
@@ -1236,6 +1275,7 @@ export default {
                                 tex.brand = singleBom.brand;
                                 let len = parseInt(tex.length);
                                 let bk_qty = 0;
+                                tex.booking_req_qty = 0;
                                 tex.req_qty = 0;
                                 tex.total_value = 0;
                             });
@@ -1272,6 +1312,7 @@ export default {
                                     tex.brand = texes.filter((t) => parseInt(t.tex_id) == parseInt(tex.id))[0].brand;
                                     let len = parseInt(tex.length);
                                     let bk_qty = len > 0 ? ((d.qty * tex.unit_consumption) / len) : 0;
+                                    tex.booking_req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
                                     tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
                                     tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(2);
                                 } else {
@@ -1279,6 +1320,7 @@ export default {
                                     tex.brand = singleBom.brand;
                                     let len = parseInt(tex.length);
                                     let bk_qty = 0;
+                                    tex.booking_req_qty = 0;
                                     tex.req_qty = 0;
                                     tex.total_value = 0;
                                 }
@@ -1290,6 +1332,7 @@ export default {
                                 tex.brand = singleBom.brand;
                                 let len = parseInt(tex.length);
                                 let bk_qty = 0;
+                                tex.booking_req_qty = 0;
                                 tex.req_qty = 0;
                                 tex.total_value = 0;
                             });
@@ -1321,6 +1364,7 @@ export default {
                     shade.total_booking_qty = 0;
                     shade.total_value = 0;
                     Object.values(shade.tex).forEach((tex) => {
+                        tex.booking_req_qty = 0;
                         tex.req_qty = 0;
                         tex.total_value = 0;
                     });
@@ -1337,6 +1381,7 @@ export default {
                         order_po.thread_brand = "";
                         order_po.po_id = "";
                         order_po.qty = 0;
+                        order_po.booking_req_qty = 0;
                         order_po.req_qty = 0;
                         order_po.req_value = 0;
                         order_po.booking_qty = 0;

@@ -282,7 +282,7 @@ class FabricInspectionController extends Controller
                                 })->keys()->toArray();
                                 $q->whereIn('g.mr_supplier_id', $filteredSupplierIds);
                                 break;
-                            case 'b_name':
+                            case 'mr_buyer_b_id':
                                 $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
                                 $filteredBuyerIds = $buyerList->filter(function ($shortname) use ($value) {
                                     return stripos($shortname, $value) !== false;

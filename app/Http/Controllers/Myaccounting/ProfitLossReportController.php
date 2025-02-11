@@ -167,10 +167,9 @@ class ProfitLossReportController extends Controller
                     "serial"=> 0,
                 ],
             ];
-            $expense_ledgers = $expense_ledgers->whereNotIn('account_group_id',[191,205,219])->merge($bank_ledgers);
+            $expense_ledgers = $expense_ledgers->whereNotIn('account_group_id',[191,205,219,190,206])->merge($bank_ledgers);
             $other_charge_ledger_ids = $expense_ledgers->whereIn('code',$other_charges_ledger_codes)->pluck('id')->toArray();
-            // $export_freight_insurance_charge_ledger_ids = $expense_ledgers->whereIn('code',$export_freight_insurance_ledger_codes)->pluck('id')->toArray();
-// dd(implode(',',$other_charge_ledger_ids));
+
             $bank_charge_transaction = DB::table('pms.entry_items as ei')
             ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
             ->join('pms.chart_of_accounts as c', 'ei.chart_of_account_id', '=', 'c.id')
@@ -181,7 +180,7 @@ class ProfitLossReportController extends Controller
             ")
             ->whereIn('cc.hr_unit_id', [1,2,3])
             ->where(function($q) use ($other_charge_ledger_ids){
-                $q->whereIn('c.account_group_id', [191,205,219])->whereNotIn('ei.chart_of_account_id',$other_charge_ledger_ids);
+                $q->whereIn('c.account_group_id', [191,205,219,190,206])->whereNotIn('ei.chart_of_account_id',$other_charge_ledger_ids);
             })
             ->whereBetween('e.date', [$startDate, $endDate])
             ->groupByRaw("DATE_FORMAT(e.date, '%b-%y')")

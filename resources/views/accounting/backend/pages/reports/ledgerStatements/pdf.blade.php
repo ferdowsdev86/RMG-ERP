@@ -189,11 +189,13 @@
                     <p>Credit: {{ $item->credit_items }}</p>
                 </a>
             </td>
-            <td>
-              {{ $item->notes }}
-              @if($item->supplier_info)
-              Supplier: {{ $item->supplier_info }}
-              @endif
+            <td style="word-wrap: break-word;">
+              <div style="width: 500px;">
+                {{ $item->notes }}
+                @if($item->supplier_info)
+                Supplier: {{ $item->supplier_info }}
+                @endif
+              </div>
             </td>
             <td class="text-right">{{ $item->debit > 0 ? systemMoneyFormat($item->debit) : 0 }}</td>
             <td class="text-right">{{ $item->credit > 0 ? systemMoneyFormat($item->credit) : 0 }}</td>
@@ -232,5 +234,6 @@
         </tr>
       </table>
     </div>
+    @php //exit(); @endphp
   </body>
 </html>

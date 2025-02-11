@@ -131,8 +131,9 @@ class ProfitLossReportController extends Controller
             ->orderBy('coa.id')
             ->get();
         // dd($expense_ledgers->where('code','5020119'));
-        $expense_ledger_ids = !empty($unit_id) && $unit_id != -1 ? $expense_ledgers->whereNotIn('account_group_id',[191,205,219])->pluck('id')->toArray() : $expense_ledgers->pluck('id')->toArray();
-        // dd($expense_ledgers); //191=Bank Charge-FCC,219 = EPP Charge,205 = Interest on upas loan
+        $expense_ledger_ids = !empty($unit_id) && $unit_id != -1 ? $expense_ledgers->whereNotIn('account_group_id',[191,205,219,190,206])->pluck('id')->toArray() : $expense_ledgers->pluck('id')->toArray();
+        // dd($expense_ledgers); //191=Bank Charge-FCC,219 = EPP Charge,205 = Interest on upas loan,190=Bank Charge-Factoring,206= Interest on discount loan
+
         // dd(implode(',',$common_cost_centers));
         $transactions = DB::table('pms.entry_items as ei')
             ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')

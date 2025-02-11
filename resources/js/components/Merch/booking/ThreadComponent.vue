@@ -165,7 +165,7 @@
                                             <td v-for="(t, tIndx) in s.tex"
                                                 class="tax-input text-center tooltip-wrapper"
                                                 :id="`style-${index}-${k}-${dIndx}-${sIndx}-${tIndx}`"
-                                                style="position:relative;cursor:pointer;" :style="(allStockData?.[s.shade_id + '_' + t.id + '_' + t.brand] ?? 0) > 0 ? { background: '#b7ff81' } : {}"                                                >
+                                                style="position:relative;cursor:pointer;" :style="(allStockData?.[s.shade_id + '_' + t.id + '_' + t.brand] ?? 0) > 0 ? { background: '#b7ff81' } : {}">
                                                 <!-- <button type="button" hidden=""
                                                         :id="`modal-btn-${index}-${k}-${dIndx}-${sIndx}-${tIndx}`"
                                                         class="btn btn-primary" data-toggle="modal"
@@ -204,8 +204,8 @@
                                                                                 </td>
                                                                                 <td class="text-center">Unit Price</td>
                                                                                 <td class="text-center"
-                                                                                    style="width:115px;">Cone
-                                                                                    Required Quantity
+                                                                                    style="width:115px;">
+                                                                                    Required Quantity (Cone)
                                                                                 </td>
                                                                                 <td class="text-center"
                                                                                     style="width:100px;">

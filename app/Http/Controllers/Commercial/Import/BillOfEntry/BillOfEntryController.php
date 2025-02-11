@@ -99,37 +99,39 @@ class BillOfEntryController extends Controller
                     'due_amount' => $import_data->value ?? 0
                 ])->all());
             }
-
-            if($request->has('pi_n_duty_info') && gettype($request->pi_n_duty_info) && count($request->pi_n_duty_info) > 0) {
-                collect($request->pi_n_duty_info)->map(function ($item) {
-                    $becd = BillOfEntryChemicalDuty::updateOrCreate(
-                        [
-                            'cm_pi_details_id' => $item['cm_pi_details_id'], 'item_id' => $item['item_id']
-                        ], // Search condition
-                        [
-                            'dec_unit_price' => $item['dec_unit_price'],
-                            'ass_unit_price' => $item['ass_unit_price'],
-                            'adjustment' => $item['adjustment'],
-                            'ass_value' => $item['ass_value'],
-                            'total_duty_rate' => $item['total_duty_rate'],
-                            'total_duty_amount' => $item['total_duty_amount'],
-                        ] // Update or insert data
-                    );
-
-                    collect($item['duties'])->map(function ($duty) use ($becd) {
-                        DB::table('mbmcomm.chemical_duty_details')->updateOrInsert(
+            if(isset($request->pi_n_duty_info))
+            {
+                if($request->has('pi_n_duty_info') && gettype($request->pi_n_duty_info) && count($request->pi_n_duty_info) > 0) {
+                    collect($request->pi_n_duty_info)->map(function ($item) {
+                        $becd = BillOfEntryChemicalDuty::updateOrCreate(
                             [
-                                'becd_id' => $becd->id,
-                                'cd_id' => $duty['cd_id']
-                            ], // Condition
+                                'cm_pi_details_id' => $item['cm_pi_details_id'], 'item_id' => $item['item_id']
+                            ], // Search condition
                             [
-                                'base' => $duty['base'], 
-                                'rate' => $duty['rate'],
-                                'amount' => $duty['amount'],
-                            ] // Values to update/insert
+                                'dec_unit_price' => $item['dec_unit_price'],
+                                'ass_unit_price' => $item['ass_unit_price'],
+                                'adjustment' => $item['adjustment'],
+                                'ass_value' => $item['ass_value'],
+                                'total_duty_rate' => $item['total_duty_rate'],
+                                'total_duty_amount' => $item['total_duty_amount'],
+                            ] // Update or insert data
                         );
+
+                        collect($item['duties'])->map(function ($duty) use ($becd) {
+                            DB::table('mbmcomm.chemical_duty_details')->updateOrInsert(
+                                [
+                                    'becd_id' => $becd->id,
+                                    'cd_id' => $duty['cd_id']
+                                ], // Condition
+                                [
+                                    'base' => $duty['base'],
+                                    'rate' => $duty['rate'],
+                                    'amount' => $duty['amount'],
+                                ] // Values to update/insert
+                            );
+                        });
                     });
-                });
+                }
             }
 
             if($bill_entry)
@@ -148,7 +150,7 @@ class BillOfEntryController extends Controller
         return response()->json($data);
     }
 
-    public function getPiNDutyInfo(ImportMaster $import_id) 
+    public function getPiNDutyInfo(ImportMaster $import_id)
     {
         // Ensure correct eager loading
         $import = $import_id->load('import_child.import_child_pi.item');
@@ -178,7 +180,7 @@ class BillOfEntryController extends Controller
         if (!empty($piItemKeys)) {
             // Format values for SQL IN clause (wrap each in single quotes)
             $piItemKeys = implode(',', array_map(fn($v) => "'$v'", $piItemKeys));
-        
+
             $alreadyExistsDutyEntires = DB::table("mbmcomm.bill_of_entry_chemical_duties as becd")
                 ->select(
                     DB::raw("CONCAT_WS('-', becd.cm_pi_details_id, becd.item_id) as pi_item_key"),
@@ -193,11 +195,11 @@ class BillOfEntryController extends Controller
                 $filteredPiList->map(function ($piItem) use (&$data) {
                     $data[$piItem['pi_item_key']] = [];
                 });
-                
+
             if ($alreadyExistsDutyEntires->count() > 0) {
                 $results = $alreadyExistsDutyEntires->groupBy(['pi_item_key']);
                 $data = collect($data)->map(function ($item, $k) use ($results, $filteredPiList) {
-                    
+
                     $item['cm_pi_details_id'] = $filteredPiList[$k]['cm_pi_details_id'];
                     $item['item_id'] = $filteredPiList[$k]['mr_cat_item_id'];
                     $item['item_name'] = $filteredPiList[$k]['item_name'];
@@ -265,7 +267,7 @@ class BillOfEntryController extends Controller
         return $items;
     }
 
-    
+
     public function dataTable(Request $request)
     {
         $query = DB::table('mbmcomm.import_master AS a')

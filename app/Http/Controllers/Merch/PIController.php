@@ -500,7 +500,7 @@ class PIController extends Controller
     public function piFile($id)
     {
         try {
-            $pi = DB::table('cm_pi_master')->select('id', 'status')->where('id', $id)->first();
+            $pi = DB::table('cm_pi_master')->select('id', 'status', 'create_status')->where('id', $id)->first();
             $valeus['subject_id'] = $id;
             $valeus['subject_type'] = 'PI';
             $fileName = MrFile::files($valeus);

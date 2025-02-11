@@ -241,6 +241,7 @@ class FocTrackingController extends Controller
                 'tt_foc_type' => 2, // (isset($request->tt) && $request->tt == "Yes") ? 2 : 3,
                 'tt_payment_type' => isset($request->payment) && $request->payment == "Yes" ? 1 : 0,
                 'contract_id' => $sales_contract->id,
+                'create_status' => 2,
                 'remarks' => $request->remarks ?? ''
             ]);
 

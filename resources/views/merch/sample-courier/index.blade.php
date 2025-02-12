@@ -110,6 +110,7 @@
                                     <th>Destination</th>
                                     <th width="180">Order Code</th>
                                     <th width="150">Way Bill Number</th>
+                                    <th width="150">Invoice No</th>
                                     <th>Courier</th>
                                     <th>Created By</th>
                                     <th width="100">Status</th>
@@ -125,6 +126,7 @@
                                     <td>{{ $ftc->country }}</td>
                                     <td>{{ $ftc->order_details }}</td>
                                     <td>{{ $ftc->way_bill_number }}</td>
+                                    <td>{{ $ftc->invoice_number }}</td>
                                     <td>{{ $ftc->courier }}</td>
                                     <td>{{ $ftc->created_by }} <br> ({{ $ftc->associate_id }})</td>
                                     <td class="text-center">
@@ -286,13 +288,15 @@ $(document).on("click", ".courier-document-view", function(){
         success: function(rsp){
             console.log(rsp);
             var order_details = $.parseJSON(rsp.order_json_data);
-            var total_qty = 0;
+            var total_qty = total_price = 0;
             var order_codes = 
                 "<tr class='text-center bg-aliceblue'>\
                     <th class='py-1' width='150'>Order Code</th>\
                     <th class='py-1' width='150'>PO No</th>\
                     <th class='py-1'>Style</th>\
                     <th class='py-1' width='100'>Order Qty</th>\
+                    <th class='py-1' width='100'>Unit Price</th>\
+                    <th class='py-1' width='100'>Total Value</th>\
                 </tr>";
             $(order_details).each(function(){
                 order_codes += 
@@ -301,9 +305,12 @@ $(document).on("click", ".courier-document-view", function(){
                     <td class="text-center">'+ (this.po_no ? this.po_no : '') +'</td>\
                     <td>'+ this.stl_no +'</td>\
                     <td class="text-center">'+ this.order_qty +'</td>\
+                    <td class="text-center"></td>\
+                    <td class="text-center"></td>\
                 </tr>';
 
                 total_qty += parseFloat(this.order_qty);
+                //total_price += parseFloat(this.order_qty);
             });
 
             order_codes += 
@@ -312,6 +319,8 @@ $(document).on("click", ".courier-document-view", function(){
                 <td></td>\
                 <td class="text-right font-weight-bold">Total</td>\
                 <td class="text-center font-weight-bold">'+ total_qty +'</td>\
+                <td class="text-center font-weight-bold"></td>\
+                <td class="text-center font-weight-bold">'+ total_price +'</td>\
             </tr>';
 
             var cont = 

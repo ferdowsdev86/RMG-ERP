@@ -2379,8 +2379,6 @@ class BillTrackingService
                     $stype = 3;
                     $credit_account_id = $transport_supplier->payable_account_id;
                 }
-
-
             }elseif ($billType->supplier_type == 3) {
                 $forwarder = ShippingCompany::findOrFail($billReceive->supplier_id);
                 $supplier_name = $forwarder->ship_company_name;

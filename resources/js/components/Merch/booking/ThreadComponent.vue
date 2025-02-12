@@ -165,7 +165,7 @@
                                             <td v-for="(t, tIndx) in s.tex"
                                                 class="tax-input text-center tooltip-wrapper"
                                                 :id="`style-${index}-${k}-${dIndx}-${sIndx}-${tIndx}`"
-                                                style="position:relative;cursor:pointer;" :style="(allStockData?.[s.shade_id + '_' + t.id + '_' + t.brand] ?? 0) > 0 ? { background: '#b7ff81' } : {}"                                                >
+                                                style="position:relative;cursor:pointer;" :style="(allStockData?.[s.shade_id + '_' + t.id + '_' + t.brand] ?? 0) > 0 ? { background: '#b7ff81' } : {}">
                                                 <!-- <button type="button" hidden=""
                                                         :id="`modal-btn-${index}-${k}-${dIndx}-${sIndx}-${tIndx}`"
                                                         class="btn btn-primary" data-toggle="modal"
@@ -204,16 +204,8 @@
                                                                                 </td>
                                                                                 <td class="text-center">Unit Price</td>
                                                                                 <td class="text-center"
-                                                                                    style="width:115px;">Cone
-                                                                                    Required Quantity
-                                                                                </td>
-                                                                                <td class="text-center"
-                                                                                    style="width:100px;">
-                                                                                    Actual Booking Qty
-                                                                                </td>
-                                                                                <td class="text-center"
-                                                                                    style="width:100px;">Total
-                                                                                    Value
+                                                                                    style="width:115px;">
+                                                                                    Required Quantity (Cone)
                                                                                 </td>
                                                                                 <td class="text-center"
                                                                                     style="width:100px;">
@@ -225,10 +217,16 @@
                                                                                 </td>
                                                                                 <td class="text-center"
                                                                                     style="width:100px;">
-                                                                                    Stock Booking Qty
+                                                                                    Stock Adjusted Qty
                                                                                 </td>
-
-
+                                                                                <td class="text-center"
+                                                                                    style="width:100px;">
+                                                                                    Actual Booking Qty
+                                                                                </td>
+                                                                                <td class="text-center"
+                                                                                    style="width:100px;">Total
+                                                                                    Value
+                                                                                </td>
                                                                             </tr>
                                                                             <tr>
                                                                                 <td class="text-center"
@@ -269,6 +267,18 @@
                                                                                         class="form-control text-right bg-white"> -->
                                                                                         {{ t.booking_req_qty }}
                                                                                 </td>
+                                                                                <td class="text-center">{{t.stock_qty}}</td>
+                                                                                <td class="text-center">{{ t.stock_data.length > 0 ? t.stock_data.map(st => st.order_code).join(', ') : null}}</td>
+                                                                                <td class="text-center">
+                                                                                    <input type="text"
+                                                                                        :id="`stock_booking_qty-${sIndx+tIndx}`"
+                                                                                        v-model="t.stock_booking_qty"
+                                                                                        @input="stockBookingQty(singleBom,t,d.qty)"
+                                                                                        class="form-control text-right bg-white">
+                                                                                </td>
+
+
+
                                                                                 <td class="text-right"
                                                                                     :class="t.req_qty ? 'table-warning' : 'table-danger'">
                                                                                     <input type="text"
@@ -282,16 +292,6 @@
                                                                                         parseFloat(t.total_value).toFixed(2)
                                                                                     }}
                                                                                 </td>
-                                                                                <td class="text-center">{{t.stock_qty}}</td>
-                                                                                <td class="text-center">{{ t.stock_data.length > 0 ? t.stock_data.map(st => st.order_code).join(', ') : null}}</td>
-                                                                                <td class="text-center">
-                                                                                    <input type="text"
-                                                                                        :id="`stock_booking_qty-${sIndx+tIndx}`"
-                                                                                        v-model="t.stock_booking_qty"
-                                                                                        @input="stockBookingQty(singleBom,t,d.qty)"
-                                                                                        class="form-control text-right bg-white">
-                                                                                </td>
-
                                                                             </tr>
                                                                             </tbody>
                                                                         </table>
@@ -1042,6 +1042,13 @@ export default {
                 t.stock_booking_qty = t.stock_qty;
                 $.notify('Stock booking quantity cannot exceed the available stock quantity','error');
             }
+            if(parseFloat(t.stock_booking_qty) > parseFloat(t.booking_req_qty))
+            {
+                t.req_qty = 0;
+            }else{
+                t.req_qty = parseFloat(t.booking_req_qty) - parseFloat(t.stock_booking_qty);
+            }
+            t.total_value = (parseFloat(t.req_qty||0) * parseFloat(t.price)).toFixed(2);
         },
         closeTexModal(t, s, orderDeta) {
 

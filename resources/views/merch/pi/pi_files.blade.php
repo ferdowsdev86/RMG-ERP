@@ -1,6 +1,6 @@
 <div class="panel panel-info">
 	<div class="panel-body" style="min-height: 60px;overflow-y: auto;">
-		@if(!in_array($pi->status, [1,3,6]) || auth()->user()->hasRole("Super Admin") || auth()->user()->hasRole("Developer"))
+		@if(!in_array($pi->status, [1,3,6]) || auth()->user()->hasRole("Super Admin") || auth()->user()->hasRole("Developer") || ($pi->status == 3 && $pi->create_status == 2))
 		<form id="multi-file-upload-ajax" method="POST"  action="javascript:void(0)" accept-charset="utf-8" enctype="multipart/form-data">
 			@csrf
 

@@ -841,7 +841,7 @@
                             <td class="signature-top-border text-center text-center-print"> Supervisor/HOD</td>
                             <td> &nbsp;&nbsp;&nbsp;&nbsp;</td>
                             <td> &nbsp;&nbsp;&nbsp;&nbsp;</td>
-                            <td class="signature-top-border text-center text-center-print"> Factory Head/COO</td>
+                            <td class="signature-top-border text-center text-center-print"> Factory Head</td>
                             <td> &nbsp;&nbsp;&nbsp;&nbsp;</td>
                             <td> &nbsp;&nbsp;&nbsp;&nbsp;</td>
                             <td class="signature-top-border text-center text-center-print"> Unit HR</td>

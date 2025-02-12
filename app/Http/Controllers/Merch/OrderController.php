@@ -3455,37 +3455,35 @@ class OrderController extends Controller
             $po_ids = collect($getPo)->pluck('po_id');
 
             $color_ids = [];
-            if(count($po_ids) == 0){
-                $getColorIds = [];
-                if($gmtQty > 0){
-                    $getColorIds = DB::table('mr_booking_details as bd')
-                        ->select(DB::raw('COALESCE(bd.crl_id, b.mr_material_color_id) as clr_id'))
-                        ->leftJoin('mr_booking as b', 'bd.booking_id', 'b.id')
-                        ->where('b.mr_order_bom_costing_booking_id', $bomId)
-                        ->pluck('clr_id');
-                }
+            $getColorIds = [];
+            if($gmtQty > 0){
+                $getColorIds = DB::table('mr_booking_details as bd')
+                    ->select(DB::raw('COALESCE(bd.crl_id, b.mr_material_color_id) as clr_id'))
+                    ->leftJoin('mr_booking as b', 'bd.booking_id', 'b.id')
+                    ->where('b.mr_order_bom_costing_booking_id', $bomId)
+                    ->pluck('clr_id');
+            }
 
-                if(count($otherLiability) > 0){
-                    foreach ($otherLiability as $key => $value) {
-                        $metaData = json_decode($value->meta_data);
-                        $clrId = collect($metaData)->pluck('clr_id')->unique();
-                        if(count($clrId) > 0){
-                            $getColorIds = collect($getColorIds)->merge($clrId)->filter();
-                        }
+            if(count($otherLiability) > 0){
+                foreach ($otherLiability as $key => $value) {
+                    $metaData = json_decode($value->meta_data);
+                    $clrId = collect($metaData)->pluck('clr_id')->unique();
+                    if(count($clrId) > 0){
+                        $getColorIds = collect($getColorIds)->merge($clrId)->filter();
                     }
                 }
-                
-                if(count($getColorIds) > 0){
-                    foreach (collect($getColorIds)->unique()->all() as $key => $clr) {
-                        $color_ids[] = [
-                            'clr_id' => $clr,
-                            'clr_name' => $getColor[$clr]->clr_name.'-'.$getColor[$clr]->clr_addt_name, 
-                            'po_qty' => 0
-                        ];
-                    }
-                }else{
-                    $color_ids[] = ['clr_id' => 0, 'clr_name' => 'N/A', 'po_qty' => 0];
+            }
+            
+            if(count($getColorIds) > 0){
+                foreach (collect($getColorIds)->unique()->all() as $key => $clr) {
+                    $color_ids[] = [
+                        'clr_id' => $clr,
+                        'clr_name' => $getColor[$clr]->clr_name.'-'.$getColor[$clr]->clr_addt_name, 
+                        'po_qty' => 0
+                    ];
                 }
+            }else{
+                $color_ids[] = ['clr_id' => 0, 'clr_name' => 'N/A', 'po_qty' => 0];
             }
 
             $result['po_list'] = $getPo;

@@ -1420,6 +1420,7 @@ class GateIn2InventoryController extends Controller
     }
     public function getReport(Request $request)
     {
+
         try {
             if (!$request->has('unit')) {
                 throw new UserDisplayableException("Please mention Unit.");
@@ -1458,6 +1459,7 @@ class GateIn2InventoryController extends Controller
             $supplier = supplier_by_id();
 
             if ($request->category == 1) {
+
                 $now = Carbon::now()->format('Y-m-d');
 
                 // DB::enableQueryLog();
@@ -1506,10 +1508,11 @@ class GateIn2InventoryController extends Controller
                     ->where('inv.qty', NULL)
                     ->whereIn('f.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_CLAIMED, FabricColorRoll::FABRIC_REPLACE])
                     ->where('f.unit_id', $request->unit);
-
-                if (isset($request->search) && isset(json_decode($request->search)->challan_no)) {
-                    $data = $data->where('gi.challan_no', 'LIKE', '%'.json_decode($request->search)->challan_no.'%');
-                }
+                    if (is_string($request->search)) {
+                        if (isset($request->search) && isset(json_decode($request->search)->challan_no)) {
+                            $data = $data->where('gi.challan_no', 'LIKE', '%'.json_decode($request->search)->challan_no.'%');
+                        }
+                    }
                     // ->where('f.gi_id', 6740);
                 // ->whereIn('f.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE]);
                 // $data = $data->where('f.order_id', 14537)
@@ -1567,6 +1570,7 @@ class GateIn2InventoryController extends Controller
                         "s.qty",
                         's.stock',
                         "s.leftover_qty as leftover",
+                        "s.booking_qty",
                         "s.uom_id",
                         "o.unit_id",
                         "o.mr_buyer_b_id",
@@ -1739,8 +1743,7 @@ class GateIn2InventoryController extends Controller
                     return $item;
                 })->filter()->keyBy('grp_key');
                 // dump($data);
-
-                // dump($data);
+                // dump($s);
                 $s->map(function ($a) use (&$data, &$serial, $buyers, $units, $colors, $maxDateStock, $supplier) {
                     // if ($a->grp_key == '7317-2632-2918') {
                     // dump($a->grp_key, $a);
@@ -1984,7 +1987,9 @@ class GateIn2InventoryController extends Controller
                 ->leftJoin('mbm_store_inventory.gate_in as gi', "gi.id", "sad.gate_in_id")
                 ->leftJoin('mr_order_entry as o', 'o.order_id', "sad.order_id")
                     ->select('sad.*','o.order_code','o.order_qty','o.mr_buyer_b_id as buyer_id','sad.pi_uom_id as uom_id','gi.mr_supplier_id',
+                    'gi.receive_date as re_date',
                         DB::raw("DATE_FORMAT(gi.receive_date, '%d %M, %Y') as receive_date"),
+
                         DB::raw("CONCAT_WS('-', 'po:', sad.po_id,'i:', sad.mr_cat_item_id, 'o:', sad.order_id, 'a:', sad.art_id, 'sz:', sad.size_id, 'szl:', sad.size_length, 'tp:', sad.tape_id, 's:', sad.shade_id, 'tx:', sad.tex_id, 'tb:', sad.brand) as grp_key"),
                     )
                   ->where('sad.unit_id', $request->unit)
@@ -2104,6 +2109,9 @@ class GateIn2InventoryController extends Controller
                         $d->incomplete_stock_qty = ($d->receive - $d->inventory_qty) ?? 0;
                         $d->issue = isset($issue[$d->grp_key]) ? $issue[$d->grp_key]->issue_qty : 0;
                         $d->claimed_roll_count = 0;
+                        $d->inventory_qty = ($d->inventory_qty +$d->booking_qty);
+                        $todayDate = date('Y-m-d');
+                        $d->aging  =  date_diff(date_create($todayDate), date_create($d->re_date))->days;
                         $serial++;
                         return $d;
                     });

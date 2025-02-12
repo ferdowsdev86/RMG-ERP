@@ -17,6 +17,7 @@ Route::group(['prefix' => 'commercial'], function () {
         });
     });
     Route::group(['prefix' => 'reports'], function () {
+        Route::get('gsp-report-download-pdf/{exprot}', 'Commercial\Reports\GSPReportController@index');
         Route::get('builder', 'Commercial\Reports\ReportBuilderController@index');
         Route::group(['prefix' => 'builder'], function () {
             Route::get('data', 'Commercial\Reports\ReportBuilderController@report_data');

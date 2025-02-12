@@ -167,6 +167,11 @@ class ExportEntryController extends Controller
         $query = DB::table('mbmcomm.export_master as e')
         ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
         ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
+
+        // ->leftJoin('mr_sample_courier as msc', 'msc.invoice_number', 'e.invoice_no')
+        // ->leftJoin('bank as msc_b', 'msc.buyer_bank_id', 'msc_b.id')
+        // ->leftJoin('bank as msc_lb', 'msc.payment_receive_bank_id', 'msc_lb.id')        
+
         ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
         ->leftJoin('mr_buyer as byr', 'e.buyer_id', '=', 'byr.b_id')
         ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
@@ -180,6 +185,9 @@ class ExportEntryController extends Controller
         DB::raw("DATE_FORMAT(e.elc_date,'%d-%b-%y') as elcdate"),
         'f.file_no', 'f.id as file_id', DB::raw("COALESCE(b.id,leanb.id) as bank_id"),
         DB::raw("COALESCE(b.bank_name,leanb.bank_name) as bank_name"),
+
+        //DB::raw("COALESCE(msc_b.bank_name,msc_lb.bank_name) as msc_bank_name"),
+
         DB::raw("COALESCE(bb.bank_name,buyerb.bank_name) as buyer_bank_name"),
         DB::raw("COALESCE(b.short_code,leanb.short_code) as lean_bank"),
         DB::raw("COALESCE(bb.short_code,buyerb.short_code) as buyer_bank"),

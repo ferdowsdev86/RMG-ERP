@@ -39,7 +39,8 @@ use App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\Merch\Style;
 use App\Models\GlobalSetting\Bank;
 use App\Models\GlobalSetting\Branch;
-
+use App\Models\Commercial\ExportMaster;
+use App\Models\Commercial\ExportChildPOInfo;
 class SampleCourierController extends Controller{
 
     public $financeService;
@@ -1440,7 +1441,7 @@ class SampleCourierController extends Controller{
             ->where('order_status', 'Active')
             ->where('sample_courier_document', 0)
             ->whereHas('purchaseOrder', function($q){
-                $q->where('sample_courier_document', 0);
+                $q->where('sample_courier_document', 0)->where('export_status', 3);
             })
             ->where('order_type', '<>', 6)
             ->get();
@@ -1776,7 +1777,7 @@ class SampleCourierController extends Controller{
         $e->validate([
             "way_bill_number" => "required|unique:mr_sample_courier,way_bill_number". ($e->id ? ",$e->id" : '')
         ]);
-        
+
         $inv_no = time();
         $cost_center = @$this->financeService->cost_center_by_unit_dept($e->shipper_id, auth()->user()->employee['as_department_id'])->id;
         $qry = $e->id ? MrSampleCourier::find($e->id) : new MrSampleCourier;
@@ -1843,6 +1844,47 @@ class SampleCourierController extends Controller{
                     'sample_courier_document' => 1,
                     'mr_sample_courier_id' => $qry->id
                 ]);
+            }
+
+            if($e->payment_receive_bank_id){
+                $export_master = [
+                    'buyer_id'              => $e->receiver_id,
+                    'invoice_no'            => $inv_no,
+                    'invoice_date'          => date('Y-m-d'),
+                    'country_id'            => $e->destination_id,
+                    'buyer_address_id'      => $e->buyer_address_id,
+                    'shipping_company_id'   => $e->courier_company_id,
+                    'courier_date'          => $e->courier_date,
+                    'created_by'            => auth()->user()->id,
+                    'created_at'            => now()
+                ];
+                $export = ExportMaster::create($export_master);
+                if ($export) {
+                    $mpo = MrPurchaseOrder::where('sample_courier_document', 1)->where('mr_sample_courier_id', $qry->id)->get();
+                    $total_invoice_value = $total_invoice_qty = 0;
+                    foreach($mpo as $mpo_ftc){
+                        $total_invoice_value += $mpo_ftc->po_qty * $mpo_ftc->selling_fob;
+                        $total_invoice_qty += $mpo_ftc->po_qty;
+                        $export_child_po_info = [
+                            'export_master_id' => $export->id,
+                            'mr_purchase_order_id' => $mpo_ftc->po_id,
+                            'mr_order_entry_order_id' => $mpo_ftc->mr_order_entry_order_id,
+                            'po_qty' => $mpo_ftc->po_qty,
+                            'inv_qty' => $mpo_ftc->po_qty,
+                            'unit_price' => $mpo_ftc->selling_fob,
+                            'value' => $mpo_ftc->po_qty * $mpo_ftc->selling_fob,
+                            'gross_weight' => $mpo_ftc->gross_weight,
+                            'net_weight' => $mpo_ftc->net_weight,
+                            'net_net_weight' => $mpo_ftc->net_net_weight
+                        ];
+                        ExportChildPOInfo::create($export_child_po_info);    
+                    }
+
+                    ExportMaster::where('id', $export->id)->update([
+                        'total_invoice_value' => $total_invoice_value,
+                        'total_invoice_qty' => $total_invoice_qty
+                    ]);
+                }
             }
 
             return response()->json([

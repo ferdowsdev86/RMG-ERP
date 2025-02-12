@@ -370,7 +370,7 @@ class BillingMasterController extends BaseController
 
     public function store(Request $request)
     {
-        // dd($request->all());
+        //dd($request->all());
         $data['status'] = 'error';
         $rules = [
             'bill_no'  => "required",
@@ -468,6 +468,7 @@ class BillingMasterController extends BaseController
                     $purchase_order->bill_status = 1;
                     $purchase_order->update();
                     if(!empty($request->amend_id))
+                    if($request->amend_id && (int) $request->amend_id > 0)
                     {
                         PurchaseOrderAmend::find($request->amend_id)->update(['bill_status' => 1]);
                     }

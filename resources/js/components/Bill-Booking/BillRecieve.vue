@@ -265,12 +265,15 @@
                                                             <template v-else-if="column.key === 'buyer_name'">
                                                                 {{ row.buyer_id ? attributes.buyers[row.buyer_id]?.b_name : null }}
                                                             </template>
+                                                            <template v-else-if="column.key === 'courier' && options.filter.bill_type_id == 10">
+                                                                {{ row.supplier?.short_name }}
+                                                            </template>
                                                             <template v-else-if="column.key === 'supplier'">
                                                                 <template v-if="row.supplier_id">
                                                                     <span v-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-Merch-Supplier'">{{ row.supplier?.sup_name }}</span>
                                                                     <span v-else-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrSupplier'">{{ row.supplier?.name  }}</span>
                                                                     <span v-else-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrVehicle'">{{ row.supplier?.vehicle_no  }}</span>
-                                                                    <span v-else-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ row.supplier?.ship_company_name }}</span>
+                                                                    <span v-else-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ row.import_supplier }}</span>
                                                                     <span v-else-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ExportForwarder'">{{ row.supplier?.name }}</span>
                                                                     <span v-else-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ row.supplier?.company_name }}</span>
                                                                     <span v-else-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-CnfAgent'">{{ row.supplier?.agent_name }}</span>
@@ -1604,6 +1607,13 @@ export default {
                         orderable: true
                     },
                     {
+                        title: 'Courier',
+                        type: 'text',
+                        key: 'courier',
+                        isVisible: false,
+                        orderable: false,
+                    },
+                    {
                         title: 'Supplier',
                         type: 'text',
                         key: 'supplier',
@@ -2481,6 +2491,27 @@ export default {
         set_search_bill_type(){
             this.insurance_search = false;
             this.options.filter.supplier_id =  '';
+            let index = this.options.columns.findIndex(item => {
+                return item.key == 'courier'      
+            });
+            let sindex = this.options.columns.findIndex(item => {
+                return item.key == 'supplier'      
+            });
+            if (index != -1) {
+                if (this.options.filter.bill_type_id == 10) {
+                    this.options.columns[index].isVisible = true;
+                } else {
+                    this.options.columns[index].isVisible = false;
+                }
+            }
+            if (sindex != -1) {
+                if (this.options.filter.bill_type_id == 10) {
+                    this.options.columns[sindex].title = 'Supplier (Mill)';
+                } else {
+                    this.options.columns[sindex].title = 'Supplier';
+                }
+            }
+
             if(this.options.filter.bill_type_id !== '1'){
                this.options.filter.transport_bill_type = '';
             }

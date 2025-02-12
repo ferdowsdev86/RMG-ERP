@@ -960,7 +960,7 @@
                                                                 <template v-if="fields.po_list.length > 0">
                                                                     <tr v-for="(po_list,i) in fields.po_list" :key="po_list.rand_code">
                                                                         <td class="text-center" :class="po_list.unit_id ? '' : 'table-danger'">
-                                                                            <input v-if="fields.is_hub && po_list.id" type="checkbox" v-model="transferPo" :id="`po_no_${po_list.id}`" :value="po_list" />
+                                                                            <input v-if="po_list.id" type="checkbox" v-model="transferPo" :id="`po_no_${po_list.id}`" :value="po_list" />
                                                                             {{ po_list.po_no }}
                                                                         </td>
                                                                         <td class="text-center">
@@ -1385,15 +1385,18 @@
                                 </div>
                             </div>
                             <div class="modal-footer">
-                                <div class="transfer-invoice-toggle" v-if="fields.is_hub && transferPo.length > 0">
+                                <div class="transfer-invoice-toggle" v-if="transferPo.length > 0">
                                     <input type="checkbox" v-model="transerInvoiceToggle" class="mr-2"> Transfer to Existing Invoice
                                 </div>
                                 <div class="p-0" style="width:180px;" v-if="transerInvoiceToggle">
                                     <div class="form-group has-required has-float-label m-0">
                                         <v-select v-model="transfer_invoice_id" :filterable="false" :options="export_invoices" label="invoice_no"
                                                 :reduce="(invoice) =>invoice.id" @search="onSearchInvoice" id="transfer_invoice"
-                                                placeholder="Search Invoice No. ... ..." @open="adjustDropdownPosition"
-                                                :append-to-body="false" ref="select" @update:options="adjustDropdownPosition"
+                                                placeholder="Search Invoice No. ... ..."
+                                                @open="adjustDropdownPosition"
+                                                :append-to-body="false" ref="select"
+                                                @update:search="adjustDropdownPosition"
+                                                @update:options="adjustDropdownPosition"
                                                 :dropdown-should-open-upwards="true">
                                         </v-select>
                                         <label for="transfer_invoice">Invoice No.</label>
@@ -1403,7 +1406,7 @@
                                      @click="transferInvoiceData()">
                                     <i v-if="transferBtnloader" class="fa fa-spinner fa-spin"></i> <i v-else class="las la-exchange-alt"></i> Transfer
                                 </button>
-                                <button :disabled="invoiceBtnDisable" v-if="fields.is_hub && transferPo.length > 0" type="button" class="btn btn-success btn-sm text-white pull-left mr-2"
+                                <button :disabled="invoiceBtnDisable" v-if="transferPo.length > 0" type="button" class="btn btn-success btn-sm text-white pull-left mr-2"
                                     @click="createNewInvoice()">
                                     <i v-if="invoiceBtnloader" class="fa fa-spinner fa-spin"></i> <i v-else class="las la-file"></i> Create New Invoice
                                 </button>
@@ -3462,9 +3465,9 @@ export default {
                     .get(`/commercial/export/export-entry/invoice_list/${this.fields.file_id}/${search}`)
                     .then((response) => {
                         this.export_invoices = response.data;
-                        this.$nextTick(() => {
-                            this.adjustDropdownPosition(); // Reapply positioning after update
-                        });
+                        setTimeout(() => {
+                            this.adjustDropdownPosition();
+                        }, 100);
                     })
                     .catch((error) => {
                         console.log(error);
@@ -4724,26 +4727,30 @@ export default {
         },
         adjustDropdownPosition() {
             this.$nextTick(() => {
-                const dropdown = this.$refs.select?.$el.querySelector('.vs__dropdown-menu');
-                if (dropdown) {
-                    const selectBox = this.$refs.select?.$el.getBoundingClientRect();
-                    const windowHeight = window.innerHeight;
+                const selectWrapper = this.$refs.select?.$el;
+                const dropdown = selectWrapper?.querySelector('.vs__dropdown-menu');
 
-                    // Check available space above and below
-                    const spaceAbove = selectBox.top;
-                    const spaceBelow = windowHeight - selectBox.bottom;
+                if (!dropdown) return;
 
-                    if (spaceAbove > spaceBelow) {
-                        dropdown.style.bottom = `${selectBox.height}px`; // Open upwards
-                        dropdown.style.top = "auto";
-                    } else {
-                        dropdown.style.top = `${selectBox.height}px`; // Open downwards
-                        dropdown.style.bottom = "auto";
-                    }
+                const selectBox = selectWrapper.getBoundingClientRect();
+                const windowHeight = window.innerHeight;
+                const spaceAbove = selectBox.top;
+                const spaceBelow = windowHeight - selectBox.bottom;
 
-                    dropdown.style.position = "absolute";
-                    dropdown.style.zIndex = "9999"; // Ensure it's above other elements
+                // Check if there's more space above
+                if (spaceAbove > spaceBelow) {
+                    dropdown.style.bottom = `${selectBox.height}px`;
+                    dropdown.style.top = "auto";
+                } else {
+                    dropdown.style.top = `${selectBox.height}px`;
+                    dropdown.style.bottom = "auto";
                 }
+
+                // Ensure dropdown stays on top of other elements
+                dropdown.style.position = "absolute";
+                dropdown.style.zIndex = "9999";
+                dropdown.style.maxHeight = "200px"; // Prevents excessive dropdown height
+                dropdown.style.overflowY = "auto"; // Allows scrolling if needed
             });
         }
 

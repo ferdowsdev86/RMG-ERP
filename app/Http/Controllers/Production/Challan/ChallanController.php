@@ -80,7 +80,8 @@ class ChallanController extends Controller
             ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'pcm.ship_mode_id', 'ssm.id')
             ->leftJoin('hr_unit as u','pcm.unit_id','u.hr_unit_id')
             ->leftJoin('mr_buyer as b','pcm.mr_buyer_b_id','b.b_id')
-            ->select('pcm.*','u.hr_unit_short_name as hr_unit_short_name','b.b_name as b_name','ssm.shipping_mode_name as shipping_mode_name')
+            ->leftJoin('users as user','pcm.dispatch_by','user.id')
+            ->select('pcm.*','u.hr_unit_short_name as hr_unit_short_name','b.b_name as b_name','ssm.shipping_mode_name as shipping_mode_name','user.name as dispatch_by')
             ->when(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Commercial Admin') && !auth()->user()->canany(['Export Challan']),function($q) use ($includeUsers){
                 $q->whereIn('pcm.created_by',$includeUsers);
             })
@@ -288,7 +289,7 @@ class ChallanController extends Controller
                 if(collect($request->order)->whereNull('shift_qty')->count() > 0)
                 {
                     $data['type'] = 'error';
-                    $data['message'] = 'Please enter shift qty';
+                    $data['message'] = 'Please enter ship qty';
                     return $data;
                 }
                 foreach ($request->order as $order) {
@@ -916,6 +917,15 @@ class ChallanController extends Controller
                 ->select('a.*', 'b.item_name','byr.b_name','c.cnt_name','o.unit_id')
                 ->get();
 
+            // $orderBomCostingBooking = DB::table('mr_order_bom_costing_booking as bm')
+            // ->join('mr_article as a','bm.mr_article_id','a.id')
+            // ->join('mr_cat_item as i','bm.mr_cat_item_id','i.id')
+            // ->join('mr_material_sub_cat as c','i.mr_material_sub_cat_id','c.id')
+            // ->whereIn('bm.order_id',collect($data['child_general_data'])->pluck('order_id')->all())
+            // ->whereIn('c.id',[260,298])
+            // ->
+            // ->get();
+
             collect($data['child_general_data'])->map(function ($q, $k) use ($uoms) {
                 $q->shift_uom_name = $uoms[$q->shift_uom_id]->label ?? null;
                 $q->carton_uom_name = $uoms[$q->uom_id]->lavel ?? null;
@@ -957,7 +967,12 @@ class ChallanController extends Controller
             $data['master_data']->b_name = buyer_4_select()[$data['master_data']->mr_buyer_b_id]->label ?? null;
 
             $po_orders = $this->_getPoOrder($data['master_data']->unit_id, $data['master_data']->mr_buyer_b_id)['value'] ?? null;
-            $data['child_data'] = DB::table('mbm_production.pr_challan_child')->where('pr_challan_master_id', $id)->get();
+            $data['child_data'] = DB::table('mbm_production.pr_challan_child as a')
+            ->leftJoin('mbmcomm.export_child_po_info as epo', 'a.export_child_id', 'epo.id')
+            ->leftJoin('mbmcomm.export_master as em', 'a.export_master_id', 'em.id')
+            ->where('pr_challan_master_id', $id)
+            ->selectRaw("a.*,epo.inv_qty")
+            ->get();
             if ($data['child_data']->count() != 0) {
                 collect($data['child_data'])->map(function ($q, $k) use ($data, $po_orders) {
                     $po_order = $po_orders->where('po_id', $q->po_id)->first();
@@ -1042,7 +1057,7 @@ class ChallanController extends Controller
                 if(collect($request->order)->whereNull('shift_qty')->count() > 0)
                 {
                     $data['type'] = 'error';
-                    $data['message'] = 'Please enter shift qty';
+                    $data['message'] = 'Please enter ship qty';
                     return $data;
                 }
                 foreach ($request->order as $challan_info) {
@@ -1155,8 +1170,8 @@ class ChallanController extends Controller
                 ->leftJoin('mr_material_color as d', 'a.clr_id', 'd.clr_id')
                 ->leftJoin('mr_country as e', 'a.po_delivery_country', 'e.cnt_id')
                 ->leftJoin('hr_unit as u', 'b.prod_unit', 'u.hr_unit_id')
-                ->leftJoin('mbmcomm.export_child_po_info as epo', 'a.po_id', 'epo.mr_purchase_order_id')
-                ->leftJoin('mbmcomm.export_master as em', 'epo.export_master_id', 'em.id')
+                ->join('mbmcomm.export_child_po_info as epo', 'a.po_id', 'epo.mr_purchase_order_id')
+                ->join('mbmcomm.export_master as em', 'epo.export_master_id', 'em.id')
                 // ->where('a.sent_commercial', 1)
                 ->where('b.prod_unit', $unit_id)
                 ->where('b.mr_buyer_b_id', $buyer_id);
@@ -1775,6 +1790,28 @@ class ChallanController extends Controller
 
         return response()->json($data);
 
+    }
+
+    public function challanDispatch(int $id)
+    {
+        $data['status'] = 'error';
+        try {
+            $updated = DB::table('mbm_production.pr_challan_master')->where('id',$id)->update([
+                'dispatch_status' => 1,
+                'dispatch_by' => auth()->user()->id,
+                'dispatch_datetime' => date('Y-m-d H:i:s'),
+            ]);
+            if($updated)
+            {
+                $data['status'] = 'success';
+                $data['message'] = 'Challan dispatched successfully';
+            }else{
+                $data['message'] = 'Failed to dispatch challan!';
+            }
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
     }
 
 }

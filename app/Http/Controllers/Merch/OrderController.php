@@ -150,6 +150,7 @@ class OrderController extends Controller
             $data['buyer_list'] = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
             $data['brand_list'] = collect(brand_by_id())->pluck('br_name', 'br_id');
             $data['product_list'] = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
+            $data['garment_list'] = collect(garment_type_by_id())->pluck('gmt_name', 'gmt_id');
             $data['season_list'] = collect(season_by_id())->pluck('se_name', 'se_id');
             $data['unit_select_list'] = collect($unitList)->whereIn('hr_unit_id', [1,2,3,16])->values();
             $data['prod_unit_list'] = collect($unitList)->whereIn('hr_unit_id', [1,2,3,16,18,19])->values();
@@ -515,6 +516,243 @@ class OrderController extends Controller
         }
     }
 
+    public function ordStore(Request $request)
+    {
+        $input = $request->all();
+        $validator = Validator::make(collect($input)->all(), [
+            'unit_id' => 'required',
+            'prod_unit' => 'required',
+            'yr_mon' => 'required',
+            'pcd' => 'required',
+            'order_delivery_date' => 'required'
+        ]);
+
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
+                $result['message'] = $message;
+                return $result;
+            }
+        }
+
+        $data["type"] = "error";
+        $data["stl_size_group"] = "";
+        $input["created_by"] = auth()->user()->id;
+        if (!isset($input["hr_unit_id"])) {
+            $input["hr_unit_id"] = $input["unit_id"];
+        } else {
+            $input["unit_id"] = $input["hr_unit_id"];
+        }
+        $input['b_id'] = $input['mr_buyer_b_id'];
+        // check season / gender
+        if(!isset($request->mr_season_se_id) || (int)$request->mr_season_se_id == 0){
+            $data['message'] = 'This style season not found';
+            return response()->json($data);
+        }
+        if($input['order_type'] != '9'){
+            // check production lead time
+            $prodLeadTime = Carbon::parse(date('Y-m-d',strtotime($input["pcd"])))->diffInDays(Carbon::parse($input["order_delivery_date"]));
+            if(abs($prodLeadTime) < 21){
+                $data['message'] = 'As per the policy, the production lead time is a minimum of 21 days, while the lead time is '.$prodLeadTime.' days based on your input.';
+                return response()->json($data);
+            }
+        }
+        
+        DB::beginTransaction();
+        try {
+            $ordYearMonth = explode("-", $input["yr_mon"]);
+            $input["order_month"] = $ordYearMonth[1];
+            $input["order_year"] = $ordYearMonth[0];
+            if($input["res_id"] == null || $input["res_id"] == ''){
+                $resInput = collect($input)->only(['prd_type_id', 'b_id', 'res_quantity', 'res_sewing_smv'])
+                    ->merge([
+                        'hr_unit_id' => $input['prod_unit'],
+                        'res_month' => $input["order_month"],
+                        'res_year' => $input["order_year"],
+                        'res_sah' => round($input["res_quantity"]*$input['res_sewing_smv'], 2),
+                        'res_status' => 1,
+                        'created_by' => auth()->user()->id
+                    ])->toArray();
+                $input["res_id"] = Reservation::create($resInput)->id;
+            }else{
+                if(($input['res_quantity'] - $input['res_old_qty']) != 0){
+                    $upRes = Reservation::findOrFail($input["res_id"]);
+                    $resQty = $upRes->res_quantity + ($input['res_quantity'] - $input['res_old_qty']);
+                    $upRes->update(['res_quantity'=>$resQty]);
+                }
+            }
+            
+            $input["bom_status"] = 0;
+            $input["costing_status"] = 0;
+            // order entry
+            $input["order_code"] = make_order_number($input, $input["order_year"]);
+            if($input["mr_buyer_b_id"] == '68'){
+                if(empty($input['lsa_status'])){
+                    DB::rollback();
+                    $data['message'] = 'LSA Status fields are required';
+                    return response()->json($data);
+                }
+                $checkOrder = OrderEntry::getCheckOrderExistsLevis($input);
+            }else{
+                $checkOrder = OrderEntry::getCheckOrderExists($input);
+            }
+
+            if ($checkOrder == true) {
+                DB::rollback();
+                $data["message"] = "Order Already Exists";
+                return response()->json($data);
+            }
+
+            if ($input['order_type'] == '2') {
+                $input['costing_status'] = 1;
+                $input['bom_status'] = 1;
+            }
+            
+            $order = OrderEntry::create($input);
+            $orderId = $order->order_id;
+
+            $tna_libraries = TnaLibrary::whereBetween("id", [2, 11])->get();
+            $order_tna_actions = [];
+            if (!$tna_libraries->isEmpty() && $orderId) {
+                foreach ($tna_libraries as $value) {
+                    $order_tna_actions[] = [
+                        "tna_action_id" => $orderId,
+                        "tna_action_type" => 2,
+                        "mr_tna_library_id" => $value->id,
+                        "created_by" => auth()->user()->id,
+                        "created_at" => date("Y-m-d H:i:s"),
+                    ];
+                }
+                if (count($order_tna_actions) > 0) {
+                    MrTnaAction::insert($order_tna_actions);
+                }
+            }
+            
+            // style BOM & Costing
+            $stlBomCosting = BomCosting::getStyleWiseItem(
+                $input["mr_style_stl_id"],
+                "all"
+            );
+            $order_qty = $input['order_qty'];
+            // Order BOM create
+            $orderBOMCosting = collect($stlBomCosting)->map(function ($q) use (
+                $orderId, $order_qty, $input
+            ) {
+                $bomNCosting = collect($q)->toArray();
+                $bomNCosting["stl_bom_id"] = $bomNCosting["id"];
+                $extraPer = ($q->consumption * $bomNCosting['extra_percent'])??0;
+                if($extraPer > 0){
+                    $extraQty = ($extraPer/100)??0;
+                    $extra_qty = number_format((float)$extraQty, 4, '.', '');
+                }else{
+                    $extra_qty = 0;
+                }
+                $unit_consumption = number_format((float)$extra_qty + $bomNCosting['consumption'], 4, '.', '');
+                $bomNCosting['precost_req_qty'] = number_format((float)$unit_consumption * $order_qty, 4, '.', '');
+                $bomNCosting['garments_qty'] = $order_qty;
+                $bomNCosting["order_id"] = $orderId;
+                $bomNCosting["created_by"] = auth()->user()->id;
+                unset($bomNCosting["id"]);
+                return $bomNCosting;
+            });
+            OrderBomCostingBooking::insert($orderBOMCosting->toArray());
+            // style Special operation
+            $getStlSP = OperationCost::getStyleIdWiseSpOperationInfo(
+                $input["mr_style_stl_id"],
+                2
+            )->toArray();
+
+            // order Special operation create
+            $orderSP = collect($getStlSP)->map(function ($q) use (
+                $input,
+                $orderId
+            ) {
+                $sp = collect($q)->toArray();
+                $sp["mr_order_entry_order_id"] = $orderId;
+                unset($sp["style_op_id"]);
+                return $sp;
+            });
+            OrderOperationNCost::insert($orderSP->toArray());
+            // style other costing
+            $styleOtherCosting = BomOtherCosting::getStyleIdWiseStyleOtherCosting(
+                $input["mr_style_stl_id"]
+            );
+            // order other costing create
+            $ordOtherCosting = collect($styleOtherCosting)->toArray();
+            $ordOtherCosting["mr_order_entry_order_id"] = $orderId;
+            unset($ordOtherCosting["id"]);
+            OrderBomOtherCosting::insert($ordOtherCosting);
+
+            if (isset($input['order_type']) && $input['order_type'] == '2') {
+                $mr_order_size_qty =[];
+                if(isset($input['size_qty'])){
+                    foreach ($input['size_qty'] as $sKey => $sValue) {
+                        if (!isset($sValue) || $sValue == '0') {
+                            continue;
+                        }
+                        $mr_order_size_qty[]=[
+                            'order_id' => $orderId,
+                            'mr_product_size_id' => $sKey,
+                            'quantity' => $sValue,
+                        ];
+                    }
+                }
+                
+                if(!empty($mr_order_size_qty)){
+                    DB::table('mr_order_size_qty')->insert($mr_order_size_qty);
+                }
+                if(!empty($input['sales_contract'])){
+                    $sales_contact_amend = DB::table('cm_sales_contract_amend')->where('cm_sales_contract_id',$input['sales_contract'])->orderByDesc('amend_no')->first();
+
+                    if($sales_contact_amend)
+                    {
+                        // $contract_qty = $sales_contact_amend->contract_qty + $input['order_qty'];
+                        // DB::table('cm_sales_contract_amend')->where('id',$sales_contact_amend->id)->update(['contract_qty'=>$contract_qty]);
+                        DB::table('cm_sales_contract_order')->insert([
+                            'cm_sales_contract_id'=>$input['sales_contract'],
+                            'mr_order_entry_order_id' => $orderId,
+                            'order_qty' => $input['order_qty'],
+                            'stl_no' => $input['stl_no'],
+                            'order_no' => $order->order_code,
+                            'order_fob' => 0,
+                            'additional_cost' =>0,
+                            'contract_fob' => 0,
+                            'contract_value' => 0,
+                            'cm_sales_contract_amend_id' => $sales_contact_amend->id,
+                            'destination' => '',
+                            'stl_id' => $input['mr_style_stl_id'],
+                            'fabric_article_id' => '',
+                            'fabric_art_name' => '',
+                            'fabric_supplier_id' => '',
+                            'fabric_supplier' => '',
+                            'order_exfactory_date' => '',
+                            'po_info' => '',
+                            'stl_garment_description' => '',
+                            'order_type'=> 2,
+                        ]);
+                    }
+
+                }
+            }
+
+            DB::commit();
+            $data['message'] = "Order Entry Successfully.";
+            $data['type'] = 'success';
+            $data['url'] = url("/merch/order-costing/$orderId");
+            /*if ($input['order_type'] == '2') {
+                $data['url'] = url("/merch/order-tracking/create?order_id=$orderId&type=sample");
+            }else{
+                $data['url'] = url("/merch/order-costing/$orderId");
+            }*/
+            return response()->json($data);
+        } catch (\Exception $e) {
+            DB::rollback();
+            $bug = $e->getMessage();
+            $data["type"] = "error";
+            $data["message"] = $bug;
+            return response()->json($data);
+        }
+    }
+
     /**
      * Display the specified resource.
      *
@@ -761,11 +999,14 @@ class OrderController extends Controller
                 $data["message"] = "Order Not Found!";
             }
             // check production lead time
-            $prodLeadTime = Carbon::parse(date('Y-m-d',strtotime($input["pcd"])))->diffInDays(Carbon::parse($input["order_delivery_date"]));
-            if(abs($prodLeadTime) < 21){
-                $data['message'] = 'As per the policy, the production lead time is a minimum of 21 days, while the lead time is '.$prodLeadTime.' days based on your input.';
-                return $data;
+            if($input['order_type'] != '9'){
+                $prodLeadTime = Carbon::parse(date('Y-m-d',strtotime($input["pcd"])))->diffInDays(Carbon::parse($input["order_delivery_date"]));
+                if(abs($prodLeadTime) < 21){
+                    $data['message'] = 'As per the policy, the production lead time is a minimum of 21 days, while the lead time is '.$prodLeadTime.' days based on your input.';
+                    return $data;
+                }
             }
+            
             
             $order_qty_changed = false;
             // update order
@@ -2073,6 +2314,7 @@ class OrderController extends Controller
             if (!empty($reservation)) {
                 $data["res_id"] = $reservation["id"];
                 $getOrd = OrderEntry::getResIdWiseOrder($data["res_id"]);
+                $data["res_sewing_smv"] = ($reservation->res_sewing_smv ?? 0);
                 $data["res_qty"] = ($reservation->res_quantity ?? 0) - $getOrd->sum;
                 $data['res_yar_month'] = $reservation->res_year .'-'.$reservation->res_month;
                 $data['type'] = 'success'; 
@@ -3128,6 +3370,35 @@ class OrderController extends Controller
         }
     }
 
+    public function ordLiability(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $bomId = DB::table('mr_order_bom_costing_booking')
+                ->where('order_id', $request->order_id)
+                ->where('mr_material_category_mcat_id', 1)
+                ->orderByDesc('consumption')
+                ->value('id');
+
+            // Calculate the garment quantity based on the BOM ID if it exists
+            $gmtQty = $bomId
+                ? DB::table('mr_booking')
+                    ->where('mr_order_bom_costing_booking_id', $bomId)
+                    ->sum('gmt_qty') ?? 0
+                : 0;
+            // other order lib
+            $otherLiability = DB::table('mr_order_ref_liability')
+                ->select('order_id', 'qty', 'meta_data', 'master_order_id')
+                ->where('order_id', $request->order_id)
+                ->get();
+            $data['type'] = 'success';
+            $data['liability_qty'] = (collect($otherLiability)->sum('qty')??0) + $gmtQty;
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
     public function modify(Request $request)
     {
         $data['type'] = 'error';
@@ -3151,6 +3422,7 @@ class OrderController extends Controller
                     ->where('mr_order_bom_costing_booking_id', $bomId)
                     ->sum('gmt_qty') ?? 0
                 : 0;
+            
             // other order lib
             $otherLiability = DB::table('mr_order_ref_liability')
                 ->select('order_id', 'qty', 'meta_data', 'master_order_id')
@@ -3160,6 +3432,7 @@ class OrderController extends Controller
             $result['liability_qty'] = collect($otherLiability)->sum('qty')??0;
             $result['other_liability'] = $otherLiability;
             $result['garment_qty'] = $gmtQty;
+
             $getRes = Reservation::getReservationIdWiseReservation(
                 $request->res_id
             );
@@ -3180,11 +3453,44 @@ class OrderController extends Controller
                 return $q;
             });
             $po_ids = collect($getPo)->pluck('po_id');
+
+            $color_ids = [];
+            $getColorIds = [];
+            if($gmtQty > 0){
+                $getColorIds = DB::table('mr_booking_details as bd')
+                    ->select(DB::raw('COALESCE(bd.crl_id, b.mr_material_color_id) as clr_id'))
+                    ->leftJoin('mr_booking as b', 'bd.booking_id', 'b.id')
+                    ->where('b.mr_order_bom_costing_booking_id', $bomId)
+                    ->pluck('clr_id');
+            }
+
+            if(count($otherLiability) > 0){
+                foreach ($otherLiability as $key => $value) {
+                    $metaData = json_decode($value->meta_data);
+                    $clrId = collect($metaData)->pluck('clr_id')->unique();
+                    if(count($clrId) > 0){
+                        $getColorIds = collect($getColorIds)->merge($clrId)->filter();
+                    }
+                }
+            }
             
+            if(count($getColorIds) > 0){
+                foreach (collect($getColorIds)->unique()->all() as $key => $clr) {
+                    $color_ids[] = [
+                        'clr_id' => $clr,
+                        'clr_name' => $getColor[$clr]->clr_name.'-'.$getColor[$clr]->clr_addt_name, 
+                        'po_qty' => 0
+                    ];
+                }
+            }else{
+                $color_ids[] = ['clr_id' => 0, 'clr_name' => 'N/A', 'po_qty' => 0];
+            }
+
             $result['po_list'] = $getPo;
             $result['po_qty'] = collect($getPo)->sum('po_qty')??0;
             $result['remaining_po_qty'] = $result['po_qty'];
-            $result['po_ids'] = $po_ids;
+            $result['po_ids'] = $getPo;
+            $result['clr_ids'] = $color_ids;
             $data['values'] = $result;
             $data['type'] = 'success';
         } catch (\Exception $e) {
@@ -3206,25 +3512,28 @@ class OrderController extends Controller
                 DB::rollBack();
                 return response()->json($masterOrder);
             }
+            
             // master po assign
             if(isset($request->order_info['po_ids']) && count($request->order_info['po_ids']) > 0){
+                $poIds = collect($request->order_info['po_ids'])->pluck('po_id')->unique();
                 // PO Ex-Factory is PCD Variant
                 // $poExFty = PurchaseOrder::whereIn('po_id', $request->order_info['po_ids'])->min('po_ex_fty');
-                $minExFacPo = PurchaseOrder::whereIn('po_id', $request->order_info['po_ids'])
+                $minExFacPo = PurchaseOrder::whereIn('po_id', $poIds)
                     ->orderBy('po_ex_fty', 'asc')
                     ->select('po_ex_fty', 'po_no')
                     ->first();
                 $poExFty = $minExFacPo->po_ex_fty;
                 $poPcdSet = date('Y-m-d', strtotime('+21 days', strtotime($request->order_info['pcd'])));
+                $poPcdUpdate = date('Y-m-d', strtotime('-21 days', strtotime($poExFty)));
                 if($poPcdSet > $poExFty){
-                    $data['message'] = "PO No - ".$minExFacPo->po_no.", PO Ex-factory date(".$poExFty."), Order No -".$request->order_info['order_code'].", Order PCD date (".$request->order_info['pcd']."), PCD should be at least 21 days(".$poPcdSet.") as per PO ex factory ";
+                    $data['message'] = "PO No - ".$minExFacPo->po_no.", PO Ex-factory date(".$poExFty."), Order No -".$request->order_info['order_code'].", Order PCD date (".$request->order_info['pcd']."), PCD should be at least 21 days(".$poPcdUpdate.") as per PO ex factory ";
                     return $data; 
                 }
-                PurchaseOrder::whereIn('po_id', $request->order_info['po_ids'])
+                PurchaseOrder::whereIn('po_id', $poIds)
                     ->update(['mr_order_entry_order_id' => $request->order_info['order_id']]);
                 // ovs buyer order delivery date = po delivery date
                 if($request->order_info['mr_buyer_b_id'] == 51){
-                    PurchaseOrder::whereIn('po_id', $request->order_info['po_ids'])
+                    PurchaseOrder::whereIn('po_id', $poIds)
                     ->update(['po_ex_fty' => $request->order_info['order_delivery_date']]);
                 }
             }
@@ -3236,14 +3545,6 @@ class OrderController extends Controller
                 foreach ($request->remaining_bucket as $key => $bucket) {
                     if($bucket['qty'] > 0){
                         $meta = [];
-                        $meta[] = [
-                            'order_id' => $request->order_info['order_id'],
-                            'order_code' => $request->order_info['order_code'],
-                            'stl_no' => $request->order_info['stl_no'],
-                            'stl_id' => $request->order_info['mr_style_stl_id'],
-                            'qty' => $bucket['qty'],
-                        ];
-                        
                         if($bucket['category'] == 'existing'){
                             $bucket['order_qty'] = $bucket['order_qty'] + $bucket['qty'];
                             $childOrder = $this->modifySingleUpdate($bucket);
@@ -3252,13 +3553,6 @@ class OrderController extends Controller
                                 return response()->json($childOrder);
                             }
                             $ordId = $bucket['order_id'];
-                            $insertLiability[] = [
-                                'order_id' => $bucket['order_id'],
-                                'qty' => $bucket['qty'],
-                                'master_order_id' => $request->master_order_id,
-                                'meta_data' => json_encode($meta),
-                                'created_by' => auth()->user()->id,
-                            ];
                         }else{
                             $bucket['order_qty'] = $bucket['qty'];
                             $bucket['mr_brand_br_id'] = $request->order_info['mr_brand_br_id'];
@@ -3268,43 +3562,69 @@ class OrderController extends Controller
                                 return response()->json($childOrder);
                             }
                             $ordId = $childOrder['order_id'];
-                            $insertLiability[] = [
-                                'order_id' => $childOrder['order_id'],
-                                'qty' => $bucket['qty'],
-                                'master_order_id' => $request->master_order_id,
-                                'meta_data' => json_encode($meta),
-                                'created_by' => auth()->user()->id,
-                            ];
                         }
+                        $colorDetails = [];
                         // child po assign
                         if(isset($bucket['po_ids']) && count($bucket['po_ids']) > 0){
-                            $minExFacPo = PurchaseOrder::whereIn('po_id', $bucket['po_ids'])
+                            $colorDetails = $bucket['po_ids'];
+                            $bucketPoIds = collect($bucket['po_ids'])->pluck('po_id')->unique();
+                            $minExFacPo = PurchaseOrder::whereIn('po_id', $bucketPoIds)
                                 ->orderBy('po_ex_fty', 'asc')
                                 ->select('po_ex_fty', 'po_no')
                                 ->first();
                             $poExFty = $minExFacPo->po_ex_fty;
+                            $poPcdUpdate = date('Y-m-d', strtotime('-21 days', strtotime($poExFty)));
                             $poPcdSet = date('Y-m-d', strtotime('+21 days', strtotime($childOrder['pcd'])));
                             if($poPcdSet > $poExFty){
-                                $data['message'] = "PO No - ".$minExFacPo->po_no.", PO Ex-factory date(".$poExFty."), Order No - ".$childOrder['order_code'].", Order PCD date (".$childOrder['pcd']."), PCD should be at least 21 days(".$poPcdSet.") as per PO ex factory ";
+                                $data['message'] = "PO No - ".$minExFacPo->po_no.", PO Ex-factory date(".$poExFty."), Order No - ".$childOrder['order_code'].", Order PCD date (".$childOrder['pcd']."), PCD should be at least 21 days(".$poPcdUpdate.") as per PO ex factory ";
                                 return $data; 
                             }
-                            PurchaseOrder::whereIn('po_id', $bucket['po_ids'])
+                            PurchaseOrder::whereIn('po_id', $bucketPoIds)
                                 ->update(['mr_order_entry_order_id' => $ordId]);
 
                             // ovs buyer order delivery date = po delivery date
                             if($request->order_info['mr_buyer_b_id'] == 51){
-                                PurchaseOrder::whereIn('po_id', $bucket['po_ids'])
+                                PurchaseOrder::whereIn('po_id', $bucketPoIds)
                                     ->update(['po_ex_fty' => $childOrder['order_delivery_date']]);
                             }
+                        }else if(isset($bucket['clr_ids']) && count($bucket['clr_ids']) > 0){
+                            $colorDetails = collect($bucket['clr_ids'])->where('po_qty', '>', 0);
                         }
-                        $remaing_info[] = [
-                            'order_id' => $childOrder['order_id'],
-                            'order_code' => $childOrder['order_code'],
-                            'stl_no' => $childOrder['stl_no'],
+                        foreach ($colorDetails as $key => $clr) {
+                            $meta[] = [
+                                'order_id' => $request->order_info['order_id'],
+                                'order_code' => $request->order_info['order_code'],
+                                'stl_no' => $request->order_info['stl_no'],
+                                'stl_id' => $request->order_info['mr_style_stl_id'],
+                                'qty' => $bucket['qty'],
+                                'clr_id' => $clr['clr_id'],
+                                'clr_qty' => $clr['po_qty'],
+                                'po_id' => $clr['po_id']??null,
+                            ];
+
+                            $remaing_info[] = [
+                                'order_id' => $childOrder['order_id'],
+                                'order_code' => $childOrder['order_code'],
+                                'stl_no' => $childOrder['stl_no'],
+                                'qty' => $bucket['qty'],
+                                'clr_id' => $clr['clr_id'],
+                                'clr_qty' => $clr['po_qty'],
+                                'po_id' => $clr['po_id']??null,
+                            ];
+                        }
+                        
+                        // insert liability
+                        $insertLiability[] = [
+                            'order_id' => $ordId,
                             'qty' => $bucket['qty'],
+                            'master_order_id' => $request->master_order_id,
+                            'meta_data' => json_encode($meta),
+                            'created_by' => auth()->user()->id,
                         ];
+                        
                     }
                 }
+                
                 if(count($remaing_info) > 0){
                     $insertLiability[] = [
                         'order_id' => $request->order_info['order_id'],
@@ -3313,10 +3633,10 @@ class OrderController extends Controller
                         'meta_data' => json_encode($remaing_info),
                         'created_by' => auth()->user()->id,
                     ];
+                    
                     DB::table('mr_order_ref_liability')->insert($insertLiability);
                 }
             }
-            
             $data['message'] = 'Successfully updated!';
             $data['type'] = 'success';
             DB::commit();
@@ -3344,11 +3664,16 @@ class OrderController extends Controller
                 return $result;
             }
         }
-        // check production lead time
-        $prodLeadTime = Carbon::parse(date('Y-m-d',strtotime($order["pcd"])))->diffInDays(Carbon::parse($order["order_delivery_date"]));
-        if(abs($prodLeadTime) < 21){
-            $result['message'] = 'As per the policy, the production lead time is a minimum of 21 days, while the lead time is '.$prodLeadTime.' days based on your input.';
-            return $result;
+        if(!isset($order["order_type"])){
+            $order["order_type"] = 1;
+        }
+        if($order["order_type"] != '9'){
+            // check production lead time
+            $prodLeadTime = Carbon::parse(date('Y-m-d',strtotime($order["pcd"])))->diffInDays(Carbon::parse($order["order_delivery_date"]));
+            if(abs($prodLeadTime) < 21){
+                $result['message'] = 'As per the policy, the production lead time is a minimum of 21 days, while the lead time is '.$prodLeadTime.' days based on your input.';
+                return $result;
+            }
         }
         
         $yearMonth = explode("-", $order["yr_mon"]);
@@ -3564,6 +3889,7 @@ class OrderController extends Controller
             $result['stl_id'] = $order["mr_style_stl_id"];
             $result['order_id'] = $ordId->order_id;
             $result['order_code'] = $ordId->order_code;
+            $result['pcd'] = $ordId->pcd;
             $result["type"] = "success";
         } catch (\Exception $e) {
             $bug = $e->getMessage();

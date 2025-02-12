@@ -428,7 +428,7 @@ class DiscountingController extends Controller
                     $q->where('b.discounting_status', '<>',1);
                     $q->where('b.type', ExportMaster::DISCOUNTING);
                 })
-                ->where('b.statement_date', '!=', null)
+                // ->where('b.statement_date', '!=', null)
                 ->select('f.hr_unit', 'b.id as export_master_id','b.elc_no as lc_contract_no', 'b.invoice_no', 'b.invoice_date', 'b.bank_bill_no as bill_no',
                  'b.bl_date as bill_date', 'b.total_invoice_value as value',DB::raw("COALESCE(c.currency_name,'USD') as currency"),'b.statement_date',
                  DB::raw("COALESCE(a.mr_buyer_b_id,elc.buyer_id) as mr_buyer_b_id"),

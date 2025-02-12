@@ -175,13 +175,16 @@
                                                             </template>
                                                         <template v-else-if="column.key === 'dollar_amount'">
                                                                 {{ row.subject.dollar_amount ? '$ '+row.subject.dollar_amount : null }}
-                                                            </template>
+                                                        </template>
+                                                        <template v-else-if="column.key === 'courier' && options.filter.bill_type_id == 10">
+                                                            {{ row.subject.supplier?.short_name }}
+                                                        </template>
                                                         <template v-else-if="column.key === 'supplier'">
                                                             <template v-if="row.subject.supplier_id">
                                                                 <span v-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Merch-Supplier'">{{ row.subject.supplier?.sup_name }}</span>
                                                                 <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrSupplier'">{{ row.subject.supplier?.name  }}</span>
                                                                 <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrVehicle'">{{ row.subject.supplier?.vehicle_no  }}</span>
-                                                                <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ row.subject.supplier?.ship_company_name }}</span>
+                                                                <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ row.subject.import_supplier }}</span>
                                                                 <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ExportForwarder'">{{ row.subject.supplier?.name }}</span>
                                                                 <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ row.subject.supplier?.company_name }}</span>
                                                                 <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-CnfAgent'">{{ row.subject.supplier?.agent_name }}</span>
@@ -729,6 +732,13 @@ import BillCard from "./BillCard.vue";
                             textAlign:'center'
                         },
                         {
+                            title: 'Courier',
+                            type: 'text',
+                            key: 'courier',
+                            isVisible: false,
+                            orderable: false,
+                        },
+                        {
                             title: 'Supplier',
                             type: 'text',
                             key: 'supplier',
@@ -841,6 +851,26 @@ import BillCard from "./BillCard.vue";
                     }, 700);
             },
             "options.filter.bill_type_id": function () {
+                let index = this.options.columns.findIndex(item => {
+                    return item.key == 'courier'      
+                });
+                let sindex = this.options.columns.findIndex(item => {
+                    return item.key == 'supplier'      
+                });
+                if (index != -1) {
+                    if (parseInt(this.options.filter.bill_type_id) == 10) {
+                        this.options.columns[index].isVisible = true;
+                    } else {
+                        this.options.columns[index].isVisible = false;
+                    }
+                }
+                if (sindex != -1) {
+                    if (parseInt(this.options.filter.bill_type_id) == 10) {
+                        this.options.columns[sindex].title = 'Supplier (Mill)';
+                    } else {
+                        this.options.columns[sindex].title = 'Supplier';
+                    }
+                }
                 this.getListData();
             },
             "options.filter.unit_id": function () {

@@ -293,14 +293,14 @@
                                                                 <div class="info-box1 has-float-text">
                                                                     <a v-if="parseInt(ord.res_id) > 0" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show PO" @click="onClickPoChoose(i, ord, ord.title)" class="number fwb">{{ ord.qty }}</a>
                                                                     <a v-else> - </a>
-                                                                    <p>Quantity</p>
+                                                                    <p>Adjust Quantity</p>
                                                                 </div>
                                                             </div>
                                                             <div v-else class="form-group has-required has-float-label">
                                                                 <div class="info-box1 has-float-text">
                                                                     <a v-if="parseInt(ord.res_id) > 0" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Color" @click="onClickClrChoose(i, ord, ord.title)" class="number fwb">{{ ord.qty }}</a>
                                                                     <a v-else> - </a>
-                                                                    <p>Quantity</p>
+                                                                    <p>Adjust Quantity</p>
                                                                 </div>
                                                             </div>
                                                             <!-- <div v-else class="form-group has-required has-float-label">
@@ -355,7 +355,7 @@
                                                         
                                                         <div class="col-sm-2 pr-0">
                                                             <div class="form-group has-float-label">
-                                                                <input type="number" :id="'order_quantity'+ord.order_id" placeholder="Enter Quantity" class="form-control" autocomplete="off" v-model="ord.order_qty" @input="onChangeOrdQtyChange(ord)" :min="ord.liability_qty" />
+                                                                <input type="number" :id="'order_quantity'+ord.order_id" placeholder="Enter Quantity" class="form-control" autocomplete="off" v-model="ord.order_qty" @change="onChangeOrdQtyChange(ord)" :min="ord.liability_qty" />
                                                                 <label :for="'order_quantity'+ord.order_id" > Order Quantity </label>
                                                             </div>
                                                         </div>
@@ -396,14 +396,14 @@
                                                                 <div class="info-box1 has-float-text">
                                                                     <a v-if="parseInt(ord.res_id) > 0" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show PO" @click="onClickPoChoose(i, ord, ord.title)" class="number fwb">{{ ord.qty }}</a>
                                                                     <a v-else> - </a>
-                                                                    <p>Quantity</p>
+                                                                    <p>Adjust Quantity</p>
                                                                 </div>
                                                             </div>
                                                             <div v-else class="form-group has-required has-float-label">
                                                                 <div class="info-box1 has-float-text">
                                                                     <a v-if="parseInt(ord.res_id) > 0" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Color" @click="onClickClrChoose(i, ord, ord.title)" class="number fwb">{{ ord.qty }}</a>
                                                                     <a v-else> - </a>
-                                                                    <p>Quantity</p>
+                                                                    <p>Adjust Quantity</p>
                                                                 </div>
                                                             </div>
                                                             <!-- <div v-else class="form-group has-required has-float-label">
@@ -1499,10 +1499,8 @@ export default {
             }
             
             if(data != null){
-                console.log(this.order_edit.other_info.po_ids.length)
-                if(this.order_edit.other_info.po_ids.length == 0){
-                    data.clr_ids = JSON.parse(JSON.stringify(this.order_edit.other_info.clr_ids));
-                }
+                // console.log(this.order_edit.other_info.po_ids.length)
+                data.clr_ids = JSON.parse(JSON.stringify(this.order_edit.other_info.clr_ids));
                 data.error_msg = '';
                 this.remaining_bucket.push(data);
                 $('#bucket-details').modal('hide');

@@ -1063,7 +1063,7 @@ class ShadeShrinkageController extends Controller
             $shrinkage_sheet = null;
             $buyer_id = null;
             if (isset($data['inspection_data'][0])) {
-                $shrinkage_sheet = $data['inspection_data'][0]->shrinkage_sheet;
+                $shrinkage_sheet = $data['inspection_data'][0]->wash_type;
                 $buyer_id = $data['inspection_data'][0]->mr_buyer_b_id;
             }
 
@@ -1073,18 +1073,19 @@ class ShadeShrinkageController extends Controller
                 $data_shrinkage_group = DB::table('mbm_store_inventory.st_shrinkage_group')
                     ->select('min_length_percentage', 'max_length_percentage', 'min_width_percentage', 'max_width_percentage', 'group')
                     ->whereIn('group', $shrinkage_group_id);
+                
+                if ($no_of_wash == 1) {
+                    $data_shrinkage_group->where('stage', 'one');
+                } else {
+                    $data_shrinkage_group->where('stage', 'many');
+                }
 
                 if ($buyer_id == '68' && $shrinkage_sheet == '1') {
                     $data_shrinkage_group->where('buyer_id', $buyer_id);
                 } else {
                     $data_shrinkage_group->where('buyer_id', 0);
                 }
-                if ($no_of_wash == 1) {
-                    $data_shrinkage_group->where('stage', 'one');
-                } else {
-                    $data_shrinkage_group->where('stage', 'many');
-                }
-                $data_shrinkage_group = $data_shrinkage_group->get()->keyBy('group');
+                $data_shrinkage_group = $data_shrinkage_group->orderBy('group', 'ASC')->get()->keyBy('group');
 
                 $inspection_data_all = $data['inspection_data'];
 
@@ -1103,7 +1104,12 @@ class ShadeShrinkageController extends Controller
                     return $value->shrinkage_string;
                 });
             } else {
-                $data['shrinkageGroupData'] = [];
+                $data['shrinkageGroupData'] = collect([]);
+            }
+
+
+            if ($data['shrinkageGroupData']->count() > 0) {
+                $data['shrinkageGroupData'] = $data['shrinkageGroupData']->sortKeys();
             }
 
             $color = material_color_by_id();
@@ -1653,6 +1659,12 @@ class ShadeShrinkageController extends Controller
                 ->get();
 
                 // dd(collect($data['additional_info']->first()));
+            $firstAdditionalInfo = collect($data['additional_info']->first());
+
+            if (!isset($firstAdditionalInfo['measurement_complete_dt'])) {
+                throw new UserDisplayableException('Please mention "MEASUREMENT COMPLETE DATE" on additional information form on shade shrinkage');
+            }
+
             $data['measurement_date'] = collect($data['additional_info']->first())['measurement_complete_dt'];
 
             // dd($data['additional_info']);

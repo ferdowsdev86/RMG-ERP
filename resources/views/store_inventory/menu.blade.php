@@ -356,7 +356,7 @@
             </ul>
         </li>
         @endif -->
-        
+
         <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'gate-in-to-inventory' ? 'active' : '' }}">
             <a href="{{ url('/store_inventory/gate-in-to-inventory') }}" class="iq-waves-effect">
             <i class="las la-list-ol"></i>
@@ -402,6 +402,13 @@
                 <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'deleted-rolls' ? 'active' : '' }}">
                     <a href="{{ url('/store_inventory/deleted-rolls') }}" class="iq-waves-effect">
                         <i class="las la-list-ol"></i> Deleted Rolls
+                    </a>
+                </li>
+                @endif
+                @if (auth()->user()->canany(['Stock Booking Transaction']))
+                <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'stock-booking-transaction' ? 'active' : '' }}">
+                    <a href="{{ url('/store_inventory/stock-booking-transaction') }}" class="iq-waves-effect">
+                        <i class="las la-list-ol"></i>Stock Booking Transaction
                     </a>
                 </li>
                 @endif

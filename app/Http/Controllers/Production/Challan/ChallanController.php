@@ -917,6 +917,15 @@ class ChallanController extends Controller
                 ->select('a.*', 'b.item_name','byr.b_name','c.cnt_name','o.unit_id')
                 ->get();
 
+            // $orderBomCostingBooking = DB::table('mr_order_bom_costing_booking as bm')
+            // ->join('mr_article as a','bm.mr_article_id','a.id')
+            // ->join('mr_cat_item as i','bm.mr_cat_item_id','i.id')
+            // ->join('mr_material_sub_cat as c','i.mr_material_sub_cat_id','c.id')
+            // ->whereIn('bm.order_id',collect($data['child_general_data'])->pluck('order_id')->all())
+            // ->whereIn('c.id',[260,298])
+            // ->
+            // ->get();
+
             collect($data['child_general_data'])->map(function ($q, $k) use ($uoms) {
                 $q->shift_uom_name = $uoms[$q->shift_uom_id]->label ?? null;
                 $q->carton_uom_name = $uoms[$q->uom_id]->lavel ?? null;
@@ -1163,7 +1172,7 @@ class ChallanController extends Controller
                 ->leftJoin('hr_unit as u', 'b.prod_unit', 'u.hr_unit_id')
                 ->join('mbmcomm.export_child_po_info as epo', 'a.po_id', 'epo.mr_purchase_order_id')
                 ->join('mbmcomm.export_master as em', 'epo.export_master_id', 'em.id')
-                ->where('a.sent_commercial', 1)
+                // ->where('a.sent_commercial', 1)
                 ->where('b.prod_unit', $unit_id)
                 ->where('b.mr_buyer_b_id', $buyer_id);
 

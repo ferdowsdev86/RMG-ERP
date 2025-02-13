@@ -125,7 +125,7 @@
                                                         {{ (parseInt(options.meta.from) + (parseInt(row_index)+1)) }}
                                                     </template>
                                                     <template v-else-if="column.type === 'checkbox'">
-                                                        <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                                                        <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline" v-if="row.status == 0">
                                                             <input type="checkbox" class="custom-control-input bg-success me-1" :id="`customCheck-${(parseInt(options.meta.from) + (parseInt(row_index)+1))}`" v-model="row.checked">
                                                             <label class="custom-control-label" :for="`customCheck-${(parseInt(options.meta.from) + (parseInt(row_index)+1))}`">&nbsp;</label>
                                                         </div>
@@ -205,7 +205,8 @@
                                                     </template>
 
                                                     <template v-else-if="column.type === 'action'">
-                                                        <a class="btn btn-xs btn-primary text-white" @click="confirmBillReceive(row,  options.responseData.indexOf(row))"><i class="fa fa-paper-plane-o bigger-120"></i></a>
+                                                        <a class="btn btn-xs btn-primary text-white" @click="confirmBillReceive(row,  options.responseData.indexOf(row))" v-if="row.status == 0"><i class="fa fa-paper-plane-o bigger-120"></i></a>
+
                                                         <a @click="viewBillReceive(row,  options.responseData.indexOf(row))" class="btn btn-xs text-white article-update btn-info"><i class="ace-icon fa fa-eye bigger-120"></i></a>
                                                         <a  v-if="row.subject.file_path" type="button" class="btn btn-xs text-white article-update btn-success hidden-print"
                                                             target="_blank" :href="row.subject.file_path ? '/billReceive/zipDownload/' +row.subject.id : '#'">

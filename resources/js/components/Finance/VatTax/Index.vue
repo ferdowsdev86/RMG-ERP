@@ -22,7 +22,7 @@
                         </div>
                         <div class="col pb-0">
                             <div class="form-group has-float-label mb-0">
-                                <v-select v-model="fields.unit_id" :options="attributes.units"
+                                <v-select v-model="fields.unit_id" :options="attributes.units" @input="getCostCenter"
                                             label="hr_unit_short_name" :reduce="unit=>unit.hr_unit_id"
                                             id="unit_id"></v-select>
                                 <label for="unit_id">Unit</label>
@@ -154,9 +154,9 @@
                         </div>
                         <div class="col-md-3  pt-3">
                             <div class="form-group has-float-label select-search-group has-required">
-                                <v-select v-model="fields.cost_center_id"
-                                    :options="Object.values(attributes.cost_centers)" id="cost_center_id" label="value"
-                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                <v-select v-model="fields.cost_center_id" :options="cost_center_list" 
+                                    id="cost_center_id" label="name"
+                                    :reduce="(acc) => acc.id"
                                     placeholder="Select Please...">
                                 </v-select>
                                 <label for="bank_account_id">Cost Center</label>
@@ -171,7 +171,7 @@
         </div>
 
 
-        <PaymentJournal v-if="journalModal" :item="journal_data" @hideModal="journalModal = false" />
+        <PaymentJournal v-if="journalModal" :vat_tax="0" :entry_ids="entry_ids" :item="journal_data" @hideModal="journalModal = false" />
     </div>
 </template>
 <script>
@@ -189,7 +189,9 @@ export default {
             types:[{key:'Vat',value:1},{key:'Tax',value:2}],
             journalModal: false,
             journal_data:{},
+            entry_ids: [],
             suppliers:[],
+            cost_center_list: [],
             fields: {
                 type: "",
                 unit_id:"",
@@ -243,6 +245,20 @@ export default {
             this.selectAll = this.fields.bills.length === this.billList.length ? true : false;
         },
 
+        async getCostCenter(){
+            this.fields.cost_center_id = "";
+            this.cost_center_list = [];
+            if(this.fields.unit_id){
+                await axios.get('/get-cost-centers/'+this.fields.unit_id)
+                .then((rsp) => {
+                    console.log(rsp);
+                    this.cost_center_list = rsp.data.cost_center;
+                })
+                .catch((error) => {
+                    console.log(error);
+                });
+            }
+        },
 
         async getListData() {
             if(this.fields.type)
@@ -283,8 +299,13 @@ export default {
         async getSupplierList() {
             this.suppliers = [];
             await axios
-                .get('/all-supplier-list')
+                .get('/all-supplier-list', {
+                    params: {
+                        terms: 1
+                    }
+                })
                 .then((res) => {
+                    console.log(res);
                     this.suppliers = res.data;
                 })
                 .catch((err) => {
@@ -372,6 +393,7 @@ export default {
                     $.notify(response.data.message,response.data.status);
                     if (response.data.status === 'success') {
                         this.journal_data = response.data.entry;
+                        console.log(this.journal_data);
                         this.journalModal = true;
                         this.refreshTable();
                     }

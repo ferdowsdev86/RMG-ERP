@@ -231,7 +231,7 @@ class VatTaxPaymentController extends Controller
 
     public function store(Request $request)
     {
-        dd($request->all());
+        //dd($request->all());
         $data['status'] = 'error';
         DB::beginTransaction();
         try {

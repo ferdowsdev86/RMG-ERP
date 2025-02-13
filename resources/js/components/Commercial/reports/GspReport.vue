@@ -21,6 +21,9 @@
                                         style="font-size: 14px">
                                         <i class="las la-print"></i>
                                     </button>
+                                    <button type="button" class="btn btn-sm btn-danger hidden-print" @click="download">
+                                        <i class="las la-file-pdf"></i>
+                                    </button>
                                 </div>
                                 
                             </div>
@@ -665,7 +668,7 @@
 import { data } from "jquery";
 import moment from "moment";
 export default {
-    name: "filterGspReport",
+    name: "GspReport",
     data() {
         return {
             base_url: window.location.origin,
@@ -675,7 +678,9 @@ export default {
     props: ["data", "fields"],
 
     methods: {
-        
+        download() {
+            window.open(`/commercial/reports/gsp-report-download-pdf/${this.fields.export_master_id}`, '_blank');
+        },
         onScroll: function (event) {
             
         },

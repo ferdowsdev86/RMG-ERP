@@ -43,6 +43,26 @@
                             </td>
                         </tr>
                         <tr>
+                            <td class="p-2">
+                                <div class="form-group m-0 has-float-label mt-2">
+                                    <input type="text" id="additional_price" class="form-control text-right" v-model="data.additional_price" autocomplete="off" required />
+                                    <label for="additional_price">Additional Price</label>
+                                </div>
+                            </td>
+                            <td class="p-2">
+                                <div class="form-group m-0 has-float-label mt-2">
+                                    <input type="text" id="df_vat" class="form-control text-right" v-model="data.df_vat" autocomplete="off" required />
+                                    <label for="df_vat">DF VAT</label>
+                                </div>
+                            </td>
+                            <td class="p-2" colspan="2">
+                                <div class="form-group m-0 has-float-label mt-2">
+                                    <input type="text" id="item_value" class="form-control text-right" v-model="data.item_value" autocomplete="off" required />
+                                    <label for="item_value">Item Value</label>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
                             <th>Item Taxes</th>
                             <th>Tax Base</th>
                             <th>Rate</th>

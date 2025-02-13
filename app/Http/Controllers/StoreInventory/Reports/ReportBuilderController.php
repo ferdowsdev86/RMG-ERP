@@ -143,6 +143,7 @@ class ReportBuilderController extends Controller
 
     public function report_data(Request $request)
     {
+
         $result['type'] = 'success';
         $input = $request->all();
         try {
@@ -549,82 +550,90 @@ class ReportBuilderController extends Controller
 
     public function erp_issue_report($input)
     {
+
+
         $from_date = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date'] : '';
         $to_date = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] : '';
-        // dd($from_date, $to_date);
-        $query = DB::table('mbm_store_inventory.st_issue_details as sid')
-            ->leftJoin('mbm_store_inventory.st_issue as si', 'sid.issue_id', 'si.id')
-            ->leftJoin('mbm_store_inventory.st_requisition as sr', 'si.requisition_id', 'sr.id')
-            ->leftJoin('mr_order_entry as o', 'sid.order_id', 'o.order_id')
-            ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-            ->leftJoin("mr_cat_item as i", "i.id", "sid.item_id")
-            ->selectRaw("s.stl_no,o.order_code, o.order_qty,sid.qty, sid.stock,DATE_FORMAT(si.issue_date,'%d-%b-%y') as issue_date,
-             CASE WHEN si.type = 1 THEN 'FABRIC' ELSE 'ACCESSORIES' END as category,
-             CONCAT(sid.order_id,'_',CONCAT(sid.item_id,'_',REPLACE(DATE_FORMAT(si.issue_date,'%d-%b-%y'),'-','_'))) as item_date, si.issue_no, sid.approved_consumption, sid.clr_id, si.created_by, sid.uom_id, sid.item_id, si.buyer_id, si.unit_id, si.id, sr.requisition_no, si.requisition_id")
-            ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
-                $q->whereIn('si.unit_id', $input['unit']);
-            })
-            ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {
-                $q->whereIn('si.buyer_id', $input['buyers']);
-            })
-            ->when(isset($input['styles']) && count($input['styles']), function ($q) use ($input) {
-                $q->whereIn('o.mr_style_stl_id', $input['styles']);
-            })
-            ->when(isset($input['orders']) && count($input['orders']), function ($q) use ($input) {
-                $q->whereIn('sid.order_id', $input['orders']);
-            })
-            ->when(isset($input['items']) && count($input['items']), function ($q) use ($input) {
-                $q->whereIn('sid.item_id', $input['items']);
-            })
-            ->when($from_date && $to_date, function ($q) use ($from_date, $to_date) {
-                $q->whereBetween('si.issue_date', [$from_date, $to_date]);
-            })
-            ->where('i.mcat_id', 1)
-            ->orderBy('sid.id', 'asc')
-            ->get();
 
-        $getUserId = collect($query)->pluck('created_by')->unique();
-        $users = DB::table('users')->select('id', 'name', 'associate_id')->whereIn('id', $getUserId)->get()->keyBy('id');
-        $getColor = material_color_by_id();
-        $getUnit = unit_by_id();
-        $getUom = uom_by_id();
-        $getItem = item_by_id();
-        $getBuyer = buyer_by_id();
+            $query = DB::table('mbm_store_inventory.st_issue_details as sid')
+                    ->leftJoin('mbm_store_inventory.st_issue as si', 'sid.issue_id', 'si.id')
+                    ->whereBetween('si.issue_date', [$from_date, $to_date])
+                    ->leftJoin('mbm_store_inventory.st_requisition as sr', 'si.requisition_id', 'sr.id')
+                    ->leftJoin('mr_order_entry as o', 'sid.order_id', 'o.order_id')
+                    ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                    ->leftJoin("mr_cat_item as i", "i.id", "sid.item_id")
+                    ->selectRaw(
+                        "s.stl_no, o.order_code, o.order_qty, sid.qty, sid.stock,
+                        si.issue_date as issueDate,
+                        DATE_FORMAT(si.issue_date,'%d-%b-%y') as issue_date,
+                        CASE WHEN si.type = 1 THEN 'FABRIC' ELSE 'ACCESSORIES' END as category,
+                        CONCAT(sid.order_id,'_',CONCAT(sid.item_id,'_',REPLACE(DATE_FORMAT(si.issue_date,'%d-%b-%y'),'-','_'))) as item_date,
+                        si.issue_no, sid.approved_consumption, sid.clr_id, si.created_by, sid.uom_id, sid.item_id,
+                        si.buyer_id, si.unit_id, si.id, sr.requisition_no, si.requisition_id"
+                    )
+                    ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
+                        $q->whereIn('si.unit_id', $input['unit']);
+                    })
+                    ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {
+                        $q->whereIn('si.buyer_id', $input['buyers']);
+                    })
+                    ->when(isset($input['styles']) && count($input['styles']), function ($q) use ($input) {
+                        $q->whereIn('o.mr_style_stl_id', $input['styles']);
+                    })
+                    ->when(isset($input['orders']) && count($input['orders']), function ($q) use ($input) {
+                        $q->whereIn('sid.order_id', $input['orders']);
+                    })
+                    ->when(isset($input['items']) && count($input['items']), function ($q) use ($input) {
+                        $q->whereIn('sid.item_id', $input['items']);
+                    });
 
-        $data = collect($query)->map(function ($q) use ($users, $getColor, $getUom, $getUnit, $getItem, $getBuyer) {
-            $q->issue_by = $users[$q->created_by]->name ?? '';
-            $q->associate_id = $users[$q->created_by]->associate_id ?? '';
-            $q->unit_name = $getUnit[$q->unit_id]['hr_unit_short_name'] ?? '';
-            $q->b_name = $getBuyer[$q->buyer_id]->b_name ?? '';
-            $q->uom = $getUom[$q->uom_id]->measurement_short_name ?? '';
-            $q->item_name = $getItem[$q->item_id]->item_name ?? '';
-            $q->clr_name = ($getColor[$q->clr_id]->clr_name ?? null) . (strlen(($getColor[$q->clr_id]->clr_addt_name ?? null)) > 0 ? ' (' . ($getColor[$q->clr_id]->clr_addt_name ?? null) . ')' : '') ?? '';
-            $q->qty = ($q->qty + $q->stock);
-            unset($q->clr_id, $q->created_by, $q->uom_id, $q->item_id, $q->buyer_id, $q->unit_id);
-            return $q;
-        });
-        // dd($data);
-        /*if(!$query->isEmpty())
-        {
-            $data = collect($query)->groupBy('item_date')->map(function($q){
-                $item_data = collect($q)->first();
-                return (Object)[
-                    "unit_name" =>  $item_data->unit_name,
-                    "b_name" =>  $item_data->b_name,
-                    "stl_no" =>  $item_data->stl_no,
-                    "order_code" =>  $item_data->order_code,
-                    "item_name" =>  $item_data->item_name,
-                    "qty" => collect($q)->sum('qty'),
-                    "uom" =>  $item_data->uom,
-                    "issue_date" =>  $item_data->issue_date,
-                    "category" => $item_data->category
-                ];
-            })->values();
-        }*/
-        return [
-            'values' => $data,
-            'total_qty' => collect($data)->sum('qty') ?? 0,
-        ];
+                // Check for valid date range input
+                // if (!empty($from_date) && !empty($to_date)) {
+                //     // Ensure the dates are in the correct format (Y-m-d)
+                //     $from_date1 = date('Y-m-d', strtotime($from_date));  // Convert to Y-m-d format
+                //     $to_date1= date('Y-m-d', strtotime($to_date));
+                //     $query->where('si.issue_date', '>=',$from_date1)->where('si.issue_date', '<=',$to_date1) ;
+                //     // $query->whereBetween('si.issue_date', [$from_date, $to_date]);
+                // }
+
+                // Then apply the category filter conditionally based on the `category` input.
+                if (isset($input['category']) && $input['category'] == 1) {
+                    $query->where('i.mcat_id', 1); // FABRIC
+                } else {
+                    $query->where('i.mcat_id', '!=', 1); // ACCESSORIES
+                }
+
+                // Order by `sid.id` and fetch the results.
+                $query = $query->orderBy('sid.id', 'asc')
+                    ->get();
+
+
+            $getUserId = collect($query)->pluck('created_by')->unique();
+            $users = DB::table('users')->select('id', 'name', 'associate_id')->whereIn('id', $getUserId)->get()->keyBy('id');
+            $getColor = material_color_by_id();
+            $getUnit = unit_by_id();
+            $getUom = uom_by_id();
+            $getItem = item_by_id();
+            $getBuyer = buyer_by_id();
+
+            $data = collect($query)->map(function ($q) use ($users, $getColor, $getUom, $getUnit, $getItem, $getBuyer) {
+                $q->issue_by = $users[$q->created_by]->name ?? '';
+                $q->associate_id = $users[$q->created_by]->associate_id ?? '';
+                $q->unit_name = $getUnit[$q->unit_id]['hr_unit_short_name'] ?? '';
+                $q->b_name = $getBuyer[$q->buyer_id]->b_name ?? '';
+                $q->uom = $getUom[$q->uom_id]->measurement_short_name ?? '';
+                $q->item_name = $getItem[$q->item_id]->item_name ?? '';
+                $q->clr_name = ($getColor[$q->clr_id]->clr_name ?? null) . (strlen(($getColor[$q->clr_id]->clr_addt_name ?? null)) > 0 ? ' (' . ($getColor[$q->clr_id]->clr_addt_name ?? null) . ')' : '') ?? '';
+                $q->qty = ($q->qty + $q->stock);
+                unset($q->clr_id, $q->created_by, $q->uom_id, $q->item_id, $q->buyer_id, $q->unit_id);
+                return $q;
+            });
+
+            return [
+                'values' => $data,
+                'total_qty' => collect($data)->sum('qty') ?? 0,
+            ];
+
     }
 
     public function erp_received_report_old($input)

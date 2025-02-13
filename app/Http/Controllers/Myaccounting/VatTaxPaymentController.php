@@ -57,7 +57,7 @@ class VatTaxPaymentController extends Controller
             $data['cash_ledgers'] = get_cash_ledgers();
             return view('accounting.backend.pages.vat-tax.index', compact('data'));
         }else{
-            return $this->backWithError('Don\'t have permission to access this page!');
+            return $this->backWithError("Don't have permission to access this page!");
         }
     }
 
@@ -231,7 +231,7 @@ class VatTaxPaymentController extends Controller
 
     public function store(Request $request)
     {
-        //dd($request->all());
+        dd($request->all());
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
@@ -299,19 +299,6 @@ class VatTaxPaymentController extends Controller
             {
                 if($request->payment_type == 2)
                 {
-
-                    // $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
-                    //             ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
-                    //             ->where('cb.bank_account_id',$request->bank_account_id)
-                    //             ->where(function($q){
-                    //                 $q->whereNull('cbp.entry_id')
-                    //                 ->where('cbp.is_damaged','<>',1);
-                    //             })
-                    //             ->where('cb.status',1)
-                    //             ->select('cbp.id')
-                    //             ->orderBy('cbp.id','asc')
-                    //             ->first();
-
                     $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
                     ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
                     ->leftJoin('pms.cheque_registers as cr','cbp.id','cr.cheque_book_page_id')
@@ -434,9 +421,11 @@ class VatTaxPaymentController extends Controller
         $utlity_bills = Utilities::select('id', 'name')->selectRaw("'Utilities' AS supplier_type")->selectRaw("'1' AS status")->get()->toArray();
         $office_factory_rent_suppliers = OfficeFactoryRentSupplier::select('id', 'name')->selectRaw("'Office & Factory Rent Suppliers' AS supplier_type")->selectRaw("'1' AS status")->get()->toArray();
         $LicenseRenewalSupplier = LicenseRenewalSupplier::select('id', 'name')->selectRaw("'License Renewal Suppliers' AS supplier_type")->selectRaw("'1' AS status")->get()->toArray();
+
+        $merged_suppliers = array_merge($pms_suppliers, $merch_supplier, $transport_supplier,$insurance_company,$shipping_supplier,$export_forwarder,$cnf_agents,$buyers,$sub_contract_suppliers,$fcl_customers,$utlity_bills,$office_factory_rent_suppliers,$LicenseRenewalSupplier);
         
         $counter = 0;
-        $data['qry'] = collect(array_merge($pms_suppliers, $merch_supplier, $transport_supplier,$insurance_company,$shipping_supplier,$export_forwarder,$cnf_agents,$buyers,$sub_contract_suppliers,$fcl_customers,$utlity_bills,$office_factory_rent_suppliers,$LicenseRenewalSupplier))
+        $suppliers = $data['qry'] = collect($merged_suppliers)
         ->map(function($q) use (&$counter){
             $counter++;
             $q['id'] = $q['id'].'-'.$counter;
@@ -445,7 +434,12 @@ class VatTaxPaymentController extends Controller
             $q['type'] = $q['supplier_type'];
             return $q;
         })->sortBy('name')->values();
+
+        if(request()->has('terms') && request()->terms == 1){
+            return response()->json($suppliers);
+        }
+
         return view('accounting.backend.pages.reports.all-suppliers', $data);
-        return response()->json($suppliers);
+        
     }
 }

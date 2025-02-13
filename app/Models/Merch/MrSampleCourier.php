@@ -9,7 +9,8 @@ use App\Models\Commercial\MrBuyer;
 use App\Models\Commercial\Setup\ShippingCompany;
 use App\Models\Hr\Unit;
 use App\User;
-
+use App\Models\GlobalSetting\Bank;
+use App\Models\GlobalSetting\Branch;
 class MrSampleCourier extends Model
 {
 	protected $table = 'mr_sample_courier';
@@ -57,7 +58,31 @@ class MrSampleCourier extends Model
     }
 
     public function author(){
-        return $this->belongsTo(User::class,'author_id', 'id');
+        return $this->belongsTo(User::class, 'author_id', 'id');
+    }
+
+    public function buyer_bank(){
+        return $this->belongsTo(Bank::class, 'buyer_bank_id', 'id');
+    }
+
+    public function payment_receive_bank(){
+        return $this->belongsTo(Bank::class, 'payment_receive_bank_id', 'id');
+    }
+
+    public function buyer_branch(){
+        return $this->belongsTo(Branch::class, 'buyer_bank_branch_id', 'id');
+    }
+
+    public function payment_receive_branch(){
+        return $this->belongsTo(Branch::class, 'payment_receive_bank_branch_id', 'id');
+    }
+
+    public function courier(){
+        return $this->belongsTo(ShippingCompany::class, 'courier_company_id', 'id');
+    }
+
+    public function mr_prc_orders(){
+        return $this->hasMany(MrPurchaseOrder::class, 'mr_sample_courier_id', 'id');
     }
 
     public function child_bills(){

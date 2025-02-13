@@ -37,7 +37,7 @@
                         <h6 style=" font-weight: bold; text-align: center;" v-if="fields.from_date">
                             From {{ fields.from_date }} to {{ fields.to_date }}
                         </h6>
-                        <h6 style=" font-weight: bold; text-align: center; text-transform: capitalize;" v-if="fields.from_date">
+                        <h6 style=" font-weight: bold; text-align: center; text-transform: capitalize;" >
                             Total Qty: {{ new Intl.NumberFormat('en-IN').format(data.total_qty) }}
                         </h6>
                         <div class="report-gsp-fixed" id="printArea">

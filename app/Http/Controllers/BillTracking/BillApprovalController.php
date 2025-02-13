@@ -53,7 +53,7 @@ class BillApprovalController extends Controller
     public function dataTable(Request $request)
     {
         $query = MrCommonApproval::with(['subject','creator','subject.vehicle_no'])
-        ->where('status',0)
+        //->where('status',0)
         ->whereIn('approval_name',['cf_bill','bill_approval','tt_rtgs_bill','sub_contract_bill_approval'])
         ->whereIn('permission',['Cost and Freight Bill Approver','Bill Approval Approver',
         'Cost and Freight Bill Reviewer','TT RTGS Level One','TT RTGS Level Two','TT RTGS Level Three','TT RTGS Level Four','Courier Document Finance Approve','Sub Contract Bill CEO','Sub Contract Bill DMD','Sub Contract Bill Finance Head'])

@@ -125,7 +125,11 @@ Vue.component("roll-unbin", require("../components/Store-Inventory/StoreUpdate/R
 Vue.component("owrni-rolls", require("../components/Store-Inventory/reports/OwrniRolls.vue").default);
 Vue.component("claimed-rolls", require("../components/Store-Inventory/reports/ClaimedRolls.vue").default);
 Vue.component("deleted-rolls", require("../components/Store-Inventory/reports/DeletedRolls.vue").default);
+Vue.component("store-booking-report", require("../components/Store-Inventory/reports/StockBookingReport.vue").default);
+
+
 Vue.component("fabric-initial-inventory", require("../components/Store-Inventory/InitialInventory/Fabric/Index.vue").default);
 Vue.component("store-wash-challan", require("../components/Store-Inventory/Wash-Challan/Index.vue").default);
 Vue.component("internal-roll-transfer", require("../components/Store-Inventory/RollTransfer/Index.vue").default);
+
 // Vue.component("thread-stock-exzcel-format",require("../components/Store-Inventory/ThreadStockExcelFormat/Index.vue").default);

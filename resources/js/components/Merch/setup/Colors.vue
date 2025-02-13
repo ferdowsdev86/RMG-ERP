@@ -1,6 +1,6 @@
 <template>
     <div class="row">
-        <div class="col-sm-4 pl-5 pr-5">
+        <div class="col-sm-3 pl-2 pr-2">
             <div class="panel panel-info">
                 <div class="panel-body">
                     <div class="panel panel-info">
@@ -70,7 +70,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-sm-8">
+        <div class="col-sm-9">
             <div class="panel panel-info">
                 <div class="panel-body color-list">
                     <DataTable
@@ -302,6 +302,7 @@ export default {
                 tape_color_id:"",
                 article_id:""
             };
+            this.buttonType = 'Add';
         }
     }
 };

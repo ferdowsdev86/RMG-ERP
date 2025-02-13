@@ -26,7 +26,7 @@
                     <div class="row" v-else>
                         <div class="col-md-12">
                             <div class="row">
-                                <div class="col-md-3 col-sm-12 px-1 pt-0 pb-3">
+                                <div class="col-md-2 col-sm-12 px-1 pt-0 pb-3">
                                     <div class="form-group has-float-label">
                                         <v-select v-model="search.employee_ids" multiple :options="employee_data"
                                          id="employee_id" label="custom_name" :reduce="(employee) => employee.id"
@@ -65,10 +65,13 @@
                                         <label for="amount_type">Max Amount</label>
                                     </div>
                                 </div>
-                                <div class="col-md-1 col-sm-12 px-1 pt-0 pb-3">
+                                <div class="col-md-2 col-sm-12 px-1 pt-0 pb-3">
                                     <div class="form-group has-float-label mb-0 pt-1">
                                         <button type="button" class="btn btn-sm btn-outline-danger" @click="refreshTable">
                                             <i class="fa fa-refresh"></i>
+                                        </button>
+                                        <button @click="exportToExcel" class="btn btn-primary btn-sm mb-2 float-right">
+                                            <i class="fa fa-download"></i>
                                         </button>
                                     </div>
                                 </div>
@@ -167,6 +170,7 @@ import moment from 'moment';
 import IJOListModal from './IJOListModal.vue';
 import BillStageModal from './BillStageModal.vue';
 import IOUListModal from './IOUListModal.vue';
+import * as XLSX from 'xlsx';
 export default {
     name:'IOUMonitoring',
     components:{IJOListModal,BillStageModal,IOUListModal},
@@ -272,6 +276,19 @@ export default {
     },
 
     methods: {
+        exportToExcel() {
+            // Create a new workbook
+            const wb = XLSX.utils.book_new();
+            
+            // Convert data to worksheet
+            const ws = XLSX.utils.json_to_sheet(this.employee_data);
+            
+            // Append worksheet to workbook
+            XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+            
+            // Export the workbook to an Excel file
+            XLSX.writeFile(wb, 'iou-limit-and-outstanding.xlsx');
+        },
         async showIjoList(id,type) {
             this.ijoListModal = true;
             this.ijoListLoader = true;

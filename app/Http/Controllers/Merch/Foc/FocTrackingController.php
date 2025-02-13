@@ -73,76 +73,95 @@ class FocTrackingController extends Controller
         $supplier = supplier_by_id();
 
 
-        $data =  DB::table('mr_foc as a')
-            ->leftjoin('mbmcomm.import_foc as imp_foc', function ($join){
-                $join->on('imp_foc.mr_foc_id', '=', 'a.id')
-                    ->where('imp_foc.mr_foc_id', '!=', null);
-            })
-            ->leftJoin('hr_unit', 'imp_foc.unit_id', 'hr_unit.hr_unit_id')
-            ->leftJoin('mr_style as b', 'a.style_id', 'b.stl_id')
-            ->leftJoin('cm_sales_contract as c', 'a.cm_sales_contract_id', 'c.id')
-            ->leftJoin('cm_file as d', 'c.file_no_id', 'd.id')
-            ->leftJoin('mr_booking_masters as e', 'a.mr_booking_master_id', 'e.id')
-            ->leftJoin('mr_order_entry as f', 'a.order_id', 'f.order_id')
-            ->leftJoin('cm_pi_master as g', 'a.cm_pi_master_id', 'g.id')
-            ->select('a.*', 'b.stl_no', 'c.lc_contract_no', 'd.file_no', 'e.mr_booking_id as booking_no', 'f.order_code', 'g.tt_approval_status',
-            DB::raw("DATE_FORMAT(a.created_at, '%Y-%m-%d') as created_at"), 'imp_foc.delivery_date','imp_foc.approximate_delivery_date',
-            'imp_foc.challan_no','imp_foc.challan_no','imp_foc.mr_foc_id','hr_unit.hr_unit_short_name as delivery_unit',
-            DB::raw("
-                CASE
-                    WHEN imp_foc.mr_foc_id IS NOT NULL THEN 'Complete'
-                    ELSE 'Incomplete'
-                END as status
-            ")
-
-            )
-            ->when($request->filled('search'), function ($q) use ($request) {
-                $q->where(function ($o) use ($request) {
-                    $o->where('b.stl_no', 'like', "%{$request->search}%")
-                    ->orWhere('c.lc_contract_no', 'like', "%{$request->search}%")
-                    ->orWhere('d.file_no', 'like', "%{$request->search}%")
-                    ->orWhere('e.mr_booking_id', 'like', "%{$request->search}%")
-                    ->orWhere('f.order_code', 'like', "%{$request->search}%")
-                    ->orWhere('courier_no', 'like', "%{$request->search}%")
-                    ->orWhere('foc_no', 'like', "%{$request->search}%")
-                    ->orWhere('lc_contract_no', 'like', "%{$request->search}%")
-                    ->orWhere('g.tt_approval_status', 'like', "%{$request->search}%");
+        $data = DB::table('mr_foc as a')
+                ->leftJoin('mr_style as b', 'a.style_id', 'b.stl_id')
+                ->leftJoin('cm_sales_contract as c', 'a.cm_sales_contract_id', 'c.id')
+                ->leftJoin('cm_file as d', 'c.file_no_id', 'd.id')
+                ->leftJoin('mr_booking_masters as e', 'a.mr_booking_master_id', 'e.id')
+                ->leftJoin('mr_order_entry as f', 'a.order_id', 'f.order_id')
+                ->leftJoin('cm_pi_master as g', 'a.cm_pi_master_id', 'g.id')
+                ->select('a.*', 'b.stl_no', 'c.lc_contract_no', 'd.file_no',
+                        'e.mr_booking_id as booking_no', 'f.order_code', 'g.tt_approval_status',
+                        DB::raw("DATE_FORMAT(a.created_at, '%Y-%m-%d') as created_at")
+                )
+                ->when($request->filled('search'), function ($q) use ($request) {
+                    $q->where(function ($o) use ($request) {
+                        $o->where('b.stl_no', 'like', "%{$request->search}%")
+                            ->orWhere('c.lc_contract_no', 'like', "%{$request->search}%")
+                            ->orWhere('d.file_no', 'like', "%{$request->search}%")
+                            ->orWhere('e.mr_booking_id', 'like', "%{$request->search}%")
+                            ->orWhere('f.order_code', 'like', "%{$request->search}%")
+                            ->orWhere('courier_no', 'like', "%{$request->search}%")
+                            ->orWhere('foc_no', 'like', "%{$request->search}%")
+                            ->orWhere('g.tt_approval_status', 'like', "%{$request->search}%");
+                    });
+                })
+                ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+                    $q->orderBy($request->orderBy, $request->orderDir);
+                }, function ($q) {
+                    $q->orderBy('a.id', 'desc');
                 });
-            })
-            ->orderBy('a.id', 'desc')
-            ->get()
-            ->map(function ($q) use ($buyer, $unit, $supplier) {
+
+            // Pagination
+            if ($request->filled('per_page') && $request->per_page === 'All') {
+                $results = $data->get();
+            } else {
+                $perPage = $request->per_page ?? 15;
+                $results = $data->paginate($perPage);
+            }
+
+            $importFoc = collect($results->items())->pluck('id')->filter()->values()->toArray();
+            $mrFocdata = DB::table('mbmcomm.import_foc as f')
+                ->select('f.id', 'f.delivery_date', 'f.approximate_delivery_date', 'f.challan_no', 'f.mr_foc_id', 'f.unit_id',
+                    DB::raw("
+                        CASE
+                            WHEN f.mr_foc_id IS NOT NULL THEN 'Complete'
+                            ELSE 'Incomplete'
+                        END as status
+                    ")
+                )
+                ->whereIn('f.mr_foc_id', $importFoc)
+                ->get()->keyBy('mr_foc_id')->all();
+
+            $results->getCollection()->transform(function ($q) use ($buyer, $unit, $supplier, $mrFocdata) {
                 $q->buyer_name = $buyer[$q->buyer_id]->b_name ?? null;
                 $q->unit_name = $unit[$q->unit_id]->hr_unit_short_name ?? null;
                 $q->supplier_name = $supplier[$q->supplier_id]->sup_name ?? null;
+                $q->mr_foc = $mrFocdata[$q->id]->mr_foc_id ?? '';
+                $q->delivery_date = $mrFocdata[$q->id]->delivery_date ?? '';
+                $q->approximate_delivery_date = $mrFocdata[$q->id]->approximate_delivery_date ?? '';
+                $q->challan_no = $mrFocdata[$q->id]->challan_no ?? '';
+                $q->status = $mrFocdata[$q->id]->status ?? '';
+                $q->delivery_unit = isset($mrFocdata[$q->id]) ? $unit[$mrFocdata[$q->id]->unit_id]->hr_unit_short_name : '';
                 return $q;
             });
+
+            if ($request->filled('search')) {
+                $results->getCollection()->transform(function ($q) use ($request) {
+                    if (
+                        stripos($q->buyer_name, $request->search) !== false ||
+                        stripos($q->unit_name, $request->search) !== false ||
+                        stripos($q->supplier_name, $request->search) !== false ||
+                        stripos($q->mr_foc, $request->search) !== false ||
+                        stripos($q->delivery_date, $request->search) !== false ||
+                        stripos($q->approximate_delivery_date, $request->search) !== false ||
+                        stripos($q->challan_no, $request->search) !== false ||
+                        stripos($q->status, $request->search) !== false
+                    ) {
+                        return $q;
+                    }
+                });
+            }
+
+
             // Export to Excel
             if ($request->export == 'excel') {
-                $datas = $data->toArray();
+                $datas = $results->toArray();
                 return $this->exportToExcel($datas);
             }
 
 
-            $perPage = $request->filled('per_page') ? $request->per_page : 20;
-
-            if ($perPage === 'All' && $data->count() > 0) {
-                $perPage = $data->count();
-            } else if ($perPage === 'All' && $data->count() == 0) {
-                $perPage = 1;
-            }
-
-            $paginatedData = $data->paginate($perPage);
-
-            // // Determine Pagination Per Page
-            // $perPage = $request->per_page === 'All' ? $data->count() : (int) $request->per_page;
-
-            // // Handle Empty Data Edge Case
-            // $perPage = $perPage > 0 ? $perPage : 1;
-            // // Apply Pagination
-            // $paginatedData = $data->paginate($perPage);
-
-        return new QueryBuilderBaseDataTableCollection($paginatedData);
+        return new QueryBuilderBaseDataTableCollection($results);
 
     }
 
@@ -241,6 +260,7 @@ class FocTrackingController extends Controller
                 'tt_foc_type' => 2, // (isset($request->tt) && $request->tt == "Yes") ? 2 : 3,
                 'tt_payment_type' => isset($request->payment) && $request->payment == "Yes" ? 1 : 0,
                 'contract_id' => $sales_contract->id,
+                'create_status' => 2,
                 'remarks' => $request->remarks ?? ''
             ]);
 

@@ -58,6 +58,15 @@ class GRNController extends Controller{
         $amount = $e->amount;
         $data['status'] = 'error';
         try {
+            $grn        = GoodsReceivedNote::with('relPurchaseOrder.relQuotation')->find($e->grn_id);
+            if($grn->grn_expense_entry){
+                $ex_entry = Entry::with(['preparedBy'])->find($grn->grn_expense_entry);
+                if($ex_entry){
+                    $data['message'] = 'Expense already booked of this GRN by '. $ex_entry->preparedBy->name .' at '. date('M d, Y h:i A', strtotime($ex_entry->created_at)) .', code: '. $ex_entry->code;
+                    return $data;
+                }
+            }
+
             $items = [];
             for($i = 0; $i < count($dr_coa_id); $i++){
                 array_push($items, [
@@ -88,8 +97,7 @@ class GRNController extends Controller{
                 'subject_type' => 'pms_grn_expense',
                 'source_point' => 'pms_grn_expense',
             ];
-
-            $grn        = GoodsReceivedNote::with('relPurchaseOrder.relQuotation')->find($e->grn_id);
+            
             $exc_rate   = $grn->relPurchaseOrder->relQuotation->exchange_rate_id;
             $company_id = getCostCentreCompany($grn->relPurchaseOrder->cost_centre_id);
             $entry      = saveLedgerEntries(5, date('Y-m-d H:i:s', strtotime($grn->grn_date)), 1, '', 'GRN Expense', $items, $exc_rate, 0, 0, 0, $company_id, $json_data);

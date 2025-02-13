@@ -220,25 +220,7 @@
 
 
 
-        <div id="splTrack-modal" v-if="invoiceModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
-            class="modal fade show" style="
-                display: block;
-                padding-left: 0px;
-                background: rgba(0, 0, 0, 0.5);
-                overflow: scroll;
-            " aria-modal="true">
-            <div role="document" class="modal-dialog modal-lg">
-                <div class="modal-content text-center" style="width: 500px;margin: 150px auto;">
-                    <h5 class="delete_title font-weight-bold" style="margin:10px auto">Your invoice no. is {{ invoice_no }}</h5>
-                    <div style="border-top: 1px solid #d7dbda;padding: 5px 30px;text-align: center; ">
-                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
-                                @click="invoiceModal = false">
-                                <i class="fa fa-times-circle"></i> Close
-                            </button>
-                        </div>
-                </div>
-            </div>
-        </div>
+
 
         <div id="splTrack-modal" v-if="showUnlockPOConfirm" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
             class="modal fade show" style="
@@ -254,7 +236,7 @@
                         {{ unlock_po_no }}?
                     </h5>
                     <div style="border-top: 1px solid #d7dbda;padding: 5px 30px;text-align: center; ">
-                        <button text @click="invoiceModal = false" class="btn btn-danger btn-sm text-white mr-5" style="width:100px;">
+                        <button text @click="showUnlockPOConfirm = false" class="btn btn-danger btn-sm text-white mr-5" style="width:100px;">
                             <i class="fa fa-times-circle"></i> Cancel
                         </button>
                         <button text @click="unlockConfirm" class="btn btn-primary btn-sm text-white" style="width:100px;">
@@ -320,7 +302,7 @@
                                     <div class="row" v-else>
                                         <div class="col-md-9 px-0">
                                             <div class="card" style="z-index: 9 !important">
-                                                <div class="card-body bordered">
+                                                <div class="card-body bordered" style="padding:0 15px;">
                                                     <h5 class="floating-title">
                                                         Contract/ELC Information
                                                     </h5>
@@ -857,7 +839,7 @@
                                         </div>
                                         <div class="col-md-3 pr-0">
                                             <div class="card" style="z-index: 9 !important">
-                                                <div class="card-body bordered" style="min-height: 390px">
+                                                <div class="card-body bordered" style="min-height: 390px;padding:0 15px;">
                                                     <h5 class="floating-title">
                                                         Notify Party & Delivery
                                                         Address
@@ -935,6 +917,9 @@
                                                                     }}</small>
                                                             </div>
                                                         </div>
+                                                        <div class="col-md-12 col-sm-12 px-1 pt-0 pb-3">
+                                                            <input type="checkbox" v-model="fields.is_hub"> <b>HUB Invoice</b>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -942,7 +927,7 @@
                                         <!-- ===== -->
                                         <div class="col-md-12 px-0">
                                             <div class="card">
-                                                <div class="card-body bordered">
+                                                <div class="card-body bordered" style="padding:0 15px;">
                                                     <h5 class="floating-title">
                                                         PO Information
                                                     </h5>
@@ -975,9 +960,8 @@
                                                                 <template v-if="fields.po_list.length > 0">
                                                                     <tr v-for="(po_list,i) in fields.po_list" :key="po_list.rand_code">
                                                                         <td class="text-center" :class="po_list.unit_id ? '' : 'table-danger'">
-                                                                            {{
-                                                                                po_list.po_no
-                                                                            }}
+                                                                            <input v-if="po_list.id" type="checkbox" v-model="transferPo" :id="`po_no_${po_list.id}`" :value="po_list" />
+                                                                            {{ po_list.po_no }}
                                                                         </td>
                                                                         <td class="text-center">
                                                                             {{
@@ -1401,6 +1385,31 @@
                                 </div>
                             </div>
                             <div class="modal-footer">
+                                <div class="transfer-invoice-toggle" v-if="transferPo.length > 0">
+                                    <input type="checkbox" v-model="transerInvoiceToggle" class="mr-2"> Transfer to Existing Invoice
+                                </div>
+                                <div class="p-0" style="width:180px;" v-if="transerInvoiceToggle">
+                                    <div class="form-group has-required has-float-label m-0">
+                                        <v-select v-model="transfer_invoice_id" :filterable="false" :options="export_invoices" label="invoice_no"
+                                                :reduce="(invoice) =>invoice.id" @search="onSearchInvoice" id="transfer_invoice"
+                                                placeholder="Search Invoice No. ... ..."
+                                                @open="adjustDropdownPosition"
+                                                :append-to-body="false" ref="select"
+                                                @update:search="adjustDropdownPosition"
+                                                @update:options="adjustDropdownPosition"
+                                                :dropdown-should-open-upwards="true">
+                                        </v-select>
+                                        <label for="transfer_invoice">Invoice No.</label>
+                                    </div>
+                                </div>
+                                <button :disabled="transferBtnDisable" v-if="transfer_invoice_id && transerInvoiceToggle" type="button" class="btn btn-warning btn-sm text-white mr-2 pull-left"
+                                     @click="transferInvoiceData()">
+                                    <i v-if="transferBtnloader" class="fa fa-spinner fa-spin"></i> <i v-else class="las la-exchange-alt"></i> Transfer
+                                </button>
+                                <button :disabled="invoiceBtnDisable" v-if="transferPo.length > 0" type="button" class="btn btn-success btn-sm text-white pull-left mr-2"
+                                    @click="createNewInvoice()">
+                                    <i v-if="invoiceBtnloader" class="fa fa-spinner fa-spin"></i> <i v-else class="las la-file"></i> Create New Invoice
+                                </button>
                                 <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
                                     @click="dialog = false">
                                     <i class="las la-times"></i> Close
@@ -2415,7 +2424,25 @@
             <JCPReportModal v-if="viewJCPReportModal" :item="viewJCPReportData" @hideModal="viewJCPReportModal = false" />
 
 
-
+            <div id="splTrack-modal" v-if="invoiceModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+                class="modal fade show" style="
+                    display: block;
+                    padding-left: 0px;
+                    background: rgba(0, 0, 0, 0.5);
+                    overflow: scroll;
+                " aria-modal="true">
+                <div role="document" class="modal-dialog modal-lg">
+                    <div class="modal-content text-center" style="width: 500px;margin: 150px auto;">
+                        <h5 class="delete_title font-weight-bold" style="margin:10px auto">Your invoice no. is {{ invoice_no }}</h5>
+                        <div style="border-top: 1px solid #d7dbda;padding: 5px 30px;text-align: center; ">
+                                <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                    @click="invoiceModal = false">
+                                    <i class="fa fa-times-circle"></i> Close
+                                </button>
+                            </div>
+                    </div>
+                </div>
+            </div>
 
         </div>
 
@@ -2437,6 +2464,7 @@ import antiMoldBagsStatement from "./AntiMoldBagsStatement.vue";
 import statementOfAcceptance from "./StatementOfAcceptance.vue";
 import ovsAllReport from "./OvsAllReport.vue";
 import JCPReportModal from "./JCPReportModal.vue";
+import Create from "../../Bank/ApparelInvoice/Create.vue";
 
 
 
@@ -2490,6 +2518,12 @@ export default {
             poPackingModal:false,
             viewWeightReportModal:false,
             lodingAdviceUploadFileModal:false,
+            transferBtnDisable:false,
+            invoiceBtnDisable:false,
+            transferBtnloader:false,
+            invoiceBtnloader:false,
+            transerInvoiceToggle:false,
+            transfer_invoice_id:'',
             searchValue: "",
             fields: {},
             delivery_addresses:[],
@@ -2732,6 +2766,8 @@ export default {
             sc_export_value:0,
             sc_msg:'',
             sc_warning_msg:'',
+            transferPo:[],
+            export_invoices:[]
         };
     },
     props: ["attributes"],
@@ -3142,6 +3178,10 @@ export default {
             this.po_size_group={};
             this.po_index="";
             this.po_id = "";
+            this.transferPo = [];
+            this.export_invoices = [];
+            this.transerInvoiceToggle=false;
+            this.transfer_invoice_id='';
             this.fields = {
                 id: "",
                 lc_type:1,
@@ -3196,7 +3236,7 @@ export default {
                 buyer_address_id:"",
                 master_lc:"",
                 master_lc_dt:"",
-
+                is_hub:false
             };
             this.dialog = true;
             this.modalType = "Add";
@@ -3275,6 +3315,7 @@ export default {
             this.fields.prc_remarks = "";
             this.fields.buyer_apparel_address_id = "";
             this.fields.total_prc_amount = 0;
+            this.fields.is_hub = false;
         },
         invoice_info(contract_id)
         {
@@ -3417,6 +3458,26 @@ export default {
                     });
             }
         },
+        onSearchInvoice(search, loading) {
+            if (search.length >= 3) {
+                loading(true);
+                axios
+                    .get(`/commercial/export/export-entry/invoice_list/${this.fields.file_id}/${search}`)
+                    .then((response) => {
+                        this.export_invoices = response.data;
+                        setTimeout(() => {
+                            this.adjustDropdownPosition();
+                        }, 100);
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    })
+                    .finally(() => {
+                        loading(false);
+                    });
+            }
+        },
 
         getFileData() {
             this.reset_form();
@@ -3441,7 +3502,6 @@ export default {
         },
 
         save() {
-
             let count = 0;
             if(parseInt(this.fields.buyer_id) !== 51)
             {
@@ -3482,6 +3542,10 @@ export default {
 
         },
         editItem(data, k) {
+            this.transferPo = [];
+            this.export_invoices = [];
+            this.transerInvoiceToggle=false;
+            this.transfer_invoice_id='';
             this.sc_value=0;
             this.sc_export_value=0;
             this.sc_msg='';
@@ -3556,7 +3620,8 @@ export default {
                 master_lc:data.master_lc,
                 master_lc_dt:data.master_lc_dt,
                 transport_charge:data.transport_charge,
-                transport_value:data.transport_value
+                transport_value:data.transport_value,
+                is_hub:parseInt(data.is_hub) === 1 ? true : false
             };
             this.ex_fty = data.ex_factory_date;
             this.invoice_stage = data.invoice_stage;
@@ -3856,7 +3921,83 @@ export default {
             }else{
                 $.notify('Please select production unit!','error');
             }
+        },
+        async createNewInvoice()
+        {
+            if(this.invoiceBtnDisable)
+            {
+                return;
+            }
+            if(confirm("Are you sure to create new invoice for selected PO"))
+            {
+                let newInvoiceData = JSON.parse(JSON.stringify(this.fields));
+                newInvoiceData.po_list = this.transferPo;
+                newInvoiceData.total_invoice_value = Object.values(this.transferPo).reduce((total,{value}) => parseFloat(total)+parseFloat(value||0),0);
+                newInvoiceData.invoice_value = newInvoiceData.total_invoice_value;
+                newInvoiceData.total_discount_amount = 0;
+                newInvoiceData.pli_discount_amount = 0;
+                newInvoiceData.spl_discount_amount = 0;
+                newInvoiceData.inspection_charge = 0;
+                newInvoiceData.pli_discount = 0;
+                newInvoiceData.spl_discount = 0;
+                newInvoiceData.transport_charge = 0;
+                newInvoiceData.transport_value = 0;
+                newInvoiceData.hub_new_invoice = 'yes';
+                this.invoiceBtnDisable = this.invoiceBtnloader = true;
+                await axios
+                    .post(
+                        `/commercial/export/export-entry/store`,newInvoiceData
+                    )
+                    .then((response) => {
+                        this.invoiceBtnDisable = this.invoiceBtnloader = false;
+                        $.notify(response.data.message,response.data.type);
+                        if(response.data.type === 'success')
+                        {
+                            this.fields.po_list = this.fields.po_list.filter(po =>
+                                !this.transferPo.some(tpo => tpo.id === po.id)
+                            );
+                            this.transferPo = [];
+                            this.calculateTotalValue();
+                            this.invoice_no = response.data.invoice_no;
+                            this.invoiceModal = true;
+                            this.getListData();
+                        }
+                    });
 
+            }
+        },
+        async transferInvoiceData()
+        {
+            if(this.transferBtnDisable)
+            {
+                return;
+            }
+            if(confirm(`Are you sure to transfer selected PO to invoice no ${this.export_invoices.find(inv => parseInt(inv.id) === parseInt(this.transfer_invoice_id))?.invoice_no}`))
+            {
+                const newInvoiceData = {
+                    id:this.transfer_invoice_id,
+                    po_list:this.transferPo
+                };
+                this.transferBtnDisable = this.transferBtnloader = true;
+                await axios
+                    .post(
+                        `/commercial/export/export-entry/transfer-po-to-other-invoice`,newInvoiceData
+                    )
+                    .then((response) => {
+                        this.transferBtnDisable = this.transferBtnloader = false;
+                        $.notify(response.data.message,response.data.status);
+                        if(response.data.status === 'success')
+                        {
+                            this.fields.po_list = this.fields.po_list.filter(po =>
+                                !this.transferPo.some(tpo => tpo.id === po.id)
+                            );
+                            this.transferPo = [];
+                            this.calculateTotalValue();
+                            this.getListData();
+                        }
+                    });
+
+            }
         },
         removeRow(index,id='') {
             if (confirm(`Are you sure for remove po - ${this.fields.po_list[index].po_no} from invoice permanently? You won't revert it.`)) {
@@ -4583,6 +4724,34 @@ export default {
                 $.notify('Please select gender and size','error');
             }
 
+        },
+        adjustDropdownPosition() {
+            this.$nextTick(() => {
+                const selectWrapper = this.$refs.select?.$el;
+                const dropdown = selectWrapper?.querySelector('.vs__dropdown-menu');
+
+                if (!dropdown) return;
+
+                const selectBox = selectWrapper.getBoundingClientRect();
+                const windowHeight = window.innerHeight;
+                const spaceAbove = selectBox.top;
+                const spaceBelow = windowHeight - selectBox.bottom;
+
+                // Check if there's more space above
+                if (spaceAbove > spaceBelow) {
+                    dropdown.style.bottom = `${selectBox.height}px`;
+                    dropdown.style.top = "auto";
+                } else {
+                    dropdown.style.top = `${selectBox.height}px`;
+                    dropdown.style.bottom = "auto";
+                }
+
+                // Ensure dropdown stays on top of other elements
+                dropdown.style.position = "absolute";
+                dropdown.style.zIndex = "9999";
+                dropdown.style.maxHeight = "200px"; // Prevents excessive dropdown height
+                dropdown.style.overflowY = "auto"; // Allows scrolling if needed
+            });
         }
 
     },
@@ -4980,5 +5149,22 @@ table.c-table thead th{
 table.c-table thead th span{
     position: absolute;
     right: 0;
+}
+.transfer-invoice-toggle{
+    background: #893f00;
+    padding: 0.38rem 0.5rem;
+    font-size: 0.7875rem;
+    line-height: 1.5;
+    border-radius: 0.2rem;
+    font-weight: 400;
+    color: #fff;
+    text-align: center;
+    vertical-align: middle;
+    display: flex;
+    justify-content: center;
+}
+#transfer_invoice.vs__dropdown-menu {
+  bottom: 100% !important;
+  top: auto !important;
 }
 </style>

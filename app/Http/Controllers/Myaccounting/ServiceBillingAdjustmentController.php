@@ -98,12 +98,14 @@ class ServiceBillingAdjustmentController extends BaseController{
         })->get();
         if(count($qry) > 0){
             foreach($qry as $ftc){
-                $cost_center = $this->financeService->cost_center_by_unit_dept($ftc->unit_id, $ftc->department_id);
-                if($cost_center){
-                    BillReceive::where('id', $ftc->id)->update([
-                        'cost_center' => $cost_center->id,
-                        'updated_at' => $ftc->updated_at
-                    ]);
+                if($ftc->unit_id && $ftc->department_id){
+                    $cost_center = $this->financeService->cost_center_by_unit_dept($ftc->unit_id, $ftc->department_id);
+                    if($cost_center){
+                        BillReceive::where('id', $ftc->id)->update([
+                            'cost_center' => $cost_center->id,
+                            'updated_at' => $ftc->updated_at
+                        ]);
+                    }    
                 }
             }
         }

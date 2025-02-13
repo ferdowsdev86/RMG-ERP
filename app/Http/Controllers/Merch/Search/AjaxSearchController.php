@@ -283,7 +283,7 @@ class AjaxSearchController extends Controller
         }
 
         $query->where('o.order_code','LIKE',"%{$request->search_text}%")
-            ->select('o.order_id', 'o.order_code', 'order_qty','o.mr_style_stl_id','o.unit_id', 's.stl_no', 'o.prod_unit as previous_prod_unit', 'o.prod_unit', 'o.mr_season_se_id', 'o.order_month', 'o.order_year', DB::raw("CONCAT(o.order_year, '-', LPAD(o.order_month, 2, '0')) as yr_mon"), 's.prd_type_id', DB::raw("'0' as qty"), 'o.mr_buyer_b_id', 'o.order_ref_no', 'o.order_delivery_date', 'o.pcd', 'o.res_id', 'o.lsa_status', 'o.order_type', 'o.product_no')
+            ->select('o.order_id', 'o.order_code', 'order_qty','o.mr_style_stl_id','o.unit_id', 's.stl_no', 'o.prod_unit as previous_prod_unit', 'o.prod_unit', 'o.mr_season_se_id', 'o.order_month', 'o.order_year', DB::raw("CONCAT(o.order_year, '-', LPAD(o.order_month, 2, '0')) as yr_mon"), 's.prd_type_id', DB::raw("'0' as qty"), DB::raw("'0' as liability_qty"), 'o.mr_buyer_b_id', 'o.order_ref_no', 'o.order_delivery_date', 'o.pcd', 'o.res_id', 'o.lsa_status', 'o.order_type', 'o.product_no')
             ->orderBy('o.order_id', 'desc');
         $orders = $query->take(30)->get();
         
@@ -302,8 +302,12 @@ class AjaxSearchController extends Controller
             $query->where('p.status', $request->prd_status);
         }
         $query->where('s.stl_no','LIKE',"%{$request->search_text}%")
-            ->select(DB::raw("CONCAT_WS('-', s.stl_no, ms.se_name) as stl_no"), 's.stl_id as mr_style_stl_id', 's.mr_season_se_id', 's.stl_year', 's.prd_type_id', DB::raw("'0' as qty"), DB::raw("null as lsa_status"), 's.stl_product_name', DB::raw('DATE_ADD(CURDATE(), INTERVAL 21 DAY) AS order_delivery_date'), DB::raw('DATE_ADD(CURDATE(), INTERVAL 21 DAY) AS min_delivery_date'), 's.mr_buyer_b_id', 's.mr_brand_br_id', 'p.status as prd_status')
-            ->orderBy('s.stl_id', 'desc');
+            ->select(DB::raw("CONCAT_WS('-', s.stl_no, ms.se_name) as stl_no"), 's.stl_id as mr_style_stl_id', 's.mr_season_se_id', 's.stl_year', 's.prd_type_id', 's.gmt_id', DB::raw("'0' as qty"), DB::raw("null as lsa_status"), 's.stl_product_name', DB::raw('DATE_ADD(CURDATE(), INTERVAL 21 DAY) AS order_delivery_date'), DB::raw('DATE_ADD(CURDATE(), INTERVAL 21 DAY) AS min_delivery_date'), 's.mr_buyer_b_id', 's.mr_brand_br_id', 'p.status as prd_status');
+        if(isset($request->stl_size_group)){
+            $query->leftJoin('mr_stl_size_group as ssg','s.stl_id','ssg.mr_style_stl_id')
+                ->addSelect('ssg.mr_product_size_group_id as size_group_id', 's.mr_team_id');
+        }
+        $query->orderBy('s.stl_id', 'desc');
         $orders = $query->take(30)->get();
         return response()->json($orders);
     }
@@ -315,7 +319,11 @@ class AjaxSearchController extends Controller
             ->join('mr_product_type as p','s.prd_type_id','p.prd_type_id')
             ->where('s.stl_id', $request->stl_id);
         $query->where('s.stl_no','LIKE',"%{$request->search_text}%")
-            ->select(DB::raw("CONCAT_WS('-', s.stl_no, ms.se_name) as stl_no"), 's.stl_id as mr_style_stl_id', 's.mr_season_se_id', 's.stl_year', 's.prd_type_id', DB::raw("'0' as qty"), DB::raw("null as lsa_status"), 's.stl_product_name', DB::raw('DATE_ADD(CURDATE(), INTERVAL 21 DAY) AS order_delivery_date'), DB::raw('DATE_ADD(CURDATE(), INTERVAL 21 DAY) AS min_delivery_date'), 's.mr_buyer_b_id', 's.mr_brand_br_id', 'p.status as prd_status');
+            ->select(DB::raw("CONCAT_WS('-', s.stl_no, ms.se_name) as stl_no"), 's.stl_id as mr_style_stl_id', 's.mr_season_se_id', 's.stl_year', 's.prd_type_id', 's.gmt_id', DB::raw("'0' as qty"), DB::raw("null as lsa_status"), 's.stl_product_name', DB::raw('DATE_ADD(CURDATE(), INTERVAL 21 DAY) AS order_delivery_date'), DB::raw('DATE_ADD(CURDATE(), INTERVAL 21 DAY) AS min_delivery_date'), 's.mr_buyer_b_id', 's.mr_brand_br_id', 'p.status as prd_status');
+        if(isset($request->stl_size_group)){
+            $query->leftJoin('mr_stl_size_group as ssg','s.stl_id','ssg.mr_style_stl_id')
+                ->addSelect('ssg.mr_product_size_group_id as size_group_id', 's.mr_team_id');
+        }
         $orders = $query->first();
         return response()->json($orders);
     }

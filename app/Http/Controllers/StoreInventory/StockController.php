@@ -18,6 +18,10 @@ use App\Models\StoreInventory\StoreInventoryStocks;
 use App\Exports\StoreInventory\ErpStore\ErpStockReport;
 use App\Exports\StoreInventory\ErpStore\InventoryTransaction;
 use App\Exports\StoreInventory\ErpStore\ReceiveIssueTransactionReport;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Exports\StoreInventory\ErpStore\GateInToInventory;
+
+
 use Carbon\Carbon;
 
 class StockController extends Controller
@@ -1766,5 +1770,411 @@ class StockController extends Controller
         } catch (Exception $exception) {
             return response()->json(['type' => 'success', 'message' => $exception->getMessage()]);
         }
+    }
+
+    public function getStockBookingTransaction(Request $request){
+        // , compact("stock_data")
+        $units = [];
+        unit_by_id()->map(function ($unit) use (&$units) {
+            if (in_array($unit['hr_unit_id'], [1, 2, 3])) {
+                $units[] = [
+                    'label' => $unit['hr_unit_short_name'],
+                    'value' => $unit['hr_unit_id'],
+                ];
+            }
+        });
+
+        $data = [
+            'units' => $units,
+            'categories' => [
+                [
+                    'label' => 'Fabric',
+                    'value' => 1,
+                ],
+                [
+                    'label' => 'Accessories',
+                    'value' => 2,
+                ]
+            ],
+            'inventory_modify' => auth()->user()->can('Store Inventory Modify'),
+        ];
+        $data['request'] = $request->all();
+
+        return view("store_inventory.reports.stock_booking", compact('data'));
+    }
+
+    public function getStockBookingTransactionData(Request $request){
+        // dd($request->search);
+
+        $styles = style_by_id();
+        $orders = order_by_id();
+        $pos = po_by_id();
+        $articles = article_by_id();
+        $items = item_by_id();
+        $pis = pi_by_id();
+        $tapes = tape_color_by_id();
+        $shades = thread_shade_by_id();
+        $texs = thread_tex_by_id();
+        $sizes = size_by_id();
+        $buyers = buyer_by_id();
+        $suppliers = supplier_by_id();
+        $units = unit_by_id();
+        $colors = material_color_by_id();
+        $uoms = uom_by_id();
+        $brand =  thread_brand_by_id();
+
+
+        $query =  DB::table('mbm_store_inventory.stock_bookings as sb')
+                ->leftjoin('mr_order_entry as oe', 'oe.order_id', 'sb.order_id')
+                ->leftjoin('mbm_store_inventory.st_stocks as ss', 'sb.st_stock_id', 'ss.id')
+                ->leftjoin('users', 'users.id', 'sb.created_by')
+                ->select('sb.*','ss.item_id','ss.clr_id','ss.size_id','ss.tape_id','ss.shade_id','ss.tex_id',
+                'ss.thread_brand as brand_id','ss.uom_id','ss.size_length','oe.order_code','oe.mr_buyer_b_id',
+                'oe.order_qty','oe.unit_id','oe.mr_style_stl_id','ss.art_id','ss.item_id','ss.uom_id','users.name as created_by',
+                DB::raw("DATE_FORMAT(sb.created_at, '%d %M, %Y') as created_at"),
+                DB::raw("
+                        CASE
+                            WHEN sb.delivery_status = 0 THEN 'Pending'
+                            WHEN sb.delivery_status = 1 THEN 'Partial'
+                            WHEN sb.delivery_status = 2 THEN 'Complete'
+                            ELSE 'N/A'
+                        END
+                        as delivery_status
+                    ")
+                )
+
+                // ->where('oe.unit_id', $request->unit)
+                ->when($request->filled('search'), function ($q) use ($request, $buyers, $units, $styles, $articles, $items,
+                $suppliers, $colors, $sizes, $tapes, $shades, $texs, $brand) {
+                    if (is_string($request->search)) {
+                        $filter = json_decode($request->search, true);
+                        // dd($filter);
+                        if ($filter) {
+                            foreach ($filter as $name => $value) {
+                                $value = trim($value);
+                                if (!empty($value) && $value !=="") {
+                                    switch ($name) {
+                                        case 'buyer':
+                                            $id1 = collect($buyers)->filter(function ($buyer) use ($value) {
+                                                return stripos($buyer->b_name, $value) !== false || stripos($buyer->b_shortname, $value) !== false;
+                                            })->first();
+                                            if(!empty($id1)){
+                                                $q->where('oe.mr_buyer_b_id',  $id1->b_id);
+                                            }
+                                            break;
+                                        case 'unit':
+                                            $id2 = collect($units)->filter(function ($unit) use ($value) {
+                                                return stripos($unit['hr_unit_name'], $value) !== false || stripos($unit['hr_unit_short_name'], $value) !== false;
+                                            })->first();
+                                            if(!empty($id2)){
+                                                $q->where('oe.unit_id', $id2['hr_unit_id']);
+                                            }
+                                            break;
+
+                                        case 'order_code':
+                                            $q->where('oe.order_code', $value);
+                                            break;
+
+                                        case 'style':
+                                            $id3 = collect($styles)->filter(function ($style) use ($value) {
+                                                return stripos($style['stl_no'], $value) !== false || stripos($style['stl_id'], $value) !== false;
+                                            })->first();
+
+                                            if(!empty($id3)){
+                                                $q->where('oe.mr_style_stl_id',  $id3['stl_id']);
+                                            }
+                                            break;
+
+                                        case 'order_qty':
+                                            $q->where('oe.order_qty', $value);
+                                            break;
+
+                                        case 'article':
+                                            $id4 = collect($articles)->Where('art_name', 'like', "%{$value}%")
+                                            ->first();
+                                            if(!empty($id4)){
+                                                $q->where('ss.art_id',  $id4->id);
+                                            }
+                                            break;
+
+                                        case 'item_name':
+                                            $id5 = collect($items)->Where('item_name', 'like', "%{$value}%")
+                                            ->first();
+                                            if(!empty($id5)){
+                                                $q->where('ss.item_id',  $id5->id);
+                                            }
+                                            break;
+
+                                        case 'subject_id':
+                                            $q->where('sb.subject_id', $value);
+                                            break;
+
+                                        case 'booking_type':
+                                            $q->where('sb.booking_type', $value);
+                                            break;
+
+                                        case 'supplier':
+                                            $id11 = collect($suppliers)->filter(function ($supplier) use ($value) {
+                                                return stripos($supplier->sup_name, $value) !== false || stripos($supplier->sup_code, $value) !== false;
+                                            })->first();
+
+                                            if(!empty($id11)){
+                                                $bid = DB::table('mr_booking_masters as bm')
+                                                ->leftJoin('mr_booking as b', 'b.mr_booking_id', '=', 'bm.mr_booking_id')
+                                                ->select('bm.mr_booking_id','b.id')
+                                                ->where('bm.mr_supplier_sup_id',$id11->sup_id)->get()->pluck('id');
+                                                // ->take(20)
+                                                if(!empty($bid)){
+                                                    $idd = DB::table('mr_booking_details as bd')
+                                                    ->whereIn('bd.booking_id',$bid)->get()->pluck('id');
+                                                    if(!empty($idd)){
+                                                    $q->whereIn('sb.subject_id',  $idd);
+                                                    }else{
+                                                        $bsdid = DB::table('mr_booking_size_details as bsd')
+                                                        ->whereIn('bsd.booking_id',$bid)->get()->pluck('id');
+                                                        if(!empty($idd)){
+                                                            $q->whereIn('sb.subject_id',  $bsdid);
+                                                        }else{
+                                                            $q->whereIn('sb.subject_id',  $bid);
+                                                        }
+                                                    }
+                                                }
+                                            }
+
+                                            break;
+                                        case 'booking_id':
+                                            $bid = DB::table('mr_booking_masters as bm')
+                                            ->leftJoin('mr_booking as b', 'b.mr_booking_id', '=', 'bm.mr_booking_id')
+                                            ->select('b.id')
+                                            ->where('bm.mr_booking_id',$value)->get()->pluck('id');
+
+                                            if(!empty($bid)){
+                                                $idd = DB::table('mr_booking_details as bd')
+                                                ->select('bd.id')
+                                                ->whereIn('bd.booking_id',$bid)->get()->pluck('id');
+
+                                                if(!empty($idd)){
+                                                $q->whereIn('sb.subject_id',  $idd);
+                                                }else{
+                                                    $bsdid = DB::table('mr_booking_size_details as bsd')
+                                                    ->whereIn('bsd.booking_id',$bid)->get()->pluck('id');
+                                                    if(!empty($idd)){
+                                                        $q->whereIn('sb.subject_id',  $bsdid);
+                                                    }else{
+                                                        $q->whereIn('sb.subject_id',  $bid);
+                                                    }
+                                                }
+                                            }
+                                            break;
+
+                                        case 'description':
+                                                $descriptions = explode(",", $value);
+                                                $filterData = array_map('trim', $descriptions);
+                                                $clr_name_id = [];
+                                                $size_name_id = [];
+                                                $size_length_size = [];  // $q->size_length_size = $q->size_length;
+                                                $tape_name_id  = [];
+                                                $shade_name_id = [];
+                                                $tex_name_id = [];
+                                                $thread_brand_id = [];
+
+                                                foreach ($filterData as $filter) {
+
+                                                    $clr = collect($colors)->filter(function ($color) use ($filter) {
+                                                        return stripos($color->clr_name, $filter) !== false || stripos($color->clr_addt_name, $filter) !== false;
+                                                    })->first();
+
+                                                    $size = collect($sizes)->filter(function ($size) use ($filter) {
+                                                        return stripos($size->mr_product_pallete_name, $filter) !== false;
+                                                    })->first();
+                                                    $tape = collect($tapes)->filter(function ($tape) use ($filter) {
+                                                        return stripos($tape->tape_color, $filter) !== false;
+                                                    })->first();
+                                                    $shade = collect($shades)->filter(function ($shade) use ($filter) {
+                                                        return stripos($shade->shade_name, $filter) !== false;
+                                                    })->first();
+                                                    $texName = collect($texs)->filter(function ($tex) use ($filter) {
+                                                        return stripos($tex->tex_name, $filter) !== false;
+                                                    })->first();
+                                                    $brand = collect($brand)->filter(function ($brands) use ($filter) {
+                                                        return stripos($brands->name, $filter) !== false;
+                                                    })->first();
+
+                                                    if(!empty($clr)){
+                                                        $clr_name_id [] = $clr->clr_id;
+                                                    }else if(!empty($size)){
+                                                        $size_name_id [] = $size->id;
+                                                    }else if(!empty($tape)){
+                                                        $tape_name_id [] = $tape->id;
+                                                    }else if(!empty($shade)){
+                                                        $shade_name_id [] = $shade->id;
+                                                    }else if(!empty($texName)){
+                                                        $tex_name_id [] = $texName->id;
+                                                    }else if(!empty($brand)){
+                                                        $thread_brand_id [] = $brand->id;
+                                                    }else{
+                                                        $size_length_size [] = $filter;
+                                                    }
+
+                                                }
+
+                                                if(!empty($clr_name_id)){
+                                                    $q->whereIn('ss.clr_id', $clr_name_id);
+                                                }
+                                                if(!empty($size_name_id)){
+                                                    $q->WhereIn('ss.size_id', $size_name_id);
+                                                }
+                                                if(!empty($tape_name_id)){
+                                                    $q->WhereIn('ss.size_id', $tape_name_id);
+                                                }if(!empty($shade_name_id)){
+                                                    $q->WhereIn('ss.shade_id', $shade_name_id);
+                                                }if(!empty($tex_name_id)){
+                                                    $q->WhereIn('ss.tex_id', $tex_name_id);
+                                                }if(!empty($size_length_size)){
+                                                    $q->WhereIn('ss.size_length', $size_length_size);
+                                                }
+                                                if(!empty($thread_brand_id)){
+                                                    $q->WhereIn('ss.thread_brand', $thread_brand_id);
+                                                }
+
+                                            break;
+
+                                        case 'created_by':
+                                            $q->where('users.name', $value);
+                                            break;
+
+                                        default:
+                                            $q->where($name, 'like', "%{$value}%");
+                                            break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                })
+
+                ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+                    $q->orderBy($request->orderBy, $request->orderDir);
+                }, function ($q) {
+                    $q->orderBy('sb.id', 'desc');
+                });
+
+                if ($request->filled('per_page') && $request->per_page === 'All') {
+                    $results = $query->get();
+                } else {
+                    $perPage = $request->per_page ?? 15;
+                    $results = $query->paginate($perPage);
+                };
+
+                $subjectId = collect($results->items())->pluck('subject_id');
+
+                $mrBooking = DB::table('mr_booking as b')
+                ->leftjoin('mr_booking_masters as bm', 'bm.mr_booking_id', 'b.mr_booking_id')
+                ->select('b.id', 'bm.mr_booking_id', 'bm.mr_supplier_sup_id' )
+                ->whereIn('b.id', $subjectId)
+                ->get();
+
+                $mrBookingDetails =DB::table('mr_booking_details as bd')
+                ->leftjoin('mr_booking as b', 'b.id', 'bd.booking_id')
+                ->leftjoin('mr_booking_masters as bm', 'bm.mr_booking_id', 'b.mr_booking_id')
+                ->select('bd.id', 'bm.mr_booking_id', 'bm.mr_supplier_sup_id' )
+                ->whereIn('bd.id', $subjectId)
+                ->get();
+
+
+
+                $mrBookingSizeDetails = DB::table('mr_booking_size_details as bsd')
+                ->leftjoin('mr_booking as b', 'b.id', 'bsd.booking_id')
+                ->leftjoin('mr_booking_masters as bm', 'bm.mr_booking_id', 'b.mr_booking_id')
+                ->select('bsd.id', 'bm.mr_booking_id', 'bm.mr_supplier_sup_id' )
+                ->whereIn('bsd.id', $subjectId)
+                ->get();
+
+                $results->getCollection()->transform(function ($q) use ($mrBooking, $mrBookingDetails, $mrBookingSizeDetails, $styles, $articles, $items, $tapes, $shades, $texs, $sizes, $buyers, $suppliers, $units, $colors, $uoms, $brand) {
+
+                    $clr_name = '';
+                    if($q->clr_id != null && $q->clr_id != ''){
+                        $clr = $colors[$q->clr_id]->clr_name??'';
+                        $clrAdd = $colors[$q->clr_id]->clr_addt_name??'';
+                        $clr_name = '#<b>Color:</b>'.$clr.' | '.$clrAdd;
+                    }
+                    $q->clr_name_id = $colors[$q->clr_id]->clr_name??'';
+                    $q->clr_name = $clr_name;
+                    $size_name ='';
+                    if($q->size_id != null && $q->size_id != '' && !empty($sizes[$q->size_id])){
+                        $size_name = $q->size_id !=null?', #<b>Size:</b>'.$sizes[$q->size_id]->mr_product_pallete_name:'';
+                        $q->size_name_id = $sizes[$q->size_id]->mr_product_pallete_name ?? '';
+                    }
+                    $q->size_name = $size_name;
+                    $q->size_name_id = $sizes[$q->size_id]->mr_product_pallete_name ?? '';
+                    // $d->size_name = $d->size_id !=null?', #<b>Size:</b>'.$sizes[$d->size_id]->mr_product_pallete_name:'';
+                    // $d->size_name_id = $sizes[$d->size_id]->mr_product_pallete_name ?? '';
+
+                    $q->tape_name = $q->tape_id !=null?', #<b>Tape:</b>'.$tapes[$q->tape_id]->tape_color:'';
+                    $q->tape_name_id = $q->tape_id !=null? $tapes[$q->tape_id]->tape_color:'';
+
+                    $q->size_length_size = $q->size_length;
+                    $q->size_length = $q->size_length !=null?', #<b>Length:</b>'.$q->size_length:'';
+
+                    $q->shade_name = $q->shade_id !=null?', #<b>Shade:</b>'.$shades[$q->shade_id]->shade_name:'';
+                    $q->shade_name_id = $q->shade_id !=null? $shades[$q->shade_id]->shade_name:'';
+
+                    $q->tex_name = $q->tex_id !=null?', #<b>Tex:</b>'.$texs[$q->tex_id]->tex_name:'';
+                    $q->tex_name_id = $q->tex_id !=null? $texs[$q->tex_id]->tex_name:'';
+
+                    $q->thread_brand = $q->brand_id !=null?', #<b>Thread Brand:</b>'.$brand[$q->brand_id]->name:'';
+                    $q->thread_brand_id = $q->brand_id !=null? $brand[$q->brand_id]->name:'';
+
+                    $q->description = $q->clr_name.$q->size_name.$q->tape_name.$q->size_length.$q->shade_name.$q->tex_name.$q->thread_brand;
+                    $q->description = str_replace("#", "", $q->description);
+                    $q->description = explode(",", $q->description);
+                    $q->buyer = isset($buyers[$q->mr_buyer_b_id]) ? $buyers[$q->mr_buyer_b_id]->b_shortname : 'n/a';
+                    $q->unit = isset($units[$q->unit_id])? $units[$q->unit_id]['hr_unit_short_name'] : 'n/a';
+                    $q->stl_no = isset($styles[$q->mr_style_stl_id]) ? $styles[$q->mr_style_stl_id]['stl_no'] : 'n/a';
+                    $q->item_name = isset($items[$q->item_id]) ? $items[$q->item_id]->item_name : 'n/a';
+                    $q->art_name = isset($articles[$q->art_id]) ? $articles[$q->art_id]->art_name : 'n/a';
+                    $q->uom = isset($uoms[$q->uom_id]) ? $uoms[$q->uom_id]->measurement_short_name : 'n/a';
+                    // $mr_booking_id = '';
+                    // $mr_supplier_sup_id = '';
+                    // dd($mrBookingDetails);
+                    $idget = '';
+                    if($q->subject_type === 'App\Models\Merch\MrBookingDetail'){
+                        $idget = collect($mrBookingDetails)->where('id',$q->subject_id)->first();
+
+                    }else if($q->subject_type === 'App\Models\Merch\MrBookingSizeDetails'){
+                        $idget = collect($mrBookingSizeDetails)->where('id',$q->subject_id)->first();
+
+                    }else if($q->subject_type === 'App\Models\Merch\MrBooking'){
+                        $idget = collect($mrBooking)->where('id',$q->subject_id)->first();
+                    }
+                    if(!empty($idget)){
+                        $q->mr_booking_id = $idget->mr_booking_id ?? 'n/a';
+                        $q->mr_supplier_sup_id = isset($suppliers[$idget->mr_supplier_sup_id]) ? $suppliers[$idget->mr_supplier_sup_id]->sup_name : 'n/a';
+                    }else{
+                        $q->mr_booking_id = 'n/a';
+                        $q->mr_supplier_sup_id = 'n/a';
+                    }
+
+
+
+                    return $q;
+                });
+
+
+                if ($request->has('action')) {
+                    $data = $results->toArray();
+                    // $request->merge(['has_summary' => 'StockBookingTransaction']);
+                    return Excel::download(new GateInToInventory(
+                        $data,
+                        [
+                            'title' => "Stock Booking Reports",
+                            'prev_request' => $request->all(),
+                        ]
+                    ), "stock-booking-transaction.xlsx");
+                }
+
+        return new QueryBuilderBaseDataTableCollection($results);
+
+
     }
 }

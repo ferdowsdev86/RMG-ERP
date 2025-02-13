@@ -106,6 +106,7 @@ export default {
     components: {
         DataTable
     },
+    props:['attributes'],
     // props: ['shipmode', 'suppliers', 'buyer_list', 'suppliers','send_to_commercial_or_store', 'new_pi', 'edit_pi', 'view_sales_contract','view_booking', 'order_list','delete_pi','super_admin','edit_block_pi','users', 'user_id', 'tt_approval'],
     data() {
         return {
@@ -386,9 +387,8 @@ export default {
         };
     },
     created() {
-
         this.loadAttributes();
-     },
+    },
     computed: { },
     methods: {
         loadAttributes() {

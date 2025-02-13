@@ -39,7 +39,8 @@ use App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\Merch\Style;
 use App\Models\GlobalSetting\Bank;
 use App\Models\GlobalSetting\Branch;
-
+use App\Models\Commercial\ExportMaster;
+use App\Models\Commercial\ExportChildPOInfo;
 class SampleCourierController extends Controller{
 
     public $financeService;
@@ -1440,7 +1441,7 @@ class SampleCourierController extends Controller{
             ->where('order_status', 'Active')
             ->where('sample_courier_document', 0)
             ->whereHas('purchaseOrder', function($q){
-                $q->where('sample_courier_document', 0);
+                $q->where('sample_courier_document', 0)->where('export_status', 3);
             })
             ->where('order_type', '<>', 6)
             ->get();
@@ -1498,16 +1499,34 @@ class SampleCourierController extends Controller{
     }
 
     public function courier_document_view($id){
+        $info = MrSampleCourier::with([
+            'mr_prc_orders',
+            'mr_prc_orders.mr_order',
+            'mr_prc_orders.mr_order.style',
+            'shipper',
+            'receiver',
+            'destination',
+            'submitted_by',
+            'buyer_bank',
+            'payment_receive_bank',
+            'buyer_branch',
+            'payment_receive_branch',
+            'courier'
+        ])->find($id);
+
+        return response()->json($info);
+
         $info = DB::table('mr_sample_courier as msc')
-        ->leftJoin('hr_unit as unit', 'unit.hr_unit_id', 'msc.shipper_id')
-        ->leftJoin('mr_buyer as buyer', 'buyer.b_id', 'msc.receiver_id')
-        ->leftJoin('buyer_addresses as ba', 'ba.mr_buyer_id', 'msc.receiver_id')
-        ->leftJoin('mr_country as mc', 'mc.cnt_id', 'msc.destination_id')
-        ->leftJoin('bank as b', 'b.id', 'msc.buyer_bank_id')
-        ->leftJoin('bank as b2', 'b2.id', 'msc.payment_receive_bank_id')
-        ->leftJoin('bank_branch as br', 'br.id', 'msc.buyer_bank_branch_id')
-        ->leftJoin('bank_branch as br2', 'br2.id', 'msc.payment_receive_bank_branch_id')
-        ->leftJoin('mbmcomm.setup_shipping_company_name as scsn', 'scsn.id', 'msc.courier_company_id')
+        ->with(['mr_prc_orders'])
+        //->leftJoin('hr_unit as unit', 'unit.hr_unit_id', 'msc.shipper_id')
+        //->leftJoin('mr_buyer as buyer', 'buyer.b_id', 'msc.receiver_id')
+        //->leftJoin('buyer_addresses as ba', 'ba.mr_buyer_id', 'msc.receiver_id')
+        //->leftJoin('mr_country as mc', 'mc.cnt_id', 'msc.destination_id')
+        // ->leftJoin('bank as b', 'b.id', 'msc.buyer_bank_id')
+        // ->leftJoin('bank as b2', 'b2.id', 'msc.payment_receive_bank_id')
+        // ->leftJoin('bank_branch as br', 'br.id', 'msc.buyer_bank_branch_id')
+        // ->leftJoin('bank_branch as br2', 'br2.id', 'msc.payment_receive_bank_branch_id')
+        //->leftJoin('mbmcomm.setup_shipping_company_name as scsn', 'scsn.id', 'msc.courier_company_id')
         ->select(
             'msc.*',
             'unit.hr_unit_name as shipper',
@@ -1518,7 +1537,7 @@ class SampleCourierController extends Controller{
             'b.bank_name as buyer_bank',
             'br.branch_name as buyer_branch',
             'b2.bank_name as payment_receive_bank',
-            'br2.branch_name as payment_receive_branch',
+            'br2.branch_name as payment_receive_branch'
         )
         ->where('msc.id', $id)
         ->first();
@@ -1776,7 +1795,7 @@ class SampleCourierController extends Controller{
         $e->validate([
             "way_bill_number" => "required|unique:mr_sample_courier,way_bill_number". ($e->id ? ",$e->id" : '')
         ]);
-        
+
         $inv_no = time();
         $cost_center = @$this->financeService->cost_center_by_unit_dept($e->shipper_id, auth()->user()->employee['as_department_id'])->id;
         $qry = $e->id ? MrSampleCourier::find($e->id) : new MrSampleCourier;
@@ -1843,6 +1862,47 @@ class SampleCourierController extends Controller{
                     'sample_courier_document' => 1,
                     'mr_sample_courier_id' => $qry->id
                 ]);
+            }
+
+            if($e->payment_receive_bank_id){
+                $export_master = [
+                    'buyer_id'              => $e->receiver_id,
+                    'invoice_no'            => $inv_no,
+                    'invoice_date'          => date('Y-m-d'),
+                    'country_id'            => $e->destination_id,
+                    'buyer_address_id'      => $e->buyer_address_id,
+                    'shipping_company_id'   => $e->courier_company_id,
+                    'courier_date'          => $e->courier_date,
+                    'created_by'            => auth()->user()->id,
+                    'created_at'            => now()
+                ];
+                $export = ExportMaster::create($export_master);
+                if ($export) {
+                    $mpo = MrPurchaseOrder::where('sample_courier_document', 1)->where('mr_sample_courier_id', $qry->id)->get();
+                    $total_invoice_value = $total_invoice_qty = 0;
+                    foreach($mpo as $mpo_ftc){
+                        $total_invoice_value += $mpo_ftc->po_qty * $mpo_ftc->selling_fob;
+                        $total_invoice_qty += $mpo_ftc->po_qty;
+                        $export_child_po_info = [
+                            'export_master_id' => $export->id,
+                            'mr_purchase_order_id' => $mpo_ftc->po_id,
+                            'mr_order_entry_order_id' => $mpo_ftc->mr_order_entry_order_id,
+                            'po_qty' => $mpo_ftc->po_qty,
+                            'inv_qty' => $mpo_ftc->po_qty,
+                            'unit_price' => $mpo_ftc->selling_fob,
+                            'value' => $mpo_ftc->po_qty * $mpo_ftc->selling_fob,
+                            'gross_weight' => $mpo_ftc->gross_weight,
+                            'net_weight' => $mpo_ftc->net_weight,
+                            'net_net_weight' => $mpo_ftc->net_net_weight
+                        ];
+                        ExportChildPOInfo::create($export_child_po_info);    
+                    }
+
+                    ExportMaster::where('id', $export->id)->update([
+                        'total_invoice_value' => $total_invoice_value,
+                        'total_invoice_qty' => $total_invoice_qty
+                    ]);
+                }
             }
 
             return response()->json([

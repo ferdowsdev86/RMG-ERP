@@ -1499,16 +1499,34 @@ class SampleCourierController extends Controller{
     }
 
     public function courier_document_view($id){
+        $info = MrSampleCourier::with([
+            'mr_prc_orders',
+            'mr_prc_orders.mr_order',
+            'mr_prc_orders.mr_order.style',
+            'shipper',
+            'receiver',
+            'destination',
+            'submitted_by',
+            'buyer_bank',
+            'payment_receive_bank',
+            'buyer_branch',
+            'payment_receive_branch',
+            'courier'
+        ])->find($id);
+
+        return response()->json($info);
+
         $info = DB::table('mr_sample_courier as msc')
-        ->leftJoin('hr_unit as unit', 'unit.hr_unit_id', 'msc.shipper_id')
-        ->leftJoin('mr_buyer as buyer', 'buyer.b_id', 'msc.receiver_id')
-        ->leftJoin('buyer_addresses as ba', 'ba.mr_buyer_id', 'msc.receiver_id')
-        ->leftJoin('mr_country as mc', 'mc.cnt_id', 'msc.destination_id')
-        ->leftJoin('bank as b', 'b.id', 'msc.buyer_bank_id')
-        ->leftJoin('bank as b2', 'b2.id', 'msc.payment_receive_bank_id')
-        ->leftJoin('bank_branch as br', 'br.id', 'msc.buyer_bank_branch_id')
-        ->leftJoin('bank_branch as br2', 'br2.id', 'msc.payment_receive_bank_branch_id')
-        ->leftJoin('mbmcomm.setup_shipping_company_name as scsn', 'scsn.id', 'msc.courier_company_id')
+        ->with(['mr_prc_orders'])
+        //->leftJoin('hr_unit as unit', 'unit.hr_unit_id', 'msc.shipper_id')
+        //->leftJoin('mr_buyer as buyer', 'buyer.b_id', 'msc.receiver_id')
+        //->leftJoin('buyer_addresses as ba', 'ba.mr_buyer_id', 'msc.receiver_id')
+        //->leftJoin('mr_country as mc', 'mc.cnt_id', 'msc.destination_id')
+        // ->leftJoin('bank as b', 'b.id', 'msc.buyer_bank_id')
+        // ->leftJoin('bank as b2', 'b2.id', 'msc.payment_receive_bank_id')
+        // ->leftJoin('bank_branch as br', 'br.id', 'msc.buyer_bank_branch_id')
+        // ->leftJoin('bank_branch as br2', 'br2.id', 'msc.payment_receive_bank_branch_id')
+        //->leftJoin('mbmcomm.setup_shipping_company_name as scsn', 'scsn.id', 'msc.courier_company_id')
         ->select(
             'msc.*',
             'unit.hr_unit_name as shipper',
@@ -1519,7 +1537,7 @@ class SampleCourierController extends Controller{
             'b.bank_name as buyer_bank',
             'br.branch_name as buyer_branch',
             'b2.bank_name as payment_receive_bank',
-            'br2.branch_name as payment_receive_branch',
+            'br2.branch_name as payment_receive_branch'
         )
         ->where('msc.id', $id)
         ->first();

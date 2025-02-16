@@ -465,7 +465,7 @@ tr td{
 
         Entries();
 
-        $(".cost_centre_id").change();
+        $(".calcTr:last .cost_centre_id").change();
         $(".select2").select2();
     }
 

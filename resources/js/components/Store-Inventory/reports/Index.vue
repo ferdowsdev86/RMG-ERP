@@ -195,7 +195,7 @@
                             </div>
                             <div
                                 class="form-group has-float-label select-search-group"
-                                v-if="this.fields.report_type == 'erp_stock' || this.fields.report_type == 'erp_received'"
+                                v-if="this.fields.report_type == 'erp_stock' || this.fields.report_type == 'erp_received' || this.fields.report_type == 'erp_issue'"
                             >
                                 <v-select
                                     v-model="fields.category"

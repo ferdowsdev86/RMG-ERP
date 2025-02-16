@@ -1902,6 +1902,10 @@ class SupportController extends Controller
 
             // Define shift times for different `shiftTime` scenarios
             $shiftTimeProcessMap = [
+                '07:00:00' => [
+                    ['out_time_start' => '20:00:00', 'out_time_end' => '21:59:59', 'amount' => 30, 'day_offset' => 0],
+                    ['out_time_start' => '22:00:00', 'out_time_end' => null, 'amount' => 45, 'day_offset' => 0],
+                ],
                 '08:00:00' => [
                     ['out_time_start' => '21:00:00', 'out_time_end' => '22:59:59', 'amount' => 30, 'day_offset' => 0],
                     ['out_time_start' => '23:00:00', 'out_time_end' => null, 'amount' => 45, 'day_offset' => 0],
@@ -2007,6 +2011,9 @@ class SupportController extends Controller
 
             // Define shift times for different `shiftTime` scenarios
             $shiftTimeProcessMap = [
+                '07:00:00' => [
+                    ['out_time_start' => '00:00:01', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+                ],
                 '08:00:00' => [
                     ['out_time_start' => '01:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
                 ]

@@ -45,207 +45,380 @@ class StoreService extends BaseService
 
     public function receivedReport($input)
     {
+
         $from_date = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date'] : '';
         $to_date = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] : '';
 
-        // $from_date = $from_date1 . ' 00:00:00';
-        // $to_date = $to_date1 . ' 23:59:59';
-
-        $query = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
-            ->select(
-                'gi.receive_date',
-                'gi.mr_supplier_id',
-                'gi.mr_buyer_b_id',
-                'gi.pkg_uom_id',
-                'gi.challan_no',
-                'gi.package',
-                'fcr.gi_order_id',
-                'fcr.gi_clr_id',
-                'gi.id as gi_id',
-                'gi.direct_status',
-                'gi.gate_in_code',
-                'gi.import_master_id',
-                'fcr.unit_id',
-                // DB::raw('SUM(fcr.inv_yds) as receive_qty'),
-                DB::raw("
-                SUM(
-                    CASE
-                        WHEN fcr.ref_act_yds IS NOT NULL THEN fcr.ref_act_yds
-                        ELSE fcr.inv_yds
-                    END
-                ) as receive_qty
-            "),
-                DB::raw('count(fcr.roll_no) as roll'),
-                DB::raw("CONCAT_WS('-', CASE WHEN fcr.order_id IS NOT NULL THEN fcr.order_id ELSE fcr.gi_order_id END, CASE WHEN fcr.aw_clr_id > 0 THEN fcr.aw_clr_id ELSE 'n/a' END, fcr.unit_id) as ocu_key"),
-                // 'btb.lc_number',
-                // 'f.file_no',
-                'fcr.art_id',
-            )
-            ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
-            // ->leftJoin('mbmcomm.import_master as im','gi.import_master_id','im.id')
-            // ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
-            // ->leftJoin('cm_file as f','btb.file_id','f.id')
-            // ->whereIn('fcr.unit_id', auth()->user()->unit_permissions())
-            ->when($from_date && $to_date, function ($q) use ($from_date, $to_date) {
-                $q->whereBetween('gi.receive_date', [$from_date, $to_date]);
-            })
-            ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
-                $q->whereIn('fcr.unit_id', $input['unit']);
-            })
-            ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {
-                $q->whereIn('gi.mr_buyer_b_id', $input['buyers']);
-            })
-            // ->when(isset($input['styles']) && count($input['styles']), function ($q) use ($input) {
-            //     $q->whereIn('o.mr_style_stl_id', $input['styles']);
-            // })
-            // ->when(isset($input['orders']) && count($input['orders']), function ($q) use ($input) {
-            //     $q->whereIn('fcr.gi_order_id', $input['orders']);
-            // })
-            ->when(isset($input['orders']) && count($input['orders']), function ($q) use ($input) {
-                $q->where(function ($query) use ($input) {
-                    $query->whereIn('fcr.order_id', $input['orders'])
-                          ->orWhere(function ($q2) use ($input) {
-                              $q2->whereNull('fcr.order_id')
-                                 ->whereIn('fcr.gi_order_id', $input['orders']);
-                          });
-                });
-            })->whereIn('fcr.roll_type', [1, 3])
-            ->whereNotNull('fcr.created_at')
-            // ->whereNotNull('fcr.gi_order_id')
-            // ->groupBy('fcr.gi_order_id', 'fcr.gi_clr_id')
-            ->groupBy('ocu_key')
-            ->get();
-
-        // dd(collect($query)->sum('receive_qty'));
-
-        $dirGateIn = collect($query)->where('direct_status', '1')->pluck('gi_id')->flatten()->unique()->all();
-        $importMasterIds = collect($query)->where('direct_status', '0')->pluck('import_master_id')->unique()->all();
-        // dd($dirGateIn, $importMasterIds);
-        $orderInfo = [];
-        if (!empty($dirGateIn)) {
-            $dirGateInOrderInfo = DB::table('mbm_store_inventory.direct_gate_in_child as dgic')
-                ->leftJoin('cm_pi_details as cpd', 'dgic.pi_id', 'cpd.pi_id')
-                ->leftJoin('cm_pi_size_details as cpsd', 'cpd.id', '=', 'cpsd.cm_pi_details_id')
-                ->leftJoin('mbmcomm.btb_child_pi as bcp', 'cpd.pi_id', 'bcp.cm_pi_master_id')
-                ->leftJoin('mbmcomm.btb_master as bm', 'bcp.btb_master_id', 'bm.id')
-                ->whereIn('dgic.gate_in_id', $dirGateIn)
-                ->select('cpd.id as cm_pi_details_id', 'cpd.order_id', 'cpd.garments_qty as qty',
-                    DB::raw('COALESCE(cpsd.clr_id, cpd.clr_id) as clr_id'),
-                    'cpd.consumption', 'cpd.mr_cat_item_id as item_id', 'cpd.pi_id', DB::raw('COALESCE(cpsd.pi_qty, cpd.pi_qty) as pi_qty'), DB::raw("CONCAT_WS('-',cpd.order_id, COALESCE(cpsd.clr_id, cpd.clr_id)) as group_key"), 'bm.lc_number', 'bm.file_id')
-                ->groupBy(DB::raw('COALESCE(cpsd.id, cpd.id)'))
-                ->get()
-                ->toArray();
-            $orderInfo = array_merge($orderInfo, $dirGateInOrderInfo);
-        }
-
-        // Fetch order information for consignment gate-ins
-        if (!empty($importMasterIds)) {
-            // $consignmentOrderInfo = DB::table('mbmcomm.import_child as ic')
-            //     ->leftJoin('mbmcomm.import_child_pi as pi', 'ic.id', 'pi.import_child_id')
-            //     ->leftJoin('mbmcomm.import_child_item_details as pid', 'ic.id', 'pid.import_child_id')
-            //     ->leftJoin('mbmcomm.btb_child_pi as bcp', 'pi.cm_pi_master_id', 'bcp.cm_pi_master_id')
-            //     ->leftJoin('mbmcomm.btb_master as bm', 'bcp.btb_master_id', 'bm.id')
-            //     ->whereIn('ic.import_id', $importMasterIds)
-            //     ->select('pi.cm_pi_details_id', 'pi.order_id', 'pi.garment_qty as qty', DB::raw('COALESCE(pid.clr_id, pi.clr_id) as clr_id'), 'pi.consumption', 'pi.mr_cat_item_id as item_id', 'pi.cm_pi_master_id as pi_id', DB::raw('COALESCE(pid.pi_qty, pi.pi_qty) as pi_qty'), DB::raw("CONCAT_WS('-',pi.order_id, COALESCE(pid.clr_id, pi.clr_id)) as group_key"), 'bm.lc_number', 'bm.file_id')
-            //     // ->groupBy(DB::raw('CASE WHEN pid.id IS NOT NULL THEN pid.id ELSE pi.id END'))
-            //     ->groupBy('pid.id')
-            //     ->get()
-            //     ->toArray();
-            $consignmentOrderInfo = DB::table('mbmcomm.import_child as ic')
-                ->leftJoin('mbmcomm.import_child_pi as pi', 'ic.id', 'pi.import_child_id')
-                ->leftJoin('mbmcomm.import_child_item_details as pid', 'ic.id', 'pid.import_child_id')
-                ->leftJoin('mbmcomm.btb_child_pi as bcp', 'pi.cm_pi_master_id', 'bcp.cm_pi_master_id')
-                ->leftJoin('mbmcomm.btb_master as bm', 'bcp.btb_master_id', 'bm.id')
-                ->whereIn('ic.import_id', $importMasterIds)
+            // $from_date = $from_date1 . ' 00:00:00';
+            // $to_date = $to_date1 . ' 23:59:59';
+        if($input['category'] == 1){
+            $query = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
                 ->select(
-                    'pi.cm_pi_details_id',
-                    'pi.order_id',
-                    'pi.garment_qty as qty',
-                    DB::raw('COALESCE(pid.clr_id, pi.clr_id) as clr_id'),
-                    'pi.consumption',
-                    'pi.mr_cat_item_id as item_id',
-                    'pi.cm_pi_master_id as pi_id',
-                    DB::raw('COALESCE(pid.pi_qty, pi.pi_qty) as pi_qty'),
-                    DB::raw("CONCAT_WS('-', pi.order_id, COALESCE(pid.clr_id, pi.clr_id)) as group_key"),
-                    'bm.lc_number',
-                    'bm.file_id',
-                    DB::raw('COALESCE(pid.id, pi.id) as coalesced_id')
+                    'gi.receive_date',
+                    'gi.mr_supplier_id',
+                    'gi.mr_buyer_b_id',
+                    'gi.pkg_uom_id',
+                    'gi.challan_no',
+                    'gi.package',
+                    'fcr.gi_order_id',
+                    'fcr.gi_clr_id',
+                    'gi.id as gi_id',
+                    'gi.direct_status',
+                    'gi.gate_in_code',
+                    'gi.import_master_id',
+                    'fcr.unit_id',
+                    // DB::raw('SUM(fcr.inv_yds) as receive_qty'),
+                    DB::raw("
+                    SUM(
+                        CASE
+                            WHEN fcr.ref_act_yds IS NOT NULL THEN fcr.ref_act_yds
+                            ELSE fcr.inv_yds
+                        END
+                    ) as receive_qty
+                "),
+                    DB::raw('count(fcr.roll_no) as roll'),
+                    DB::raw("CONCAT_WS('-', CASE WHEN fcr.order_id IS NOT NULL THEN fcr.order_id ELSE fcr.gi_order_id END, CASE WHEN fcr.aw_clr_id > 0 THEN fcr.aw_clr_id ELSE 'n/a' END, fcr.unit_id) as ocu_key"),
+                    // 'btb.lc_number',
+                    // 'f.file_no',
+                    'fcr.art_id',
                 )
-                ->groupBy('pi.order_id', 'clr_id', 'pi.cm_pi_master_id', 'coalesced_id')
-                ->get()->toArray();
-            $orderInfo = array_merge($orderInfo, $consignmentOrderInfo);
-        }
-        $details = collect($orderInfo)->groupBy('group_key');
-        // return $details;
-        $ordIds = collect($orderInfo)->pluck('order_id')->unique()->values();
-        $ordIds = collect($query)->pluck('gi_order_id')->merge($ordIds)->unique()->values();
-        $orders = DB::table('mr_order_entry as o')
-            ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-            ->whereIn('o.order_id', $ordIds)
-            ->select('o.order_code', 'o.order_id', 'o.pcd', 'o.mr_style_stl_id as stl_id', 's.stl_no', 'o.order_qty', 'o.order_delivery_date', 's.mr_season_se_id as se_id')
-            ->get()
-            ->keyBy('order_id');
-        // dd($orders);
+                ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
+                // ->leftJoin('mbmcomm.import_master as im','gi.import_master_id','im.id')
+                // ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
+                // ->leftJoin('cm_file as f','btb.file_id','f.id')
+                // ->whereIn('fcr.unit_id', auth()->user()->unit_permissions())
+                ->when($from_date && $to_date, function ($q) use ($from_date, $to_date) {
+                    $q->whereBetween('gi.receive_date', [$from_date, $to_date]);
+                })
+                ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
+                    $q->whereIn('fcr.unit_id', $input['unit']);
+                })
+                ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {
+                    $q->whereIn('gi.mr_buyer_b_id', $input['buyers']);
+                })
+                // ->when(isset($input['styles']) && count($input['styles']), function ($q) use ($input) {
+                //     $q->whereIn('o.mr_style_stl_id', $input['styles']);
+                // })
+                // ->when(isset($input['orders']) && count($input['orders']), function ($q) use ($input) {
+                //     $q->whereIn('fcr.gi_order_id', $input['orders']);
+                // })
+                ->when(isset($input['orders']) && count($input['orders']), function ($q) use ($input) {
+                    $q->where(function ($query) use ($input) {
+                        $query->whereIn('fcr.order_id', $input['orders'])
+                            ->orWhere(function ($q2) use ($input) {
+                                $q2->whereNull('fcr.order_id')
+                                    ->whereIn('fcr.gi_order_id', $input['orders']);
+                            });
+                    });
+                })->whereIn('fcr.roll_type', [1, 3])
+                ->whereNotNull('fcr.created_at')
+                // ->whereNotNull('fcr.gi_order_id')
+                // ->groupBy('fcr.gi_order_id', 'fcr.gi_clr_id')
+                ->groupBy('ocu_key')
+                ->get();
 
-        // return $orders;
+            // dd(collect($query)->sum('receive_qty'));
 
-        $data = collect([]);
-        if (!$query->isEmpty()) {
-            $supplier = supplier_by_id();
-            $colors = material_color_by_id();
-            $buyers = DB::table('mr_buyer')->pluck('b_shortname', 'b_id');
-            $uoms = uom_by_id();
-            $seasons = DB::table('mr_season')->pluck('se_name', 'se_id');
-            $items = item_by_id();
-            $unit = DB::table('hr_unit')->pluck('hr_unit_short_name', 'hr_unit_id');
-            $pis = pi_by_id();
-            $file = DB::table('cm_file')->pluck('file_no', 'id');
-            $articles = article_by_id();
-            $data = $query->map(function ($q) use ($supplier, $buyers, $uoms, $orders, $colors, $seasons, $details, $items, $pis, $articles, $file, $unit) {
-                $pi_details = $details[$q->gi_order_id.'-'.$q->gi_clr_id] ?? [];
-                // dd($q, $details, $pi_details);
-                $order_details = $orders[$q->gi_order_id] ?? [];
-                return (array) [
-                    // "unit_id" => $q->unit_id,
-                    "unit_name" => $unit[$q->unit_id]??null,
-                    "receive_date" => $q->receive_date,
-                    "supplier" => $supplier[$q->mr_supplier_id]->sup_name ?? '',
-                    "buyer" => $buyers[$q->mr_buyer_b_id] ?? null,
-                    "challan_no" => $q->challan_no,
-                    "stl_no" =>  $order_details->stl_no ?? null,
-                    "pi_no" => isset($pi_details[0]) && intval($pi_details[0]->pi_id) > 0 && isset($pis[$pi_details[0]->pi_id]) ? $pis[$pi_details[0]->pi_id]['pi_no'] : 'n/a',
-                    "lc_number" => isset($pi_details[0])?$pi_details[0]->lc_number:null,
-                    "se_id" => isset($order_details->se_id) && $order_details->se_id != null?($seasons[$order_details->se_id]??null):null,
-                    "order_code" =>  $order_details->order_code ?? null,
-                    "order_qty" =>  $order_details->order_qty ?? $q->receive_qty,
-                    "pcd" =>  $order_details->pcd ?? null,
-                    "order_delivery_date" =>  $order_details->order_delivery_date ?? null,
-                    "consumption" => isset($pi_details[0]) && $pi_details[0]->consumption?$pi_details[0]->consumption:null,
-                    "pi_qty" => isset($pi_details[0]) && $pi_details[0]->pi_qty?$pi_details[0]->pi_qty:$q->receive_qty,
-                    "file_no" => (isset($pi_details[0]) && isset($pi_details[0]->file_id) && $file[$pi_details[0]->file_id])?$file[$pi_details[0]->file_id]:null,
-                    "item_name" => isset($pi_details[0]) && $pi_details[0]->item_id?$items[$pi_details[0]->item_id]->item_name:'',
-                    'description' => null,
-                    "color" => $colors[$q->gi_clr_id]->clr_name ?? '',
-                    // "art_id" => $q->art_id,
-                    "art_name" => $articles[$q->art_id]->art_name ?? '',
-                    "roll" => $q->roll,
-                    "package" => $q->package,
-                    "uom" => $uoms[$q->pkg_uom_id]->measurement_short_name??'',
-                    "receive_qty" => $q->receive_qty,
-                    // "order_details" =>  $order_details ?? [],
-                    // "import_master_id" => $q->import_master_id,
-                    // "gi_order_id" => $q->gi_order_id,
-                    // "item_id" => isset($pi_details[0]) && $pi_details[0]->item_id?$pi_details[0]->item_id:null,
-                    // "gate_in_code" => $q->gate_in_code,
-                    // "pi_details" => $pi_details,
-                    // "pi_id" => isset($pi_details[0]) && $pi_details[0]->pi_id?$pi_details[0]->pi_id:'',
-                ];
-            });
+            $dirGateIn = collect($query)->where('direct_status', '1')->pluck('gi_id')->flatten()->unique()->all();
+            $importMasterIds = collect($query)->where('direct_status', '0')->pluck('import_master_id')->unique()->all();
+            // dd($dirGateIn, $importMasterIds);
+            $orderInfo = [];
+            if (!empty($dirGateIn)) {
+                $dirGateInOrderInfo = DB::table('mbm_store_inventory.direct_gate_in_child as dgic')
+                    ->leftJoin('cm_pi_details as cpd', 'dgic.pi_id', 'cpd.pi_id')
+                    ->leftJoin('cm_pi_size_details as cpsd', 'cpd.id', '=', 'cpsd.cm_pi_details_id')
+                    ->leftJoin('mbmcomm.btb_child_pi as bcp', 'cpd.pi_id', 'bcp.cm_pi_master_id')
+                    ->leftJoin('mbmcomm.btb_master as bm', 'bcp.btb_master_id', 'bm.id')
+                    ->whereIn('dgic.gate_in_id', $dirGateIn)
+                    ->select('cpd.id as cm_pi_details_id', 'cpd.order_id', 'cpd.garments_qty as qty',
+                        DB::raw('COALESCE(cpsd.clr_id, cpd.clr_id) as clr_id'),
+                        'cpd.consumption', 'cpd.mr_cat_item_id as item_id', 'cpd.pi_id', DB::raw('COALESCE(cpsd.pi_qty, cpd.pi_qty) as pi_qty'), DB::raw("CONCAT_WS('-',cpd.order_id, COALESCE(cpsd.clr_id, cpd.clr_id)) as group_key"), 'bm.lc_number', 'bm.file_id')
+                    ->groupBy(DB::raw('COALESCE(cpsd.id, cpd.id)'))
+                    ->get()
+                    ->toArray();
+                $orderInfo = array_merge($orderInfo, $dirGateInOrderInfo);
+            }
+
+            // Fetch order information for consignment gate-ins
+            if (!empty($importMasterIds)) {
+                // $consignmentOrderInfo = DB::table('mbmcomm.import_child as ic')
+                //     ->leftJoin('mbmcomm.import_child_pi as pi', 'ic.id', 'pi.import_child_id')
+                //     ->leftJoin('mbmcomm.import_child_item_details as pid', 'ic.id', 'pid.import_child_id')
+                //     ->leftJoin('mbmcomm.btb_child_pi as bcp', 'pi.cm_pi_master_id', 'bcp.cm_pi_master_id')
+                //     ->leftJoin('mbmcomm.btb_master as bm', 'bcp.btb_master_id', 'bm.id')
+                //     ->whereIn('ic.import_id', $importMasterIds)
+                //     ->select('pi.cm_pi_details_id', 'pi.order_id', 'pi.garment_qty as qty', DB::raw('COALESCE(pid.clr_id, pi.clr_id) as clr_id'), 'pi.consumption', 'pi.mr_cat_item_id as item_id', 'pi.cm_pi_master_id as pi_id', DB::raw('COALESCE(pid.pi_qty, pi.pi_qty) as pi_qty'), DB::raw("CONCAT_WS('-',pi.order_id, COALESCE(pid.clr_id, pi.clr_id)) as group_key"), 'bm.lc_number', 'bm.file_id')
+                //     // ->groupBy(DB::raw('CASE WHEN pid.id IS NOT NULL THEN pid.id ELSE pi.id END'))
+                //     ->groupBy('pid.id')
+                //     ->get()
+                //     ->toArray();
+                $consignmentOrderInfo = DB::table('mbmcomm.import_child as ic')
+                    ->leftJoin('mbmcomm.import_child_pi as pi', 'ic.id', 'pi.import_child_id')
+                    ->leftJoin('mbmcomm.import_child_item_details as pid', 'ic.id', 'pid.import_child_id')
+                    ->leftJoin('mbmcomm.btb_child_pi as bcp', 'pi.cm_pi_master_id', 'bcp.cm_pi_master_id')
+                    ->leftJoin('mbmcomm.btb_master as bm', 'bcp.btb_master_id', 'bm.id')
+                    ->whereIn('ic.import_id', $importMasterIds)
+                    ->select(
+                        'pi.cm_pi_details_id',
+                        'pi.order_id',
+                        'pi.garment_qty as qty',
+                        DB::raw('COALESCE(pid.clr_id, pi.clr_id) as clr_id'),
+                        'pi.consumption',
+                        'pi.mr_cat_item_id as item_id',
+                        'pi.cm_pi_master_id as pi_id',
+                        DB::raw('COALESCE(pid.pi_qty, pi.pi_qty) as pi_qty'),
+                        DB::raw("CONCAT_WS('-', pi.order_id, COALESCE(pid.clr_id, pi.clr_id)) as group_key"),
+                        'bm.lc_number',
+                        'bm.file_id',
+                        DB::raw('COALESCE(pid.id, pi.id) as coalesced_id')
+                    )
+                    ->groupBy('pi.order_id', 'clr_id', 'pi.cm_pi_master_id', 'coalesced_id')
+                    ->get()->toArray();
+                $orderInfo = array_merge($orderInfo, $consignmentOrderInfo);
+            }
+            $details = collect($orderInfo)->groupBy('group_key');
+            // return $details;
+            $ordIds = collect($orderInfo)->pluck('order_id')->unique()->values();
+            $ordIds = collect($query)->pluck('gi_order_id')->merge($ordIds)->unique()->values();
+            $orders = DB::table('mr_order_entry as o')
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                ->whereIn('o.order_id', $ordIds)
+                ->select('o.order_code', 'o.order_id', 'o.pcd', 'o.mr_style_stl_id as stl_id', 's.stl_no', 'o.order_qty', 'o.order_delivery_date', 's.mr_season_se_id as se_id')
+                ->get()
+                ->keyBy('order_id');
+            // dd($orders);
+
+            // return $orders;
+
+            $data = collect([]);
+            if (!$query->isEmpty()) {
+                $supplier = supplier_by_id();
+                $colors = material_color_by_id();
+                $buyers = DB::table('mr_buyer')->pluck('b_shortname', 'b_id');
+                $uoms = uom_by_id();
+                $seasons = DB::table('mr_season')->pluck('se_name', 'se_id');
+                $items = item_by_id();
+                $unit = DB::table('hr_unit')->pluck('hr_unit_short_name', 'hr_unit_id');
+                $pis = pi_by_id();
+                $file = DB::table('cm_file')->pluck('file_no', 'id');
+                $articles = article_by_id();
+                $data = $query->map(function ($q) use ($supplier, $buyers, $uoms, $orders, $colors, $seasons, $details, $items, $pis, $articles, $file, $unit) {
+                    $pi_details = $details[$q->gi_order_id.'-'.$q->gi_clr_id] ?? [];
+                    // dd($q, $details, $pi_details);
+                    $order_details = $orders[$q->gi_order_id] ?? [];
+                    return (array) [
+                        // "unit_id" => $q->unit_id,
+                        "unit_name" => $unit[$q->unit_id]??null,
+                        "receive_date" => $q->receive_date,
+                        "supplier" => $supplier[$q->mr_supplier_id]->sup_name ?? '',
+                        "buyer" => $buyers[$q->mr_buyer_b_id] ?? null,
+                        "challan_no" => $q->challan_no,
+                        "stl_no" =>  $order_details->stl_no ?? null,
+                        "pi_no" => isset($pi_details[0]) && intval($pi_details[0]->pi_id) > 0 && isset($pis[$pi_details[0]->pi_id]) ? $pis[$pi_details[0]->pi_id]['pi_no'] : 'n/a',
+                        "lc_number" => isset($pi_details[0])?$pi_details[0]->lc_number:null,
+                        "se_id" => isset($order_details->se_id) && $order_details->se_id != null?($seasons[$order_details->se_id]??null):null,
+                        "order_code" =>  $order_details->order_code ?? null,
+                        "order_qty" =>  $order_details->order_qty ?? $q->receive_qty,
+                        "pcd" =>  $order_details->pcd ?? null,
+                        "order_delivery_date" =>  $order_details->order_delivery_date ?? null,
+                        "consumption" => isset($pi_details[0]) && $pi_details[0]->consumption?$pi_details[0]->consumption:null,
+                        "pi_qty" => isset($pi_details[0]) && $pi_details[0]->pi_qty?$pi_details[0]->pi_qty:$q->receive_qty,
+                        "file_no" => (isset($pi_details[0]) && isset($pi_details[0]->file_id) && $file[$pi_details[0]->file_id])?$file[$pi_details[0]->file_id]:null,
+                        "item_name" => isset($pi_details[0]) && $pi_details[0]->item_id?$items[$pi_details[0]->item_id]->item_name:'',
+                        'description' => null,
+                        "color" => $colors[$q->gi_clr_id]->clr_name ?? '',
+                        // "art_id" => $q->art_id,
+                        "art_name" => $articles[$q->art_id]->art_name ?? '',
+                        "roll" => $q->roll,
+                        "package" => $q->package,
+                        "uom" => $uoms[$q->pkg_uom_id]->measurement_short_name??'',
+                        "receive_qty" => $q->receive_qty,
+                        // "order_details" =>  $order_details ?? [],
+                        // "import_master_id" => $q->import_master_id,
+                        // "gi_order_id" => $q->gi_order_id,
+                        // "item_id" => isset($pi_details[0]) && $pi_details[0]->item_id?$pi_details[0]->item_id:null,
+                        // "gate_in_code" => $q->gate_in_code,
+                        // "pi_details" => $pi_details,
+                        // "pi_id" => isset($pi_details[0]) && $pi_details[0]->pi_id?$pi_details[0]->pi_id:'',
+                    ];
+                });
+            }
+            return [
+                'values' => $data,
+                'category' => $input['category'],
+                'report_name' => 'FABRIC ITEMS',
+                'total_qty' => collect($data)->sum('receive_qty')??0,
+            ];
+            return $data;
         }
-        return [
-            'values' => $data,
-            'total_qty' => collect($data)->sum('receive_qty')??0,
-        ];
-        return $data;
+
+        if($input['category'] == 2){
+
+            $query = DB::table('mbm_store_inventory.st_accessories_details as sad')
+                ->select(
+                    'gi.receive_date',
+                    'gi.mr_supplier_id',
+                    'gi.mr_buyer_b_id',
+                    'gi.pkg_uom_id',
+                    'gi.challan_no',
+                    'gi.package',
+                    'sad.order_id as gi_order_id',
+                    'sad.clr_id as gi_clr_id',
+                    'sad.mr_cat_item_id as item_id',
+                    'gi.id as gi_id',
+                    'gi.direct_status',
+                    'gi.gate_in_code',
+                    'gi.import_master_id',
+                    'sad.unit_id',
+                    'sad.receive_qty',
+                    DB::raw("sum(sad.receive_qty) as receive_qty"),
+                    // DB::raw("CONCAT_WS('-', gi.mr_buyer_b_id, sad.clr_id, sad.art_id, sad.mr_cat_item_id, sad.unit_id) as ocu_key"),
+                    DB::raw("CONCAT_WS('-', sad.order_id, sad.mr_cat_item_id, sad.unit_id) as ocu_key"),
+                    // DB::raw('count(fcr.roll_no) as roll'),
+                    // DB::raw("CONCAT_WS('-', sad.order_id, CASE WHEN sad.clr_id > 0 THEN sad.clr_id ELSE 'n/a' END, sad.unit_id) as ocu_key"),
+                    'sad.art_id',
+                )
+                ->leftJoin('mbm_store_inventory.gate_in as gi', 'sad.gate_in_id', '=', 'gi.id')
+                ->when($from_date && $to_date, function ($q) use ($from_date, $to_date) {
+                    $q->whereBetween('gi.receive_date', [$from_date, $to_date]);
+                })
+                ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
+                    $q->whereIn('sad.unit_id', $input['unit']);
+                })
+                ->when(isset($input['buyers']) && count($input['bufcryers']), function ($q) use ($input) {
+                    $q->whereIn('gi.mr_buyer_b_id', $input['buyers']);
+                })
+                ->when(isset($input['orders']) && count($input['orders']), function ($q) use ($input) {
+                    $q->where(function ($query) use ($input) {
+                        $query->whereIn('sad.order_id', $input['orders'])
+                            ->orWhere(function ($q2) use ($input) {
+                                $q2->whereNull('sad.order_id')
+                                    ->whereIn('sad.order_id', $input['orders']);
+                            });
+                    });
+                })
+                ->groupBy('ocu_key')
+                ->get();
+
+
+                // dd( $query);
+
+
+            $dirGateIn = collect($query)->where('direct_status', '1')->pluck('gi_id')->flatten()->unique()->all();
+            $importMasterIds = collect($query)->where('direct_status', '0')->pluck('import_master_id')->unique()->all();
+            $orderInfo = [];
+            if (!empty($dirGateIn)) {
+                $dirGateInOrderInfo = DB::table('mbm_store_inventory.direct_gate_in_child as dgic')
+                    ->leftJoin('cm_pi_details as cpd', 'dgic.pi_id', 'cpd.pi_id')
+                    ->leftJoin('cm_pi_size_details as cpsd', 'cpd.id', '=', 'cpsd.cm_pi_details_id')
+                    ->leftJoin('mbmcomm.btb_child_pi as bcp', 'cpd.pi_id', 'bcp.cm_pi_master_id')
+                    ->leftJoin('mbmcomm.btb_master as bm', 'bcp.btb_master_id', 'bm.id')
+                    ->whereIn('dgic.gate_in_id', $dirGateIn)
+                    ->select('cpd.id as cm_pi_details_id', 'cpd.order_id', 'cpd.garments_qty as qty',
+                        DB::raw('COALESCE(cpsd.clr_id, cpd.clr_id) as clr_id'),
+                        'cpd.consumption', 'cpd.mr_cat_item_id as item_id', 'cpd.pi_id',
+                        DB::raw('COALESCE(cpsd.pi_qty, cpd.pi_qty) as pi_qty'),
+                        DB::raw("CONCAT_WS('-',cpd.order_id, COALESCE(cpsd.clr_id, cpd.clr_id)) as group_key"),
+                        'bm.lc_number', 'bm.file_id')
+                    ->groupBy(DB::raw('COALESCE(cpsd.id, cpd.id)'))
+                    ->get()
+                    ->toArray();
+                    // DB::raw("CONCAT_WS('-', gi.mr_buyer_b_id, sad.clr_id, sad.art_id, sad.mr_cat_item_id, sad.unit_id) as ocu_key"),
+                $orderInfo = array_merge($orderInfo, $dirGateInOrderInfo);
+            }
+
+            // Fetch order information for consignment gate-ins
+            if (!empty($importMasterIds)) {
+                $consignmentOrderInfo = DB::table('mbmcomm.import_child as ic')
+                    ->leftJoin('mbmcomm.import_child_pi as pi', 'ic.id', 'pi.import_child_id')
+                    ->leftJoin('mbmcomm.import_child_item_details as pid', 'ic.id', 'pid.import_child_id')
+                    ->leftJoin('mbmcomm.btb_child_pi as bcp', 'pi.cm_pi_master_id', 'bcp.cm_pi_master_id')
+                    ->leftJoin('mbmcomm.btb_master as bm', 'bcp.btb_master_id', 'bm.id')
+                    ->whereIn('ic.import_id', $importMasterIds)
+                    ->select(
+                        'pi.cm_pi_details_id',
+                        'pi.order_id',
+                        'pi.garment_qty as qty',
+                        DB::raw('COALESCE(pid.clr_id, pi.clr_id) as clr_id'),
+                        'pi.consumption',
+                        'pi.mr_cat_item_id as item_id',
+                        'pi.cm_pi_master_id as pi_id',
+                        DB::raw('COALESCE(pid.pi_qty, pi.pi_qty) as pi_qty'),
+                        DB::raw("CONCAT_WS('-', pi.order_id, pi.mr_cat_item_id, pi.unit_id) as group_key"),
+                        // DB::raw("CONCAT_WS('-', pi.order_id, COALESCE(pid.clr_id, pi.clr_id)) as group_key"),
+                        'bm.lc_number',
+                        'bm.file_id',
+                        DB::raw('COALESCE(pid.id, pi.id) as coalesced_id')
+                    )
+                    ->groupBy('pi.order_id', 'clr_id', 'pi.cm_pi_master_id', 'coalesced_id')
+                    ->get()->toArray();
+                $orderInfo = array_merge($orderInfo, $consignmentOrderInfo);
+            }
+            $details = collect($orderInfo)->groupBy('group_key');
+            $ordIds = collect($orderInfo)->pluck('order_id')->unique()->values();
+            $ordIds = collect($query)->pluck('gi_order_id')->merge($ordIds)->unique()->values();
+            $orders = DB::table('mr_order_entry as o')
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                ->whereIn('o.order_id', $ordIds)
+                ->select('o.order_code', 'o.order_id', 'o.pcd', 'o.mr_style_stl_id as stl_id', 's.stl_no', 'o.order_qty', 'o.order_delivery_date', 's.mr_season_se_id as se_id')
+                ->get()
+                ->keyBy('order_id');
+
+
+            $data = collect([]);
+            if (!$query->isEmpty()) {
+                $supplier = supplier_by_id();
+                $colors = material_color_by_id();
+                $buyers = DB::table('mr_buyer')->pluck('b_shortname', 'b_id');
+                $uoms = uom_by_id();
+                $seasons = DB::table('mr_season')->pluck('se_name', 'se_id');
+                $items = item_by_id();
+                $unit = DB::table('hr_unit')->pluck('hr_unit_short_name', 'hr_unit_id');
+                $pis = pi_by_id();
+                $file = DB::table('cm_file')->pluck('file_no', 'id');
+                $articles = article_by_id();
+                // DB::raw("CONCAT_WS('-', sad.order_id, sad.mr_cat_item_id, sad.unit_id) as ocu_key"),
+                $data = $query->map(function ($q) use ($supplier, $buyers, $uoms, $orders, $colors, $seasons, $details, $items, $pis, $articles, $file, $unit) {
+
+                    $pi_details = $details[$q->gi_order_id.'-'.$q->gi_clr_id] ?? [];
+                    // dd( $q);
+                    $order_details = $orders[$q->gi_order_id] ?? [];
+                    return (array) [
+                        "unit_name" => $unit[$q->unit_id]??null,
+                        "receive_date" => $q->receive_date,
+                        "supplier" => $supplier[$q->mr_supplier_id]->sup_name ?? '',
+                        "buyer" => $buyers[$q->mr_buyer_b_id] ?? null,
+                        "challan_no" => $q->challan_no,
+                        "stl_no" =>  $order_details->stl_no ?? null,
+                        "pi_no" => isset($pi_details[0]) && intval($pi_details[0]->pi_id) > 0 && isset($pis[$pi_details[0]->pi_id]) ? $pis[$pi_details[0]->pi_id]['pi_no'] : 'n/a',
+                        "lc_number" => isset($pi_details[0])?$pi_details[0]->lc_number:null,
+                        "se_id" => isset($order_details->se_id) && $order_details->se_id != null?($seasons[$order_details->se_id]??null):null,
+                        "order_code" =>  $order_details->order_code ?? null,
+                        "order_qty" =>  $order_details->order_qty ?? $q->receive_qty,
+                        "pcd" =>  $order_details->pcd ?? null,
+                        "order_delivery_date" =>  $order_details->order_delivery_date ?? null,
+                        "consumption" => isset($pi_details[0]) && $pi_details[0]->consumption?$pi_details[0]->consumption:null,
+                        "pi_qty" => isset($pi_details[0]) && $pi_details[0]->pi_qty?$pi_details[0]->pi_qty:$q->receive_qty,
+                        "file_no" => (isset($pi_details[0]) && isset($pi_details[0]->file_id) && $file[$pi_details[0]->file_id])?$file[$pi_details[0]->file_id]:null,
+                        // "item_name" => isset($pi_details[0]) && $pi_details[0]->item_id?$items[$pi_details[0]->item_id]->item_name:'',
+                        "item_name" => isset($items[$q->item_id]) ? $items[$q->item_id]->item_name : 'N/A',
+                        'description' => null,
+                        "color" => $colors[$q->gi_clr_id]->clr_name ?? '',
+                        "art_name" => $articles[$q->art_id]->art_name ?? '',
+                        "roll" => $q->roll ?? '',
+                        "package" => $q->package,
+                        "uom" => $uoms[$q->pkg_uom_id]->measurement_short_name??'',
+                        "receive_qty" => $q->receive_qty,
+                    ];
+                });
+            }
+            return [
+                'values' => $data,
+                'category' => $input['category'],
+                'report_name' => 'ACCESSORIES ITEMS',
+                'total_qty' => collect($data)->sum('receive_qty')??0,
+            ];
+            return $data;
+        }
     }
 }

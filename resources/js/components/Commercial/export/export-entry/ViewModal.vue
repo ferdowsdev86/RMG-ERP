@@ -51,9 +51,9 @@
                                 >
                                     {{apparel_invoice === false ? 'Show Apparel Invoice' : 'Show Non Apparel Invoice'}}
                                 </button>
-                                <template v-if="parseInt(item.mr_buyer_b_id) == 44 && gsl_status">
+                                <!-- <template v-if="parseInt(item.mr_buyer_b_id) == 44 && gsl_status">
                                     <a href="javascript:void(0)" class="btn btn-sm hidden-print mr-2" @click="gslEditMode = !gslEditMode" :class="gslEditMode ? 'btn-success' : 'btn-warning'">{{ gslEditMode ? 'Save' : 'Edit Invoice'}}</a>
-                                </template>
+                                </template> -->
                                 <button v-if="parseInt(item.mr_buyer_b_id) === 44"
                                     type="button"
                                     class="btn btn-sm hidden-print"
@@ -2539,10 +2539,12 @@
                                     </tr>
                                     <tr>
                                         <th style="text-align: left;">INVOICE #</th>
-                                        <td style="text-align: left;" colspan="5">
-                                            <input v-if="gslEditMode" v-model="gsl_invoice_no" class="form-control">
-                                            <span v-else>{{ gsl_invoice_no }}</span>
+                                        <td style="text-align: left;" colspan="2">
+                                            <!-- <input v-if="gslEditMode" v-model="gsl_invoice_no" class="form-control"> -->
+                                            <span>{{ item.gs_invoice_no }}</span>
                                         </td>
+                                        <th style="text-align: left;" colspan="2">CEIL REF #</th>
+                                        <td>{{ item.invoice_no }}</td>
                                         <!-- <th style="text-align: left;">&nbsp;</th> -->
                                         <th style="text-align: left;" colspan="2">ULTIMATE CONSIGNEE/ BUYER</th>
                                     </tr>
@@ -4071,7 +4073,7 @@ export default {
             weightReportData:{},
             customText:false,
             gsl_status: false,
-            gslEditMode: false,
+            // gslEditMode: false,
             gsl_invoice_no: null,
             apparel_resource_invoice:false,
             btnLoader:false,
@@ -4123,7 +4125,7 @@ export default {
             link.href = url;
 
             // Set the desired file name
-            let filename = this.gsl_invoice_no??'';
+            let filename = this.item.gs_invoice_no??'';
             link.download = `${filename}-gsl-commercial-invoice.xls`;
 
             // Trigger the download

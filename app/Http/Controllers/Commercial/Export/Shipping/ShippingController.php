@@ -195,6 +195,29 @@ class ShippingController extends Controller
         }
     }
 
+    private function _generateNewGsInvoiceNo($exFactoryDate)
+    {
+        // Extract the year prefix from ex_factory_date (last two digits of the year)
+        $yearPrefix = date('y', strtotime($exFactoryDate));
+
+        // Find the latest invoice for the same year prefix
+        $lastInvoice = ExportMaster::whereNotNull('gs_invoice_no')
+            ->where('gs_invoice_no', 'LIKE', "{$yearPrefix}GS%")
+            ->orderBy('gs_invoice_no', 'desc')
+            ->first();
+
+        if ($lastInvoice) {
+            // Extract the numeric part and increment
+            $lastNumber = (int) substr($lastInvoice->gs_invoice_no, 4);
+            $newNumber = $lastNumber + 1;
+        } else {
+            // If no previous invoice for this year, start from 0001
+            $newNumber = 1;
+        }
+
+        // Format as 25GS0001, 26GS0001, etc.
+        return sprintf('%sGS%04d', $yearPrefix, $newNumber);
+    }
 
     public function update(Request $request, $id)
     {
@@ -225,7 +248,7 @@ class ShippingController extends Controller
                 return $data;
             }
 
-            $export_master->update([
+            $export_master->fill([
                 'shipping_company_id' => $request->shipping_co,
                 'voyage' => $request->voyage,
                 'staffing_date' => $request->staffing_dt,
@@ -279,6 +302,15 @@ class ShippingController extends Controller
                 // 'etd_feeder' => $request->etd_feeder,
             ]);
 
+            if ($export_master->isDirty()) {
+                // Check the initial ex fty date is null and new ex fty date is assigned only then create a new gs invoice and and fill the data
+                if (is_null($export_master->getOriginal('ex_factory_date')) && !is_null($export_master->getDirty()['ex_factory_date'])) {
+                    $export_master->gs_invoice_no = $this->_generateNewGsInvoiceNo($export_master->getDirty()['ex_factory_date']);
+                }
+
+                $export_master->save();
+            }
+            
             DB::table('mbmcomm.export_child_container')->where('export_master_id', $id)->delete();
             $export_child_container = [];
             foreach ($request->container as $container) {
@@ -381,11 +413,13 @@ class ShippingController extends Controller
             $this->logFileWrite("Export Shipping Info Updated", $id);
             $data['type'] = 'success';
             $data['message'] = 'Successfully Shipping info Saved';
+
         } catch (\Exception $e) {
             DB::rollback();
             $data['type'] = 'error';
             $data['message'] = $e->getMessage();
         }
+
         return $data;
     }
 

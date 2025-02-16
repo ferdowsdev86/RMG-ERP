@@ -170,7 +170,7 @@ class ExportEntryController extends Controller
 
         // ->leftJoin('mr_sample_courier as msc', 'msc.invoice_number', 'e.invoice_no')
         // ->leftJoin('bank as msc_b', 'msc.buyer_bank_id', 'msc_b.id')
-        // ->leftJoin('bank as msc_lb', 'msc.payment_receive_bank_id', 'msc_lb.id')        
+        // ->leftJoin('bank as msc_lb', 'msc.payment_receive_bank_id', 'msc_lb.id')
 
         ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
         ->leftJoin('mr_buyer as byr', 'e.buyer_id', '=', 'byr.b_id')
@@ -2485,7 +2485,8 @@ class ExportEntryController extends Controller
             ->where(function($q) use ($search_text){
                 $q->where('po.po_no', "LIKE", "%{$search_text}%")->orWhere('st.stl_no', "LIKE", "%{$search_text}%");
             })
-            ->where([['po.export_status', '<>',1],['po.sent_commercial',1]])
+            ->where('po.sent_commercial',1)
+            // ->where([['po.export_status', '<>',1],['po.sent_commercial',1]])
             ->select('po.po_id', DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(CONCAT(po.po_no,' | ',o.order_code),' | ',st.stl_no),' | ',c.cnt_name),' | ',m.clr_name),' | ',po.po_qty) as po_no"),'e.id as contract_id','o.lsa_status')
             ->orderBy('po.po_id', 'asc')
             ->get();
@@ -2500,7 +2501,8 @@ class ExportEntryController extends Controller
             ->where(function($q) use ($search_text){
                 $q->where('po.po_no', "LIKE", "%{$search_text}%")->orWhere('st.stl_no', "LIKE", "%{$search_text}%");
             })
-            ->where([['po.export_status', '<>',1],['po.sent_commercial',1]])
+            ->where('po.sent_commercial',1)
+            // ->where([['po.export_status', '<>',1],['po.sent_commercial',1]])
             ->when($type == 3,function($q){
                 $q->where('ord.order_type',5);//5=SMS
             })
@@ -2650,7 +2652,8 @@ class ExportEntryController extends Controller
                 ->leftJoin('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
                 ->leftJoin('mr_material_color as m','po.clr_id','=','m.clr_id')
                 ->leftjoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
-                ->where([['e.id', $contract_id], ['po.export_status','<>', 1],['po.sent_commercial',1]])
+                ->where([['e.id', $contract_id],['po.sent_commercial',1]])
+                // ->where([['e.id', $contract_id], ['po.export_status','<>', 1],['po.sent_commercial',1]])
                 ->select(
                     'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', 'po.po_qty','po.export_qty','po.export_status',
                     'o.order_id', 'o.order_code', 'po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight',
@@ -2670,7 +2673,8 @@ class ExportEntryController extends Controller
             ->leftJoin('mr_material_color as m','po.clr_id','=','m.clr_id')
             ->join('cm_sales_contract as sc', 'o.cm_sales_contract_id', '=', 'sc.id')
             ->leftjoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
-            ->where([['sc.id', $contract_id], ['po.export_status', '<>',1],['po.sent_commercial',1]])
+            ->where([['sc.id', $contract_id], ['po.sent_commercial',1]])
+            // ->where([['sc.id', $contract_id], ['po.export_status', '<>',1],['po.sent_commercial',1]])
             ->orderBy('o.mr_order_entry_order_id', 'asc')
             ->select(
                 'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', 'po.po_qty','po.export_qty','po.export_status',

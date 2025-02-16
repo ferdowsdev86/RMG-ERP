@@ -687,6 +687,8 @@ export default {
         },
 
         filter() {
+            // alert(this.fields.report_type);
+            // alert(this.fields.category.length);
             let data = $.param(this.fields);
             let flag = true;
             let message = '';
@@ -694,6 +696,11 @@ export default {
             // console.log(this.fields.report_type, this.fields.unit.length)
             // console.log(this.fields.report_type == 'challan_monitoring' && this.fields.unit.length == 0)
             // console.log(this.fields.report_type == 'challan_monitoring' && this.fields.unit.length == 0);
+            // alert(this.fields.category);
+            if((this.fields.report_type == 'erp_received' || this.fields.report_type == 'erp_issue') && this.fields.category == undefined){
+                flag = false;
+                message = 'Please select at least one Category.';
+            }
             if (this.fields.report_type == 'challan_monitoring' && this.fields.unit.length == 0) {
                 flag = false;
                 message = 'Please select at least one Unit.';

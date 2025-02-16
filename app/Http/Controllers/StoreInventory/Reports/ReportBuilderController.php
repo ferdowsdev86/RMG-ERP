@@ -144,6 +144,7 @@ class ReportBuilderController extends Controller
     public function report_data(Request $request)
     {
 
+
         $result['type'] = 'success';
         $input = $request->all();
         try {
@@ -629,15 +630,23 @@ class ReportBuilderController extends Controller
                 return $q;
             });
 
+            $report_name = '';
+            if($input['category'] == 1){
+                $report_name = 'FABRIC ITEMS';
+            }else{
+                $report_name = 'ACCESSORIES ITEMS';
+            }
             return [
                 'values' => $data,
+                'category' => $input['category'],
+                'report_name' => $report_name,
                 'total_qty' => collect($data)->sum('qty') ?? 0,
             ];
 
     }
 
-    public function erp_received_report_old($input)
-    {
+    public function erp_received_report_old($input){
+
         $from_date = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date'] : '';
         $to_date = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] : '';
         $query = DB::table('mbm_store_inventory.st_inventory as si')

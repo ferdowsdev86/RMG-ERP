@@ -187,7 +187,7 @@ class ProcessOraSynStlOrd implements ShouldQueue
             $getOrder = DB::table('mr_order_entry')
                 ->select('order_id')
                 ->where('order_year', '>', 2022)
-                ->whereNotIn('order_type', [1,3,5])
+                ->whereNotIn('order_type', [1,3])
                 ->pluck('order_id');
 
             $getOrcOrder = $oracleDB

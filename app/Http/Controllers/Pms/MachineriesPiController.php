@@ -13,7 +13,12 @@ class MachineriesPiController extends Controller
     {
         if(auth()->user()->can('Machineries PI') || auth()->user()->hasRole('Super Admin'))
         {
-            return view("pms.backend.pages.machineries-pi.index");
+            $data['user_id'] = auth()->user()->id;
+            $data['super_admin'] = auth()->user()->hasRole('Super Admin');
+            $data['edit_pi'] = auth()->user()->can('Edit PI');
+            $data['delete_pi'] = auth()->user()->can('Delete PI');
+            $data['send_to_commercial_or_store'] = auth()->user()->canany(["Send to Commercial", "Send to Commercial Or Store"]);
+            return view("pms.backend.pages.machineries-pi.index",compact('data'));
         }
     }
 

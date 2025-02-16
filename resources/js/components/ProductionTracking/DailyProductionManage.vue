@@ -8,6 +8,10 @@
                             <div class="col-2 pb-0 pr-0">
                                 <span class="header-title"> Daily Production </span>
                             </div>
+                            <div class="col-8"></div>
+                            <div class="col-2 pb-0 pr-0">
+                                <button type="button" class="btn btn-sm btn-outline-danger" v-if="errorBag.length > 0" @click="displayErrorBag = true">Error Bag</button>
+                            </div>
                         </div>
                         <div class="row">
                             <div class="col-2 pb-0">
@@ -755,6 +759,28 @@
                         </div>
                     </div>
                 </form>
+            </div>
+        </div>
+
+        <!-- Error Bag Modal -->
+        <div class="modal fade bd-example-modal-xl show" v-if="displayErrorBag" tabindex="-1" aria-modal="true" role="dialog" style="display: block;">
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Production Errors</h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @click="displayErrorBag = false">
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p>Following are the production count error: </p>
+                    <div class="list-group" v-for="(err, e) in errorBag">
+                        <li class="list-group-item" :key="e" v-html="err"></li>
+                    </div>
+                </div>
+                <div class="modal-footer" style="position: relative;">
+                    <button type="button" class="btn btn-sm btn-outline-danger" data-bs-dismiss="modal" @click="displayErrorBag = false">Close</button>
+                </div>
+                </div>
             </div>
         </div>
 
@@ -1630,7 +1656,9 @@ export default {
                 order:'',
                 style:'',
                 date:''
-            }
+            },
+            errorBag: [],
+            displayErrorBag: false
         }
     },
     computed: {
@@ -1854,6 +1882,8 @@ export default {
             }
         },
         dailyProductionLoad() {
+            this.errorBag = [];
+            this.displayErrorBag = false;
             let flag = 0;
             let self = this;
             if (this.fields.unit_id === null) {
@@ -2172,6 +2202,9 @@ export default {
             return po_qty;
         },
         saveProd() {
+            this.errorBag = [];
+            this.displayErrorBag = false;
+
             $('.app-loader').show();
             if(this.fields.status === 'outside_Out')
             {
@@ -2219,6 +2252,11 @@ export default {
                         setTimeout(() => {
                             window.location.replace(`${window.location.origin}/login`);
                         }, 3000);
+                    }
+
+                    if (error && error.response && error.response.status == 400 && error.response.data.data && error.response.data.data.length > 0) {
+                        this.errorBag = error.response.data.data;
+                        $.notify(error.response.data.message, "error");
                     }
 
                     if (error && error.response && error.response.status == 422) {

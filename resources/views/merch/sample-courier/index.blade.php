@@ -286,27 +286,49 @@ $(document).on("click", ".courier-document-view", function(){
             $("#courier_document_details_view .modal-body").html(loaderContent);
         },
         success: function(rsp){
-            console.log(rsp);
             var order_details = $.parseJSON(rsp.order_json_data);
-            var total_qty = 0;
+            var total_qty = total_price = 0;
             var order_codes = 
                 "<tr class='text-center bg-aliceblue'>\
                     <th class='py-1' width='150'>Order Code</th>\
                     <th class='py-1' width='150'>PO No</th>\
                     <th class='py-1'>Style</th>\
                     <th class='py-1' width='100'>Order Qty</th>\
+                    <th class='py-1' width='100'>Unit Price</th>\
+                    <th class='py-1' width='100'>Total Value</th>\
                 </tr>";
-            $(order_details).each(function(){
-                order_codes += 
-                '<tr>\
-                    <td class="text-center">'+ this.order_code +'</td>\
-                    <td class="text-center">'+ (this.po_no ? this.po_no : '') +'</td>\
-                    <td>'+ this.stl_no +'</td>\
-                    <td class="text-center">'+ this.order_qty +'</td>\
-                </tr>';
+            if(rsp.mr_prc_orders.length > 0){
+                $(rsp.mr_prc_orders).each(function(){
+                    var qty_price = parseFloat(this.po_qty * this.selling_fob);
+                    order_codes += 
+                    '<tr>\
+                        <td class="text-center">'+ this.mr_order.order_code +'</td>\
+                        <td class="text-center">'+ this.po_no +'</td>\
+                        <td>'+ this.mr_order.style.stl_no +'</td>\
+                        <td class="text-center">'+ this.po_qty +'</td>\
+                        <td class="text-right">'+ parseFloat(this.selling_fob) +'</td>\
+                        <td class="text-right">'+ qty_price.toFixed(2) +'</td>\
+                    </tr>';
 
-                total_qty += parseFloat(this.order_qty);
-            });
+                    total_qty += parseFloat(this.po_qty);
+                    total_price += qty_price;
+                });
+            } else {
+                $(order_details).each(function(){
+                    order_codes += 
+                    '<tr>\
+                        <td class="text-center">'+ this.order_code +'</td>\
+                        <td class="text-center">'+ (this.po_no ? this.po_no : '') +'</td>\
+                        <td>'+ this.stl_no +'</td>\
+                        <td class="text-center">'+ this.order_qty +'</td>\
+                        <td class="text-right"></td>\
+                        <td class="text-right"></td>\
+                    </tr>';
+
+                    total_qty += parseFloat(this.order_qty);
+                    //total_price += parseFloat(this.order_qty);
+                });    
+            }
 
             order_codes += 
             '<tr>\
@@ -314,7 +336,24 @@ $(document).on("click", ".courier-document-view", function(){
                 <td></td>\
                 <td class="text-right font-weight-bold">Total</td>\
                 <td class="text-center font-weight-bold">'+ total_qty +'</td>\
+                <td class="text-right font-weight-bold"></td>\
+                <td class="text-right font-weight-bold">'+ total_price.toFixed(2) +'</td>\
             </tr>';
+
+            var buyer_bank = payment_receive_bank = "";
+            if(rsp.buyer_bank){
+                buyer_bank = rsp.buyer_bank.bank_name;
+                if(rsp.buyer_branch){
+                    buyer_bank += ', '+rsp.buyer_branch.branch_name;
+                }
+            }
+
+            if(rsp.payment_receive_bank){
+                payment_receive_bank = rsp.payment_receive_bank.bank_name;
+                if(rsp.payment_receive_branch){
+                    payment_receive_bank += ', '+rsp.payment_receive_branch.branch_name;
+                }
+            }
 
             var cont = 
             '<div class="form-group row">\
@@ -326,41 +365,43 @@ $(document).on("click", ".courier-document-view", function(){
                     <table class="table table-bordered mb-0">\
                         <tr>\
                             <td class="font-weight-bold bg-aliceblue" width="150">Shipper</td>\
-                            <td>'+ rsp.shipper +'</td>\
+                            <td>'+ rsp.shipper.hr_unit_name +'</td>\
                         </tr>\
                         <tr>\
                             <td class="font-weight-bold bg-aliceblue" width="150">Buyer</td>\
-                            <td>'+ rsp.buyer +'</td>\
+                            <td>'+ rsp.receiver.b_name +'</td>\
                         </tr>\
                         <tr>\
                             <td class="font-weight-bold bg-aliceblue" width="150">Courier</td>\
-                            <td>'+ rsp.courier +'</td>\
+                            <td>'+ rsp.courier.ship_company_name +'</td>\
                         </tr>\
                         <tr>\
                             <td class="font-weight-bold bg-aliceblue" width="150">Destination</td>\
-                            <td>'+ rsp.country +'</td>\
+                            <td>'+ rsp.destination.cnt_name +'</td>\
                         </tr>\
                         <tr>\
                             <td class="font-weight-bold bg-aliceblue">Buyer Bank/Branch</td>\
-                            <td>'+ (rsp.buyer_bank ? rsp.buyer_bank+', '+rsp.buyer_branch : '') +'</td>\
+                            <td>'+ buyer_bank +'</td>\
                         </tr>\
                         <tr>\
                             <td class="font-weight-bold bg-aliceblue">Payment Receive Bank/Branch</td>\
-                            <td>'+ (rsp.payment_receive_bank ? rsp.payment_receive_bank+', '+rsp.payment_receive_branch : '') +'</td>\
+                            <td>'+ payment_receive_bank +'</td>\
                         </tr>\
                         <tr>\
                             <td class="font-weight-bold bg-aliceblue">Buyer Address</td>\
-                            <td>'+ rsp.address +'</td>\
+                            <td>'+ rsp.receiver.b_address +'</td>\
                         </tr>\
                     </table>\
                 </div>\
             </div>\
             <div class="form-group row mb-4">\
                 <div class="col-lg-12"><table class="table table-bordered fs-14 mb-0">'+order_codes+'</table></div>\
-            </div>\
-            <div class="form-group row mb-0">\
-                <div class="col-lg-12 text-center"><h4><strong>Important Note: Transfer the payment to the bank specified in our invoice.</strong></h4></div>\
             </div>';
+            if(buyer_bank){
+                cont += '<div class="form-group row mb-0">\
+                    <div class="col-lg-12 text-center"><h4><strong>Important Note: Transfer the payment to the bank specified in our invoice.</strong></h4></div>\
+                </div>';    
+            }            
             
             $("#courier_document_details_view .modal-body").html(cont).addClass('text-left').removeClass('text-center');
         },

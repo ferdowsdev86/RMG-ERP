@@ -30,19 +30,20 @@
                                         data-placement="top"
                                         title=""
                                         data-original-title="Excel Download 1"
-                                        
+
                                         ><i class="fa fa-file-excel-o"></i
                                     ></a>
                                 </div>
                             </div>
                         </div>
                         <h4 class="text-center font-weight-bold">
-                            ERP RECEIVED REPORT
+                            ERP {{  data.report_name || ''}} RECEIVED REPORT
                         </h4>
+
                         <h6 style=" font-weight: bold; text-align: center;" v-if="fields.from_date">
                             From {{ fields.from_date }} to {{ fields.to_date }}
                         </h6>
-                        <h6 style=" font-weight: bold; text-align: center; text-transform: capitalize;" v-if="fields.from_date">
+                        <h6 style=" font-weight: bold; text-align: center; text-transform: capitalize;" >
                             Total Qty: {{ new Intl.NumberFormat('en-IN').format(data.total_qty) }}
                         </h6>
                         <div class="report-gsp-fixed table-container" id="printArea">
@@ -62,16 +63,16 @@
                                         <th>Garments Qty</th>
                                         <th>PCD</th>
                                         <th>DCD</th>
-                                        <th>Booking Consumption</th>
+                                        <th v-if="data.category == 1">Booking Consumption</th>
                                         <th>Booking Qty</th>
                                         <th>File No</th>
                                         <th>GRN No</th>
                                         <th>Item</th>
                                         <th>Description</th>
                                         <th>Color</th>
-                                        <th>Fabric Article</th>
-                                        <th>Roll</th>
-                                        <th>PKG</th>
+                                        <th v-if="data.category == 1">Fabric Article</th>
+                                        <th v-if="data.category == 1">Roll</th>
+                                        <th v-if="data.category == 1">PKG</th>
                                         <th>UOM</th>
                                         <th>Receive Qty</th>
                                     </tr>
@@ -95,16 +96,16 @@
                                             <td class="text-center">{{ item.order_qty }}</td>
                                             <td class="text-center">{{ item.pcd }}</td>
                                             <td class="text-center">{{ item.order_delivery_date }}</td>
-                                            <td class="text-center">{{ item.consumption }}</td>
+                                            <td class="text-center" v-if="data.category == 1">{{ item.consumption }}</td>
                                             <td class="text-center">{{ item.pi_qty }}</td>
                                             <td class="text-center">{{ item.file_no }}</td>
                                             <td class="text-center">{{ item.gate_in_code }}</td>
                                             <td class="text-center">{{ item.item_name }}</td>
                                             <td class="text-center"></td>
                                             <td class="text-center">{{ item.color }}</td>
-                                            <td class="text-center">{{ item.art_name }}</td>
-                                            <td class="text-center">{{  item.roll  }}</td>
-                                            <td class="text-center">{{  item.package  }}</td>
+                                            <td class="text-center" v-if="data.category == 1">{{ item.art_name }}</td>
+                                            <td class="text-center" v-if="data.category == 1">{{  item.roll  }}</td>
+                                            <td class="text-center" v-if="data.category == 1">{{  item.package  }}</td>
                                             <td class="text-center">{{  item.uom  }}</td>
                                             <td class="text-center">{{  item.receive_qty  }}</td>
                                         </tr>

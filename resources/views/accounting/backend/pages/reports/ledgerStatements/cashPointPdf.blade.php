@@ -152,14 +152,15 @@
     @endphp
     <div class="container">
       <table class="table table-bordered" id="dataTable">
-        <tr class="text-center">
-            <td style="width: 5%"><strong>Date</strong></td>
-            <td style="width: 8%"><strong>Cost Center</strong></td>
-            <td style="width: 8%"><strong>Reference</strong></td>
-            <td style="width: 10%"><strong>Ledger</strong></td>
-            <td style="width: 9%" class="text-right"><strong>Debit</strong></td>
-            <td style="width: 9%" class="text-right"><strong>Credit</strong></td>
-            <td style="width: 14%" class="text-right"><strong>Closing Balance</strong></td>
+        <tr>
+          <td width="20" class="text-center"><strong>Sl</strong></td>
+          <td width="50" class="text-center"><strong>Date</strong></td>
+          <td width="75"><strong>Cost Center</strong></td>
+          <td width="50"><strong>Reference</strong></td>
+          <td><strong>Ledger</strong></td>
+          <td width="30" class="text-right"><strong>Debit</strong></td>
+          <td width="30" class="text-right"><strong>Credit</strong></td>
+          <td width="50" class="text-right"><strong>Closing Balance</strong></td>
         </tr>
         @php $grand_debit = $grand_credit = 0; @endphp
         @foreach($g_entries as $g_entry)
@@ -179,7 +180,7 @@
         @endforeach
         @if($debit1 > 0 || $credit1 > 0)
         <tr class="bg-aliceblue">
-            <td colspan="4">
+            <td colspan="5">
                 <h4 class="py-2 font-weight-bold">
                     {{ $g_entry->cash_ledger }}
                 </h4>
@@ -190,7 +191,7 @@
         </tr>
         @endif
 
-        @php $total_debit = 0; $total_credit = 0; $closing_balance = 0; $row_cl_balance = 0; @endphp
+        @php $total_debit = 0; $total_credit = 0; $closing_balance = 0; $row_cl_balance = 0; $sl = 1; @endphp
         @foreach($g_entry->entries as $key2 => $entry)
         @php
             $debit = 0;
@@ -214,18 +215,19 @@
         @endphp
         @if($debit > 0 || $credit > 0)
         <tr>
-            <td>{{ $entry->date }}</td>
-            <td>{{ @$item->costCentre->name }}<br>[{{ @$item->costCentre->code }}]</td>
-            <td><a href="{{ url('accounting/entries', $entry->id) }}" target="_blank">{{ $entry->code }}</a></td>
-            <td>
-                <a class="text-primary" onclick="getShortDetails($(this))" data-id="{{ $entry->id }}" data-entry-type="{{ $entry->entryType->name }}" data-code="{{ $entry->code }}">
-                    <p>Debit: {{ $entry->items->where('debit_credit', 'D')->pluck('chartOfAccount.name')->implode(', ').'['.$entry->items->where('debit_credit', 'D')->pluck('chartOfAccount.code')->implode(', ').']' }}</p>
-                    <p>Credit: {{ $entry->items->where('debit_credit', 'C')->pluck('chartOfAccount.name')->implode(', ').'['.$entry->items->where('debit_credit', 'C')->pluck('chartOfAccount.code')->implode(', ').']' }}</p>
-                </a>
-            </td>
-            <td class="text-right">{{ $debit > 0 ? $debit : '' }}</td>
-            <td class="text-right">{{ $credit > 0 ? $credit : '' }}</td>
-            <td class="text-right">{{ systemMoneyFormat($row_cl_balance > 0 ? $row_cl_balance : -$row_cl_balance) }}</td>
+          <td width="20" class="text-center">{{ $sl++ }}</td>
+          <td>{{ $entry->date }}</td>
+          <td>[{{ @$item->costCentre->code }}] {{ @$item->costCentre->name }}</td>
+          <td><a href="{{ url('accounting/entries', $entry->id) }}" target="_blank">{{ $entry->code }}</a></td>
+          <td>
+              <a class="text-primary" onclick="getShortDetails($(this))" data-id="{{ $entry->id }}" data-entry-type="{{ $entry->entryType->name }}" data-code="{{ $entry->code }}">
+                  <p>Debit: {{ $entry->items->where('debit_credit', 'D')->pluck('chartOfAccount.name')->implode(', ').'['.$entry->items->where('debit_credit', 'D')->pluck('chartOfAccount.code')->implode(', ').']' }}</p>
+                  <p>Credit: {{ $entry->items->where('debit_credit', 'C')->pluck('chartOfAccount.name')->implode(', ').'['.$entry->items->where('debit_credit', 'C')->pluck('chartOfAccount.code')->implode(', ').']' }}</p>
+              </a>
+          </td>
+          <td class="text-right">{{ $debit > 0 ? $debit : '' }}</td>
+          <td class="text-right">{{ $credit > 0 ? $credit : '' }}</td>
+          <td class="text-right">{{ systemMoneyFormat($row_cl_balance > 0 ? $row_cl_balance : -$row_cl_balance) }}</td>
         </tr>
         @endif
         @endforeach
@@ -251,7 +253,7 @@
 
         @if($debit4 > 0 || $credit4 > 0)
         <tr>
-            <td colspan="4" class="text-right"><strong>Total: </strong></td>
+            <td colspan="5" class="text-right"><strong>Total: </strong></td>
             <td class="text-right"><strong>{{ $total_debit > 0 ? systemMoneyFormat($total_debit) : '' }}</strong></td>
             <td class="text-right"><strong>{{ $total_credit > 0 ? systemMoneyFormat($total_credit) : '' }}</strong></td>
             <td class="text-right"><strong>{{ systemMoneyFormat($row_cl_balance > 0 ? $row_cl_balance : -$row_cl_balance) }}</strong></td>
@@ -260,7 +262,7 @@
         @endif
         @endforeach
         <tr>
-            <td colspan="4" class="text-right"><strong>Grand Total</strong></td>
+            <td colspan="5" class="text-right"><strong>Grand Total</strong></td>
             <td class="text-right"><strong>{{ $grand_debit > 0 ? systemMoneyFormat($grand_debit) : '' }}</strong></td>
             <td class="text-right"><strong>{{ $grand_credit > 0 ? systemMoneyFormat($grand_credit) : '' }}</strong></td>
             <td></td>

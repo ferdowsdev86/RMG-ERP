@@ -5,6 +5,7 @@ namespace App\Services\ProductionTracking;
 use Carbon\Carbon;
 use App\Models\Hr\Line;
 use App\Models\Hr\Floor;
+use Illuminate\Http\Request;
 use App\Models\Merch\Operation;
 use App\Models\Merch\PoSizeQty;
 use App\Models\Merch\OrderEntry;
@@ -12,6 +13,7 @@ use App\Models\Merch\ProductSize;
 use Illuminate\Support\Facades\DB;
 use App\Models\Merch\MaterialColor;
 use App\Models\Merch\PurchaseOrder;
+use PhpParser\Node\Expr\Cast\Array_;
 use App\Packages\QueryExtra\QueryExtra;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Validator;
@@ -22,7 +24,6 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use App\Models\ProductionTracking\Sewing\DailyProductionSize;
 use App\Models\ProductionTracking\Sewing\DailyLineTargetDetails;
 use App\Models\ProductionTracking\Sewing\DailyLineAchivementHistory;
-use PhpParser\Node\Expr\Cast\Array_;
 
 class DailyProductionListService extends BaseService
 {
@@ -563,6 +564,26 @@ class DailyProductionListService extends BaseService
                 ->bulkup($update);
             }
 
+            // Data protection
+            if ((int)$request->input['opr_id'] == LINE::OPR_CUTTING) {
+                $errs = $this->_checkTotalCurrentOperationIsLowerThanTotalNextProduction($request, [LINE::OPR_CUTTING, LINE::OPR_SEWING]);
+
+                // dd($errs);
+                if (count($errs) > 0) {
+                    DB::rollBack();
+
+                    $data['type'] = 'error';
+                    $data['message'] = 'Production Count Error. Please See the Error Bag.';
+                    $data['data'] = $errs;
+
+                    return response()->json($data, 400);
+                }
+            }
+
+            // if ((int)$request->input['opr_id'] == LINE::OPR_SEWING) {
+            //     $this->_checkTotalCurrentOperationIsLowerThanTotalNextProduction($request, [LINE::OPR_SEWING, LINE::OPR_SEWING]);
+            // }
+
             DB::commit();
             
             $data['message'] = 'Successfully save';
@@ -575,5 +596,68 @@ class DailyProductionListService extends BaseService
 
             return response()->json($data);
         }
+    }
+
+    /**
+    * Check if the total cutting prodution date with and before is greater than total sewing with and after date
+    *
+    * @param Request $request
+    * @return mixed
+    */
+    private function _checkTotalCurrentOperationIsLowerThanTotalNextProduction(Request $request, array $operation) 
+    {
+        if (gettype($operation) != 'array' || count($operation) != 2) {
+            throw new UserDisplayableException("Something went wrong!");
+        }
+        $poIds = [];
+        collect($request->data)->map(function ($_data) use (&$poIds) {
+            collect($_data)->map(function ($__data) use (&$poIds) {
+                collect($__data['value'])->pluck('po_id')->unique()->map(function ($poId) use (&$poIds) {
+                    $poIds[] = $poId;
+                });
+            });
+        });
+
+        $currentProductions = DB::table("daily_productions")
+            ->select(DB::raw("SUM(prod_qty) as total"), "po_id", "e_po_no", "e_clr_name", "clr_qty")
+            // ->where("prod_date", "<=", $request->input['production_date'])
+            ->where("prod_unit_id", $request->input['unit_id'])
+            ->where("mr_operation_type_id", $operation[0])
+            ->where("status", "Out")
+            ->whereIn("po_id", $poIds)
+            ->groupBy('po_id')
+            ->get()->keyBy("po_id");
+
+        
+        $nextProductions = DB::table("daily_productions")
+            ->select(DB::raw("SUM(prod_qty) as total"), "po_id", "e_po_no", "e_clr_name", "clr_qty")
+            // ->where("prod_date", ">=", $request->input['production_date'])
+            ->where("prod_unit_id", $request->input['unit_id'])
+            ->where("mr_operation_type_id", $operation[1])
+            ->where("status", "Out")
+            ->whereIn("po_id", $poIds)
+            ->groupBy('po_id')
+            ->get()->keyBy("po_id");
+
+        $errBag = [];
+
+        foreach ($poIds as $key => $poId) {
+            if (isset($currentProductions[$poId]) && !isset($nextProductions[$poId])) { // no sewing yet resulting continue
+                continue;
+            }
+
+            if (isset($currentProductions[$poId]) && isset($nextProductions[$poId])) { // both cutting and sewing present
+                if ((int)$currentProductions[$poId]->total >= (int)$nextProductions[$poId]->total) {
+                    continue;
+                }
+
+                $errBag[] = "PO: <span style=\"color: crimson; font-weight: 700;\">" . $currentProductions[$poId]->e_po_no . "</span> ( Color: <span style=\"color: crimson; font-weight: 700;\">" . $currentProductions[$poId]->e_clr_name . "</span> | PO Qty: <span style=\"color: crimson; font-weight: 700;\">" . $currentProductions[$poId]->clr_qty . "</span> ) can not be less than total Sewing Qty <span style=\"color: crimson; font-weight: 700;\">" . $nextProductions[$poId]->total . "</span> as total Cutting Qty <span style=\"color: crimson; font-weight: 700;\">" . $currentProductions[$poId]->total . "</span>";
+                // dd ($currentProductions[$poId], $nextProductions[$poId]);
+
+                // throw new UserDisplayableException("PO: " . $currentProductions[$poId]->e_po_no . " ( Color: " . $currentProductions[$poId]->e_clr_name . " ) can not be less than total Sewing Qty " . $nextProductions[$poId]->total . " as total Cutting Qty " . $currentProductions[$poId]->total);
+            }
+        }
+
+        return $errBag;
     }
 }

@@ -195,6 +195,7 @@
 		                                                <option value="3">Combined</option>
 		                                                <option value="5">SMS</option>
 		                                                <option value="7">2nd Quality</option>
+		                                                <option value="9">Excess Quantity</option>
 		                                            </select>
 		                                            <label for="ord-type"> Order Type </label>
 		                                        </div>
@@ -594,6 +595,7 @@
 	});
 	$(document).on('change', '#delivery-date', function(){
 		let date = $("#delivery-date").val();
+		let ordType = $("#ord-type").val();
 		let cd = new Date(date);
 		let day = cd.getDate();
 		let exMaxDate = new Date(date);
@@ -604,8 +606,10 @@
 		let exMinDate = new Date(date);
 		exMinDate.setDate(exMinDate.getDate() - 60);
 		let minPcd = moment(exMinDate).format("YYYY-MM-DD");
-		if(today > minPcd){
-			minPcd = today;
+		if(ordType != 5 && ordType != 9){
+			if(today > minPcd){
+				minPcd = today;
+			}
 		}
 		let cMy = moment(new Date(date)).format("YYYY-MM");
 		let pd = subtractMonths(new Date(date), 1);
@@ -639,7 +643,7 @@
 			$("#pcd-date").attr('max', maxPcd);
 			$("#pcd-date").attr('min', minPcd);
 
-                              $("#month").attr('readonly',false);
+            $("#month").attr('readonly',false);
 			$("#month").attr('max', maxPcdForMonth);
 			$("#month").attr('min', minPcdForMonth);
 			
@@ -776,6 +780,19 @@
             $(".res-quantity-label").addClass('has-required');
             $("#notice").hide();
 		}
+
+		let today = new Date();
+		let minDeliveryDate = new Date(today); // Create a new Date object based on today
+
+		if($('#ord-type').val() == '5' || $('#ord-type').val() == '9'){
+		    minDeliveryDate.setDate(today.getDate() + 2); // Adjust the minDeliveryDate to 2 days ahead
+		}else{
+			// Add 21 days to the minDeliveryDate
+			minDeliveryDate.setDate(today.getDate() + 21);
+		}
+		let formattedMinDeliveryDate = moment(minDeliveryDate).format("YYYY-MM-DD");
+		$('#delivery-date').attr('min', formattedMinDeliveryDate);
+		$('#delivery-date').val(formattedMinDeliveryDate).change();
 	}
 
 	function sizeQtyClick() {

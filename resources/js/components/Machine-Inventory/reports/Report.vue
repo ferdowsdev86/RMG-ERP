@@ -24,6 +24,10 @@
             <template v-if="fields.report_type === 'operator-skill-summary'">
                 <OperatorSkillSummary :item="resultData" />
             </template>
+            <template v-if="fields.report_type === 'pg-skill-matrix'">
+
+                <PgSkillMatrix :item="resultData" />
+            </template>
             <template v-else>
                 <div class="col-sm-12">
                     <div class="panel">
@@ -527,11 +531,11 @@
                                                             </tr>
                                                         </template>
                                                     </template>
-                                                    
+
                                                 </tbody>
                                             </table>
                                         </template>
-                                        
+
                                     </template>
                                 </template>
                                 <template v-else>
@@ -593,8 +597,8 @@
                                 </template>
                             </div>
 
-                            
-                            
+
+
 
                             <!-- model -->
                             <div class="modal fade apps-modal" id="emplyeeModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
@@ -665,7 +669,6 @@
         </div>
 
 
-        
         <table id="exportTable" v-if="fields.report_type === 'day-efficiency'" v-show="false">
             <thead>
                 <tr class="main_header_top">
@@ -905,9 +908,10 @@
     import * as XLSX from "xlsx";
     import moment from "moment";
     import OperatorSkillSummary from './OperatorSkillSummary';
+    import PgSkillMatrix from './PgSkillMatrix';
     export default {
         name: "IE-Adv-Filter-Report",
-        components:{OperatorSkillSummary},
+        components:{OperatorSkillSummary,PgSkillMatrix},
         data() {
             return {
                 returnedUnits: [],

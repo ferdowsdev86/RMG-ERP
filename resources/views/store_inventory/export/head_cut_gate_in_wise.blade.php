@@ -1,10 +1,10 @@
 <table>
     <thead>
         <tr>
-            <th colspan="15" style="text-align: center; font-size:larger"><b>Cutting Edge Industries Ltd.</b></th>
+            <th colspan="15" style="text-align: center; font-size:larger"><b>{{ $export[0][0]->unit_full_name }}</b></th>
         </tr>
         <tr>
-            <th colspan="15" style="text-align: center; font-size:large"><b>Fabric Inventory &AMP; Inspection Status</b></th>
+            <th colspan="15" style="text-align: center; font-size:large"><b>Fabric Inventory &amp; Inspection Status</b></th>
         </tr>
         <tr>
             <th style="border:solid;background: #92CFFF;">

@@ -100,23 +100,31 @@ class BillOfEntryController extends Controller
                     'due_amount' => $import_data->value ?? 0
                 ])->all());
             }
+
             if(isset($request->pi_n_duty_info))
             {
                 if($request->has('pi_n_duty_info') && gettype($request->pi_n_duty_info) && count($request->pi_n_duty_info) > 0) {
-                    collect($request->pi_n_duty_info)->map(function ($item) {
+                    collect($request->pi_n_duty_info)->map(function ($item) use ($bill_entry) {
                         $becd = BillOfEntryChemicalDuty::updateOrCreate(
                             [
-                                'cm_pi_details_id' => $item['cm_pi_details_id'], 'item_id' => $item['item_id']
+                                'cm_pi_details_id' => $item['cm_pi_details_id'], 
+                                'item_id' => $item['item_id'],
+                                'be_id' => $bill_entry->id,
                             ], // Search condition
                             [
                                 'dec_unit_price' => $item['dec_unit_price'],
                                 'ass_unit_price' => $item['ass_unit_price'],
                                 'adjustment' => $item['adjustment'],
                                 'ass_value' => $item['ass_value'],
-                                'total_duty_rate' => $item['total_duty_rate'],
+                                'total_duty_rate' => $item['total_duty_rate']??0,
                                 'total_duty_amount' => $item['total_duty_amount'],
+                                'additional_price' => $item['additional_price'],
+                                'df_vat' => $item['df_vat'],
+                                'item_value' => $item['item_value'],
                             ] // Update or insert data
                         );
+
+                        // dd($becd);
 
                         collect($item['duties'])->map(function ($duty) use ($becd) {
                             DB::table('mbmcomm.chemical_duty_details')->updateOrInsert(
@@ -185,7 +193,7 @@ class BillOfEntryController extends Controller
             $alreadyExistsDutyEntires = DB::table("mbmcomm.bill_of_entry_chemical_duties as becd")
                 ->select(
                     DB::raw("CONCAT_WS('-', becd.cm_pi_details_id, becd.item_id) as pi_item_key"),
-                    'becd.dec_unit_price', 'becd.ass_unit_price', 'becd.adjustment', 'becd.ass_value', 'becd.total_duty_rate', 'becd.total_duty_amount', 'cdd.becd_id',
+                    'becd.dec_unit_price', 'becd.ass_unit_price', 'becd.adjustment', 'becd.ass_value', 'becd.total_duty_rate', 'becd.total_duty_amount', 'becd.additional_price', 'becd.df_vat', 'becd.item_value', 'cdd.becd_id',
                     'cdd.base', 'cdd.rate', 'cdd.amount', 'cdd.cd_id', 'cd.name'
                 )
                 ->leftJoin("mbmcomm.chemical_duty_details as cdd", "cdd.becd_id", "=", "becd.id")
@@ -210,6 +218,9 @@ class BillOfEntryController extends Controller
                     $item['ass_value'] = 0.0;
                     $item['total_duty_rate'] = 0.0;
                     $item['total_duty_amount'] = 0.0;
+                    $item['additional_price'] = 0.0;
+                    $item['df_vat'] = 0.0;
+                    $item['item_value'] = 0.0;
                     $item['duties'] = $this->_setMissingDutyValues([]);
 
                     if (isset($results[$k])) {
@@ -221,6 +232,9 @@ class BillOfEntryController extends Controller
                         $item['ass_value'] = $_firstDuty->ass_value;
                         $item['total_duty_rate'] = $_firstDuty->total_duty_rate;
                         $item['total_duty_amount'] = $_firstDuty->total_duty_amount;
+                        $item['additional_price'] = $_firstDuty->additional_price;
+                        $item['df_vat'] = $_firstDuty->df_vat;
+                        $item['item_value'] = $_firstDuty->item_value;
                         $item['duties'] = $results[$k]->keyBy('cd_id')->toArray();
 
                         $item['duties'] = $this->_setMissingDutyValues($item['duties']);
@@ -239,6 +253,9 @@ class BillOfEntryController extends Controller
                     $item['ass_value'] = 0.0;
                     $item['total_duty_rate'] = 0.0;
                     $item['total_duty_amount'] = 0.0;
+                    $item['additional_price'] = 0.0;
+                    $item['df_vat'] = 0.0;
+                    $item['item_value'] = 0.0;
                     $item['duties'] = $this->_setMissingDutyValues([]);
 
                     return $item;

@@ -51,9 +51,9 @@
                                 >
                                     {{apparel_invoice === false ? 'Show Apparel Invoice' : 'Show Non Apparel Invoice'}}
                                 </button>
-                                <template v-if="parseInt(item.mr_buyer_b_id) == 44 && gsl_status">
+                                <!-- <template v-if="parseInt(item.mr_buyer_b_id) == 44 && gsl_status">
                                     <a href="javascript:void(0)" class="btn btn-sm hidden-print mr-2" @click="gslEditMode = !gslEditMode" :class="gslEditMode ? 'btn-success' : 'btn-warning'">{{ gslEditMode ? 'Save' : 'Edit Invoice'}}</a>
-                                </template>
+                                </template> -->
                                 <button v-if="parseInt(item.mr_buyer_b_id) === 44"
                                     type="button"
                                     class="btn btn-sm hidden-print"
@@ -91,11 +91,40 @@
                                 >
                                     <i class="las la-print"></i>
                                 </button>
-                                <template v-if="parseInt(item.mr_buyer_b_id) == 44 && gsl_status">
-                                    <a href="javascript:void(0)" class="btn btn-sm btn-success hidden-print mr-2" @click="excelDownloadReport()" ><i class="fa fa-file-excel-o"></i></a>
+                                <template v-if="parseInt(item.mr_buyer_b_id) == 44">
+                                    <a href="javascript:void(0)" v-if="gsl_status" class="btn btn-sm btn-success hidden-print mr-2" @click="excelDownloadReport()" ><i class="fa fa-file-excel-o"></i></a>
 
+                                    <a v-else :href="`/commercial/export/export-entry/download-invoice/${item.id}/excel?view_type=${view_type}`"
+                                        target="_blank"
+                                        class="btn btn-sm btn-info hidden-print mr-2"
+                                        data-toggle="tooltip"
+                                        data-placement="top"
+                                        title=""
+                                        data-original-title="Excel Download"
+                                        style="font-size: 14px"
+                                    >
+                                        <i class="fa fa-file-excel-o"></i>
+                                    </a>
                                     <a href="javascript:void(0)" class="btn btn-sm btn-danger hidden-print" @click="pdfDownloadReport()" ><i class="las la-file-pdf"></i></a>
+                                    <a href="javascript:void(0)" class="ml-2 btn btn-sm btn-outline-info hidden-print" @click="pdfDownloadReport(true)" ><i class="las la-file-pdf"></i></a>
                                 </template>
+
+                                <!-- <template v-if="parseInt(item.mr_buyer_b_id) == 44 && gsl_status == false">
+                                    <a :href="`/commercial/export/export-entry/download-invoice/${item.id}/excel?view_type=${view_type}`"
+                                        target="_blank"
+                                        class="btn btn-sm btn-info hidden-print"
+                                        data-toggle="tooltip"
+                                        data-placement="top"
+                                        title=""
+                                        data-original-title="Excel Download"
+                                        style="font-size: 14px"
+                                    >
+                                        <i class="fa fa-file-excel-o"></i>
+                                    </a>
+
+                                    <a href="javascript:void(0)" class="ml-2 btn btn-sm btn-danger hidden-print" @click="pdfDownloadReport()" ><i class="las la-file-pdf"></i></a>
+                                    <a href="javascript:void(0)" class="ml-2 btn btn-sm btn-outline-info hidden-print" @click="pdfDownloadReport(true)" ><i class="las la-file-pdf"></i></a>
+                                </template> -->
                                <a v-else :href="`/commercial/export/export-entry/download-invoice/${item.id}/excel?view_type=${view_type}`"
                                     target="_blank"
                                     class="btn btn-sm btn-info hidden-print"
@@ -2539,10 +2568,12 @@
                                     </tr>
                                     <tr>
                                         <th style="text-align: left;">INVOICE #</th>
-                                        <td style="text-align: left;" colspan="5">
-                                            <input v-if="gslEditMode" v-model="gsl_invoice_no" class="form-control">
-                                            <span v-else>{{ gsl_invoice_no }}</span>
+                                        <td style="text-align: left;" colspan="2">
+                                            <!-- <input v-if="gslEditMode" v-model="gsl_invoice_no" class="form-control"> -->
+                                            <span>{{ item.gs_invoice_no }}</span>
                                         </td>
+                                        <th style="text-align: left;" colspan="2">CEIL REF #</th>
+                                        <td>{{ item.invoice_no }}</td>
                                         <!-- <th style="text-align: left;">&nbsp;</th> -->
                                         <th style="text-align: left;" colspan="2">ULTIMATE CONSIGNEE/ BUYER</th>
                                     </tr>
@@ -2685,6 +2716,13 @@
                                         <td colspan="3">DATED&nbsp;:&nbsp;{{ dateFormat(item.exp_date) }}</td>
                                         <!-- <td></td>
                                         <td>&nbsp;</td> -->
+                                    </tr>
+                                    <tr v-if="withSeal">
+                                        <td colspan="3">&nbsp;</td>
+                                        <td colspan="2">
+                                            <img style="width: 290px;" src="/assets/signature/gs_export_seal_n_sign.png" alt="GS Export Seal ana Sign">
+                                        </td>
+                                        <td colspan="3">&nbsp;</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -3860,6 +3898,13 @@
                                         <td width="20%" :style="parseInt(item.mr_buyer_b_id) === 68 || parseInt(item.mr_buyer_b_id) === 47 || parseInt(item.mr_buyer_b_id) === 161 ? 'border-bottom:0px;' : ''" style="text-align:left;padding-left:5px;padding-bottom:5px;text-transform:uppercase;border-top:0px;border-right:0px;"><b>Carton Measurement</b></td>
                                         <td  :style="parseInt(item.mr_buyer_b_id) === 68 || parseInt(item.mr_buyer_b_id) === 47 || parseInt(item.mr_buyer_b_id) === 161 ? 'border-bottom:0px;' : ''" style="text-align:left;text-transform:uppercase;padding-bottom:5px;border-left:0px;border-top:0px;border-left:0px;"><b>: {{ item.carton_measurement }}</b></td>
                                     </tr>
+                                    <tr v-if="withSeal">
+                                        <td>&nbsp;</td>
+                                        <td>
+                                            <img style="width: 290px; margin-left: 200px;" src="/assets/signature/ceil_export_seal_n_sign.png" alt="CEIL Export Seal ana Sign">
+                                        </td>
+                                        
+                                    </tr>
                                     <tr v-if="parseInt(item.mr_buyer_b_id) === 161">
                                         <td width="20%"  style="border-top:0px;border-bottom:0px;text-align:left;padding-left:5px;padding-bottom:5px;text-transform:uppercase;border-top:0px;border-right:0px;"><b>Cat No</b></td>
                                         <td style="border-top:0px;border-bottom:0px;text-align:left;text-transform:uppercase;padding-bottom:5px;border-left:0px;border-top:0px;border-left:0px;"><b>: {{ item.cat_no }}</b></td>
@@ -4071,11 +4116,12 @@ export default {
             weightReportData:{},
             customText:false,
             gsl_status: false,
-            gslEditMode: false,
+            // gslEditMode: false,
             gsl_invoice_no: null,
             apparel_resource_invoice:false,
             btnLoader:false,
             editBtn:false,
+            withSeal: false,
         }
     },
     created(){
@@ -4123,7 +4169,7 @@ export default {
             link.href = url;
 
             // Set the desired file name
-            let filename = this.gsl_invoice_no??'';
+            let filename = this.item.gs_invoice_no??'';
             link.download = `${filename}-gsl-commercial-invoice.xls`;
 
             // Trigger the download
@@ -4135,40 +4181,50 @@ export default {
 
             return false;
         },
-        pdfDownloadReport() {
+        pdfDownloadReport(withSeal = false) {
             // Get the content of the target area
-            const content = document.getElementById("printArea").innerHTML;
+            this.withSeal = withSeal
 
-            // Create a hidden iframe
-            const iframe = document.createElement("iframe");
-            iframe.style.position = "absolute";
-            iframe.style.top = "-9999px";
-            document.body.appendChild(iframe);
+            setTimeout(function () {
+                // this.withSeal = withSeal;
 
-            // Write the content to the iframe's document
-            const doc = iframe.contentWindow || iframe.contentDocument;
-            const docContent = doc.document || doc;
-            docContent.open();
-            docContent.write(`<html>
-                <head>
-                <title>Export to PDF</title>
-                <style>
-                    /* Customize your styles here */
-                    body { font-family: Arial, sans-serif; padding: 20px; }
-                    table { border-collapse: collapse; width: 100%; }
-                    th, td { padding: 8px; text-align: left; }
-                </style>
-                </head>
-                <body>${content}</body>
-            </html>`);
-            docContent.close();
+                const content = document.getElementById("printArea").innerHTML;
 
-            // Wait for the iframe content to load and trigger print
-            iframe.onload = () => {
-                doc.focus();
-                doc.print(); // Opens print dialog for user to save as PDF
-                document.body.removeChild(iframe); // Clean up the iframe
-            };
+                // Create a hidden iframe
+                const iframe = document.createElement("iframe");
+                iframe.style.position = "absolute";
+                iframe.style.top = "-9999px";
+                document.body.appendChild(iframe);
+
+                // Write the content to the iframe's document
+                const doc = iframe.contentWindow || iframe.contentDocument;
+                const docContent = doc.document || doc;
+                docContent.open();
+                docContent.write(`<html>
+                    <head>
+                    <title>Export to PDF</title>
+                    <style>
+                        /* Customize your styles here */
+                        body { font-family: Arial, sans-serif; padding: 20px; }
+                        table { border-collapse: collapse; width: 100%; }
+                        th, td { padding: 8px; text-align: left; }
+                    </style>
+                    </head>
+                    <body>${content}</body>
+                </html>`);
+                docContent.close();
+
+                // Wait for the iframe content to load and trigger print
+                iframe.onload = () => {
+                    doc.focus();
+                    doc.print(); // Opens print dialog for user to save as PDF
+                    document.body.removeChild(iframe); // Clean up the iframe
+                };
+            }, 1000);
+
+            setTimeout(function () {
+                this.withSeal = false;
+            }, 5000);
         },
         number_format(num=0){
             num = parseFloat(num).toFixed(2);

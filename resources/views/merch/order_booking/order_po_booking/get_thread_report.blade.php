@@ -16,24 +16,25 @@
         @endforeach
     @endif
 @endif
+
 <div class="row fs-10 print-thread">
     <div class="col-sm-12">
         <table class="table table-bordered" style="width: 100%;">
                         @foreach ($bookingDetails as $key => $booking )
                             @if($key == 0)
-                                @if ($buyer_id != 47)
+                                {{-- @if ($buyer_id != 47) --}}
                                     <tr class="text-left">
                                         <td><b>Style:</b></td>
                                         <td>{{ $booking->stl_no??'' }}</td>
                                         <td><b>Season:</b></td>
                                         <td>{{ isset($booking->mr_season_se_id) ? $getSeason[$booking->mr_season_se_id]->se_name : '' }}{{ '-'.$booking->stl_year??''}}</td>
-                                        @if ($buyer_id == 68)
+                                        {{-- @if ($buyer_id == 68) --}}
                                             <td><b>Total Garment Qty:</b></td>
                                             <td>{{ $greige_order_qty }}</td>
-                                        @endif
+                                        {{-- @endif --}}
                                     </tr>
 
-                                @endif
+                                {{-- @endif --}}
                             @endif
                         @endforeach
         </table>
@@ -50,11 +51,11 @@
                 <th width="15%">Description</th>
                 {{-- <th width="5%">Construction</th> --}}
 
-                @if ($buyer_id == 47)
+                {{-- @if ($buyer_id == 47)
                     <th width="10%">Garment Color</th>
-                @else
+                @else --}}
                     <th width="10%">Color</th>
-                @endif
+                {{-- @endif --}}
                 <th width="5%">Shade</th>
                 <th width="5%">Remarks</th>
                 <th width="5%">Thread Brand</th>
@@ -65,9 +66,9 @@
                 <th width="5%">UOM</th>
                 {{-- <th width="10">Price</th> --}}
                 {{-- <th width="5%">Consumption</th> --}}
-                @if ($buyer_id == 68)
+                {{-- @if ($buyer_id == 68) --}}
                     <th width="5%">Garment qty</th>
-                @endif
+                {{-- @endif --}}
                 <th width="5%">Trade Term</th>
             </tr>
 
@@ -117,9 +118,9 @@
                                     @if ($loop->parent->index == 0 && $loop->index == 0)
                                         <td rowspan="{{$colorWise->colorRowSpan}}">{{ $booking->uom??'' }}</td>
                                     @endif
-                                    @if ($buyer_id == 68)
+                                    {{-- @if ($buyer_id == 68) --}}
                                         <td>{{ $details->garment_qty??0 }}</td>
-                                    @endif
+                                    {{-- @endif --}}
                                     {{-- <td>{{ $details->garment_qty??0 }}</td>                                             --}}
                                     <td>{{ $booking->bom_term??'' }}</td>
                                 </tr>
@@ -140,9 +141,9 @@
                 <td>{{ $totalStock }}</td>
                 <td></td>
                 <td></td>
-                @if ($buyer_id == 68)
+                {{-- @if ($buyer_id == 68) --}}
                 <td></td>
-                @endif
+                {{-- @endif --}}
 
             </tr>
 

@@ -300,7 +300,23 @@
                                                         <!-- <small v-if="errors.assesment_value" class="text-danger">{{ errors.assesment_value[0] }}</small> -->
                                                     </div>
                                                 </div>
-                                            </template>
+
+                                                <div class="col-md-6">
+                                                    <div class="form-group m-0 has-float-label">
+                                                        <input type="text" id="transport_cost" class="form-control" v-model="fields.transport_cost" autocomplete="off" required />
+                                                        <label for="transport_cost">Transport Cost</label>
+                                                        <!-- <small v-if="errors.hs_code" class="text-danger">{{ errors.hs_code[0] }}</small> -->
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="form-group m-0 has-float-label">
+                                                        <input type="text" id="others_charge" class="form-control text-right" v-model="fields.others_charge" autocomplete="off" required />
+                                                        <label for="others_charge">Others Charge</label>
+                                                        <!-- <small v-if="errors.assesment_value" class="text-danger">{{ errors.assesment_value[0] }}</small> -->
+                                                    </div>
+                                                </div>
+
+                                        </template>
                                         </div>
                                     </div>
                                     <div class="container">
@@ -637,7 +653,9 @@
                     hs_code: "",
                     assesment_value: "",
                     exchange_rate: "",
-                    other_cost: ""
+                    other_cost: "",
+                    transport_cost: "",
+                    others_charge: "",
                 },
                 file_no: "",
                 lc_no: "",
@@ -839,7 +857,9 @@
                     hs_code: "",
                     assesment_value: "",
                     exchange_rate: "",
-                    other_cost: ""
+                    other_cost: "",
+                    transport_cost: "",
+                    others_charge: ""
 
                 }),
                     (this.errors = {});
@@ -866,6 +886,8 @@
                             this.fields.assesment_value = data.assesment_value;
                             this.fields.exchange_rate = data.exchange_rate;
                             this.fields.other_cost = data.other_cost;
+                            this.fields.transport_cost = data.transport_cost;
+                            this.fields.others_charge = data.others_charge;
                         }
                     })
                     .catch((error) => {
@@ -891,6 +913,8 @@
                     assesment_value: "",
                     exchange_rate: "",
                     other_cost: "",
+                    transport_cost: "",
+                    others_charge: "",
                 }),
                     axios
                         .get(`/commercial/import/bill-of-entry/${item.id}/data`)
@@ -915,6 +939,8 @@
                                 this.fields.assesment_value = data.assesment_value;
                                 this.fields.exchange_rate = data.exchange_rate;
                                 this.fields.other_cost = data.other_cost;
+                                this.fields.transport_cost = data.transport_cost;
+                                this.fields.others_charge = data.others_charge;
                                 this.billEntryModalView = true;
                             } else {
                                 $.notify("No Data Found", "error");

@@ -48,6 +48,7 @@ class ReportBuilderController extends Controller
 
     public function reports(Request $request)
     {
+        // dd($request->all());
         $result['type'] = 'success';
         $input = $request->all();
 
@@ -176,8 +177,14 @@ class ReportBuilderController extends Controller
                 //     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 // }
                 return response()->json($result);
-            }else
-            {
+            }elseif ($input['report_type'] == 'pg-skill-matrix'){
+                $data = $this->pg_skill_matrix_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                return response()->json($result);
+            }else{
                 $skillDetails = DB::table('mbm_ie.skill_matrix_details')
                     ->select('master_id', 'machine_id', 'operation_id', 'assemble', 'cycle1', 'cycle2', 'cycle3', 'cycle4', 'cycle5', 'average_cycle', 'efficiency_level', 'earn_point', 'remarks')
                     ->get();
@@ -356,6 +363,159 @@ class ReportBuilderController extends Controller
 
     }
 
+
+    private function pg_skill_matrix_report($fields)
+    {
+
+
+        // DB::table('mbm_ie.skill_matrix_master as sm')
+        // $data['pgData'] = ProcessGrade::select('id','grade_name as name','type',
+        //                     DB::raw("
+        //                             CASE
+        //                                 WHEN type ==1 THEN 'Top'
+        //                                 ELSE 'Bottom'
+        //                             END
+        //                             as type_name"),
+        //                     )
+        //                 ->get()->toArray();
+        // $data['lines'] = Line::select('hr_line_id','hr_line_name as name')
+        //             ->where('opr_id',2)
+        //             ->whereIn('hr_line_unit_id', $fields['unit'])->orderBy('hr_line_id','asc')->get()->toArray();
+        // $binfo = DB::table('hr_as_basic_info')
+        //         ->where('as_status', 1)
+        //         ->whereIn('as_unit_id', $fields['unit'])->get()->toArray();
+        // $associate_id = collect($binfo)->pluck('associate_id')->toArray();
+        // $temp_id = collect($binfo)->pluck('temp_id')->toArray();
+
+        // $smmData = DB::table('mbm_ie.skill_matrix_master as sm')
+        //            ->whereIn('sm.unit_id', $fields['unit'])
+        //            ->where('pg_id' , '>', 0)
+        //            ->where('line_id' , '>', 0);
+        // $associateinfo  = $smmData->whereIn('employee_id', $associate_id)->get()->toArray();
+        // $tempinfo  = $smmData->whereIn('temp_id', $temp_id)->get()->toArray();
+
+        // $smmDatas = collect(array_merge($associateinfo, $tempinfo))->unique('id')->values()->toArray();
+
+        // $TotalPG = 0;
+        // foreach ($data['pgData'] as $key => $value) {
+        //     $TotalLPG = 0;
+        //     $TotalAvailQty = 0;
+        //     foreach ($data['lines'] as $key1 => $value1) {
+        //         $qtys = collect($smmDatas)->where('pg_id',$value['id'])->where('line_id',$value1['hr_line_id'])->count('id');
+        //         $data['lines'][$key1]['lineQty'] = $qtys;
+        //         $TotalPG += $qtys;
+        //         $TotalLPG += $qtys;
+        //     }
+        //     $data['pgData'][$key]['lineData'] = $data['lines'];
+        //     $data['pgData'][$key]['totalLineQty'] = $TotalLPG;
+        //     $data['pgData'][$key]['availQty'] = $TotalAvailQty;
+        //     $data['pgData'][$key]['shoratgeQty'] = $TotalAvailQty - $TotalLPG;
+        // }
+        // $data['TotalPG'] = $TotalPG;
+
+        // Step 1: Combine the queries for `pgData`, `lines`, and `hr_as_basic_info`
+
+
+
+        $data['pgData'] = ProcessGrade::select('id','grade_name as name','type',
+        DB::raw("
+            CASE
+                WHEN type = 1 THEN 'Top'
+                ELSE 'Bottom'
+            END as type_name")
+        )->get()->toArray();
+
+        // Step 2: Fetch lines
+        $data['lines'] = Line::select('hr_line_id', 'hr_line_name as name')
+        ->where('opr_id', 2)
+        ->whereIn('hr_line_unit_id', $fields['unit'])
+        ->orderBy('hr_line_id', 'asc')
+        ->get()
+        ->toArray();
+
+        // Step 3: Get basic info with associate_id and temp_id
+        $binfo = DB::table('hr_as_basic_info')
+        ->where('as_status', 1)
+        ->whereIn('as_unit_id', $fields['unit'])
+        ->get()
+        ->toArray();
+
+        $associate_id = collect($binfo)->pluck('associate_id')->toArray();
+        $temp_id = collect($binfo)->pluck('temp_id')->toArray();
+
+        // Step 4: Fetch aggregated skill matrix data
+        $smmDataQery = DB::table('mbm_ie.skill_matrix_master as sm')
+        ->whereIn('sm.unit_id', $fields['unit'])
+        ->where('sm.pg_id', '>', 0)
+        ->where('sm.line_id', '>', 0)
+        ->whereIn('sm.employee_id', $associate_id)
+        ->orWhereIn('sm.temp_id', $temp_id);
+        $smmdid = collect($smmDataQery->get())->pluck('id')->toArray();
+        $smmData = $smmDataQery->select('sm.pg_id', 'sm.line_id', DB::raw('count(*) as qtys'))
+        ->groupBy('sm.pg_id', 'sm.line_id') // Grouping by pg_id and line_id
+        ->get()
+        ->keyBy(function ($item) {
+            return $item->pg_id . '-' . $item->line_id; // Create a unique key for each combination of pg_id and line_id
+        });
+
+        $processData = DB::table('mbm_ie.skill_matrix_details as smd')
+                        ->whereIn('smd.master_id', $smmdid)
+                       ->leftJoin('mbm_ie.machine_library as ml','ml.id','smd.machine_id')
+                       ->select('smd.pg_id','ml.machine_full_name')
+                       ->get()->toArray();
+
+        if(!empty($fields['from_date']) && !empty($fields['to_date'])){
+            $date = [$fields['from_date'],$fields['to_date']];
+            $mpr = DB::table('mbm_ie.man_power_requirements as mpr')
+                    ->when($date,function($q) use ($date){
+                        $q->whereBetween('date',$date);
+                    })
+                    ->orderBy('date','DESC')
+                    ->get()->keyBy('pg_id');
+        }else{
+            $mpr = DB::table('mbm_ie.man_power_requirements as mpr')
+                    ->orderBy('date','DESC')
+                    ->get()->keyBy('pg_id');
+        }
+
+
+
+
+
+        // Step 5: Calculate totals and add line data to pgData
+        $TotalPG = 0;
+        foreach ($data['pgData'] as $key => $value) {
+            $TotalLPG = 0;
+            foreach ($data['lines'] as $key1 => $value1) {
+                // Use the precomputed qtys from the aggregated data
+                $keyForLookup = $value['id'] . '-' . $value1['hr_line_id'];
+                $qtys = isset($smmData[$keyForLookup]) ? $smmData[$keyForLookup]->qtys : 0;
+                $data['lines'][$key1]['lineQty'] = $qtys;
+                $TotalPG += $qtys;
+                $TotalLPG += $qtys;
+            }
+            $process = collect(collect($processData)->where('pg_id', $value['id'])->where('machine_full_name', '!=','')->unique('machine_full_name')->values()->all())->pluck('machine_full_name')->toArray();
+            // Add calculated data to pgData
+            $availQty = isset($mpr[$value['id']]) ? $mpr[$value['id']]->req_qty : 0;
+            $data['pgData'][$key]['lineData'] = $data['lines'];
+            $data['pgData'][$key]['totalLineQty'] = $TotalLPG;
+            $data['pgData'][$key]['availQty'] = $availQty;  // Assuming TotalAvailQty calculation happens elsewhere
+            $data['pgData'][$key]['shoratgeQty'] =  $availQty - $TotalLPG; // Replace with actual value for availQty
+            $data['pgData'][$key]['process'] = $process;
+        }
+
+        $data['TotalPG'] = $TotalPG;
+        $bTotal = array_merge(...collect($data['pgData'])->pluck('lineData')->toArray());
+        foreach ($data['lines'] as $key => $value) {
+            $data['lines'][$key]['tQty'] = collect($bTotal)->where('name', $value['name'])->sum('lineQty');
+        }
+
+
+
+        return $data;
+
+    }
+
     private function dayEfficiencyData($fields)
     {
         $data = [];
@@ -390,7 +550,7 @@ class ReportBuilderController extends Controller
                 3 => 'aql'
             ];
             $unit = $unitMap[(int)$_unit] ?? 'mbm';
-            
+
             $oprId = 2;
 
             $query = DB::table('pt_sewing_daily_line_targets as a')
@@ -463,7 +623,7 @@ class ReportBuilderController extends Controller
 
             // WIP Calculation
             $poIds = $query->pluck('po_id')->unique();
-            
+
             $totalProductionsLineNStatusWise = DB::table('daily_productions as dp')
                     ->selectRaw("dp.prod_qty, dp.po_id, dp.status, dp.prod_date, pt.hr_line_id")
                     ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
@@ -563,7 +723,7 @@ class ReportBuilderController extends Controller
                             $d['running_days'] = isset($countDay[$r[0]->hr_line_id][$r[0]->stl_id][$r[0]->order_id][$r[0]->po_id][$r[0]->clr_id]) ? $countDay[$r[0]->hr_line_id][$r[0]->stl_id][$r[0]->order_id][$r[0]->po_id][$r[0]->clr_id]->count() : null;
                             $d['out_d_p_prod_qty'] = isset($status_wise_out_qty['Out']) ? $status_wise_out_qty['Out']->sum('d_p_prod_qty') : null;
                             $d['in_d_p_prod_qty'] = isset($status_wise_out_qty['In']) ? $status_wise_out_qty['In']->sum('d_p_prod_qty') : null;
-                            
+
                             $production_smv = 0;
                             $count = 0;
                             foreach (collect($style_wise_item)->first() as $s_item) {
@@ -617,7 +777,7 @@ class ReportBuilderController extends Controller
             $data[$_unit]['unit_name'] = isset($fields['unit']) ? unit_by_id()[(int)$fields['unit']]['hr_unit_short_name'] : null;
             $data[$_unit]['production_date'] = $fields['from_date'] ?? '';
         });
-        
+
         return $data;
     }
 

@@ -38,6 +38,13 @@
                             </div>
                         </div>
                         <div class="col-md-3 pb-0">
+                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                <v-select v-model="options.filter.billStatus" :options="billStatus"
+                                    label="label" :reduce="bs=>bs.value" :id="billStatus"></v-select>
+                                <label :for="'billStatus'">Status</label>
+                            </div>
+                        </div>                        
+                        <div class="col-md-3 pb-0">
                             <div class="form-group m-0 has-float-label select-search-group">
                                 <input class="form-control" id="invoice_no" type="text" v-model.lazy="options.filter.invoice_no" />
                                 <label for="invoice_no">Invoice No.</label>
@@ -618,6 +625,10 @@ import BillCard from "./BillCard.vue";
                 totalDesserts: 0,
                 options: {},
                 modalData:[],
+                billStatus: [
+                    { label: 'Approved Bills', value: 'approved' },
+                    { label: 'Approval Pendings', value: 'pending' }
+                ],
 
                 billReceiveDialog: false,
 
@@ -810,7 +821,8 @@ import BillCard from "./BillCard.vue";
                         user_id:'',
                         from_date:'',
                         to_date:'',
-                        invoice_no:''
+                        invoice_no:'',
+                        billStatus:''
                     },
                 },
                 checkAll: false,
@@ -886,6 +898,9 @@ import BillCard from "./BillCard.vue";
             "options.filter.invoice_no": function () {
                 this.getListData();
             },
+            "options.filter.billStatus": function () {
+                this.getListData();
+            },
 
             "options.filter.to_date": function () {
 
@@ -948,6 +963,7 @@ import BillCard from "./BillCard.vue";
                 await axios
                     .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter) })
                     .then((res) => {
+                        console.log(res);
                         this.options.responseData = res.data.data.map(_data => {
                             _data.checked = false;
 

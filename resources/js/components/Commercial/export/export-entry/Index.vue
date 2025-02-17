@@ -3589,7 +3589,7 @@ export default {
                 bank: data.bank_name,
                 buyer_bank: data.buyer_bank_name,
                 country_id: data.country_id,
-                elc_id: data.cm_sales_contract_id,
+                elc_id: data.cm_sales_contract_id || data.elc_id,
                 elc_no: data.elc_no,
                 elc_date: data.elc_date,
                 contract_pi_id: data.contract_pi_id,

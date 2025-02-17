@@ -24,6 +24,7 @@
                             </div>
 
                         </div>
+                    <div  v-if="fields.report_type != 'pg-skill-matrix'">
                         <div class="row mt-0" v-if="!['operator-skill-summary','line-wise-summary'].includes(fields.report_type)">
                             <div class="col-sm-3">
                                 <button class="btn btn-sm w-100p" :class="fields.location.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('location', 'click')" @mouseover="openNav('location', 'mouseover')" @mouseleave="openNav('location', 'mouseleave')">location</button>
@@ -44,6 +45,7 @@
                             </div>
 
                         </div>
+
                         <div class="row mt-0" v-if="!['operator-skill-summary','line-wise-summary'].includes(fields.report_type)">
                             <div class="col-sm-3">
                                 <button class="btn btn-sm w-100p" :class="fields.otnonot.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('ot', 'click')" @mouseover="openNav('ot', 'mouseover')" @mouseleave="openNav('ot', 'mouseleave')">OT Status</button>
@@ -291,6 +293,7 @@
                             </div>
 
                         </div>
+                    </div>
 
                     </div>
                     <div class="col-sm-3">
@@ -304,7 +307,8 @@
                               </v-select>
                             <label for="floor">Floor</label>
                         </div>
-                        <div class="form-group has-float-label select-search-group">
+
+                        <div v-if="fields.report_type != 'pg-skill-matrix'" class="form-group has-float-label select-search-group">
                                     <v-select
                                         @search="onSearchStyle"
                                         v-model="fields.stl_id"
@@ -339,7 +343,7 @@
                                 <label for="order">Order</label>
                             </div>
                             <!-- End :: Order Select Box -->
-                        <div class="row" id="range-form" v-if="fields.report_type == 'day-efficiency'">
+                        <div class="row" id="range-form" v-if="fields.report_type == 'day-efficiency' || fields.report_type == 'pg-skill-matrix'">
                             <div class="col">
                                 <div class="form-group has-float-label">
                                     <input
@@ -491,10 +495,11 @@
 
                 desigCondition:[{'label':'=', 'name':'='},{'label':'<', 'name':'<'},{'label':'>', 'name':'>'},{'label':'<=', 'name':'<='},{'label':'>=', 'name':'>='},{'label':'-', 'name':'To'}],
                 getType:[
-                    {'label': 'Skill Matrix', 'value': 'skill-matrix'}, 
-                    {'label': 'Line Wise Summary', 'value': 'line-wise-summary'}, 
-                    {'label': 'Day Efficiency By Date Range', 'value': 'day-efficiency'}, 
-                    {'label': 'Operator Skill Summary', 'value': 'operator-skill-summary'}
+                    {'label': 'Skill Matrix', 'value': 'skill-matrix'},
+                    {'label': 'Line Wise Summary', 'value': 'line-wise-summary'},
+                    {'label': 'Day Efficiency By Date Range', 'value': 'day-efficiency'},
+                    {'label': 'Operator Skill Summary', 'value': 'operator-skill-summary'},
+                    {'label': 'PG Skill Matrix', 'value': 'pg-skill-matrix'}
                 ],
                 floors:[]
             }

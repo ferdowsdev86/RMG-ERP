@@ -96,7 +96,7 @@
                         @foreach($display_log as $log)
                         <li>
                            <div class="timeline-dots"></div>
-                           <h6 class="float-left mb-1">{{$log->msg??''}}</h6>
+                           <h6 class="float-left mb-1" style="word-break: break-all;">{{$log->msg??''}}</h6>
                            <small class="float-right mt-1">{{date('d F, Y',strtotime($log->created_at))}}</small>
                         </li>
                         @endforeach

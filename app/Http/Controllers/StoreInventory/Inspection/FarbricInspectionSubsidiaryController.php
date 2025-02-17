@@ -42,7 +42,7 @@ class FarbricInspectionSubsidiaryController extends Controller
             $from_date = $to_date = "";
             $challan_no = $request->has('challan_no') && !empty($request->challan_no) ? $request->challan_no : '';
             $lot_no = $request->has('lot_no') && !empty($request->lot_no) ? $request->lot_no : '';
-           
+
             if($request->has('from_date') && $request->has('to_date'))
             {
                 if(!empty($request->from_date) && !empty($request->to_date))
@@ -51,7 +51,8 @@ class FarbricInspectionSubsidiaryController extends Controller
                     $to_date = $request->to_date;
                 }
             }
-            
+
+
             $query = DB::table('mbm_store_inventory.st_inspection_fabric as f')
                         ->leftJoin('mbm_store_inventory.st_inspection_master as m','f.inspection_id','m.id')
                         ->leftJoin('mbm_store_inventory.gate_in as g','m.gi_id','g.id')
@@ -68,7 +69,7 @@ class FarbricInspectionSubsidiaryController extends Controller
                         DB::raw("CASE WHEN f.inspection_status = '1' THEN 'Done' ELSE '' END AS inspection_status_label"),
                         // DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE '' END AS result_label"),
                         // DB::raw("CASE WHEN f.result = '1' THEN 'bg-success'  WHEN f.result = '0' THEN 'bg-danger' ELSE '' END AS result_bg"),
-                        'f.inspection_status','f.sup_roll_no','f.total_point','f.avg_point','g.challan_no',DB::raw('DATE_FORMAT(f.inspection_date,"%d-%b-%Y") AS inspection_date'), 
+                        'f.inspection_status','f.sup_roll_no','f.total_point','f.avg_point','g.challan_no',DB::raw('DATE_FORMAT(f.inspection_date,"%d-%b-%Y") AS inspection_date'),
                         DB::raw("CASE WHEN r.is_passed = '1' THEN 'Pass' WHEN r.is_passed = '0' THEN 'Fail' ELSE 'Pending' END AS result"),
                         DB::raw("CASE WHEN r.is_passed = '1' THEN 'bg-success'  WHEN r.is_passed = '0' THEN 'bg-danger' ELSE '' END AS result_bg")
                         )
@@ -181,7 +182,7 @@ class FarbricInspectionSubsidiaryController extends Controller
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
         }
-        
+
         return response()->json($data);
     }
 
@@ -225,7 +226,7 @@ class FarbricInspectionSubsidiaryController extends Controller
                 "inspection_report_dates->$request->clr_id" => $request->inspection_report_date,
                 "prepared_bys->$request->clr_id" => $request->prepared_by
             ]);
-  
+
             $data['type'] = 'success';
             $data['message'] = 'Insert Successfully';
 

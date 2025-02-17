@@ -241,10 +241,12 @@ class OrderController extends Controller
             return response()->json($data);
         }
         // check production lead time
-        $prodLeadTime = Carbon::parse(date('Y-m-d',strtotime($input["pcd"])))->diffInDays(Carbon::parse($input["order_delivery_date"]));
-        if(abs($prodLeadTime) < 21){
-            $data['message'] = 'As per the policy, the production lead time is a minimum of 21 days, while the lead time is '.$prodLeadTime.' days based on your input.';
-            return $data;
+        if (!in_array($input['order_type'], [5,9])) {
+            $prodLeadTime = Carbon::parse(date('Y-m-d',strtotime($input["pcd"])))->diffInDays(Carbon::parse($input["order_delivery_date"]));
+            if(abs($prodLeadTime) < 21){
+                $data['message'] = 'As per the policy, the production lead time is a minimum of 21 days, while the lead time is '.$prodLeadTime.' days based on your input.';
+                return $data;
+            }
         }
         DB::beginTransaction();
         try {
@@ -548,7 +550,7 @@ class OrderController extends Controller
             $data['message'] = 'This style season not found';
             return response()->json($data);
         }
-        if($input['order_type'] != '9'){
+        if (!in_array($input['order_type'], [5,9])) {
             // check production lead time
             $prodLeadTime = Carbon::parse(date('Y-m-d',strtotime($input["pcd"])))->diffInDays(Carbon::parse($input["order_delivery_date"]));
             if(abs($prodLeadTime) < 21){
@@ -999,7 +1001,7 @@ class OrderController extends Controller
                 $data["message"] = "Order Not Found!";
             }
             // check production lead time
-            if($input['order_type'] != '9'){
+            if (!in_array($input['order_type'], [5,9])) {
                 $prodLeadTime = Carbon::parse(date('Y-m-d',strtotime($input["pcd"])))->diffInDays(Carbon::parse($input["order_delivery_date"]));
                 if(abs($prodLeadTime) < 21){
                     $data['message'] = 'As per the policy, the production lead time is a minimum of 21 days, while the lead time is '.$prodLeadTime.' days based on your input.';
@@ -3108,7 +3110,7 @@ class OrderController extends Controller
                 $order = DB::table('mr_order_entry')
                     ->select('order_id as ERP_ID', 'order_delivery_date as GDD', 'order_qty as QTY', 'order_code as MBM_ORDER', 'order_month as MON', 'order_year as YR', 'unit_id as COMPANY', 'prod_unit as COMPANY_PROD', 'pcd as PCD', 'res_id as RES_ID')
                     ->where('order_id', $orderId)
-                    ->whereIn('order_type', [1,3,5])
+                    ->whereIn('order_type', [1,3])
                     ->first();
                 if ($order != null) {
                     $order->MON = date(
@@ -3165,7 +3167,7 @@ class OrderController extends Controller
 
             $getOrder = DB::table('mr_order_entry')
                 ->select('order_id as ERP_ID', 'mr_style_stl_id as stl_id', 'order_delivery_date as GDD', 'order_qty as QTY', 'order_code as MBM_ORDER', 'order_month as MON', 'order_year as YR', 'unit_id as COMPANY', 'pcd as PCD', 'res_id as RES_ID')
-                ->whereIn('order_type', [1,3,5])
+                ->whereIn('order_type', [1,3])
                 // ->where('order_qty', '>', 0)
                 //->whereBetween('order_id',[1,500])
                 ->get();
@@ -3281,7 +3283,7 @@ class OrderController extends Controller
             $getOrder = DB::table('mr_order_entry')
                 ->select('order_id as ERP_ID', 'mr_style_stl_id as stl_id', 'order_delivery_date as GDD', 'order_qty as QTY', 'order_code as MBM_ORDER', 'order_month as MON', 'order_year as YR', 'unit_id as COMPANY', 'prod_unit as COMPANY_PROD', 'pcd as PCD', 'res_id as RES_ID')
                 ->where('order_year', '>', 2022)
-                ->whereIn('order_type', [1,3,5])
+                ->whereIn('order_type', [1,3])
                 ->get();
 
             $getOrcOrder = $oracleDB
@@ -3667,7 +3669,7 @@ class OrderController extends Controller
         if(!isset($order["order_type"])){
             $order["order_type"] = 1;
         }
-        if($order["order_type"] != '9'){
+        if (!in_array($input['order_type'], [5,9])) {
             // check production lead time
             $prodLeadTime = Carbon::parse(date('Y-m-d',strtotime($order["pcd"])))->diffInDays(Carbon::parse($order["order_delivery_date"]));
             if(abs($prodLeadTime) < 21){

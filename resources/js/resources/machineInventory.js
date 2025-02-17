@@ -10,3 +10,4 @@ Vue.component('top-sheet-list', require('../components/Machine-Inventory/top-she
 Vue.component('line-wise-efficiency-list', require('../components/Machine-Inventory/line-wise-efficiency/index.vue').default);
 Vue.component('line-efficiency-analysis', require('../components/Machine-Inventory/line-efficiency-analysis/index.vue').default);
 Vue.component('skill-matrix-new', require('../components/Machine-Inventory/SkillMatrix/IndexNew.vue').default);
+Vue.component('man-power-requirements', require('../components/Machine-Inventory/manPowerRequirements/Index.vue').default);

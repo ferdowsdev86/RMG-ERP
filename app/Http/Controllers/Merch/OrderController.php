@@ -3669,7 +3669,8 @@ class OrderController extends Controller
         if(!isset($order["order_type"])){
             $order["order_type"] = 1;
         }
-        if (!in_array($input['order_type'], [5,9])) {
+        // dd($order);
+        if (!in_array($order['order_type'], [5,9])) {
             // check production lead time
             $prodLeadTime = Carbon::parse(date('Y-m-d',strtotime($order["pcd"])))->diffInDays(Carbon::parse($order["order_delivery_date"]));
             if(abs($prodLeadTime) < 21){

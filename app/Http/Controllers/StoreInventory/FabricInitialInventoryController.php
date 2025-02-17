@@ -35,6 +35,7 @@ use App\Models\StoreInventory\StAccessoriesDetail;
 use App\Models\StoreInventory\InspectionFabricDraft;
 use App\Models\StoreInventory\InspectionMasterDraft;
 use App\Exports\StoreInventory\InitialInventoryExport;
+use App\Exports\StoreInventory\HeadCutGateInWiseMBMFormat;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\StoreInventory\AccessoriesInspectionSummary;
 use App\Http\Resources\StoreInventory\InitialInventoryDataTableCollection;
@@ -969,7 +970,9 @@ class FabricInitialInventoryController extends Controller
             ->leftJoin('cm_file as fl', 'btb.file_id', 'fl.id')
             ->leftJoin('mr_supplier as sup', 'btb.mr_supplier_id', 'sup.sup_id')
             ->leftJoin('mr_style as s', 'sti.stl_id', 's.stl_id')
-            ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', 'byr.b_id')
+            ->leftJoin('mr_article as art', 'art.id', 'sti.art_id')
+            ->leftJoin('cm_pi_master as pi', 'sti.gi_pi_id', 'pi.id')
+            ->leftJoin('mr_buyer as byr', 'pi.mr_buyer_b_id', 'byr.b_id')
             ->where('gi.gate_in_code', $gateInCode)
             ->whereIn('sti.unit_id', auth()->user()->unit_permissions())
             // ->where('im.id', $clr_id)
@@ -984,10 +987,12 @@ class FabricInitialInventoryController extends Controller
                 'gi.challan_no',
                 'gi.receive_date',
                 's.stl_no',
+                'art.art_name',
                 DB::raw("CASE WHEN im.pm_clr_addt_name IS NOT NULL THEN CONCAT(im.pm_clr_name, ' (', im.pm_clr_addt_name, ')') ELSE im.pm_clr_name END as clr_group_name")
             )
             ->orderBy('sti.id', 'asc')->get()->map(function ($roll) use ($units) {
                 $roll->unit = $units[$roll->unit_id]['hr_unit_short_name'];
+                $roll->unit_full_name = $units[$roll->unit_id]['hr_unit_name'];
 
                 return $roll;
             })->groupBy('aw_clr_code');
@@ -995,6 +1000,12 @@ class FabricInitialInventoryController extends Controller
         $filename = $rolls_data->first()->first()->package . '-pkg-' . preg_replace('/[\/\\\\&$@#,.]/', '', $rolls_data->first()->first()->challan_no) . '-head-cut';
         $filename .= '.xlsx';
 
+        // dd($rolls_data[0][0]);
+        if (request()->has('format') && (int)request()->format == 1) {
+            return Excel::download(new HeadCutGateInWiseMBMFormat($rolls_data), $filename);
+        } 
+
+        // dd($rolls_data);
         return Excel::download(new HeadCutGateInWise($rolls_data), $filename);
     }
 

@@ -999,7 +999,7 @@ class OrderPoBookingController extends Controller
             $season = implode(",", $season);
         } else {
             $season =
-                isset($getSeason[$style_info->first()->mr_season_se_id]) ? $getSeason[$style_info->first()->mr_season_se_id]->se_name : '' .
+                $getSeason[$style_info->first()->mr_season_se_id]->se_name .
                 "-" .
                 $style_info->first()->stl_year;
         }

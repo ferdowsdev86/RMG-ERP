@@ -39,8 +39,8 @@
                         </div>
                         <h4 class="text-center">BTB Certificate Report</h4>
                         <hr />
-                        <div class="report-gsp-fixed" id="printArea">
-                            <div class="col" v-if="data.sales_contract[0].lc_open_bank_id==37">
+                        <div class="report-gsp-fixed" id="printArea" :style="`background: url('http://localhost:8000/assets/letterheads/${data.unit.hr_unit_short_name.toLowerCase()}-letterhead.svg') repeat-y center top; width: 210mm; margin: 0 auto; border: 1px solid #efefef;`">
+                            <div class="col" v-if="data.sales_contract[0].lc_open_bank_id==37" style="min-height: 297mm; max-height: 297mm; padding-top: 0px; padding-bottom: 0px;">
                                 <div class="row fixed-a4-height">
                                     <div class="col">
                                         <br>
@@ -185,7 +185,7 @@
                                 </div>
                                 
                             </div>
-                            <div class="col" v-else-if="data.sales_contract[0].lc_open_bank_id==41">
+                            <div class="col" v-else-if="data.sales_contract[0].lc_open_bank_id==41" style="min-height: 297mm; max-height: 297mm; padding-top: 0px; padding-bottom: 0px;">
                                 <div class="row fixed-a4-height">
                                     <div class="col">
                                         <br>
@@ -352,13 +352,13 @@
                                 </div>
                                 
                             </div>
-                            <div class="col" v-else>
+                            <div class="col" v-else style="min-height: 297mm; max-height: 297mm; padding-top: 0px; padding-bottom: 0px;">
                                 <div class="row">
                                     <div class="col">
                                         <div
-                                            style="text-align: right !important"
+                                            style="text-align: right !important; min-height: 100px;"
                                         >
-                                            <img class="" :src="image_src" alt="Image Not Found" style="max-height: 100px;margin-right: 20px;"/>
+                                            <!-- <img class="" :src="image_src" alt="Image Not Found" style="max-height: 100px;margin-right: 20px;"/> -->
                                         </div>
                                     </div>
                                 </div>
@@ -568,7 +568,7 @@
                                         </p>
                                     </div>
                                 </div>
-                                <div class="content-footer-part">
+                                <!-- <div class="content-footer-part">
                                     <div
                                         class="row bb-2"
                                         style="font-style: italic"
@@ -603,15 +603,15 @@
                                             <p>Email:info@mbmdhaka.com</p>
                                         </div>
                                     </div>
-                                </div>
+                                </div> -->
                             </div>
-                            <div class="col" style="page-break-before: always;">
+                            <div class="col" style="page-break-before: always; border-top: 1px solid #efefef; min-height: 297mm; max-height: 297mm; padding-top: 0px; padding-bottom: 0px;">
                                 <div class="row">
                                     <div class="col">
                                         <div
-                                            style="text-align: right !important"
+                                            style="text-align: right !important; min-height: 100px;"
                                         >
-                                            <img class="" :src="image_src" alt="Image Not Found" style="max-height: 100px;margin-right: 20px;"/>
+                                            <!-- <img class="" :src="image_src" alt="Image Not Found" style="max-height: 100px;margin-right: 20px;"/> -->
                                         </div>
                                     </div>
                                 </div>
@@ -691,7 +691,7 @@
                                         </p>
                                     </div>
                                 </div>
-                                <div class="content-footer-part">
+                                <!-- <div class="content-footer-part">
                                     <div
                                         class="row bb-2"
                                         style="font-style: italic"
@@ -726,15 +726,15 @@
                                             <p>Email:info@mbmdhaka.com</p>
                                         </div>
                                     </div>
-                                </div>
+                                </div> -->
                             </div>
-                            <div class="col" style="page-break-before: always;">
+                            <div class="col" style="page-break-before: always; border-top: 1px solid #efefef; min-height: 297mm; max-height: 297mm; padding-top: 0px; padding-bottom: 0px;">
                                 <div class="row">
                                     <div class="col">
                                         <div
-                                            style="text-align: right !important"
+                                            style="text-align: right !important; min-height: 100px;"
                                         >
-                                            <img class="" :src="image_src" alt="Image Not Found" style="max-height: 100px;margin-right: 20px;"/>
+                                            <!-- <img class="" :src="image_src" alt="Image Not Found" style="max-height: 100px;margin-right: 20px;"/> -->
                                         </div>
                                     </div>
                                 </div>
@@ -814,7 +814,7 @@
                                         </p>
                                     </div>
                                 </div>
-                                <div class="content-footer-part">
+                                <!-- <div class="content-footer-part">
                                     <div
                                         class="row bb-2"
                                         style="font-style: italic"
@@ -849,7 +849,7 @@
                                             <p>Email:info@mbmdhaka.com</p>
                                         </div>
                                     </div>
-                                </div>
+                                </div> -->
                             </div>
                         </div>
                     </div>
@@ -859,9 +859,10 @@
     </div>
 </template>
 <script>
-import moment from "moment";
+// import { data } from "jquery";
+// import moment from "moment";
 export default {
-    name: "filterGspReport",
+    name: "BTBCertificate",
     data() {
         return {
             base_url: window.location.origin,
@@ -944,11 +945,13 @@ export default {
 
         printBtbCirtificate() {
             var base_url = window.location.origin;
+            let unitSpecificLetterheadCss = `${base_url}/assets/css/print/commercial/btb-cirtificate-report-${this.data.unit.hr_unit_short_name.toLowerCase()}.css`;
             var print = new SimplePrint({
                 styles: [
                     base_url + "/assets/css/bootstrap-5-2-0.css",
-                    base_url +
-                        "/assets/css/print/commercial/btb-cirtificate-report.css",
+                    // base_url +
+                    //     "/assets/css/print/commercial/btb-cirtificate-report.css",
+                    unitSpecificLetterheadCss,
                 ],
             });
 

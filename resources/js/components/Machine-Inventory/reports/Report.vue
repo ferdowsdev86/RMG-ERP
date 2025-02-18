@@ -170,6 +170,7 @@
                                                         + Number((availableColumn.find(({ name }) => name === 'Sewing Start Date')).isVisible)
                                                         + Number((availableColumn.find(({ name }) => name === 'Running Days')).isVisible)
                                                         + Number((availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible)
+                                                        + Number((availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible)
                                                         + Number((availableColumn.find(({ name }) => name === 'Day SAH')).isVisible)
                                                         + Number((availableColumn.find(({ name }) => name === 'Efficiency %')).isVisible)
                                                         + Number((availableColumn.find(({ name }) => name === 'Avg. Efficiency %')).isVisible)
@@ -180,6 +181,7 @@
                                                                 ||(availableColumn.find(({ name }) => name === 'WIP')).isVisible
                                                                 ||(availableColumn.find(({ name }) => name === 'Sewing Start Date')).isVisible
                                                                 ||(availableColumn.find(({ name }) => name === 'Running Days')).isVisible
+                                                                ||(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible
                                                                 ||(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible
                                                                 ||(availableColumn.find(({ name }) => name === 'Day SAH')).isVisible
                                                                 ||(availableColumn.find(({ name }) => name === 'Efficiency %')).isVisible
@@ -235,6 +237,7 @@
                                                         <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible">WIP</th>
                                                         <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Sewing Start Date')).isVisible">Sewing Start Date</th>
                                                         <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Running Days')).isVisible">Running Days</th>
+                                                        <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible">Total Day Man Hour</th>
                                                         <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible">Day Man Hour</th>
                                                         <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Day SAH')).isVisible">Day SAH</th>
                                                         <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Efficiency %')).isVisible">Efficiency %</th>
@@ -336,6 +339,7 @@
                                                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Sewing Start Date')).isVisible">{{ item.sewing_start_date }}</td>
                                                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Running Days')).isVisible">{{ item.running_days }}</td>
                                                                             <td class="t_body" :rowspan="total_line_span_count(line_data)" v-if="(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible">{{ item.total_man_hrs }}</td>
+                                                                            <td class="t_body"  v-if="(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible">{{ item.single_item_man_hrs }}</td>
                                                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Day SAH')).isVisible">
                                                                                 {{
                                                                                     parseFloat(((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty)
@@ -450,6 +454,7 @@
                                                                             </td>
                                                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Sewing Start Date')).isVisible">{{ item.sewing_start_date }}</td>
                                                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Running Days')).isVisible">{{ item.running_days }}</td>
+                                                                            <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible">{{ item.single_item_man_hrs }}</td>
                                                                             <!-- <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible">{{ item.total_man_hrs }}</td> -->
                                                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Day SAH')).isVisible">
                                                                                 {{
@@ -520,6 +525,7 @@
                                                                 <td v-if="(availableColumn.find(({ name }) => name === 'Total Output Qty (Pcs)')).isVisible" v-text="totalOutputQty(date_data)"></td>
                                                                 <td v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible" v-text="totalWip(date_data)"></td>
                                                                 <td colspan="2"></td>
+                                                                <td v-if="(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible" v-text="totalDayManHour(date_data)"></td>
                                                                 <td v-if="(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible" v-text="totalDayManHour(date_data)"></td>
                                                                 <td v-if="(availableColumn.find(({ name }) => name === 'Day SAH')).isVisible" v-text="totalDaySah(date_data)"></td>
                                                                 <td v-text="unitEfficiency(date_data)" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="Calculate based on only defined man hours row greater than 0"></td>

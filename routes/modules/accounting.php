@@ -3,6 +3,8 @@
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('/accounting')->as('accounting.')->group(function (){
+    //custom query
+    Route::get('custom-query', 'Myaccounting\CustomController@index');
     //daily trasaction summary
     Route::get('daily-trasaction-summary', 'Myaccounting\LedgerStatementController@dailyTransactionSummary');
     Route::get('daily-trasaction-details/{date}', 'Myaccounting\LedgerStatementController@dailyTransactionDetails');

@@ -1089,6 +1089,12 @@ class ExportEntryController extends Controller
             ->where('a.export_master_id', $id)
             ->orderBy('a.id', 'asc')
             ->get();
+        
+        if($export->file_id == ""){
+            //sample courier document invoice view
+            //return response()->json($exp_po);
+        }
+
         if($export->country_id == 99)
         {
             $export->inr_total = number_format(collect($exp_po)->sum('inr_total'),2,'.',',');

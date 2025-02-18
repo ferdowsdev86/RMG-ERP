@@ -28,16 +28,21 @@
             </div>
             <div v-else class="modal-content">
                 <div class="modal-header py-1">
-                    <div class="col-md-6 text-left d-flex">
+                    <div class="col-md-2 text-left d-flex">
                         <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal"
-                        data-placement="top" title="" data-original-title="Challan List">
-                        <i class="las la-chevron-right"></i>
-                    </a>
-                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
-                        Challan Create
-                    </h5>
+                            data-placement="top" title="" data-original-title="Challan List">
+                            <i class="las la-chevron-right"></i>
+                        </a>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
+                            Challan Create
+                        </h5>
                     </div>
-                    <div class="col-md-6 text-right">
+                    <div class="col-md-7 text-right">
+                        <marquee behavior="scroll" direction="left" v-if="parseInt(inputField.challan_type) === 0">
+                            <strong class="text-danger font-weight-bold">এক্সপোর্ট চালান এর তারিখ প্রতিদিন সকাল ৮ টা থেকে পরের দিন সকাল ৭.৫৯ টা পর্যন্ত একই তারিখ থাকবে।</strong>
+                        </marquee>
+                    </div>
+                    <div class="col-md-3 text-right">
                             <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
                             @click="$emit('hideModal')">
                             <i class="las la-times"></i> Close
@@ -772,7 +777,18 @@ export default {
         //     }
         // });
         // this.resultData = this.data;
-        this.inputField.challan_date = moment().tz('Asia/Dhaka').format('YYYY-MM-DD');
+        // this.inputField.challan_date = moment().tz('Asia/Dhaka').format('YYYY-MM-DD');
+        if(parseInt(this.inputField.challan_type) === 0)
+        {
+            const currentTime = moment().tz('Asia/Dhaka');
+            this.inputField.challan_date = currentTime.format('HH:mm:ss') <= '07:59:59' ? currentTime.subtract(1, 'day').format('YYYY-MM-DD') : currentTime.format('YYYY-MM-DD');
+        }else{
+            this.inputField.challan_date = moment().tz('Asia/Dhaka').format('YYYY-MM-DD');
+        }
+
+
+
+
     },
     computed: {
         filteredPoData: function () {
@@ -1089,6 +1105,14 @@ export default {
                this.inputField.unit = parseInt(this.$parent.attributes.user_unit_id);
                this.get_challan_no();
             }
+            if(parseInt(this.inputField.challan_type) === 0)
+            {
+                const currentTime = moment().tz('Asia/Dhaka');
+                this.inputField.challan_date = currentTime.format('HH:mm:ss') <= '07:59:59' ? currentTime.subtract(1, 'day').format('YYYY-MM-DD') : currentTime.format('YYYY-MM-DD');
+            }else{
+                this.inputField.challan_date = moment().tz('Asia/Dhaka').format('YYYY-MM-DD');
+            }
+
         },
         addGeneralOrder() {
             this.inputField.order.push({

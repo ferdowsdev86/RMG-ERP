@@ -163,9 +163,17 @@
                                                                     </a>
                                                                 </div>
                                                             </div>
-                                                            <a v-else class="btn btn-sm btn-primary" @click="viewItem(row.id)">
-                                                                <i class="fa fa-eye"></i>
-                                                            </a>
+                                                            <div class="btn-group" v-else>
+                                                                <a type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" title="Action" @click.prevent="closeAction">
+                                                                    <i class="las la-cog icon-action action-icon-group"></i>
+                                                                </a>
+                                                                <div class="dropdown-menu dropdown-button-menu">
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="viewItem(row.id)">
+                                                                        <i class="text-success fa fa-file-text bigger-120"></i>
+                                                                        <span class="text-black">View</span>
+                                                                    </a>
+                                                                </div>
+                                                            </div>
                                                             <!-- </center> -->
                                                         </template>
                                                         <template v-else-if="column.type === 'custom-html'">
@@ -3831,9 +3839,13 @@ export default {
                 axios
                     .get("/commercial/export/export-entry/show/" + id)
                     .then((response) => {
-                        console.log(response.data);
-                        this.viewData = response.data;
-                        this.viewModal = true;
+                        var file_id = response.data.file_id;
+                        //if(file_id){
+                            this.viewData = response.data;
+                            this.viewModal = true;    
+                        //} else {
+                            //alert('Under construction');
+                        //}                        
                     });
             } catch (e) {
                 console.log(e);

@@ -367,56 +367,6 @@ class ReportBuilderController extends Controller
     private function pg_skill_matrix_report($fields)
     {
 
-
-        // DB::table('mbm_ie.skill_matrix_master as sm')
-        // $data['pgData'] = ProcessGrade::select('id','grade_name as name','type',
-        //                     DB::raw("
-        //                             CASE
-        //                                 WHEN type ==1 THEN 'Top'
-        //                                 ELSE 'Bottom'
-        //                             END
-        //                             as type_name"),
-        //                     )
-        //                 ->get()->toArray();
-        // $data['lines'] = Line::select('hr_line_id','hr_line_name as name')
-        //             ->where('opr_id',2)
-        //             ->whereIn('hr_line_unit_id', $fields['unit'])->orderBy('hr_line_id','asc')->get()->toArray();
-        // $binfo = DB::table('hr_as_basic_info')
-        //         ->where('as_status', 1)
-        //         ->whereIn('as_unit_id', $fields['unit'])->get()->toArray();
-        // $associate_id = collect($binfo)->pluck('associate_id')->toArray();
-        // $temp_id = collect($binfo)->pluck('temp_id')->toArray();
-
-        // $smmData = DB::table('mbm_ie.skill_matrix_master as sm')
-        //            ->whereIn('sm.unit_id', $fields['unit'])
-        //            ->where('pg_id' , '>', 0)
-        //            ->where('line_id' , '>', 0);
-        // $associateinfo  = $smmData->whereIn('employee_id', $associate_id)->get()->toArray();
-        // $tempinfo  = $smmData->whereIn('temp_id', $temp_id)->get()->toArray();
-
-        // $smmDatas = collect(array_merge($associateinfo, $tempinfo))->unique('id')->values()->toArray();
-
-        // $TotalPG = 0;
-        // foreach ($data['pgData'] as $key => $value) {
-        //     $TotalLPG = 0;
-        //     $TotalAvailQty = 0;
-        //     foreach ($data['lines'] as $key1 => $value1) {
-        //         $qtys = collect($smmDatas)->where('pg_id',$value['id'])->where('line_id',$value1['hr_line_id'])->count('id');
-        //         $data['lines'][$key1]['lineQty'] = $qtys;
-        //         $TotalPG += $qtys;
-        //         $TotalLPG += $qtys;
-        //     }
-        //     $data['pgData'][$key]['lineData'] = $data['lines'];
-        //     $data['pgData'][$key]['totalLineQty'] = $TotalLPG;
-        //     $data['pgData'][$key]['availQty'] = $TotalAvailQty;
-        //     $data['pgData'][$key]['shoratgeQty'] = $TotalAvailQty - $TotalLPG;
-        // }
-        // $data['TotalPG'] = $TotalPG;
-
-        // Step 1: Combine the queries for `pgData`, `lines`, and `hr_as_basic_info`
-
-
-
         $data['pgData'] = ProcessGrade::select('id','grade_name as name','type',
         DB::raw("
             CASE
@@ -762,12 +712,62 @@ class ReportBuilderController extends Controller
                 return $q;
             })->values();
 
+            // $line_target_data = $line_target_data->map(function ($a) {
+            //     return $a->map(function ($b) {
+            //         return $b->map(function ($c) use ($b) {
+            //             $c['profit_loss_bg'] = floatval($c['out_d_p_prod_qty'] == null || $c['out_d_p_prod_qty'] == '' ? 0 : $c['out_d_p_prod_qty']) * ($c['cm'] == null || $c['cm'] == '' ? 0 : floatval($c['cm'])) - floatval($c['line_cost_as_per_cpm']) < 0.0 ? '#ef4f4f' : '#c9f0da';
+            //             $orderdata = collect($b)->sortBy('out_d_p_prod_qty')->toArray();
+            //             $total_man_hrs  = $orderdata[0]['total_man_hrs'];
+            //             $total_out_d_p_prod_qty = $b->sum('out_d_p_prod_qty');
+
+            //             if($total_out_d_p_prod_qty > 0){
+            //                 $singlItems = $total_man_hrs/ $total_out_d_p_prod_qty;
+            //             }else{
+            //                 $singlItems = 0;
+            //             }
+            //             $timeCal = 0;
+            //             $totalItels = (count($orderdata)-1);
+            //             foreach ($orderdata as $name => $value) {
+            //                 if($totalItels == $name){
+            //                     $orderdata[$name]['man_hrs'] = $total_man_hrs-$timeCal;
+            //                 }else{
+            //                     $man_hrs = intval($singlItems * $value['out_d_p_prod_qty']);
+            //                     $timeCal += $man_hrs;
+            //                     $orderdata[$name]['man_hrs'] = $man_hrs;
+            //                 }
+            //             }
+            //             // array_merge_recursive($orderdata);
+            //            $c['single_item_man_hrs'] = collect($orderdata)->where('po_id',$c['po_id'])->first()['man_hrs'] ?? 0;
+            //             return $c;
+            //         });
+            //     });
+            // });
             $line_target_data = $line_target_data->map(function ($s) {
                 return $s->map(function ($a) {
                     return $a->map(function ($b) {
-                        return $b->map(function ($c) {
+                        return $b->map(function ($c) use($b) {
                             $c['profit_loss_bg'] = floatval($c['out_d_p_prod_qty'] == null || $c['out_d_p_prod_qty'] == '' ? 0 : $c['out_d_p_prod_qty']) * ($c['cm'] == null || $c['cm'] == '' ? 0 : floatval($c['cm'])) - floatval($c['line_cost_as_per_cpm']) < 0.0 ? '#ef4f4f' : '#c9f0da';
-
+                            $orderdata = collect($b)->sortBy('out_d_p_prod_qty')->toArray();
+                            $total_man_hrs  = $orderdata[0]['total_man_hrs'];
+                            $total_out_d_p_prod_qty = $b->sum('out_d_p_prod_qty');
+                            if($total_out_d_p_prod_qty > 0){
+                                $singlItems = $total_man_hrs/ $total_out_d_p_prod_qty;
+                            }else{
+                                $singlItems = 0;
+                            }
+                            $timeCal = 0;
+                            $totalItels = (count($orderdata)-1);
+                            foreach ($orderdata as $name => $value) {
+                                if($totalItels == $name){
+                                    $orderdata[$name]['man_hrs'] = $total_man_hrs-$timeCal;
+                                }else{
+                                    $man_hrs = intval($singlItems * $value['out_d_p_prod_qty']);
+                                    $timeCal += $man_hrs;
+                                    $orderdata[$name]['man_hrs'] = $man_hrs;
+                                }
+                            }
+                            $c['single_item_man_hrs'] = collect($orderdata)->where('po_id',$c['po_id'])->first()['man_hrs'] ?? 0;
+                            // dd($orderdata);
                             return $c;
                         });
                     });

@@ -230,6 +230,8 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::get('laysheet-change-status/{id}/{status}','LaysheetController@changeStatus');
     Route::post('order-color-issued-rolls','LaysheetController@order_color_issued_rolls');
     Route::get('laysheet-panel-replacement/{id}','LaysheetController@panelReplacementSheet');
+    Route::get('laysheet-part-replacement/{id}','LaysheetController@partReplacement');
+    Route::post('update-laysheet-part-replacement-data','LaysheetController@updatePartReplacementData');
 
     Route::get('cut-cad-marker-requisition','CutCadMarkerRequisitionController@index');
     Route::get('cut-cad-marker-requisition-data','CutCadMarkerRequisitionController@dataTable');

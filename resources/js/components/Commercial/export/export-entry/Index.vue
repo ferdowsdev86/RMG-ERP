@@ -75,7 +75,7 @@
                                                         </template>
 
                                                         <template v-else-if="column.type === 'action'">
-                                                            <div class="btn-group">
+                                                            <div class="btn-group" v-if="row.file_id">
                                                                 <a type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" title="Action" @click.prevent="closeAction">
                                                                     <i class="las la-cog icon-action action-icon-group"></i>
                                                                 </a>
@@ -163,6 +163,9 @@
                                                                     </a>
                                                                 </div>
                                                             </div>
+                                                            <a v-else class="btn btn-sm btn-primary" @click="viewItem(row.id)">
+                                                                <i class="fa fa-eye"></i>
+                                                            </a>
                                                             <!-- </center> -->
                                                         </template>
                                                         <template v-else-if="column.type === 'custom-html'">
@@ -3586,7 +3589,7 @@ export default {
                 bank: data.bank_name,
                 buyer_bank: data.buyer_bank_name,
                 country_id: data.country_id,
-                elc_id: data.cm_sales_contract_id,
+                elc_id: data.cm_sales_contract_id || data.elc_id,
                 elc_no: data.elc_no,
                 elc_date: data.elc_date,
                 contract_pi_id: data.contract_pi_id,
@@ -3828,6 +3831,7 @@ export default {
                 axios
                     .get("/commercial/export/export-entry/show/" + id)
                     .then((response) => {
+                        console.log(response.data);
                         this.viewData = response.data;
                         this.viewModal = true;
                     });

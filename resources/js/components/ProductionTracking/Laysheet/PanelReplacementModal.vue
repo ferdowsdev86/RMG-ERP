@@ -13,8 +13,12 @@
                             <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
                                 LS-{{ item.id }} Laysheet Cut Plan Replacement Serial Sheet</h5>
                         </div>
-                        <div class="col-md-4 text-right"
-                            style="display: flex;justify-content: end;align-items: center;">
+                        <div class="col-md-4 text-right" style="display: flex;justify-content: end;align-items: center;">
+
+                            <button type="button" class="btn btn-sm btn-info hidden-print" @click="part_replacement = !part_replacement"
+                                style="font-size: 14px;margin-left: 10px;margin-right: 10px;">
+                                {{ part_replacement ? 'Hide Replacement Details' : 'Show Replacement Details' }}
+                            </button>
 
                             <button type="button" class="btn btn-sm btn-warning hidden-print" @click="printReport()"
                                 data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"
@@ -118,38 +122,87 @@
                                     </tbody>
                                 </table>
                                 <br>
-                                <table class="table table-bordered table-sm" id="cut-table" border="1" style="width: 100%;">
-                                    <thead>
-                                        <tr>
-                                            <th colspan="4" style="text-align: center;"><b>Size</b></th>
-                                            <th colspan="2" v-for="(size,i) in viewData.sizes" :key="i" style="text-align: center;"><b>{{ size }}</b></th>
-                                        </tr>
-                                        <tr>
-                                            <th style="text-align: center;text-transform: uppercase;"><b>Roll No</b></th>
-                                            <th style="text-align: center;text-transform: uppercase;"><b>Shade</b></th>
-                                            <th style="text-align: center;text-transform: uppercase;"><b>No Of Lay</b></th>
-                                            <th style="text-align: center;text-transform: uppercase;"><b>Total PCS</b></th>
-                                            <template v-for="(size,i) in viewData.sizes">
-                                                <th :key="i+'_start'" style="text-align: center;text-transform: uppercase;"><b>Start</b></th>
-                                                <th :key="i+'_end'" style="text-align: center;text-transform: uppercase;"><b>End</b></th>
-                                            </template>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <template v-for="(roll,i) in viewData.roll_size">
-                                            <tr :key="i">
-                                                <td style="text-align: center;">{{ roll.roll_no }}</td>
-                                                <td style="text-align: center;">{{ roll.shade }}</td>
-                                                <td style="text-align: center;">{{ roll.lay }}</td>
-                                                <td style="text-align: center;">{{ roll.pcs }}</td>
-                                                <template v-for="(size,j) in roll.sizes">
-                                                    <td style="text-align: center;" :key="i+'_start_'+j">{{ size.start }}</td>
-                                                    <td style="text-align: center;" :key="i+'_end_'+j">{{ size.end }}</td>
+                                <template v-if="part_replacement">
+                                    <table class="table table-bordered table-sm" id="cut-table" border="1" style="width: 100%;">
+                                        <thead>
+                                            <tr>
+                                                <th colspan="10" style="text-align: center;">Size</th>
+                                                <th colspan="2" v-for="(size,i) in viewData.sizes" :key="i" style="text-align: center;">{{ size }}</th>
+                                            </tr>
+                                            <tr>
+                                                <th style="text-align: center;text-transform: uppercase;">Roll No</th>
+                                                <th style="text-align: center;text-transform: uppercase;">Shade</th>
+                                                <th style="text-align: center;text-transform: uppercase;">Shrinkage</th>
+                                                <th style="text-align: center;text-transform: uppercase;">Used Qty</th>
+                                                <th style="text-align: center;text-transform: uppercase;">End Bit</th>
+                                                <th style="text-align: center;text-transform: uppercase;">Part</th>
+                                                <th style="text-align: center;text-transform: uppercase;">Replaced Roll</th>
+                                                <th style="text-align: center;text-transform: uppercase;">Replaced Qty</th>
+                                                <th style="text-align: center;text-transform: uppercase;">No Of Lay</th>
+                                                <th style="text-align: center;text-transform: uppercase;">Total PCS </th>
+                                                <template v-for="(size,i) in viewData.sizes">
+                                                    <th :key="i+'_start'" style="text-align: center;text-transform: uppercase;">Start</th>
+                                                    <th :key="i+'_end'" style="text-align: center;text-transform: uppercase;">End</th>
                                                 </template>
                                             </tr>
-                                        </template>
-                                    </tbody>
-                                </table>
+                                        </thead>
+                                        <tbody>
+                                            <template v-for="(roll,i) in viewData.roll_size">
+                                                <tr :key="i">
+                                                    <td style="text-align: center;">{{ roll.roll_no }}</td>
+                                                    <td style="text-align: center;">{{ roll.shade }}</td>
+                                                    <td style="text-align: center;">{{ roll.shrinkage }}</td>
+                                                    <td style="text-align: center;">{{ roll.used_qty }}</td>
+                                                    <td style="text-align: center;">{{ roll.stock_qty }}</td>
+                                                    <td style="text-align: center;">{{ roll.part }}</td>
+                                                    <td style="text-align: center;">{{ roll.extra_roll_no }} {{ parseFloat(roll.extra_roll_qty) > 0 ? '('+roll.extra_roll_qty+' Yds)' : null }}</td>
+                                                    <td style="text-align: center;">{{ roll.replaced_qty }}</td>
+                                                    <td style="text-align: center;">{{ roll.lay }}</td>
+                                                    <td style="text-align: center;">{{ roll.pcs }}</td>
+                                                    <template v-for="(size,j) in roll.sizes">
+                                                        <td style="text-align: center;" :key="i+'_start_'+j" :style="size.flag ? 'background:#f7c6c5;' : ''">{{ size.start }}</td>
+                                                        <td style="text-align: center;" :key="i+'_end_'+j" :style="size.flag ? 'background:#f7c6c5;' : ''">{{ size.end }}</td>
+                                                    </template>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </template>
+                                <template v-else>
+                                    <table class="table table-bordered table-sm" id="cut-table" border="1" style="width: 100%;">
+                                        <thead>
+                                            <tr>
+                                                <th colspan="4" style="text-align: center;">Size</th>
+                                                <th colspan="2" v-for="(size,i) in viewData.sizes" :key="i" style="text-align: center;">{{ size }}</th>
+                                            </tr>
+                                            <tr>
+                                                <th style="text-align: center;text-transform: uppercase;">Roll No</th>
+                                                <th style="text-align: center;text-transform: uppercase;">Shade</th>
+                                                <th style="text-align: center;text-transform: uppercase;">No Of Lay</th>
+                                                <th style="text-align: center;text-transform: uppercase;">Total PCS</th>
+                                                <template v-for="(size,i) in viewData.sizes">
+                                                    <th :key="i+'_start'" style="text-align: center;text-transform: uppercase;">Start</th>
+                                                    <th :key="i+'_end'" style="text-align: center;text-transform: uppercase;">End</th>
+                                                </template>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template v-for="(roll,i) in viewData.roll_size">
+                                                <tr :key="i">
+                                                    <td style="text-align: center;">{{ roll.roll_no }}</td>
+                                                    <td style="text-align: center;">{{ roll.shade }}</td>
+                                                    <td style="text-align: center;">{{ roll.lay }}</td>
+                                                    <td style="text-align: center;">{{ roll.pcs }}</td>
+                                                    <template v-for="(size,j) in roll.sizes">
+                                                        <td style="text-align: center;" :key="i+'_start_'+j">{{ size.start }}</td>
+                                                        <td style="text-align: center;" :key="i+'_end_'+j">{{ size.end }}</td>
+                                                    </template>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </template>
+
                             </div>
                         </div>
                     </div>
@@ -167,6 +220,7 @@ export default {
     data(){
         return {
             loading:false,
+            part_replacement:false,
             viewData:{},
         }
     },

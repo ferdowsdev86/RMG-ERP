@@ -169,7 +169,7 @@
                                                             {{ row.subject.currency_data.currency_symbol+' '+new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.subject.amount) }}
                                                         </template>
                                                         <template v-else-if="column.key === 'sent_by'">
-                                                            <span v-html="`${row.subject.author.name}<br>(${row.subject.author.associate_id})`"></span>
+                                                            <span v-if="row.subject.author !== null" v-html="`${row.subject.author.name}<br>(${row.subject.author.associate_id})`"></span>
                                                         </template>
                                                         <template v-else-if="column.key === 'sent_date'">
                                                             {{ dateFormat(row.subject.bill_of_date) }}

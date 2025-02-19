@@ -40,7 +40,7 @@
                         <h4 class="text-center">BTB Certificate Report</h4>
                         <hr />
                         <div class="report-gsp-fixed" id="printArea" :style="`background: url('http://localhost:8000/assets/letterheads/${data.unit.hr_unit_short_name.toLowerCase()}-letterhead.svg') repeat-y center top; width: 210mm; margin: 0 auto; border: 1px solid #efefef; padding-left: 5mm; padding-right: 5mm;`">
-                            <div class="col" v-if="data.sales_contract[0].lc_open_bank_id==37" style="min-height: 297mm; max-height: 297mm; padding-top: 0px; padding-bottom: 0px;">
+                            <div class="col" v-if="data.sales_contract[0].lc_open_bank_id==37" style="min-height: 298mm; max-height: 298mm; padding-top: 0px; padding-bottom: 0px;">
                                 <div class="row fixed-a4-height">
                                     <div class="col">
                                         <br>
@@ -185,7 +185,7 @@
                                 </div>
                                 
                             </div>
-                            <div class="col" v-else-if="data.sales_contract[0].lc_open_bank_id==41" style="min-height: 297mm; max-height: 297mm; padding-top: 0px; padding-bottom: 0px;">
+                            <div class="col" v-else-if="data.sales_contract[0].lc_open_bank_id==41" style="min-height: 298mm; max-height: 298mm; padding-top: 0px; padding-bottom: 0px;">
                                 <div class="row fixed-a4-height">
                                     <div class="col">
                                         <br>
@@ -352,7 +352,7 @@
                                 </div>
                                 
                             </div>
-                            <div class="col" v-else style="min-height: 297mm; max-height: 297mm; padding-top: 0px; padding-bottom: 0px;">
+                            <div class="col" v-else style="min-height: 298mm; max-height: 298mm; padding-top: 0px; padding-bottom: 0px;">
                                 <div class="row">
                                     <div class="col">
                                         <div
@@ -578,7 +578,7 @@
                                     </div>
                                 </div> -->
                             </div>
-                            <div class="col" style="page-break-before: always; border-top: 1px solid #efefef; min-height: 297mm; max-height: 297mm; padding-top: 0px; padding-bottom: 0px;">
+                            <div class="col" style="page-break-before: always; border-top: 1px solid #efefef; min-height: 296mm; max-height: 296mm; padding-top: 0px; padding-bottom: 0px;">
                                 <div class="row">
                                     <div class="col">
                                         <div
@@ -667,7 +667,7 @@
                                     </div>
                                 </div> -->
                             </div>
-                            <div class="col" style="page-break-before: always; border-top: 1px solid #efefef; min-height: 297mm; max-height: 297mm; padding-top: 0px; padding-bottom: 0px;">
+                            <div class="col" style="page-break-before: always; border-top: 1px solid #efefef; min-height: 295mm; max-height: 295mm; padding-top: 0px; padding-bottom: 0px;">
                                 <div class="row">
                                     <div class="col">
                                         <div
@@ -850,29 +850,54 @@ export default {
             return false;
         },
 
+        // printBtbCirtificate() {
+        //     var base_url = window.location.origin;
+        //     let unitSpecificLetterheadCss = `${base_url}/assets/css/print/commercial/btb-cirtificate-report-${this.data.unit.hr_unit_short_name.toLowerCase()}.css`;
+        //     var print = new SimplePrint({
+        //         styles: [
+        //             base_url + "/assets/css/bootstrap-5-2-0.css",
+        //             // base_url +
+        //             //     "/assets/css/print/commercial/btb-cirtificate-report.css",
+        //             unitSpecificLetterheadCss,
+        //         ],
+        //     });
+
+        //     print.render(document.getElementById("printArea"));
+        // },
         printBtbCirtificate() {
             var base_url = window.location.origin;
             let unitSpecificLetterheadCss = `${base_url}/assets/css/print/commercial/btb-cirtificate-report-${this.data.unit.hr_unit_short_name.toLowerCase()}.css`;
+
+            // Store the original title
+            const originalTitle = document.title;
+
+            // Set new title for printing
+            document.title = `btb-certificate-${this.data.file.file_no}-${this.data.sales_contract[0].b_shortname}-${this.data.sales_contract[0].short_code}-${this.date.getFullYear()}`;
+
             var print = new SimplePrint({
                 styles: [
                     base_url + "/assets/css/bootstrap-5-2-0.css",
-                    // base_url +
-                    //     "/assets/css/print/commercial/btb-cirtificate-report.css",
                     unitSpecificLetterheadCss,
                 ],
             });
 
             print.render(document.getElementById("printArea"));
+
+            // Restore original title after a short delay
+            setTimeout(() => {
+                document.title = originalTitle;
+            }, 1000);
         },
+
         downloadBtbCertificateDoc() {
             var base_url = window.location.origin;
-            let unitSpecificLetterheadCss = `${base_url}/assets/css/print/commercial/btb-cirtificate-report-${this.data.unit.hr_unit_short_name.toLowerCase()}-word.css`;
+            // let unitSpecificLetterheadCss = `${base_url}/assets/css/print/commercial/btb-cirtificate-report-${this.data.unit.hr_unit_short_name.toLowerCase()}-word.css`;
 
             let printAreaContent = document.getElementById("firstPageOnly").innerHTML;
 
             axios.post(base_url + "/generate-docx", {
                 html: printAreaContent,
-                css: unitSpecificLetterheadCss,
+                filename: `btb-certificate-${this.data.file.file_no}-${this.data.sales_contract[0].b_shortname}-${this.data.sales_contract[0].short_code}-${this.date.getFullYear()}`,
             })  // Expecting file in response
             .then(response => {
                 window.open(response.data, '_blank');

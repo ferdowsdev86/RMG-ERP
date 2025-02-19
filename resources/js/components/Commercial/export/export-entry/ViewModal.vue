@@ -29,7 +29,7 @@
                                     <input type="radio" id="view_type_1" :checked="parseInt(view_type) === 1 ? true : false" v-model="view_type" value="1"> CM
                                     <input type="radio" id="view_type_2" :checked="parseInt(view_type) === 2 ? true : false" v-model="view_type" value="2"> FOB
                                 </div>
-                                <div class="form-group text-left" style="width:250px;margin-right:10px;"  v-if="[1,2].includes(parseInt(item.lsa_status))">
+                                <div class="form-group text-left" style="width:250px;margin-right:10px;"  v-if="[1,2].includes(parseInt(item.lsa_status)) && item.file_id">
                                     <input type="checkbox" @click="customText = !customText">
                                     <label>Show First Sale Invoice</label><br>
                                     <template v-if="!apparel_invoice">
@@ -38,8 +38,8 @@
                                     </template>
 
                                 </div>
-                                <button v-if="!editBtn" type="button" class="btn btn-sm btn-outline-success mr-3" @click="editBtn = !editBtn"><i class="fa fa-edit"></i></button>
-                                <button v-if="[1,2].includes(parseInt(item.lsa_status))"
+                                <button v-if="!editBtn && item.file_id" type="button" class="btn btn-sm btn-outline-success mr-3" @click="editBtn = !editBtn"><i class="fa fa-edit"></i></button>
+                                <button v-if="[1,2].includes(parseInt(item.lsa_status)) && item.file_id"
                                     type="button"
                                     class="btn btn-sm btn-info hidden-print"
                                     @click="apparelStatus()"
@@ -125,17 +125,20 @@
                                     <a href="javascript:void(0)" class="ml-2 btn btn-sm btn-danger hidden-print" @click="pdfDownloadReport()" ><i class="las la-file-pdf"></i></a>
                                     <a href="javascript:void(0)" class="ml-2 btn btn-sm btn-outline-info hidden-print" @click="pdfDownloadReport(true)" ><i class="las la-file-pdf"></i></a>
                                 </template> -->
-                               <a v-else :href="`/commercial/export/export-entry/download-invoice/${item.id}/excel?view_type=${view_type}`"
-                                    target="_blank"
-                                    class="btn btn-sm btn-info hidden-print"
-                                    data-toggle="tooltip"
-                                    data-placement="top"
-                                    title=""
-                                    data-original-title="Excel Download"
-                                    style="font-size: 14px"
-                                >
-                                    <i class="fa fa-file-excel-o"></i>
-                                </a>
+                                <template v-else>
+                                    <a v-if="item.file_id" :href="`/commercial/export/export-entry/download-invoice/${item.id}/excel?view_type=${view_type}`"
+                                        target="_blank"
+                                        class="btn btn-sm btn-info hidden-print"
+                                        data-toggle="tooltip"
+                                        data-placement="top"
+                                        title=""
+                                        data-original-title="Excel Download"
+                                        style="font-size: 14px"
+                                    >
+                                        <i class="fa fa-file-excel-o"></i>
+                                    </a>     
+                                </template>
+                               
                                 <!-- <a :href="`/commercial/export/export-entry/download-invoice/${item.id}/pdf`"
                                     target="_blank"
                                     class="btn btn-sm btn-danger hidden-print"
@@ -210,7 +213,7 @@
                                             <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>: </b>{{ item.elc_no }}</td>
                                             <td style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>Date: </b>{{ item.elc_date }}</td>
                                         </tr>
-                                        <tr>
+                                        <tr v-if="item.file_id">
                                             <td style="text-align:left;border-left:0px;border-left:0px;border-right:0px;padding: 0 5px;border-bottom: 0;"><b>Exp No.</b></td>
                                             <td style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;border-bottom: 0;"><b>: </b> {{ item.exp_no }}</td>
                                             <td style="text-align:left;border-left:0px;padding: 0 5px;border-bottom: 0;"><b>Date: </b>{{ item.exp_date }}</td>
@@ -454,13 +457,13 @@
                                         <td style="text-align:right;border-top:0px;border-left:0px;padding: 0 5px;border-right:0px;"><b>DATE:</b></td>
                                         <td style="text-align:right;border-top:0px;border-left:0px;padding: 0 5px;">{{ item.invoice_date }}</td>
                                     </tr>
-                                    <tr>
+                                    <tr v-if="item.file_id">
                                         <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>{{ parseInt(item.lc_type) === 2 ? 'L/C NO.' : 'Contract NO.' }}</b></td>
                                         <td colspan="2" style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;white-space:nowrap;"><b>: </b>{{ item.elc_no }}</td>
                                         <td style="text-align:right;border-bottom:0px;border-left:0px;padding: 0 5px;border-right:0px;"><b>DATE: </b></td>
                                         <td style="text-align:right;border-bottom:0px;border-left:0px;padding: 0 5px;">{{ item.elc_date }}</td>
                                     </tr>
-                                    <tr>
+                                    <tr v-if="item.file_id">
                                         <td style="text-align:left;border-left:0px;border-left:0px;border-right:0px;padding: 0 5px;border-bottom: 0;"><b>EXP NO.</b></td>
                                         <td colspan="2" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;border-bottom: 0;"><b>: </b> {{ item.exp_no }}</td>
                                         <td style="text-align:right;border-left:0px;padding: 0 5px;border-bottom: 0;border-right:0px;"><b>DATE: </b></td>
@@ -716,7 +719,7 @@
                                         <td width="25%" style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>Date</b></td>
                                         <td width="25%" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.elc_date }}</b></td>
                                     </tr>
-                                    <tr>
+                                    <tr v-if="item.file_id">
                                         <td colspan="2" rowspan="6" style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;" width="50%">
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;">{{parseInt(item.country_id) === 229 ? 'For Accounts & Risk Of/Consignee:' : 'For Accounts & Risk Of:'}}</b></p>
                                             <p style="margin:0;"><b v-html="item.address"></b></p>
@@ -1040,7 +1043,7 @@
                                             <td :colspan="weightReportData.total_column+2" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.elc_date }}</b></td>
                                         </tr>
 
-                                        <tr>
+                                        <tr v-if="item.file_id">
                                             <td colspan="2" style="text-align:left;border-bottom:0px;border-right:0px;padding: 0 5px;"><b>Exp No.</b></td>
                                             <td :colspan="weightReportData.total_column+2" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.exp_no }}</b></td>
                                         </tr>
@@ -1220,7 +1223,7 @@
                                         <td width="30%" rowspan="2" style="vertical-align: top !important;padding:5px;"><b style="float: left;"> {{ parseInt(item.lc_type) === 2 ?  'L/C NO.:' : 'S/C No.:' }}  {{ item.elc_no }}</b><b style="float: right;">DATE: {{ dateFormat(item.elc_date) }}</b></td>
                                         <td width="50%" style="padding:5px;"><b style="float: left;">INV NO.: {{ item.invoice_no }}</b><b style="float:right;">DATE: {{ dateFormat(item.invoice_date) }}</b></td>
                                     </tr>
-                                    <tr>
+                                    <tr v-if="item.file_id">
                                         <td width="50%" style="padding:5px;"><b style="float: left;">EXP NO.: {{ item.exp_no }}</b><b style="float: right;">DATE: {{ dateFormat(item.exp_date) }}</b></td>
                                     </tr>
                                     <tr>
@@ -1424,7 +1427,7 @@
                                     <tr>
                                         <td colspan="4" style="text-align:center;text-transform:uppercase;padding:5px;vertical-align:middle;">TERMS OF DELIVERY AND PAYMENT: {{ item.incoterm }} {{ item.port_of_loading }}.</td>
                                     </tr>
-                                    <tr>
+                                    <tr v-if="item.file_id">
                                         <td colspan="4" style="text-align:center;text-transform:uppercase;padding:5px;">
                                            DRAWN UNDER PURCHASE {{ parseInt(item.lc_type) === 2 ?  'L/C NO.':'CONTRACT NO.' }} {{ item.elc_no }} DATE: {{ item.elc_date }}.
                                         </td>
@@ -1607,15 +1610,15 @@
                                         <td width="15%" style="text-align:right;border-top:0px;border-left:0px;border-bottom:0px;padding: 5px;vertical-align: middle;"><b>DT: {{ item.invoice_date }}</b></td>
 
                                     </tr>
-                                    <tr>
+                                    <tr v-if="item.file_id">
                                         <td colspan="3" style="text-align:left;border-top:0px;border-bottom:0px;border-left:0px;border-right:0px;border-bottom:0px;padding: 5px;vertical-align: middle;">11 <b>&nbsp;&nbsp;{{ parseInt(item.lc_type) === 2 ?  'L/C No.':'Contract No.' }}: {{ item.elc_no }}</b></td>
                                         <td style="text-align:right;border-top:0px;border-bottom:0px;border-left:0px;border-bottom:0px;padding: 5px;vertical-align: middle;"><b>DT: {{ item.elc_date }}</b></td>
                                     </tr>
-                                    <tr>
+                                    <tr v-if="item.file_id">
                                         <td colspan="3" style="text-align:left;border-top:0px;border-left:0px;border-left:0px;border-right:0px;padding: 5px;vertical-align: middle;">12 <b>&nbsp;&nbsp;Exp No.: {{ item.exp_no }}</b></td>
                                         <td style="text-align:right;border-top:0px;border-left:0px;padding: 5px;vertical-align: middle;"><b>DT: {{ item.exp_date }}</b></td>
                                     </tr>
-                                    <tr>
+                                    <tr v-if="item.file_id">
                                         <td colspan="4" style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                             <p style="margin:0;margin-bottom:2px;">02 <b style="margin:0;">&nbsp;&nbsp;FOR ACCOUNT &amp; RISK OF:</b></p>
                                             <div v-html="item.address"></div>
@@ -1774,7 +1777,7 @@
                                             </p>
                                         </td>
                                         <td style="padding: 5px 0;" width="50%">
-                                            <table class="table table-borderless" width="100%" style="margin:0px;">
+                                            <table v-if="item.file_id" class="table table-borderless" width="100%" style="margin:0px;">
                                                 <tbody>
                                                     <tr>
                                                         <td width="23%" style="text-align:left;border-top:0px;border-left:0px;border-right:0px;padding: 0px 5px 5px 5px;"><b>Invoice No.</b></td>
@@ -1798,7 +1801,7 @@
                                             </table>
                                         </td>
                                     </tr>
-                                    <tr>
+                                    <tr v-if="item.file_id">
                                         <td style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%">
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Negotiating Bank:</b></p>
                                             <p style="margin:0;">
@@ -1818,7 +1821,7 @@
                                         </td>
                                     </tr>
                                     <template v-if="!item.delivery_address && item.notify_party_contacts.length === 0">
-                                        <tr>
+                                        <tr v-if="item.file_id">
                                             <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                 <p style="margin:0;margin-bottom:2px;">
                                                     <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-if="parseInt(item.mr_buyer_b_id) === 47 || parseInt(item.mr_buyer_b_id) === 56">Applicant:</b>
@@ -1845,7 +1848,7 @@
                                     </template>
                                     <template v-else>
                                         <template v-if="item.delivery_address && item.notify_party_contacts.length > 0">
-                                            <tr>
+                                            <tr v-if="item.file_id">
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                     <p style="margin:0;margin-bottom:2px;">
                                                         <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-if="parseInt(item.mr_buyer_b_id) === 47">Applicant:</b>
@@ -1889,7 +1892,7 @@
                                         </template>
 
                                         <template v-if="item.delivery_address && item.notify_party_contacts.length === 0">
-                                            <tr>
+                                            <tr v-if="item.file_id">
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                     <p style="margin:0;margin-bottom:2px;">
                                                         <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-if="parseInt(item.mr_buyer_b_id) === 47">Applicant:</b>
@@ -1925,7 +1928,7 @@
                                         </template>
 
                                         <template v-if="!item.delivery_address && item.notify_party_contacts.length > 0">
-                                            <tr>
+                                            <tr v-if="item.file_id">
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                     <p style="margin:0;margin-bottom:2px;">
                                                         <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-if="parseInt(item.mr_buyer_b_id) === 47">Applicant:</b>
@@ -1970,13 +1973,13 @@
                                     <tr v-if="parseInt(item.mr_buyer_b_id) === 121">
                                         <td width="100%" colspan="4" style="text-align:center;border-top:0px;text-transform:uppercase;padding:5px;"><b>TERMS OF DELIVERY AND PAYMENT: 90 Days At Sight</b></td>
                                     </tr>
-                                    <tr>
+                                    <tr v-if="item.file_id">
                                         <td width="25%" :style="parseInt(item.mr_buyer_b_id) === 72 ? 'border-top:0px;' : ''" style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Country of Origin : Bangladesh</b></td>
                                         <td width="25%" :style="parseInt(item.mr_buyer_b_id) === 72 ? 'border-top:0px;' : ''" style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Port of Loading : {{ item.port_of_loading }}</b></td>
                                         <td width="25%" :style="parseInt(item.mr_buyer_b_id) === 72 ? 'border-top:0px;' : ''" style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Shipment Mode : {{ item.shipping_mode_name }}</b></td>
                                         <td width="25%" :style="parseInt(item.mr_buyer_b_id) === 72 ? 'border-top:0px;' : ''" style="text-align:left;text-transform:uppercase;padding:5px;"><b>Inco Term : {{ item.incoterm }}</b></td>
                                     </tr>
-                                    <tr>
+                                    <tr v-if="item.file_id">
                                         <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Final Destination : {{ item.destination }}</b></td>
                                         <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Port Of Discharge : {{ item.port_name }}</b></td>
                                         <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Feeder VSL : {{ item.feeder_vessel }} {{ item.feeder_voyage_no }}</b></td>
@@ -2136,7 +2139,7 @@
                                         <td style="vertical-align:middle !important;text-align:right;border-bottom:0px;border-left:0px;border-right:0px;padding: 0px 5px;"><b>Date</b></td>
                                         <td style="vertical-align:middle !important;text-align:left;border-bottom:0px;border-left:0px;padding: 0px 5px;"><b>: {{ item.elc_date }}</b></td>
                                     </tr>
-                                    <tr>
+                                    <tr v-if="item.file_id">
                                         <td style="vertical-align:middle !important;text-align:left;border-left:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>Exp No.</b></td>
                                         <td style="vertical-align:middle !important;text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>: {{ item.exp_no }}</b></td>
                                         <td style="vertical-align:middle !important;text-align:right;border-left:0px;border-right:0px;padding: 0 5px;"><b>Date</b></td>
@@ -2376,19 +2379,19 @@
                                         <td style="text-align:right;border-top:0px;border-left:0px;border-right:0px;padding: 0px 5px 5px 5px;"><b>Date</b></td>
                                         <td style="text-align:left;border-top:0px;border-left:0px;padding: 0px 5px 5px 5px;"><b>: {{ item.invoice_date }}</b></td>
                                     </tr>
-                                    <tr>
+                                    <tr v-if="item.file_id">
                                         <td style="text-align:left;border-left:0px;border-left:0px;border-right:0px;padding: 5px;white-space: nowrap;"><b>Exp No.</b></td>
                                         <td colspan="2" style="text-align:left;border-left:0px;border-right:0px;padding: 5px;white-space: nowrap;"><b>: {{ item.exp_no }}</b></td>
                                         <td style="text-align:right;border-left:0px;border-right:0px;padding: 5px;"><b>Date</b></td>
                                         <td style="text-align:left;border-left:0px;padding: 5px;"><b>: {{ item.exp_date }}</b></td>
                                     </tr>
-                                    <tr>
+                                    <tr v-if="item.file_id">
                                         <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;white-space: nowrap;"><b>{{ parseInt(item.lc_type) === 2 ?  'L/C No.':'Contract No.' }}</b></td>
                                         <td colspan="2" style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;white-space: nowrap;"><b>: {{ item.elc_no }}</b></td>
                                         <td style="text-align:right;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;"><b>Date</b></td>
                                         <td style="text-align:left;border-bottom:0px;border-left:0px;padding: 5px 5px 0px 5px;"><b>: {{ item.elc_date }}</b></td>
                                     </tr>
-                                    <tr>
+                                    <tr v-if="item.file_id">
                                         <td colspan="6" style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%">
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Negotiating Bank:</b></p>
                                             <p style="margin:0;">
@@ -2456,13 +2459,13 @@
                                         </tr>
                                     </template>
 
-                                    <tr>
+                                    <tr v-if="item.file_id">
                                         <td width="25%" colspan="3" style="text-align:left;border-top:0px;border-right:0px;text-transform:uppercase;padding:5px;"><b>Country of Origin : Bangladesh</b></td>
                                         <td width="25%" colspan="3" style="text-align:left;border-top:0px;border-right:0px;text-transform:uppercase;padding:5px;"><b>Port of Loading : {{ item.port_of_loading }}</b></td>
                                         <td colspan="2"  style="text-align:left;border-top:0px;border-right:0px;text-transform:uppercase;padding:5px;"><b>Shipment Mode : {{ item.shipping_mode_name }}</b></td>
                                         <td colspan="3" style="text-align:left;border-top:0px;text-transform:uppercase;padding:5px;"><b>Inco Term : {{ customText ? 'EXW' : item.incoterm }}</b></td>
                                     </tr>
-                                    <tr>
+                                    <tr v-if="item.file_id">
                                         <td colspan="3" style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Final Destination : {{ item.destination }}</b></td>
                                         <td colspan="3" style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Port Of Discharge : {{ item.port_name }}</b></td>
                                         <td colspan="2" style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Feeder VSL : {{ item.feeder_vessel }} {{ item.feeder_voyage_no }}</b></td>
@@ -2620,7 +2623,7 @@
                                         <td colspan="8">&nbsp;</td>
                                     </tr>
 
-                                    <tr>
+                                    <tr v-if="item.file_id">
                                         <td colspan="5">&nbsp;</td>
                                         <th colspan="3" style="text-align: left;">CONTRACT No. : {{ item.elc_no }} DATED: {{ item.elc_date }}</th>
                                     </tr>
@@ -2710,7 +2713,7 @@
                                         <td colspan="8">&nbsp;</td>
                                     </tr>
 
-                                    <tr>
+                                    <tr v-if="item.file_id">
                                         <td colspan="5">EXP NO.&nbsp;:&nbsp;{{ item.exp_no.toString() }}</td>
                                         <!-- <th colspan="2"></th> -->
                                         <td colspan="3">DATED&nbsp;:&nbsp;{{ dateFormat(item.exp_date) }}</td>
@@ -2818,18 +2821,20 @@
                                                         <td width="10%" style="text-align:right;border-top:0px;border-left:0px;border-right:0px;padding: 0px 5px 5px 5px;"><b>Date</b></td>
                                                         <td width="20%" style="text-align:left;border-top:0px;border-right:0px;border-left:0px;padding: 0px 5px 5px 5px;"><b>: {{ apparel_resource_invoice ? item.apparel_inv_date : item.invoice_date }}</b></td>
                                                     </tr>
-                                                    <tr v-if="!apparel_resource_invoice">
-                                                        <td style="text-align:left;border-left:0px;border-left:0px;border-right:0px;padding: 5px;"><b>Exp No.</b></td>
-                                                        <td style="text-align:left;border-left:0px;border-right:0px;padding: 5px;"><b>: {{ item.exp_no }}</b></td>
-                                                        <td style="text-align:right;border-left:0px;border-right:0px;padding: 5px;"><b>Date</b></td>
-                                                        <td style="text-align:left;border-right:0px;border-right:0px;border-left:0px;padding: 5px;"><b>: {{ item.exp_date }}</b></td>
-                                                    </tr>
-                                                    <tr v-if="!apparel_resource_invoice">
-                                                        <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;"><b>{{ parseInt(item.lc_type) === 2 ?  'L/C No.':'Contract No.' }}</b></td>
-                                                        <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;"><b>: {{ item.elc_no }}</b></td>
-                                                        <td style="text-align:right;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;"><b>Date</b></td>
-                                                        <td style="text-align:left;border-bottom:0px;border-right:0px;border-left:0px;padding: 5px 5px 0px 5px;"><b>: {{ parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2 ? item.contract_issue_date : item.elc_date }}</b></td>
-                                                    </tr>
+                                                    <template v-if="!apparel_resource_invoice">
+                                                        <tr v-if="item.file_id">
+                                                            <td style="text-align:left;border-left:0px;border-left:0px;border-right:0px;padding: 5px;"><b>Exp No.</b></td>
+                                                            <td style="text-align:left;border-left:0px;border-right:0px;padding: 5px;"><b>: {{ item.exp_no }}</b></td>
+                                                            <td style="text-align:right;border-left:0px;border-right:0px;padding: 5px;"><b>Date</b></td>
+                                                            <td style="text-align:left;border-right:0px;border-right:0px;border-left:0px;padding: 5px;"><b>: {{ item.exp_date }}</b></td>
+                                                        </tr>
+                                                        <tr v-if="item.file_id">
+                                                            <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;"><b>{{ parseInt(item.lc_type) === 2 ?  'L/C No.':'Contract No.' }}</b></td>
+                                                            <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;"><b>: {{ item.elc_no }}</b></td>
+                                                            <td style="text-align:right;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;"><b>Date</b></td>
+                                                            <td style="text-align:left;border-bottom:0px;border-right:0px;border-left:0px;padding: 5px 5px 0px 5px;"><b>: {{ parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2 ? item.contract_issue_date : item.elc_date }}</b></td>
+                                                        </tr>
+                                                    </template>
                                                 </tbody>
                                             </table>
                                         </td>
@@ -2996,7 +3001,7 @@
                                             </td>
                                         </tr>
                                         <template v-if="!item.delivery_address && item.notify_party_contacts.length === 0">
-                                            <tr>
+                                            <tr v-if="item.file_id">
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                     <p style="margin:0;margin-bottom:2px;">
                                                         <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2 && [30,283].includes(parseInt(item.country_id))">
@@ -3028,7 +3033,7 @@
                                             </tr>
                                         </template>
                                         <template v-if="item.delivery_address && item.notify_party_contacts.length > 0">
-                                            <tr>
+                                            <tr v-if="item.file_id">
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                     <p style="margin:0;margin-bottom:2px;">
                                                         <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2 && [30,283].includes(parseInt(item.country_id))">
@@ -3071,7 +3076,7 @@
                                             </tr>
                                         </template>
                                         <template v-if="item.delivery_address && item.notify_party_contacts.length === 0">
-                                            <tr>
+                                            <tr v-if="item.file_id">
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                     <p style="margin:0;margin-bottom:2px;">
                                                         <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2 && [30,283].includes(parseInt(item.country_id))">
@@ -3108,7 +3113,7 @@
                                             </tr>
                                         </template>
                                         <template v-if="!item.delivery_address && item.notify_party_contacts.length > 0">
-                                            <tr>
+                                            <tr v-if="item.file_id">
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                     <p style="margin:0;margin-bottom:2px;">
                                                         <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2 && [30,283].includes(parseInt(item.country_id))">
@@ -3136,7 +3141,6 @@
                                                         <b>Swift No: {{ item.lc_bank_branch_swift_code }}</b>
                                                     </p>
                                                 </td>
-
                                             </tr>
                                             <tr>
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
@@ -3149,7 +3153,7 @@
                                         </template>
                                     </template>
                                     <template v-else>
-                                        <tr>
+                                        <tr v-if="item.file_id">
                                             <td style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%" v-if="parseInt(item.mr_buyer_b_id) === 56">
                                                 <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Advising Bank:</b></p>
                                                 <p style="margin:0;">
@@ -3209,7 +3213,7 @@
                                         </template>
                                         <template v-else>
                                             <template v-if="!item.delivery_address && item.notify_party_contacts.length === 0">
-                                                <tr>
+                                                <tr v-if="item.file_id">
                                                     <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                         <p style="margin:0;margin-bottom:2px;">
                                                             <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-if="parseInt(item.mr_buyer_b_id) === 47 || parseInt(item.mr_buyer_b_id) === 56">Applicant:</b>
@@ -3273,7 +3277,7 @@
                                             </template>
                                             <template v-else>
                                                 <template v-if="item.delivery_address && item.notify_party_contacts.length > 0">
-                                                    <tr>
+                                                    <tr v-if="item.file_id">
                                                         <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                             <p style="margin:0;margin-bottom:2px;">
                                                                 <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-if="parseInt(item.mr_buyer_b_id) === 47">Applicant:</b>
@@ -3313,7 +3317,7 @@
                                                 </template>
 
                                                 <template v-if="item.delivery_address && item.notify_party_contacts.length === 0">
-                                                    <tr>
+                                                    <tr v-if="item.file_id">
                                                         <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                             <p style="margin:0;margin-bottom:2px;">
                                                                 <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-if="parseInt(item.mr_buyer_b_id) === 47">Applicant:</b>
@@ -3345,7 +3349,7 @@
                                                 </template>
 
                                                 <template v-if="!item.delivery_address && item.notify_party_contacts.length > 0">
-                                                    <tr>
+                                                    <tr v-if="item.file_id">
                                                         <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                             <p style="margin:0;margin-bottom:2px;">
                                                                 <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-if="parseInt(item.mr_buyer_b_id) === 47">Applicant:</b>
@@ -3394,13 +3398,13 @@
                                     <tr v-if="parseInt(item.mr_buyer_b_id) === 138" style="text-align: center;">
                                         <td colspan="4" style="border-top:0px;text-transform:uppercase;padding:5px;"><b>TERMS OF DELIVERY AND PAYMENT: {{ item.incoterm }} {{ item.port_of_loading }}.</b></td>
                                     </tr>
-                                    <tr>
+                                    <tr v-if="item.file_id">
                                         <td width="25%" style="text-align:left;border-top:0px;border-right:0px;text-transform:uppercase;padding:5px;"><b>Country of Origin : Bangladesh</b></td>
                                         <td width="25%" style="text-align:left;border-top:0px;border-right:0px;text-transform:uppercase;padding:5px;"><b>Port of Loading : {{ item.port_of_loading }}</b></td>
                                         <td width="25%" style="text-align:left;border-top:0px;border-right:0px;text-transform:uppercase;padding:5px;"><b>Shipment Mode : {{ item.shipping_mode_name }}</b></td>
                                         <td width="25%" style="text-align:left;border-top:0px;text-transform:uppercase;padding:5px;"><b>Inco Term : {{ item.incoterm }}</b></td>
                                     </tr>
-                                    <tr>
+                                    <tr v-if="item.file_id">
                                         <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;" v-if="parseInt(item.country_id) === 30"><b>Final Destination : ITAPEVI, {{ item.destination }}</b></td>
                                         <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;" v-else><b>Final Destination : {{ item.destination }}</b></td>
                                         <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Port Of Discharge : {{ item.port_name }}</b></td>
@@ -4038,7 +4042,7 @@
                         <!-- <span>{{item.mr_buyer_b_id}}|{{gsl_status}}</span> -->
 
                         <!-- Invoice Files -->
-                        <div class="panel w100 mt-5">
+                        <div class="panel w100 mt-5" v-if="item.file_id">
                             <table class="table table-bordered table-heading" style="width:100%;">
                             <thead>
                                 <tr>

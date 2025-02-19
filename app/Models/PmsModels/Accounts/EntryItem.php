@@ -3,6 +3,7 @@
 namespace App\Models\PmsModels\Accounts;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\BillTracking\BillReceive;
 use App\Models\Hr\Unit;
 class EntryItem extends Model
 {
@@ -32,6 +33,11 @@ class EntryItem extends Model
     public function entry()
     {
         return $this->belongsTo(Entry::class);
+    }
+
+    public function billRcv()
+    {
+        return $this->belongsTo(BillReceive::class, 'source', 'id');
     }
 
     public function unit()

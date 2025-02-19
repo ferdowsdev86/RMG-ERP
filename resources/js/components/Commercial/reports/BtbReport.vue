@@ -40,28 +40,28 @@
                         <h4 class="text-center">BTB Certificate Report</h4>
                         <hr />
                         <div class="report-gsp-fixed" id="printArea" :style="`background: url('http://localhost:8000/assets/letterheads/${data.unit.hr_unit_short_name.toLowerCase()}-letterhead.svg') repeat-y center top; width: 210mm; margin: 0 auto; border: 1px solid #efefef; padding-left: 5mm; padding-right: 5mm;`">
-                            <div class="col" v-if="data.sales_contract[0].lc_open_bank_id==37" style="min-height: 298mm; max-height: 298mm; padding-top: 0px; padding-bottom: 0px;">
-                                <div class="row fixed-a4-height">
+                            <div class="col" id="brac-bank-first-page" v-if="data.sales_contract[0].lc_open_bank_id==37" style="padding-top: 0px; padding-bottom: 0px;">
+                                <div class="row fixed-a4-height" id="firstPageOnly">
                                     <div class="col">
                                         <br>
                                         <br>
-                                        <p style="font-weight: 600;">REF NO:</p>
+                                        <p style="font-weight: 600; font-size: 12px; margin-top: 100px;">REF NO:</p>
                                         <br>
-                                        <p style="font-weight: 600;">DATE:</p>
+                                        <p style="font-weight: 600; font-size: 12px;">DATE: {{ month[date.getMonth()] }} {{ date.getDate() }}, {{ date.getFullYear() }}</p>
                                         <br>
                                         <br>
-                                        <br>
+                                        <!-- <br>
                                         <br>
                                         <br/>
-                                        <br/>
-                                        <p style="font-weight: 600 !important; text-align: center;">
+                                        <br/> -->
+                                        <p style="font-weight: 600 !important; font-size: 12px; text-align: center;">
                                             TO WHOM IT MAY CONCERN
                                         </p>
                                         <br>
                                         <br>
                                         <br>
                                         <br>
-                                        <p style="font-weight: 600;">
+                                        <p style="font-weight: 600; font-size: 12px;">
                                             THIS IS TO CERTIFY THAT WE HAVE OPENED THE FOLLOWING BACK TO BACK L/C AT THE REQUEST OF {{ data.unit.hr_unit_name }}, {{ data.unit.hr_unit_address }} AGAINST LINE OF EXPORT L/C NO: 
                                             <span v-for="(gd, gd_key) in Object.values(
                                                     data.sales_contract
@@ -116,25 +116,18 @@
                                             >
                                                 <thead>
                                                     <tr style="border-color: black;">
-                                                        <th scope="col" style="border-color: black;">LC NO</th>
-                                                        <th scope="col" style="border-color: black;">LC DATE</th>
-                                                        <th scope="col" style="border-color: black;">ITEMS</th>
-                                                        <th scope="col" style="border-color: black;">VALUE</th>                                                        
-                                                        <th scope="col" style="border-color: black;">SUPPLIER NAME</th>
+                                                        <th scope="col" style="border-color: black; font-size: 12px; padding: 3px 10px;">LC NO</th>
+                                                        <th scope="col" style="border-color: black; font-size: 12px; padding: 3px 10px;">LC DATE</th>
+                                                        <th scope="col" style="border-color: black; font-size: 12px; padding: 3px 10px;">ITEMS</th>
+                                                        <th scope="col" style="border-color: black; font-size: 12px; padding: 3px 10px;">VALUE</th>                                                        
+                                                        <th scope="col" style="border-color: black; font-size: 12px; padding: 3px 10px;">SUPPLIER NAME</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    <tr>
+                                                    <tr v-if="data.btb.length == 0">
                                                         <td
                                                             colspan="5"
-                                                            style="
-                                                                text-align: center;
-                                                            "
-                                                            v-if="
-                                                                data.btb
-                                                                    .length == 0
-                                                            "
-                                                        >
+                                                            style="text-align: center; font-size: 12px;">
                                                             No L/C Found
                                                         </td>
                                                     </tr>
@@ -144,14 +137,14 @@
                                                         ) in data.btb"
                                                         :key="index"
                                                     >
-                                                        <td>{{ btb_item.lc_number }}</td>
-                                                        <td>{{ btb_item.lc_date }}</td>
-                                                        <td>{{ btb_item.btb_item_name }}</td>
-                                                        <td>
+                                                        <td style="font-size: 12px;">{{ btb_item.lc_number }}</td>
+                                                        <td style="font-size: 12px;">{{ btb_item.lc_date }}</td>
+                                                        <td style="font-size: 12px;">{{ btb_item.btb_item_name }}</td>
+                                                        <td style="font-size: 12px;">
                                                             {{ btb_item.currency_symbol }}
                                                             {{ btb_item.total_amend_amount }}
                                                         </td>                                                        
-                                                        <td>{{ btb_item.sup_name }}</td>
+                                                        <td style="font-size: 12px;">{{ btb_item.sup_name }}</td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -160,7 +153,7 @@
                                         <br/>
                                         <br/>
                                         <br/>
-                                        <p style="font-weight: 600">
+                                        <p style="font-weight: 600; font-size: 12px;">
                                             FOR {{ data.unit.hr_unit_name }}
                                         </p>
 
@@ -173,26 +166,30 @@
                                         <br/>
                                         <br/>
 
-
-                                        <div class="d-flex justify-content-between">
-                                            <div class="p-2" style="font-weight: 600; border-top: 2px dotted;">Authorized Signature</div>
-                                            <div class="p-2" style="font-weight: 600; border-top: 2px dotted;">Authorized Signature</div>
+                                        <div>
+                                            <table style="border: none; width: 100%">
+                                                <tbody>
+                                                    <td style="width: 30%; text-align: center;">
+                                                        <div class="p-2" style="font-weight: 600; border-top: 2px dotted; font-size: 12px;">Authorized Signature</div>
+                                                    </td>
+                                                    <td style="min-width: 40%;">&nbsp;</td>
+                                                    <td style="width: 30%; text-align: center;">
+                                                        <div class="p-2" style="font-weight: 600; border-top: 2px dotted; font-size: 12px;">Authorized Signature</div>
+                                                    </td>
+                                                </tbody>
+                                            </table>
                                         </div>
-
-
-                                        
                                     </div>
                                 </div>
-                                
                             </div>
-                            <div class="col" v-else-if="data.sales_contract[0].lc_open_bank_id==41" style="min-height: 298mm; max-height: 298mm; padding-top: 0px; padding-bottom: 0px;">
-                                <div class="row fixed-a4-height">
+                            <div class="col" id="mtb-first-page" v-else-if="data.sales_contract[0].lc_open_bank_id==41" style="padding-top: 0px; padding-bottom: 0px;">
+                                <div class="row fixed-a4-height" id="firstPageOnly">
                                     <div class="col">
                                         <br>
                                         <br>
-                                        <div class="d-flex justify-content-between">
-                                            <div class="p-2" style="font-weight: 600;">REF NO:</div>
-                                            <div class="py-2" style="padding-right: 100px; font-weight: 600;">DATE:</div>
+                                        <div class="d-flex justify-content-between" style="margin-top: 100px;">
+                                            <div class="p-2" style="font-weight: 600; font-size: 12px;">REF NO:</div>
+                                            <div class="py-2" style="padding-right: 100px; font-weight: 600; font-size: 12px;">DATE: {{ month[date.getMonth()] }} {{ date.getDate() }}, {{ date.getFullYear() }}</div>
                                         </div>
                                         <br>
                                         <br>
@@ -200,14 +197,14 @@
                                         <br>
                                         <br/>
                                         <br/>
-                                        <p style="font-weight: 600 !important; text-align: center;">
-                                            <span style=" border-bottom: 2px solid black;">BACK TO BACK CERTIFICATE</span> 
+                                        <p style="font-weight: 600 !important; font-size: 12px; text-align: center;">
+                                            <span style=" border-bottom: 2px solid black; font-size: 12px;">BACK TO BACK CERTIFICATE</span> 
                                         </p>
                                         <br>
                                         <br>
                                         <br>
                                         <br>
-                                        <p style="font-weight: 600;">
+                                        <p style="font-weight: 600; font-size: 12px;">
                                             THIS IS TO CERTIFY THAT WE HAVE OPENED THE FOLLOWING BACK TO BACK L/C AT THE REQUEST OF {{ data.unit.hr_unit_name }}, {{ data.unit.hr_unit_address }} AGAINST LINE OF EXPORT L/C NO: 
                                             <span v-for="(gd, gd_key) in Object.values(
                                                     data.sales_contract
@@ -263,35 +260,29 @@
                                             >
                                                 <thead>
                                                     <tr style="border-color: black;">
-                                                        <th scope="col" style="border-color: black;">BB L/C</th>
-                                                        <th scope="col" style="border-color: black;">DATE</th>
+                                                        <th scope="col" style="border-color: black; font-size: 12px;">BB L/C</th>
+                                                        <th scope="col" style="border-color: black; font-size: 12px;">DATE</th>
 
-                                                        <th scope="col" style="border-color: black;">
+                                                        <th scope="col" style="border-color: black; font-size: 12px;">
                                                             VALUE IN 
                                                             <span v-if="data.btb.length>0">
                                                                 {{ data.btb[0].lc_currency }}
                                                                 {{ data.btb[0].currency_symbol }}
                                                             </span>
                                                         </th>
-                                                        <th scope="col" style="border-color: black;">
+                                                        <th scope="col" style="border-color: black; font-size: 12px;">
                                                             DESCRIPTION OF GOODS
                                                         </th>
-                                                        <th scope="col" style="border-color: black;">
+                                                        <th scope="col" style="border-color: black; font-size: 12px;">
                                                             NAME OF SUPPLIER
                                                         </th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    <tr>
+                                                    <tr v-if="data.btb.length == 0">
                                                         <td
                                                             colspan="5"
-                                                            style="
-                                                                text-align: center;
-                                                            "
-                                                            v-if="
-                                                                data.btb
-                                                                    .length == 0
-                                                            "
+                                                            style="text-align: center;"
                                                         >
                                                             No L/C Found
                                                         </td>
@@ -302,19 +293,19 @@
                                                         ) in data.btb"
                                                         :key="index"
                                                     >
-                                                        <td>{{ btb_item.lc_number }}</td>
-                                                        <td>{{ btb_item.lc_date }}</td>
-                                                        <td>
+                                                        <td style="font-size: 12px;">{{ btb_item.lc_number }}</td>
+                                                        <td style="font-size: 12px;">{{ btb_item.lc_date }}</td>
+                                                        <td style="font-size: 12px;">
                                                             {{ btb_item.currency_symbol }}
                                                             {{ btb_item.total_amend_amount }}
                                                         </td>
-                                                        <td>
+                                                        <td style="font-size: 12px;">
                                                             {{
                                                                 btb_item.btb_item_name
                                                             }}
                                                         </td>
                                                         
-                                                        <td>
+                                                        <td style="font-size: 12px;">
                                                             {{
                                                                 btb_item.sup_name
                                                             }}
@@ -327,7 +318,7 @@
                                         <br/>
                                         <br/>
                                         <br/>
-                                        <p style="font-weight: 600">
+                                        <p style="font-weight: 600; font-size: 12px;">
                                             (This certificate has been issued at the request of the customer for his/her/their sole use. The responsibility of the bank and its officials are limited to the contents of this certificate only. Any liability, cost and consequences, misuse therefore by anyone will be borne by the customer only, Bank will not be held liable in any way.)
                                         </p>
 
@@ -335,24 +326,29 @@
                                         <br/>
                                         <br/>
                                         <br/>
+                                        <!-- <br/>
                                         <br/>
                                         <br/>
-                                        <br/>
-                                        <br/>
+                                        <br/> -->
 
 
-                                        <div class="d-flex justify-content-between">
-                                            <div class="p-2" style="font-weight: 600; border-top: 2px dotted;">Authorized Signature</div>
-                                            <div class="p-2" style="font-weight: 600; border-top: 2px dotted;">Authorized Signature</div>
-                                        </div>
-
+                                        <table style="border: none; width: 100%">
+                                            <tbody>
+                                                <td style="width: 30%; text-align: center;">
+                                                    <div class="p-2" style="font-weight: 600; border-top: 2px dotted; font-size: 12px;">Authorized Signature</div>
+                                                </td>
+                                                <td style="min-width: 40%;">&nbsp;</td>
+                                                <td style="width: 30%; text-align: center;">
+                                                    <div class="p-2" style="font-weight: 600; border-top: 2px dotted; font-size: 12px;">Authorized Signature</div>
+                                                </td>
+                                            </tbody>
+                                        </table>
 
                                         
                                     </div>
                                 </div>
-                                
                             </div>
-                            <div class="col" v-else style="min-height: 298mm; max-height: 298mm; padding-top: 0px; padding-bottom: 0px;">
+                            <div class="col" id="others-first-page" v-else style="padding-top: 0px; padding-bottom: 0px;">
                                 <div class="row">
                                     <div class="col">
                                         <div
@@ -584,7 +580,6 @@
                                         <div
                                             style="text-align: right !important; min-height: 100px;"
                                         >
-                                            <!-- <img class="" :src="image_src" alt="Image Not Found" style="max-height: 100px;margin-right: 20px;"/> -->
                                         </div>
                                     </div>
                                 </div>
@@ -630,42 +625,6 @@
                                         <p style="font-size: 12px;" class="bt-1">(Authorized Signature)</p>
                                     </div>
                                 </div>
-                                <!-- <div class="content-footer-part">
-                                    <div
-                                        class="row bb-2"
-                                        style="font-style: italic"
-                                    >
-                                        <p>
-                                            {{ data.unit.hr_unit_name }}
-                                        </p>
-                                    </div>
-                                    <div class="row footer-address-section">
-                                        <div class="col br-2">
-                                            <p>
-                                                Factory:{{
-                                                    data.unit.hr_unit_address
-                                                }}
-                                            </p>
-                                            <p>
-                                                {{
-                                                    data.unit.hr_unit_telephone
-                                                }}
-                                            </p>
-                                            <p>Email:mbmcomm@mbmdhaka.com</p>
-                                        </div>
-                                        <div class="col">
-                                            <p>
-                                                Corporate Office: Plot: # 1358,
-                                                Road # 50 (old),9 (new)
-                                            </p>
-                                            <p>
-                                                Avenue # 11, Mirpur DOHS,Dhaka,
-                                                PABX: +8809611 411 411
-                                            </p>
-                                            <p>Email:info@mbmdhaka.com</p>
-                                        </div>
-                                    </div>
-                                </div> -->
                             </div>
                             <div class="col" style="page-break-before: always; border-top: 1px solid #efefef; min-height: 295mm; max-height: 295mm; padding-top: 0px; padding-bottom: 0px;">
                                 <div class="row">
@@ -673,7 +632,6 @@
                                         <div
                                             style="text-align: right !important; min-height: 100px;"
                                         >
-                                            <!-- <img class="" :src="image_src" alt="Image Not Found" style="max-height: 100px;margin-right: 20px;"/> -->
                                         </div>
                                     </div>
                                 </div>
@@ -721,42 +679,6 @@
                                         <p style="font-size: 12px;" class="bt-1">(Authorized Signature)</p>
                                     </div>
                                 </div>
-                                <!-- <div class="content-footer-part">
-                                    <div
-                                        class="row bb-2"
-                                        style="font-style: italic"
-                                    >
-                                        <p>
-                                            {{ data.unit.hr_unit_name }}
-                                        </p>
-                                    </div>
-                                    <div class="row footer-address-section">
-                                        <div class="col br-2">
-                                            <p>
-                                                Factory:{{
-                                                    data.unit.hr_unit_address
-                                                }}
-                                            </p>
-                                            <p>
-                                                {{
-                                                    data.unit.hr_unit_telephone
-                                                }}
-                                            </p>
-                                            <p>Email:mbmcomm@mbmdhaka.com</p>
-                                        </div>
-                                        <div class="col">
-                                            <p>
-                                                Corporate Office: Plot: # 1358,
-                                                Road # 50 (old),9 (new)
-                                            </p>
-                                            <p>
-                                                Avenue # 11, Mirpur DOHS,Dhaka,
-                                                PABX: +8809611 411 411
-                                            </p>
-                                            <p>Email:info@mbmdhaka.com</p>
-                                        </div>
-                                    </div>
-                                </div> -->
                             </div>
                         </div>
                     </div>
@@ -881,6 +803,10 @@ export default {
                 ],
             });
 
+            // let newWindow = window.open("", "_blank", "width=800,height=600");
+            //     newWindow.document.write(document.getElementById("printArea").innerHTML);
+            //     newWindow.document.close();
+
             print.render(document.getElementById("printArea"));
 
             // Restore original title after a short delay
@@ -893,18 +819,23 @@ export default {
             var base_url = window.location.origin;
             // let unitSpecificLetterheadCss = `${base_url}/assets/css/print/commercial/btb-cirtificate-report-${this.data.unit.hr_unit_short_name.toLowerCase()}-word.css`;
 
-            let printAreaContent = document.getElementById("firstPageOnly").innerHTML;
+            if (document.getElementById("firstPageOnly") != undefined) {
+                let printAreaContent = document.getElementById("firstPageOnly").innerHTML;
 
-            axios.post(base_url + "/generate-docx", {
-                html: printAreaContent,
-                filename: `btb-certificate-${this.data.file.file_no}-${this.data.sales_contract[0].b_shortname}-${this.data.sales_contract[0].short_code}-${this.date.getFullYear()}`,
-            })  // Expecting file in response
-            .then(response => {
-                window.open(response.data, '_blank');
-            })
-            .catch(error => {
-                console.error("Error generating DOCX:", error);
-            });
+                axios.post(base_url + "/generate-docx", {
+                    html: printAreaContent,
+                    filename: `btb-certificate-${this.data.file.file_no}-${this.data.sales_contract[0].b_shortname}-${this.data.sales_contract[0].short_code}-${this.date.getFullYear()}`,
+                })  // Expecting file in response
+                .then(response => {
+                    window.open(response.data, '_blank');
+                })
+                .catch(error => {
+                    console.error("Error generating DOCX:", error);
+                });
+            } else {
+                console.error("No First Page Content Mentioned on the content.");
+            }
+            
         }
 
         // downloadBtbCertificateDoc() {
@@ -1016,5 +947,11 @@ export default {
 }
 span {
     font-size: 12px;
+}
+
+#brac-bank-first-page, #mtb-first-page, #others-first-page {
+    min-height: 298mm; 
+    max-height: 298mm;
+    line-height: 15px;
 }
 </style>

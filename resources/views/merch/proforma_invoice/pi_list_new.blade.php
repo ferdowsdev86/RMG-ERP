@@ -243,10 +243,10 @@
                             dt.ajax.reload(null, false);
                         }
                     }
-                }); 
-           }   
+                });
+           }
         }
-    
+
     }
     function showOrderList(id)
     {

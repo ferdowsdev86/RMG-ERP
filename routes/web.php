@@ -6,6 +6,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Artisan;
+use App\Http\Controllers\DocxExportController;
 use App\Http\Controllers\ProductionTracking\HourlyProductionStatusController;
 /*
 |--------------------------------------------------------------------------
@@ -35,6 +36,8 @@ Route::post('upload-attachment-on-requisition', 'TestABCController@postUploadAtt
 // });
 
 Auth::routes();
+
+Route::post('/generate-docx', [DocxExportController::class, 'generateDocx']);
 
 // need to modify this routes
 // Route::get('hr/payroll/promotion-jobs', 'Hr\Recruitment\BenefitController@promotionJobs');

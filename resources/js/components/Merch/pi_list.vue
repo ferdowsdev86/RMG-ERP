@@ -9,7 +9,7 @@
         </div>
         <div v-else>
             <div class="row">
-                <div class="col-sm-12 pi-list"> 
+                <div class="col-sm-12 pi-list">
                     <DataTable
                         :dataUrl="dataUrl"
                         :columns="columns"
@@ -56,7 +56,7 @@
             </div>
             <!-- Right View Modal -->
             <div class="modal right fade" id="right_modal_item" tabindex="-1" role="dialog" aria-labelledby="right_modal_item">
-                <div class="modal-dialog modal-lg right-modal-width" role="document" > 
+                <div class="modal-dialog modal-lg right-modal-width" role="document" >
                     <div class="modal-content">
                     <div class="modal-header">
                         <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
@@ -71,7 +71,7 @@
                         <div class="modal-content-result" id="content-result"></div>
 
                     </div>
-                    
+
                     </div>
                 </div>
             </div>
@@ -453,35 +453,35 @@ export default {
             const piTypeColumn = this.columns.find(column => column.key === 'block_status');
             if (piTypeColumn) {
                 piTypeColumn.options = [
-                    {   
+                    {
                         label: "Block PI",
                         value: "Block PI"
                     },
-                    {   
+                    {
                         label: "Regular PI",
                         value: "Regular PI"
                     },
-                    {   
+                    {
                         label: "RTGS PI",
                         value: "RTGS PI"
                     },
-                    {   
+                    {
                         label: "TT PI",
                         value: "TT PI"
                     },
-                    {   
+                    {
                         label: "TT FOC PI",
                         value: "TT FOC PI"
                     },
-                    {   
+                    {
                         label: "Chemical PI",
                         value: "Chemical PI"
                     },
-                    {   
+                    {
                         label: "Machinery PI",
                         value: "Machinery PI"
                     },
-                    {   
+                    {
                         label: "Direct PI",
                         value: "Direct PI"
                     }
@@ -490,47 +490,47 @@ export default {
             const statusColumn = this.columns.find(column => column.key === 'status');
             if (statusColumn) {
                 statusColumn.options = [
-                    {   
+                    {
                         label: "Pending",
                         value: "Pending"
                     },
-                    {   
+                    {
                         label: "Approval Pending",
                         value: "Approval Pending"
                     },
-                    {   
+                    {
                         label: "Pending for Approval",
                         value: "Pending for Approval"
                     },
-                    {   
+                    {
                         label: "Approval Rejected",
                         value: "Approval Rejected"
                     },
-                    {   
+                    {
                         label: "Sent Commercial",
                         value: "Sent Commercial"
                     },
-                    {   
+                    {
                         label: "C&B Pending",
                         value: "C&B Pending"
                     },
-                    {   
+                    {
                         label: "Back C&B",
                         value: "Back C&B"
                     },
-                    {   
+                    {
                         label: "Back Commercial",
                         value: "Back Commercial"
                     },
-                    {   
+                    {
                         label: "Sent Store",
                         value: "Sent Store"
                     },
-                    {   
+                    {
                         label: "Back Store",
                         value: "Back Store"
                     },
-                    {   
+                    {
                         label: "Store Received Goods",
                         value: "Store Received Goods"
                     },
@@ -543,11 +543,14 @@ export default {
                 if (id) {
                     try {
                         const response = await fetch(`/merch/proforma_invoice/transfer-to-commercial-or-store/${id}/${pi_send}`);
-                        const responseData = await response.json(); 
+                        const responseData = await response.json();
                         if (responseData.type === 'success') {
                             $.notify(responseData.message, responseData.type);
                             $('#piSendModal').modal("hide");
-                            this.$refs.inside.refreshTable();
+                            this.$refs.inside.getListData();
+                            // this.$refs.inside.refreshTable();
+                            // this.$refs.inside.filter();
+
                         }
                     } catch (error) {
                         $.notify('Something Error! Please try again');
@@ -555,21 +558,22 @@ export default {
                     }
                 }
             }
-        
+
         },
         async deletePi() {
-            const piId = $('#pi_id').val(); 
+            const piId = $('#pi_id').val();
             if (piId) {
                 try {
                     const response = await fetch(`/merch/pi-delete/${piId}`);
-                    const responseData = await response.json(); 
+                    const responseData = await response.json();
                     if (responseData.type === 'success') {
                         $('#pi_no').text('');
                         $('#pi_id').val('');
                         $('.delete-pi-modal').modal('hide');
                     }
                     $.notify(responseData.message, responseData.type);
-                    this.$refs.inside.refreshTable();
+                    // this.$refs.inside.refreshTable();
+                    this.$refs.inside.getListData();
                 } catch (error) {
                     console.error('Error deleting PI:', error);
                 }
@@ -586,7 +590,7 @@ export default {
         async showOrderList(row, k) {
             try {
                 const response = await fetch(`/merch/proforma_invoice/show-order-list/${row.id}`);
-                const data = await response.json(); 
+                const data = await response.json();
                 let html = `
                     <table class="table table-bordered table-sm">
                         <thead>
@@ -720,7 +724,7 @@ export default {
                         icon = 'la-times-circle text-red';
                     }
                 }
-                
+
                 if (row.c_n_b_approval == '0') {
                     msg = 'C&B Pending';
                     icon = 'la-hourglass-half text-yellow';
@@ -775,7 +779,21 @@ export default {
             if(row.status == '0'){
                 ttSendStatus = 'Not Send';
             }else if(row.status == '1' || row.status == '6'){
-                ttSendStatus = 'Merch Sent to commercial';
+                   ttSendStatus = 'Merch Sent to commercial';
+                if(row.mr_cat_item_mcat_id == '1'){
+                    if(row.audit_status == '1'){
+                        ttSendStatus = 'Already Audit Approved';
+                    } else if (row.audit_status == '2'){
+                        msg = 'Audit Approval Rejected';
+                        icon = 'la-times-circle text-red';
+                    } else {
+                        msg = 'Audit Approval Pending';
+                        icon = 'la-hourglass-half text-yellow';
+                    }
+                }else{
+                    ttSendStatus = 'Already Approved';
+                    // ttSendStatus = 'Merch Sent to commercial';
+                }
             }else if(row.status == '2'){
                 ttSendStatus = 'Commercial return to merch';
             }else if(row.status == '3'){
@@ -793,7 +811,7 @@ export default {
                     </a>`;
         },
         renderPIType(row) {
-            let blockStatusName; 
+            let blockStatusName;
             switch (row.tt_foc_type) {
                 case "1":
                     blockStatusName = 'TT PI';

@@ -535,7 +535,7 @@ class ReportBuilderController extends Controller
                     'd.stl_id',
                     'a.hr_line_id',
                     'boc.agent_fob',
-                    DB::raw("CONCAT_WS('-',a.hr_line_id, d.hr_unit_id) as group_key")
+                    DB::raw("CONCAT_WS('-',a.hr_line_id, a.hr_unit_id) as group_key")
                 )
                 ->where('d.mr_operation_type_id', Line::OPR_SEWING)
                 ->where('d.prod_qty', '>', '0')
@@ -712,67 +712,90 @@ class ReportBuilderController extends Controller
                 return $q;
             })->values();
 
-            // $line_target_data = $line_target_data->map(function ($a) {
-            //     return $a->map(function ($b) {
-            //         return $b->map(function ($c) use ($b) {
-            //             $c['profit_loss_bg'] = floatval($c['out_d_p_prod_qty'] == null || $c['out_d_p_prod_qty'] == '' ? 0 : $c['out_d_p_prod_qty']) * ($c['cm'] == null || $c['cm'] == '' ? 0 : floatval($c['cm'])) - floatval($c['line_cost_as_per_cpm']) < 0.0 ? '#ef4f4f' : '#c9f0da';
-            //             $orderdata = collect($b)->sortBy('out_d_p_prod_qty')->toArray();
-            //             $total_man_hrs  = $orderdata[0]['total_man_hrs'];
-            //             $total_out_d_p_prod_qty = $b->sum('out_d_p_prod_qty');
 
-            //             if($total_out_d_p_prod_qty > 0){
-            //                 $singlItems = $total_man_hrs/ $total_out_d_p_prod_qty;
-            //             }else{
-            //                 $singlItems = 0;
-            //             }
-            //             $timeCal = 0;
-            //             $totalItels = (count($orderdata)-1);
-            //             foreach ($orderdata as $name => $value) {
-            //                 if($totalItels == $name){
-            //                     $orderdata[$name]['man_hrs'] = $total_man_hrs-$timeCal;
-            //                 }else{
-            //                     $man_hrs = intval($singlItems * $value['out_d_p_prod_qty']);
-            //                     $timeCal += $man_hrs;
-            //                     $orderdata[$name]['man_hrs'] = $man_hrs;
-            //                 }
-            //             }
-            //             // array_merge_recursive($orderdata);
-            //            $c['single_item_man_hrs'] = collect($orderdata)->where('po_id',$c['po_id'])->first()['man_hrs'] ?? 0;
-            //             return $c;
-            //         });
-            //     });
-            // });
-            $line_target_data = $line_target_data->map(function ($s) {
-                return $s->map(function ($a) {
-                    return $a->map(function ($b) {
-                        return $b->map(function ($c) use($b) {
+            $orderdata = collect($line_target_data)->toArray();
+            $arraymarageData  =    array_merge(...array_map('array_values',array_merge(...array_map('array_values',array_merge(...array_map('array_values', $orderdata))))));
+
+            $line_target_data = $line_target_data->map(function ($s) use($arraymarageData) {
+                return $s->map(function ($a) use($arraymarageData) {
+                    return $a->map(function ($b) use($arraymarageData) {
+                        return $b->map(function ($c) use($b, $arraymarageData) {
                             $c['profit_loss_bg'] = floatval($c['out_d_p_prod_qty'] == null || $c['out_d_p_prod_qty'] == '' ? 0 : $c['out_d_p_prod_qty']) * ($c['cm'] == null || $c['cm'] == '' ? 0 : floatval($c['cm'])) - floatval($c['line_cost_as_per_cpm']) < 0.0 ? '#ef4f4f' : '#c9f0da';
-                            $orderdata = collect($b)->sortBy('out_d_p_prod_qty')->toArray();
-                            $total_man_hrs  = $orderdata[0]['total_man_hrs'];
-                            $total_out_d_p_prod_qty = $b->sum('out_d_p_prod_qty');
-                            if($total_out_d_p_prod_qty > 0){
-                                $singlItems = $total_man_hrs/ $total_out_d_p_prod_qty;
-                            }else{
-                                $singlItems = 0;
-                            }
-                            $timeCal = 0;
-                            $totalItels = (count($orderdata)-1);
-                            foreach ($orderdata as $name => $value) {
-                                if($totalItels == $name){
-                                    $orderdata[$name]['man_hrs'] = $total_man_hrs-$timeCal;
+
+                            $orderdata = collect($arraymarageData)
+                            ->where('hr_line_id',$c['hr_line_id'])
+                            ->where('production_date',$c['production_date'])
+                            ->where('out_d_p_prod_qty','!=','')->sortBy('out_d_p_prod_qty')->toArray();
+                            // dd( $orderdata);
+                            $singlItems = 0;
+                            if(!empty(count($orderdata) > 0 )){
+                                $total_man_hrs  =  collect($orderdata)->first()['total_man_hrs'];
+                                $total_out_d_p_prod_qty = collect($orderdata)->sum('out_d_p_prod_qty');
+                                if($total_out_d_p_prod_qty > 0){
+                                    $singlItems = $total_man_hrs/ $total_out_d_p_prod_qty;
                                 }else{
-                                    $man_hrs = intval($singlItems * $value['out_d_p_prod_qty']);
-                                    $timeCal += $man_hrs;
-                                    $orderdata[$name]['man_hrs'] = $man_hrs;
+                                    $singlItems = 0;
                                 }
+                                $timeCal = 0;
+                                $totalItels = (count($orderdata));
+                                $sl = 1;
+                                foreach ($orderdata as $name => $value) {
+                                    if($totalItels == $sl){
+                                        $orderdata[$name]['manhrs'] = $total_man_hrs-$timeCal;
+                                        $sl += 1;
+                                    }else{
+                                        $man_hrs = intval($singlItems * $value['out_d_p_prod_qty']);
+                                        $timeCal += $man_hrs;
+                                        $orderdata[$name]['manhrs'] = $man_hrs;
+                                        $sl += 1;
+                                    }
+                                }
+
+                                $c['single_item_man_hrs'] = collect($orderdata)
+                                ->where('hr_line_id',$c['hr_line_id'])
+                                ->where('order_code',$c['order_code'])
+                                ->where('po_id',$c['po_id'])->first()['manhrs'] ?? 0;
+                            }else{
+                                $c['single_item_man_hrs'] = 0;
                             }
-                            $c['single_item_man_hrs'] = collect($orderdata)->where('po_id',$c['po_id'])->first()['man_hrs'] ?? 0;
-                            // dd($orderdata);
+
                             return $c;
                         });
                     });
                 });
             });
+
+            // $line_target_data = $line_target_data->map(function ($s) {
+            //     return $s->map(function ($a) {
+            //         return $a->map(function ($b) {
+            //             return $b->map(function ($c) use($b) {
+            //                 $c['profit_loss_bg'] = floatval($c['out_d_p_prod_qty'] == null || $c['out_d_p_prod_qty'] == '' ? 0 : $c['out_d_p_prod_qty']) * ($c['cm'] == null || $c['cm'] == '' ? 0 : floatval($c['cm'])) - floatval($c['line_cost_as_per_cpm']) < 0.0 ? '#ef4f4f' : '#c9f0da';
+            //                 $orderdata = collect($b)->sortBy('out_d_p_prod_qty')->toArray();
+            //                 $total_man_hrs  = $orderdata[0]['total_man_hrs'];
+            //                 $total_out_d_p_prod_qty = $b->sum('out_d_p_prod_qty');
+            //                 if($total_out_d_p_prod_qty > 0){
+            //                     $singlItems = $total_man_hrs/ $total_out_d_p_prod_qty;
+            //                 }else{
+            //                     $singlItems = 0;
+            //                 }
+            //                 $timeCal = 0;
+            //                 $totalItels = (count($orderdata)-1);
+            //                 foreach ($orderdata as $name => $value) {
+            //                     if($totalItels == $name){
+            //                         $orderdata[$name]['man_hrs'] = $total_man_hrs-$timeCal;
+            //                     }else{
+            //                         $man_hrs = intval($singlItems * $value['out_d_p_prod_qty']);
+            //                         $timeCal += $man_hrs;
+            //                         $orderdata[$name]['man_hrs'] = $man_hrs;
+            //                     }
+            //                 }
+            //                 $c['single_item_man_hrs'] = collect($orderdata)->where('po_id',$c['po_id'])->first()['man_hrs'] ?? 0;
+            //                 // dd($orderdata);
+            //                 return $c;
+            //             });
+            //         });
+            //     });
+            // });
             $data[$_unit]['value'] = $line_target_data;
             $data[$_unit]['unit_name'] = isset($fields['unit']) ? unit_by_id()[(int)$fields['unit']]['hr_unit_short_name'] : null;
             $data[$_unit]['production_date'] = $fields['from_date'] ?? '';

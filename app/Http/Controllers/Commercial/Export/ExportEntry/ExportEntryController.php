@@ -792,7 +792,7 @@ class ExportEntryController extends Controller
                                         "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item",
                                          "hs_code_id", "qty_changed", "cnt_name","size_list","size_group","stl_no","clr_name",
                                          "packing_data","packing_size","packing_length","lock_status","index","price_status","qty_changed","selling_fob","old_price",
-                                         "rand_code","actual_qty","actual_upx","prev_transfer_qty","transfer_qty"
+                                         "rand_code","actual_qty","actual_upx","prev_transfer_qty","transfer_qty","prev_transfer_ctn_qty","transfer_ctn_qty"
                                     ])->merge([
                                         // 'dept_no_isd' => $po['isd'],
                                         'net_net_weight' => $po['n_n_weight'],
@@ -812,7 +812,7 @@ class ExportEntryController extends Controller
                                         "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item",
                                         "hs_code_id", "qty_changed", "cnt_name",
                                         "size_list","size_group","stl_no","clr_name","packing_data","packing_size","packing_length","lock_status",
-                                        "index","price_status","qty_changed","selling_fob","old_price","rand_code","actual_qty","actual_upx","prev_transfer_qty","transfer_qty"
+                                        "index","price_status","qty_changed","selling_fob","old_price","rand_code","actual_qty","actual_upx","prev_transfer_qty","transfer_qty","prev_transfer_ctn_qty","transfer_ctn_qty"
                                     ])->merge([
                                         "export_master_id" => $export->id,
                                         'mr_purchase_order_id' => $po['po_id'],
@@ -857,7 +857,7 @@ class ExportEntryController extends Controller
                                     "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item",
                                     "hs_code_id", "qty_changed", "cnt_name",
                                     "size_list","size_group","stl_no","clr_name","packing_data","packing_size","packing_length","lock_status",
-                                    "index","price_status","qty_changed","selling_fob","old_price","rand_code","actual_qty","actual_upx","prev_transfer_qty","transfer_qty"
+                                    "index","price_status","qty_changed","selling_fob","old_price","rand_code","actual_qty","actual_upx","prev_transfer_qty","transfer_qty","prev_transfer_ctn_qty","transfer_ctn_qty"
                                 ])->merge([
                                     "export_master_id" => $export->id,
                                     'mr_purchase_order_id' => $po['po_id'],

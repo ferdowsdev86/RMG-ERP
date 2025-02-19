@@ -43,7 +43,7 @@
                                     label="label" :reduce="bs=>bs.value" :id="billStatus"></v-select>
                                 <label :for="'billStatus'">Status</label>
                             </div>
-                        </div>                        
+                        </div>
                         <div class="col-md-3 pb-0">
                             <div class="form-group m-0 has-float-label select-search-group">
                                 <input class="form-control" id="invoice_no" type="text" v-model.lazy="options.filter.invoice_no" />
@@ -169,7 +169,7 @@
                                                             {{ row.subject.currency_data.currency_symbol+' '+new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.subject.amount) }}
                                                         </template>
                                                         <template v-else-if="column.key === 'sent_by'">
-                                                            <span v-if="row.subject.author !== null" v-html="`${row.subject.author.name}<br>(${row.subject.author.associate_id})`"></span>
+                                                            <span v-html="`${row.subject?.author?.name}<br>(${row.subject?.author?.associate_id})`"></span>
                                                         </template>
                                                         <template v-else-if="column.key === 'sent_date'">
                                                             {{ dateFormat(row.subject.bill_of_date) }}
@@ -865,10 +865,10 @@ import BillCard from "./BillCard.vue";
             },
             "options.filter.bill_type_id": function () {
                 let index = this.options.columns.findIndex(item => {
-                    return item.key == 'courier'      
+                    return item.key == 'courier'
                 });
                 let sindex = this.options.columns.findIndex(item => {
-                    return item.key == 'supplier'      
+                    return item.key == 'supplier'
                 });
                 if (index != -1) {
                     if (parseInt(this.options.filter.bill_type_id) == 10) {

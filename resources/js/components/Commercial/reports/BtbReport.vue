@@ -362,51 +362,28 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="row fixed-a4-height">
+                                <div class="row fixed-a4-height" id="firstPageOnly">
                                     <div class="col">
-                                        <p style="font-weight: 600">
-                                            {{
-                                                data.file.file_no
-                                            }}
-                                            /{{
-                                                data.sales_contract[0]
-                                                    .b_shortname
-                                            }}
-                                            /{{
-                                                data.sales_contract[0]
-                                                    .short_code
-                                            }}/{{
-                                                date
-                                                    .getFullYear()
-                                                    
-                                            }}
+                                        <p style="font-weight: 600; font-size: 12px;">
+                                            {{ data.file.file_no }}/{{ data.sales_contract[0].b_shortname }}/{{ data.sales_contract[0].short_code }}/{{ date.getFullYear() }}
                                         </p>
                                         <br />
-                                        <p>
-                                            {{ month[date.getMonth()] }}
-                                            {{ date.getDate() }} ,
-                                            {{ date.getFullYear() }}
+                                        <p style="font-size: 12px;">{{ month[date.getMonth()] }} {{ date.getDate() }}, {{ date.getFullYear() }}
                                         </p>
                                         <br />
-                                        <p>The Manager,</p>
-                                        <p>
-                                            {{
-                                                data.sales_contract[0].bank_name
-                                            }}
-                                        </p>
+                                        <p style="font-size: 12px;">The Manager,</p>
+                                        <p style="font-size: 12px;">{{ data.sales_contract[0].bank_name }}</p>
 
-                                        <p v-html="data.sales_contract[0].bank_address"></p>
+                                        <p style="font-size: 12px;" v-html="data.sales_contract[0].bank_address"></p>
                                         <br />
                                         <br />
-                                        <p style="font-weight: 600 !important">
-                                            Subject: BACK TO BACK CERTIFICATE.
-                                        </p>
+                                        <p style="font-size: 12px; font-weight: 600 !important">Subject: BACK TO BACK CERTIFICATE.</p>
                                         <br />
                                         <br />
-                                        <p>Dear Sir,</p>
+                                        <p style="font-size: 12px;">Dear Sir,</p>
                                         <br />
                                         <br />
-                                        <p>
+                                        <p style="font-size: 12px;">
                                             We need a certificate on your letter
                                             head for obtaining UD Amendment from
                                             BGMEA. This certificate is against Export LC/Sales 
@@ -466,33 +443,30 @@
                                             >
                                                 <thead>
                                                     <tr style="border-color: black;">
-                                                        <th scope="col" style="border-color: black;">S.L</th>
-                                                        <th scope="col" style="border-color: black;">
+                                                        <th scope="col" style="border-color: black; font-size: 12px">S.L</th>
+                                                        <th scope="col" style="border-color: black; font-size: 12px">
                                                             BB L/C NO. &<br />Date
                                                         </th>
 
-                                                        <th scope="col" style="border-color: black;">
+                                                        <th scope="col" style="border-color: black; font-size: 12px">
                                                             Previous Value
                                                         </th>
-                                                        <th scope="col" style="border-color: black;">
+                                                        <th scope="col" style="border-color: black; font-size: 12px">
                                                             Present Value
                                                         </th>
-                                                        <th scope="col" style="border-color: black;">
+                                                        <th scope="col" style="border-color: black; font-size: 12px">
                                                             Beneficiary
                                                         </th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    <tr>
+                                                    <tr v-if="data.btb.length == 0">
                                                         <td
                                                             colspan="5"
                                                             style="
-                                                                text-align: center;
+                                                                text-align: center; font-size: 12px
                                                             "
-                                                            v-if="
-                                                                data.btb
-                                                                    .length == 0
-                                                            "
+                                                            
                                                         >
                                                             No L/C Found
                                                         </td>
@@ -503,10 +477,10 @@
                                                         ) in data.btb"
                                                         :key="index"
                                                     >
-                                                        <td>
+                                                        <td style="font-size: 12px">
                                                             {{ index + 1 }}
                                                         </td>
-                                                        <td>
+                                                        <td style="font-size: 12px">
                                                             {{
                                                                 btb_item.lc_number
                                                             }}<br />{{
@@ -514,7 +488,7 @@
                                                             }}
                                                         </td>
 
-                                                        <td>
+                                                        <td style="font-size: 12px">
                                                             {{
                                                                 btb_item.previous_value != 'NA' ? btb_item.lc_currency : ''
                                                             }}
@@ -525,7 +499,7 @@
                                                                 btb_item.previous_value
                                                             }}
                                                         </td>
-                                                        <td>
+                                                        <td style="font-size: 12px">
                                                             {{
                                                                 btb_item.lc_currency
                                                             }}
@@ -536,7 +510,7 @@
                                                                 btb_item.total_amend_amount
                                                             }}
                                                         </td>
-                                                        <td>
+                                                        <td style="font-size: 12px">
                                                             {{
                                                                 btb_item.sup_name
                                                             }}
@@ -546,15 +520,13 @@
                                             </table>
                                         </div>
                                         <br/>
-
-                                       We shall appreciate if you kindly issue the same at the earliest.
-
+                                        <p style="font-size: 12px">We shall appreciate if you kindly issue the same at the earliest.</p>
                                         <br />
                                         <br />
-                                        <p>Thanking you,</p>
+                                        <p style="font-size: 12px">Thanking you,</p>
                                         <br />
-                                        <p>Yours faithfully,</p>
-                                        <p>
+                                        <p style="font-size: 12px">Yours faithfully,</p>
+                                        <p style="font-size: 12px">
                                             For
                                             {{ data.unit.hr_unit_name }}
                                         </p>
@@ -563,9 +535,10 @@
                                         <br />
                                         <br />
 
-                                        <p class="bt-1">
+                                        <p style="font-size: 12px" class="bt-1">
                                             (Authorized Signature)
                                         </p>
+                                        <p>&nbsp;</p>
                                     </div>
                                 </div>
                                 <!-- <div class="content-footer-part">
@@ -617,55 +590,26 @@
                                 </div>
                                 <div class="row fixed-a4-height">
                                     <div class="col">
-                                        <p style="font-weight: 600">
-                                            {{
-                                                data.file.file_no
-                                            }}
-                                            /{{
-                                                data.sales_contract[0]
-                                                    .b_shortname
-                                            }}
-                                            /{{
-                                                data.sales_contract[0]
-                                                    .short_code
-                                            }}/{{
-                                                date
-                                                    .getFullYear()
-                                                    
-                                            }}
-                                        </p>
+                                        <p style="font-weight: 600; font-size: 12px;">{{ data.file.file_no }}/{{ data.sales_contract[0].b_shortname }}/{{ data.sales_contract[0].short_code }}/{{ date.getFullYear() }}</p>
                                         <br />
-                                        <p>
-                                            {{ month[date.getMonth()] }}
-                                            {{ date.getDate() }} ,
-                                            {{ date.getFullYear() }}
-                                        </p>
+                                        <p style="font-size: 12px;">{{ month[date.getMonth()] }} {{ date.getDate() }}, {{ date.getFullYear() }}</p>
                                         <br />
-                                        <p>The Manager,</p>
-                                        <p>
-                                            {{
-                                                data.sales_contract[0].bank_name
-                                            }}
-                                        </p>
+                                        <p style="font-size: 12px;">The Manager,</p>
+                                        <p style="font-size: 12px;">{{ data.sales_contract[0].bank_name }}</p>
 
-                                        <p v-html="data.sales_contract[0].bank_address"></p>
+                                        <p style="font-size: 12px;" v-html="data.sales_contract[0].bank_address"></p>
                                         <br />
                                         <br />
-                                        <p style="font-weight: 600 !important">
-                                            Subject: Certification of Photocopy documents (Sales Contract).
-                                        </p>
+                                        <p style="font-weight: 600 !important; font-size: 12px;">Subject: Certification of Photocopy documents (Sales Contract).</p>
                                         <br />
                                         <br />
-                                        <p>Dear Sir,</p>
+                                        <p style="font-size: 12px;">Dear Sir,</p>
                                         <br />
                                         <br/>
                                         
                                         <br/>
                                         <br />
-                                        <p>
-                                            Kindly certify the enclosed photocopy documents for BGMEA UD making purpose.
-                                            
-                                        </p>
+                                        <p style="font-size: 12px;">Kindly certify the enclosed photocopy documents for BGMEA UD making purpose.</p>
                                         <br/>
                                         
                                         <br/>
@@ -674,21 +618,16 @@
 
                                         <br />
                                         <br />
-                                        <p>Thanking you,</p>
+                                        <p style="font-size: 12px;">Thanking you,</p>
                                         <br />
-                                        <p>Yours faithfully,</p>
-                                        <p>
-                                            For
-                                            {{ data.unit.hr_unit_name }}
-                                        </p>
+                                        <p style="font-size: 12px;">Yours faithfully,</p>
+                                        <p style="font-size: 12px;">For {{ data.unit.hr_unit_name }}</p>
                                         <br />
                                         <br />
                                         <br />
                                         <br />
 
-                                        <p class="bt-1">
-                                            (Authorized Signature)
-                                        </p>
+                                        <p style="font-size: 12px;" class="bt-1">(Authorized Signature)</p>
                                     </div>
                                 </div>
                                 <!-- <div class="content-footer-part">
@@ -740,55 +679,28 @@
                                 </div>
                                 <div class="row fixed-a4-height">
                                     <div class="col">
-                                        <p style="font-weight: 600">
-                                            {{
-                                                data.file.file_no
-                                            }}
-                                            /{{
-                                                data.sales_contract[0]
-                                                    .b_shortname
-                                            }}
-                                            /{{
-                                                data.sales_contract[0]
-                                                    .short_code
-                                            }}/{{
-                                                date
-                                                    .getFullYear()
-                                                    
-                                            }}
+                                        <p style="font-weight: 600; font-size: 12px;">
+                                            {{ data.file.file_no }}/{{ data.sales_contract[0].b_shortname }}/{{ data.sales_contract[0].short_code }}/{{ date.getFullYear() }}
                                         </p>
                                         <br />
-                                        <p>
-                                            {{ month[date.getMonth()] }}
-                                            {{ date.getDate() }} ,
-                                            {{ date.getFullYear() }}
-                                        </p>
+                                        <p style="font-size: 12px;">{{ month[date.getMonth()] }} {{ date.getDate() }}, {{ date.getFullYear() }}</p>
                                         <br />
-                                        <p>The Manager,</p>
-                                        <p>
-                                            {{
-                                                data.sales_contract[0].bank_name
-                                            }}
-                                        </p>
+                                        <p style="font-size: 12px;">The Manager,</p>
+                                        <p style="font-size: 12px;">{{ data.sales_contract[0].bank_name }}</p>
 
-                                        <p v-html="data.sales_contract[0].bank_address"></p>
+                                        <p style="font-size: 12px;" v-html="data.sales_contract[0].bank_address"></p>
                                         <br />
                                         <br />
-                                        <p style="font-weight: 600 !important">
-                                            Subject: Certification of Photocopy documents (LC & PI).
-                                        </p>
+                                        <p style="font-weight: 600 !important;font-size: 12px;">Subject: Certification of Photocopy documents (LC & PI).</p>
                                         <br />
                                         <br />
-                                        <p>Dear Sir,</p>
+                                        <p style="font-size: 12px;">Dear Sir,</p>
                                         <br />
                                         <br/>
                                         
                                         <br/>
                                         <br />
-                                        <p>
-                                            Kindly certify the enclosed photocopy documents for BGMEA UD making purpose.
-                                            
-                                        </p>
+                                        <p style="font-size: 12px;">Kindly certify the enclosed photocopy documents for BGMEA UD making purpose.</p>
                                         <br/>
                                         
                                         <br/>
@@ -797,21 +709,16 @@
 
                                         <br />
                                         <br />
-                                        <p>Thanking you,</p>
+                                        <p style="font-size: 12px;">Thanking you,</p>
                                         <br />
-                                        <p>Yours faithfully,</p>
-                                        <p>
-                                            For
-                                            {{ data.unit.hr_unit_name }}
-                                        </p>
+                                        <p style="font-size: 12px;">Yours faithfully,</p>
+                                        <p style="font-size: 12px;">For {{ data.unit.hr_unit_name }}</p>
                                         <br />
                                         <br />
                                         <br />
                                         <br />
 
-                                        <p class="bt-1">
-                                            (Authorized Signature)
-                                        </p>
+                                        <p style="font-size: 12px;" class="bt-1">(Authorized Signature)</p>
                                     </div>
                                 </div>
                                 <!-- <div class="content-footer-part">
@@ -958,61 +865,83 @@ export default {
             print.render(document.getElementById("printArea"));
         },
         downloadBtbCertificateDoc() {
-            var bootstrap = window.location.origin + "/assets/css/bootstrap-5-2-0.css";
-            var btb_certificate_css = window.location.origin + "/assets/css/print/commercial/btb-cirtificate-report.css";
-            var css = "";
-            var btb_css = "";
+            var base_url = window.location.origin;
+            let unitSpecificLetterheadCss = `${base_url}/assets/css/print/commercial/btb-cirtificate-report-${this.data.unit.hr_unit_short_name.toLowerCase()}-word.css`;
 
-            $.ajax({
-                url: bootstrap,
-                type: "GET",
-                async: false
-            }).done(function (data) {
-                css += data;
-            })
-            $.ajax({
-                url: btb_certificate_css,
-                type: "GET",
-                async: false
-            }).done(function (data) {
-                btb_css += data;
-            })
-            var preHtml = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Export HTML To Doc</title></head><body>";
-            preHtml += '<style type="text/css">' + css + '</style>'
-            preHtml += '<style type="text/css">' + btb_css + '</style>'
-            var postHtml = "</body></html>";
-            var html = preHtml + document.getElementById("printArea").innerHTML + postHtml;
+            let printAreaContent = document.getElementById("firstPageOnly").innerHTML;
 
-            var blob = new Blob(['\ufeff', html], {
-                type: 'application/msword'
+            axios.post(base_url + "/generate-docx", {
+                html: printAreaContent,
+                css: unitSpecificLetterheadCss,
+            })  // Expecting file in response
+            .then(response => {
+                window.open(response.data, '_blank');
+            })
+            .catch(error => {
+                console.error("Error generating DOCX:", error);
             });
+        }
 
-            // Specify link url
-            var url = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(html);
+        // downloadBtbCertificateDoc() {
+        //     var bootstrap = window.location.origin + "/assets/css/bootstrap-5-2-0.css";
+        //     var btb_certificate_css = `${window.location.origin}/assets/css/print/commercial/btb-cirtificate-report-${this.data.unit.hr_unit_short_name.toLowerCase()}-word.css`;
+        //     var css = "";
+        //     var btb_css = "";
 
-            // Specify file name
-            var filename = 'btb_certificate.doc';
+        //     $.ajax({
+        //         url: bootstrap,
+        //         type: "GET",
+        //         async: false
+        //     }).done(function (data) {
+        //         css += data;
+        //     })
+        //     $.ajax({
+        //         url: btb_certificate_css,
+        //         type: "GET",
+        //         async: false
+        //     }).done(function (data) {
+        //         btb_css += data;
+        //     })
+        //     var preHtml = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Export HTML To Doc</title></head><body>";
+        //     preHtml += '<style type="text/css">' + css + '</style>'
+        //     preHtml += '<style type="text/css">' + btb_css + '</style>'
+        //     var postHtml = "</body></html>";
+        //     var html = preHtml + document.getElementById("printArea").innerHTML + postHtml;
 
-            // Create download link element
-            var downloadLink = document.createElement("a");
+        //     // let newWindow = window.open("", "_blank", "width=800,height=600");
+        //     // newWindow.document.write(html);
+        //     // newWindow.document.close();
 
-            document.body.appendChild(downloadLink);
+        //     var blob = new Blob(['\ufeff', html], {
+        //         type: 'application/msword'
+        //     });
 
-            if (navigator.msSaveOrOpenBlob) {
-                navigator.msSaveOrOpenBlob(blob, filename);
-            } else {
-                // Create a link to the file
-                downloadLink.href = url;
+        //     // Specify link url
+        //     var url = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(html);
 
-                // Setting the file name
-                downloadLink.download = filename;
+        //     // Specify file name
+        //     var filename = 'btb_certificate.doc';
 
-                //triggering the function
-                downloadLink.click();
-            }
+        //     // Create download link element
+        //     var downloadLink = document.createElement("a");
 
-            document.body.removeChild(downloadLink);
-        },
+        //     document.body.appendChild(downloadLink);
+
+        //     if (navigator.msSaveOrOpenBlob) {
+        //         navigator.msSaveOrOpenBlob(blob, filename);
+        //     } else {
+        //         // Create a link to the file
+        //         downloadLink.href = url;
+
+        //         // Setting the file name
+        //         downloadLink.download = filename;
+
+        //         //triggering the function
+        //         downloadLink.click();
+        //     }
+
+        //     document.body.removeChild(downloadLink);
+        // },
     },
 
     mounted() {

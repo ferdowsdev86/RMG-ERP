@@ -467,6 +467,18 @@
                                                       </a>
                                                     </div>
                                                     <div class="col-sm-25  ml-4 mr-0">
+                                                      <a href="{{ url('/order-reconciliation-report') }}">
+                                                        <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                          <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
+                                                            <i class="las la-file-invoice"></i>
+                                                          </div>
+                                                            <div class="feature-icon-small">
+                                                                <h5>Order Reconciliation Report</h5>
+                                                            </div>
+                                                        </div>
+                                                      </a>
+                                                    </div>
+                                                    <div class="col-sm-25  ml-4 mr-0">
                                                       <a href="{{ url('hr/payroll/increment-approval') }}">
                                                         <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                                                             <div class="feature-i-small iq-bg-danger d-block mauto custom-menu-item-mobile">
@@ -493,12 +505,12 @@
                                                     <div class="col-sm-25 ml-4 mr-0">
                                                         <a href="{{ url('commercial/management-reports/builder') }}">
                                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                                            <div class="feature-i-small iq-bg-primary d-block mauto custom-menu-item-mobile">
-                                                                <i class="las la-file-invoice-dollar"></i>
-                                                            </div>
-                                                            <div class="feature-icon-small">
-                                                                <h5>Commercial Management Report</h5>
-                                                            </div>
+                                                                <div class="feature-i-small iq-bg-primary d-block mauto custom-menu-item-mobile">
+                                                                    <i class="las la-file-invoice-dollar"></i>
+                                                                </div>
+                                                                <div class="feature-icon-small">
+                                                                    <h5>Commercial Management Report</h5>
+                                                                </div>
                                                             </div>
                                                         </a>
                                                     </div>
@@ -1221,6 +1233,20 @@
                                                 </div>
                                                   <div class="feature-icon-small">
                                                       <h5>Fabric Dashboard</h5>
+                                                  </div>
+                                              </div>
+                                            </a>
+                                          </div>
+                                          @endif
+                                          @if($user->can('Order Reconciliation Report'))
+                                          <div class="col-sm-25  ml-4 mr-0">
+                                            <a href="{{ url('/order-reconciliation-report') }}">
+                                              <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
+                                                  <i class="las la-file-invoice"></i>
+                                                </div>
+                                                  <div class="feature-icon-small">
+                                                      <h5>Order Reconciliation Report</h5>
                                                   </div>
                                               </div>
                                             </a>

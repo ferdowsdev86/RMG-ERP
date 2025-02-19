@@ -126,7 +126,7 @@
                                 <div class="row">
                                     <div class="col-md-3">
                                         <div class="form-group has-float-label has-required">
-                                            <v-select v-model="fields.part" :options="parts" id="part"
+                                            <v-select v-model="fields.part" multiple :options="parts" id="part"
                                                 placeholder="Search Part ..."></v-select>
                                             <label for="part">Part</label>
                                         </div>
@@ -163,7 +163,7 @@
                                     style="width: 100%;">
                                     <thead>
                                         <tr>
-                                            <th colspan="9" style="text-align: center;"><b>Size</b></th>
+                                            <th colspan="10" style="text-align: center;"><b>Size</b></th>
                                             <th colspan="2" v-for="(size,i) in sizes" :key="i"
                                                 style="text-align: center;"><b>{{ size }}</b></th>
                                         </tr>
@@ -174,10 +174,12 @@
                                             <th style="text-align: center;text-transform: uppercase;"><b>Shrinkage</b></th>
                                             <th style="text-align: center;text-transform: uppercase;"><b>Used Qty</b></th>
                                             <th style="text-align: center;text-transform: uppercase;"><b>End Bit</b></th>
+                                            <th style="text-align: center;text-transform: uppercase;"><b>No Of Lay</b></th>
+                                            <th style="text-align: center;text-transform: uppercase;"><b>Total Panel</b> </th>
+                                            <th style="text-align: center;text-transform: uppercase;"><b>Defect Panel</b> </th>
                                             <th style="text-align: center;text-transform: uppercase;"><b>New Roll</b></th>
                                             <th style="text-align: center;text-transform: uppercase;width:85px;"><b>Replaced Qty</b></th>
-                                            <th style="text-align: center;text-transform: uppercase;"><b>No Of Lay</b></th>
-                                            <th style="text-align: center;text-transform: uppercase;"><b>Total PCS</b> </th>
+
                                             <template v-for="(size,i) in sizes">
                                                 <th :key="i+'_start'"
                                                     style="text-align: center;text-transform: uppercase;"><b>Start</b>
@@ -196,22 +198,27 @@
                                                 <td style="text-align: center;">{{ roll.shrinkage }}</td>
                                                 <td style="text-align: center;">{{ roll.used_qty }}</td>
                                                 <td style="text-align: center;">{{ roll.stock_qty }}</td>
+                                                <td style="text-align: center;">{{ roll.lay }}</td>
+                                                <td style="text-align: center;">{{ item.total_fabric_cutting_qty * 4 }}</td>
                                                 <td style="text-align: center;">
+                                                    <input type="number" v-model="roll.defect_panel"
+                                                         class="form-control text-center"
+                                                        style="width: 85px;" />
+                                                </td>
+                                                <td style="text-align: center;white-space: nowrap;">
                                                     <span v-if="!roll.extra_roll_no" @click="showRollModal(roll,i)"><i
                                                             class="fa fa-plus-square text-primary"></i> Use New Roll</span>
                                                     <span @click="showRollModal(roll,i)" class="text-primary" v-else>
                                                         {{ roll.extra_roll_no }}
                                                         {{ parseFloat(roll.extra_roll_qty) > 0 ? '('+roll.extra_roll_qty+' Yds)' : null }}
                                                     </span>
-
                                                 </td>
                                                 <td style="text-align: center;">
                                                     <input type="number" v-model="roll.replaced_qty"
                                                         @input="checkQty(roll)" class="form-control text-center"
                                                         style="width: 85px;" />
                                                 </td>
-                                                <td style="text-align: center;">{{ roll.lay }}</td>
-                                                <td style="text-align: center;">{{ roll.pcs }}</td>
+
                                                 <template v-for="(size,j) in sizes">
                                                     <td style="text-align: center;" :key="i+'_start_'+j">
                                                         {{ roll.sizes.find(s => parseInt(s.size_index) === parseInt(j))?.start || null }}
@@ -319,7 +326,7 @@ export default {
             btnDisable:false,
             btnLoader:false,
             fields:{
-                part:null,
+                part:[],
                 start:null,
                 end:null,
                 shade:null,
@@ -400,7 +407,7 @@ export default {
         },
         resetAll(){
             this.fields = {
-                part:null,
+                part:[],
                 start:null,
                 end:null,
                 shade:null,
@@ -431,17 +438,7 @@ export default {
             this.fields.rolls[this.roll_index].extra_roll_qty = roll.qty;
             this.rollModal = false;
         },
-        searchRoll()
-        {
-            // if(this.fields.part && this.fields.start_fly && this.fields.end_fly)
-            // {
 
-            // }
-        },
-        showRolls()
-        {
-
-        },
         checkQty(roll)
         {
             if(!roll.extra_roll_no)
@@ -520,11 +517,6 @@ export default {
         {
             return moment(date).format('DD-MMM-YY');
         },
-
-        laysheetTime(value)
-        {
-            return moment.tz(value, "HH:mm:ss", "Asia/Dhaka").format("hh:mm:ss A");
-        }
     },
 
 }

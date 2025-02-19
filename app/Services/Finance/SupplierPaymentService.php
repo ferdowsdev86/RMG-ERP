@@ -224,7 +224,10 @@ class SupplierPaymentService
                 ->whereIn('payment_status',[1,2])
                 ->whereIn('purchase_order_id',collect($payment_list)->pluck('purchase_order_id')->unique()->filter()->all())
                 ->get())->groupBy('purchase_order_id')->map(function($q){
-                    return ['paid_amount' => collect($q)->sum('paid_amount'),'balance' => collect($q)->sum('paid_amount')];
+                    //return ['paid_amount' => collect($q)->sum('paid_amount'),'balance' => collect($q)->sum('paid_amount')];
+                    $paid_amount = collect($q)->sum('paid_amount') + collect($q)->sum('vat_amount') + collect($q)->sum('tax_amount');
+                    $balance_amount = collect($q)->sum('paid_amount') + collect($q)->sum('vat_amount') + collect($q)->sum('tax_amount');
+                    return ['paid_amount' => $paid_amount,'balance' => $balance_amount];
                 })->all();
             }
             foreach ($payment_list as $key => $item) {

@@ -87,7 +87,7 @@
         <div class="panel">
             <!-- Widget Body -->
             <div class="panel-body">
-                <machineries-pi-list />
+                <machineries-pi-list :attributes="{{json_encode($data)}}" />
             </div><!-- /.Widget Body -->
         </div><!-- /.row -->
         {{-- show modal --}}

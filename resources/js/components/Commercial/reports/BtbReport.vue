@@ -39,7 +39,7 @@
                         </div>
                         <h4 class="text-center">BTB Certificate Report</h4>
                         <hr />
-                        <div class="report-gsp-fixed" id="printArea" :style="`background: url('http://localhost:8000/assets/letterheads/${data.unit.hr_unit_short_name.toLowerCase()}-letterhead.svg') repeat-y center top; width: 210mm; margin: 0 auto; border: 1px solid #efefef; padding-left: 5mm; padding-right: 5mm;`">
+                        <div class="report-gsp-fixed" id="printArea" :style="`background: url('https://erp.mbm.group/assets/letterheads/${data.unit.hr_unit_short_name.toLowerCase()}-letterhead.svg') repeat-y center top; width: 210mm; margin: 0 auto; border: 1px solid #efefef; padding-left: 5mm; padding-right: 5mm;`">
                             <div class="col" id="brac-bank-first-page" v-if="data.sales_contract[0].lc_open_bank_id==37" style="padding-top: 0px; padding-bottom: 0px;">
                                 <div class="row fixed-a4-height" id="firstPageOnly">
                                     <div class="col">

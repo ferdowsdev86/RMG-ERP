@@ -1461,7 +1461,6 @@ class GateIn2InventoryController extends Controller
             if ($request->category == 1) {
 
                 $now = Carbon::now()->format('Y-m-d');
-
                 // DB::enableQueryLog();
                 $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
                     ->select(
@@ -1719,6 +1718,7 @@ class GateIn2InventoryController extends Controller
                     $item->stock = isset($s[$item->order_id]) && isset($s[$item->order_id][$item->clr]) ? 'Yes' : 'N/A';
 
                     $item->inventory_qty = isset($s[$item->grp_key]) ? (float)$s[$item->grp_key]->qty : 0;
+                    $item->booking_qty = isset($s[$item->grp_key]) ? $s[$item->grp_key]->booking_qty : 0;
                     $item->stock_qty = 0;
                     $item->incomplete_stock_qty = (float)$item->total_yds - $item->bin_qty;
 
@@ -1778,7 +1778,8 @@ class GateIn2InventoryController extends Controller
                             // 'challan_no' => '-',
                             // 'package' => '-',
                             'stock' => 'Yes',
-                            'inventory_qty' => $a->qty,
+                            'inventory_qty' => ($a->qty)+($a->booking_qty ?? 0),
+                            'booking_qty' => $a->booking_qty ?? 0,
                             'stock_qty' => $a->stock ?? 0,
                             'incomplete_stock_qty' => 0,
                             'leftover' => $a->leftover,

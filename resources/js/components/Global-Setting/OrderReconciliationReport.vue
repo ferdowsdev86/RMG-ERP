@@ -202,107 +202,52 @@
                                                         <template v-if="report_data.order_colors.length > 0">
                                                             <tr v-for="(oc,i) in report_data.order_colors" :key="i">
                                                                 <td style="text-align: center;">{{ i+1 }}</td>
-
                                                                 <td style="text-align: center;">{{ units.find(u => parseInt(u.hr_unit_id) === parseInt(oc.unit_id))?.hr_unit_short_name }}</td>
                                                                 <td style="text-align: left;white-space: nowrap;">{{ oc.stl_no }}</td>
-                                                                <td style="text-align: center;">{{ oc.order_code }}</td>
+                                                                <td style="text-align: center;white-space: nowrap;">{{ oc.order_code }}</td>
                                                                 <td style="text-align: center;">{{ oc.order_qty }}</td>
-                                                                <td style="text-align: left;white-space: nowrap;">{{ oc.clr_name }}</td>
+                                                                <td style="text-align: left;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;" :title="oc.clr_name">{{ oc.clr_name }}</td>
                                                                 <td style="text-align: center;">{{ oc.clr_qty }}</td>
-                                                                <td style="text-align: center;">
-                                                                    {{ report_data?.order_color_issue?.[oc.order_color]?.consumption || 0 }}
-                                                                </td>
+                                                                <td style="text-align: center;">{{ report_data?.order_color_issue?.[oc.order_color]?.consumption || 0 }}</td>
                                                                 <td style="text-align: center;">
                                                                     {{
                                                                         ((parseFloat(report_data?.order_color_issue?.[oc.order_color]?.consumption || 0)) *
                                                                         (parseFloat(oc.clr_qty || 0))).toFixed(2)
                                                                     }}
                                                                 </td>
-                                                                <td style="text-align: center;">
-                                                                    {{ parseFloat(report_data?.order_color_issue?.[oc.order_color]?.issue_qty || 0).toFixed(2)  }}
-                                                                </td>
-
-                                                                <td style="text-align: center;">
-                                                                    {{
-                                                                        getTotal(report_data?.laysheet_rolls, report_data?.cutting_laysheets?.[oc.order_color], 'total_fabric_cutting_qty') * 4
-                                                                    }}
-                                                                </td>
-                                                                <td style="text-align: center;">
-                                                                    {{
-                                                                        getTotal(report_data?.laysheet_rolls, report_data?.cutting_laysheets?.[oc.order_color], 'defect_panel')
-                                                                    }}
-                                                                </td>
+                                                                <td style="text-align: center;">{{ parseFloat(report_data?.order_color_issue?.[oc.order_color]?.issue_qty || 0).toFixed(2)  }} </td>
+                                                                <td style="text-align: center;">{{ getTotal(report_data?.laysheet_rolls, report_data?.cutting_laysheets?.[oc.order_color], 'total_fabric_cutting_qty') * 4 }}</td>
+                                                                <td style="text-align: center;">{{ getTotal(report_data?.laysheet_rolls, report_data?.cutting_laysheets?.[oc.order_color], 'defect_panel') }}</td>
                                                                 <td style="text-align: center;">
                                                                     {{
                                                                        getTotal(report_data?.laysheet_rolls, report_data?.cutting_laysheets?.[oc.order_color], 'total_fabric_cutting_qty') > 0 ?
                                                                         ((getTotal(report_data?.laysheet_rolls, report_data?.cutting_laysheets?.[oc.order_color], 'defect_panel')/(getTotal(report_data?.laysheet_rolls, report_data?.cutting_laysheets?.[oc.order_color], 'total_fabric_cutting_qty')*4)) * 100).toFixed(3) : 0
                                                                     }}
                                                                 </td>
-                                                                <td style="text-align: center;">
-                                                                    {{
-                                                                        (getTotal(report_data?.laysheet_rolls, report_data?.cutting_laysheets?.[oc.order_color], 'total_fabric_used_qty')).toFixed(2)
-                                                                    }}
-                                                                </td>
-                                                                <td style="text-align: center;">
-                                                                    {{
-                                                                        (getTotal(report_data?.laysheet_rolls, report_data?.cutting_laysheets?.[oc.order_color], 'replaced_qty')).toFixed(2)
-                                                                    }}
-                                                                </td>
+                                                                <td style="text-align: center;">{{ (getTotal(report_data?.laysheet_rolls, report_data?.cutting_laysheets?.[oc.order_color], 'total_fabric_used_qty')).toFixed(2) }}</td>
+                                                                <td style="text-align: center;">{{ (getTotal(report_data?.laysheet_rolls, report_data?.cutting_laysheets?.[oc.order_color], 'replaced_qty')).toFixed(2) }}</td>
                                                                 <td style="text-align: center;">
                                                                     {{
                                                                         (getUnusedEndBitsTotal(report_data?.laysheet_unused_end_bits, report_data?.cutting_laysheets?.[oc.order_color], report_data?.order_color_issue?.[oc.order_color]?.consumption)).toFixed(2)
                                                                     }}
                                                                 </td>
-                                                                <td style="text-align: center;">
-                                                                    {{
-                                                                        (calculateGrandTotal(oc.order_color)).toFixed(2)
-                                                                    }}
-                                                                </td>
-                                                                <td style="text-align: center;">
-                                                                    {{
-                                                                        (getTotal(report_data?.laysheet_rolls, report_data?.cutting_laysheets?.[oc.order_color], 'total_fabric_cutting_qty')).toFixed(2)
-                                                                    }}
-                                                                </td>
+                                                                <td style="text-align: center;">{{(calculateGrandTotal(oc.order_color)).toFixed(2)}}</td>
+                                                                <td style="text-align: center;">{{(getTotal(report_data?.laysheet_rolls, report_data?.cutting_laysheets?.[oc.order_color], 'total_fabric_cutting_qty')).toFixed(2)}}</td>
                                                                 <td style="text-align: center;">
                                                                     {{
                                                                         getTotal(report_data?.laysheet_rolls, report_data?.cutting_laysheets?.[oc.order_color], 'total_fabric_cutting_qty') > 0 ? (calculateGrandTotal(oc.order_color) / getTotal(report_data?.laysheet_rolls, report_data?.cutting_laysheets?.[oc.order_color], 'total_fabric_cutting_qty')).toFixed(2) : 0
                                                                     }}
                                                                 </td>
-                                                                <td style="text-align: center;">
-                                                                    {{
-                                                                        (parseFloat(report_data?.order_color_issue?.[oc.order_color]?.issue_qty ?? 0) - parseFloat(calculateGrandTotal(oc.order_color))).toFixed(2)
-                                                                    }}
-                                                                </td>
+                                                                <td style="text-align: center;"> {{ (parseFloat(report_data?.order_color_issue?.[oc.order_color]?.issue_qty ?? 0) - parseFloat(calculateGrandTotal(oc.order_color))).toFixed(2) }}</td>
                                                                 <td style="text-align: center;">
                                                                     {{
                                                                         (getEndBitsTotal(report_data?.laysheet_unused_end_bits, report_data?.cutting_laysheets?.[oc.order_color], report_data?.order_color_issue?.[oc.order_color]?.consumption)).toFixed(2)
                                                                     }}
                                                                 </td>
-                                                                <td style="text-align: center;">
-                                                                    {{
-                                                                        (getTotal(report_data?.laysheet_rolls, report_data?.cutting_laysheets?.[oc.order_color], 'usable_end_bit')).toFixed(2)
-                                                                    }}
-                                                                </td>
-                                                                <td style="text-align: center;">
-                                                                    {{
-                                                                        (getTotal(report_data?.laysheet_rolls, report_data?.cutting_laysheets?.[oc.order_color], 'short_qty')).toFixed(2)
-                                                                    }}
-                                                                </td>
+                                                                <td style="text-align: center;">{{(getTotal(report_data?.laysheet_rolls, report_data?.cutting_laysheets?.[oc.order_color], 'usable_end_bit')).toFixed(2)}}</td>
+                                                                <td style="text-align: center;"> {{ (getTotal(report_data?.laysheet_rolls, report_data?.cutting_laysheets?.[oc.order_color], 'short_qty')).toFixed(2) }} </td>
                                                                 <td style="text-align: center;white-space: nowrap;">{{ dateFormat(oc.start_date) }}</td>
                                                                 <td style="text-align: center;white-space: nowrap;">{{ dateFormat(oc.close_date) }}</td>
-                                                                <!-- <td style="text-align: center;">{{ report_data.order_color_issue[oc.order_color]?.consumption || 0 }}</td>
-                                                                <td style="text-align: center;">{{ (parseFloat(report_data.order_color_issue[oc.order_color]?.consumption || 0) * parseFloat(oc.clr_qty)).toFixed(2) }}</td>
-                                                                <td style="text-align: center;">{{ report_data.order_color_issue[oc.order_color]?.issue_qty || 0 }}</td>
-                                                                <td style="text-align: center;">{{ report_data.laysheet_rolls.filter(l => (report_data.cutting_laysheets[oc.order_color] || []).includes(l.laysheet_id)).reduce((total,{total_fabric_used_qty}) => parseFloat(total)+parseFloat(total_fabric_used_qty||0),0) }}</td>
-                                                                <td style="text-align: center;">{{ report_data.laysheet_rolls.filter(l => (report_data.cutting_laysheets[oc.order_color] || []).includes(l.laysheet_id)).reduce((total,{replaced_qty}) => parseFloat(total)+parseFloat(replaced_qty||0),0) }}</td>
-                                                                <td style="text-align: center;">{{ report_data.laysheet_unused_end_bits.filter(l => (report_data.cutting_laysheets[oc.order_color] || []).includes(l.laysheet_id) && (parseFloat(l.remaining_qty) > (report_data.order_color_issue[oc.order_color]?.consumption || 0) && parseFloat(l.remaining_qty) < 10)).reduce((total,{remaining_qty}) => parseFloat(total)+parseFloat(remaining_qty||0),0) }}</td>
-                                                                <td style="text-align: center;">{{
-                                                                parseFloat(report_data.laysheet_rolls.filter(l => (report_data.cutting_laysheets[oc.order_color] || []).includes(l.laysheet_id)).reduce((total,{total_fabric_used_qty}) => parseFloat(total)+parseFloat(total_fabric_used_qty||0),0)) +
-                                                                parseFloat(report_data.laysheet_rolls.filter(l => (report_data.cutting_laysheets[oc.order_color] || []).includes(l.laysheet_id)).reduce((total,{replaced_qty}) => parseFloat(total)+parseFloat(replaced_qty||0),0)) +
-                                                                parseFloat(report_data.laysheet_unused_end_bits.filter(l => (report_data.cutting_laysheets[oc.order_color] || []).includes(l.laysheet_id) && (parseFloat(l.remaining_qty) > (report_data.order_color_issue[oc.order_color]?.consumption || 0) && parseFloat(l.remaining_qty) < 10)).reduce((total,{remaining_qty}) => parseFloat(total)+parseFloat(remaining_qty||0),0)) }}
-                                                                </td>
-                                                                <td style="text-align: center;">{{ report_data.laysheet_rolls.filter(l => (report_data.cutting_laysheets[oc.order_color] || []).includes(l.laysheet_id)).reduce((total,{otal_fabric_cutting_qty}) => parseFloat(total)+parseFloat(otal_fabric_cutting_qty||0),0) }}</td> -->
-
                                                             </tr>
                                                         </template>
                                                         <template v-else>

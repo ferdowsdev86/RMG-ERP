@@ -6,6 +6,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Artisan;
+use App\Http\Controllers\DocxExportController;
 use App\Http\Controllers\ProductionTracking\HourlyProductionStatusController;
 /*
 |--------------------------------------------------------------------------
@@ -35,6 +36,8 @@ Route::post('upload-attachment-on-requisition', 'TestABCController@postUploadAtt
 // });
 
 Auth::routes();
+
+// Route::get('/generate-docx', [DocxExportController::class, 'exportWord']);
 
 // need to modify this routes
 // Route::get('hr/payroll/promotion-jobs', 'Hr\Recruitment\BenefitController@promotionJobs');
@@ -224,6 +227,9 @@ Route::group(['middleware' => 'auth'], function(){
 
     Route::get('fabric-usage-dashboard','FabricUsageDashboardController@index');
     Route::get('fabric-usage-dashboard-data','FabricUsageDashboardController@dashboardData');
+
+    Route::get('cutting-reconciliation-report','OrderReconciliationReportController@index');
+    Route::get('cutting-reconciliation-report-data','OrderReconciliationReportController@dashboardData');
 
 	include('modules/hr.php');
 	include('modules/merchandising.php');

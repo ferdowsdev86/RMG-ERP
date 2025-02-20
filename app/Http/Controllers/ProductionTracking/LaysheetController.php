@@ -918,8 +918,11 @@ class LaysheetController extends Controller
         {
             $direction = $laysheet->shade_type == 1 ? 'desc' : 'asc';
             $lay = 0;
-            $rolls = DB::table('mbm_production.laysheet_rolls')
-            ->selectRaw("id,roll_no,shade,lay")
+            $rolls = DB::table('mbm_production.laysheet_rolls as r')
+            ->leftJoin('mbm_store_inventory.st_inventory as si','r.roll_no','si.roll')
+            ->selectRaw("r.id,r.roll_no,r.shade,lay,r.shrinkage_group,r.used_qty,r.remaining_qty,
+            COALESCE(si.laysheet_remaining_qty,si.qty) as stock_qty,r.extra_roll_no,r.extra_roll_qty,r.part,
+            r.extra_roll_remaining_qty,r.replaced_qty,r.size_data,defect_panel")
             ->where('ls_id',$id)
             ->orderBy('id',$direction)
             ->get()->map(function($q) use (&$lay){
@@ -939,7 +942,6 @@ class LaysheetController extends Controller
                     $sizes[] = $size['size_no'];
                 }
             }
-
             $start_point = $bundleCut->start_no;
             $roll_size_data = [];
             $start = $start_point;
@@ -948,13 +950,29 @@ class LaysheetController extends Controller
                     $end = $start+($roll->lay-1);
                     if(!isset($roll_size_data[$roll->roll_no]))
                     {
+                        $roll_size_data[$roll->roll_no]['id']  = $roll->id;
                         $roll_size_data[$roll->roll_no]['roll_no']  = $roll->roll_no;
                         $roll_size_data[$roll->roll_no]['shade'] = $roll->shade;
+                        $roll_size_data[$roll->roll_no]['shrinkage'] = $roll->shrinkage_group;
                         $roll_size_data[$roll->roll_no]['lay']   = $roll->lay;
                         $roll_size_data[$roll->roll_no]['pcs']   = $roll->pcs;
+                        $roll_size_data[$roll->roll_no]['used_qty']   = $roll->used_qty;
+                        $roll_size_data[$roll->roll_no]['remaining_qty']   = $roll->remaining_qty;
+
+                        $roll_size_data[$roll->roll_no]['stock_qty']   = $roll->stock_qty;
+
+                        $roll_size_data[$roll->roll_no]['extra_roll_no']   = $roll->extra_roll_no ?? null;
+                        $roll_size_data[$roll->roll_no]['extra_roll_qty']   = $roll->extra_roll_qty ?? 0;
+                        $roll_size_data[$roll->roll_no]['replaced_qty']   = $roll->replaced_qty ?? 0;
+                        $roll_size_data[$roll->roll_no]['part']   = $roll->part ?? null;
+                        $roll_size_data[$roll->roll_no]['defect_panel']   = $roll->defect_panel ?? null;
                     }
+                    $roll_size = $roll->size_data ? json_decode($roll->size_data) : [];
                     $roll_size_data[$roll->roll_no]['sizes'][$sk]['start'] = $start;
                     $roll_size_data[$roll->roll_no]['sizes'][$sk]['end']   = $end;
+                    $roll_size_data[$roll->roll_no]['sizes'][$sk]['size']   = $size;
+                    $roll_size_data[$roll->roll_no]['sizes'][$sk]['size_index']   = $sk;
+                    $roll_size_data[$roll->roll_no]['sizes'][$sk]['flag']   = isset($roll_size[0]) ? ($start >= $roll_size[0]->start && $end <= $roll_size[0]->end ? true : false) : false;
                     $start = $end+1;
                 }
             }
@@ -970,6 +988,64 @@ class LaysheetController extends Controller
             ];
         }
 
+        return response()->json($data);
+    }
+
+    public function partReplacement(int $id)
+    {
+        $laysheet = Laysheet::findOrFail($id);
+        $parts =  DB::table('mbm_production.bundle_cut_slips as sp')
+        ->join('mbm_production.bundle_cut_master as bcm','sp.bcm_id','bcm.id')
+        ->where('bcm.st_marker_id',$laysheet->cpms_id)
+        ->orderBy('sp.id','asc')
+        ->pluck('sp.part')
+        ->unique()
+        ->toArray();
+
+        $jsonResponse   = $this->panelReplacementSheet($id);
+        $panelSheet  = $jsonResponse->getData(true);
+        $shades = collect($panelSheet['roll_size'])->pluck('shade')->unique()->values()->all();
+        return response()->json(compact('parts','panelSheet','shades'));
+    }
+
+    public function updatePartReplacementData(Request $request)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $extra_roll = collect($request->rolls)->first();
+            $roll = LaysheetRoll::findOrFail($extra_roll['id']);
+            if($roll)
+            {
+                $result = $roll->update([
+                    'part' => implode(', ',$request->part),
+                    'extra_roll_no' => $extra_roll['extra_roll_no'],
+                    'extra_roll_qty' => $extra_roll['extra_roll_qty'],
+                    'extra_roll_remaining_qty' => $extra_roll['extra_roll_qty'] - $extra_roll['replaced_qty'],
+                    'defect_panel' => $extra_roll['defect_panel'],
+                    'replaced_qty' => $extra_roll['replaced_qty'],
+                    'replaced_by' => auth()->user()->id,
+                    'replace_date' => date('Y-m-d H:i:s'),
+                    'size_data' => json_encode($extra_roll['sizes'])
+                ]);
+                if($result)
+                {
+                    $updateRoll = StInventory::where('roll',$extra_roll['extra_roll_no'])->first();
+                    if($updateRoll)
+                    {
+                        $updateRoll->update(['laysheet_remaining_qty' => $extra_roll['extra_roll_qty'] - $extra_roll['replaced_qty']]);
+                    }
+                    $data['status'] = 'success';
+                    $data['message'] = 'Part replaced succussfully';
+                }else{
+                    $data['message'] = 'Failed to replace part';
+                }
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
         return response()->json($data);
     }
 

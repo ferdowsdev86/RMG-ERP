@@ -10,6 +10,8 @@ use App\Models\Merch\Supplier;
 use App\Models\Merch\Article;
 use App\Models\Merch\Construction;
 use App\Models\Merch\Composition;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+
 
 use Illuminate\Support\Facades\Cache;
 use Validator, DB;
@@ -17,7 +19,115 @@ use Validator, DB;
 class ArticleController extends Controller
 {
     //Article Setup Form
-  public function articleForm($supId = null){
+  public function articleForm(Request $request){
+
+    return view('merch.setup.article');
+  }
+
+  public function articleData(Request $request){
+
+    $query = DB::table('mr_article AS a')
+    ->select(
+        'a.*',
+        DB::raw('CONCAT_WS(" - ", s.sup_name, c.cnt_name) AS sup_name')
+    )
+    ->leftJoin('mr_supplier AS s','s.sup_id', '=', 'a.mr_supplier_sup_id')
+    ->leftJoin('mr_country AS c', 'c.cnt_id', 's.cnt_id')
+
+
+    ->when($request->filled('search'), function ($q) use ($request) {
+        $searchValue = "%{$request->search}%";
+        $q->where(function ($q) use ($searchValue) {
+            $q->where('a.art_name', 'like', $searchValue)
+                ->orWhere('s.sup_name', 'like', $searchValue)
+                ->orWhere('a.construction', 'like', $searchValue)
+                ->orWhere('a.composition', 'like', $searchValue)
+                ->orWhere('c.cnt_name', 'like', $searchValue);
+        });
+    })
+
+    ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+        $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+    })
+
+    ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) {
+        $q->orderByDesc('a.id');
+    });
+
+
+    if ($request->per_page == 'All' && $query->count() > 0) {
+        $per_page = $query->count();
+    } else if ($request->per_page == 'All' && $query->count() == 0) {
+        $per_page = 1;
+    } else {
+        $per_page = $request->per_page;
+    }
+
+
+    $results = $query->paginate($per_page);
+    return new QueryBuilderBaseDataTableCollection($results);
+  }
+
+  public function articleIndex(Request $request){
+        $data['supplier'] = DB::table('mr_supplier as s')
+        ->select('s.sup_id',DB::raw('CONCAT_WS(" - ", s.sup_name, c.cnt_name) AS sup_name'))
+        ->leftJoin('mr_country as c', 'c.cnt_id', 's.cnt_id')
+        ->get();
+        return response()->json($data);
+  }
+
+  public function articleStoreNew(Request $request)
+  {
+      $status = 'error';
+      try {
+          $validator = Validator::make($request->all(), [
+              'supplier' => 'required',
+              'art_name' => 'required',
+              'construction' => 'required',
+              'composition' => 'required',
+          ]);
+
+          DB::beginTransaction();
+
+          if($request->id) { // Update the data in the database
+                Article::where('id', $request->id)->update([
+                  'mr_supplier_sup_id' => $request->supplier,
+                  'art_name' => $request->art_name,
+                  'composition' => $request->composition,
+                  'construction' => $request->construction,
+                ]);
+              $this->logFileWrite("Article Entry Saved", $request->id );
+              Cache::forget('article_by_id');
+              $statusCode = 200;
+          }else {
+
+            Article::insert([
+                'mr_supplier_sup_id' => $request->supplier,
+                'art_name' => $request->art_name,
+                'composition' => $request->composition,
+                'construction' => $request->construction,
+              ]);
+              $id = DB::getPdo()->lastInsertId();
+              $this->logFileWrite("Article Entry Saved", $id );
+              Cache::forget('article_by_id');
+              $statusCode = 201;
+          }
+          DB::commit();
+          $status = 'success';
+          $message = 'Data saved successfully';
+      } catch (\Exception $e) {
+          $status = 'error';
+          $statusCode = 400;
+          $message = $e->getMessage();
+      }
+
+      return response()->json(['status' => $status, 'message' => $message], $statusCode);
+  }
+
+
+
+
+  public function articleOld($supId = null){
     if($supId != null){
 
       $articleList= DB::table('mr_article AS a')
@@ -35,7 +145,7 @@ class ArticleController extends Controller
       ->pluck(DB::raw('CONCAT_WS(" - ", sup_name, cnt_name) AS sup_name'), 'sup_id');
 
     }else{
-     
+
       $articleList= DB::table('mr_article AS a')
       ->select(
        'a.*',
@@ -52,8 +162,10 @@ class ArticleController extends Controller
       ->leftJoin('mr_country', 'mr_country.cnt_id', 'mr_supplier.cnt_id')
       ->pluck(DB::raw('CONCAT_WS(" - ", sup_name, cnt_name) AS sup_name'), 'sup_id');
     }
-    return view('merch.setup.article', compact('supplier','articleList','supId'));
+    return view('merch.setup.article_old', compact('supplier','articleList','supId'));
   }
+
+
   public function articleStore(Request $request){
 
     //  dd($request->all(),'articleStore');
@@ -98,19 +210,19 @@ class ArticleController extends Controller
        ->withErrors($validator)
        ->withInput();
       }
-    
+
     } catch (\Exception $e) {
-     
+
       $bug = $e->getMessage();
       toastr()->error($bug);
       return back();
-    
+
     }
 
   }
 
   public function articleAjaxStore(Request $request)
-  { 
+  {
     // dd($request->all(),'articleAjaxStore');
       $request->validate([
           'supplier'         => 'required',

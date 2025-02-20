@@ -1570,7 +1570,7 @@ export default {
         },
         filter() {
             let data = $.param(this.fields);
-            console.log(data);
+            // console.log(data);
             let flag = true;
 
             if (this.fields.report_type === "dad_transaction" || this.fields.report_type === 'fcy_transaction') {
@@ -2485,7 +2485,7 @@ export default {
                 year = datePart[0], // get only two digits
                 month = datePart[1],
                 day = datePart[2];
-            console.log(month + "/" + day + "/" + year);
+            // console.log(month + "/" + day + "/" + year);
             return month + "/" + day + "/" + year;
         },
         onSearchSupplier(search, loading) {

@@ -82,7 +82,7 @@
           <img src="{{ public_path($bookingMaster[0]->hr_unit_logo) }}" alt="{{ $bookingMaster[0]->hr_unit_name }}" height="60" />
           </div>
       </div>
-      <div style="margin-left: 1%; margin-top:1%;  width: 80%; height: 6%;">
+      <div style="margin-left: 1%; margin-top:2%;  width: 100%; height: 6%;">
           <h3 style="margin:0;text-align:center; font-size: 12px;">{{ $bookingMaster[0]->hr_unit_name??'' }}</h3>
           <h6 style="margin:0;text-align:center; font-size: 10px;">{{ $bookingMaster[0]->hr_unit_address??'' }} </h6>
           <h6 style="margin:0;text-align:center; font-size: 8px;"> Email: support@mbmdhaka.com.com ; Tel :

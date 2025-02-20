@@ -165,11 +165,26 @@
                                                                             class="ace-icon fa fa-eye bigger-120 text-warning"></i>
                                                                         <span class="text-black">View</span>
                                                                     </a>
+                                                                    <!-- <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="StatementEntry(row)"><i class="ace-icon fa fa-calendar-plus-o bigger-120 text-success"></i> <span class="text-black">Bundle Entry</span>
+                                                                    </a>
+                                                                    <a type="button"
+                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="bundleGenerate(row)"><i
+                                                                            class="ace-icon fa fa-file-archive-o bigger-120 text-success"></i>
+                                                                        <span class="text-black">Bundle Generate</span>
+                                                                    </a> -->
                                                                     <a type="button"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="panelReplacementSheet(row)"><i
                                                                             class="ace-icon fa fa-columns bigger-120 text-success"></i>
                                                                         <span class="text-black">Panel Replacement Sheet</span>
+                                                                    </a>
+                                                                    <a type="button"
+                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="partReplacement(row)"><i
+                                                                            class="ace-icon fa fa-th bigger-120 text-info"></i>
+                                                                        <span class="text-black">Part Replacement</span>
                                                                     </a>
                                                                     <a v-if="!([1,2]).includes(parseInt(row.status))"
                                                                         type="button"
@@ -735,15 +750,14 @@
                                                 </thead>
                                                 <tbody>
                                                     <tr class="sticky-4">
-                                                            <td></td>
-                                                            <td></td>
-                                                            <td><input type="text" v-model="rollSearch.roll_no" class="form-control" placeholder="Search Roll No"/></td>
-                                                            <td><input type="text" v-model="rollSearch.shade" class="form-control" placeholder="Search Shade"/></td>
-                                                            <td><input type="text" v-model="rollSearch.shrinkage_group" class="form-control" placeholder="Search Shrinkage Group"/></td>
-                                                            <td colspan="2" class="text-right"><button type="button" class="btn btn-sm btn-outline-danger" @click="resetRollSearch"><i class="fa fa-undo" aria-hidden="true"></i> Reset</button></td>
-                                                        </tr>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td><input type="text" v-model="rollSearch.roll_no" class="form-control" placeholder="Search Roll No"/></td>
+                                                        <td><input type="text" v-model="rollSearch.shade" class="form-control" placeholder="Search Shade"/></td>
+                                                        <td><input type="text" v-model="rollSearch.shrinkage_group" class="form-control" placeholder="Search Shrinkage Group"/></td>
+                                                        <td colspan="2" class="text-right"><button type="button" class="btn btn-sm btn-outline-danger" @click="resetRollSearch"><i class="fa fa-undo" aria-hidden="true"></i> Reset</button></td>
+                                                    </tr>
                                                     <template v-if="orderColorRollList.length > 0">
-
                                                         <tr v-for="(roll,i) in orderColorRollList" :key="i">
                                                             <td class="text-center">
                                                                 <div class="custom-control custom-checkbox">
@@ -781,6 +795,9 @@
 
         <ViewModal v-if="viewModal" :item="view_data" @hideModal="viewModal = false"  />
         <PanelReplacementModal v-if="panelModal" :item="view_data" @hideModal="panelModal = false"  />
+        <PartReplacementModal v-if="partModal" :item="view_data" @hideModal="partModal = false"  />
+        <CutStatementEntryModal  v-if="statementModal" :item="view_data" @hideModal="statementModal = false" />
+        <BundleGenerateModal v-if="bundleGenerateModal" :item="view_data"  @hideModal="bundleGenerateModal = false" />
     </div>
 </template>
 
@@ -788,11 +805,14 @@
 import moment from 'moment-timezone';
 import ViewModal from './ViewModal.vue';
 import PanelReplacementModal from './PanelReplacementModal.vue';
+import PartReplacementModal from './PartReplacementModal.vue';
+import BundleGenerateModal from './BundleGenerateModal.vue';
+import CutStatementEntryModal from './BundleEntryModal.vue';
 export default {
 
     name:'Laysheet',
     props: ['attributes'],
-    components: {ViewModal,PanelReplacementModal},
+    components: {ViewModal,PanelReplacementModal,PartReplacementModal,CutStatementEntryModal,BundleGenerateModal},
     data() {
         return {
             base_url:window.location.origin,
@@ -803,6 +823,8 @@ export default {
             approvalIndex:null,
             dialog: false,
             viewModal: false,
+            bundleGenerateModal: false,
+            statementModal: false,
             modalType:'Add',
             modalTitle:'',
             order_consumption:'',
@@ -992,6 +1014,7 @@ export default {
             checkAll:false,
             rollListModal:false,
             panelModal:false,
+            partModal:false,
             rollSearch:{
                 roll_no:null,
                 shade:null,
@@ -1664,6 +1687,11 @@ export default {
             this.view_data = row;
             this.panelModal = true;
         },
+        partReplacement(row)
+        {
+            this.view_data = row;
+            this.partModal = true;
+        },
 
         editItem(row,index)
         {
@@ -1873,6 +1901,19 @@ export default {
                     console.error('Error keeping session alive:', error);
                 });
             }, 300000); // 5 minutes
+        },
+
+        StatementEntry(data)
+        {
+            this.viewData = data;
+            delete this.viewData.actions;
+            this.statementModal = true;
+        },
+        bundleGenerate(data)
+        {
+            this.viewData = data;
+            delete this.viewData.actions;
+            this.bundleGenerateModal = true;
         },
 
     },

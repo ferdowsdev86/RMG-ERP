@@ -398,7 +398,7 @@ class StockController extends Controller
                                 "s.stl_no as style_no","si.item_id", "i.item_name", "i.item_code",
                                 "u.hr_unit_short_name as unit",
                                 "si.uom_id", "um.measurement_short_name as uom",
-                                "b.b_shortname as buyer",
+                                "b.b_shortname as buyer","subc.msubcat_name as subcat",
                                 DB::raw("CASE WHEN i.mcat_id = 1 THEN 'Fabrics' ELSE 'Fabrics' END as category"),
                                 DB::raw("CONCAT_WS('-', CASE WHEN f.order_id IS NOT NULL THEN f.order_id ELSE f.gi_order_id END, CASE WHEN f.aw_clr_id > 0 THEN f.aw_clr_id ELSE 'n/a' END, f.unit_id) as ocu_key"),
                                 DB::raw("
@@ -434,6 +434,7 @@ class StockController extends Controller
                         ->leftJoin("mr_style AS s", 's.stl_id', 'o.mr_style_stl_id')
                         ->leftJoin('mbm_store_inventory.st_inventory as si', 'f.roll_no', '=', 'si.roll')
                         ->leftJoin("mr_cat_item as i", "i.id", "si.item_id")
+                        ->leftJoin("mr_material_sub_cat as subc","subc.msubcat_id","i.mr_material_sub_cat_id")
                         ->leftJoin("uom as um", "um.id", "si.uom_id")
                         ->leftJoin("hr_unit as u", "u.hr_unit_id", "f.unit_id")
                         ->leftJoin("mr_buyer as b", "b.b_id", "o.mr_buyer_b_id")
@@ -511,7 +512,7 @@ class StockController extends Controller
                                 "s.stl_no as style_no","si.item_id", "i.item_name", "i.item_code",
                                 "u.hr_unit_short_name as unit",
                                 "si.uom_id", "um.measurement_short_name as uom",
-                                "b.b_shortname as buyer",
+                                "b.b_shortname as buyer","subc.msubcat_name as subcat",
                                 DB::raw("sum(inv_yds) as inv_yds"),
                                 DB::raw("CASE WHEN i.mcat_id = 1 THEN 'Fabrics' ELSE 'Fabrics' END as category"),
                                 DB::raw("CONCAT_WS('-', CASE WHEN f.order_id IS NOT NULL THEN f.order_id ELSE f.gi_order_id END, CASE WHEN f.aw_clr_id > 0 THEN f.aw_clr_id ELSE 'n/a' END, f.unit_id) as ocu_key"),
@@ -548,6 +549,7 @@ class StockController extends Controller
                         ->leftJoin("mr_style AS s", 's.stl_id', 'o.mr_style_stl_id')
                         ->leftJoin('mbm_store_inventory.st_inventory as si', 'f.roll_no', '=', 'si.roll')
                         ->leftJoin("mr_cat_item as i", "i.id", "si.item_id")
+                        ->leftJoin("mr_material_sub_cat as subc","subc.msubcat_id","i.mr_material_sub_cat_id")
                         ->leftJoin("uom as um", "um.id", "si.uom_id")
                         ->leftJoin("hr_unit as u", "u.hr_unit_id", "f.unit_id")
                         ->leftJoin("mr_buyer as b", "b.b_id", "o.mr_buyer_b_id")
@@ -628,7 +630,7 @@ class StockController extends Controller
                                 "s.stl_no as style_no","si.item_id", "i.item_name", "i.item_code",
                                 "u.hr_unit_short_name as unit",
                                 "si.uom_id", "um.measurement_short_name as uom",
-                                "b.b_shortname as buyer",
+                                "b.b_shortname as buyer","subc.msubcat_name as subcat",
                                 DB::raw("CASE WHEN i.mcat_id = 1 THEN 'Fabrics' ELSE 'Fabrics' END as category"),
                                 DB::raw("CONCAT_WS('-', CASE WHEN f.order_id IS NOT NULL THEN f.order_id ELSE f.gi_order_id END, CASE WHEN f.aw_clr_id > 0 THEN f.aw_clr_id ELSE 'n/a' END, f.unit_id) as ocu_key"),
                                 DB::raw("
@@ -664,6 +666,7 @@ class StockController extends Controller
                         ->leftJoin("mr_style AS s", 's.stl_id', 'o.mr_style_stl_id')
                         ->leftJoin('mbm_store_inventory.st_inventory as si', 'f.roll_no', '=', 'si.roll')
                         ->leftJoin("mr_cat_item as i", "i.id", "si.item_id")
+                        ->leftJoin("mr_material_sub_cat as subc","subc.msubcat_id","i.mr_material_sub_cat_id")
                         ->leftJoin("uom as um", "um.id", "si.uom_id")
                         ->leftJoin("hr_unit as u", "u.hr_unit_id", "f.unit_id")
                         ->leftJoin("mr_buyer as b", "b.b_id", "o.mr_buyer_b_id")
@@ -840,7 +843,8 @@ class StockController extends Controller
                             'clr_id' => $rollInfo->clr_id ?? 'NA',
                             'color' => $rollInfo->clr_name ?? 'NA',
                             'item_name' => $rollInfo->item_name ?? 'Shell',
-                            'item_code' => $rollInfo->item_code ?? '011',
+                            // 'item_code' => $rollInfo->item_code ?? '011',
+                            'subcat' => $rollInfo->subcat ?? "NA",
                             'roll_no' => $rollInfo->roll_no ?? 'yd.',
                             'git_in' => $rollInfo->gi_id ?? 'yd.',
                             'uom' => $rollInfo->uom ?? 'yd.',
@@ -852,6 +856,7 @@ class StockController extends Controller
                             'rcv_qty' => number_format($receivedYds,2),
                             'order_qty' => number_format($orderQtys,2),
                             'iss_qty' => number_format($issueYds,2),
+
                             'closing' => number_format(((($opening) + $receivedYds + $retunQty) - $issueYds),2),
                             // 'closing' => number_format(((($openingYds- $openingIssYds) + $receivedYds) - $issueYds),2),
                         ];
@@ -886,8 +891,9 @@ class StockController extends Controller
                 ['name' => 'Order Qty', 'key' => 'order_qty', ],
                 ['name' => 'Style', 'key' => 'style_no', ],
                 ['name' => 'Color', 'key' => 'color', ],
+                ['name' => 'Sub Category', 'key' => 'subcat'],
                 ['name' => 'Item Name', 'key' => 'item_name', ],
-                ['name' => 'Item Code', 'key' => 'item_code', ],
+                // ['name' => 'Item Code', 'key' => 'item_code', ],
                 ['name' => 'UOM', 'key' => 'uom', ],
             ];
 
@@ -1366,6 +1372,7 @@ class StockController extends Controller
 
     public function eprStock()
     {
+
         try {
             $dateString = '01-06-2023';
             $dateTime = date_create($dateString);
@@ -1391,6 +1398,7 @@ class StockController extends Controller
 
     public function eprInventoryStock(Request $request)
     {
+
         try {
             if (!$request->has('unit') || is_null($request->unit)) {
                 throw new UserDisplayableException("Please provide a Unit.");
@@ -1805,7 +1813,6 @@ class StockController extends Controller
 
     public function getStockBookingTransactionData(Request $request){
         // dd($request->search);
-
         $styles = style_by_id();
         $orders = order_by_id();
         $pos = po_by_id();
@@ -1822,7 +1829,7 @@ class StockController extends Controller
         $colors = material_color_by_id();
         $uoms = uom_by_id();
         $brand =  thread_brand_by_id();
-
+        // dd($request->all());
 
         $query =  DB::table('mbm_store_inventory.stock_bookings as sb')
                 ->leftjoin('mr_order_entry as oe', 'oe.order_id', 'sb.order_id')
@@ -1842,8 +1849,8 @@ class StockController extends Controller
                         as delivery_status
                     ")
                 )
-
-                // ->where('oe.unit_id', $request->unit)
+                ->where('oe.unit_id', $request->unit)
+                ->where('ss.item_type', $request->category)
                 ->when($request->filled('search'), function ($q) use ($request, $buyers, $units, $styles, $articles, $items,
                 $suppliers, $colors, $sizes, $tapes, $shades, $texs, $brand) {
                     if (is_string($request->search)) {
@@ -2134,6 +2141,7 @@ class StockController extends Controller
                     $q->item_name = isset($items[$q->item_id]) ? $items[$q->item_id]->item_name : 'n/a';
                     $q->art_name = isset($articles[$q->art_id]) ? $articles[$q->art_id]->art_name : 'n/a';
                     $q->uom = isset($uoms[$q->uom_id]) ? $uoms[$q->uom_id]->measurement_short_name : 'n/a';
+                    $q->json_data = json_decode($q->json_data, true);
                     // $mr_booking_id = '';
                     // $mr_supplier_sup_id = '';
                     // dd($mrBookingDetails);
@@ -2159,7 +2167,6 @@ class StockController extends Controller
 
                     return $q;
                 });
-
 
                 if ($request->has('action')) {
                     $data = $results->toArray();

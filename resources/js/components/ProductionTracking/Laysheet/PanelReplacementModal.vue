@@ -126,7 +126,7 @@
                                     <table class="table table-bordered table-sm" id="cut-table" border="1" style="width: 100%;">
                                         <thead>
                                             <tr>
-                                                <th colspan="10" style="text-align: center;">Size</th>
+                                                <th colspan="11" style="text-align: center;">Size</th>
                                                 <th colspan="2" v-for="(size,i) in viewData.sizes" :key="i" style="text-align: center;">{{ size }}</th>
                                             </tr>
                                             <tr>
@@ -135,11 +135,13 @@
                                                 <th style="text-align: center;text-transform: uppercase;">Shrinkage</th>
                                                 <th style="text-align: center;text-transform: uppercase;">Used Qty</th>
                                                 <th style="text-align: center;text-transform: uppercase;">End Bit</th>
+                                                <th style="text-align: center;text-transform: uppercase;">No Of Lay</th>
+                                                <th style="text-align: center;text-transform: uppercase;">Total PCS </th>
                                                 <th style="text-align: center;text-transform: uppercase;">Part</th>
                                                 <th style="text-align: center;text-transform: uppercase;">Replaced Roll</th>
                                                 <th style="text-align: center;text-transform: uppercase;">Replaced Qty</th>
-                                                <th style="text-align: center;text-transform: uppercase;">No Of Lay</th>
-                                                <th style="text-align: center;text-transform: uppercase;">Total PCS </th>
+                                                <th style="text-align: center;text-transform: uppercase;">Defect Panel</th>
+
                                                 <template v-for="(size,i) in viewData.sizes">
                                                     <th :key="i+'_start'" style="text-align: center;text-transform: uppercase;">Start</th>
                                                     <th :key="i+'_end'" style="text-align: center;text-transform: uppercase;">End</th>
@@ -154,11 +156,13 @@
                                                     <td style="text-align: center;">{{ roll.shrinkage }}</td>
                                                     <td style="text-align: center;">{{ roll.used_qty }}</td>
                                                     <td style="text-align: center;">{{ roll.stock_qty }}</td>
+                                                    <td style="text-align: center;">{{ roll.lay }}</td>
+                                                    <td style="text-align: center;">{{ roll.pcs }}</td>
                                                     <td style="text-align: center;">{{ roll.part }}</td>
                                                     <td style="text-align: center;">{{ roll.extra_roll_no }} {{ parseFloat(roll.extra_roll_qty) > 0 ? '('+roll.extra_roll_qty+' Yds)' : null }}</td>
                                                     <td style="text-align: center;">{{ roll.replaced_qty }}</td>
-                                                    <td style="text-align: center;">{{ roll.lay }}</td>
-                                                    <td style="text-align: center;">{{ roll.pcs }}</td>
+                                                    <td style="text-align: center;">{{ roll.defect_panel }}</td>
+
                                                     <template v-for="(size,j) in roll.sizes">
                                                         <td style="text-align: center;" :key="i+'_start_'+j" :style="size.flag ? 'background:#f7c6c5;' : ''">{{ size.start }}</td>
                                                         <td style="text-align: center;" :key="i+'_end_'+j" :style="size.flag ? 'background:#f7c6c5;' : ''">{{ size.end }}</td>

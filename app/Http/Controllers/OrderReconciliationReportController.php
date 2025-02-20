@@ -7,6 +7,11 @@ use Illuminate\Support\Facades\DB;
 
 class OrderReconciliationReportController extends Controller
 {
+    public function __construct()
+    {
+        ini_set('zlib.output_compression', 1);
+        ini_set('max_execution_time', 1500);
+    }
 
     public function index()
     {
@@ -26,7 +31,7 @@ class OrderReconciliationReportController extends Controller
         $cut_to_start_date = $request->cut_to_start_date ?? null;
         $cut_from_end_date = $request->cut_from_end_date ?? null;
         $cut_to_end_date = $request->cut_to_end_date ?? null;
-
+        // DB::enableQueryLog();
         $order_colors = DB::table("mbm_production.cut_plan_po_size as cpps")
         ->join('mbm_production.cut_plan_master as cpm','cpps.cpm_id','cpm.id')
         ->join('mr_purchase_order as po','cpps.po_id','po.po_id')
@@ -112,7 +117,8 @@ class OrderReconciliationReportController extends Controller
         ->whereIn('l.cpm_id', $cpm_ids)
         ->where('lr.remaining_qty','<',$min_usable_end_bit_limit)
         ->get();
-
+        // $queries = DB::getQueryLog(); // Retrieve logged queries
+        // dd($queries);
 
         $generated_at   = date('d F, Y h:i: A');
         $generated_by   = auth()->user()->name;

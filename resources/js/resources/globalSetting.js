@@ -6,5 +6,4 @@ Vue.component('bank-psf', require('../components/Global-Setting/BankPSF.vue').de
 Vue.component('bf-dad', require('../components/Global-Setting/BFDad.vue').default);
 Vue.component('bank-others-withdraw', require('../components/Global-Setting/BankOthersWithdraw.vue').default);
 Vue.component('fabric-dashbaord', require('../components/Global-Setting/FabricDashboard.vue').default);
-Vue.component('monthly-expense-budget', require('../components/Global-Setting/MonthlyExpenseBudget.vue').default);
 Vue.component('order-reconciliation-report', require('../components/Global-Setting/OrderReconciliationReport.vue').default);

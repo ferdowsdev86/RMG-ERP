@@ -37,7 +37,7 @@ Route::post('upload-attachment-on-requisition', 'TestABCController@postUploadAtt
 
 Auth::routes();
 
-Route::post('/generate-docx', [DocxExportController::class, 'generateDocx']);
+// Route::get('/generate-docx', [DocxExportController::class, 'exportWord']);
 
 // need to modify this routes
 // Route::get('hr/payroll/promotion-jobs', 'Hr\Recruitment\BenefitController@promotionJobs');

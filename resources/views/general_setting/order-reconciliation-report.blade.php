@@ -1,5 +1,5 @@
 @extends('general_setting.layout')
-@section('title', 'Order Reconciliation Report')
+@section('title', 'Cutting Reconciliation Report')
 @push('css')
 
 @endpush

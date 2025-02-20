@@ -815,28 +815,72 @@ export default {
             }, 1000);
         },
 
-        downloadBtbCertificateDoc() {
-            var base_url = window.location.origin;
-            // let unitSpecificLetterheadCss = `${base_url}/assets/css/print/commercial/btb-cirtificate-report-${this.data.unit.hr_unit_short_name.toLowerCase()}-word.css`;
-
-            if (document.getElementById("firstPageOnly") != undefined) {
-                let printAreaContent = document.getElementById("firstPageOnly").innerHTML;
-
-                axios.post(base_url + "/generate-docx", {
-                    html: printAreaContent,
-                    filename: `btb-certificate-${this.data.file.file_no}-${this.data.sales_contract[0].b_shortname}-${this.data.sales_contract[0].short_code}-${this.date.getFullYear()}`,
-                })  // Expecting file in response
-                .then(response => {
-                    window.open(response.data, '_blank');
-                })
-                .catch(error => {
-                    console.error("Error generating DOCX:", error);
-                });
-            } else {
-                console.error("No First Page Content Mentioned on the content.");
+        downloadBtbCertificateDoc(bank = 'others') {
+            console.log(this.data.sales_contract[0].lc_open_bank_id)
+            if (parseInt(this.data.sales_contract[0].lc_open_bank_id) == 37) {
+                bank = 'brac';
             }
+
+            if (parseInt(this.data.sales_contract[0].lc_open_bank_id) == 41) {
+                bank = 'mtb';
+            }
+
+            let filename = `btb-certificate-${this.data.file.file_no}-${this.data.sales_contract[0].b_shortname}-${this.data.sales_contract[0].short_code}-${this.date.getFullYear()}.docx`;
+
+            let formData = new FormData();
+            formData.append('bank', bank);
+            formData.append('filename', filename);
+            formData.append('data', JSON.stringify(this.data)); // Convert object to JSON string
+
+            axios.post('/commercial/generate-btb-certificate-docx', formData, { responseType: 'blob' })
+            .then(response => {
+                // Create a download link
+                const url = window.URL.createObjectURL(new Blob([response.data]));
+                const link = document.createElement('a');
+                link.href = url;
+
+                // Extract filename if available
+                const contentDisposition = response.headers['content-disposition'];
+                if (contentDisposition) {
+                    const matches = contentDisposition.match(/filename="(.+)"/);
+                    if (matches && matches.length > 1) {
+                        filename = matches[1];
+                    }
+                }
+
+                link.setAttribute('download', filename);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            })
+            .catch(error => {
+                console.error('Error generating Word file:', error);
+            });
+        },
+
+
+        // downloadBtbCertificateDoc() {
+        //     var base_url = window.location.origin;
+        //     // let unitSpecificLetterheadCss = `${base_url}/assets/css/print/commercial/btb-cirtificate-report-${this.data.unit.hr_unit_short_name.toLowerCase()}-word.css`;
+
+        //     if (document.getElementById("firstPageOnly") != undefined) {
+        //         let printAreaContent = document.getElementById("firstPageOnly").innerHTML;
+
+        //         axios.post(base_url + "/generate-docx", {
+        //             html: printAreaContent,
+        //             filename: `btb-certificate-${this.data.file.file_no}-${this.data.sales_contract[0].b_shortname}-${this.data.sales_contract[0].short_code}-${this.date.getFullYear()}`,
+        //         })  // Expecting file in response
+        //         .then(response => {
+        //             window.open(response.data, '_blank');
+        //         })
+        //         .catch(error => {
+        //             console.error("Error generating DOCX:", error);
+        //         });
+        //     } else {
+        //         console.error("No First Page Content Mentioned on the content.");
+        //     }
             
-        }
+        // }
 
         // downloadBtbCertificateDoc() {
         //     var bootstrap = window.location.origin + "/assets/css/bootstrap-5-2-0.css";

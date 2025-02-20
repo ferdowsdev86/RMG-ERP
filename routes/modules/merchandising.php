@@ -504,7 +504,12 @@ Route::group(['prefix' => 'merch/setup', 'namespace' => 'Merch\Setup'], function
     Route::post('colorupdate', 'MaterialController@colorUpdate');
 
     //article
-    Route::get('article/{sup_id}', 'ArticleController@articleForm');
+    Route::get('article-old', 'ArticleController@articleOld');
+    Route::get('article-datas', 'ArticleController@articleData'); ///New Vue file converts
+    Route::post('article-store-new', 'ArticleController@articleStoreNew');  ///New Vue file converts
+    Route::get('article-index','ArticleController@articleIndex');
+
+    Route::get('article/{sup_id}', 'ArticleController@articleOld');
     Route::get('article', 'ArticleController@articleForm');
     Route::post('article_store', 'ArticleController@articleStore');
     Route::post('ajax_save_article', 'ArticleController@articleAjaxStore');

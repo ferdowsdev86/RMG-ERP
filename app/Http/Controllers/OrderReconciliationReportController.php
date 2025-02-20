@@ -7,6 +7,11 @@ use Illuminate\Support\Facades\DB;
 
 class OrderReconciliationReportController extends Controller
 {
+    public function __construct()
+    {
+        ini_set('zlib.output_compression', 1);
+        ini_set('max_execution_time', 1500);
+    }
 
     public function index()
     {
@@ -26,7 +31,7 @@ class OrderReconciliationReportController extends Controller
         $cut_to_start_date = $request->cut_to_start_date ?? null;
         $cut_from_end_date = $request->cut_from_end_date ?? null;
         $cut_to_end_date = $request->cut_to_end_date ?? null;
-
+        // DB::enableQueryLog();
         $order_colors = DB::table("mbm_production.cut_plan_po_size as cpps")
         ->join('mbm_production.cut_plan_master as cpm','cpps.cpm_id','cpm.id')
         ->join('mr_purchase_order as po','cpps.po_id','po.po_id')
@@ -43,7 +48,7 @@ class OrderReconciliationReportController extends Controller
                          WHERE bcm2.cpm_id = bcm1.cpm_id)) as bcm"),
             'cpps.cpm_id', '=', 'bcm.cpm_id')
         ->selectRaw("o.order_id,o.order_code,o.order_qty,cpm.unit_id,CONCAT_WS(' ',s.stl_no,ms.se_name) as stl_no,cpps.cpm_id,cc.created_at as close_date,
-            po.po_qty as clr_qty,c.clr_id,CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name,' (',c.clr_addt_name,')') ELSE c.clr_name END as clr_name,
+            cpm.clr_qty,cpm.total_plan_cut_qty,c.clr_id,CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name,' (',c.clr_addt_name,')') ELSE c.clr_name END as clr_name,
             CONCAT_WS('_',o.order_id,c.clr_id) as order_color,
             CONCAT_WS('_',o.order_id,c.clr_id,cpm.id) as gkey,
             bcm.id as first_bundle_id,
@@ -76,7 +81,7 @@ class OrderReconciliationReportController extends Controller
         ->join("mbm_store_inventory.st_issue_details as sid",'si.id','sid.issue_id')
         ->whereIn('si.ref_order_id',$order_ids)
         ->whereIn('sid.clr_id',$clr_ids)
-        ->selectRaw("si.ref_order_id as order_id,sid.clr_id,AVG(sid.approved_consumption) as consumption,SUM(sid.qty) as issue_qty,CONCAT_WS('_',si.ref_order_id,sid.clr_id) as order_clr")
+        ->selectRaw("si.ref_order_id as order_id,sid.clr_id,AVG(sid.approved_consumption) as consumption,SUM(sid.qty) as issue_qty,SUM(sid.req_qty) as req_qty,CONCAT_WS('_',si.ref_order_id,sid.clr_id) as order_clr")
         ->groupBy('si.ref_order_id','sid.clr_id')
         ->get()
         ->keyBy('order_clr');
@@ -112,7 +117,8 @@ class OrderReconciliationReportController extends Controller
         ->whereIn('l.cpm_id', $cpm_ids)
         ->where('lr.remaining_qty','<',$min_usable_end_bit_limit)
         ->get();
-
+        // $queries = DB::getQueryLog(); // Retrieve logged queries
+        // dd($queries);
 
         $generated_at   = date('d F, Y h:i: A');
         $generated_by   = auth()->user()->name;

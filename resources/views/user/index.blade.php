@@ -467,13 +467,13 @@
                                                       </a>
                                                     </div>
                                                     <div class="col-sm-25  ml-4 mr-0">
-                                                      <a href="{{ url('/order-reconciliation-report') }}">
+                                                      <a href="{{ url('/cutting-reconciliation-report') }}">
                                                         <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                                           <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
                                                             <i class="las la-file-invoice"></i>
                                                           </div>
                                                             <div class="feature-icon-small">
-                                                                <h5>Order Reconciliation Report</h5>
+                                                                <h5>Cutting Reconciliation Report</h5>
                                                             </div>
                                                         </div>
                                                       </a>
@@ -1238,15 +1238,15 @@
                                             </a>
                                           </div>
                                           @endif
-                                          @if($user->can('Order Reconciliation Report'))
+                                          @if($user->can('Cutting Reconciliation Report'))
                                           <div class="col-sm-25  ml-4 mr-0">
-                                            <a href="{{ url('/order-reconciliation-report') }}">
+                                            <a href="{{ url('/cutting-reconciliation-report') }}">
                                               <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                                 <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
                                                   <i class="las la-file-invoice"></i>
                                                 </div>
                                                   <div class="feature-icon-small">
-                                                      <h5>Order Reconciliation Report</h5>
+                                                      <h5>Cutting Reconciliation Report</h5>
                                                   </div>
                                               </div>
                                             </a>

@@ -228,8 +228,8 @@ Route::group(['middleware' => 'auth'], function(){
     Route::get('fabric-usage-dashboard','FabricUsageDashboardController@index');
     Route::get('fabric-usage-dashboard-data','FabricUsageDashboardController@dashboardData');
 
-    Route::get('order-reconciliation-report','OrderReconciliationReportController@index');
-    Route::get('order-reconciliation-report-data','OrderReconciliationReportController@dashboardData');
+    Route::get('cutting-reconciliation-report','OrderReconciliationReportController@index');
+    Route::get('cutting-reconciliation-report-data','OrderReconciliationReportController@dashboardData');
 
 	include('modules/hr.php');
 	include('modules/merchandising.php');

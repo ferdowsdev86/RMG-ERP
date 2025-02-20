@@ -113,6 +113,11 @@ class BillTrackingService
         $data['status'] = false;
         DB::beginTransaction();
         try {
+            $cqn = "";
+            if(in_array($request->payment_method, [2,4,5,6])){
+                $cqn = ', CQ No :: '.$request->cheque_number;
+            }
+
             $default_coa = accountDefaultSettings();
 
             if($billReceive->cost_center){
@@ -148,6 +153,12 @@ class BillTrackingService
                 return $data;
             }
 
+            $bill_rcv_credit_account = $bank_name = $supplier_name = '';
+            if($billReceive->supplier_id > 0){
+                $sup_info = $this->supplier_info($billReceive);
+                $supplier_name = ', Supplier :: '.$sup_info['supplier_name'];
+            }            
+
             if($billReceive->payment_method == 1)
             {
                 $bill_rcv_credit_acc_id  = $cash_ledger; //$default_coa['cash_in_hand_account'];
@@ -155,12 +166,14 @@ class BillTrackingService
             }elseif($billReceive->payment_method == 2 || $billReceive->payment_method == 5){
                 $pms_bank = DB::table('pms.bank_accounts')->select('bank_name','number','chart_of_account_id')->where('id',$billReceive->bank_id)->first();
                 $bill_rcv_credit_acc_id  = $pms_bank->chart_of_account_id;
-                $bill_rcv_credit_account =  $pms_bank->bank_name.' ('.$pms_bank->number.')'." for bill settlement :: [Bill NO:: ".$billReceive->invoice_no."]";
+                $bill_rcv_credit_account =  'Bill Settlement through '.$pms_bank->bank_name.' ('.$pms_bank->number.')'." [Bill NO:: ".$billReceive->invoice_no."]".$cqn;
+                $bank_name = ', Bank :: '.$pms_bank->bank_name.' ('.$pms_bank->number.')'.$cqn;
             }elseif($billReceive->payment_method == 4 || $billReceive->payment_method == 6){
                 $bill_rcv_credit_acc_id  = $cash_ledger; //$default_coa['cash_in_hand_account'];
                 $pms_bank = DB::table('pms.bank_accounts')->select('bank_name','number','chart_of_account_id')->where('id',$billReceive->bank_id)->first();
                 $bill_rcv_credit_acc_id2 = $pms_bank->chart_of_account_id;
-                $bill_rcv_credit_account = 'Bill Settlement through Bank and Cash :: Bank - '.$pms_bank->bank_name.' ('.$pms_bank->number.')'.", [Bill NO:: ".$billReceive->invoice_no."]";
+                $bill_rcv_credit_account = 'Bill Settlement through Bank and Cash :: Bank - '.$pms_bank->bank_name.' ('.$pms_bank->number.')'.", [Bill NO:: ".$billReceive->invoice_no."]".$cqn;
+                $bank_name = ', Bank :: '.$pms_bank->bank_name.' ('.$pms_bank->number.')'.$cqn;
             }else{
 
                 $bill_rcv_credit_acc_id  = $default_coa['emp_adv_coa'];
@@ -340,7 +353,7 @@ class BillTrackingService
                         $data['message'] = 'Journal debit and credit balance mismatch';
                         return $data;
                     }
-                    $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement', $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);//LS = Loan Settlement
+                    $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $bill_rcv_credit_account.$supplier_name, $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);//LS = Loan Settlement
 
                     if($journal['success'] == true)
                     {
@@ -356,7 +369,7 @@ class BillTrackingService
                                 'credit' => 0,
                                 'payment_type' => self::PAYMENT_TYPE[$billReceive->payment_method],
                                 'payment_details' => $billReceive->bill->bill_type.' Bill Settlement',
-                                'notes' => $billReceive->bill->bill_type." Bill Settlement :: [Bill NO:: ".$billReceive->invoice_no."]",
+                                'notes' => $billReceive->bill->bill_type." Bill Settlement :: [Bill NO:: ".$billReceive->invoice_no."]". $cqn,
                                 'bank_account_id' => 0,
                                 'supplier_payment_id' => 0,
                                 'exchange_rate_id' =>  $exchangeRateId,
@@ -384,7 +397,7 @@ class BillTrackingService
                                 'chart_of_account_id' => $debit_acc_id,
                                 'debit' => $vat_amount + $tax_amount,
                                 'credit' => 0,
-                                'narration' =>  "Bill adjustment [Invoice No. ".$billReceive->invoice_no."] :: Vat & Tax",
+                                'narration' =>  "Bill adjustment [Invoice No. ".$billReceive->invoice_no."] :: Vat & Tax". $cqn,
                                 'type' => 'Bill Settlement',
                                 'source' => $billReceive->id
                             ]);
@@ -437,7 +450,7 @@ class BillTrackingService
                                 $data['message'] = 'Journal debit and credit balance mismatch, l-757';
                                 return $data;
                             }
-                            $vat_tax_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Vat & Tax', $vat_tax_item,  $exchangeRateId , 0, 0, 0, 0, $json_data);//LS = Loan Settlement
+                            $vat_tax_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Vat & Tax :: Bill No - '. $billReceive->invoice_no. $bank_name . $supplier_name, $vat_tax_item,  $exchangeRateId , 0, 0, 0, 0, $json_data);//LS = Loan Settlement
                             $data['vat_tax_entry'] = $vat_tax_journal['entry'];
 
                             if($vat_tax_journal['success'] == true)
@@ -449,7 +462,7 @@ class BillTrackingService
                                     'credit' => 0,
                                     'payment_type' => self::PAYMENT_TYPE[$billReceive->payment_method],
                                     'payment_details' => $billReceive->bill->bill_type.' Bill Vat & Tax',
-                                    'notes' => $billReceive->bill->bill_type." Bill  Vat & Tax :: [Bill NO:: ".$billReceive->invoice_no."]",
+                                    'notes' => $billReceive->bill->bill_type." Bill  Vat & Tax :: [Bill NO:: ".$billReceive->invoice_no."]". $cqn,
                                     'bank_account_id' => 0,
                                     'supplier_payment_id' => 0,
                                     'exchange_rate_id' =>  $exchangeRateId,
@@ -641,7 +654,7 @@ class BillTrackingService
                     'chart_of_account_id' => $bill_rcv_credit_acc_id,
                     'debit' => 0,
                     'credit' => $billReceive->amount,
-                    'narration' => 'Courier Bill Payment ::  '.($billReceive->payment_method == 2 ? 'Bank' : 'Cash').' Credit',
+                    'narration' => 'Courier Bill Payment ::  '.($billReceive->payment_method == 2 ? 'Bank' : 'Cash').' Credit'. $cqn,
                     'type' => 'courier-bill-payment',
                     'source' => $courier->payable_account_id
                 ];
@@ -653,7 +666,7 @@ class BillTrackingService
                     $data['message'] = 'Journal debit and credit balance mismatch, l-462';
                     return $data;
                 }
-                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Courier ('.$courier->short_name.') Bill Payment', $items,  $exchangeRateId , 0, 0, 0, 0, $json_data);
+                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Courier ('.$courier->short_name.') Bill Payment :: Bill No - '. $billReceive->invoice_no . $bank_name . $supplier_name, $items,  $exchangeRateId , 0, 0, 0, 0, $json_data);
 
                 if($journal['success'] == true && $billReceive->supplier_id){
                     $supplier_ledger = (object)[
@@ -663,7 +676,7 @@ class BillTrackingService
                         'credit' => 0,
                         'payment_type' => self::PAYMENT_TYPE[$billReceive->payment_method],
                         'payment_details' => $billReceive->bill->bill_type.' Bill Settlement',
-                        'notes' => $billReceive->bill->bill_type." Bill Settlement :: [Bill NO:: ".$billReceive->invoice_no."]",
+                        'notes' => $billReceive->bill->bill_type." Bill Settlement :: [Bill NO:: ".$billReceive->invoice_no."]". $cqn,
                         'bank_account_id' => 0,
                         'supplier_payment_id' => 0,
                         'exchange_rate_id' =>  $exchangeRateId,
@@ -689,7 +702,6 @@ class BillTrackingService
                     }
 
                     $json_details[] =  ['key'=> 'BILL AMOUNT','value'=> $billReceive->amount];
-
                     $json_data = (object)[
                         'source_point' => strtoupper($billReceive->bill->bill_type).' BILL',
                         'show_json_data' => 1,
@@ -704,7 +716,7 @@ class BillTrackingService
                         'chart_of_account_id' => $debit_acc_id,
                         'debit' => $vat_amount + $tax_amount,
                         'credit' => 0,
-                        'narration' =>  "Bill adjustment [Invoice No. ".$billReceive->invoice_no."] :: Vat & Tax",
+                        'narration' =>  "Bill adjustment [Invoice No. ".$billReceive->invoice_no."] :: Vat & Tax". $cqn,
                         'type' => 'Bill Settlement',
                         'source' => $billReceive->id
                     ]);
@@ -757,7 +769,7 @@ class BillTrackingService
                         $data['message'] = 'Journal debit and credit balance mismatch';
                         return $data;
                     }
-                    $vat_tax_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Vat & Tax', $vat_tax_item,  $exchangeRateId , 0, 0, 0, 0, $json_data);//LS = Loan Settlement
+                    $vat_tax_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Vat & Tax :: Bill No - '. $billReceive->invoice_no . $bank_name . $supplier_name, $vat_tax_item,  $exchangeRateId , 0, 0, 0, 0, $json_data);//LS = Loan Settlement
                     $data['vat_tax_entry'] = $vat_tax_journal['entry'];
                     $data['entry'] = $vat_tax_journal['entry'];
                     $data['random_code'] = $vat_tax_journal['random_code'];
@@ -770,7 +782,7 @@ class BillTrackingService
                             'credit' => 0,
                             'payment_type' => self::PAYMENT_TYPE[$billReceive->payment_method],
                             'payment_details' => $billReceive->bill->bill_type.' Bill Vat & Tax',
-                            'notes' => $billReceive->bill->bill_type." Bill  Vat & Tax :: [Bill NO:: ".$billReceive->invoice_no."]",
+                            'notes' => $billReceive->bill->bill_type." Bill  Vat & Tax :: [Bill NO:: ".$billReceive->invoice_no."]". $cqn,
                             'bank_account_id' => 0,
                             'supplier_payment_id' => 0,
                             'exchange_rate_id' =>  $exchangeRateId,
@@ -868,7 +880,7 @@ class BillTrackingService
                                 'chart_of_account_id' =>  $bill_rcv_credit_acc_id2,
                                 'debit' => 0,
                                 'credit' => $billReceive->cheque_amount,
-                                'narration' => $billReceive->remarks ?? $billReceive->bill->bill_type." bill settlement :: [Invoice No. ".$billReceive->invoice_no."]",
+                                'narration' => $billReceive->remarks ?? $billReceive->bill->bill_type." bill settlement :: [Invoice No. ".$billReceive->invoice_no."]". $cqn,
                                 'type' => 'Bill Settlement',
                                 'source' => $billReceive->id,
                             ]);
@@ -910,7 +922,7 @@ class BillTrackingService
                             'chart_of_account_id' =>  $credit_acc_id,
                             'debit' => 0,
                             'credit' => $bill_amount + $billReceive->receivable_amount,
-                            'narration' => $billReceive->remarks ?? $billReceive->bill->bill_type." bill settlement :: [Invoice No. ".$billReceive->invoice_no."]",
+                            'narration' => $billReceive->remarks ?? $billReceive->bill->bill_type." bill settlement :: [Invoice No. ".$billReceive->invoice_no."]". $cqn,
                             'type' => 'Bill Settlement',
                             'source' => $billReceive->id,
                         ]);
@@ -920,7 +932,7 @@ class BillTrackingService
                             'chart_of_account_id' =>  $credit_acc_id,
                             'debit' => 0,
                             'credit' => $bill_amount,
-                            'narration' => $billReceive->remarks ?? $billReceive->bill->bill_type." bill settlement :: [Invoice No. ".$billReceive->invoice_no."]",
+                            'narration' => $billReceive->remarks ?? $billReceive->bill->bill_type." bill settlement :: [Invoice No. ".$billReceive->invoice_no."]". $cqn,
                             'type' => 'Bill Settlement',
                             'source' => $billReceive->id,
                         ]);
@@ -942,7 +954,7 @@ class BillTrackingService
                         return $data;
                     }
 
-                    $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement', $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);
+                    $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement :: Bill No - '. $billReceive->invoice_no . $bank_name . $supplier_name, $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);
                     $data['entry'] = $journal['entry'];
                     $data['random_code'] = $journal['random_code'];
                     if($billReceive->supplier_id || $get_employee_id)
@@ -956,7 +968,7 @@ class BillTrackingService
                                 'credit' => 0,
                                 'payment_type' => self::PAYMENT_TYPE[$billReceive->payment_method],
                                 'payment_details' => $bill_type_text.' Bill Settlement',
-                                'notes' => $bill_type_text." Bill Settlement :: [Invoice No. ".$billReceive->invoice_no."]". ($vehicle_no ? ', Vehicle No: '. @$vehicle_no->vehicle_no : ''),
+                                'notes' => $bill_type_text." Bill Settlement :: [Invoice No. ".$billReceive->invoice_no."]". ($vehicle_no ? ', Vehicle No: '. @$vehicle_no->vehicle_no : '') . $cqn,
                                 'bank_account_id' => 0,
                                 'supplier_payment_id' => 0,
                                 'exchange_rate_id' =>  $exchangeRateId,
@@ -975,7 +987,7 @@ class BillTrackingService
                                     'credit' => 0,
                                     'payment_type' => self::PAYMENT_TYPE[$billReceive->payment_method],
                                     'payment_details' => $bill_type_text.' Bill Settlement',
-                                    'notes' => $bill_type_text." Bill Settlement :: [Invoice No. ".$billReceive->invoice_no."]",
+                                    'notes' => $bill_type_text." Bill Settlement :: [Invoice No. ".$billReceive->invoice_no."]". $cqn,
                                     'bank_account_id' => 0,
                                     'supplier_payment_id' => 0,
                                     'exchange_rate_id' =>  $exchangeRateId,
@@ -1170,7 +1182,7 @@ class BillTrackingService
                             'chart_of_account_id' => $debit_acc_id,
                             'debit' => $vat_amount + $tax_amount,
                             'credit' => 0,
-                            'narration' =>  "Bill adjustment [Invoice No. ".$billReceive->invoice_no."] :: Vat & Tax",
+                            'narration' =>  "Bill adjustment [Invoice No. ".$billReceive->invoice_no."] :: Vat & Tax". $cqn,
                             'type' => 'Bill Settlement',
                             'source' => $billReceive->id
                         ]);
@@ -1223,7 +1235,7 @@ class BillTrackingService
                             $data['message'] = 'Journal debit and credit balance mismatch, l-757';
                             return $data;
                         }
-                        $vat_tax_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Vat & Tax', $vat_tax_item,  $exchangeRateId , 0, 0, 0, 0, $json_data);//LS = Loan Settlement
+                        $vat_tax_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Vat & Tax :: Bill No - '. $billReceive->invoice_no . $bank_name . $supplier_name, $vat_tax_item,  $exchangeRateId , 0, 0, 0, 0, $json_data);//LS = Loan Settlement
                         $data['vat_tax_entry'] = $vat_tax_journal['entry'];
                         $data['random_code'] = $vat_tax_journal['random_code'];
                         if($vat_tax_journal['success'] == true)
@@ -1235,7 +1247,7 @@ class BillTrackingService
                                 'credit' => 0,
                                 'payment_type' => self::PAYMENT_TYPE[$billReceive->payment_method],
                                 'payment_details' => $billReceive->bill->bill_type.' Bill Vat & Tax',
-                                'notes' => $billReceive->bill->bill_type." Bill  Vat & Tax :: [Bill NO:: ".$billReceive->invoice_no."]",
+                                'notes' => $billReceive->bill->bill_type." Bill  Vat & Tax :: [Bill NO:: ".$billReceive->invoice_no."]". $cqn,
                                 'bank_account_id' => 0,
                                 'supplier_payment_id' => 0,
                                 'exchange_rate_id' =>  $exchangeRateId,
@@ -1256,7 +1268,7 @@ class BillTrackingService
                             'credit' => $total_aj_amount,
                             'payment_type' => 'cash',
                             'payment_details' => 'IOU Adjustment',
-                            'notes' => "IOU No. ".rtrim(implode(', ',$iouData),', ')." adjustment for ".$billReceive->bill->bill_type." bill settlement ::  [Invoice No. ".$billReceive->invoice_no."]",
+                            'notes' => "IOU No. ".rtrim(implode(', ',$iouData),', ')." adjustment for ".$billReceive->bill->bill_type." bill settlement ::  [Invoice No. ".$billReceive->invoice_no."]". $cqn,
                             'bank_account_id' => 0,
                             'exchange_rate_id' => $exchangeRateId,
                             'subject_type' => 'App\Models\BillTracking\BillReceive',
@@ -2540,6 +2552,10 @@ class BillTrackingService
         $data['status'] = 'success';
         DB::beginTransaction();
         try {
+            $cqn = "";
+            if(in_array($request->payment_method, [2,4,5,6])){
+                $cqn = ', CQ No :: '.$request->cheque_number;
+            }
             //dd($request->bills);
             // $supplier_types = [
             //     1 => 'App\Models\Merch\Supplier',
@@ -2580,6 +2596,11 @@ class BillTrackingService
             //$allBills = collect($request->bills)->pluck('invoice_no')->filter()->toArray();
             $notes = $request->remarks;//.'. Bills: '. join(', ', $allBills);
             //dd($notes);
+            $bank_name = "";
+            if($request->bank_ledger_id){
+                $bank_name = ChartOfAccount::find($request->bank_ledger_id)->name;
+            }
+
             foreach ($request->bills as $key => $bill) {
                 $item_data = [];
 
@@ -2646,7 +2667,7 @@ class BillTrackingService
                             'chart_of_account_id' => $request->bank_ledger_id,
                             'debit' => 0,
                             'credit' => $invoice_amount,
-                            'narration' => 'Supplier payment Bank :: Invoice No. '.$invoice_no ,
+                            'narration' => 'Supplier Payment :: Invoice No. '.$invoice_no.$cqn,
                             'type' => 'payment',
                             'source' => $bill['id']
                         ];
@@ -2658,7 +2679,7 @@ class BillTrackingService
                         'chart_of_account_id' => $cash_ledger ?? $request->bank_ledger_id,
                         'debit' => 0,
                         'credit' => $invoice_amount,
-                        'narration' => 'Supplier payment cash :: Invoice No. '.$invoice_no ,
+                        'narration' => 'Supplier Payment :: Invoice No. '.$invoice_no.$cqn,
                         'type' => 'payment',
                         'source' => $bill['id']
                     ];
@@ -2668,9 +2689,9 @@ class BillTrackingService
                     'source_point' => 'SUPPLIER PAYMENT',
                     'show_json_data' => 1,
                     'details' => [
-                        ['key'=> 'SUPPLIER','value'=> $request->supplier_name],
+                        ['key'=> 'SUPPLIER','value'=> $request->supplier],
                         ['key'=> 'BILL TYPE','value'=> $bill_type],
-                        ['key'=> 'BILL NO.','value'=> $invoice_no],
+                        ['key'=> 'BILL NO.','value'=> $invoice_no]
                     ],
                     'subject_id' => $bill['id'],
                     'subject_type' => 'service-bill-supplier-payment',
@@ -2684,7 +2705,7 @@ class BillTrackingService
                 }
 
                 //dd($json_data);
-                $journal = $this->financeService->saveLedgerEntries(4, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement :: Bill No - '.$invoice_no, $item_data,  $exchange_rate_id , 0, 0, 0, 0, $json_data);
+                $journal = $this->financeService->saveLedgerEntries(4, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement :: Bill No - '.$invoice_no. ', Bank :: '. $bank_name . $cqn . ', Supplier :: '. $request->supplier, $item_data,  $exchange_rate_id , 0, 0, 0, 0, $json_data);
                 //dd($journal);
 
                 if($journal['success'] == true){
@@ -2705,7 +2726,7 @@ class BillTrackingService
                         'credit' => 0,
                         'payment_type' => self::PAYMENT_TYPE[$request->payment_method],
                         'payment_details' => 'Bill Settlement',
-                        'notes' => " Bill Settlement :: [Bill NO:: ".$invoice_no."]",
+                        'notes' => " Bill Settlement :: [Bill NO:: ".$invoice_no."]". $cqn,
                         'bank_account_id' => 0,
                         'supplier_payment_id' => 0,
                         'exchange_rate_id' =>  $exchange_rate_id,
@@ -2738,7 +2759,7 @@ class BillTrackingService
                         'source_point' => 'BILL VAT & TAX',
                         'show_json_data' => 1,
                         'details' => [
-                            ['key'=> 'SUPPLIER','value'=> $request->supplier_name],
+                            ['key'=> 'SUPPLIER','value'=> $request->supplier],
                             ['key'=> 'BILL TYPE','value'=> $bill_type],
                             ['key'=> 'BILL NO.','value'=> $invoice_no],
                             ['key'=> 'VAT AMOUNT','value'=> 'BDT '.number_format($vat_amount,2,'.',',')],
@@ -2759,7 +2780,7 @@ class BillTrackingService
                         'chart_of_account_id' => $request->debit_coa_id,
                         'debit' => $vat_tax_amount,
                         'credit' => 0,
-                        'narration' =>  'Supplier payment vat & tax :: Invoice No. '.$invoice_no,
+                        'narration' =>  'Supplier payment vat & tax :: Invoice No. '.$invoice_no. $cqn,
                         'type' => 'Bill Vat & Tax',
                         'source' => $bill['id']
                     ]);
@@ -2799,7 +2820,7 @@ class BillTrackingService
                         return $data;
                     }
 
-                    $vat_tax_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Vat & Tax', $vat_tax_item,  $exchange_rate_id , 0, 0, 0, 0, $vat_tax_details);
+                    $vat_tax_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Vat & Tax :: Bill No - '. $invoice_no . ', Bank :: '. $bank_name . $cqn . ', Supplier :: '. $request->supplier, $vat_tax_item,  $exchange_rate_id , 0, 0, 0, 0, $vat_tax_details);
                     if($vat_tax_journal['success'] == true){
                         $journal_vat_tax_entries[] = $vat_tax_journal['entry'];
                         $entry_ids[] = $vat_tax_journal['entry']->id;
@@ -2812,7 +2833,7 @@ class BillTrackingService
                             'credit' => 0,
                             'payment_type' => self::PAYMENT_TYPE[$request->payment_method],
                             'payment_details' => 'Vat & Tax',
-                            'notes' => " Bill Settlement :: [Bill NO:: ".$invoice_no."]",
+                            'notes' => " Bill Settlement :: [Bill NO:: ".$invoice_no."]". $cqn,
                             'bank_account_id' => 0,
                             'supplier_payment_id' => 0,
                             'exchange_rate_id' =>  $exchange_rate_id,
@@ -2919,7 +2940,7 @@ class BillTrackingService
                         if($cheque_book_page)
                         {
                             $cheque_type = $request->cheque_type;
-                            $beneficiary = $request->supplier_name;
+                            $beneficiary = $request->supplier;
                             if($request->beneficiary){
                                 $beneficiary = $request->beneficiary;
                             }
@@ -3032,7 +3053,7 @@ class BillTrackingService
             } else {
                 DB::rollBack();
                 $data['status'] = 'error';
-                $data['message'] = 'Failed to create payment journal. L2938';
+                $data['message'] = 'Failed to create payment journal. L3043';
                 return $data;
             }
             DB::commit();

@@ -9,8 +9,9 @@
                                 <label for="unit"> Unit </label>
                                 <div class="unit-input-div">
                                     <template v-for="(unit,i) in units">
-                                        <input type="radio" :id="`unit_${i}`" :style="i !== 0 ? 'margin-left:7px;margin-right:2px;' : 'margin-right:2px;'"
-                                            v-model="fields.unit_id" :value="unit.hr_unit_id"  @change="fields.sub_unit_id = null" :key="`unit_${i}`">
+                                        <input type="radio" :id="`unit_${i}`"
+                                            :style="i !== 0 ? 'margin-left:7px;margin-right:2px;' : 'margin-right:2px;'"
+                                            v-model="fields.unit_id" :value="unit.hr_unit_id" :key="`unit_${i}`">
                                         {{ unit.hr_unit_short_name }}
                                     </template>
                                 </div>
@@ -18,7 +19,9 @@
                         </div>
                         <div class="col-md-2 pb-0 ">
                             <div class="form-group mb-0 m-0 has-float-label select-search-group">
-                                <v-select v-model="fields.stl_id" @search="onStyleSearch" :filterable="true" :options="styleList" label="stl_no" :reduce="style=>style.stl_id" id="ind_style_id" placeholder="Type to search style ...">
+                                <v-select v-model="fields.stl_id" @search="onStyleSearch" :filterable="true"
+                                    :options="styleList" label="stl_no" :reduce="style=>style.stl_id" id="ind_style_id"
+                                    placeholder="Type to search style ...">
                                     <template slot="no-options">
                                         Type to search style ...
                                     </template>
@@ -28,7 +31,9 @@
                         </div>
                         <div class="col-md-2 pb-0 ">
                             <div class="form-group mb-0 has-float-label">
-                                <v-select v-model="fields.order_id" :filterable="true" :options="order_list" label="order_code" :reduce="(order) =>order.order_id" id="order_id" @search="onOrderSearch" placeholder="Search order No. ...">
+                                <v-select v-model="fields.order_id" :filterable="true" :options="order_list"
+                                    label="order_code" :reduce="(order) =>order.order_id" id="order_id"
+                                    @search="onOrderSearch" placeholder="Search order No. ...">
                                     <template slot="no-options">
                                         Type to search Order No. ...
                                     </template>
@@ -42,8 +47,8 @@
                                 <div class="custom-input-div">
                                     <div style="position: relative;margin-right: 5px;">
                                         <input class="form-control text-right" id="cut_from_start_date" type="date"
-                                        v-model="fields.cut_from_start_date"
-                                        style="height: 28px !important;margin-right: 5px;margin-top: 5px;" />
+                                            v-model="fields.cut_from_start_date"
+                                            style="height: 28px !important;margin-right: 5px;margin-top: 5px;" />
                                         <span class="amount-head">From</span>
                                     </div>
                                     <div style="position: relative;">
@@ -62,8 +67,8 @@
                                 <div class="custom-input-div">
                                     <div style="position: relative;margin-right: 5px;">
                                         <input class="form-control text-right" id="cut_from_end_date" type="date"
-                                        v-model="fields.cut_from_end_date"
-                                        style="height: 28px !important;margin-right: 5px;margin-top: 5px;" />
+                                            v-model="fields.cut_from_end_date"
+                                            style="height: 28px !important;margin-right: 5px;margin-top: 5px;" />
                                         <span class="amount-head">From</span>
                                     </div>
                                     <div style="position: relative;">
@@ -78,8 +83,10 @@
 
                         <div class="text-right" style="width: 150px;padding-left: 10px;padding-top: 10px;">
                             <div class="form-group">
-                                <button type="button" class="btn btn-md btn-primary mr-3" @click="getData()" title="Search"><i class="fa fa-search"></i></button>
-                                <button type="button" class="btn btn-md btn-danger" @click="refreshTable()" title="Reset"><i class="fa fa-undo"></i></button>
+                                <button type="button" class="btn btn-md btn-primary mr-3" @click="getData()"
+                                    title="Search"><i class="fa fa-search"></i></button>
+                                <button type="button" class="btn btn-md btn-danger" @click="refreshTable()"
+                                    title="Reset"><i class="fa fa-undo"></i></button>
                             </div>
                         </div>
                         <div class="col-md-12 p-0" id="report-section-container" style="min-height: 450px;">
@@ -127,8 +134,12 @@
                                                             <td colspan="7"
                                                                 style="text-align: center;padding: 0;width: 50%;">
                                                                 <template v-if="report_data.unit_id">
-                                                                    <h4 class="unit_name" style="font-weight:bold;margin: 0;"  v-if="report_data.unit_id === '-1'">All Unit</h4>
-                                                                    <h4 class="unit_name" style="font-weight:bold;margin: 0;" v-else>
+                                                                    <h4 class="unit_name"
+                                                                        style="font-weight:bold;margin: 0;"
+                                                                        v-if="report_data.unit_id === '-1'">All Unit
+                                                                    </h4>
+                                                                    <h4 class="unit_name"
+                                                                        style="font-weight:bold;margin: 0;" v-else>
                                                                         {{ report_data.unit_id ? units.find(item => item.hr_unit_id == report_data.unit_id).hr_unit_name : '' }}
                                                                     </h4>
                                                                 </template>
@@ -140,7 +151,8 @@
                                                             <td></td>
                                                             <td colspan="7" style="text-align: center;padding: 0;">
                                                                 <h5 class="report_name"
-                                                                    style="font-weight:bold;margin: 0;">Cutting Reconciliation Report
+                                                                    style="font-weight:bold;margin: 0;">Cutting
+                                                                    Reconciliation Report
                                                                 </h5>
                                                             </td>
                                                             <td></td>
@@ -148,21 +160,33 @@
                                                         <tr>
                                                             <td></td>
                                                             <td colspan="7" style="text-align: center;padding: 0;">
-                                                                <h6 class="date_range" v-if="report_data.cut_from_start_date && report_data.cut_to_start_date"
-                                                                    style="font-weight:bold;margin: 0 0 5px 0;">Cutting Start Date:
-                                                                    {{ dateFormat(report_data.cut_from_start_date)+' To '+dateFormat(report_data.cut_to_start_date )}}</h6>
+                                                                <h6 class="date_range"
+                                                                    v-if="report_data.cut_from_start_date && report_data.cut_to_start_date"
+                                                                    style="font-weight:bold;margin: 0 0 5px 0;">Cutting
+                                                                    Start Date:
+                                                                    {{ dateFormat(report_data.cut_from_start_date)+' To '+dateFormat(report_data.cut_to_start_date )}}
+                                                                </h6>
                                                             </td>
                                                             <td></td>
                                                         </tr>
                                                         <tr>
-                                                            <td colspan="3" style="padding: 0;text-align: left;"><h6 class="date_time" style="font-weight:bold;margin: 0 0 5px 0;">Generated At: {{ report_data.generated_at }}</h6></td>
-                                                            <td colspan="6" style="padding: 0;text-align: right;"><h6 class="date_time" style="font-weight:bold;margin: 0 0 5px 0;text-transform: capitalize !important;">Generated By: {{ report_data.generated_by }}</h6></td>
+                                                            <td colspan="3" style="padding: 0;text-align: left;">
+                                                                <h6 class="date_time"
+                                                                    style="font-weight:bold;margin: 0 0 5px 0;">
+                                                                    Generated At: {{ report_data.generated_at }}</h6>
+                                                            </td>
+                                                            <td colspan="6" style="padding: 0;text-align: right;">
+                                                                <h6 class="date_time"
+                                                                    style="font-weight:bold;margin: 0 0 5px 0;text-transform: capitalize !important;">
+                                                                    Generated By: {{ report_data.generated_by }}</h6>
+                                                            </td>
                                                         </tr>
                                                     </tbody>
                                                 </table>
                                             </div>
                                             <div class="report-section-fixed pb-0 pl-40">
-                                                <table class="table table-bordered table-hover table-sm custom-table" border="1" style="width:100%;">
+                                                <table class="table table-bordered table-hover table-sm custom-table"
+                                                    border="1" style="width:100%;">
                                                     <thead>
                                                         <tr class="bg-primary sticky-head">
                                                             <th style="text-align: center;" rowspan="2">SL</th>
@@ -171,20 +195,34 @@
                                                             <th style="text-align: center;" rowspan="2">Order</th>
                                                             <th style="text-align: center;" rowspan="2">Order Qty</th>
                                                             <th style="text-align: center;" rowspan="2">Color</th>
-                                                            <th style="text-align: center;" rowspan="2">Color Qty (Pcs)</th>
-                                                            <th style="text-align: center;" rowspan="2">Cutting Qty (%) (Pcs)</th>
-                                                            <th style="text-align: center;" rowspan="2">Approve Cutting (%)</th>
-                                                            <th style="text-align: center;" rowspan="2">Bulk <br>Consumption</th>
-                                                            <th style="text-align: center;" rowspan="2">Required Qty (Yds)</th>
-                                                            <th style="text-align: center;" rowspan="2">Issued <br>Fabric Qty (Yds)</th>
+                                                            <th style="text-align: center;" rowspan="2">Color Qty (Pcs)
+                                                            </th>
+                                                            <th style="text-align: center;" rowspan="2">Cutting Qty (%)
+                                                                (Pcs)</th>
+                                                            <th style="text-align: center;" rowspan="2">Approve Cutting
+                                                                (%)</th>
+                                                            <th style="text-align: center;" rowspan="2">Bulk
+                                                                <br>Consumption</th>
+                                                            <th style="text-align: center;" rowspan="2">Required Qty
+                                                                (Yds)</th>
+                                                            <th style="text-align: center;" rowspan="2">Issued
+                                                                <br>Fabric Qty (Yds)</th>
 
-                                                            <th style="text-align: center;white-space: nowrap;" colspan="3">Cutting Breakdown</th>
-                                                            <th style="text-align: center;" rowspan="2">Actual <br>Fabric Qty (Yds)</th>
-                                                            <th style="text-align: center;white-space: nowrap;" colspan="4">Fabric usage Breakdown including Westage (Yds)</th>
-                                                            <th style="text-align: center;" rowspan="2">Cutting Qty (Pcs)</th>
-                                                            <th style="text-align: center;" rowspan="2">Achieve Cutting (%)</th>
-                                                            <th style="text-align: center;" rowspan="2">Achieve <br>Consumption</th>
-                                                            <th style="text-align: center;white-space: nowrap;" colspan="4">Return Fabric Qty (Yds)</th>
+                                                            <th style="text-align: center;white-space: nowrap;"
+                                                                colspan="3">Cutting Breakdown</th>
+                                                            <th style="text-align: center;" rowspan="2">Actual
+                                                                <br>Fabric Qty (Yds)</th>
+                                                            <th style="text-align: center;white-space: nowrap;"
+                                                                colspan="4">Fabric usage Breakdown including Westage
+                                                                (Yds)</th>
+                                                            <th style="text-align: center;" rowspan="2">Cutting Qty
+                                                                (Pcs)</th>
+                                                            <th style="text-align: center;" rowspan="2">Achieve Cutting
+                                                                (%)</th>
+                                                            <th style="text-align: center;" rowspan="2">Achieve
+                                                                <br>Consumption</th>
+                                                            <th style="text-align: center;white-space: nowrap;"
+                                                                colspan="4">Return Fabric Qty (Yds)</th>
                                                             <th style="text-align: center;" rowspan="2">Start Date</th>
                                                             <th style="text-align: center;" rowspan="2">Close Date</th>
                                                         </tr>
@@ -197,21 +235,28 @@
                                                             <th style="text-align: center;">Unused Fabric</th>
                                                             <th style="text-align: center;">Total</th>
 
-                                                            <th style="text-align: center;">End Bit > Bulk Consumption<br> And End Bit < 10</th>
-                                                            <th style="text-align: center;">End Bit >= 10</th>
+                                                            <th style="text-align: center;">End Bit > Bulk
+                                                                Consumption<br> And End Bit < 10</th> <th
+                                                                    style="text-align: center;">End Bit >= 10</th>
                                                             <th style="text-align: center;">Total</th>
-                                                            <th style="text-align: center;">Fabric Access/Short</th>
+                                                            <th style="text-align: center;">Roll Fabric <br>Access/Short
+                                                            </th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
                                                         <template v-if="report_data.order_colors.length > 0">
                                                             <tr v-for="(oc,i) in report_data.order_colors" :key="i">
                                                                 <td style="text-align: center;">{{ i+1 }}</td>
-                                                                <td style="text-align: center;">{{ units.find(u => parseInt(u.hr_unit_id) === parseInt(oc.unit_id))?.hr_unit_short_name }}</td>
-                                                                <td style="text-align: left;white-space: nowrap;">{{ oc.stl_no }}</td>
-                                                                <td style="text-align: center;white-space: nowrap;">{{ oc.order_code }}</td>
+                                                                <td style="text-align: center;">
+                                                                    {{ units.find(u => parseInt(u.hr_unit_id) === parseInt(oc.unit_id))?.hr_unit_short_name }}
+                                                                </td>
+                                                                <td style="text-align: left;white-space: nowrap;">
+                                                                    {{ oc.stl_no }}</td>
+                                                                <td style="text-align: center;white-space: nowrap;">
+                                                                    {{ oc.order_code }}</td>
                                                                 <td style="text-align: center;">{{ oc.order_qty }}</td>
-                                                                <td style="text-align: left;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;" :title="oc.clr_name">{{ oc.clr_name }}</td>
+                                                                <td style="text-align: left;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;"
+                                                                    :title="oc.clr_name">{{ oc.clr_name }}</td>
                                                                 <td style="text-align: center;">{{ oc.clr_qty }}</td>
                                                                 <td style="text-align: center;">
                                                                     {{ oc.total_plan_cut_qty }}
@@ -243,18 +288,30 @@
                                                                             : 0
                                                                     }}
                                                                 </td>
-                                                                <td>
+                                                                <td class="text-primary"
+                                                                    style="cursor: pointer;text-align:center;"
+                                                                    @click="showActualQtyDetails(oc)">
                                                                     {{
                                                                         (calculateGrandTotal(oc.order_color) + getEndBitsTotal(oc.order_color) + getTotal('usable_end_bit', oc.order_color)).toFixed(2)
                                                                     }}
                                                                 </td>
-                                                                <td style="text-align: center;">{{ getTotal('total_fabric_used_qty', oc.order_color).toFixed(2) }}</td>
-                                                                <td style="text-align: center;">{{ getTotal('replaced_qty', oc.order_color).toFixed(2) }}</td>
-                                                                <td style="text-align: center;">{{ getUnusedEndBitsTotal(oc.order_color).toFixed(2) }}</td>
-                                                                <td style="text-align: center;">{{ calculateGrandTotal(oc.order_color).toFixed(2) }}</td>
-                                                                <td style="text-align: center;">{{ getTotal('total_fabric_cutting_qty', oc.order_color).toFixed(2) }}</td>
                                                                 <td style="text-align: center;">
-                                                                    {{ getTotal('total_fabric_cutting_qty', oc.order_color) > 0 && parseFloat(oc.clr_qty) > 0 ?   ((getTotal('total_fabric_cutting_qty', oc.order_color)/parseFloat(oc.clr_qty))*100).toFixed(2): 0}}
+                                                                    {{ getTotal('total_fabric_used_qty', oc.order_color).toFixed(2) }}
+                                                                </td>
+                                                                <td style="text-align: center;">
+                                                                    {{ getTotal('replaced_qty', oc.order_color).toFixed(2) }}
+                                                                </td>
+                                                                <td style="text-align: center;">
+                                                                    {{ getUnusedEndBitsTotal(oc.order_color).toFixed(2) }}
+                                                                </td>
+                                                                <td style="text-align: center;">
+                                                                    {{ calculateGrandTotal(oc.order_color).toFixed(2) }}
+                                                                </td>
+                                                                <td style="text-align: center;">
+                                                                    {{ getTotal('total_fabric_cutting_qty', oc.order_color).toFixed(2) }}
+                                                                </td>
+                                                                <td style="text-align: center;">
+                                                                    {{ getTotal('total_fabric_cutting_qty', oc.order_color) > 0 && parseFloat(oc.clr_qty) > 0 ?   ((getTotal('total_fabric_cutting_qty', oc.order_color)/parseFloat(oc.total_plan_cut_qty))*100).toFixed(2): 0}}
                                                                 </td>
                                                                 <td style="text-align: center;">
                                                                     {{
@@ -263,8 +320,12 @@
                                                                             : 0
                                                                     }}
                                                                 </td>
-                                                                <td style="text-align: center;">{{ getEndBitsTotal(oc.order_color).toFixed(2) }}</td>
-                                                                <td style="text-align: center;">{{ getTotal('usable_end_bit', oc.order_color).toFixed(2) }}</td>
+                                                                <td style="text-align: center;color: red;">
+                                                                    {{ getEndBitsTotal(oc.order_color).toFixed(2) }}
+                                                                </td>
+                                                                <td style="text-align: center;">
+                                                                    {{ getTotal('usable_end_bit', oc.order_color).toFixed(2) }}
+                                                                </td>
                                                                 <td style="text-align: center;">
                                                                     {{
                                                                         (parseFloat(getEndBitsTotal(oc.order_color)) + parseFloat(getTotal('usable_end_bit', oc.order_color))).toFixed(2)
@@ -275,19 +336,18 @@
                                                                         (calculateGrandTotal(oc.order_color) + getEndBitsTotal(oc.order_color) + getTotal('usable_end_bit', oc.order_color)) > 0 ?
                                                                         ((calculateGrandTotal(oc.order_color) + getEndBitsTotal(oc.order_color) + getTotal('usable_end_bit', oc.order_color)) -
                                                                         parseFloat(report_data?.order_color_issue?.[oc.order_color]?.issue_qty || 0)).toFixed(2)  : 0
-                                                                    }} {{ ((calculateGrandTotal(oc.order_color) + getEndBitsTotal(oc.order_color) + getTotal('usable_end_bit', oc.order_color)) > 0 ?
-                                                                        ((calculateGrandTotal(oc.order_color) + getEndBitsTotal(oc.order_color) + getTotal('usable_end_bit', oc.order_color)) -
-                                                                        parseFloat(report_data?.order_color_issue?.[oc.order_color]?.issue_qty || 0))  : 0) > 0 ? '(Exclude Head Cut)' : ( ((calculateGrandTotal(oc.order_color) + getEndBitsTotal(oc.order_color) + getTotal('usable_end_bit', oc.order_color)) > 0 ?
-                                                                        ((calculateGrandTotal(oc.order_color) + getEndBitsTotal(oc.order_color) + getTotal('usable_end_bit', oc.order_color)) -
-                                                                        parseFloat(report_data?.order_color_issue?.[oc.order_color]?.issue_qty || 0))  : 0) < 0 ? '(Include Head Cut)' : '') }}
+                                                                    }}
                                                                 </td>
-                                                                <td style="text-align: center; white-space: nowrap;">{{ dateFormat(oc.start_date) }}</td>
-                                                                <td style="text-align: center; white-space: nowrap;">{{ dateFormat(oc.close_date) }}</td>
+                                                                <td style="text-align: center; white-space: nowrap;">
+                                                                    {{ dateFormat(oc.start_date) }}</td>
+                                                                <td style="text-align: center; white-space: nowrap;">
+                                                                    {{ dateFormat(oc.close_date) }}</td>
                                                             </tr>
                                                         </template>
                                                         <template v-else>
                                                             <tr>
-                                                                <td colspan="25" style="text-align: center;color: red;">No Data Available</td>
+                                                                <td colspan="25" style="text-align: center;color: red;">
+                                                                    No Data Available</td>
                                                             </tr>
                                                         </template>
 
@@ -304,16 +364,22 @@
                 </div>
             </div>
         </div>
+
+        <LaysheetDetails v-if="actualQtyModal" :item="actualQtyData" @hideModal="actualQtyModal = false" />
     </div>
 </template>
 
 <script>
 import moment from 'moment';
+import LaysheetDetails from './LaysheetDetails.vue';
 export default {
     name: 'OrderReconciliationReport',
+    components:{LaysheetDetails},
     data() {
         return {
             loader:false,
+            actualQtyModal:false,
+            actualQtyData:{},
             report_data:{},
             fields:{
                 unit_id:null,
@@ -332,7 +398,7 @@ export default {
     props: ['units'],
     mounted() {
         this.refreshTable();
-        this.getData();
+        // this.getData();
     },
     methods: {
 
@@ -372,7 +438,6 @@ export default {
         },
         defaultValueSet()
         {
-            this.fields.unit_id = -1;
             this.fields.cut_to_start_date =  moment().format('YYYY-MM-DD');
             this.fields.cut_from_start_date =  moment(this.fields.cut_to_start_date).subtract(1, 'months').startOf('month').format('YYYY-MM-DD');
         },
@@ -389,6 +454,12 @@ export default {
             };
             this.defaultValueSet();
             this.report_data = {};
+        },
+
+        showActualQtyDetails(oc)
+        {
+            this.actualQtyModal = true;
+            this.actualQtyData = {...oc,cutting_laysheets:this.report_data.cutting_laysheets[oc.order_color],laysheet_data:[]};
         },
 
         url() {

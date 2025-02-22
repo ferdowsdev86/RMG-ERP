@@ -35,11 +35,21 @@ class OrderReconciliationReportController extends Controller
         $unit_id = $request->unit_id ?? null;
         $stl_id = $request->stl_id ?? null;
         $order_id = $request->order_id ?? null;
+        $from_shipment_date = $request->from_shipment_date ?? null;
+        $to_shipment_date = $request->to_shipment_date ?? null;
         $cut_from_start_date = $request->cut_from_start_date ?? null;
         $cut_to_start_date = $request->cut_to_start_date ?? null;
         $cut_from_end_date = $request->cut_from_end_date ?? null;
         $cut_to_end_date = $request->cut_to_end_date ?? null;
         // DB::enableQueryLog();
+        $poIds = $from_shipment_date && $to_shipment_date ? DB::table('mbm_production.pr_challan_master as pcm')
+        ->join('mbm_production.pr_challan_child as pcc','pcm.id','pcc.pr_challan_master_id')
+        ->whereBetween('pcm.challan_date',[$from_shipment_date,$to_shipment_date])
+        ->when($unit_id != -1,function($q) use ($unit_id){
+            $q->where('pcm.unit_id',$unit_id);
+        })
+        ->where('pcm.challan_type',0)->pluck('pcc.po_id')->toArray() : [];
+
         $order_colors = DB::table("mbm_production.cut_plan_po_size as cpps")
         ->join('mbm_production.cut_plan_master as cpm','cpps.cpm_id','cpm.id')
         ->join('mr_purchase_order as po','cpps.po_id','po.po_id')
@@ -76,6 +86,9 @@ class OrderReconciliationReportController extends Controller
         })
         ->when($cut_from_start_date && $cut_to_start_date, function ($q) use ($cut_from_start_date, $cut_to_start_date) {
             $q->whereBetween('bcm.created_at', [$cut_from_start_date . ' 00:00:01', $cut_to_start_date . ' 23:59:59']);
+        })
+        ->when(count($poIds) > 0,function($q) use ($poIds){
+            $q->whereIn('cpps.po_id',$poIds);
         })
         ->groupBy('o.order_id','c.clr_id','cpm.id')
         ->orderBy('bcm.created_at','ASC')

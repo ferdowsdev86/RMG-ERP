@@ -134,29 +134,31 @@ class OrderReconciliationReportController extends Controller
         ->groupBy('l.id')
         ->get();
 
-        $laysheet_unused_end_bits = DB::table('mbm_production.laysheet_rolls as lr')
+        $laysheet_roll_end_bits = DB::table('mbm_production.laysheet_rolls as lr')
+        ->join('mbm_store_inventory.st_inventory as si','lr.roll_no','si.roll')
         ->join('mbm_production.laysheet as l', 'lr.ls_id', '=', 'l.id')
-        ->selectRaw("l.id AS laysheet_id,GREATEST(0,COALESCE(lr.stock_remaining_qty,lr.remaining_qty)) as remaining_qty")
+        ->selectRaw("l.id AS laysheet_id,lr.roll_no,GREATEST(0,si.laysheet_remaining_qty) as remaining_qty")
         ->whereIn('l.cpm_id', $cpm_ids)
-        ->whereRaw("COALESCE(lr.stock_remaining_qty, lr.remaining_qty) < ?", [$min_usable_end_bit_limit])
+        ->groupBy('lr.roll_no')
+        ->having('remaining_qty', '>', 0)
         ->get();
-        $laysheet_extra_unused_end_bits = DB::table('mbm_production.laysheet_rolls as lr')
-        ->join('mbm_production.laysheet as l', 'lr.ls_id', '=', 'l.id')
-        ->selectRaw("l.id AS laysheet_id,GREATEST(0,lr.extra_roll_remaining_qty) as remaining_qty")
-        ->whereIn('l.cpm_id', $cpm_ids)
-        ->where("extra_roll_remaining_qty", "<",$min_usable_end_bit_limit)
-        ->get();
-        // $queries = DB::getQueryLog(); // Retrieve logged queries
-        // dd($queries);
 
+        $laysheet_extra_unused_end_bits = DB::table('mbm_production.laysheet_rolls as lr')
+        ->join('mbm_store_inventory.st_inventory as si','lr.extra_roll_no','si.roll')
+        ->join('mbm_production.laysheet as l', 'lr.ls_id', '=', 'l.id')
+        ->selectRaw("l.id AS laysheet_id,lr.roll_no,GREATEST(0,si.laysheet_remaining_qty) as remaining_qty")
+        ->whereIn('l.cpm_id', $cpm_ids)
+        ->groupBy('lr.roll_no')
+        ->having('remaining_qty', '>', 0)
+        ->get();
         $generated_at   = date('d F, Y h:i: A');
         $generated_by   = auth()->user()->name;
 
         $order_colors = collect($order_colors)->map(function($q) use ($order_color_issue,$cutting_laysheets,
-        $laysheet_rolls,$laysheet_unused_end_bits,$min_usable_end_bit_limit,$laysheet_extra_unused_end_bits){
+        $laysheet_rolls,$laysheet_roll_end_bits,$min_usable_end_bit_limit,$laysheet_extra_unused_end_bits){
             $laysheetIds = $cutting_laysheets[$q->order_color] ?? [];
             $rolls = count($laysheetIds) > 0 ? $laysheet_rolls->whereIn('laysheet_id',$laysheetIds) : collect([]);
-            $enbBitrolls = count($laysheetIds) > 0 ? $laysheet_unused_end_bits->whereIn('laysheet_id',$laysheetIds) : collect([]);
+            $enbBitrolls = count($laysheetIds) > 0 ? $laysheet_roll_end_bits->whereIn('laysheet_id',$laysheetIds) : collect([]);
             $enbBitExtrarolls = count($laysheetIds) > 0 ? $laysheet_extra_unused_end_bits->whereIn('laysheet_id',$laysheetIds) : collect([]);
             $q->clr_qty_with_pct = $q->total_plan_cut_qty > 0 && $q->clr_qty > 0 ?   number_format(($q->total_plan_cut_qty/$q->clr_qty)*100,2,'.','') : 0;
 
@@ -170,13 +172,13 @@ class OrderReconciliationReportController extends Controller
 
             $q->fabric_used_qty = $rolls->sum('total_fabric_used_qty');
             $q->replaced_qty = $rolls->sum('replaced_qty');
-            $q->end_bit = $rolls->sum('usable_end_bit') + $rolls->sum('extra_usable_end_bit');
+            // $q->end_bit = $rolls->sum('usable_end_bit') + $rolls->sum('extra_usable_end_bit');
             $q->cut_qty_with_pct = $q->total_plan_cut_qty > 0 && $q->total_cutting_qty > 0 ?   number_format(($q->total_cutting_qty/$q->total_plan_cut_qty)*100,2,'.','') : 0;
-            $q->unused_end_bits = ($enbBitrolls->where('remaining_qty','<',$q->consumption)->sum('remaining_qty') ?? 0) + ($enbBitExtrarolls->where('extra_roll_remaining_qty','<',$q->consumption)->sum('extra_roll_remaining_qty') ?? 0);
-            $q->unusable_end_bits = ($enbBitrolls->where('remaining_qty','>',$q->consumption)->where('remaining_qty','<',$min_usable_end_bit_limit)->sum('remaining_qty') ?? 0) + ($enbBitExtrarolls->where('extra_roll_remaining_qty','>',$q->consumption)->where('extra_roll_remaining_qty','<',$min_usable_end_bit_limit)->sum('extra_roll_remaining_qty') ?? 0);
+            $q->unused_end_bits = ($enbBitrolls->where('remaining_qty','<',$q->consumption)->sum('remaining_qty') ?? 0) + ($enbBitExtrarolls->where('remaining_qty','<',$q->consumption)->sum('remaining_qty') ?? 0);
+            $q->end_bit = ($enbBitrolls->where('remaining_qty','>=',$q->consumption)->sum('remaining_qty') ?? 0) + ($enbBitExtrarolls->where('remaining_qty','>=',$q->consumption)->sum('remaining_qty') ?? 0);
             $q->total_fabric_used_qty = $q->fabric_used_qty + $q->replaced_qty + $q->unused_end_bits;
             $q->achieve_consumption = $q->total_cutting_qty > 0 ? number_format($q->total_fabric_used_qty/$q->total_cutting_qty,2,'.','') : 0;
-            $q->total_fabric_length = $q->total_fabric_used_qty +  $q->end_bit + $q->unusable_end_bits;
+            $q->total_fabric_length = $q->total_fabric_used_qty +  $q->end_bit;
             $q->access_short = $q->total_fabric_length - $q->issue_qty;
             return $q;
         });
@@ -192,29 +194,45 @@ class OrderReconciliationReportController extends Controller
 
         $laysheet_rolls = DB::table('mbm_production.laysheet_rolls as lr')
         ->join('mbm_production.laysheet as l', 'lr.ls_id', '=', 'l.id')
+        ->join('mbm_store_inventory.st_inventory as si','lr.roll_no','si.roll')
+        ->leftJoin('mbm_store_inventory.st_inventory as sie','lr.extra_roll_no','sie.roll')
         ->join('mbm_production.cut_plan_marker_statement as cpms','l.cpms_id','cpms.id')
         ->join('mbm_production.cut_plan_marker as cpmr','cpms.cp_marker_id','cpmr.id')
         ->selectRaw("
-            CONCAT_WS('-','LS',l.id) as ls_code,cpmr.marker_no,CONCAT_WS('',cpmr.cut_no,cpms.st_marker_no) as cut_no,
+            CONCAT_WS('-','LS',l.id) as ls_code,lr.ls_id,cpmr.marker_no,CONCAT_WS('',cpmr.cut_no,cpms.st_marker_no) as cut_no,
             l.total_fabric_cutting_qty,lr.roll_no,lr.qty,lr.lay,lr.used_qty,lr.remaining_qty,lr.short_qty,
             lr.part,lr.extra_roll_no,COALESCE(lr.stock_qty,lr.extra_roll_qty) as part_stock_qty,
             lr.stock_remaining_qty,lr.extra_roll_remaining_qty,
-            COALESCE(lr.stock_remaining_qty,lr.extra_roll_remaining_qty) as part_end_bit,
-            lr.replaced_qty,lr.defect_panel,lr.shade,lr.shrinkage_group,lr.ls_id,lr.id
+            GREATEST(0,si.laysheet_remaining_qty) as roll_final_end_bit,
+            GREATEST(0,sie.laysheet_remaining_qty) as extra_roll_final_end_bit,
+            lr.replaced_qty,lr.defect_panel,lr.shade,lr.shrinkage_group,lr.ls_id,lr.id,l.marker_length,l.lay_length,l.marker_width
         ")
         ->whereIn('l.id', $request->laysheet_id)
         ->orderBy('lr.id')
         ->orderBy('l.id')
-        ->get()->groupBy('ls_id')->map(function($q){
+        ->get();
+        $rolls = $laysheet_rolls->groupBy('roll_no')->map(function($q){
+            $lastData = $q->sortBy('ls_id')->last();
+            return [
+                'ls_id' => $lastData->ls_id,
+                'roll_final_end_bit' => $lastData->roll_final_end_bit,
+                'extra_roll_final_end_bit' => $lastData->extra_roll_final_end_bit,
+            ];
+        })->all();
+
+        $laysheet = $laysheet_rolls->groupBy('ls_id')->map(function($q){
             $laysheet = $q->first();
             return [
                 'ls_code' => $laysheet->ls_code,
                 'marker_no' => $laysheet->marker_no,
                 'cut_no' => $laysheet->cut_no,
                 'total_fabric_cutting_qty' => $laysheet->total_fabric_cutting_qty,
+                'marker_length' => $laysheet->marker_length,
+                'lay_length' => $laysheet->lay_length,
+                'marker_width' => $laysheet->marker_width,
                 'rolls' => $q->values()->all(),
             ];
         })->values()->all();
-        return response()->json($laysheet_rolls);
+        return response()->json(compact('rolls','laysheet'));
    }
 }

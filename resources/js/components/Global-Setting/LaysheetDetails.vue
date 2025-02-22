@@ -43,30 +43,35 @@
                                             <th>Defect Panel</th>
                                             <th>Defect (%)</th>
                                             <th>Extra Roll No</th>
+                                            <th>Before Replaced Qty (Yds)</th>
                                             <th>Replaced Qty (Yds)</th>
                                             <th>End Bit <br>After Replaced (Yds)</th>
+                                            <th>Final End Bit (Yds)</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <template v-if="detailsLodaer">
-                                            <tr><td colspan="18" class="text-center"><i class="fa fa-spinner fa-spin fa-2x text-primary"></i></td></tr>
+                                            <tr><td colspan="20" class="text-center"><i class="fa fa-spinner fa-spin fa-2x text-primary"></i></td></tr>
                                         </template>
                                         <template v-else>
                                             <template v-if="laysheet_data.flatMap(item => item.rolls).length === 0">
-                                                <tr><td colspan="18" class="text-center text-danger"><b>No Data Found</b></td></tr>
+                                                <tr><td colspan="20" class="text-center text-danger"><b>No Data Found</b></td></tr>
                                             </template>
                                             <template v-else>
                                                 <tr class="sticky-head2 bg-white">
-                                                    <td style="text-align: center;" colspan="8"><b>Grand Total </b></td>
+                                                    <td style="text-align: center;" colspan="8"><b>Grand Total ({{ parseFloat(laysheet_data.flatMap(l => l.rolls).reduce((total,{used_qty}) => parseFloat(total)+parseFloat(used_qty||0),0)) +
+                                                    parseFloat(laysheet_data.flatMap(l => l.rolls).reduce((total,{replaced_qty}) => parseFloat(total)+parseFloat(replaced_qty||0),0)) +
+                                                    parseFloat(laysheet_data.flatMap(l => l.rolls).reduce((total,roll) => parseFloat(total)+((parseFloat(roll.stock_remaining_qty) > 0 ? parseFloat(roll.stock_remaining_qty) : (parseFloat(roll.remaining_qty) > 0 ? parseFloat(roll.remaining_qty) : 0)) + parseFloat(roll.extra_roll_remaining_qty||0)),0)) }} Yds)</b></td>
                                                     <td style="text-align: center;"><b>{{ laysheet_data.flatMap(l => l.rolls).reduce((total,{lay}) => parseFloat(total)+parseFloat(lay||0),0) }}</b></td>
-                                                    <td style="text-align: center;"><b>{{ laysheet_data.flatMap(l => l.rolls).reduce((total,{used_qty}) => parseFloat(total)+parseFloat(used_qty||0),0) }}</b></td>
+                                                    <td style="text-align: center;" class="table-success"><b>{{ laysheet_data.flatMap(l => l.rolls).reduce((total,{used_qty}) => parseFloat(total)+parseFloat(used_qty||0),0) }}</b></td>
                                                     <td style="text-align: center;"><b>{{ laysheet_data.flatMap(l => l.rolls).reduce((total,{remaining_qty}) => parseFloat(total)+(parseFloat(remaining_qty) > 0 ? parseFloat(remaining_qty) : 0),0) }}</b></td>
                                                     <!-- <td style="text-align: center;"><b>{{ laysheet_data.flatMap(l => l.rolls).reduce((total,{short_qty}) => parseFloat(total)+parseFloat(short_qty||0),0) }}</b></td> -->
                                                     <td style="text-align: center;" colspan="2"></td>
                                                     <td style="text-align: center;"><b>{{ laysheet_data.flatMap(l => l.rolls).reduce((total,{defect_panel}) => parseFloat(total)+parseFloat(defect_panel||0),0) }}</b></td>
-                                                    <td style="text-align: center;" colspan="2"></td>
-                                                    <td style="text-align: center;"><b>{{ laysheet_data.flatMap(l => l.rolls).reduce((total,{replaced_qty}) => parseFloat(total)+parseFloat(replaced_qty||0),0) }}</b></td>
-                                                    <td style="text-align: center;"><b>{{ laysheet_data.flatMap(l => l.rolls).reduce((total,{extra_roll_remaining_qty}) => parseFloat(total)+parseFloat(extra_roll_remaining_qty||0),0) }}</b></td>
+                                                    <td style="text-align: center;" colspan="3"></td>
+                                                    <td style="text-align: center;" class="table-success"><b>{{ laysheet_data.flatMap(l => l.rolls).reduce((total,{replaced_qty}) => parseFloat(total)+parseFloat(replaced_qty||0),0) }}</b></td>
+                                                    <td style="text-align: center;"><b>{{ laysheet_data.flatMap(l => l.rolls).reduce((total,{part_end_bit}) => parseFloat(total)+parseFloat(part_end_bit||0),0) }}</b></td>
+                                                    <td style="text-align: center;" class="table-success"><b>{{ laysheet_data.flatMap(l => l.rolls).reduce((total,roll) => parseFloat(total)+((parseFloat(roll.stock_remaining_qty) > 0 ? parseFloat(roll.stock_remaining_qty) : (parseFloat(roll.remaining_qty) > 0 ? parseFloat(roll.remaining_qty) : 0)) + parseFloat(roll.extra_roll_remaining_qty||0)),0) }}</b></td>
                                                 </tr>
                                                 <template v-for="(laysheet,i) in laysheet_data">
                                                     <tr v-for="(roll,j) in laysheet.rolls" :key="i+'_'+j">
@@ -87,8 +92,10 @@
                                                         <td style="text-align: center;">{{ roll.defect_panel }}</td>
                                                         <td style="text-align: center;">{{ parseFloat(roll.defect_panel) > 0 && parseFloat(roll.total_fabric_cutting_qty*4) > 0 ? (parseFloat(roll.defect_panel)/parseFloat(roll.total_fabric_cutting_qty*4)).toFixed(3) : 0  }}</td>
                                                         <td style="text-align: center;">{{ roll.extra_roll_no ? (roll.extra_roll_no+' ('+roll.extra_roll_qty+' Yds)') : '' }}</td>
+                                                        <td style="text-align: center;">{{ roll.part_stock_qty }}</td>
                                                         <td style="text-align: center;">{{ roll.replaced_qty }}</td>
-                                                        <td style="text-align: center;">{{ roll.extra_roll_remaining_qty }}</td>
+                                                        <td style="text-align: center;">{{ roll.part_end_bit }}</td>
+                                                        <td style="text-align: center;">{{ (parseFloat(roll.stock_remaining_qty) > 0 ? parseFloat(roll.stock_remaining_qty) : (parseFloat(roll.remaining_qty) > 0 ? parseFloat(roll.remaining_qty) : 0)) + parseFloat(roll.extra_roll_remaining_qty||0) }}</td>
                                                     </tr>
                                                     <tr :key="i">
                                                         <td style="text-align: center;" colspan="8"><b>{{ laysheet.ls_code }} Total </b></td>
@@ -98,9 +105,10 @@
                                                         <!-- <td style="text-align: center;"><b>{{ laysheet.rolls.reduce((total,{short_qty}) => parseFloat(total)+parseFloat(short_qty||0),0) }}</b></td> -->
                                                         <td style="text-align: center;" colspan="2"></td>
                                                         <td style="text-align: center;"><b>{{ laysheet.rolls.reduce((total,{defect_panel}) => parseFloat(total)+parseFloat(defect_panel||0),0) }}</b></td>
-                                                        <td style="text-align: center;" colspan="2"></td>
+                                                        <td style="text-align: center;" colspan="3"></td>
                                                         <td style="text-align: center;"><b>{{ laysheet.rolls.reduce((total,{replaced_qty}) => parseFloat(total)+parseFloat(replaced_qty||0),0) }}</b></td>
-                                                        <td style="text-align: center;"><b>{{ laysheet.rolls.reduce((total,{extra_roll_remaining_qty}) => parseFloat(total)+parseFloat(extra_roll_remaining_qty||0),0) }}</b></td>
+                                                        <td style="text-align: center;"><b>{{ laysheet.rolls.reduce((total,{part_end_bit}) => parseFloat(total)+parseFloat(part_end_bit||0),0) }}</b></td>
+                                                        <td style="text-align: center;"><b>{{ laysheet.rolls.reduce((total,roll) => parseFloat(total)+((parseFloat(roll.stock_remaining_qty) > 0 ? parseFloat(roll.stock_remaining_qty) : (parseFloat(roll.remaining_qty) > 0 ? parseFloat(roll.remaining_qty) : 0)) + parseFloat(roll.extra_roll_remaining_qty||0)),0) }}</b></td>
                                                     </tr>
                                                 </template>
                                             </template>

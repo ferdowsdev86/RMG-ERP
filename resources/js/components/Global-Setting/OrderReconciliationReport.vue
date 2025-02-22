@@ -41,40 +41,59 @@
                                 <label for="order_id">Order No.</label>
                             </div>
                         </div>
-                        <div style="width:265px;padding-top: 5px;margin-right:15px;">
+                        <div style="width:240px;padding-top: 5px;margin-right:15px;">
+                            <div class="form-group has-float-label">
+                                <label>Shipment Date</label>
+                                <div class="custom-input-div">
+                                    <div style="position: relative;margin-right: 5px;">
+                                        <input class="form-control text-right" id="cut_from_start_date" type="date"
+                                            v-model="fields.from_shipment_date" @change="clearOthersDate()"
+                                            style="height: 28px !important;margin-right: 5px;margin-top: 5px;width: 100px;" />
+                                        <span class="amount-head">From</span>
+                                    </div>
+                                    <div style="position: relative;">
+                                        <input class="form-control text-right" id="cut_to_start_date" type="date"
+                                            v-model="fields.to_shipment_date" @change="clearOthersDate()"
+                                            style="height: 28px !important;margin-top: 5px;width: 100px;" />
+                                        <span class="amount-head">To</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="width:240px;padding-top: 5px;margin-right:15px;">
                             <div class="form-group has-float-label">
                                 <label>Cutting Start Date</label>
                                 <div class="custom-input-div">
                                     <div style="position: relative;margin-right: 5px;">
                                         <input class="form-control text-right" id="cut_from_start_date" type="date"
                                             v-model="fields.cut_from_start_date"
-                                            style="height: 28px !important;margin-right: 5px;margin-top: 5px;" />
+                                            style="height: 28px !important;margin-right: 5px;margin-top: 5px;width: 100px;" />
                                         <span class="amount-head">From</span>
                                     </div>
                                     <div style="position: relative;">
                                         <input class="form-control text-right" id="cut_to_start_date" type="date"
                                             v-model="fields.cut_to_start_date"
-                                            style="height: 28px !important;margin-top: 5px;" />
+                                            style="height: 28px !important;margin-top: 5px;width: 100px;" />
                                         <span class="amount-head">To</span>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <div style="width:265px;padding-top: 5px;">
+                        <div style="width:240px;padding-top: 5px;">
                             <div class="form-group has-float-label">
                                 <label>Cutting Close Date</label>
                                 <div class="custom-input-div">
                                     <div style="position: relative;margin-right: 5px;">
                                         <input class="form-control text-right" id="cut_from_end_date" type="date"
                                             v-model="fields.cut_from_end_date"
-                                            style="height: 28px !important;margin-right: 5px;margin-top: 5px;" />
+                                            style="height: 28px !important;margin-right: 5px;margin-top: 5px;width: 100px;" />
                                         <span class="amount-head">From</span>
                                     </div>
                                     <div style="position: relative;">
                                         <input class="form-control text-right" id="cut_to_end_date" type="date"
                                             v-model="fields.cut_to_end_date"
-                                            style="height: 28px !important;margin-top: 5px;" />
+                                            style="height: 28px !important;margin-top: 5px;width: 100px;" />
                                         <span class="amount-head">To</span>
                                     </div>
                                 </div>
@@ -384,6 +403,8 @@ export default {
                 stl_id:null,
                 order_id:null,
                 clr_id:null,
+                from_shipment_date:null,
+                to_shipment_date:null,
             },
             styleList:[],
             order_list:[],
@@ -430,6 +451,13 @@ export default {
         //         this.getUnusedEndBitsTotal(orderColor)
         //     );
         // },
+        clearOthersDate()
+        {
+            this.fields.cut_from_start_date = null;
+            this.fields.cut_to_start_date = null;
+            this.fields.cut_from_end_date = null;
+            this.fields.cut_to_end_date = null;
+        },
         defaultValueSet()
         {
             this.fields.unit_id = this.default_unit;
@@ -445,7 +473,9 @@ export default {
                 cut_from_end_date:null,
                 cut_to_end_date:null,
                 order_id:null,
-                clr_id:null
+                clr_id:null,
+                from_shipment_date:null,
+                to_shipment_date:null,
             };
             this.defaultValueSet();
             this.report_data = {};
@@ -610,6 +640,7 @@ th, td{
     justify-content: space-between;
     align-items: center;
     padding: 5px;
+    width: 240px;
 }
 .amount-head{
     position: absolute;

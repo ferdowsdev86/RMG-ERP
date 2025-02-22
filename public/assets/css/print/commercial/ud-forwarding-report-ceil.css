@@ -1,0 +1,116 @@
+/* @page {
+    size: auto;
+    margin: 5mm 5mm 5mm 5mm;
+    background-image: url('https://erp.mbm.group/assets/letterheads/aql-letterhead.svg');
+} */
+
+@page {
+    size: A4;
+    margin: 5mm 5mm 5mm 5mm;
+    /* background: url('https://erp.mbm.group/assets/letterheads/aql-letterhead.svg') no-repeat center top;
+    background-size: cover; */
+}
+
+@media print {
+
+    * {
+        -webkit-print-color-adjust: exact !important;
+        /* For WebKit browsers */
+        print-color-adjust: exact !important;
+        /* Standard property */
+
+        font-family: Poppins, sans-serif;
+        font-weight: 600;
+        margin: 0;
+        line-height: 1.5;
+        font-size: 9px;
+    }
+
+    body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: url('https://erp.mbm.group/assets/letterheads/ceil-letterhead.svg') no-repeat center top;
+        background-size: cover;
+        z-index: -1;
+    }
+
+    .fixed-a4-height {
+        padding-top: 40px;
+    }
+
+    p {
+        padding-left: 2px !important;
+        color: #000 !important;
+        font-family: Poppins, sans-serif;
+        margin: 0;
+        line-height: 1.5;
+        font-size: 8.5pt !important;
+    }
+
+    td {
+        padding-left: 10px !important;
+        color: #000 !important;
+        line-height: 1.5;
+        font-size: 8pt !important;
+    }
+
+    .fixed-a4-height table.table-bordered>tbody>tr>td {
+        border: 1px solid #000;
+    }
+
+    .custom-table tr td {
+        border: 1px solid #000;
+    }
+
+    .bt-1 {
+        border-top: 1px solid #000;
+        width: 150px !important;
+    }
+
+    .bb-2 {
+        border-bottom: 2px solid #000;
+
+    }
+
+    .bb-1 {
+        border-bottom: 1px solid #000;
+        font-size: 11pt !important;
+    }
+
+    .bb-2 p {
+        margin-left: 10px !important;
+        font-family: "Z003";
+        font-size: 18px !important;
+    }
+
+    .br-2 {
+        border-right: 2px solid #000;
+        margin-top: 5px;
+    }
+
+    .fixed-a4-height {
+        height: 885px !important;
+        max-height: 885px !important;
+        min-height: 885px !important;
+        margin: 5mm 18mm 0mm 18mm !important;
+    }
+
+    .custom-margin {
+        margin-left: 122px;
+    }
+
+    .content-footer-part {
+        width: 100%;
+        position: fixed;
+        bottom: 20px;
+        margin: 0px 25px;
+
+    }
+
+
+
+}

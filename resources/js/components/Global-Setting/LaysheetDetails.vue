@@ -1,0 +1,162 @@
+<template>
+     <div role="dialog" aria-labelledby="right_modal_item" id="right_modal_item"
+            class="modal fade right show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+            <div class="modal-dialog modal-lg" role="document" style="width: 100% !important;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="col-md-6 d-flex py-0">
+                            <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal"
+                                data-placement="top" title="" data-original-title="Back to List">
+                                <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right" style="text-transform: capitalize;">{{ item.order_code+' - '+item.clr_name+' Laysheet Roll Details' }}</h5>
+
+                        </div>
+                        <div class="col-md-6 text-right py-0">
+                            <button type="button" class="btn btn-sm btn-success hidden-print pull-right"
+                                @click="excelDetailsDownload()" data-toggle="tooltip" data-placement="top" title="Download Excel"
+                                data-original-title="Excel Download">
+                                <i class="fa fa-file-excel-o"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="modal-body p-3">
+                        <div id="report-section-fixed" style="height: 85vh;overflow: scroll;width: 100% Im !important;">
+
+                                <table class="table fabric-dashboard-table-responsive table-striped table-sm table-bordered w-100 custom-modal-table mb-0 w-100 erp-received" border="1">
+                                    <thead class="bg-primary">
+                                        <tr class="text-center">
+                                            <th>SL</th>
+                                            <th>Laysheet No</th>
+                                            <th>Marker</th>
+                                            <th>Cut No</th>
+                                            <th>Cut Qty</th>
+                                            <th></th>
+                                            <th>Roll No</th>
+                                            <th>Qty (Yds)</th>
+                                            <th>Lay</th>
+                                            <th>Used (Yds)</th>
+                                            <th>End Bit (Yds)</th>
+                                            <!-- <th>Short (Yds)</th> -->
+                                            <th>Replaced Part</th>
+                                            <th>Total Panel</th>
+                                            <th>Defect Panel</th>
+                                            <th>Defect (%)</th>
+                                            <th>Extra Roll No</th>
+                                            <th>Replaced Qty (Yds)</th>
+                                            <th>End Bit <br>After Replaced (Yds)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template v-if="detailsLodaer">
+                                            <tr><td colspan="18" class="text-center"><i class="fa fa-spinner fa-spin fa-2x text-primary"></i></td></tr>
+                                        </template>
+                                        <template v-else>
+                                            <template v-if="laysheet_data.flatMap(item => item.rolls).length === 0">
+                                                <tr><td colspan="18" class="text-center text-danger"><b>No Data Found</b></td></tr>
+                                            </template>
+                                            <template v-else>
+                                                <tr class="sticky-head2 bg-white">
+                                                    <td style="text-align: center;" colspan="8"><b>Grand Total </b></td>
+                                                    <td style="text-align: center;"><b>{{ laysheet_data.flatMap(l => l.rolls).reduce((total,{lay}) => parseFloat(total)+parseFloat(lay||0),0) }}</b></td>
+                                                    <td style="text-align: center;"><b>{{ laysheet_data.flatMap(l => l.rolls).reduce((total,{used_qty}) => parseFloat(total)+parseFloat(used_qty||0),0) }}</b></td>
+                                                    <td style="text-align: center;"><b>{{ laysheet_data.flatMap(l => l.rolls).reduce((total,{remaining_qty}) => parseFloat(total)+(parseFloat(remaining_qty) > 0 ? parseFloat(remaining_qty) : 0),0) }}</b></td>
+                                                    <!-- <td style="text-align: center;"><b>{{ laysheet_data.flatMap(l => l.rolls).reduce((total,{short_qty}) => parseFloat(total)+parseFloat(short_qty||0),0) }}</b></td> -->
+                                                    <td style="text-align: center;" colspan="2"></td>
+                                                    <td style="text-align: center;"><b>{{ laysheet_data.flatMap(l => l.rolls).reduce((total,{defect_panel}) => parseFloat(total)+parseFloat(defect_panel||0),0) }}</b></td>
+                                                    <td style="text-align: center;" colspan="2"></td>
+                                                    <td style="text-align: center;"><b>{{ laysheet_data.flatMap(l => l.rolls).reduce((total,{replaced_qty}) => parseFloat(total)+parseFloat(replaced_qty||0),0) }}</b></td>
+                                                    <td style="text-align: center;"><b>{{ laysheet_data.flatMap(l => l.rolls).reduce((total,{extra_roll_remaining_qty}) => parseFloat(total)+parseFloat(extra_roll_remaining_qty||0),0) }}</b></td>
+                                                </tr>
+                                                <template v-for="(laysheet,i) in laysheet_data">
+                                                    <tr v-for="(roll,j) in laysheet.rolls" :key="i+'_'+j">
+                                                        <td style="text-align: center;" :style="laysheet.rolls.length > 1 ? 'vertical-align: top;' : ''" v-if="j===0" :rowspan="laysheet.rolls.length">{{ i+1 }}</td>
+                                                        <td style="text-align: center;" :style="laysheet.rolls.length > 1 ? 'vertical-align: top;' : ''" v-if="j===0" :rowspan="laysheet.rolls.length">{{ laysheet.ls_code }}</td>
+                                                        <td style="text-align: center;" :style="laysheet.rolls.length > 1 ? 'vertical-align: top;' : ''" v-if="j===0" :rowspan="laysheet.rolls.length">{{ laysheet.marker_no }}</td>
+                                                        <td style="text-align: center;" :style="laysheet.rolls.length > 1 ? 'vertical-align: top;' : ''" v-if="j===0" :rowspan="laysheet.rolls.length">{{ laysheet.cut_no }}</td>
+                                                        <td style="text-align: center;" :style="laysheet.rolls.length > 1 ? 'vertical-align: top;' : ''" v-if="j===0" :rowspan="laysheet.rolls.length">{{ laysheet.total_fabric_cutting_qty }}</td>
+                                                        <td style="text-align: center;">{{ j+1 }}</td>
+                                                        <td style="text-align: center;">{{ roll.roll_no }}</td>
+                                                        <td style="text-align: center;">{{ roll.qty }}</td>
+                                                        <td style="text-align: center;">{{ roll.lay }}</td>
+                                                        <td style="text-align: center;">{{ roll.used_qty }}</td>
+                                                        <td style="text-align: center;">{{ roll.remaining_qty }}</td>
+                                                        <!-- <td style="text-align: center;">{{ roll.short_qty || 0 }}</td> -->
+                                                        <td style="text-align: center;">{{ roll.part }}</td>
+                                                        <td style="text-align: center;">{{ roll.total_fabric_cutting_qty*4 }}</td>
+                                                        <td style="text-align: center;">{{ roll.defect_panel }}</td>
+                                                        <td style="text-align: center;">{{ parseFloat(roll.defect_panel) > 0 && parseFloat(roll.total_fabric_cutting_qty*4) > 0 ? (parseFloat(roll.defect_panel)/parseFloat(roll.total_fabric_cutting_qty*4)).toFixed(3) : 0  }}</td>
+                                                        <td style="text-align: center;">{{ roll.extra_roll_no ? (roll.extra_roll_no+' ('+roll.extra_roll_qty+' Yds)') : '' }}</td>
+                                                        <td style="text-align: center;">{{ roll.replaced_qty }}</td>
+                                                        <td style="text-align: center;">{{ roll.extra_roll_remaining_qty }}</td>
+                                                    </tr>
+                                                    <tr :key="i">
+                                                        <td style="text-align: center;" colspan="8"><b>{{ laysheet.ls_code }} Total </b></td>
+                                                        <td style="text-align: center;"><b>{{ laysheet.rolls.reduce((total,{lay}) => parseFloat(total)+parseFloat(lay||0),0) }}</b></td>
+                                                        <td style="text-align: center;"><b>{{ laysheet.rolls.reduce((total,{used_qty}) => parseFloat(total)+parseFloat(used_qty||0),0) }}</b></td>
+                                                        <td style="text-align: center;"><b>{{ laysheet.rolls.reduce((total,{remaining_qty}) => parseFloat(total)+(parseFloat(remaining_qty) > 0 ? parseFloat(remaining_qty) : 0),0) }}</b></td>
+                                                        <!-- <td style="text-align: center;"><b>{{ laysheet.rolls.reduce((total,{short_qty}) => parseFloat(total)+parseFloat(short_qty||0),0) }}</b></td> -->
+                                                        <td style="text-align: center;" colspan="2"></td>
+                                                        <td style="text-align: center;"><b>{{ laysheet.rolls.reduce((total,{defect_panel}) => parseFloat(total)+parseFloat(defect_panel||0),0) }}</b></td>
+                                                        <td style="text-align: center;" colspan="2"></td>
+                                                        <td style="text-align: center;"><b>{{ laysheet.rolls.reduce((total,{replaced_qty}) => parseFloat(total)+parseFloat(replaced_qty||0),0) }}</b></td>
+                                                        <td style="text-align: center;"><b>{{ laysheet.rolls.reduce((total,{extra_roll_remaining_qty}) => parseFloat(total)+parseFloat(extra_roll_remaining_qty||0),0) }}</b></td>
+                                                    </tr>
+                                                </template>
+                                            </template>
+                                        </template>
+                                    </tbody>
+                                </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+</template>
+
+<script>
+export default {
+    name:"LaysheetDetails",
+    data() {
+        return {
+            laysheet_data:[],
+            detailsLodaer:false,
+        }
+    },
+    props:['item'],
+    created() {
+        this.detailsLodaer = true;
+        this.fetchData();
+    },
+    methods: {
+        fetchData()
+        {
+            if(this.item.cutting_laysheets.length > 0)
+            {
+                axios.post('/cutting-reconciliation-laysheet-details', {laysheet_id:this.item.cutting_laysheets})
+                        .then((res) => {
+                            this.detailsLodaer = false;
+                            this.laysheet_data = res.data;
+                        })
+                        .catch((err) => {
+                            console.log(err);
+                        });
+            }
+        },
+        excelDetailsDownload() {
+            var myBlob =  new Blob( [$("#report-section-fixed").html()] , {type:'application/vnd.ms-excel'});
+            var url = window.URL.createObjectURL(myBlob);
+            var a = document.createElement("a");
+            document.body.appendChild(a);
+            a.href = url;
+            a.download = item.order_code+'-'+item.clr_name+"-Laysheet-Roll-Details.xls";
+            a.click();
+            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+        },
+    },
+}
+</script>
+
+<style>
+
+</style>vue

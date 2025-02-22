@@ -241,7 +241,7 @@
                                                             <th style="text-align: center;" rowspan="2">Achieve
                                                                 <br>Consumption</th>
                                                             <th style="text-align: center;white-space: nowrap;"
-                                                                colspan="4">Return Fabric Qty (Yds)</th>
+                                                                colspan="2">Return Fabric Qty (Yds)</th>
                                                             <th style="text-align: center;" rowspan="2">Start Date</th>
                                                             <th style="text-align: center;" rowspan="2">Close Date</th>
                                                         </tr>
@@ -253,13 +253,8 @@
                                                             <th style="text-align: center;">Part Replace</th>
                                                             <th style="text-align: center;">Unused Fabric</th>
                                                             <th style="text-align: center;">Total</th>
-
-                                                            <th style="text-align: center;">End Bit > Bulk
-                                                                Consumption<br> And End Bit < 10</th> <th
-                                                                    style="text-align: center;">End Bit >= 10</th>
-                                                            <th style="text-align: center;">Total</th>
-                                                            <th style="text-align: center;">Roll Fabric <br>Access/Short
-                                                            </th>
+                                                            <th style="text-align: center;">End Bit > Bulk consumption</th>
+                                                            <th style="text-align: center;">Roll Fabric <br>Access/Short</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -335,17 +330,17 @@
                                                                         oc.achieve_consumption
                                                                     }}
                                                                 </td>
-                                                                <td style="text-align: center;color: red;">
+                                                                <!-- <td style="text-align: center;color: red;">
                                                                     {{ (oc.unusable_end_bits).toFixed(2) }}
-                                                                </td>
+                                                                </td> -->
                                                                 <td style="text-align: center;">
                                                                     {{ (oc.end_bit).toFixed(2) }}
                                                                 </td>
-                                                                <td style="text-align: center;">
+                                                                <!-- <td style="text-align: center;">
                                                                     {{
                                                                         (parseFloat(oc.unusable_end_bits||0)+parseFloat(oc.end_bit||0)).toFixed(2)
                                                                     }}
-                                                                </td>
+                                                                </td> -->
                                                                 <td style="text-align: center;white-space: nowrap;">
                                                                     {{
                                                                         (oc.access_short).toFixed(2)

@@ -262,80 +262,74 @@
                                                                     {{ oc.total_plan_cut_qty }}
                                                                 </td>
                                                                 <td style="text-align: center;">
-                                                                    {{ oc.total_plan_cut_qty > 0 && parseFloat(oc.clr_qty) > 0 ?   ((oc.total_plan_cut_qty/parseFloat(oc.clr_qty))*100).toFixed(2): 0}}
+                                                                    {{ oc.clr_qty_with_pct }}
                                                                 </td>
                                                                 <td style="text-align: center;">
-                                                                    {{ report_data?.order_color_issue?.[oc.order_color]?.consumption || 0 }}
+                                                                    {{ oc.consumption }}
                                                                 </td>
                                                                 <td style="text-align: center;">
                                                                     {{
-                                                                        Math.round((report_data?.order_color_issue?.[oc.order_color]?.consumption || 0) * oc.total_plan_cut_qty)
+                                                                        parseFloat(oc.required_qty).toFixed(2)
                                                                     }}
                                                                 </td>
                                                                 <td style="text-align: center;">
-                                                                    {{ parseFloat(report_data?.order_color_issue?.[oc.order_color]?.issue_qty || 0).toFixed(2) }}
+                                                                    {{ parseFloat(oc.issue_qty).toFixed(2) }}
                                                                 </td>
                                                                 <td style="text-align: center;">
-                                                                    {{ getTotal('total_fabric_cutting_qty', oc.order_color) * 4 }}
+                                                                    {{ oc.total_panel }}
                                                                 </td>
                                                                 <td style="text-align: center;">
-                                                                    {{ getTotal('defect_panel', oc.order_color) }}
+                                                                    {{ oc.defect_panel }}
                                                                 </td>
                                                                 <td style="text-align: center;">
                                                                     {{
-                                                                        getTotal('total_fabric_cutting_qty', oc.order_color) > 0
-                                                                            ? ((getTotal('defect_panel', oc.order_color) / (getTotal('total_fabric_cutting_qty', oc.order_color) * 4)) * 100).toFixed(3)
-                                                                            : 0
+                                                                        oc.defect_pct
                                                                     }}
                                                                 </td>
                                                                 <td class="text-primary"
                                                                     style="cursor: pointer;text-align:center;"
                                                                     @click="showActualQtyDetails(oc)">
                                                                     {{
-                                                                        (calculateGrandTotal(oc.order_color) + getEndBitsTotal(oc.order_color) + getTotal('usable_end_bit', oc.order_color)).toFixed(2)
+                                                                        (oc.total_fabric_length).toFixed(2)
                                                                     }}
                                                                 </td>
                                                                 <td style="text-align: center;">
-                                                                    {{ getTotal('total_fabric_used_qty', oc.order_color).toFixed(2) }}
+                                                                    {{ (oc.fabric_used_qty).toFixed(2) }}
                                                                 </td>
                                                                 <td style="text-align: center;">
-                                                                    {{ getTotal('replaced_qty', oc.order_color).toFixed(2) }}
+                                                                    {{ (oc.replaced_qty).toFixed(2) }}
                                                                 </td>
                                                                 <td style="text-align: center;">
-                                                                    {{ getUnusedEndBitsTotal(oc.order_color).toFixed(2) }}
+                                                                    {{( oc.unused_end_bits).toFixed(2) }}
                                                                 </td>
                                                                 <td style="text-align: center;">
-                                                                    {{ calculateGrandTotal(oc.order_color).toFixed(2) }}
+                                                                    {{ (oc.total_fabric_used_qty).toFixed(2) }}
                                                                 </td>
                                                                 <td style="text-align: center;">
-                                                                    {{ getTotal('total_fabric_cutting_qty', oc.order_color).toFixed(2) }}
+                                                                    {{ (oc.total_cutting_qty).toFixed(2) }}
                                                                 </td>
                                                                 <td style="text-align: center;">
-                                                                    {{ getTotal('total_fabric_cutting_qty', oc.order_color) > 0 && parseFloat(oc.clr_qty) > 0 ?   ((getTotal('total_fabric_cutting_qty', oc.order_color)/parseFloat(oc.total_plan_cut_qty))*100).toFixed(2): 0}}
+                                                                    {{ oc.cut_qty_with_pct }}
                                                                 </td>
                                                                 <td style="text-align: center;">
                                                                     {{
-                                                                        getTotal('total_fabric_cutting_qty', oc.order_color) > 0
-                                                                            ? (calculateGrandTotal(oc.order_color) / getTotal('total_fabric_cutting_qty', oc.order_color)).toFixed(2)
-                                                                            : 0
+                                                                        oc.achieve_consumption
                                                                     }}
                                                                 </td>
                                                                 <td style="text-align: center;color: red;">
-                                                                    {{ getEndBitsTotal(oc.order_color).toFixed(2) }}
+                                                                    {{ (oc.unusable_end_bits).toFixed(2) }}
                                                                 </td>
                                                                 <td style="text-align: center;">
-                                                                    {{ getTotal('usable_end_bit', oc.order_color).toFixed(2) }}
+                                                                    {{ (oc.end_bit).toFixed(2) }}
                                                                 </td>
                                                                 <td style="text-align: center;">
                                                                     {{
-                                                                        (parseFloat(getEndBitsTotal(oc.order_color)) + parseFloat(getTotal('usable_end_bit', oc.order_color))).toFixed(2)
+                                                                        (parseFloat(oc.unusable_end_bits||0)+parseFloat(oc.end_bit||0)).toFixed(2)
                                                                     }}
                                                                 </td>
                                                                 <td style="text-align: center;white-space: nowrap;">
                                                                     {{
-                                                                        (calculateGrandTotal(oc.order_color) + getEndBitsTotal(oc.order_color) + getTotal('usable_end_bit', oc.order_color)) > 0 ?
-                                                                        ((calculateGrandTotal(oc.order_color) + getEndBitsTotal(oc.order_color) + getTotal('usable_end_bit', oc.order_color)) -
-                                                                        parseFloat(report_data?.order_color_issue?.[oc.order_color]?.issue_qty || 0)).toFixed(2)  : 0
+                                                                        (oc.access_short).toFixed(2)
                                                                     }}
                                                                 </td>
                                                                 <td style="text-align: center; white-space: nowrap;">
@@ -395,49 +389,50 @@ export default {
             order_list:[],
         };
     },
-    props: ['units'],
+    props: ['units','default_unit'],
     mounted() {
         this.refreshTable();
-        // this.getData();
+        this.getData();
     },
     methods: {
 
-        getTotal(field, orderColor) {
-            const laysheets = this.report_data?.cutting_laysheets?.[orderColor] || [];
-            return this.report_data?.laysheet_rolls
-                ?.filter(l => laysheets.includes(l.laysheet_id))
-                .reduce((total, item) => total + parseFloat(item?.[field] ?? 0), 0) || 0;
-        },
+        // getTotal(field, orderColor) {
+        //     const laysheets = this.report_data?.cutting_laysheets?.[orderColor] || [];
+        //     return this.report_data?.laysheet_rolls
+        //         ?.filter(l => laysheets.includes(l.laysheet_id))
+        //         .reduce((total, item) => total + parseFloat(item?.[field] ?? 0), 0) || 0;
+        // },
 
-        getReqQty(orderColorIssue) {
-            if (!orderColorIssue?.consumption) return 0;
-            return Math.round((orderColorIssue.req_qty || 0) / orderColorIssue.consumption);
-        },
+        // getReqQty(orderColorIssue) {
+        //     if (!orderColorIssue?.consumption) return 0;
+        //     return Math.round((orderColorIssue.req_qty || 0) / orderColorIssue.consumption);
+        // },
 
-        getEndBitsTotal(orderColor) {
-            const laysheets = this.report_data?.cutting_laysheets?.[orderColor] || [];
-            return this.report_data?.laysheet_unused_end_bits
-                ?.filter(l => laysheets.includes(l.laysheet_id) && +l.remaining_qty > (this.report_data?.order_color_issue?.[orderColor]?.consumption || 0) && +l.remaining_qty < 10)
-                .reduce((total, { remaining_qty }) => total + parseFloat(remaining_qty || 0), 0) || 0;
-        },
+        // getEndBitsTotal(orderColor) {
+        //     const laysheets = this.report_data?.cutting_laysheets?.[orderColor] || [];
+        //     return this.report_data?.laysheet_unused_end_bits
+        //         ?.filter(l => laysheets.includes(l.laysheet_id) && +l.remaining_qty > (this.report_data?.order_color_issue?.[orderColor]?.consumption || 0) && +l.remaining_qty < 10)
+        //         .reduce((total, { remaining_qty }) => total + parseFloat(remaining_qty || 0), 0) || 0;
+        // },
 
-        getUnusedEndBitsTotal(orderColor) {
-            const laysheets = this.report_data?.cutting_laysheets?.[orderColor] || [];
-            return this.report_data?.laysheet_unused_end_bits
-                ?.filter(l => laysheets.includes(l.laysheet_id) && +l.remaining_qty < (this.report_data?.order_color_issue?.[orderColor]?.consumption || 0))
-                .reduce((total, { remaining_qty }) => total + parseFloat(remaining_qty || 0), 0) || 0;
-        },
+        // getUnusedEndBitsTotal(orderColor) {
+        //     const laysheets = this.report_data?.cutting_laysheets?.[orderColor] || [];
+        //     return this.report_data?.laysheet_unused_end_bits
+        //         ?.filter(l => laysheets.includes(l.laysheet_id) && +l.remaining_qty < (this.report_data?.order_color_issue?.[orderColor]?.consumption || 0))
+        //         .reduce((total, { remaining_qty }) => total + parseFloat(remaining_qty || 0), 0) || 0;
+        // },
 
-        calculateGrandTotal(orderColor) {
-            const laysheets = this.report_data?.cutting_laysheets?.[orderColor] || [];
-            return (
-                this.getTotal('total_fabric_used_qty', orderColor) +
-                this.getTotal('replaced_qty', orderColor) +
-                this.getUnusedEndBitsTotal(orderColor)
-            );
-        },
+        // calculateGrandTotal(orderColor) {
+        //     const laysheets = this.report_data?.cutting_laysheets?.[orderColor] || [];
+        //     return (
+        //         this.getTotal('total_fabric_used_qty', orderColor) +
+        //         this.getTotal('replaced_qty', orderColor) +
+        //         this.getUnusedEndBitsTotal(orderColor)
+        //     );
+        // },
         defaultValueSet()
         {
+            this.fields.unit_id = this.default_unit;
             this.fields.cut_to_start_date =  moment().format('YYYY-MM-DD');
             this.fields.cut_from_start_date =  moment(this.fields.cut_to_start_date).subtract(1, 'months').startOf('month').format('YYYY-MM-DD');
         },

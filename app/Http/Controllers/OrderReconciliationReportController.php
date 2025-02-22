@@ -19,11 +19,13 @@ class OrderReconciliationReportController extends Controller
         {
             $units = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3])->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get()->toArray();
             array_unshift($units, (object) ["hr_unit_id" => -1, "hr_unit_name" => "All", "hr_unit_short_name" => "All"]);
+            $default_unit_id = -1;
         }else{
             $units = DB::table('hr_unit')->whereIn('hr_unit_id',auth()->user()->unit_permissions())->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get()->toArray();
+            $default_unit_id = count($units) > 0 ? collect($units)->first()->hr_unit_id : null;
         }
 
-        return view('general_setting.order-reconciliation-report', compact('units'));
+        return view('general_setting.order-reconciliation-report', compact('units','default_unit_id'));
     }
 
    public function dashboardData(Request $request)
@@ -130,8 +132,36 @@ class OrderReconciliationReportController extends Controller
         $generated_at   = date('d F, Y h:i: A');
         $generated_by   = auth()->user()->name;
 
-        return response()->json(compact('order_colors','order_color_issue',
-        'cutting_laysheets','laysheet_rolls','laysheet_unused_end_bits',
+        $order_colors = collect($order_colors)->map(function($q) use ($order_color_issue,$cutting_laysheets,
+        $laysheet_rolls,$laysheet_unused_end_bits,$min_usable_end_bit_limit){
+            $laysheetIds = $cutting_laysheets[$q->order_color] ?? [];
+            $rolls = count($laysheetIds) > 0 ? $laysheet_rolls->whereIn('laysheet_id',$laysheetIds) : collect([]);
+            $enbBitrolls = count($laysheetIds) > 0 ? $laysheet_unused_end_bits->whereIn('laysheet_id',$laysheetIds) : collect([]);
+            $q->clr_qty_with_pct = $q->total_plan_cut_qty > 0 && $q->clr_qty > 0 ?   number_format(($q->total_plan_cut_qty/$q->clr_qty)*100,2,'.','') : 0;
+
+            $q->consumption = $order_color_issue[$q->order_color]->consumption ?? 0;
+            $q->required_qty = round($q->consumption * $q->total_plan_cut_qty);
+            $q->issue_qty = $order_color_issue[$q->order_color]->issue_qty ?? 0;
+            $q->total_cutting_qty = $rolls->sum('total_fabric_cutting_qty');
+            $q->total_panel = $q->total_cutting_qty * 4;
+            $q->defect_panel = $rolls->sum('defect_panel');
+            $q->defect_pct = $q->total_cutting_qty > 0 ? number_format(($q->defect_panel/$q->total_cutting_qty)*100,3,'.','') : 0;
+
+            $q->fabric_used_qty = $rolls->sum('total_fabric_used_qty');
+            $q->replaced_qty = $rolls->sum('replaced_qty');
+            $q->end_bit = $rolls->sum('usable_end_bit');
+            $q->cut_qty_with_pct = $q->total_plan_cut_qty > 0 && $q->total_cutting_qty > 0 ?   number_format(($q->total_cutting_qty/$q->total_plan_cut_qty)*100,2,'.','') : 0;
+            $q->unused_end_bits = $enbBitrolls->where('remaining_qty','<',$q->consumption)->sum('remaining_qty') ?? 0;
+            $q->unusable_end_bits = $enbBitrolls->where('remaining_qty','>',$q->consumption)->where('remaining_qty','<',$min_usable_end_bit_limit)->sum('remaining_qty') ?? 0;
+            $q->total_fabric_used_qty = $q->fabric_used_qty + $q->replaced_qty + $q->unused_end_bits;
+            $q->achieve_consumption = $q->total_cutting_qty > 0 ? number_format($q->total_fabric_used_qty/$q->total_cutting_qty,2,'.','') : 0;
+            $q->total_fabric_length = $q->total_fabric_used_qty +  $q->end_bit + $q->unusable_end_bits;
+            $q->access_short = $q->total_fabric_length - $q->issue_qty;
+            return $q;
+        });
+
+        return response()->json(compact('order_colors',
+        'cutting_laysheets',
         'unit_id','cut_from_start_date','cut_to_start_date','cut_from_end_date',
         'cut_to_end_date','generated_at','generated_by'));
    }

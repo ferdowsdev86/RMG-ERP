@@ -149,7 +149,7 @@ export default {
             var a = document.createElement("a");
             document.body.appendChild(a);
             a.href = url;
-            a.download = item.order_code+'-'+item.clr_name+"-Laysheet-Roll-Details.xls";
+            a.download = this.item.order_code+'-'+this.item.clr_name+"-Laysheet-Roll-Details.xls";
             a.click();
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },

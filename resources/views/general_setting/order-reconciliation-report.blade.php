@@ -6,7 +6,7 @@
 @section('main-content')
 <div class="main-content">
     <div class="main-content-inner">
-        <order-reconciliation-report  :units="{{ json_encode($units) }}" />
+        <order-reconciliation-report  :units="{{ json_encode($units) }}" :default_unit="{{json_encode($default_unit_id)}}" />
     </div>
 </div>
 @push('js')

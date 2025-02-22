@@ -230,6 +230,7 @@ Route::group(['middleware' => 'auth'], function(){
 
     Route::get('cutting-reconciliation-report','OrderReconciliationReportController@index');
     Route::get('cutting-reconciliation-report-data','OrderReconciliationReportController@dashboardData');
+    Route::post('cutting-reconciliation-laysheet-details','OrderReconciliationReportController@laysheetDetails');
 
 	include('modules/hr.php');
 	include('modules/merchandising.php');

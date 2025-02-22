@@ -2501,6 +2501,7 @@ import statementOfAcceptance from "./StatementOfAcceptance.vue";
 import ovsAllReport from "./OvsAllReport.vue";
 import JCPReportModal from "./JCPReportModal.vue";
 import Create from "../../Bank/ApparelInvoice/Create.vue";
+import moment from "moment-timezone";
 
 
 
@@ -4011,6 +4012,9 @@ export default {
                     newInvoiceData.transport_charge = 0;
                     newInvoiceData.transport_value = 0;
                     newInvoiceData.hub_new_invoice = 'yes';
+                    newInvoiceData.exp_no = '';
+                    newInvoiceData.exp_date = '';
+                    newInvoiceData.invoice_date = moment().format('YYYY-MM-DD');
                     this.invoiceBtnDisable = this.invoiceBtnloader = true;
                     await axios
                         .post(

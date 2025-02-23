@@ -37,7 +37,7 @@ Route::post('upload-attachment-on-requisition', 'TestABCController@postUploadAtt
 
 Auth::routes();
 
-Route::post('/generate-docx', [DocxExportController::class, 'generateDocx']);
+// Route::get('/generate-docx', [DocxExportController::class, 'exportWord']);
 
 // need to modify this routes
 // Route::get('hr/payroll/promotion-jobs', 'Hr\Recruitment\BenefitController@promotionJobs');
@@ -227,6 +227,10 @@ Route::group(['middleware' => 'auth'], function(){
 
     Route::get('fabric-usage-dashboard','FabricUsageDashboardController@index');
     Route::get('fabric-usage-dashboard-data','FabricUsageDashboardController@dashboardData');
+
+    Route::get('cutting-reconciliation-report','OrderReconciliationReportController@index');
+    Route::get('cutting-reconciliation-report-data','OrderReconciliationReportController@dashboardData');
+    Route::post('cutting-reconciliation-laysheet-details','OrderReconciliationReportController@laysheetDetails');
 
 	include('modules/hr.php');
 	include('modules/merchandising.php');

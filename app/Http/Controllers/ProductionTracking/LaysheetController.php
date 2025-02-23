@@ -921,7 +921,8 @@ class LaysheetController extends Controller
             $rolls = DB::table('mbm_production.laysheet_rolls as r')
             ->leftJoin('mbm_store_inventory.st_inventory as si','r.roll_no','si.roll')
             ->selectRaw("r.id,r.roll_no,r.shade,lay,r.shrinkage_group,r.used_qty,r.remaining_qty,
-            COALESCE(si.laysheet_remaining_qty,si.qty) as stock_qty,r.extra_roll_no,r.extra_roll_qty,r.part,r.extra_roll_remaining_qty,r.replaced_qty,r.size_data")
+            COALESCE(si.laysheet_remaining_qty,si.qty) as stock_qty,r.extra_roll_no,r.extra_roll_qty,r.part,
+            r.extra_roll_remaining_qty,r.replaced_qty,r.size_data,defect_panel")
             ->where('ls_id',$id)
             ->orderBy('id',$direction)
             ->get()->map(function($q) use (&$lay){
@@ -962,8 +963,9 @@ class LaysheetController extends Controller
 
                         $roll_size_data[$roll->roll_no]['extra_roll_no']   = $roll->extra_roll_no ?? null;
                         $roll_size_data[$roll->roll_no]['extra_roll_qty']   = $roll->extra_roll_qty ?? 0;
-                        $roll_size_data[$roll->roll_no]['replaced_qty']   = $roll->extra_roll_remaining_qty ?? 0;
+                        $roll_size_data[$roll->roll_no]['replaced_qty']   = $roll->replaced_qty ?? 0;
                         $roll_size_data[$roll->roll_no]['part']   = $roll->part ?? null;
+                        $roll_size_data[$roll->roll_no]['defect_panel']   = $roll->defect_panel ?? null;
                     }
                     $roll_size = $roll->size_data ? json_decode($roll->size_data) : [];
                     $roll_size_data[$roll->roll_no]['sizes'][$sk]['start'] = $start;
@@ -1016,28 +1018,42 @@ class LaysheetController extends Controller
             if($roll)
             {
                 $result = $roll->update([
-                    'part' => $request->part,
+                    'part' => implode(', ',$request->part),
                     'extra_roll_no' => $extra_roll['extra_roll_no'],
                     'extra_roll_qty' => $extra_roll['extra_roll_qty'],
-                    'extra_roll_remaining_qty' => $extra_roll['extra_roll_qty'] - $extra_roll['replaced_qty'],
+                    'extra_roll_remaining_qty' => !empty($extra_roll['extra_roll_no']) ? ($extra_roll['extra_roll_qty'] - $extra_roll['replaced_qty']) : null,
+                    'defect_panel' => $extra_roll['defect_panel'],
                     'replaced_qty' => $extra_roll['replaced_qty'],
+                    'stock_qty' => $extra_roll['stock_qty'],
+                    'stock_remaining_qty' => !$extra_roll['extra_roll_no'] ? ($extra_roll['stock_qty'] - $extra_roll['replaced_qty']) : null,
                     'replaced_by' => auth()->user()->id,
                     'replace_date' => date('Y-m-d H:i:s'),
                     'size_data' => json_encode($extra_roll['sizes'])
                 ]);
                 if($result)
                 {
-                    $updateRoll = StInventory::where('roll',$extra_roll['extra_roll_no'])->first();
-                    if($updateRoll)
+                    if(!empty($extra_roll['extra_roll_no']))
                     {
-                        $updateRoll->update(['laysheet_remaining_qty' => $extra_roll['extra_roll_qty'] - $extra_roll['replaced_qty']]);
+                        $updateRoll = StInventory::where('roll',$extra_roll['extra_roll_no'])->first();
+                        if($updateRoll)
+                        {
+                            $updateRoll->update(['laysheet_remaining_qty' => $extra_roll['extra_roll_qty'] - $extra_roll['replaced_qty']]);
+                        }
+                    }else{
+                        $updateRoll = StInventory::where('roll',$extra_roll['roll_no'])->first();
+                        if($updateRoll)
+                        {
+                            $updateRoll->update(['laysheet_remaining_qty' => $extra_roll['stock_qty'] - $extra_roll['replaced_qty']]);
+                        }
                     }
+
                     $data['status'] = 'success';
                     $data['message'] = 'Part replaced succussfully';
                 }else{
                     $data['message'] = 'Failed to replace part';
                 }
             }
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();

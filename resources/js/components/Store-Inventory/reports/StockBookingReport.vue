@@ -242,7 +242,9 @@
                                                                         <td class="text-center"  style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.buyer">{{ data.mr_supplier_sup_id }}</td>
                                                                         <td class="text-center" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.unit">{{ data.unit }}</td>
                                                                         <td class="text-center"  style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.order_code">{{ data.order_code }}</td>
-                                                                        <td class="text-center"  style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.mr_booking_id">{{ data.mr_booking_id }}</td>
+                                                                        <td class="text-center"  style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.mr_booking_id">
+                                                                            <a :href="'/merch/order_po_booking/booking_report/' + data.mr_booking_id" target="_blank">{{ data.mr_booking_id }}</a>
+                                                                        </td>
 
                                                                         <td class="text-center" >{{ numberFormat(data.order_qty, 0, '.', ',') }}</td>
                                                                         <td class="text-center" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.color">{{ data.stl_no }}</td>
@@ -260,7 +262,8 @@
                                                                         <!-- <td class="text-left" >{{ data.subject_type }}</td> -->
                                                                         <!-- <td class="text-center" >{{ data.booking_type}}</td> -->
                                                                         <td class="text-center" >{{ data.delivery_status }}</td>
-                                                                        <td class="text-center" >{{ data.booking_qty }}</td>
+                                                                        <td v-if="data.json_data" class="text-center  btn-success"  @click="bookingQtyView(data.json_data)" >{{ data.booking_qty }}</td>
+                                                                        <td v-else class="text-center">{{ data.booking_qty }}</td>
                                                                         <td class="text-center" >{{data.delivered_qty }}</td>
                                                                         <td class="text-center" >{{data.created_by }}</td>
                                                                         <td class="text-center" >{{data.created_at }}</td>
@@ -287,7 +290,50 @@
                                     <!-- </v-card> -->
                                 </v-col>
                             </v-row>
-
+                            <div id="splTrack-modal"  v-if="dialog" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+                                class="modal fade show" style="display: block;padding-left: 0px;background: rgba(0, 0, 0, 0.5);overflow: scroll;" aria-modal="true">
+                                <div class="modal-dialog modal-dialog-centered right-modal-width" role="document" >
+                                    <div class="modal-content">
+                                        <div class="modal-header bg-primary text-white">
+                                            <h5 class="modal-title right-modal-title text-center capitalize text-white" id="modal-title-right"><i></i> {{ modalTitle }}   </h5>
+                                            <button type="button" class="close  text-white"  @click="dialog = false" data-dismiss="modal" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                            </button>
+                                        </div>
+                                        <div class="modal-body" style="padding-top: 0;">
+                                                <div class="modal-body" style="padding: 10px 0 0 0;">
+                                                    <table class="table table-bordered table-sm">
+                                                        <thead>
+                                                            <tr>
+                                                                <th class="text-center" scope="col text-center">Sl.No</th>
+                                                                <th class="text-center" scope="col text-center">Roll</th>
+                                                                <th class="text-center" scope="col text-center">QTY</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr v-for="(data,i) in bookingList" :key="i">
+                                                                <td class="text-center">{{ i+1 }}</td>
+                                                                <td class="text-center">{{ data.roll }}</td>
+                                                                <td class="text-center">{{ data.qty }}</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <th class="text-right" colspan="2"> Total</th>
+                                                                <th class="text-center" >
+                                                                    {{totalBooking(bookingList) }}
+                                                                </th>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-md-12 text-right pt-3">
+                                                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialog = false"><i class="las la-times"></i> Close</button>
+                                                    </div>
+                                                </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                             <!-- </v-container> -->
                         </v-main>
 
@@ -296,6 +342,8 @@
             </div>
         </div>
     </div>
+
+
     <!-- /.page-content -->
 </template>
 
@@ -317,6 +365,9 @@
                 stockReportCategory:false,
                 loading: false,
                 viewType:'view',
+                dialog: false,
+                modalTitle:'',
+                bookingList:[],
                 roll_info:{
                     loading: false,
                     fields:{},
@@ -580,6 +631,21 @@
                 }
             },
 
+            bookingQtyView(data){
+                this.bookingList = data;
+                this.dialog = true;
+                this.modalTitle = `Booking Lists`;
+            },
+
+            totalBooking: function (data) {
+                return data.reduce((i, val) => {
+                    return i + parseInt(val.qty);
+                }, 0);
+            },
+
+            // goToBooking(id) {
+            //     window.location.href = `/merch/order_po_booking/booking_report/${id}`;
+            // },
 
             onCategoryChange(event, data) {
                 console.log("Selected Category:", selectedValue);

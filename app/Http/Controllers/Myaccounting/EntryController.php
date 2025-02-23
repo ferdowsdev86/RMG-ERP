@@ -1454,7 +1454,7 @@ class EntryController extends Controller
                 //reviewStatus($entry, true);
                 $req_item_id = $request->item_id;
                 $get_chart_of_account_id = $request->chart_of_account_id;
-                if(count($get_chart_of_account_id) > 0 && !$entry->is_manual){
+                if(count($get_chart_of_account_id) > 0){
                     $entry_logs = [];
                     for($rii = 0; $rii < count($get_chart_of_account_id); $rii++){
                         $item_logs = [];

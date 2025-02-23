@@ -14,7 +14,7 @@ class CmFile extends Model
     protected $table= 'cm_file';
     public $timestamps= false;
 
-    protected $appends = ['total_invoice_qty', 'unique_items'];
+    // protected $appends = ['total_invoice_qty', 'unique_items'];
 
     // public function cmAsset()
     // {
@@ -56,17 +56,17 @@ class CmFile extends Model
         return $this->hasMany(ExportMaster::class, 'file_id', 'id');
     }
 
-    public function getTotalInvoiceQtyAttribute()
-    {
-        return $this->exportMaster()->sum('total_invoice_qty');
-    }
+    // public function getTotalInvoiceQtyAttribute()
+    // {
+    //     return $this->exportMaster()->sum('total_invoice_qty');
+    // }
 
-    // Unique items as comma-separated string
-    public function getUniqueItemsAttribute()
-    {
-        return $this->exportMaster()
-            ->pluck('item')
-            ->unique()
-            ->implode(', ');
-    }
+    // // Unique items as comma-separated string
+    // public function getUniqueItemsAttribute()
+    // {
+    //     return $this->exportMaster()
+    //         ->pluck('item')
+    //         ->unique()
+    //         ->implode(', ');
+    // }
 }

@@ -1,6 +1,6 @@
 <template>
     <div class="row">
-        <div class="col-sm-8" style="position: absolute; top: 67px; right: 0px;">
+        <div class="col-sm-8" style="position: absolute; top: 67px; right: 90px; width: 780px;">
             <button type="button"
                 class="btn btn-sm btn-outline-primary hidden-print mr-2" @click="downloadDocs('forwarding')">
                 <i class="ace-icon la la-file-word bigger-120"></i>
@@ -11,16 +11,16 @@
                 <i class="ace-icon la la-file-pdf bigger-120"></i>
                 UD Forwarding
             </button>
-            <!-- <button type="button"
-                class="btn btn-sm btn-outline-primary hidden-print mr-2" @click="downloadDocs('ammendment')">
+            <button type="button"
+                class="btn btn-sm btn-outline-primary hidden-print mr-2" @click="downloadDocs('amendment')">
                 <i class="ace-icon la la-file-word bigger-120"></i>
-                Ammendment Certificate
+                Amendment Certificate
             </button>
             <button type="button"
-                class="btn btn-sm btn-outline-danger hidden-print mr-2" @click="generatePdf('ammendment')">
+                class="btn btn-sm btn-outline-danger hidden-print mr-2" @click="generatePdf('amendment')">
                 <i class="ace-icon la la-file-pdf bigger-120"></i>
-                Ammendment Certificate
-            </button> -->
+                Amendment Certificate
+            </button>
         </div>
         
         <div class="col-sm-12">
@@ -975,7 +975,7 @@
                     // Certificate Header
                     wrapper.innerHTML = `
                         <div style="margin-top: 40mm;">
-                            <p style="font-size: 12px;">File No: ${data.file.file_no} / ${data.btb_masters[0]?.bank_short_code || ''} / ${data.buyer_shortname} / ${new Date().getFullYear()}</p>
+                            <p style="font-size: 12px;">${data.file.file_no} / ${data.buyer_shortname} / ${data.btb_masters[0]?.bank_short_code || ''} / ${new Date().getFullYear()}</p>
                             <br />
                             <p style="font-size: 12px;">Date: ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
                             <br />
@@ -993,9 +993,10 @@
                             <p>Dear Sir,</p>
                             <br />
 
-                            <p>Subject: Issuance of Utilization Declaration against Special Bonded Warehouse License No. <strong>${this.getLicenseNo(data.file.hr_unit)}</strong>.</p>
+
+                            <p>Subject: <span style="text-decoration: underline; font-size: 12px;">Issuance of Utilization Declaration against Special Bonded Warehouse License No. ${this.getLicenseNo(data.file.hr_unit)}.</span></p>
                             <br />
-                            <p>We would like to inform you that we have received an export order of <strong>${data.file.total_invoice_qty} Pcs ${data.file.unique_items}</strong> for export to Canada against Contract No. <strong>${data.sales_contracts[0].lc_contract_no}</strong> dated <strong>${data.sales_contracts[0].contract_issue_date}</strong>, valued at <strong>${data.sales_contracts[0].initial_value}</strong>.</p>
+                            <p>We would like to inform you that we have received an export order of <strong style="font-size: 12px;">${this.numberFormat(data.total_invoice_qty, 0, '.', ',')} Pcs ${data.unique_items}</strong> for export to Canada against Contract No. <strong style="font-size: 12px;">${data.sales_contracts[0].lc_contract_no}</strong> dated <strong style="font-size: 12px;">${data.sales_contracts[0].contract_issue_date}</strong>, valued at <strong style="font-size: 12px;">${data.currency}${this.numberFormat(data.sales_contracts[0].initial_value, 2, '.', '.')}</strong>.</p>
 
                             <p>We have opened the following Back-to-Back L/Cs for the procurement of raw materials:</p>
                         </div>
@@ -1023,7 +1024,7 @@
                                             <td>${index + 1}</td>
                                             <td>${item.lc_number}</td>
                                             <td>${item.lc_date}</td>
-                                            <td>${item.total_amend_amount}</td>
+                                            <td>${data.currency}${this.numberFormat(item.total_amend_amount, 2, '.', ',')}</td>
                                             <td>${item.sup_name}</td>
                                         </tr>
                                     `).join('')
@@ -1076,6 +1077,99 @@
                     `);
 
                     newWindow.document.title = `main-ud-forwarding-${data.file.file_no}-${data.btb_masters[0]?.bank_short_code || ''}-${data.buyer_shortname}-${new Date().getFullYear()}`;
+
+                    newWindow.document.close();
+
+                    // Ensure printing after all resources are loaded
+                    newWindow.onload = () => {
+                        newWindow.print();
+                        newWindow.close();  // Optional: Close after printing
+                    };
+
+                }
+
+                if (type == 'amendment') {
+                    // Create wrapper div
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'certificate-wrapper p-4 rounded';
+
+                    const currentYear = new Date().getFullYear();
+                    const formattedDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+                    // Certificate Header
+                    wrapper.innerHTML = `
+                        <div style="margin-top: 40mm;">
+                            <p style="font-size: 12px;">${data.file.file_no} / ${data.buyer_shortname} / ${data.btb_masters[0]?.bank_short_code || ''} / ${currentYear.toString().slice(-2)}</p>
+                            <br />
+                            <p style="font-size: 12px;">Date: ${formattedDate}</p>
+                            <br />
+                        </div>
+
+                        <!-- Address Block -->
+                        <div style="font-size: 12px;">
+                            <p>To</p>
+                            <p>The Chairman</p>
+                            <p>Utilization Declaration Committee</p>
+                            <p>BGMEA Complex, 7/7 A, Sector-17</p>
+                            <p>Block-H1, Uttara, Dhaka</p>
+                            <br />
+
+                            <p>Dear Sir,</p>
+                            <br />
+
+                            <!-- Subject Line -->
+                            <p><strong style="font-size: 12px;">Subject:</strong> <span style="text-decoration: underline; font-size: 12px;">Amendment of UD NO. ${data.ud_no} dated ${data.ud_date} against Contract No. ${data.lc_info_in_string} Value ${data.currency}${this.numberFormat(data.sales_contract_value, 2, '.', ',')} of ${data.buyer ? data.buyer.b_name : ''}${data.buyer && data.buyer.b_country ? ', ' + data.buyer.b_country : ''}</span>.</p>
+                            <br />
+
+                            <!-- Body Content -->
+                            <p>Back-to-back ${data.btb_info_in_string}.</p>
+                            <br />
+
+                            <p>These L/Cs are against form contract No. ${data.lc_info_in_string}, valued at ${data.currency}${this.numberFormat(data.sales_contract_value, 2, '.', ',')} of ${data.buyer ? data.buyer.b_name : ''}${data.buyer && data.buyer.b_country ? ', ' + data.buyer.b_country : ''}. We request you to incorporate the aforesaid change in the subject UD.</p>
+                        </div>
+                    `;
+
+                    // Footer
+                    const footer = document.createElement('div');
+                    footer.className = 'mt-4';
+                    footer.innerHTML = `
+                        <p>Thanking you,</p>
+                        <br>
+                        <p>Truly yours,</p>
+                    `;
+
+                    wrapper.appendChild(footer);
+
+                    // Base URL and CSS paths
+                    const base_url = window.location.origin;
+                    let unitSpecificLetterheadCss = `${base_url}/assets/css/print/commercial/ud-forwarding-report-${data.file.unit.hr_unit_short_name.toLowerCase()}.css`;
+
+                    // Open new window
+                    let newWindow = window.open("", "_blank", "width=800,height=600");
+
+                    newWindow.document.write(`
+                        <!DOCTYPE html>
+                        <html>
+                        <head>
+                            <title>UD Amendment Certificate</title>
+                            <link rel="stylesheet" href="${base_url}/assets/css/bootstrap-5-2-0.css">
+                            <link rel="stylesheet" href="${unitSpecificLetterheadCss}">
+                            <style>
+                                body {
+                                    background: url('https://erp.mbm.group/assets/letterheads/${data.file.unit.hr_unit_short_name.toLowerCase()}-letterhead.svg') no-repeat center top;
+                                    background-size: cover;
+                                }
+                            </style>
+                        </head>
+                        <body>
+                            <div style="width: 210mm; line-height: 15px; margin: 0 auto; page-break-after: always; padding: 0 13.2mm 0 19mm;">
+                                ${wrapper.innerHTML}
+                            </div>
+                        </body>
+                        </html>
+                    `);
+
+                    newWindow.document.title = `ud-amendment-certificate-${data.file.file_no}-${data.btb_masters[0]?.bank_short_code || ''}-${data.buyer_shortname}-${new Date().getFullYear()}`;
 
                     newWindow.document.close();
 

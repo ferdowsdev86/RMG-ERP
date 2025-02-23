@@ -149,22 +149,27 @@ class UDController extends Controller
         return view('commercial.import.ud.view', compact('data'));
     }
 
+    /**
+     * Generate and response as doc formate of Main UD Forwarding
+     * 
+     * @param \App\Models\Commercial\UdMaster $udMaster
+     * @return mixed|\Symfony\Component\HttpFoundation\StreamedResponse
+     */
     private function _mainUDFrowarding(UdMaster $udMaster)
     {
         // Extract file name
-        $fileName = 'main-ud-forwarging-' . $udMaster->file->file_no . '/' . $udMaster->btbMasters->first()->bank_short_code . '/' . $udMaster->buyer_shortname . '/' . Carbon::now()->format('Y').'.docx';
+        $fileName = 'main-ud-forwarging-' . $udMaster->file->file_no . '-' . $udMaster->buyer_shortname . '-' . $udMaster->btbMasters->first()->bank_short_code . '-' . Carbon::now()->format('Y').'.docx';
 
         // Create Word document
         $phpWord = new PhpWord();
         $section = $phpWord->addSection();
         $fontSize = 10;
 
-        
         $section->addTextBreak(4);
 
         // ✅ Add the heading text (File No / Short Name / Short Code / Year)
         $section->addText(
-            $udMaster->file->file_no . '/' . $udMaster->btbMasters->first()->bank_short_code . '/' . $udMaster->buyer_shortname . '/' . Carbon::now()->format('Y'),
+            $udMaster->file->file_no . '/' . $udMaster->buyer_shortname . '/' . $udMaster->btbMasters->first()->bank_short_code . '/' . Carbon::now()->format('Y'),
             ['size' => $fontSize]
         );
         $section->addTextBreak(2);
@@ -210,11 +215,18 @@ class UDController extends Controller
                 break;
         }
 
-        $section->addText("Subject: Issuance of Utilization Declaration against Special Bonded Warehouse License No. $licenseNo.", ['size' => $fontSize]);
+        $textrun = $section->addTextRun(['spaceAfter' => 0, 'align' => 'left']);
+
+        // Add "Subject:" without underline
+        $textrun->addText('Subject: ', ['bold' => true]);
+
+        $textrun->addText("Issuance of Utilization Declaration against Special Bonded Warehouse License No. $licenseNo.", ['size' => $fontSize, 'underline' => 'single']);
+
+        // $section->addText("Subject: Issuance of Utilization Declaration against Special Bonded Warehouse License No. $licenseNo.", ['size' => $fontSize]);
 
         $section->addTextBreak(2);
 
-        $section->addText("We would like to inform you that, we have got an Export Order of " . $udMaster->file->total_invoice_qty . " Pcs " . $udMaster->file->unique_items . " for export to Canada against Contract No. " . $udMaster->salesContracts->first()->lc_contract_no . " dated " . $udMaster->salesContracts->first()->contract_issue_date . " Value " . $udMaster->salesContracts->first()->initial_value . " Utilizing Amount " . $udMaster->salesContracts->first()->initial_value . ". We have opened the following Back-to-Back L/Cs for procurement the Raw Materials:", ['size' => $fontSize]);
+        $section->addText("We would like to inform you that, we have got an Export Order of " . number_format($udMaster->total_invoice_qty, 0, '.', ',') . " Pcs " . $udMaster->unique_items . " for export to Canada against Contract No. " . $udMaster->salesContracts->first()->lc_contract_no . " dated " . $udMaster->salesContracts->first()->contract_issue_date . " Value " . $udMaster->currency . number_format($udMaster->salesContracts->first()->initial_value, 2, '.', ',') . " Utilizing Amount " . $udMaster->currency . number_format($udMaster->salesContracts->first()->initial_value, 2, '.', ',') . ". We have opened the following Back-to-Back L/Cs for procurement the Raw Materials:", ['size' => $fontSize]);
 
         $section->addTextBreak();
         
@@ -251,7 +263,7 @@ class UDController extends Controller
                     htmlspecialchars($btb_item['lc_date']),
                     ['size' => 10]
                 );
-                $table->addCell(1800)->addText(htmlspecialchars($btb_item['total_amend_amount']), ['size' => 10, 'align' => 'right']);
+                $table->addCell(1800)->addText(htmlspecialchars($udMaster->currency . number_format($btb_item['total_amend_amount'], 2, '.', ',')), ['size' => 10, 'align' => 'right']);
                 $table->addCell(3300)->addText(htmlspecialchars($btb_item['sup_name']), ['size' => 10]);
             }
         }
@@ -285,17 +297,115 @@ class UDController extends Controller
         );
     }
 
+    /**
+     * Generate and response UD Amendment Certificate in Doc format
+     * 
+     * @param \App\Models\Commercial\UdMaster $udMaster
+     * @return mixed|\Symfony\Component\HttpFoundation\StreamedResponse
+     */
     private function _udAmendmentCertificate(UdMaster $udMaster)
     {
-        //
+        // Extract file name
+        $fileName = 'ud-amendment-certificate-' . $udMaster->file->file_no . '/' . $udMaster->btbMasters->first()->bank_short_code . '/' . $udMaster->buyer_shortname . '/' . Carbon::now()->format('y').'.docx';
+
+        $phpWord = new PhpWord();
+        $section = $phpWord->addSection();
+        $fontSize = 10;
+
+        $section->addTextBreak(4);
+
+        $section->addTextBreak(4);
+
+        // ✅ Add the heading text (File No / Short Name / Short Code / Year)
+        $section->addText(
+            $udMaster->file->file_no . '/' . $udMaster->buyer_shortname . '/' . $udMaster->btbMasters->first()->bank_short_code . '/' . Carbon::now()->format('Y'),
+            ['size' => $fontSize]
+        );
+        $section->addTextBreak(2);
+
+        // ✅ Add date below heading
+        $section->addText(
+            Carbon::now()->format('F d, Y'),
+            ['size' => $fontSize]
+        );
+        $section->addTextBreak(2);
+
+        $section->addText("To", ['size' => $fontSize]);
+        $section->addText("The Chairman", ['size' => $fontSize]);
+        $section->addText("Utilization Declaration Committee", ['size' => $fontSize]);
+        $section->addText("BGMEA Complex, 7/7 A, Sector-17", ['size' => $fontSize]);
+        $section->addText("Block-H1, Uttara", ['size' => $fontSize]);
+        $section->addText("Dhaka. ", ['size' => $fontSize]);
+
+
+        $section->addTextBreak(2);
+
+        $section->addText(
+            'Dear Sir,',
+            ['size' => $fontSize]
+        );
+        $section->addTextBreak(2);
+
+        $textrun = $section->addTextRun(['spaceAfter' => 0, 'align' => 'left']);
+
+        // Add "Subject:" without underline
+        $textrun->addText('Subject: ', ['bold' => true]);
+
+        $textrun->addText('Amendment of UD NO. ' . $udMaster->ud_no . ' dated ' . $udMaster->ud_date . ' against Contract No. ' . $udMaster->lc_info_in_string . ' Value ' . $udMaster->currency . number_format($udMaster->sales_contract_value, 2,  '.', '.') . ' of ' . isset($udMaster->buyer) && !is_null($udMaster->buyer) ? $udMaster->buyer->b_name : ''. (!is_null($udMaster->b_country) ? ', '. $udMaster->b_country : ''), ['size' => $fontSize, 'underline' => 'single']);
+
+
+        $section->addTextBreak(2);
+        $section->addText("Back-to-back $udMaster->btb_info_in_string", ['size' => $fontSize]);
+
+        $section->addTextBreak(2);
+        
+        $section->addText('These L/C are against form contract No. ' . $udMaster->lc_info_in_string . ' Value ' . $udMaster->currency . number_format($udMaster->sales_contract_value, 2, '.', ',') . ' of ' . isset($udMaster->buyer) && !is_null($udMaster->buyer) ? $udMaster->buyer->b_name : '' . (!is_null($udMaster->b_country) ? ', '. $udMaster->b_country : '' . ' We request you incorporate the aforesaid change in the subject UD.'), ['size' => $fontSize]);
+
+        $section->addTextBreak(2);
+
+        $section->addText('Thanking you,', ['size' => $fontSize]);
+
+        $section->addTextBreak();
+
+        $section->addText('Truly yours,', ['size' => $fontSize]);
+
+        $tempFile = tempnam(sys_get_temp_dir(), 'word');
+        $objWriter = IOFactory::createWriter($phpWord, 'Word2007');
+        $objWriter->save($tempFile);
+
+        // Return the file as a download response
+        return response()->stream(
+            function () use ($tempFile) {
+                readfile($tempFile);
+                unlink($tempFile);
+            },
+            200,
+            [
+                "Content-Type" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                "Content-Disposition" => "attachment; filename=\"$fileName\"",
+            ]
+        );
     }
 
     public function report(Request $request, UdMaster $udMaster)
     {
-        // dd($request->all());
-        $udMaster->load('file.unit', 'btbMasters', 'salesContracts');
-
         if ($request->type == 'forwarding') {
+            $udMaster->load('file.unit', 'file.exportMaster', 'btbMasters', 'salesContracts', 'buyer');
+
+            $udMaster->buyer_shortname = $udMaster->buyer ? $udMaster->buyer->b_shortname : null;
+
+            $udMaster->currency = '';
+            $firstBtb = $udMaster->btbMasters->first();
+            if ($firstBtb && $firstBtb->currency()) {
+                $udMaster->currency = $firstBtb->currency->currency_name == 'USD' ? 'US' : '';
+                $udMaster->currency .= $firstBtb->currency->currency_symbol;
+            }
+
+            $udMaster->total_invoice_qty = $udMaster->file->exportMaster->sum('total_invoice_qty');
+
+            // dd($udMaster->total_invoice_qty);
+
+            $udMaster->unique_items = $udMaster->file->exportMaster->pluck('item')->unique()->implode(', ');
 
             if ($request->wants == 'stream') {
                 return $this->_mainUDFrowarding($udMaster);
@@ -304,58 +414,48 @@ class UDController extends Controller
             return response()->json($udMaster, 200);
         }
 
-        // if ($request->type == 'ammendment' && $request->wants == 'stream') {
+        if ($request->type == 'amendment') {
 
-        //     if ($request->wants == 'stream') {
-        //         return $this->_udAmendmentCertificate($udMaster);
-        //     }
+            $udMaster->load('file.unit', 'btbMasters', 'salesContracts.latest_amend', 'buyer', 'amends', 'amend_pi');
+
+            $udMaster->buyer_shortname = $udMaster->buyer ? $udMaster->buyer->b_shortname : null;
+
+            $udMaster->currency = '';
+            $firstBtb = $udMaster->btbMasters->first();
+            if ($firstBtb && $firstBtb->currency()) {
+                $udMaster->currency = $firstBtb->currency->currency_name == 'USD' ? 'US' : '';
+                $udMaster->currency .= $firstBtb->currency->currency_symbol;
+            }
+
+            $udMaster->sales_contract_value = $udMaster->salesContracts->sum(function ($item) {
+                return $item->latest_amend->contract_value;
+            });
+
+
+            $udMaster->btb_info_in_string = $udMaster->btbMasters
+            ->map(function ($btb) use ($udMaster) {
+                // dd($btb->lc_number, $btb->lc_date, $btb->total_amend_amount);
+                $string = "LC#" . $btb->lc_number . " Dt." . $btb->lc_date . " value " . $udMaster->currency. number_format($btb->total_amend_amount, 2, '.', ',') . " covering ";
+                $string .= $btb->mr_cat_id == 1 ? 'Fabric' : 'Accessories' . ' favouring ';
+                $string .= ' favouring ' .  $btb->supplier->sup_name;
+
+                return htmlspecialchars($string);
+            })
+            ->implode(', ');;
+
+            $udMaster->lc_info_in_string = $udMaster->salesContracts
+            ->map(function ($contract) {
+                return "$contract->lc_contract_no dated: $contract->lc_date";
+            })
+            ->implode(', ');
+
+
+            if ($request->wants == 'stream') {
+                return $this->_udAmendmentCertificate($udMaster);
+            }
             
-        //     return response()->json($udMaster, 200);
-        // }
-
-        // return $udMaster;
-        // dd($udMaster);
-        // $ud_master = DB::table('mbmcomm.ud_master as um')
-        // ->leftJoin('cm_file as f','um.file_id','f.id')
-        // ->leftJoin('mbmcomm.ud_amend_pi as uap', 'uap.ud_master_id', 'um.id')
-        // ->leftJoin('mr_order_entry as o', 'uap.order_id', 'o.order_id')
-        // ->leftJoin('mr_style as ostl', 'o.mr_style_stl_id', 'ostl.stl_id')
-        // ->leftJoin('mr_style as stl', 'uap.stl_id', 'stl.stl_id')
-        // ->leftJoin('cm_pi_master as pi','uap.cm_pi_master_id','pi.id')
-        // ->leftJoin('mbmcomm.btb_child_pi as cpi', 'pi.id', 'cpi.cm_pi_master_id')
-        // ->leftJoin('mbmcomm.btb_child as bc', 'cpi.btb_child_id', 'bc.id')
-        // ->leftJoin('mbmcomm.btb_master as btb','uap.btb_master_id','btb.id')
-        // ->leftJoin('mr_supplier AS sup', 'btb.mr_supplier_id', 'sup.sup_id')
-        // ->leftJoin('mr_cat_item AS i', 'uap.mr_cat_item_id', 'i.id')
-        // ->leftJoin('uom AS u', 'uap.imp_uom_id', 'u.id')
-        // ->leftJoin('cm_sales_contract AS sc', 'uap.sales_contract_id', 'sc.id')
-        // ->leftJoin('cm_sales_contract_amend AS sca', 'uap.sc_amend_id', 'sca.id')
-        // ->select('u.*','f.file_no','uap.*','btb.lc_number','sup.sup_name','btb.total_amend_amount','o.order_code',
-        // 'sc.lc_contract_no','sca.amend_no as sc_amend_no',DB::raw("COALESCE(stl.stl_no,ostl.stl_no) stl_no"),
-        // 'u.measurement_short_name as uom_name','pi.pi_no','i.item_name',DB::raw("CASE WHEN uap.mr_cat_item_mcat_id = '1' THEN 'Fabric'
-        //  ELSE 'Accessories' END AS category"))
-        // ->where('um.id',$id)
-        // ->first();
-
-        // $ud_amend_pi = DB::table('mbmcomm.ud_amend_pi as uap')
-        // ->leftJoin('mr_order_entry as o', 'uap.order_id', 'o.order_id')
-        // ->leftJoin('mr_style as ostl', 'o.mr_style_stl_id', 'ostl.stl_id')
-        // ->leftJoin('mr_style as stl', 'uap.stl_id', 'stl.stl_id')
-        // ->leftJoin('cm_pi_master as pi','uap.cm_pi_master_id','pi.id')
-        // ->leftJoin('mbmcomm.btb_child_pi as cpi', 'pi.id', 'cpi.cm_pi_master_id')
-        // ->leftJoin('mbmcomm.btb_child as bc', 'cpi.btb_child_id', 'bc.id')
-        // ->leftJoin('mbmcomm.btb_master as btb','uap.btb_master_id','btb.id')
-        // ->leftJoin('mr_supplier AS sup', 'btb.mr_supplier_id', 'sup.sup_id')
-        // ->leftJoin('mr_cat_item AS i', 'uap.mr_cat_item_id', 'i.id')
-        // ->leftJoin('uom AS um', 'uap.imp_uom_id', 'um.id')
-        // ->leftJoin('cm_sales_contract AS sc', 'uap.sales_contract_id', 'sc.id')
-        // ->leftJoin('cm_sales_contract_amend AS sca', 'uap.sc_amend_id', 'sca.id')
-        // ->select('uap.*','btb.lc_number','sup.sup_name','btb.total_amend_amount','o.order_code',
-        // 'sc.lc_contract_no','sca.amend_no as sc_amend_no',DB::raw("COALESCE(stl.stl_no,ostl.stl_no) stl_no"),
-        // 'um.measurement_short_name as uom_name','pi.pi_no','i.item_name',DB::raw("CASE WHEN uap.mr_cat_item_mcat_id = '1' THEN 'Fabric'
-        //  ELSE 'Accessories' END AS category"))
-        // ->where('uap.ud_master_id',$id)
-        // ->get();
+            return response()->json($udMaster, 200);
+        }
     }
 
     public function edit($id)

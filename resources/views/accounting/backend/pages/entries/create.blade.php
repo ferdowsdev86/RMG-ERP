@@ -78,6 +78,7 @@ tr td{
                     @csrf
                     <input type="hidden" name="random_code" id="random_code" value="{{ auth()->user()->id . '-'. date('ymdHis') . '-'. rand(1000, 9999) . '-'. uniqid() }}">
                     <input type="hidden" name="unit_id" value="{{ $unit->hr_unit_id }}">
+                    <input type="hidden" name="journal_type" value="{{ request()->get('type') }}">
                     @if(request()->get('type') == "payment")
                         <div class="row pr-3">
                             <div class="col-md-2">

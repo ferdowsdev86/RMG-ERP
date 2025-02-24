@@ -45,7 +45,8 @@ class PoSizeBreakdownReconciliationReportController extends Controller
         ->groupBy('cps.size_id')
         ->orderBy('cps.id')
         ->get();
-        $unit = $units[$po_sizes->first()->unit_id] ?? null;
+
+        $unit = count($po_sizes) > 0 ? ($units[$po_sizes->first()->unit_id] ?? null) : null;
         $inseams = collect($po_sizes)->pluck('inseam')->unique()->filter()->values()->all();
         $sizes = collect($po_sizes)->sortBy('size_no')->pluck('size_no')->unique()->filter()->values()->all();
         $po_size_data = [];

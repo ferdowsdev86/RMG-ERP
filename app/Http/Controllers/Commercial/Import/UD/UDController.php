@@ -151,7 +151,7 @@ class UDController extends Controller
 
     /**
      * Generate and response as doc formate of Main UD Forwarding
-     * 
+     *
      * @param \App\Models\Commercial\UdMaster $udMaster
      * @return mixed|\Symfony\Component\HttpFoundation\StreamedResponse
      */
@@ -198,7 +198,7 @@ class UDController extends Controller
         $section->addTextBreak(3);
 
         (int)$udMaster->file->hr_unit == 1 ;
-        
+
         $licenseNo = '';
 
         switch((int)$udMaster->file->hr_unit) {
@@ -229,7 +229,7 @@ class UDController extends Controller
         $section->addText("We would like to inform you that, we have got an Export Order of " . number_format($udMaster->total_invoice_qty, 0, '.', ',') . " Pcs " . $udMaster->unique_items . " for export to Canada against Contract No. " . $udMaster->salesContracts->first()->lc_contract_no . " dated " . $udMaster->salesContracts->first()->contract_issue_date . " Value " . $udMaster->currency . number_format($udMaster->salesContracts->first()->initial_value, 2, '.', ',') . " Utilizing Amount " . $udMaster->currency . number_format($udMaster->salesContracts->first()->initial_value, 2, '.', ',') . ". We have opened the following Back-to-Back L/Cs for procurement the Raw Materials:", ['size' => $fontSize]);
 
         $section->addTextBreak();
-        
+
         $fancyTableStyleName = 'Fancy Table';
         $fancyTableStyle = ['borderSize' => 6, 'borderColor' => '000000', 'alignment' => JcTable::CENTER];
         $fancyTableFirstRowStyle = ['borderBottomSize' => 18, 'borderBottomColor' => '0000FF', 'bgColor' => '66BBFF'];
@@ -299,7 +299,7 @@ class UDController extends Controller
 
     /**
      * Generate and response UD Amendment Certificate in Doc format
-     * 
+     *
      * @param \App\Models\Commercial\UdMaster $udMaster
      * @return mixed|\Symfony\Component\HttpFoundation\StreamedResponse
      */
@@ -358,7 +358,7 @@ class UDController extends Controller
         $section->addText("Back-to-back $udMaster->btb_info_in_string", ['size' => $fontSize]);
 
         $section->addTextBreak(2);
-        
+
         $section->addText('These L/C are against form contract No. ' . $udMaster->lc_info_in_string . ' Value ' . $udMaster->currency . number_format($udMaster->sales_contract_value, 2, '.', ',') . ' of ' . isset($udMaster->buyer) && !is_null($udMaster->buyer) ? $udMaster->buyer->b_name : '' . (!is_null($udMaster->b_country) ? ', '. $udMaster->b_country : '' . ' We request you incorporate the aforesaid change in the subject UD.'), ['size' => $fontSize]);
 
         $section->addTextBreak(2);
@@ -410,7 +410,7 @@ class UDController extends Controller
             if ($request->wants == 'stream') {
                 return $this->_mainUDFrowarding($udMaster);
             }
-            
+
             return response()->json($udMaster, 200);
         }
 
@@ -453,7 +453,7 @@ class UDController extends Controller
             if ($request->wants == 'stream') {
                 return $this->_udAmendmentCertificate($udMaster);
             }
-            
+
             return response()->json($udMaster, 200);
         }
     }
@@ -819,10 +819,12 @@ class UDController extends Controller
 
         $data['type'] = 'error';
         try {
-            $data['btbMaster'] = BTBMaster::join('mr_supplier as s','btb_master.mr_supplier_id','s.sup_id')
-            ->where('btb_master.file_id', $file_id)
-            ->select('btb_master.id','btb_master.lc_number','s.sup_name')
+            $data['btbMaster'] = DB::table('mbmcomm.btb_master as btb')
+            ->join('mr_supplier as s','btb.mr_supplier_id','s.sup_id')
+            ->where('btb.file_id', $file_id)
+            ->select('btb.id','btb.lc_number','s.sup_name')
             ->get()->toArray();
+
             $data['invoiceNo'] = DB::table('mbmcomm.import_foc as ifc')
             ->leftJoin('mr_foc as mfc','ifc.mr_foc_id','mfc.id')
             ->leftJoin('mr_supplier as sup', 'ifc.supplier_sup_id', 'sup.sup_id')

@@ -41,6 +41,9 @@ class ProvisionChargesCOAController extends Controller
         })
         ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
             $q->orderByDesc('bct.id');
+        })
+        ->when($request->imp_exp, function ($q) use ($request) {
+            $q->where('bct.imp_exp', $request->imp_exp);
         });
 
         if ($request->per_page == 'All' && $query->count() > 0) {

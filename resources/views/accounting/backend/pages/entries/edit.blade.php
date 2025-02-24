@@ -76,7 +76,7 @@ tr td{
                             <div class="col-md-2">
                                 <label for="unit_id"><strong>{{ __('Unit') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
-                                    <select name="unit_id" id="unit_id" class="form-control rounded">
+                                    <select name="unit_id" id="unit_id" class="form-control rounded select2">
                                         @foreach($units as $gUnit)
                                         <option value="{{ $gUnit->hr_unit_id }}" @if($unit->hr_unit_id == $gUnit->hr_unit_id) selected @endif>{{ $gUnit->hr_unit_short_name }}</option>
                                         @endforeach
@@ -121,19 +121,17 @@ tr td{
                                             <th width="200"></th>
                                             <th width="200">Debit</th>
                                             <th width="200">Credit</th>
-                                            {{--
-                                            <th style="width: 10%">Narration</th>
-                                            <th style="width: 10%">Balance</th>
-                                            --}}
-                                            <th width="30">Actions</th>
+                                            @if($entry->is_manual == 1)
+                                            <th width="30">#</th>
+                                            @endif
                                         </tr>
                                     </thead>
                                     <tbody class="entries">
+                                    @php 
+                                    $dd = [394,467,396,460,395,465,931,181,182,225,226,584,585,586,224,244,328,329,330,349,354,362,363,364,382,383,384,390,418,439,444,449,459,486,494,498,990,229,946,933];
+                                    @endphp
                                         @if($entry->items->count() > 0)
                                         @foreach($entry->items as $key => $item)
-                                        @php
-                                            
-                                        @endphp
                                         <tr>
                                             <td>
                                                <select name="cost_centre_id[]" class="form-control cost_centre_id select2 select-cost-centre" data-selected-cost-centre="{{ $item->cost_centre_id }}">
@@ -141,7 +139,7 @@ tr td{
                                                </select>
                                             </td>
                                             <td>
-                                                <select name="sub_cost_center_id[]" class="form-control sub_cost_center_id">
+                                                <select name="sub_cost_center_id[]" class="form-control sub_cost_center_id select2">
                                                     <option value="">Select</option>
                                                     @foreach($subCostCentres as $subCostCentre)
                                                         <option value="{{ $subCostCentre->id }}" @if($subCostCentre->id == $item->sub_cost_center_id) selected @endif>[{{ $subCostCentre->code }}] {{ $subCostCentre->name }}</option>
@@ -152,98 +150,77 @@ tr td{
                                                 <select name="chart_of_account_id[]" class="form-control chart_of_account_id select2 select-account" data-selected-account="{{ $item->chart_of_account_id }}" onchange="Entries()">{!! $chartOfAccountsOptions !!}</select>
                                             </td>
                                             <td>
-                                                <div class='vehicle-data d-none p-rel all-data-hide'>
-                                                    <select name="vehicle_id[]" class="form-control vehicles select2">
-                                                        <option value="">Select</option>
-                                                    @foreach($vehicles as $vehicle)
-                                                        <option value="{{ $vehicle->id }}">{{ $vehicle->name }}</option>
-                                                    @endforeach
-                                                    </select>
-                                                    <label class='p-abs t--10 l-12 bg-white'>Vehicle No <span class='text-red'>*</span></label>
-                                                </div>
-                                                <div class='fcl-customer-data d-none p-rel all-data-hide'>
-                                                    <select name="fcl_customer_id[]" class="form-control select2">
-                                                        <option value="">Select</option>
-                                                    @foreach($fcl_customers as $fcl_customer)
-                                                        <option value="{{ $fcl_customer->id }}">{{ $fcl_customer->name }}</option>
-                                                    @endforeach
-                                                    </select>
-                                                    <label class='p-abs t--10 l-12 bg-white'>FCL Customers</label>
-                                                </div>
-
-                                                <div class='electric-meter-data d-none p-rel all-data-hide'>
-                                                    <select name="electric_meter_id[]" class="form-control select2">
-                                                        <option value="">Select</option>
-                                                    @foreach($utilities as $electric_meter)
-                                                        @if($electric_meter->utility_type == 'electric')
-                                                        <option value="{{ $electric_meter->id }}">{{ $electric_meter->name }} [{{ $electric_meter->meter_no }}]</option>
-                                                        @endif
-                                                    @endforeach
-                                                    </select>
-                                                    <label class='p-abs t--10 l-12 bg-white'>Electric Meters</label>
-                                                </div>
-                                                <div class='wasa-meter-data d-none p-rel all-data-hide'>
-                                                    <select name="wasa_meter_id[]" class="form-control select2">
-                                                        <option value="">Select</option>
-                                                    @foreach($utilities as $wasa_meter)
-                                                        @if($wasa_meter->utility_type == 'wasa')
-                                                        <option value="{{ $wasa_meter->id }}">{{ $wasa_meter->name }} [{{ $wasa_meter->meter_no }}]</option>
-                                                        @endif
-                                                    @endforeach
-                                                    </select>
-                                                    <label class='p-abs t--10 l-12 bg-white'>Wasa Meters</label>
-                                                </div>
-                                                <div class='gas-meter-data d-none p-rel all-data-hide'>
-                                                    <select name="gas_meter_id[]" class="form-control select2">
-                                                        <option value="">Select</option>
-                                                    @foreach($utilities as $gas_meter)
-                                                        @if($gas_meter->utility_type == 'gas')
-                                                        <option value="{{ $gas_meter->id }}">{{ $gas_meter->name }} [{{ $gas_meter->meter_no }}]</option>
-                                                        @endif
-                                                    @endforeach
-                                                    </select>
-                                                    <label class='p-abs t--10 l-12 bg-white'>Gas Meters</label>
+                                                <div class="{{ in_array($item->chart_of_account_id, $dd) ? '' : 'd-none' }} supplier_id">
+                                                    <div class="all-data-hide">
+                                                        <select name="supplier_id[]" class="form-control supplier_id select2">
+                                                            <option value="">Select</option>
+                                                            @foreach($suppliers as $supplier)
+                                                            @php
+                                                            $sup_selected = "";
+                                                            if($entry->supplierLedger){
+                                                                if($entry->supplierLedger->supplier_id == $supplier->id && $entry->supplierLedger->supplier_type == $supplier->stype && $item->chart_of_account_id == $entry->supplierLedger->coa_id){
+                                                                    $sup_selected = "selected";
+                                                                }
+                                                            }
+                                                            @endphp
+                                                            <option value="{{ $supplier->id }}" stype="{{ $supplier->stype }}" {{ $sup_selected }}>
+                                                                {{ $supplier->name }}
+                                                            </option>
+                                                            @endforeach
+                                                        </select>
+                                                        <input type="hidden" name="supplier_type[]" value="{{ $entry->supplierLedger ? $entry->supplierLedger->supplier_type : ''}}" class="supplier_type">
+                                                    </div>
                                                 </div>
                                             </td>
-                                            <td>
+                                            <td class="text-right">
+                                            @if($entry->is_manual == 1)
                                                 <input type="number" name="debit[]" class="form-control debit text-right" step="0.01" @if($item->debit_credit == "D") value="{{ $item->amount }}" @else value="0" @endif onchange="Entries()" onkeyup="Entries()" onclick="debitClicked($(this))">
+                                            @else
+                                                <input type="number" name="debit[]" class="form-control debit text-right" step="0.01" @if($item->debit_credit == "D") value="{{ $item->amount }}" @else value="0" @endif readonly>
+                                            @endif
                                             </td>
-                                            <td>
+                                            <td class="text-right">
+                                            @if($entry->is_manual == 1)
                                                 <input type="number" name="credit[]" class="form-control credit text-right" step="0.01" @if($item->debit_credit == "C") value="{{ $item->amount }}" @else value="0" @endif onchange="Entries()" onkeyup="Entries()" onclick="creditClicked($(this))">
+                                            @else
+                                                <input type="number" name="credit[]" class="form-control credit text-right" step="0.01" @if($item->debit_credit == "C") value="{{ $item->amount }}" @else value="0" @endif readonly>
+                                            @endif
+                                            
+                                            <input type="hidden" name="item_id[]" value="{{ $item->id }}">
                                             </td>
-                                            {{-- <td>
-                                                <input type="text" name="narration[]" class="form-control narration" value="{{ $item->narration }}">
-                                            </td> --}}
-                                            <td class="text-right closing-balance"></td>
+                                            @if($entry->is_manual == 1)
                                             <td class="text-center">
-                                                <a onclick="remove($(this))"><i class="text-danger la la-trash" style="transform: scale(2, 2)"></i></a>
+                                                <a onclick="remove($(this), '{{ $item->id }}')" class="btn btn-sm text-danger border-1">
+                                                    <i class="fa fa-times-circle"></i>
+                                                </a>
                                             </td>
+                                            @endif
                                         </tr>
                                         @endforeach
                                         @endif
                                     </tbody>
                                     <tfoot>
                                         <tr>
-                                            <td colspan="4">
-                                                <h5><strong>Total</strong></h5>
-                                            </td>
-                                            <td style="font-weight: bold;padding-right: 28px !important" class="text-right total-debit"></td>
-                                            <td style="font-weight: bold;padding-right: 28px !important" class="text-right total-credit"></td>
-                                            <td></td>
+                                            <td colspan="4"><h5><strong>Total</strong></h5> </td>
+                                            <td class="text-right total-debit"></td>
+                                            <td class="text-right total-credit"></td>
+                                            @if($entry->is_manual == 1)
                                             <td class="text-center">
-                                                <a onclick="add();"><i class="text-success las la-plus-circle" style="transform: scale(2, 2)"></i></a>
+                                                <a onclick="add();">
+                                                    <i class="text-success las la-plus-circle" style="transform: scale(2, 2)"></i>
+                                                </a>
                                             </td>
+                                            @endif
                                         </tr>
                                         <tr>
                                             <td colspan="4">
                                                 <h5><strong>Difference</strong></h5>
                                             </td>
-                                            <td style="font-weight: bold;padding-right: 28px !important" class="text-right debit-difference"></td>
-                                            <td style="font-weight: bold;padding-right: 28px !important" class="text-right credit-difference"></td>
-                                            <td></td>
-                                            <td class="text-center">
-                                                
-                                            </td>
+                                            <td class="text-right debit-difference"></td>
+                                            <td class="text-right credit-difference"></td>
+                                            @if($entry->is_manual == 1)
+                                            <td class="text-center"></td>
+                                            @endif
                                         </tr>
                                     </tfoot>
                                 </table>
@@ -273,7 +250,7 @@ tr td{
                         <div class="row">
                             <div class="col-md-12 text-right">
                                 <a class="btn btn-dark btn-md" href="{{ url('accounting/entries') }}"><i class="la la-times"></i>&nbsp;Cancel</a>
-                                <button type="submit" class="btn btn-success btn-md btn-submit"><i class="la la-save"></i>&nbsp;Save Entry</button>
+                                <button type="submit" class="btn btn-success btn-md btn-submit"><i class="la la-save"></i>&nbsp;Update</button>
                             </div>
                         </div>
                     </form>
@@ -318,37 +295,6 @@ tr td{
 @endsection
 @section('page-script')
 <script type="text/javascript">
-    var utilities = <?=$utilities;?>;
-    var electric_meters = "<option value=''>Select</option>";
-    var wasa_meters = "<option value=''>Select</option>";
-    var gas_meters = "<option value=''>Select</option>";
-    $(utilities).each(function(){
-        if(this.utility_type == 'electric'){
-            electric_meters += "<option value='"+this.id+"'>"+this.name+' ['+this.meter_no+']</option>';
-        }
-
-        if(this.utility_type == 'wasa'){
-            wasa_meters += "<option value='"+this.id+"'>"+this.name+' ['+this.meter_no+']</option>';
-        }
-
-        if(this.utility_type == 'gas'){
-            gas_meters += "<option value='"+this.id+"'>"+this.name+' ['+this.meter_no+']</option>';
-        }
-        
-    });
-
-    var fcl_customers = <?=$fcl_customers;?>;
-    var fcl_customer_data = "<option value=''>Select</option>";
-    $(fcl_customers).each(function(){
-        fcl_customer_data += "<option value='"+this.id+"'>"+this.name+"</option>";
-    });
-
-    var vehicles = <?=$vehicles;?>;
-    var vehicleData = "<option value=''>Select</option>";
-    $(vehicles).each(function(){
-        vehicleData += "<option value='"+this.id+"'>"+this.vehicle_no+"</option>";
-    });
-
     var ccs = <?=$subCostCentres;?>;
     var ccsData = "<option value=''>Select</option>";
     $(ccs).each(function(){
@@ -378,27 +324,19 @@ tr td{
                 <select name="chart_of_account_id[]" class="form-control chart_of_account_id select2" onchange="Entries()">{!! $chartOfAccountsOptions !!}</select>
             </td>
             <td>
-                <div class='vehicle-data d-none p-rel all-data-hide'>
-                    <select name="vehicle_id[]" class="form-control vehicles select2">`+vehicleData+`</select>
-                    <label class='p-abs t--10 l-12 bg-white'>Vehicle No <span class='text-red'>*</span></label>
+            <div class="d-none supplier_id">
+                <div class="all-data-hide">
+                    <select name="supplier_id" class="form-control supplier_id select2">
+                        <option value="">Select</option>
+                        @foreach($suppliers as $supplier)
+                        <option value="{{ $supplier->id }}" stype="{{ $supplier->stype }}">
+                            {{ $supplier->name.$supplier->emp_id }}
+                        </option>
+                        @endforeach
+                    </select>
+                    <input type="hidden" name="supplier_type[]" class="supplier_type">
                 </div>
-                <div class='fcl-customer-data d-none p-rel all-data-hide'>
-                    <select name="fcl_customer_id[]" class="form-control select2">`+fcl_customer_data+`</select>
-                    <label class='p-abs t--10 l-12 bg-white'>FCL Customers</label>
-                </div>
-
-                <div class='electric-meter-data d-none p-rel all-data-hide'>
-                    <select name="electric_meter_id[]" class="form-control select2">`+electric_meters+`</select>
-                    <label class='p-abs t--10 l-12 bg-white'>Electric Meters</label>
-                </div>
-                <div class='wasa-meter-data d-none p-rel all-data-hide'>
-                    <select name="wasa_meter_id[]" class="form-control select2">`+wasa_meters+`</select>
-                    <label class='p-abs t--10 l-12 bg-white'>Wasa Meters</label>
-                </div>
-                <div class='gas-meter-data d-none p-rel all-data-hide'>
-                    <select name="gas_meter_id[]" class="form-control select2">`+gas_meters+`</select>
-                    <label class='p-abs t--10 l-12 bg-white'>Gas Meters</label>
-                </div>
+            </div>
             </td>
             <td>
                 <input type="number" step="0.01" name="debit[]" class="form-control debit text-right" onchange="Entries()" onkeyup="Entries()" onclick="debitClicked($(this))" value="0">
@@ -407,7 +345,7 @@ tr td{
                 <input type="number" step="0.01" name="credit[]" class="form-control credit text-right" onchange="Entries()" onkeyup="Entries()" onclick="creditClicked($(this))" value="0">
             </td>
             <td class="text-center">
-                '<a onclick="remove($(this))"><i class="text-danger la la-trash" style="transform: scale(2, 2)"></i></a>
+                <a onclick="remove($(this), 0)" class="btn btn-sm text-danger border-1"><i class="fa fa-times-circle"></i></a>
             </td>
         </tr>`);
 
@@ -423,9 +361,38 @@ tr td{
         $(".select2").select2();
     }
 
-    function remove(element) {
-        element.parent().parent().remove();
-        Entries();
+    function remove(element, val) {
+        console.log(val);
+        if(val > 0){
+            var conf = confirm('Are you sure to delete this record?');
+            if(conf === false){
+                return;
+            }
+            
+            $.ajax({
+                url: "{{ url('accounting/journal/item/delete') }}/"+val,
+                method: "GET",
+                beforeSend: function(){
+                    element.html('<i class="fa fa-spin fa-spinner"></i>');
+                },
+                success: function(rsp){
+                    console.log(rsp);
+                    if(rsp.error == false){
+                        element.parent().parent().remove();
+                        Entries();
+                    } else {
+                        alert(rsp.msg);
+                    }                    
+                },
+                error: function(err){
+                    console.log(err);
+                    element.html('<i class="fa fa-times-circle"></i>');
+                }
+            });            
+        } else {
+            element.parent().parent().remove();
+            Entries();
+        }
     }
 
     function Entries() {
@@ -605,63 +572,22 @@ tr td{
         }
     }
 
+    $(document).on("change", "select.supplier_id", function(){
+        var supplier_type = $(":selected", this).attr('stype');
+        var val = $(":selected", this).val();
+        console.log(val+', '+supplier_type);
+        $(this).parents('td').find('.supplier_type').val(supplier_type);
+    });
+
     $(document).on("change", ".chart_of_account_id", function(){
-        //var vids = [362, 363, 364, 449, 494];
-        var gas_meters = [467];
-        var electric_meters = [460];
-        var wasa_meters = [465];
-        var trade_receivable_local = [931];
-        var vids = [328,329,330,354,362,363,364,382,383,390,418,439,444,459,486,498];
-        var req_f = [354,444];
+        var arr = [394,467,396,460,395,465,931,181,182,225,226,584,585,586,224,244,328,329,330,349,354,362,363,364,382,383,384,390,418,439,444,449,459,486,494,498,990,229,946,933];
         var val = parseFloat($("option:selected", this).val());
-        var idn = $(this).parents('tr').find('.vehicles');
-        var idn2 = $(this).parents('tr').find('.vehicle-data');
-        var idn3 = $(this).parents('tr').find('.fcl-customer-data');
-        var gas_cls = $(this).parents('tr').find('.gas-meter-data');
-        var wasa_cls = $(this).parents('tr').find('.wasa-meter-data');
-        var electric_cls = $(this).parents('tr').find('.electric-meter-data');
-        var global_idn = $(this).parents('tr').find('.all-data-hide'); 
-        if(vids.includes(val)){
-            if(req_f.includes(val)){
-                idn.prop('required', false);
-            } else {
-                idn.prop('required', true);
-            }
+        var is_manual = "{{ $entry->is_manual }}";
 
-            global_idn.addClass('d-none');
-            idn2.removeClass('d-none');
-        } else if(trade_receivable_local.includes(val)){
-            global_idn.addClass('d-none');
-            idn3.removeClass('d-none');
+        if(arr.includes(val)){
+            $(this).parents("tr").find(".supplier_id").removeClass("d-none");
+            $(".select2").select2();
         }
-        
-        else if(gas_meters.includes(val)){
-            global_idn.addClass('d-none');
-            gas_cls.removeClass('d-none');
-        } 
-        
-        else if(electric_meters.includes(val)){
-            global_idn.addClass('d-none');
-            electric_cls.removeClass('d-none');
-        } 
-        
-        else if(wasa_meters.includes(val)){
-            global_idn.addClass('d-none');
-            wasa_cls.removeClass('d-none');
-        } 
-        
-        else {
-            idn.prop('required', false);
-            global_idn.addClass('d-none');
-        }
-
-        // if(val == 229){
-        //     $("#iou_adjustment_modal").modal('show');
-        // } else {
-        //     $("#iou_adjustment_modal").modal('hide');
-        // }
-
-        //iou_adjustment_check();
     });
 
     $(document).on("change", ".cost_centre_id", function(){

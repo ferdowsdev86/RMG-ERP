@@ -439,6 +439,7 @@ class ChequeRegisterController extends Controller
 
     public function chequeDamageStatusUpdate(Request $request)
     {
+        //dd($request->all());
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
@@ -451,50 +452,73 @@ class ChequeRegisterController extends Controller
             ]);
             if($result)
             {
-                $chequeRegister = ChequeRegister::find($request->id);
-                // $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
-                // ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
-                // ->where('cb.bank_account_id',$chequeRegister->bank_account_id)
-                // ->where(function($q){
-                //     $q->whereNull('cbp.entry_id')
-                //     ->where('cbp.is_damaged','<>',1);
-                // })
-                // ->select('cbp.*')
-                // ->orderBy('cbp.id','asc')
-                // ->first();
+                if($request->reuse){
+                    //dd($request->all());
+                    $chequeRegister = ChequeRegister::find($request->id);
+                    // $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
+                    // ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+                    // ->where('cb.bank_account_id',$chequeRegister->bank_account_id)
+                    // ->where(function($q){
+                    //     $q->whereNull('cbp.entry_id')
+                    //     ->where('cbp.is_damaged','<>',1);
+                    // })
+                    // ->select('cbp.*')
+                    // ->orderBy('cbp.id','asc')
+                    // ->first();
 
-                $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
-                            ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
-                            ->leftJoin('pms.cheque_registers as cr','cbp.id','cr.cheque_book_page_id')
-                            ->where('cb.bank_account_id',$chequeRegister->bank_account_id)
-                            ->where('cbp.is_damaged','<>',1)
-                            ->whereNull('cr.id')
-                            ->select('cbp.*')
-                            ->orderBy('cbp.id','asc')
-                            ->first();
+                    $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
+                        ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+                        ->leftJoin('pms.cheque_registers as cr','cbp.id','cr.cheque_book_page_id')
+                        ->where('cb.bank_account_id',$chequeRegister->bank_account_id)
+                        ->where('cbp.is_damaged','<>',1)
+                        ->whereNull('cr.id')
+                        ->select('cbp.*')
+                        ->orderBy('cbp.id','asc')
+                        ->first();
 
-                if($cheque_book_page)
-                {
-                    $register = ChequeRegister::create([
-                        'bank_account_id' => $chequeRegister->bank_account_id,
-                        'entry_id' => $chequeRegister->entry_id,
-                        'supplier_ledger_id' => $chequeRegister->supplier_ledger_id,
-                        'cheque_date' => $chequeRegister->cheque_date,
-                        'source' => $chequeRegister->source,
-                        'type' => $chequeRegister->type,
-                        'debit_credit' => $chequeRegister->debit_credit,
-                        'amount' => $chequeRegister->amount,
-                        'narration' => $chequeRegister->narration,
-                        'cheque_book_page_id' => $cheque_book_page->id,
-                        'subject_type' => $chequeRegister->subject_type,
-                        'subject_id' => $chequeRegister->subject_id,
-                    ]);
-                    ChequeBookPage::find($cheque_book_page->id)->update(['entry_id'=>$chequeRegister->entry_id]);
-                    BillReceive::where(['cheque_register_id'=>$request->id])->update(['cheque_register_id'=>$register->id]);
-                }
-                $data['status'] = 'success';
-                $data['message'] = 'New cheque registered';
-                $data['page_no'] = $cheque_book_page->page_number;
+                    if($cheque_book_page)
+                    {
+                        $register = ChequeRegister::create([
+                            'bank_account_id' => $chequeRegister->bank_account_id,
+                            'entry_id' => $chequeRegister->entry_id,
+                            'supplier_ledger_id' => $chequeRegister->supplier_ledger_id,
+                            'cheque_date' => $chequeRegister->cheque_date,
+                            'source' => $chequeRegister->source,
+                            'type' => $chequeRegister->type,
+                            'cheque_number' => $cheque_book_page->page_number,
+                            'debit_credit' => $chequeRegister->debit_credit,
+                            'amount' => $chequeRegister->amount,
+                            'narration' => $chequeRegister->narration,
+                            'created_by' => auth()->user()->id,
+                            'updated_by' => auth()->user()->id,
+                            'created_at' => now(),
+                            'cheque_book_page_id' => $cheque_book_page->id,
+                            'subject_type' => $chequeRegister->subject_type,
+                            'subject_id' => $chequeRegister->subject_id,
+                            'cheque_date_updated_by' => $chequeRegister->cheque_date_updated_by,
+                            'cheque_date_update_datetime' => $chequeRegister->cheque_date_update_datetime,
+                            'approval_status' => $chequeRegister->approval_status,
+                            'approved_by' => $chequeRegister->approved_by,
+                            'approved_date' => $chequeRegister->approved_date,
+                            'vat' => $chequeRegister->vat,
+                            'tax_pct' => $chequeRegister->tax_pct,
+                            'tax' => $chequeRegister->tax,
+                            'beneficiary' => $chequeRegister->beneficiary,
+                            'cr_id' => $chequeRegister->cr_id,
+                            'approver_remarks' => $chequeRegister->approver_remarks,
+                            'is_journal' => $chequeRegister->is_journal,
+                            'json_journal' => $chequeRegister->json_journal
+                        ]);
+                        ChequeBookPage::find($cheque_book_page->id)->update(['entry_id'=>$chequeRegister->entry_id]);
+                        BillReceive::where(['cheque_register_id'=>$request->id])->update(['cheque_register_id'=>$register->id]);
+                    }
+                    $data['status'] = 'success';
+                    $data['message'] = 'New cheque registered';
+                    $data['page_no'] = $cheque_book_page->page_number;
+                } else {
+                    $data['status'] = 'success';
+                    $data['message'] = 'Selected cheque successfully damaged';
+                }                
             }else{
                 $data['message'] = 'Failed to update date';
             }

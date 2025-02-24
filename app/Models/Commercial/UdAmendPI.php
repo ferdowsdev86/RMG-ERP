@@ -13,4 +13,14 @@ class UdAmendPI extends Model
     protected $dates = [
         'created_at', 'updated_at'
     ];
+
+    public function btbMaster()
+    {
+        return $this->belongsTo(BTBMaster::class, 'btb_master_id', 'id');
+    }
+
+    public function salesContract()
+    {
+        return $this->belongsTo(SalesContract::class, 'sales_contract_id', 'id');
+    }
 }

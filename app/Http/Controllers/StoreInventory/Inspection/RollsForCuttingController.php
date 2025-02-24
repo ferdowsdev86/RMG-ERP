@@ -41,12 +41,13 @@ class RollsForCuttingController extends Controller
             $referenceClrIds = $clrIds;
 
             $query = DB::table('mbm_store_inventory.fabric_color_rolls AS f')
-                ->select('f.roll_no', 'f.sup_roll_no', 's.stl_no', 'o.order_code', 'f.aw_clr_name', 'f.aw_clr_addt_name', 'f.inv_mtr', 'f.inv_yds', 'f.shade', 'f.shrinkage_group', 'f.cutable_width',
+                ->select('f.roll_no', 'f.sup_roll_no', 's.stl_no', 'o.order_code', 'f.aw_clr_name', 'f.aw_clr_addt_name', 'f.inv_mtr', 'f.inv_yds', 'f.shade', 'f.shrinkage_group', 'f.cutable_width',DB::raw("GREATEST(0,si.laysheet_remaining_qty) as end_bit"),
                 DB::raw("GROUP_CONCAT(IFNULL(lr.used_qty, 0) SEPARATOR ', ') as used_qty"),
                 DB::raw("GROUP_CONCAT(IFNULL(lr.remaining_qty, 0) SEPARATOR ', ') as remaining_qty"),
                 DB::raw("GROUP_CONCAT(DISTINCT IFNULL(cm.marker_no, '-') SEPARATOR ', ') as marker_no"),
                 DB::raw("GROUP_CONCAT(DISTINCT IFNULL(cm.cut_no, '-') SEPARATOR ', ') as cut_no"))
                 ->leftJoin('mbm_store_inventory.gate_in AS g', 'f.gi_id', 'g.id')
+                ->leftJoin('mbm_store_inventory.st_inventory AS si', 'f.roll_no', 'si.roll')
                 ->leftJoin('mr_order_entry as o', 'o.order_id', 'f.order_id')
                 ->leftJoin('mr_style AS s', 'o.mr_style_stl_id', 's.stl_id')
                 ->leftJoin('mbm_production.laysheet_rolls AS lr', 'lr.roll_no', '=', 'f.roll_no')

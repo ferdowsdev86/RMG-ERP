@@ -545,6 +545,10 @@
                                     <div class="form-group has-float-label has-required">
                                         <textarea v-model="damage_reason" class="form-control" @input="btnDisable = damage_reason.length > 0 ? false : true" style="height:120px !important;"></textarea>
                                         <label>Damage Reason</label>
+                                    </div><br>
+                                    <div class="form-group">
+                                        <input type='checkbox' v-model="reuse" id="reuse_check">
+                                        <label for="reuse_check">Reuse</label>
                                     </div>
                                 </div>
                                 <div class="col-12 text-right py-5">
@@ -650,6 +654,7 @@ export default {
             entry_ids: [],
 
             damage_reason:'',
+            reuse:'',
             modalType:'Print',
             modalTitle:'',
             cheque_date:'',
@@ -1196,7 +1201,7 @@ export default {
             try {
                 this.btnDisable = true;
                 this.btnLoader = true;
-                await axios.post('cheque-damage-status-update',{id:this.viewData.id,cheque_book_page_id:this.viewData.cheque_book_page.id,damage_reason:this.damage_reason})
+                await axios.post('cheque-damage-status-update',{id:this.viewData.id,cheque_book_page_id:this.viewData.cheque_book_page.id,damage_reason:this.damage_reason,reuse:this.reuse})
                 .then(res => {
                     this.btnLoader = false;
                     $.notify(res.data.message,res.data.status);
@@ -1206,7 +1211,7 @@ export default {
                         this.confirmDialog=false;
                         this.newChequeBookPageNo = res.data.page_no;
                         this.newChequeBookPage = true;
-
+                        this.damage_reason = "";
                     }
                 })
                 .catch(err=>{

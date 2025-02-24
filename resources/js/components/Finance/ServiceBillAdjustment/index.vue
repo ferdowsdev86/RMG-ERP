@@ -1216,7 +1216,8 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     amount: "",
                     remarks: "",
                     truck_no: [],
-                    truck: ""
+                    truck: "",
+                    cheque_number: ""
                 },
                 fieldsEdit: {
                     invoice: "",
@@ -1278,7 +1279,8 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     employee_id: '',
                     random_code: this.attributes.random_code,
                     beneficiary: '',
-                    existing_cheque: ''
+                    existing_cheque: '',
+                    cheque_number: ''
                 },
                 search_params: {
                     unit: [],
@@ -1842,6 +1844,8 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                             this.fieldsConfirm.random_code = response.data.random_code;
                             this.inputFields.beneficiary = "";
                             this.inputFields.existing_cheque = "";
+                            this.fieldsConfirm.cheque_number = "";
+                            this.inputFields.cheque_number = "";
                             //console.log(this.fieldsConfirm.random_code);
                             // console.log(this.journal_data);
                             // console.log(this.vat_tax_journal_data);
@@ -1937,6 +1941,8 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     .then((res) => {
                         this.cheque_number = 'Cheque Number: '+ (res.data ? res.data : 'Not Found');
                         console.log(this.cheque_number);
+                        this.fieldsConfirm.cheque_number = this.inputFields.cheque_number = res.data;
+                        console.log(this.fieldsConfirm.cheque_number);
                     })
                     .catch((err) => {
                         console.log(err);
@@ -2291,6 +2297,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                             this.fieldsConfirm.random_code = response.data.random_code;
                             this.fieldsConfirm.beneficiary = "";
                             this.fieldsConfirm.existing_cheque = "";
+                            this.fieldsConfirm.cheque_number = "";
                             console.log(this.fieldsConfirm.random_code);
                         }
 

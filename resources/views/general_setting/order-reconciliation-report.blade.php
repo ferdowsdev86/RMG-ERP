@@ -1,12 +1,12 @@
 @extends('general_setting.layout')
-@section('title', 'Order Reconciliation Report')
+@section('title', 'Cutting Reconciliation Report')
 @push('css')
 
 @endpush
 @section('main-content')
 <div class="main-content">
     <div class="main-content-inner">
-        <order-reconciliation-report  :units="{{ json_encode($units) }}" />
+        <order-reconciliation-report  :units="{{ json_encode($units) }}" :default_unit="{{json_encode($default_unit_id)}}" />
     </div>
 </div>
 @push('js')

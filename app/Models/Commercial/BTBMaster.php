@@ -33,7 +33,7 @@ class BTBMaster extends Model
         'lc_opening_amount','bank_branch_id','insurance_company','insurance_company_address','insurance_company_id','from_port_id', 'to_port_id','btb_type','erq_status','epz_status'
 
     ];
-    protected $appends = ['interest_text'];
+    protected $appends = ['interest_text', 'bank_short_code', 'sup_name'];
 
     public function getInterestTextAttribute()
     {
@@ -51,6 +51,16 @@ class BTBMaster extends Model
         'amount', 'exchange_rate', 'credit_report', 'currency_id', 'marine_cover_no', 'marine_cover_date',
         'lca_no', 'last_ship_date', 'expiry_date', 'created_by', 'update_by')
         ->withTimestamps();
+    }
+
+    public function getBankShortCodeAttribute()
+    {
+        return $this->bank->short_code;
+    }
+
+    public function getSupNameAttribute()
+    {
+        return $this->supplier->sup_name;
     }
 
     public function has_btb_child()

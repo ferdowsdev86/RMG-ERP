@@ -37,7 +37,10 @@
                                             <thead>
                                                 <tr>
                                                     <th class="text-center table-title" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index">
-                                                        {{ column.title }}
+
+                                                        <v-select v-if="column.key == 'imp_exp'" v-model="options.request.imp_exp" :options="import_export" label="key" :reduce="(cal) => cal.value" id="imp_exp" placeholder="Select Please" class="text-black">
+                                                        </v-select>
+                                                        <span v-else>{{ column.title }}</span>
 
                                                         <template v-if="column.orderable">
                                                             <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
@@ -211,7 +214,7 @@
                                                 <label for="coa_id">Ledger Head</label>
                                             </div>
                                         </div>
-                                        <div class="col-md-12" v-if="fields.provision_status === 1">
+                                        <!-- <div class="col-md-12" v-if="fields.provision_status === 1">
                                             <div class="form-group has-float-label">
                                                 <v-select v-model="fields.payable_coa_id"
                                                     :options="Object.values(attributes.chart_of_accounts)" label="value"
@@ -220,7 +223,7 @@
                                                 </v-select>
                                                 <label for="payable_coa_id">Payable Ledger Head</label>
                                             </div>
-                                        </div>
+                                        </div> -->
                                     </div>
                                     <div class="row">
                                         <div class="col-md-12 text-right">
@@ -323,7 +326,7 @@ export default {
                         type: "text",
                         key: "imp_exp",
                         isVisible: true,
-                        orderable: true,
+                        orderable: false,
                         textAlign:'center'
                     },
                     {
@@ -351,6 +354,7 @@ export default {
                     search: "",
                     orderBy: "",
                     orderDir: "",
+                    imp_exp: ""
                 },
                 exports: {
                     csv: "",
@@ -367,7 +371,10 @@ export default {
         this.getListData();
 
     },
-    watch: {
+    watch: {        
+        "options.request.imp_exp": function () {
+            this.getListData();
+        },
         "options.request.per_page": function () {
             this.getListData();
         },
@@ -379,6 +386,7 @@ export default {
     methods: {
         //Start::DataTable
         async getListData(url) {
+            console.log(this.options.request.imp_exp);
             this.options.loader = true;
             this.options.responseData = [];
             this.options.meta = {};

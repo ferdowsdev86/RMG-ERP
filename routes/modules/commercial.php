@@ -531,6 +531,7 @@ UD Routes
 ------------------------------------------------------------------------------------------*/
 Route::group(['prefix' => 'commercial/import/ud', 'namespace' => 'Commercial\Import\UD'], function () {
     Route::resource('/', 'UDController');
+    Route::post('report/{udMaster}', 'UDController@report');
     Route::get('edit/{id}', 'UDController@edit');
 
     Route::post('get_pi_info', 'UDController@piInfo');

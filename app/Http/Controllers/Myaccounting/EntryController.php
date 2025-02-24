@@ -457,19 +457,49 @@ class EntryController extends Controller
     //     return $data;
     // }
 
-    public function edit($id)
-    {
+    public function edit($id){
         // $data = $this->create($id);
         // return view('accounting.backend.pages.entries.latest-edit', $data);
         // return $data;
 
-        $entry = Entry::findOrFail($id);
-        $fcl_customers = FCLCustomer::all();
-        $utilities = Utilities::all();
+        $supType00 = User::select('id', 'name', 'associate_id', DB::raw("'0' AS supplier_type"), DB::raw("'Employee' AS stype"))->get()->toArray();
+        $supType01 = MrSupplier::select('sup_id as id', 'sup_name as name', DB::raw("'1' AS supplier_type"), DB::raw("'Merchandising' AS stype"))->get()->toArray();
+        $supType02 = Suppliers::select('id', 'name', DB::raw("'2' AS supplier_type"), DB::raw("'PMS' AS stype"))->get()->toArray();
+        $supType03 = TrSupplier::select('id', 'name', DB::raw("'3' AS supplier_type"), DB::raw("'Transport' AS stype"))->get()->toArray();
+        $supType04 = ShippingCompany::select('id', 'short_name as name', DB::raw("'4' AS supplier_type"), DB::raw("'Shipping Comp.' AS stype"))->get()->toArray();
+        $supType05 = ExportForwarder::select('id', 'name', DB::raw("'5' AS supplier_type"), DB::raw("'Export Forwarder' AS stype"))->get()->toArray();
+        $supType06 = InsuranceCompany::select('id', 'company_name as name', DB::raw("'6' AS supplier_type"), DB::raw("'Insurance Comp.' AS stype"))->get()->toArray();
+        $supType07 = TrVehicle::select('id','vehicle_no as name', DB::raw("'7' as supplier_type"), DB::raw("'Vehicle' AS stype"))->get()->toArray();
+        $supType08 = CnfAgent::select('id', 'agent_name as name', DB::raw("'8' AS supplier_type"), DB::raw("'C & F Agent' AS stype"))->get()->toArray();
+        $supType09 = MrBuyer::select('b_id as id', 'b_name as name', DB::raw("'9' AS supplier_type"), DB::raw("'MR Buyer' AS stype"))->get()->toArray();
+        $supType10 = SubContractSupplier::select('id', 'sup_name as name', DB::raw("'10' AS supplier_type"), DB::raw("'Sub Contract' AS stype"))->get()->toArray();
+        $supType11 = FCLCustomer::select('id', 'name', DB::raw("'11' AS supplier_type"), DB::raw("'FCL' AS stype"))->get()->toArray();
+        $supType12 = Utilities::select('id', 'name', DB::raw("'12' AS supplier_type"), DB::raw("'Utilities' AS stype"))->get()->toArray();
+        $supType13 = OfficeFactoryRentSupplier::select('id', 'name', DB::raw("'13' AS supplier_type"), DB::raw("'Office & Factory Rent' AS stype"))->get()->toArray();
+        $supType15 = LicenseRenewalSupplier::select('id','name', DB::raw("'15' as supplier_type"), DB::raw("'License Renewal' AS stype"))->get()->toArray();
+
+        $all_sups = array_merge($supType00, $supType01, $supType02, $supType03, $supType04, $supType05, $supType06, $supType07, $supType08, $supType09, $supType10, $supType11, $supType12, $supType13, $supType15);
+        $suppliers = [];
+        foreach($all_sups as $k => $ftc){
+            $suppliers[] = (object) [
+                'sl'        => $k+1,
+                'id'        => $ftc['id'],
+                'name'      => ltrim($ftc['name'], " ") . ' ['. $ftc['stype'] .']',
+                'emp_id'    => @$ftc['associate_id'] ? ' ['. $ftc['associate_id'] .']' : '',
+                'stype'     => $ftc['supplier_type']
+            ];
+        }
+
+        usort($suppliers, function($a, $b) {
+            return $a->name <=> $b->name;
+        });
+
+        $entry = Entry::with(['supplierLedger', 'employeeLedger'])->findOrFail($id);
+        // $fcl_customers = FCLCustomer::all();
+        // $utilities = Utilities::all();
         $get_unit_id = request()->has('unit') ? request()->unit : $entry->items[0]->costCentre->hr_unit_id;
         $unit = Unit::where('hr_unit_id', $get_unit_id)->first();
-        $accountDefaultSettings = accountDefaultSettings();
-        $vehicles = TrVehicle::select('id','vehicle_no')->get();
+        // $vehicles = TrVehicle::select('id','vehicle_no')->get();
         $employees = User::orderBy('name', 'asc')->get(['id', 'name', 'associate_id']);
         $cc = CostCentre::where('hr_unit_id', $unit->hr_unit_id)->whereNotNull('account_group_id')->get(['id', 'name', 'code']);
 
@@ -485,10 +515,11 @@ class EntryController extends Controller
             'subCostCentres' => $cc,
             'mdSirCoa' => Entry::MD_SIR_COA,
             'unit' => $unit,
-            'vehicles' => $vehicles,
-            'fcl_customers' => $fcl_customers,
-            'utilities' => $utilities,
+            // 'vehicles' => $vehicles,
+            // 'fcl_customers' => $fcl_customers,
+            // 'utilities' => $utilities,
             'employees' => $employees,
+            'suppliers' => $suppliers,
             'units' => Unit::where('hr_unit_id','<>',5)->get(),
         ];
 
@@ -515,11 +546,13 @@ class EntryController extends Controller
             $shipping_supplier = ShippingCompany::select('id', 'short_name as name', DB::raw("null as code"))->selectRaw("'4' AS supplier_type")->get()->toArray();
             $export_forwarder = ExportForwarder::select('id', DB::raw("null as code"), 'name')->selectRaw("'5' AS supplier_type")->get()->toArray();
             $insurance_company = InsuranceCompany::select('id', 'company_name as name', DB::raw("null as code"))->selectRaw("'6' AS supplier_type")->get()->toArray();
-            $cnf_agent = CnfAgent::select('id', 'agent_name as name', DB::raw("null as code"))->selectRaw("'8' AS supplier_type")->get()->toArray();
-            $mr_buyer = MrBuyer::select('b_id as id', DB::raw("null as code"), 'b_name as name')->selectRaw("'9' AS supplier_type")->get()->toArray();
-            $OfficeFactoryRentSupplier1 = OfficeFactoryRentSupplier::select('id', 'name', DB::raw("null as code"))->selectRaw("'13' AS supplier_type")->get()->toArray();
-            $subContractSuppliers1 = SubContractSupplier::select('id', 'sup_name as name', DB::raw("null as code"))->selectRaw("'10' AS supplier_type")->orderBy('sup_name', 'asc')->get()->toArray();
-            $combine_suppliers1 = FCLCustomer::select('id', 'name', DB::raw("null as code"))->selectRaw("'11' AS supplier_type")->orderBy('name', 'asc')->get()->toArray();
+            $vehicles = TrVehicle::select('id','vehicle_no as name', DB::raw("'7' as supplier_type"))->get()->toArray();
+            $cnf_agent = CnfAgent::select('id', 'agent_name as name', DB::raw("'8' as supplier_type"))->get()->toArray();
+            $mr_buyer = MrBuyer::select('b_id as id', 'b_name as name', DB::raw("'9' as supplier_type"))->get()->toArray();            
+            $subContractSuppliers1 = SubContractSupplier::select('id', 'sup_name as name', DB::raw("'10' as supplier_type"))->selectRaw("'10' AS supplier_type")->orderBy('sup_name', 'asc')->get()->toArray();
+            $combine_suppliers1 = FCLCustomer::select('id', 'name', DB::raw("'11' as supplier_type"))->get()->toArray();
+            $OfficeFactoryRentSupplier1 = OfficeFactoryRentSupplier::select('id', 'name', DB::raw("'13' as supplier_type"))->get()->toArray();
+            $LicenseRenewalSupplier = LicenseRenewalSupplier::select('id','name', DB::raw("'15' as supplier_type"))->orderBy('name', 'asc')->get()->toArray();
 
             $general_suppliers = array_merge($mr_suppliers, $pms_suppliers, $transport_supplier, $shipping_supplier, $export_forwarder, $insurance_company, $cnf_agent, $mr_buyer, $OfficeFactoryRentSupplier1, $subContractSuppliers1, $combine_suppliers1);
             //return $general_suppliers;
@@ -1291,6 +1324,7 @@ class EntryController extends Controller
 
     public function update(Request $request, $id)
     {
+        //dd($request->all());
         if(request()->has('reverse')){
             $entry = Entry::findOrFail($id);
             if($entry->is_manual == 0 || $entry->is_reversed == 1){
@@ -1344,8 +1378,6 @@ class EntryController extends Controller
         }
 
         $request->validate([
-            // 'code' => 'required|unique:entries,code,'.$id,
-            // 'number' => 'required|unique:entries,number,'.$id,
             'cost_centre_id' => 'required',
             'cost_centre_id.*' => 'required',
             'chart_of_account_id' => 'required',
@@ -1365,48 +1397,230 @@ class EntryController extends Controller
                 'message' => "Debit & Credit amount must be same"
             ]);
         }
-
+        
         DB::beginTransaction();
         try{
+            $entry_logs = [];
             $entry = Entry::find($id);
+            if($entry->number != $request->number){
+                $entry_logs[] = [
+                    'Number' => $entry->number.' to '.$request->number
+                ];
+            }
+            if($entry->date != $request->date){
+                $entry_logs[] = [
+                    'Date' => $entry->date.' to '.$request->date
+                ];
+            }
+            if($entry->unit_id != $request->unit_id){
+                $entry_logs[] = [
+                    'Unit' => $entry->unit_id.' to '.$request->unit_id
+                ];
+            }
+            if($entry->debit != $this->amount($request)['debit']){
+                $entry_logs[] = [
+                    'Debit' => $entry->debit.' to '.$this->amount($request)['debit']
+                ];
+            }
+            if($entry->credit != $this->amount($request)['credit']){
+                $entry_logs[] = [
+                    'Credit' => $entry->credit.' to '.$this->amount($request)['credit']
+                ];
+            }
+            if($entry->notes != $request->notes){
+                $entry_logs[] = [
+                    'Notes' => $entry->notes.' to '.$request->notes
+                ];
+            }
+
+            $entry_logs[] = [
+                'Updated Time' => now()
+            ];
+            
             $entry->tag_id = 1;
             $entry->number = $request->number;
             $entry->date = $request->date;
-            $entry->debit = $this->amount($request)['debit'];
-            $entry->credit = $this->amount($request)['credit'];
             $entry->notes = $request->notes;
             $entry->updated_by = auth()->user()->id;
             $entry->unit_id = $request->unit_id;
-            $entry->save();
-            //reviewStatus($entry, true);
+            $entry->logs = json_encode($entry_logs);
 
-            if(isset($request->chart_of_account_id[0])){
-                EntryItem::where('entry_id', $id)->delete();
-                foreach($request->chart_of_account_id as $key => $chart_of_account_id){
-                    $account = ChartOfAccount::find($chart_of_account_id);
-                    EntryItem::create([
-                        'entry_id' => $entry->id,
-                        'unit_id' => $request->unit_id,
-                        'cost_centre_id' => $request->cost_centre_id[$key],
-                        'sub_cost_center_id' => @$request->sub_cost_center_id[$key],
-                        'chart_of_account_id' => $request->chart_of_account_id[$key],
-                        'amount' => ($request->debit[$key] > 0 ? $request->debit[$key] : $request->credit[$key]),
-                        'debit_credit' => ($request->debit[$key] > 0 ? 'D' : 'C'),
-                        'narration' => $request->notes
-                        // 'narration' => $request->narration[$key],
-                    ]);
-                }
+            if($entry->is_manual == 1){
+                $entry->debit = $this->amount($request)['debit'];
+                $entry->credit = $this->amount($request)['credit'];
             }
 
-            EmployeeLedger::where('entry_id', $id)->update([
-                'date' => $request->date,
-                'updated_by' => auth()->user()->id
+            if($entry->save()){
+                //reviewStatus($entry, true);
+                $req_item_id = $request->item_id;
+                $get_chart_of_account_id = $request->chart_of_account_id;
+                if(count($get_chart_of_account_id) > 0){
+                    $entry_logs = [];
+                    for($rii = 0; $rii < count($get_chart_of_account_id); $rii++){
+                        $item_logs = [];
+                        if(isset($req_item_id[$rii])){
+                            $item = EntryItem::find($req_item_id[$rii]);
+                        } else {
+                            $item = new EntryItem;
+                        }
+                        
+                        if($item->unit_id != $request->unit_id){
+                            $item_logs[] = [
+                                'Unit' => $item->unit_id .' to '. $request->unit_id
+                            ];
+                        }
+                        if($item->cost_centre_id != $request->cost_centre_id[$rii]){
+                            $item_logs[] = [
+                                'Cost Center' => $item->cost_centre_id .' to '. $request->cost_centre_id[$rii]
+                            ];
+                        }
+                        if(isset($request->sub_cost_center_id[$rii])){
+                            if($item->sub_cost_center_id != $request->sub_cost_center_id[$rii]){
+                                $item_logs[] = [
+                                    'Sub Cost Center' => $item->cost_centre_id .' to '. $request->sub_cost_center_id[$rii]
+                                ];
+                            }    
+                        }
+                        if($item->chart_of_account_id != $request->chart_of_account_id[$rii]){
+                            $item_logs[] = [
+                                'Chart of Account' => $item->chart_of_account_id .' to '. $request->chart_of_account_id[$rii]
+                            ];
+                        }
+
+                        if($entry->is_manual == 1){
+                            if($request->debit[$rii] > 0){
+                                if($item->amount != $request->debit[$rii]){
+                                    $item_logs[] = [
+                                        'Debit' => $item->amount .' to '. $request->debit[$rii]
+                                    ];
+                                }
+
+                                $item->amount = $request->debit[$rii];
+                                $item->debit_credit = 'D';
+                            }
+
+                            if($request->credit[$rii] > 0){
+                                if($item->amount != $request->credit[$rii]){
+                                    $item_logs[] = [
+                                        'Credit' => $item->amount .' to '. $request->credit[$rii]
+                                    ];
+                                }
+
+                                $item->amount = $request->credit[$rii];
+                                $item->debit_credit = 'C';
+                            }
+                        }
+
+                        $item_logs[] = [
+                            'Updated Time' => now()
+                        ];
+
+                        $item->unit_id = $request->unit_id;
+                        $item->cost_centre_id = $request->cost_centre_id[$rii];
+                        $item->sub_cost_center_id = @$request->sub_cost_center_id[$rii];
+                        $item->chart_of_account_id = $request->chart_of_account_id[$rii];
+                        $item->updated_at = now();
+                        $item->logs = json_encode($item_logs);
+                        if($item->is_deleted == 1){
+                            $item->amount = 0;
+                        }
+                        $item->save();
+
+                        //update supplier ledger
+                        $get_sup_id = $request->supplier_id;
+                        $get_sup_type = $request->supplier_type;
+                        if(isset($get_sup_id[$rii])){
+                            $sup_id = $get_sup_id[$rii];
+                            $sup_type = $get_sup_type[$rii];
+                            //general suppliers
+                            if($sup_type > 0){
+                                $ex_lgr_cq = SupplierLedgers::where('entry_id', $item->entry_id);
+                                $v_debit = $request->debit[$rii] ?? 0;
+                                $v_credit = $request->credit[$rii] ?? 0;
+                                if($ex_lgr_cq->exists()){
+                                    $ex_lgr_cq->update([
+                                        "date" => $request->date,
+                                        "debit" => $v_debit,
+                                        "credit" => $v_credit,
+                                        "coa_id" => $request->chart_of_account_id[$rii],
+                                        "supplier_id" => $sup_id,
+                                        "supplier_type" => $sup_type
+                                    ]);
+
+                                    $entry_logs[] = [
+                                        ["Supplier Ledger Date" => $request->date],
+                                        ["Supplier Ledger Debit" => $v_debit],
+                                        ["Supplier Ledger Credit" => $v_credit],
+                                    ];
+                                } else {
+                                    $qry = new SupplierLedgers;
+                                    $qry->supplier_id = $sup_id;
+                                    $qry->supplier_payment_id = 0;
+                                    $qry->date = $request->date;
+                                    $qry->exchange_rate_id = 3;
+                                    $qry->payment_type = 'cash';
+                                    $qry->payment_details = '';
+                                    $qry->bank_account_id = 0;
+                                    $qry->supplier_type = $sup_type;
+                                    $qry->debit = $v_debit;
+                                    $qry->credit = $v_credit;
+                                    $qry->notes = $request->notes;
+                                    $qry->entry_id = $item->entry_id;
+                                    $qry->coa_id = $request->chart_of_account_id[$rii];
+                                    $qry->save();
+
+                                    $entry_logs[] = [
+                                        "Supplier Ledger Hit" => $qry->supplier_id.'_'.$qry->supplier_type
+                                    ];
+                                }
+                            } else { //employee iou/loan
+
+                            }
+                        }
+                    }
+
+                    $entry = Entry::find($id);
+                    $entry->logs = json_encode($entry_logs);
+                    $entry->save();
+                }
+            }
+            
+            DB::commit();
+            session()->flash('alert-type', 'success');
+            session()->flash('message', 'Entry has been updated successfully');
+            return response()->json([
+                'success' => true,
+                //'message' => 'Entry has been updated successfully',
+                'back' => url()->previous()
             ]);
 
-            SupplierLedgers::where('entry_id', $id)->update([
-                'date' => $request->date,
-                'updated_by' => auth()->user()->id
-            ]);
+            // if(isset($request->chart_of_account_id[0])){
+            //     EntryItem::where('entry_id', $id)->delete();
+            //     foreach($request->chart_of_account_id as $key => $chart_of_account_id){
+            //         $account = ChartOfAccount::find($chart_of_account_id);
+            //         EntryItem::create([
+            //             //'entry_id' => $entry->id,
+            //             'unit_id' => $request->unit_id,
+            //             'cost_centre_id' => $request->cost_centre_id[$key],
+            //             'sub_cost_center_id' => @$request->sub_cost_center_id[$key],
+            //             'chart_of_account_id' => $request->chart_of_account_id[$key],
+            //             'amount' => ($request->debit[$key] > 0 ? $request->debit[$key] : $request->credit[$key]),
+            //             'debit_credit' => ($request->debit[$key] > 0 ? 'D' : 'C'),
+            //             'narration' => $request->notes
+            //             // 'narration' => $request->narration[$key],
+            //         ]);
+            //     }
+            // }
+
+            // EmployeeLedger::where('entry_id', $id)->update([
+            //     'date' => $request->date,
+            //     'updated_by' => auth()->user()->id
+            // ]);
+
+            // SupplierLedgers::where('entry_id', $id)->update([
+            //     'date' => $request->date,
+            //     'updated_by' => auth()->user()->id
+            // ]);
 
             // DB::commit();
             // return response()->json([
@@ -1416,23 +1630,42 @@ class EntryController extends Controller
             //     'code' => $entry['entry']->code,
             //     'entry_type' => $entry['entry']->entryType->name,
             // ]);
-
-            DB::commit();
-            session()->flash('alert-type', 'success');
-            session()->flash('message', 'Entry has been updated successfully');
-            // if(isset($request->manual_edit) && $request->manual_edit == 1){
-            //     return redirect('accounting/entries');
-            // }
-            return response()->json([
-                'success' => true,
-                //'message' => 'Entry has been updated successfully',
-                'back' => url('accounting/entries')
-            ]);
         }catch (\Throwable $th){
             DB::rollback();
             return response()->json([
                 'success' => false,
                 'message' => $th->getMessage()
+            ]);
+        }
+    }
+
+    public function itemDelete($id){
+        try{
+            $qry = EntryItem::find($id);
+            if($qry->logs){
+                $logs = json_decode($qry->logs);
+                $logs[] = [
+                    "Deleted" => now()
+                ];
+            }
+            $qry->is_deleted = 1;
+            $qry->logs = json_encode($logs);
+            if($qry->save()){
+                return response()->json([
+                    'error' => false,
+                    'msg' => "Item has been removed"
+                ]);
+            }
+            
+            return response()->json([
+                'error' => true,
+                'msg' => "Unable to delete, please try later"
+            ]);
+
+        }catch (\Throwable $th){
+            return response()->json([
+                'error' => true,
+                'msg' => $th->getMessage()
             ]);
         }
     }

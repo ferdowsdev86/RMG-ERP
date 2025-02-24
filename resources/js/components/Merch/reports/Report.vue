@@ -208,6 +208,8 @@
         </div>
         <!-- End :: Po Cutting Sheet Report -->
 
+      
+
         <!-- Start :: Capacity Utilization Report ()-->
         <div v-else-if="fields.report_type === 'capacity_utilization' || fields.report_type === 'capacity_utilization_prod_unit_base'">
             <div class="row" v-if="loader">
@@ -1330,6 +1332,69 @@
             </div>
         </div>
         <!-- End :: Capacity Utilization Report -->
+        <!-- Start ::Style Reconciliation Report -->
+        <div v-else-if="fields.report_type === 'style_reconciliation'">
+            <div class="row" v-if="loader">
+                <div class="col">
+                    <div class="panel">
+                        <div class="panel-body pt-5">
+                            <div class="pageload report-section-fixed">
+                                <div class="animationLoading">
+                                    <div id="container-loader">
+                                        <div id="one"></div>
+                                        <div id="two"></div>
+                                        <div id="three"></div>
+                                    </div>
+                                    <div id="four"></div>
+                                    <div id="five"></div>
+                                    <div id="six"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div v-else >
+                    <StyleReconciliations
+                        :data="getData"
+                        :fields="fields"
+                        :attributes="attributes"
+                    ></StyleReconciliations>
+            </div>
+        </div>
+        <!-- End ::Style Reconciliation Report -->
+        <!-- Start ::PI Details Report -->
+        <!-- <div v-else-if="fields.report_type === 'pi_details'">
+            <div class="row" v-if="loader">
+                <div class="col">
+                    <div class="panel">
+                        <div class="panel-body pt-5">
+                            <div class="pageload report-section-fixed">
+                                <div class="animationLoading">
+                                    <div id="container-loader">
+                                        <div id="one"></div>
+                                        <div id="two"></div>
+                                        <div id="three"></div>
+                                    </div>
+                                    <div id="four"></div>
+                                    <div id="five"></div>
+                                    <div id="six"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div v-else >
+                    <PIDetails
+                        :data="getData"
+                        :fields="fields"
+                        :attributes="attributes"
+                    ></PIDetails>
+            </div>
+        </div> -->
+         <!-- End ::PI Details Report -->
+
 
         <!-- Start :: Load VS Capacity Report-->
         <div v-else-if="fields.report_type === 'load_vs_capacity'">
@@ -3366,7 +3431,7 @@
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;">{{ order.stl_no }}</td>
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;">{{ order.product_type }}</td>
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;">{{ order.season_name }}</td>
-                                                    
+
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.order_no }}</td>
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.order_delivery_date }}</td>
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.order_qty }}</td>
@@ -3601,6 +3666,7 @@
                     :class="availableColumnSection === true ? 'col-md-2' : ''"
                     v-if="availableColumnSection"
                 >
+
                     <div class="panel" style="height: 98%">
                         <div class="panel-body">
                             <div class="form-group mb-2 report-section-fixed">
@@ -4002,7 +4068,7 @@
                                                 <th v-for="(col, key) in columnSequence" :key="key" class="capitalize cursor-pointer text-center bg-primary text-white">
                                                     <div style="white-space:nowrap; text-wrap: nowrap; display:flex; padding: 5px 10px;" :style="col.name=='color_name'?'width:100px;':''">
                                                         {{ columnNameNoSpace(col) }} &nbsp;
-                                                        
+
                                                     </div>
 
                                                 </th>
@@ -4095,7 +4161,7 @@
                                                     </tr>
                                                 </template>
                                             </template>
-                                            
+
                                             <tr v-if="resultData.length === 0">
                                                 <td
                                                     :colspan="fields.columns.length"
@@ -4148,6 +4214,7 @@
                                                 </th>
                                             </tr>
                                         </thead>
+
                                         <tbody>
                                             <template  v-if="fields.report_type === 'order_details' || fields.report_type ===
                                                 'order_consumption_monitoring'">
@@ -4210,6 +4277,7 @@
                                                     </tr>
                                                 </template>
                                             </template>
+
                                             <template v-else-if="fields.production">
                                                 <template v-for="(data) in sortedData">
                                                     <template v-for="(d, key) in data">
@@ -4217,7 +4285,7 @@
                                                             <td nowrap v-for="(
                                                                 col, key2
                                                             ) in columnSequence" :key="key2">
-                                                                
+
                                                                 <template>
                                                                     <a v-if="col.name === 'pi_no'" target="_blank" style="white-space:nowrap; text-wrap: nowrap; display:flex;cursor: pointer;" class="text-success" :href="base_url+'/merch/proforma_invoice/pi_report/'+d.pi_id">
                                                                         {{ d[col.name] }}
@@ -4249,7 +4317,7 @@
                                                                     fields.report_type ===
                                                                         'style_details'
                                                                 " v-html="d['button']">
-                                                                
+
                                                             </td>
                                                         </tr>
                                                     </template>
@@ -4761,6 +4829,9 @@ import PlanningReport from "./PlanningReport.vue";
 import OrderToShipReport from "./OrderToShipReport.vue";
 import InvoicePOList from "./InvoicePOList.vue";
 import OrderSummaryModal from "./OrderSummaryModal.vue";
+import StyleReconciliations from "./StyleReconciliation.vue";
+// import PIDetails from "./PIDetails.vue";
+
 // import ContextMenu from '../../ContextMenu/ContextMenu.vue';
 // import ContextMenuItem from '../../ContextMenu/ContextMenuItem';
 export default {
@@ -4777,6 +4848,8 @@ export default {
         OrderToShipReport,
         InvoicePOList,
         OrderSummaryModal,
+        StyleReconciliations,
+        // PIDetails,
         // ContextMenu,
         // ContextMenuItem,
     },
@@ -4803,6 +4876,7 @@ export default {
             tnaDetails: [],
             resultData: [],
             getData: [],
+            getReportData: [],
             sort: {
                 field: "",
                 format: "text",
@@ -5506,8 +5580,19 @@ export default {
                                 self.orderPODetailsSummary = {};
                                 self.resultData = response.data.data.buyer_wise_data;
                                 self.orderPODetailsSummary =  response.data.data.unit_wise_data;
-
-                            }else{
+                            }else if(self.getData.input.report_type === 'style_reconciliation'){
+                                self.loader = false;
+                                this.getReportData = response.data.data;
+                                self.getData = response.data.data;
+                                console.log(self.getData);
+                            }
+                            // else if(self.getData.input.report_type === 'pi_details'){
+                            //     self.loader = false;
+                            //     this.getReportData = response.data.data;
+                            //     self.getData = response.data.data;
+                            //     console.log(self.getData);
+                            // }
+                            else{
                                 self.resultData = response.data.data;
                             }
 

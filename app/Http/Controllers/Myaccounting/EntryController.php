@@ -1019,57 +1019,59 @@ class EntryController extends Controller
                             $qry->save();
 
                             $ocl_invs = "";
-                            if(count($ocl_ref_inv_no) > 0){
-                                for($ocl_i = 0; $ocl_i < count($ocl_ref_inv_no); $ocl_i++){
-                                    if($ocl_ref_inv_no[$ocl_i]){
-                                        $ocl_invs .= $ocl_ref_inv_no[$ocl_i].', ';
-                                        $billData = [
-                                            'code'              => 'BL'.date('ymdHis'),
-                                            'invoice_no'        => $ocl_ref_inv_no[$ocl_i],
-                                            'bill_receive_type' => 129,
-                                            'department_id'     => auth()->user()->employee->as_department_id,
-                                            'amount'            => $ocl_ref_inv_val[$ocl_i],
-                                            'status'            => 9,
-                                            'remarks'           => 'Oracle Ref',
-                                            'currency'          => 2,
-                                            'cost_center'       => $request->cost_centre_id[$gsi],
-                                            'unit_id'           => $request->unit_id,
-                                            'supplier_id'       => $qry->supplier_id,
-                                            'supplier_type'     => self::SUPPLIER_TYPE[$request->supplier_type[$gsi]], //$request->supplier_type[$gsi],
-                                            'bill_of_date'      => date('Y-m-d'),
-                                            'created_by'        => auth()->user()->id,
-                                            'author_id'         => auth()->user()->id,
-                                            'subject_type'      => 'App\Models\PmsModels\Suppliers',
-                                            'json_data'         => ''
-                                        ];
+                            if(isset($request->journal_type) && $request->journal_type == 'journal'){
+                                if(count($ocl_ref_inv_no) > 0){
+                                    for($ocl_i = 0; $ocl_i < count($ocl_ref_inv_no); $ocl_i++){
+                                        if(isset($ocl_ref_inv_no[$ocl_i]) && $qry->credit > 0){
+                                            $ocl_invs .= $ocl_ref_inv_no[$ocl_i].', ';
+                                            $billData = [
+                                                'code'              => 'BL'.date('ymdHis'),
+                                                'invoice_no'        => $ocl_ref_inv_no[$ocl_i],
+                                                'bill_receive_type' => 129,
+                                                'department_id'     => auth()->user()->employee->as_department_id,
+                                                'amount'            => $ocl_ref_inv_val[$ocl_i],
+                                                'status'            => 9,
+                                                'remarks'           => 'Oracle Ref',
+                                                'currency'          => 2,
+                                                'cost_center'       => $request->cost_centre_id[$gsi],
+                                                'unit_id'           => $request->unit_id,
+                                                'supplier_id'       => $qry->supplier_id,
+                                                'supplier_type'     => self::SUPPLIER_TYPE[$request->supplier_type[$gsi]],
+                                                'bill_of_date'      => date('Y-m-d'),
+                                                'created_by'        => auth()->user()->id,
+                                                'author_id'         => auth()->user()->id,
+                                                'subject_type'      => 'App\Models\PmsModels\Suppliers',
+                                                'json_data'         => ''
+                                            ];
 
-                                        $brid = BillReceive::create($billData);
+                                            $brid = BillReceive::create($billData);
 
-                                        $approval = [
-                                            'process_id'    => 24,
-                                            'approval_name' => 'bill_approval',
-                                            'description'   => 'Oracel Ref',
-                                            'subject_type'  => 'App\Models\BillTracking\BillReceive',
-                                            'subject_id'    => $brid->id,
-                                            'causer_type'   => 'App\User',
-                                            'position'      => 1,
-                                            'stage_status'  => 1,
-                                            'status'        => 0,
-                                            'notified_id'   => $notify_to,
-                                            'permission'    => 'Bill Approval Settlement',
-                                            'comment'       => 'Oracel Ref',
-                                            'created_by'    => auth()->user()->id,
-                                            'created_at'    => date('Y-m-d H:i:s')
-                                        ];
+                                            $approval = [
+                                                'process_id'    => 24,
+                                                'approval_name' => 'bill_approval',
+                                                'description'   => 'Oracel Ref',
+                                                'subject_type'  => 'App\Models\BillTracking\BillReceive',
+                                                'subject_id'    => $brid->id,
+                                                'causer_type'   => 'App\User',
+                                                'position'      => 1,
+                                                'stage_status'  => 1,
+                                                'status'        => 0,
+                                                'notified_id'   => $notify_to,
+                                                'permission'    => 'Bill Approval Settlement',
+                                                'comment'       => 'Oracel Ref',
+                                                'created_by'    => auth()->user()->id,
+                                                'created_at'    => date('Y-m-d H:i:s')
+                                            ];
 
-                                        MrCommonApproval::create($approval);
+                                            MrCommonApproval::create($approval);
+                                        }
                                     }
-                                }
 
-                                $ocl_invs = rtrim($ocl_invs, ', ');
-                                SupplierLedgers::where('id', $qry->id)->update([
-                                    'notes' => $qry->notes ? 'Inv No: '.$ocl_invs.', '.$qry->notes : $ocl_invs
-                                ]);
+                                    $ocl_invs = rtrim($ocl_invs, ', ');
+                                    SupplierLedgers::where('id', $qry->id)->update([
+                                        'notes' => $qry->notes ? 'Inv No: '.$ocl_invs.', '.$qry->notes : $ocl_invs
+                                    ]);
+                                }    
                             }
                         }
                     }

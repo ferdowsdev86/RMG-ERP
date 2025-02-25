@@ -1651,14 +1651,20 @@ import Journal from "./../../Bill-Booking/Journal.vue";
             settleBill()
             {
                 let flag = false;
-                if(this.options.filter.unit_id.length > 1  && !this.options.filter.unit_id.every(id => [2, 8, 17].includes(id)))
+                if(this.options.filter.unit_id.length > 1)
                 {
-                    flag = true;
+                    if(this.options.filter.unit_id.every(id => [2, 8, 17].includes(id))){
+                        flag = false;
+                    } else if(this.options.filter.unit_id.every(id => [1, 10].includes(id))){
+                        flag = false;
+                    } else {
+                        flag = true;
+                    }
                 }
 
                 if(flag)
                 {
-                    $.notify("Multiple unit bill can settle only for CEIL,CEW-1,CEW-2",'error');
+                    $.notify("Multiple unit bill can settle only for [CEIL, CEW-1, CEW-2] and [MBM, FCL-2]",'error');
                     return;
                 }
                 this.inputFields={

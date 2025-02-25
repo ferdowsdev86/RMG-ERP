@@ -178,6 +178,15 @@ class IOU extends BaseModel
                 $query->where(function($q)  use ($includeUsers){
                     $q->whereIn('created_by',$includeUsers);
                 });
+            } else if(auth()->user()->hasRole(['Unit IOU Approve'])){
+                $includeUsers = User::with('employee')
+                ->whereHas('employee',function($q){
+                    $q->where('as_unit_id', auth()->user()->employee->as_unit_id);
+                })->pluck('id')->toArray();
+                array_push($includeUsers, auth()->user()->id);
+                $query->where(function($q){
+                    $q->where('hr_unit_id', auth()->user()->employee->as_unit_id);
+                });
             }else{
                 $includeUsers = User::with('employee')->whereHas('employee',function($q){
                     $q->where('reporting_to',auth()->user()->associate_id);

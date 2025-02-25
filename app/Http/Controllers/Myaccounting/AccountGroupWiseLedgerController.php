@@ -25,7 +25,8 @@ class AccountGroupWiseLedgerController extends Controller
     {
         if(auth()->user()->canany(['Ledger Report']))
         {
-            return view('accounting.backend.pages.reports.ledgerStatements.group-ledger');
+            $data['combined_cost_centers'] = DB::table('pms.cost_centres')->whereIn('id', Entry::$md_sir_cost_centre)->orderBy('name', 'asc')->get(['id', 'name','account_group_id'])->toArray();
+            return view('accounting.backend.pages.reports.ledgerStatements.group-ledger', $data);
         }else{
             return $this->backWithError('Unauthorized access blocked');
         }

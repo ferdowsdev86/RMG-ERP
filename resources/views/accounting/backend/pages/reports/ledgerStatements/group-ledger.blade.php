@@ -17,7 +17,7 @@
         </div>
 
         @include('inc/message')
-        <group-ledger  />
+        <group-ledger :combined_cost_centers="{{ json_encode($combined_cost_centers) }}">
 
     </div>
 </div>

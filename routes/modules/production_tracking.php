@@ -120,7 +120,9 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
 
     // line loading plan
     $router->resource('line-loading-plan', 'LineLoadingPlanController');
-    $router->post('line-loading-plan-import', 'LineLoadingPlanController@upload');
+    $router->post('line-loading-plan-import', 'LineLoadingPlanController@uploadNew');
+
+    $router->post('line-loading-plan-delete', 'LineLoadingPlanController@deletePlan');
 
      //style po filter
     $router->get('get-style-po-list', 'CuttingProductionReportController@getStylePO');

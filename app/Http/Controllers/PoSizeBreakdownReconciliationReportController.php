@@ -30,7 +30,7 @@ class PoSizeBreakdownReconciliationReportController extends Controller
         ->join('mr_country as mc','po.po_delivery_country','mc.cnt_id')
         ->join('mr_buyer as b','o.mr_buyer_b_id','b.b_id')
         ->where('po.po_no',"LIKE","%{$request->search_text}%")
-        ->selectRaw("po.po_id,po.po_no,CONCAT(c.clr_name,' (',c.clr_addt_name,')') as clr_name,o.order_code,s.stl_no,mc.cnt_name,b.b_name,po.po_ex_fty")
+        ->selectRaw("po.po_id,po.po_no,o.prod_unit,CONCAT(c.clr_name,' (',c.clr_addt_name,')') as clr_name,o.order_code,s.stl_no,mc.cnt_name,b.b_name,po.po_ex_fty")
         ->where('po.po_id',$po_id)
         ->first();
 
@@ -152,7 +152,7 @@ class PoSizeBreakdownReconciliationReportController extends Controller
         // ->get();
 
         // $unit = count($po_sizes) > 0 ? ($units[$po_sizes->first()->unit_id] ?? null) : null;
-        $unit = null;
+        $unit = $po_data ? ($units[$po_data->prod_unit] ?? null) : null;
         $inseams = collect($po_size_list)->pluck('inseam')->unique()->filter()->values()->all();
         $sizes = collect($po_size_list)->sortBy('size_no')->pluck('size_no')->unique()->filter()->values()->all();
         $po_size_data = [];

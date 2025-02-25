@@ -83,7 +83,7 @@ class PurchaseOrderAmend extends BaseModel
         $query = self::with(['po.unit','po.relQuotation.relSuppliers','po.project','creator','hod','management']);
         if(!auth()->user()->hasRole('Super Admin') && auth()->user()->can('PO Amend Management Approve'))
         {
-            $query->where('approval_status',4)->where('mngmt_notifier','like', '%' . auth()->user()->id. '%');
+            $query->where('approval_status',4);
         }elseif(!auth()->user()->hasRole('Super Admin') && auth()->user()->can('PO Amend HOD Approve'))
         {
             $query->where('approval_status',1)->where('hod_notifier','like', '%' . auth()->user()->id. '%');

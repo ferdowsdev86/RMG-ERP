@@ -40,15 +40,34 @@
                         </div>
                         <div class="col-md-3">
                             <div class="form-group has-float-label select-search-group">
-                                <v-select v-model="fields.cost_center_id"
+                                <v-select v-model="fields.cost_center_id" @change="getSubCostCenter" @input="getSubCostCenter"
+                                    :options="cost_centers" label="name"
+                                    :reduce="cost_centers=>cost_centers.id"
+                                    placeholder="Select Cost Center"
+                                    :id="'cost_center_id'">
+                                </v-select>
+                                <label :for="'cost_center_id'">Cost Center</label>
+                                <!-- <v-select v-model="fields.cost_center_id"
                                     :options="Object.values(cost_centers)" id="cost_center_id" label="value"
                                     :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
                                     placeholder="Select Please...">
                                 </v-select>
-                                <label for="coa_id"> Cost Center </label>
+                                <label for="coa_id"> Cost Center </label> -->
                             </div>
                         </div>
-                        <div class="col-md-3" v-if="fields.cost_center_id && Object.values(cost_centers).find(c=>c.id === fields.cost_center_id)?.account_group === null">
+                        <div class="col-2 pb-0" v-if="subCostCenterToggle">
+                            <div class="form-group has-float-label select-search-group">
+                                <v-select v-model="fields.sub_cost_center_id"
+                                    :options="sub_cost_centers"
+                                    label="name"
+                                    placeholder="Select Sub Cost Center"
+                                    :reduce="sub_cost_centers=>sub_cost_centers.id"
+                                    :id="'sub_cost_center_id'">
+                                </v-select>
+                                <label :for="'sub_cost_center_id'">Sub Cost Center</label>
+                            </div>
+                        </div>
+                        <!-- <div class="col-md-3" v-if="fields.cost_center_id && Object.values(cost_centers).find(c=>c.id === fields.cost_center_id)?.account_group === null">
                             <div class="form-group has-float-label select-search-group">
                                 <v-select v-model="fields.sub_cost_center_id"
                                     :options="Object.values(sub_cost_centers)" id="sub_cost_center_id" label="value"
@@ -57,7 +76,7 @@
                                 </v-select>
                                 <label for="coa_id"> Sub Cost Center </label>
                             </div>
-                        </div>
+                        </div> -->
 
                         <div class="col-md-2">
                             <div class="form-group has-float-label has-required">
@@ -246,7 +265,7 @@
                 </div>
             </div>
         </div>
-        <PaymentJournal v-if="journalModal" :item="journal_data" :vat_tax="vat_tax_journal_data" @hideModal="journalModal = false" />
+        <PaymentJournal v-if="journalModal" :item="journal_data" :entry_ids="entry_ids" :vat_tax="vat_tax_journal_data" @hideModal="journalModal = false" />
     </div>
 </template>
 
@@ -260,8 +279,10 @@ export default {
         return {
             loader:false,
             journalModal:false,
+            subCostCenterToggle:"",
             journal_data:{},
             vat_tax_journal_data:{},
+            entry_ids:{},
             report_data:{},
             fields:{
                 unit_id:'',
@@ -283,13 +304,14 @@ export default {
             types:{ 3: 'Receipt', 4: 'Payment', 5: 'Journal' }
         };
     },
-
+    props: ['combined_cost_centers'],
     created() {
         // this.units.push({hr_unit_id:-1,hr_unit_name:'All Unit'});
         this.current_date =  moment().format('YYYY-MM-DD');
         this.unitList();
         this.accountGroupList();
         this.ledgerList();
+        this.costCenterList();
     },
     computed:{
         reportData()
@@ -333,26 +355,52 @@ export default {
         },
         async costCenterList()
         {
+            this.subCostCenterToggle = false;
             this.cost_centers = [];
             this.sub_cost_centers = [];
-            if(this.fields.unit_id)
-            {
-                if(this.fields.unit_id !== -1)
-                {
-                    await axios
-                            .get(`/accounting/ledger-report-cost-center-list/${this.fields.unit_id}`)
-                            .then((res) => {
-                                this.cost_centers = res.data.cost_centers;
-                                this.sub_cost_centers = res.data.sub_cost_centers;
-                            })
-                            .catch((err) => {
-                                console.log(err);
-                            });
-                }else{
-                    this.cost_centers.push({id: -1,selectable: true,value: "COMMON",account_group: null,company_id: null});
-                }
+            console.log(this.fields.unit_id);            
+            if(this.fields.unit_id > 0){
+                this.fields.cost_center_id = "";
+                await axios.get('/get-cost-centers/'+this.fields.unit_id)
+                .then((rsp) => {
+                    console.log(rsp);
+                    this.cost_centers = rsp.data.cost_center;
+                    this.sub_cost_centers = rsp.data.sub_cost_center;
+                })
+                .catch((error) => {
+                    console.log(error);
+                });
+            } else {
+                this.cost_centers = this.combined_cost_centers;
+                console.log(this.cost_centers);
             }
+            // if(this.fields.unit_id)
+            // {
+            //     if(this.fields.unit_id !== -1)
+            //     {
+            //         await axios
+            //                 .get(`/accounting/ledger-report-cost-center-list/${this.fields.unit_id}`)
+            //                 .then((res) => {
+            //                     this.cost_centers = res.data.cost_centers;
+            //                     this.sub_cost_centers = res.data.sub_cost_centers;
+            //                 })
+            //                 .catch((err) => {
+            //                     console.log(err);
+            //                 });
+            //     }else{
+            //         this.cost_centers.push({id: -1,selectable: true,value: "COMMON",account_group: null,company_id: null});
+            //     }
+            // }
 
+        },
+        getSubCostCenter(event){
+            var subCostCenterToggle2 = this.cost_centers.find(item => parseInt(item.id) == parseInt(this.fields.cost_center_id)).account_group_id;
+            if(subCostCenterToggle2 == null){
+                this.subCostCenterToggle = true;
+            } else {
+                this.subCostCenterToggle = false;
+                this.fields.sub_cost_center_id = "";
+            }
         },
         async accountGroupList()
         {

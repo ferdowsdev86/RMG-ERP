@@ -95,7 +95,7 @@
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.pi_qty }}</td>
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.receive_qty }}</td>
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.issue_consumption }}</td>
-                                                    <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.issue_qty }}</td>                                                    
+                                                    <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.issue_qty }}</td>
                                                     <td v-if="po.ref_pos" data-toggle="tooltip" data-placement="right" :title="`Ref Po: ${po.ref_pos}`" style="text-align:center; cursor: pointer;" class="text-yellow" :style="po.bg_color">{{ po.po_no }}</td>
                                                     <td v-else style="text-align:center;" :style="po.bg_color">{{ po.po_no }}</td>
                                                     <td style="text-align:center;" :style="po.bg_color">{{ po.clr_name }}</td>
@@ -104,7 +104,7 @@
                                                     </td>
                                                     <td style="text-align:center;" :style="po.bg_color">{{ po.po_qty }}</td>
                                                     <td style="text-align:center;" :style="po.po_opr_color == '1'?'background:#f7f7d9;':''">
-                                                        <a v-if="Math.abs(po.po_cutting) > 0 || viewType == 'edit'" class="cursor-pointer" @click="onClickProductionHistory(po, '1')">
+                                                        <a v-if="Math.abs(po.po_cutting) > 0 || viewType == 'edit'" class="cursor-pointer" @click="chooseCuttingDetails(po)">
                                                             {{ Math.abs(po.po_cutting) > 0 ? po.po_cutting : 0 }}
                                                         </a>
                                                         <a v-else>0</a>
@@ -165,7 +165,7 @@
                             </table>
                         </div>
                         <template v-else>
-                            <CutToShipCard 
+                            <CutToShipCard
                             :result_data="result_data"
                             :orderHistory="orderHistory"
                             >
@@ -304,24 +304,47 @@
 
             </div>
         </div>
+
+        <div class="modal fade show" v-if="cuttingModal" id="smallModal"  aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+            <div class="modal-dialog modal-md" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="smallModalLabel">Choose Anyone</h5>
+                        <button type="button" @click="cuttingModal=false">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <button @click="poSizeBreakdownModal=true;cuttingModal=false;" type="button" class="btn btn-sm btn-outline-success">PO Size Breakdown Reconciliation</button>
+                        <button @click="onClickProductionHistory(po, '1');cuttingModal=false;" type="button" class="btn btn-sm btn-outline-warning pull-right">Cutting Details</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <PoSizeBreakdownReconciliation v-if="poSizeBreakdownModal" :item="po" @hideModal="poSizeBreakdownModal = false" />
     </div>
 
 </template>
 <script>
 import moment from "moment";
 import CutToShipCard from "./CutToShipCard.vue";
+import PoSizeBreakdownReconciliation from './PoSizeBreakdownReconciliation.vue';
 export default {
     name: "CutShipReport",
     components: {
-        CutToShipCard
+        CutToShipCard,
+        PoSizeBreakdownReconciliation
     },
     data() {
         return {
             base_url: window.location.origin,
             loader: true,
+            cuttingModal: false,
             viewType:'view',
             prod_date:null,
             date_wise_line:[],
+            po:{},
             emptyItem:{
                 id: null,
                 edit_category: 'new',
@@ -342,19 +365,25 @@ export default {
                 info:[],
                 po_no:'',
                 opr:0,
-            }
+            },
+            poSizeBreakdownModal:false,
         };
     },
     props: ['fields', 'result_data'],
 
     computed: {
-        
+
         reportName() {
             return this.fields.report_type.replace(/(?:_)/g, " ");
         },
     },
 
     methods: {
+        chooseCuttingDetails(po)
+        {
+            this.po = po;
+            this.cuttingModal = true;
+        },
         excelDownload() {
             var myBlob =  new Blob( [$("#excelSection").html()] , {type:'application/vnd.ms-excel'});
             var url = window.URL.createObjectURL(myBlob);
@@ -525,7 +554,7 @@ export default {
         console.log(this.result_data);
     },
     updated() {
-        
+
     }
 };
 </script>

@@ -106,6 +106,7 @@ class ProformaInvoiceController extends Controller
                 "a.tt_payment_type",
                 "a.booking_master_id",
                 "a.created_by",
+                DB::raw("DATE_FORMAT(a.created_at, '%d %b, %Y %h:%i %p') as created_at"),
                 DB::raw("DATE_FORMAT(a.created_at, '%Y-%m-%d') as created_date")
             )->leftJoin("mr_booking_masters as mbm", "a.booking_master_id", "mbm.id")
             ->leftJoin("cm_sales_contract as csc", "a.contract_id", "csc.id")

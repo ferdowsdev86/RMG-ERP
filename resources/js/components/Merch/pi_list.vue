@@ -296,6 +296,16 @@ export default {
                     width: '135px',
                 },
                 {
+                    title: "Created At",
+                    type: "text",
+                    key: "created_at",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: false,
+                    textAlign: 'left',
+                    width: '135px',
+                },
+                {
                     title: "Creator",
                     type: "text",
                     key: "creator",

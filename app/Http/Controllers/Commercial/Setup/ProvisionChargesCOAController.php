@@ -63,10 +63,13 @@ class ProvisionChargesCOAController extends Controller
     {
         $data['status']='error';
         try {
-
             if($request->id)
             {
-                if(!ImportBillCategoryType::where(['type_name'=>$request->type_name,'imp_bill_cat_id'=>$request->imp_bill_cat_id])
+                if(!ImportBillCategoryType::where([
+                    'type_name' =>$request->type_name,
+                    'imp_bill_cat_id' => $request->imp_bill_cat_id,
+                    'imp_exp' => $request->imp_exp
+                ])
                 ->where('id','<>',$request->id)->exists())
                 {
                     $result = ImportBillCategoryType::find($request->id)->update(
@@ -80,9 +83,12 @@ class ProvisionChargesCOAController extends Controller
                 }else{
                     $data['message'] = "This type is already exist";
                 }
-
             }else{
-                if(!ImportBillCategoryType::where(['type_name'=>$request->type_name,'imp_bill_cat_id'=>$request->imp_bill_cat_id])->exists())
+                if(!ImportBillCategoryType::where([
+                    'type_name' => $request->type_name,
+                    'imp_bill_cat_id' => $request->imp_bill_cat_id,
+                    'imp_exp' => $request->imp_exp
+                ])->exists())
                 {
                     $result = ImportBillCategoryType::create(
                         collect($request->all())->merge([
@@ -97,7 +103,6 @@ class ProvisionChargesCOAController extends Controller
                 }
 
             }
-
             if($result)
             {
                 $data['status']='success';

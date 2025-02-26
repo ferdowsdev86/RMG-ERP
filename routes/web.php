@@ -236,6 +236,9 @@ Route::group(['middleware' => 'auth'], function(){
     Route::get('po-size-breakdown-reconciliation-report-data','PoSizeBreakdownReconciliationReportController@dashboardData');
     Route::get('po-size-breakdown-reconciliation-report/po-list','PoSizeBreakdownReconciliationReportController@poList');
 
+    Route::get('import-export-weight-report','ImportExportWeightReportController@index');
+    Route::get('import-export-weight-report-data','ImportExportWeightReportController@dashboardData');
+
 	include('modules/hr.php');
 	include('modules/merchandising.php');
 	include('modules/commercial.php');

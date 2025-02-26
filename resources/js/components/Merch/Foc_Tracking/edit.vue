@@ -56,6 +56,14 @@
                                                 </v-select>
                                                 <label for="contract_id">Sales Contract</label>
                                             </div>
+                                            <div class="form-group has-required has-float-label">
+                                                <v-select class="select-data " v-model="inputField.foc_type"
+                                                    :options="foc_type" label="name"
+                                                    :reduce="(foc) => foc.id" placeholder="Choose FOC Type..."
+                                                        style="text-align: center;">
+                                                </v-select>
+                                                <label for="foc_type">FOC Type</label>
+                                            </div>
                                         </div>
                                         <div class="col-3">
                                             <div class="form-group has-float-label">
@@ -68,6 +76,12 @@
                                                     :options="['Yes', 'No']" placeholder="Choose TT...">
                                                 </v-select>
                                                 <label for="tt">TT</label>
+                                            </div>
+                                            <!-- {{ inputField }} -->
+                                            <div class="form-group has-float-label">
+                                                <input type="text" v-model="inputField.pi_no" class="form-control"
+                                                    id="pi_no" placeholder="Courier No" />
+                                                <label for="pi_no">PI NO:</label>
                                             </div>
                                             <!-- <div class="form-group has-required has-float-label">
                                                 <vue-autosuggest v-model="inputField.stl_no" :suggestions="filteredOptions"
@@ -136,8 +150,8 @@
                                     <div class="row">
                                         <div class="col-sm-12">
                                             <div class="submit-invoice invoice-save-btn pull-right">
-                                                <button class="btn btn-xs btn-outline-success" @click="add_style_item"
-                                                    disabled>
+                                                <button class="btn btn-xs btn-outline-success" disabled @click="add_style_item"
+                                                    >
                                                     <i class="ace-icon fa fa-plus"></i>Add
                                                 </button>
                                             </div>
@@ -145,11 +159,11 @@
                                     </div>
                                     <div class="row  border" v-for="(style_item, style_index) in inputField.style"
                                         :key="style_index">
-                                        <div class="d-flex flex-row justify-content-between w-100">
+                                        <!-- <div class="d-flex flex-row justify-content-between w-100">
                                             <div class="p-2">
-                                                <div class="form-group has-required has-float-label">
+                                                <div class="form-group has-required has-float-label"> -->
                                                     <!-- disabled: inputField.buyer == null ? true : false -->
-                                                    <vue-autosuggest v-model="style_item.stl_no"
+                                                    <!-- <vue-autosuggest v-model="style_item.stl_no"
                                                         :suggestions="filteredOptions" @focus="focusMe"
                                                         @click="clickHandler(style_index)" @input="onInputChange"
                                                         @selected="onSelected" :get-suggestion-value="getSuggestionValue"
@@ -169,6 +183,50 @@
                                                     <i class="ace-icon fa fa-trash"></i>Remove
                                                 </button>
                                             </div>
+                                        </div> -->
+                                        <div class="d-flex1  justify-content-between w-100 align-items-center">
+                                            <div class="d-flex1 row" style="gap: 10px;">
+                                                <div class="p-2 col-md-2">
+                                                    <div class="form-group has-required has-float-label" >
+                                                        <vue-autosuggest v-model="style_item.stl_no"
+                                                            :suggestions="filteredOptions" @focus="focusMe"
+                                                            @click="clickHandler(style_index)" @input="onInputChange"
+                                                            @selected="onSelected" :get-suggestion-value="getSuggestionValue" readonly
+                                                            :input-props="{ id: 'autosuggest__input',  class: 'form-control', disabled: inputField.buyer == null ? true : false, placeholder: 'Choose Style...' }">
+                                                            <div slot-scope="{suggestion}"
+                                                                style="display: flex;  align-items: center;">
+                                                                <div style="{ display: 'flex', color: 'navyblue'}">
+                                                                    {{ suggestion.item.stl_no }}</div>
+                                                            </div>
+                                                        </vue-autosuggest>
+
+                                                        <label for="autosuggest__input">Style No.</label>
+                                                    </div>
+
+                                                </div>
+
+                                                <div class="p-2 col-md-4">
+                                                    <!-- <div class="form-group has-required has-float-label" style="width: 180px;">
+                                                        <v-select class="select-data " v-model="inputField.foc_type"
+                                                            :options="foc_type" label="name"
+                                                            :reduce="(foc) => foc.id" placeholder="Choose FOC Type..."
+                                                             style="text-align: center;">
+                                                        </v-select>
+                                                        <label for="foc_type">FOC Type</label>
+                                                    </div> -->
+                                                    <div class="form-group  has-float-label" style="width: 180px;">
+                                                        <input type="text" v-model="style_item.hs_code" class="form-control"
+                                                            id="hs_code" placeholder="Courier No" />
+                                                        <label for="hs_code">HS Code:</label>
+                                                    </div>
+                                                </div>
+                                                <div class="p-2 col-md-5" style="text-align: end;">
+                                                    <button class="btn btn-xs btn-outline-danger"
+                                                        @click="remove_style_item(style_index)">
+                                                        <i class="ace-icon fa fa-trash"></i>Remove
+                                                    </button>
+                                                </div>
+                                            </div>
                                         </div>
                                         <div class="px-3 w-100">
                                             <table class="table table-hover table-sm table-bordered"
@@ -176,7 +234,7 @@
                                                 <thead>
                                                     <tr>
                                                         <th scope="col" style="width: 50px">
-                                                            <button class="btn btn-xs btn-outline-success" disabled
+                                                            <button class="btn btn-xs btn-outline-success"
                                                                 @click="addItemRow(style_item)">
                                                                 <i class="ace-icon fa fa-plus"></i>
                                                             </button>
@@ -196,27 +254,27 @@
                                                 <tbody>
                                                     <tr v-for="(item, index) in style_item.items" :key="index">
                                                         <td>
-                                                            <button class="btn btn-xs btn-outline-danger" disabled
+                                                            <button class="btn btn-xs btn-outline-danger"
                                                                 @click="removeItemRow(style_item, index)">
                                                                 <i class="ace-icon fa fa-trash">
                                                                 </i>
                                                             </button>
                                                         </td>
                                                         <td style="width: 150px;">
-                                                            <v-select class="select-data " v-model="item.item_id" disabled
+                                                            <v-select class="select-data " v-model="item.item_id"
                                                                 @input="itemSet(item)" :options="items" label="item_name"
                                                                 :reduce="(item) => item.id" placeholder="item..."
                                                                 autocomplete="off" style="text-align: center;">
                                                             </v-select>
                                                         </td>
                                                         <td>
-                                                            <textarea id="to_address" v-model="item.description" readonly
+                                                            <textarea id="to_address" v-model="item.description"
                                                                 placeholder="Enter Description..."
                                                                 style="border-radius: 6px; border: 1px solid #d7dbda; height: 35px; border-color: #d7dbda; width: 100%; padding: 5px 12px;"
                                                                 autocomplete="off" rows="1"></textarea>
                                                         </td>
                                                         <td style="width: 150px;">
-                                                            <v-select class="select-data " v-model="item.color_id" disabled
+                                                            <v-select class="select-data " v-model="item.color_id"
                                                                 :options="color" label="clr_name"
                                                                 :reduce="(color) => color.clr_id" placeholder="Color..."
                                                                 autocomplete="off" style="text-align: center;">
@@ -224,27 +282,27 @@
                                                         </td>
                                                         <td style="width: 150px;">
                                                             <v-select class="select-data " v-model="item.article_id"
-                                                                disabled :options="article" label="art_name"
+                                                                 :options="article" label="art_name"
                                                                 :reduce="(art) => art.id" placeholder="Article..."
                                                                 autocomplete="off" style="text-align: center;">
                                                             </v-select>
                                                         </td>
                                                         <td>
-                                                            <input type="number" v-model="item.garments_qty" readonly class="p-0 form-control"
+                                                            <input type="number" v-model="item.garments_qty"  class="p-0 form-control"
                                                                 style="    text-align: center;" autocomplete="off" />
                                                         </td>
                                                         <td>
-                                                            <input type="number" v-model="item.unit_price" readonly
+                                                            <input type="number" v-model="item.unit_price"
                                                                 @input="calculateItemValue(item)" class="p-0 form-control"
                                                                 style="    text-align: center;" autocomplete="off" />
                                                         </td>
                                                         <td>
-                                                            <input type="number" v-model="item.qty" readonly
+                                                            <input type="number" v-model="item.qty"
                                                                 @input="calculateItemValue(item)" class="p-0 form-control"
                                                                 style="   text-align: center;" autocomplete="off" />
                                                         </td>
                                                         <td style="width: 100px;">
-                                                            <v-select class="select-data" v-model="item.uom_id" disabled
+                                                            <v-select class="select-data" v-model="item.uom_id"
                                                                 :options="uom" label="measurement_short_name"
                                                                 :reduce="(measurement_short_name) => measurement_short_name.id"
                                                                 placeholder="UOM" autocomplete="off">
@@ -294,6 +352,8 @@ export default {
             inputField: {
                 buyer: null,
                 supplier: null,
+                foc_type: null,
+                pi_no: null,
                 unit: null,
                 stl_no: "",
                 contract_no: "",
@@ -323,6 +383,8 @@ export default {
         this.onChangeSupplier();
         this.inputField.contract_id = this.data.cm_sales_contract_id;
         this.inputField.stl_no = this.data.stl_no;
+        this.inputField.pi_no = this.data.pi_no;
+        this.inputField.foc_type = parseInt(this.data.foc_type);
         this.inputField.tt = this.data.tt_type == '1' ? 'Yes' : 'No';
         this.inputField.payment = this.data.tt_payment_type == '1' ? 'Yes' : 'No';
     },
@@ -337,8 +399,12 @@ export default {
                     this.items = Object.values(response.data.items);
                     this.uom = Object.values(response.data.uom);
                     this.color = Object.values(response.data.color);
+                    this.color = Object.values(response.data.color);
+                    this.foc_type = Object.values(response.data.foc_type);
                     this.inputField.style = Object.values(response.data.foc_items);
                     this.inputField.remarks = response.data.remarks;
+                    this.inputField.pi_no = response.data.pi_no;
+                    // this.inputField.pi_no = response.data.pi_no;
                     this.loader = false;
                 }
             });
@@ -380,7 +446,7 @@ export default {
             return suggestion.item.stl_no;
         },
         focusMe(e) {
-            // console.log(e) 
+            // console.log(e)
             // FocusEvent
         },
         onChangeBuyer() {
@@ -511,9 +577,9 @@ export default {
                     item_id: null,
                     color_id: null,
                     article_id: null,
-                    garments_qty: null,
                     unit_price: null,
                     qty: null,
+                    garments_qty: null,
                     uom_id: null,
                     value: null,
                     description: null,
@@ -560,7 +626,7 @@ export default {
             }
             // else if (this.inputField.stl_no == null || this.inputField.stl_no == "" || this.inputField.stl_no.trim().length == "") {
             //     $.notify("Style No. is required!", "error");
-            // } 
+            // }
             else if (!this.inputField.unit) {
                 $.notify("Unit is required!", "error");
             } else if (!this.inputField.contract_id) {
@@ -572,10 +638,10 @@ export default {
             }
             // else if (this.inputField.contract_no == null || this.inputField.contract_no == "" || this.inputField.contract_no.trim().length == "") {
             //     $.notify("Contract No. is required!", "error");
-            // } 
+            // }
             // else if (Object.values(this.inputField.items).length == 0) {
             //     $.notify("Please select At least one Item!", "error");
-            // } 
+            // }
             else if (this.inputField.style.length == 0) {
                 $.notify("Please select At least one style and Item", "error");
             } else if (style_empty) {

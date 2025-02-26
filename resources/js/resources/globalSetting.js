@@ -8,3 +8,4 @@ Vue.component('bank-others-withdraw', require('../components/Global-Setting/Bank
 Vue.component('fabric-dashbaord', require('../components/Global-Setting/FabricDashboard.vue').default);
 Vue.component('order-reconciliation-report', require('../components/Global-Setting/OrderReconciliationReport.vue').default);
 Vue.component('po-size-breakdown-reconciliation-report', require('../components/Global-Setting/POSizeBreakdownReconciliationReport.vue').default);
+Vue.component('import-export-weight-report', require('../components/Global-Setting/ImportExportWeightReport.vue').default);

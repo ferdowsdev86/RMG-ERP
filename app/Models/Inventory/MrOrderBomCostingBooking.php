@@ -20,6 +20,13 @@ class MrOrderBomCostingBooking extends Model
     // {
     //     return $this->hasMany(CmPiBom::class);
     // }
+    protected $fillable = [
+        'mr_material_category_mcat_id',
+        'mr_cat_item_id',
+        'mr_style_stl_id',
+        'mr_supplier_sup_id',
+        'order_id'
+    ];
 
     public function MrOrderBooking()
     {

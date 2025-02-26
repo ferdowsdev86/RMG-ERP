@@ -577,7 +577,7 @@ class CashIncentiveController extends Controller
             $ci_master->local_import_qty = isset($ci_master->btb_group['Local']) ? number_format($ci_master->btb_group['Local']->sum('pi_qty'), 2, '.', '') : 0;
             $ci_master->foreign_import_qty = isset($ci_master->btb_group['Foreign']) ? number_format($ci_master->btb_group['Foreign']->sum('pi_qty'), 2, '.', '') : 0;
             $ci_master->local_import_value = isset($ci_master->btb_group['Local']) ? number_format($ci_master->btb_group['Local']->sum('lc_value'), 2, '.', '') : 0;
-            $ci_master->foreign_import_value = isset($ci_master->btb_group['Foreign']) ? number_format($ci_master->btb_group['Foreign']->sum('lc_value'), 2, '.', '') : 0;;
+            $ci_master->foreign_import_value = isset($ci_master->btb_group['Foreign']) ? number_format($ci_master->btb_group['Foreign']->sum('lc_value'), 2, '.', '') : 0;
         } else {
             $supplier_ids = collect($pi_child_list)->pluck('sup_id')->unique()->all();
 

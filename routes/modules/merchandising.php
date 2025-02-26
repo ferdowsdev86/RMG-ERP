@@ -1076,6 +1076,8 @@ Route::get('merch/reports/builder/capacity_utilization_order_po_details_report_d
 Route::get('merch/reports/builder/bom_monitoring_booking_data/{order_id}/{bm_cost_bk_id}', 'Merch\Reports\ReportBuilderController@bom_monitoring_booking_data');
 Route::get('merch/reports/builder/order-bom-details/{order_id}', 'Merch\Reports\ReportBuilderController@orderBomDetailReport');
 Route::post('merch/reports/builder/order-item-details', 'Merch\Reports\ReportBuilderController@orderItemDetailReport');
+Route::get('merch/reports/builder/style-reconciliation', 'Merch\Reports\ReportBuilderController@styleReconciliation');
+
 //Query
 Route::group(['prefix' => 'merch/query/', 'namespace' => 'Merch\Query'], function () {
 

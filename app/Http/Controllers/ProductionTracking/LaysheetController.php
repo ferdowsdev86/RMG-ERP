@@ -1021,26 +1021,39 @@ class LaysheetController extends Controller
                     'part' => implode(', ',$request->part),
                     'extra_roll_no' => $extra_roll['extra_roll_no'],
                     'extra_roll_qty' => $extra_roll['extra_roll_qty'],
-                    'extra_roll_remaining_qty' => $extra_roll['extra_roll_qty'] - $extra_roll['replaced_qty'],
+                    'extra_roll_remaining_qty' => !empty($extra_roll['extra_roll_no']) ? ($extra_roll['extra_roll_qty'] - $extra_roll['replaced_qty']) : null,
                     'defect_panel' => $extra_roll['defect_panel'],
                     'replaced_qty' => $extra_roll['replaced_qty'],
+                    'stock_qty' => $extra_roll['stock_qty'],
+                    'stock_remaining_qty' => !$extra_roll['extra_roll_no'] ? ($extra_roll['stock_qty'] - $extra_roll['replaced_qty']) : null,
                     'replaced_by' => auth()->user()->id,
                     'replace_date' => date('Y-m-d H:i:s'),
                     'size_data' => json_encode($extra_roll['sizes'])
                 ]);
                 if($result)
                 {
-                    $updateRoll = StInventory::where('roll',$extra_roll['extra_roll_no'])->first();
-                    if($updateRoll)
+                    if(!empty($extra_roll['extra_roll_no']))
                     {
-                        $updateRoll->update(['laysheet_remaining_qty' => $extra_roll['extra_roll_qty'] - $extra_roll['replaced_qty']]);
+                        $updateRoll = StInventory::where('roll',$extra_roll['extra_roll_no'])->first();
+                        if($updateRoll)
+                        {
+                            $updateRoll->update(['laysheet_remaining_qty' => $extra_roll['extra_roll_qty'] - $extra_roll['replaced_qty']]);
+                        }
+                    }else{
+                        $updateRoll = StInventory::where('roll',$extra_roll['roll_no'])->first();
+                        if($updateRoll)
+                        {
+                            $updateRoll->update(['laysheet_remaining_qty' => $extra_roll['stock_qty'] - $extra_roll['replaced_qty']]);
+                        }
                     }
+
                     $data['status'] = 'success';
                     $data['message'] = 'Part replaced succussfully';
                 }else{
                     $data['message'] = 'Failed to replace part';
                 }
             }
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();

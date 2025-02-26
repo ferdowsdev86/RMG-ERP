@@ -1,5 +1,28 @@
 <template>
     <div class="row">
+        <div class="col-sm-8" style="position: absolute; top: 67px; right: 90px; width: 780px;">
+            <button type="button"
+                class="btn btn-sm btn-outline-primary hidden-print mr-2" @click="downloadDocs('forwarding')">
+                <i class="ace-icon la la-file-word bigger-120"></i>
+                UD Forwarding
+            </button>
+            <button type="button"
+                class="btn btn-sm btn-outline-danger hidden-print mr-2" @click="generatePdf('forwarding')">
+                <i class="ace-icon la la-file-pdf bigger-120"></i>
+                UD Forwarding
+            </button>
+            <button type="button"
+                class="btn btn-sm btn-outline-primary hidden-print mr-2" @click="downloadDocs('amendment')">
+                <i class="ace-icon la la-file-word bigger-120"></i>
+                Amendment Certificate
+            </button>
+            <button type="button"
+                class="btn btn-sm btn-outline-danger hidden-print mr-2" @click="generatePdf('amendment')">
+                <i class="ace-icon la la-file-pdf bigger-120"></i>
+                Amendment Certificate
+            </button>
+        </div>
+        
         <div class="col-sm-12">
             <div class="panel">
 
@@ -806,6 +829,25 @@
                 </div>
 
             </div>
+
+            <div class="modal fade bd-example-modal-lg show" v-if="showTmpContent" tabindex="-1" aria-modal="true" role="dialog" style="display: block; padding-left: 0px;">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Modal Title</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                        </button>
+                    </div>
+                    <div class="modal-body" id="udMasterContainer">
+                        
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary-subtle" data-bs-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary-subtle">Save Changes</button>
+                    </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
     </div>
@@ -819,6 +861,7 @@
     components: {},
     data() {
         return {
+            showTmpContent: false,
             save_btn_loading: false,
             pi_search_loading: false,
             foc_search_loading: false,
@@ -885,99 +928,362 @@
     },
 
     methods: {
-        fabricSummary()
-    {
-        const mergedPiFabricItems = this.fields.amends.reduce((result, entry) => {
-            if (entry.pi_items && entry.pi_items.Fabric) {
-                entry.pi_items.Fabric.forEach(fabricItem => {
-                const itemName = fabricItem.item_name;
-                result[itemName] = [...(result[itemName] || []), fabricItem];
-                });
-            }
-            return result;
-        }, {});
-        const mergedFocFabricItems = this.fields.amends.reduce((result, entry) => {
-            if (entry.foc_items && entry.foc_items.Fabric) {
-                entry.foc_items.Fabric.forEach(fabricItem => {
-                const itemName = fabricItem.item_name;
-                result[itemName] = [...(result[itemName] || []), fabricItem];
-                });
-            }
-            return result;
-        }, {});
-        const pi_fabric = JSON.parse(JSON.stringify({ "Fabric": [].concat(...Object.values(mergedPiFabricItems)) }, null, 2))['Fabric'];
-        const foc_fabric = JSON.parse(JSON.stringify({ "Fabric": [].concat(...Object.values(mergedFocFabricItems)) }, null, 2))['Fabric'];
-        let data = pi_fabric.concat(foc_fabric);
-        const summary = data.reduce((acc, item) => {
-            acc[item.uom_name] = acc[item.uom_name] || { uom_name:'',garments_qty: 0,consumption:0,imp_qty:0,imp_value:0, items: {} };
-            acc[item.uom_name].uom_name = item.uom_name;
-            acc[item.uom_name].garments_qty += parseFloat(item.garments_qty) || 0;
-            acc[item.uom_name].imp_qty += parseFloat(item.imp_qty) || 0;
-            acc[item.uom_name].imp_value += parseFloat(item.imp_value) || 0;
-            acc[item.uom_name].consumption = parseFloat(acc[item.uom_name].garments_qty) > 0 && parseFloat(acc[item.uom_name].imp_qty) > 0 ? parseFloat(parseFloat(acc[item.uom_name].imp_qty)/parseFloat(acc[item.uom_name].garments_qty)).toFixed(2) : 0;
+        downloadDocs(type, format) {
+            let filename = `${type == 'forwarding' ? 'main-ud-forwarding' : 'ud-ammendment-certificate'}.docx`;
 
-            acc[item.uom_name].items[item.item_name] = acc[item.uom_name].items[item.item_name] || { item_name:'',garments_qty: 0,consumption:0,imp_qty:0,imp_value:0, details: [] };
-            acc[item.uom_name].items[item.item_name].item_name = item.item_name;
-            acc[item.uom_name].items[item.item_name].garments_qty += parseInt(item.garments_qty) || 0;
-            acc[item.uom_name].items[item.item_name].imp_qty += parseInt(item.imp_qty) || 0;
-            acc[item.uom_name].items[item.item_name].imp_value += parseInt(item.imp_value) || 0;
-            acc[item.uom_name].items[item.item_name].consumption = parseFloat(acc[item.uom_name].items[item.item_name].garments_qty) > 0 && parseFloat(acc[item.uom_name].items[item.item_name].imp_qty) > 0 ? parseFloat(parseFloat(acc[item.uom_name].items[item.item_name].imp_qty)/parseFloat(acc[item.uom_name].items[item.item_name].garments_qty)).toFixed(2) : 0;;
-            acc[item.uom_name].items[item.item_name].details.push(item);
-            return acc;
-        }, {});
-        this.fields.summary['Fabric'] = [];
-        if(Object.values(summary).length > 0)
-        {
-            this.fields.summary['Fabric'] = Object.values(summary);
-        }
-    },
-    accessoriesSummary()
-    {
-        const mergedPiAccessoriesItems = this.fields.amends.reduce((result, entry) => {
-            if (entry.pi_items && entry.pi_items.Accessories) {
-                entry.pi_items.Accessories.forEach(accessoriesItem => {
-                const itemName = accessoriesItem.item_name;
-                result[itemName] = [...(result[itemName] || []), accessoriesItem];
-                });
-            }
-            return result;
-        }, {});
-        const mergedFocAccessoriesItems = this.fields.amends.reduce((result, entry) => {
-            if (entry.foc_items && entry.foc_items.Accessories) {
-                entry.foc_items.Accessories.forEach(accessoriesItem => {
-                const itemName = accessoriesItem.item_name;
-                result[itemName] = [...(result[itemName] || []), accessoriesItem];
-                });
-            }
-            return result;
-        }, {});
-        const pi_accessories = JSON.parse(JSON.stringify({ "Accessories": [].concat(...Object.values(mergedPiAccessoriesItems)) }, null, 2))['Accessories'];
-        const foc_accessories = JSON.parse(JSON.stringify({ "Accessories": [].concat(...Object.values(mergedFocAccessoriesItems)) }, null, 2))['Accessories'];
-        let data = pi_accessories.concat(foc_accessories);
-        const summary = data.reduce((acc, item) => {
+            let formData = new FormData();
+            // formData.append('bank', bank);
+            // formData.append('filename', filename);
+            // formData.append('data', JSON.stringify(this.data)); // Convert object to JSON string
 
-            acc[item.item_name] = acc[item.item_name] || { item_name:'',garments_qty: 0,consumption:0,imp_qty:0,imp_value:0, items: {} };
-            acc[item.item_name].item_name = item.item_name;
-            acc[item.item_name].garments_qty += parseFloat(item.garments_qty) || 0;
-            acc[item.item_name].imp_qty += parseFloat(item.imp_qty) || 0;
-            acc[item.item_name].imp_value += parseFloat(item.imp_value) || 0;
-            acc[item.item_name].consumption = parseFloat(acc[item.item_name].garments_qty) > 0 && parseFloat(acc[item.item_name].imp_qty) > 0 ? parseFloat(parseFloat(acc[item.item_name].imp_qty)/parseFloat(acc[item.item_name].garments_qty)).toFixed(2) : 0;
+            axios.post(`/commercial/import/ud/report/${this.item.id}?wants=stream&type=${type}`, formData, { responseType: 'blob' })
+            .then(response => {
+                // Create a download link
+                const url = window.URL.createObjectURL(new Blob([response.data]));
+                const link = document.createElement('a');
+                link.href = url;
 
-            acc[item.item_name].items[item.uom_name] = acc[item.item_name].items[item.uom_name] || { uom_name:'',garments_qty: 0,consumption:0,imp_qty:0,imp_value:0, details: [] };
-            acc[item.item_name].items[item.uom_name].uom_name = item.uom_name;
-            acc[item.item_name].items[item.uom_name].garments_qty += parseInt(item.garments_qty) || 0;
-            acc[item.item_name].items[item.uom_name].imp_qty += parseInt(item.imp_qty) || 0;
-            acc[item.item_name].items[item.uom_name].imp_value += parseInt(item.imp_value) || 0;
-            acc[item.item_name].items[item.uom_name].consumption = parseFloat(acc[item.item_name].items[item.uom_name].garments_qty) > 0 && parseFloat(acc[item.item_name].items[item.uom_name].imp_qty) > 0 ? parseFloat(parseFloat(acc[item.item_name].items[item.uom_name].sumImpQty)/parseFloat(acc[item.item_name].items[item.uom_name].garments_qty)).toFixed(2) : 0;;
-            acc[item.item_name].items[item.uom_name].details.push(item);
-            return acc;
-        }, {});
-        this.fields.summary['Accessories'] = [];
-        if(Object.values(summary).length > 0)
-        {
-            this.fields.summary['Accessories'] = Object.values(summary);
-        }
-    },
+                // Extract filename if available
+                const contentDisposition = response.headers['content-disposition'];
+                if (contentDisposition) {
+                    const matches = contentDisposition.match(/filename="(.+)"/);
+                    if (matches && matches.length > 1) {
+                        filename = matches[1];
+                    }
+                }
+
+                link.setAttribute('download', filename);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            })
+            .catch(error => {
+                console.error('Error generating Word file:', error);
+            });
+        },
+        generatePdf(type) {
+            axios.post(`/commercial/import/ud/report/${this.item.id}?wants=json&type=${type}`)
+            .then(response => {
+                let data = response.data;
+                this.showTmpContent = true;
+
+                if (type == 'forwarding') {
+                    // Create wrapper div
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'certificate-wrapper p-4 rounded';
+
+                    // Certificate Header
+                    wrapper.innerHTML = `
+                        <div style="margin-top: 40mm;">
+                            <p style="font-size: 12px;">${data.file.file_no} / ${data.buyer_shortname} / ${data.btb_masters[0]?.bank_short_code || ''} / ${new Date().getFullYear()}</p>
+                            <br />
+                            <p style="font-size: 12px;">Date: ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                            <br />
+                        </div>
+
+                        <!-- Body Content -->
+                        <div style="font-size: 12px;">
+                            <p>To</p>
+                            <p>The Chairman</p>
+                            <p>Utilization Declaration Committee</p>
+                            <p>BGMEA Complex, 7/7 A, Sector-17</p>
+                            <p>Block-H1, Uttara, Dhaka</p>
+                            <br>
+
+                            <p>Dear Sir,</p>
+                            <br />
+
+
+                            <p>Subject: <span style="text-decoration: underline; font-size: 12px;">Issuance of Utilization Declaration against Special Bonded Warehouse License No. ${this.getLicenseNo(data.file.hr_unit)}.</span></p>
+                            <br />
+                            <p>We would like to inform you that we have received an export order of <strong style="font-size: 12px;">${this.numberFormat(data.total_invoice_qty, 0, '.', ',')} Pcs ${data.unique_items}</strong> for export to Canada against Contract No. <strong style="font-size: 12px;">${data.sales_contracts[0].lc_contract_no}</strong> dated <strong style="font-size: 12px;">${data.sales_contracts[0].contract_issue_date}</strong>, valued at <strong style="font-size: 12px;">${data.currency}${this.numberFormat(data.sales_contracts[0].initial_value, 2, '.', '.')}</strong>.</p>
+
+                            <p>We have opened the following Back-to-Back L/Cs for the procurement of raw materials:</p>
+                        </div>
+                        <br />
+                    `;
+
+                    // Create BTB Table
+                    const table = document.createElement('table');
+                    table.className = 'table table-bordered mt-3';
+                    table.innerHTML = `
+                        <thead>
+                            <tr>
+                                <th>SL. NO</th>
+                                <th>BANK DC NO.</th>
+                                <th>DATE</th>
+                                <th>VALUE</th>
+                                <th>SUPPLIER</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${
+                                data.btb_masters.length > 0
+                                    ? data.btb_masters.map((item, index) => `
+                                        <tr>
+                                            <td>${index + 1}</td>
+                                            <td>${item.lc_number}</td>
+                                            <td>${item.lc_date}</td>
+                                            <td>${data.currency}${this.numberFormat(item.total_amend_amount, 2, '.', ',')}</td>
+                                            <td>${item.sup_name}</td>
+                                        </tr>
+                                    `).join('')
+                                    : '<tr><td colspan="5" class="text-center">No BTB found.</td></tr>'
+                            }
+                        </tbody>
+                    `;
+
+                    wrapper.appendChild(table);
+
+                    // Footer
+                    const footer = document.createElement('div');
+                    footer.className = 'mt-4';
+                    footer.innerHTML = `
+                        <p>We request you to issue the Utilization Declaration against the mentioned Special Bonded Warehouse License.</p>
+                        <p>Thanking you,</p>
+                        <br>
+                        <p>Yours truly,</p>
+                    `;
+
+                    wrapper.appendChild(footer);
+
+                    // Base URL and CSS paths
+                    const base_url = window.location.origin;
+                    let unitSpecificLetterheadCss = `${base_url}/assets/css/print/commercial/ud-forwarding-report-${data.file.unit.hr_unit_short_name.toLowerCase()}.css`;
+
+                    // Open new window
+                    let newWindow = window.open("", "_blank", "width=800,height=600");
+
+                    newWindow.document.write(`
+                        <!DOCTYPE html>
+                        <html>
+                        <head>
+                            <title>UD Forwarding Certificate</title>
+                            <link rel="stylesheet" href="${base_url}/assets/css/bootstrap-5-2-0.css">
+                            <link rel="stylesheet" href="${unitSpecificLetterheadCss}">
+                            <style>
+                                body {
+                                    background: url('https://erp.mbm.group/assets/letterheads/${data.file.unit.hr_unit_short_name.toLowerCase()}-letterhead.svg') no-repeat center top;
+                                    background-size: cover;
+                                }
+                            </style>
+                        </head>
+                        <body>
+                            <div style="width: 210mm; line-height: 15px; margin: 0 auto; page-break-after: always; padding: 0 13.2mm 0 19mm;">
+                                ${wrapper.innerHTML}
+                            </div>
+                        </body>
+                        </html>
+                    `);
+
+                    newWindow.document.title = `main-ud-forwarding-${data.file.file_no}-${data.btb_masters[0]?.bank_short_code || ''}-${data.buyer_shortname}-${new Date().getFullYear()}`;
+
+                    newWindow.document.close();
+
+                    // Ensure printing after all resources are loaded
+                    newWindow.onload = () => {
+                        newWindow.print();
+                        newWindow.close();  // Optional: Close after printing
+                    };
+
+                }
+
+                if (type == 'amendment') {
+                    // Create wrapper div
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'certificate-wrapper p-4 rounded';
+
+                    const currentYear = new Date().getFullYear();
+                    const formattedDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+                    // Certificate Header
+                    wrapper.innerHTML = `
+                        <div style="margin-top: 40mm;">
+                            <p style="font-size: 12px;">${data.file.file_no} / ${data.buyer_shortname} / ${data.btb_masters[0]?.bank_short_code || ''} / ${currentYear.toString().slice(-2)}</p>
+                            <br />
+                            <p style="font-size: 12px;">Date: ${formattedDate}</p>
+                            <br />
+                        </div>
+
+                        <!-- Address Block -->
+                        <div style="font-size: 12px;">
+                            <p>To</p>
+                            <p>The Chairman</p>
+                            <p>Utilization Declaration Committee</p>
+                            <p>BGMEA Complex, 7/7 A, Sector-17</p>
+                            <p>Block-H1, Uttara, Dhaka</p>
+                            <br />
+
+                            <p>Dear Sir,</p>
+                            <br />
+
+                            <!-- Subject Line -->
+                            <p><strong style="font-size: 12px;">Subject:</strong> <span style="text-decoration: underline; font-size: 12px;">Amendment of UD NO. ${data.ud_no} dated ${data.ud_date} against Contract No. ${data.lc_info_in_string} Value ${data.currency}${this.numberFormat(data.sales_contract_value, 2, '.', ',')} of ${data.buyer ? data.buyer.b_name : ''}${data.buyer && data.buyer.b_country ? ', ' + data.buyer.b_country : ''}</span>.</p>
+                            <br />
+
+                            <!-- Body Content -->
+                            <p>Back-to-back ${data.btb_info_in_string}.</p>
+                            <br />
+
+                            <p>These L/Cs are against form contract No. ${data.lc_info_in_string}, valued at ${data.currency}${this.numberFormat(data.sales_contract_value, 2, '.', ',')} of ${data.buyer ? data.buyer.b_name : ''}${data.buyer && data.buyer.b_country ? ', ' + data.buyer.b_country : ''}. We request you to incorporate the aforesaid change in the subject UD.</p>
+                        </div>
+                    `;
+
+                    // Footer
+                    const footer = document.createElement('div');
+                    footer.className = 'mt-4';
+                    footer.innerHTML = `
+                        <p>Thanking you,</p>
+                        <br>
+                        <p>Truly yours,</p>
+                    `;
+
+                    wrapper.appendChild(footer);
+
+                    // Base URL and CSS paths
+                    const base_url = window.location.origin;
+                    let unitSpecificLetterheadCss = `${base_url}/assets/css/print/commercial/ud-forwarding-report-${data.file.unit.hr_unit_short_name.toLowerCase()}.css`;
+
+                    // Open new window
+                    let newWindow = window.open("", "_blank", "width=800,height=600");
+
+                    newWindow.document.write(`
+                        <!DOCTYPE html>
+                        <html>
+                        <head>
+                            <title>UD Amendment Certificate</title>
+                            <link rel="stylesheet" href="${base_url}/assets/css/bootstrap-5-2-0.css">
+                            <link rel="stylesheet" href="${unitSpecificLetterheadCss}">
+                            <style>
+                                body {
+                                    background: url('https://erp.mbm.group/assets/letterheads/${data.file.unit.hr_unit_short_name.toLowerCase()}-letterhead.svg') no-repeat center top;
+                                    background-size: cover;
+                                }
+                            </style>
+                        </head>
+                        <body>
+                            <div style="width: 210mm; line-height: 15px; margin: 0 auto; page-break-after: always; padding: 0 13.2mm 0 19mm;">
+                                ${wrapper.innerHTML}
+                            </div>
+                        </body>
+                        </html>
+                    `);
+
+                    newWindow.document.title = `ud-amendment-certificate-${data.file.file_no}-${data.btb_masters[0]?.bank_short_code || ''}-${data.buyer_shortname}-${new Date().getFullYear()}`;
+
+                    newWindow.document.close();
+
+                    // Ensure printing after all resources are loaded
+                    newWindow.onload = () => {
+                        newWindow.print();
+                        newWindow.close();  // Optional: Close after printing
+                    };
+
+                }
+            })
+            .catch(error => {
+                console.error('Error generating PDF:', error);
+            });
+        },
+
+        getLicenseNo(hrUnit) {
+            switch (parseInt(hrUnit)) {
+                case 1: return '11/CUS-SBW/83 dated 1983-05-30';
+                case 2: return '806/CUS-SBW/2007 dated 14-11-2007';
+                case 3: return '2230/CUS-SBW/97 dated 1997-05-04';
+                default: return 'N/A';
+            }
+        },
+        fabricSummary() {
+            const mergedPiFabricItems = this.fields.amends.reduce((result, entry) => {
+                if (entry.pi_items && entry.pi_items.Fabric) {
+                    entry.pi_items.Fabric.forEach(fabricItem => {
+                    const itemName = fabricItem.item_name;
+                    result[itemName] = [...(result[itemName] || []), fabricItem];
+                    });
+                }
+                return result;
+            }, {});
+            const mergedFocFabricItems = this.fields.amends.reduce((result, entry) => {
+                if (entry.foc_items && entry.foc_items.Fabric) {
+                    entry.foc_items.Fabric.forEach(fabricItem => {
+                    const itemName = fabricItem.item_name;
+                    result[itemName] = [...(result[itemName] || []), fabricItem];
+                    });
+                }
+                return result;
+            }, {});
+            const pi_fabric = JSON.parse(JSON.stringify({ "Fabric": [].concat(...Object.values(mergedPiFabricItems)) }, null, 2))['Fabric'];
+            const foc_fabric = JSON.parse(JSON.stringify({ "Fabric": [].concat(...Object.values(mergedFocFabricItems)) }, null, 2))['Fabric'];
+            let data = pi_fabric.concat(foc_fabric);
+            const summary = data.reduce((acc, item) => {
+                acc[item.uom_name] = acc[item.uom_name] || { uom_name:'',garments_qty: 0,consumption:0,imp_qty:0,imp_value:0, items: {} };
+                acc[item.uom_name].uom_name = item.uom_name;
+                acc[item.uom_name].garments_qty += parseFloat(item.garments_qty) || 0;
+                acc[item.uom_name].imp_qty += parseFloat(item.imp_qty) || 0;
+                acc[item.uom_name].imp_value += parseFloat(item.imp_value) || 0;
+                acc[item.uom_name].consumption = parseFloat(acc[item.uom_name].garments_qty) > 0 && parseFloat(acc[item.uom_name].imp_qty) > 0 ? parseFloat(parseFloat(acc[item.uom_name].imp_qty)/parseFloat(acc[item.uom_name].garments_qty)).toFixed(2) : 0;
+
+                acc[item.uom_name].items[item.item_name] = acc[item.uom_name].items[item.item_name] || { item_name:'',garments_qty: 0,consumption:0,imp_qty:0,imp_value:0, details: [] };
+                acc[item.uom_name].items[item.item_name].item_name = item.item_name;
+                acc[item.uom_name].items[item.item_name].garments_qty += parseInt(item.garments_qty) || 0;
+                acc[item.uom_name].items[item.item_name].imp_qty += parseInt(item.imp_qty) || 0;
+                acc[item.uom_name].items[item.item_name].imp_value += parseInt(item.imp_value) || 0;
+                acc[item.uom_name].items[item.item_name].consumption = parseFloat(acc[item.uom_name].items[item.item_name].garments_qty) > 0 && parseFloat(acc[item.uom_name].items[item.item_name].imp_qty) > 0 ? parseFloat(parseFloat(acc[item.uom_name].items[item.item_name].imp_qty)/parseFloat(acc[item.uom_name].items[item.item_name].garments_qty)).toFixed(2) : 0;;
+                acc[item.uom_name].items[item.item_name].details.push(item);
+                return acc;
+            }, {});
+            this.fields.summary['Fabric'] = [];
+            if(Object.values(summary).length > 0) {
+                this.fields.summary['Fabric'] = Object.values(summary);
+            }
+        },
+        accessoriesSummary() {
+            const mergedPiAccessoriesItems = this.fields.amends.reduce((result, entry) => {
+                if (entry.pi_items && entry.pi_items.Accessories) {
+                    entry.pi_items.Accessories.forEach(accessoriesItem => {
+                    const itemName = accessoriesItem.item_name;
+                    result[itemName] = [...(result[itemName] || []), accessoriesItem];
+                    });
+                }
+                return result;
+            }, {});
+            const mergedFocAccessoriesItems = this.fields.amends.reduce((result, entry) => {
+                if (entry.foc_items && entry.foc_items.Accessories) {
+                    entry.foc_items.Accessories.forEach(accessoriesItem => {
+                    const itemName = accessoriesItem.item_name;
+                    result[itemName] = [...(result[itemName] || []), accessoriesItem];
+                    });
+                }
+                return result;
+            }, {});
+            const pi_accessories = JSON.parse(JSON.stringify({ "Accessories": [].concat(...Object.values(mergedPiAccessoriesItems)) }, null, 2))['Accessories'];
+            const foc_accessories = JSON.parse(JSON.stringify({ "Accessories": [].concat(...Object.values(mergedFocAccessoriesItems)) }, null, 2))['Accessories'];
+            let data = pi_accessories.concat(foc_accessories);
+            const summary = data.reduce((acc, item) => {
+
+                acc[item.item_name] = acc[item.item_name] || { item_name:'',garments_qty: 0,consumption:0,imp_qty:0,imp_value:0, items: {} };
+                acc[item.item_name].item_name = item.item_name;
+                acc[item.item_name].garments_qty += parseFloat(item.garments_qty) || 0;
+                acc[item.item_name].imp_qty += parseFloat(item.imp_qty) || 0;
+                acc[item.item_name].imp_value += parseFloat(item.imp_value) || 0;
+                acc[item.item_name].consumption = parseFloat(acc[item.item_name].garments_qty) > 0 && parseFloat(acc[item.item_name].imp_qty) > 0 ? parseFloat(parseFloat(acc[item.item_name].imp_qty)/parseFloat(acc[item.item_name].garments_qty)).toFixed(2) : 0;
+
+                acc[item.item_name].items[item.uom_name] = acc[item.item_name].items[item.uom_name] || { uom_name:'',garments_qty: 0,consumption:0,imp_qty:0,imp_value:0, details: [] };
+                acc[item.item_name].items[item.uom_name].uom_name = item.uom_name;
+                acc[item.item_name].items[item.uom_name].garments_qty += parseInt(item.garments_qty) || 0;
+                acc[item.item_name].items[item.uom_name].imp_qty += parseInt(item.imp_qty) || 0;
+                acc[item.item_name].items[item.uom_name].imp_value += parseInt(item.imp_value) || 0;
+                acc[item.item_name].items[item.uom_name].consumption = parseFloat(acc[item.item_name].items[item.uom_name].garments_qty) > 0 && parseFloat(acc[item.item_name].items[item.uom_name].imp_qty) > 0 ? parseFloat(parseFloat(acc[item.item_name].items[item.uom_name].sumImpQty)/parseFloat(acc[item.item_name].items[item.uom_name].garments_qty)).toFixed(2) : 0;;
+                acc[item.item_name].items[item.uom_name].details.push(item);
+                return acc;
+            }, {});
+            this.fields.summary['Accessories'] = [];
+            if(Object.values(summary).length > 0)
+            {
+                this.fields.summary['Accessories'] = Object.values(summary);
+            }
+        },
 
         slectFileNo() {
             if (this.fields.file_id) {

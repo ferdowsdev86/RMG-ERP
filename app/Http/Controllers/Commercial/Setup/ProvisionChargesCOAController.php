@@ -41,6 +41,9 @@ class ProvisionChargesCOAController extends Controller
         })
         ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
             $q->orderByDesc('bct.id');
+        })
+        ->when($request->imp_exp, function ($q) use ($request) {
+            $q->where('bct.imp_exp', $request->imp_exp);
         });
 
         if ($request->per_page == 'All' && $query->count() > 0) {
@@ -60,10 +63,13 @@ class ProvisionChargesCOAController extends Controller
     {
         $data['status']='error';
         try {
-
             if($request->id)
             {
-                if(!ImportBillCategoryType::where(['type_name'=>$request->type_name,'imp_bill_cat_id'=>$request->imp_bill_cat_id])
+                if(!ImportBillCategoryType::where([
+                    'type_name' =>$request->type_name,
+                    'imp_bill_cat_id' => $request->imp_bill_cat_id,
+                    'imp_exp' => $request->imp_exp
+                ])
                 ->where('id','<>',$request->id)->exists())
                 {
                     $result = ImportBillCategoryType::find($request->id)->update(
@@ -77,9 +83,12 @@ class ProvisionChargesCOAController extends Controller
                 }else{
                     $data['message'] = "This type is already exist";
                 }
-
             }else{
-                if(!ImportBillCategoryType::where(['type_name'=>$request->type_name,'imp_bill_cat_id'=>$request->imp_bill_cat_id])->exists())
+                if(!ImportBillCategoryType::where([
+                    'type_name' => $request->type_name,
+                    'imp_bill_cat_id' => $request->imp_bill_cat_id,
+                    'imp_exp' => $request->imp_exp
+                ])->exists())
                 {
                     $result = ImportBillCategoryType::create(
                         collect($request->all())->merge([
@@ -94,7 +103,6 @@ class ProvisionChargesCOAController extends Controller
                 }
 
             }
-
             if($result)
             {
                 $data['status']='success';

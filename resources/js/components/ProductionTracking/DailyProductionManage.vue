@@ -771,7 +771,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @click="displayErrorBag = false">
                     </button>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body" style="height: 80vh; overflow-y: scroll;">
                     <p>Following are the production count error: </p>
                     <div class="list-group" v-for="(err, e) in errorBag">
                         <li class="list-group-item" :key="e" v-html="err"></li>

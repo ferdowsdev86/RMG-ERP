@@ -479,6 +479,30 @@
                                                       </a>
                                                     </div>
                                                     <div class="col-sm-25  ml-4 mr-0">
+                                                        <a href="{{ url('/po-size-breakdown-reconciliation-report') }}">
+                                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                            <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
+                                                              <i class="las la-file-invoice"></i>
+                                                            </div>
+                                                              <div class="feature-icon-small">
+                                                                  <h5>PO Size Breakdown Reconciliation Report</h5>
+                                                              </div>
+                                                          </div>
+                                                        </a>
+                                                      </div>
+                                                      <div class="col-sm-25  ml-4 mr-0">
+                                                        <a href="{{ url('/import-export-weight-report') }}">
+                                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                            <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
+                                                              <i class="las la-weight-hanging"></i>
+                                                            </div>
+                                                              <div class="feature-icon-small">
+                                                                  <h5>Import & Export Weight Report</h5>
+                                                              </div>
+                                                          </div>
+                                                        </a>
+                                                      </div>
+                                                    <div class="col-sm-25  ml-4 mr-0">
                                                       <a href="{{ url('hr/payroll/increment-approval') }}">
                                                         <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                                                             <div class="feature-i-small iq-bg-danger d-block mauto custom-menu-item-mobile">
@@ -1247,6 +1271,34 @@
                                                 </div>
                                                   <div class="feature-icon-small">
                                                       <h5>Cutting Reconciliation Report</h5>
+                                                  </div>
+                                              </div>
+                                            </a>
+                                          </div>
+                                          @endif
+                                          @if($user->can('Po Size Breakdown Reconciliation Report'))
+                                          <div class="col-sm-25  ml-4 mr-0">
+                                            <a href="{{ url('/po-size-breakdown-reconciliation-report') }}">
+                                              <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
+                                                  <i class="las la-file-invoice"></i>
+                                                </div>
+                                                  <div class="feature-icon-small">
+                                                      <h5>PO Size Breakdown Reconciliation Report</h5>
+                                                  </div>
+                                              </div>
+                                            </a>
+                                          </div>
+                                          @endif
+                                          @if($user->can('Import & Export Weight Report'))
+                                          <div class="col-sm-25  ml-4 mr-0">
+                                            <a href="{{ url('/import-export-weight-report') }}">
+                                              <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
+                                                  <i class="las la-weight-hanging"></i>
+                                                </div>
+                                                  <div class="feature-icon-small">
+                                                      <h5>Import & Export Weight Report</h5>
                                                   </div>
                                               </div>
                                             </a>

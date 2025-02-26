@@ -2273,7 +2273,8 @@ export default {
                     .post(`/production/order-wise-po-size-list`,{
                         order_id:this.fields.order_id,
                         clr_id:this.fields.clr_id,
-                        size_category_flag: size_category
+                        size_category_flag: size_category,
+                        buyer_id: this.fields.b_id
                     })
                     .then((response) => {
                         this.fields.inseams = response.data.inseams;
@@ -3270,7 +3271,8 @@ export default {
                         order_id:this.fields.order_id,
                         clr_id:this.fields.clr_id,
                         size_category_flag: this.fields.size_category_flag,
-                        po_id:this.search.po
+                        po_id:this.search.po,
+                        buyer_id: this.fields.b_id
                     })
                     .then((response) => {
                         this.fields.inseams = response.data.inseams;

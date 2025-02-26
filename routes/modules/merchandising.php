@@ -168,6 +168,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::get('get-order-liability', 'OrderController@ordLiability');
     Route::post('orders-modify-update', 'OrderController@modifyUpdate');
     Route::post('order-ref-include', 'OrderController@ordRefInc');
+    Route::post('order-ref-allocation', 'OrderController@ordRefAllocate');
     Route::get('orders/unlock-order/{order_id}', 'OrderController@unlockOrder');
     Route::get('orders_new', 'OrderController@indexNew');
     Route::get('orders/costingView/{id}/{view_type}', 'OrderController@costingView');
@@ -933,6 +934,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
 
     // item-wise-stock-check
     Route::get('item-wise-stock-check', 'OrderBookingController@getStock');
+    Route::get('buyer-article-wise-stock', 'OrderBookingController@getArtStock');
 });
 
 /*

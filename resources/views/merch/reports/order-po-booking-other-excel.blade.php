@@ -146,6 +146,9 @@
                     <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">PC Nine</th>
                 @endif
                 <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="20">
+                    Adjustment Stock
+                </th>
+                <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="20">
                     Booking qty
                 </th>
                 <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">UOM</th>
@@ -233,6 +236,7 @@
                     @if ($buyer_id == 68)
                         <td style="font-size: 11px; border: 1px solid black;">{{$booking->pc_nine}}</td>
                     @endif
+                    <td style="font-size: 11px; border: 1px solid black;">{{ $booking->stock_booking_qty??0 }}</td>
                     <td style="font-size: 11px; border: 1px solid black;">
                         @if ($booking->qty != '')
                             {{ $booking->qty??0 }}

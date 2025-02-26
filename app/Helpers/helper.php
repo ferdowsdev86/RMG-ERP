@@ -781,9 +781,9 @@ if(!function_exists('cache_att_all')){
         Cache::put('att_mbm', cache_att_mbm(), 1000000);
         Cache::put('att_aql', cache_att_aql(), 1000000);
         Cache::put('att_ceil', cache_att_ceil(), 1000000);
-        Cache::put('att_mbm2', cache_att_mbm2(), 1000000);
-        Cache::put('att_mfw', cache_att_mfw(), 1000000);
-        Cache::put('att_mfw', cache_att_cew(), 1000000);
+        // Cache::put('att_mbm2', cache_att_mbm2(), 1000000);
+        // Cache::put('att_mfw', cache_att_mfw(), 1000000);
+        // Cache::put('att_mfw', cache_att_cew(), 1000000);
     }
 }
 

@@ -1089,6 +1089,14 @@ class StoreReturnController extends Controller
                     ->on('si.clr_id', '=', 'cut.clr_id');
             })
             ->groupBy('si.unit_id', 'si.order_id', 'si.clr_id')
+            ->when($request->has('search') && strlen($request->search) > 0, function ($q) use ($request) {
+                return $q->whereIn('si.order_id', function ($subquery) use ($request) {
+                    $subquery->select('order_id')
+                        ->from('mr_order_entry')
+                        ->where('order_code', $request->search);
+                });
+            })
+            
             ->when($request->filled('filter'), function ($q) use ($request) {
                 $filter = json_decode($request->filter, true);
                 if ($filter) {

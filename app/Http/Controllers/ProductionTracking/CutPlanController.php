@@ -626,6 +626,8 @@ class CutPlanController extends Controller
     {
         $order_id = $request->order_id;
         $clr_id   = $request->clr_id;
+        $buyer_id   = $request->buyer_id;
+
         $po_id = isset($request->po_id) ? $request->po_id : [];
 
         $size_sorting = ['XXXS' => '0','XXS' => '1','XS' => '2','S' => '3','M' => '4','L' => '5','XL' => '6',
@@ -690,7 +692,7 @@ class CutPlanController extends Controller
                 return $q;
             })->sortBy('sorting_no');
         }else{
-            $po_size_list = collect($po_size_list)->map(function($q) use ($po_id_wise,$pr_cutting_size,$size_sorting, $sizeCategory){
+            $po_size_list = collect($po_size_list)->map(function($q) use ($po_id_wise,$pr_cutting_size,$size_sorting, $sizeCategory,$buyer_id){
 
                 $country = $po_id_wise[$q->po_id]->cnt_name;
                 $q->size_category = $sizeCategory[$q->size_no]??'REG';
@@ -704,7 +706,15 @@ class CutPlanController extends Controller
                 }
 
                 // $q->size_no = isset($pr_cutting_size[$country][$q->size_no][0]) ? $pr_cutting_size[$country][$q->size_no][0]->digit_size : $q->size_no;
-                $size = preg_split("/(\/| \?|=|X|x|-)/", $q->size_no)[0];
+                if($buyer_id == 51 && strpos($q->size_no, '/') !== false)
+                {
+                    $size = $q->size_no;
+                    $q->ins_group = null;
+                    return $q;
+                }else{
+                    $size = preg_split("/(\/| \?|=|X|x|-)/", $q->size_no)[0];
+                }
+
                 // dd(preg_split("/(\/| \?|=|X|x|-)/", $q->size_no, -1, PREG_SPLIT_DELIM_CAPTURE));
                 if(preg_match('/^\d+\s\d+$/', $q->size_no))
                 {

@@ -477,7 +477,7 @@ class BillAuditController extends Controller
                     'Invoice Date' => $row->subject->bill_of_date,
                     'Currency' => optional($row->subject->currencyData)->currency_name,
                     'Amount' => (float) $row->subject->amount,
-                    'Submitted By' => $row->subject->author->name,
+                    'Submitted By' => optional($row->subject->author)->name,
                     'Department' => $row->subject->department->hr_department_name,
                     'Status' => $row->status == 1 ? 'Approved' : ($row->status == 2 ? 'Rejected' : 'Pending'),
                     'Approved By' => $row->creator->name,
@@ -544,14 +544,14 @@ class BillAuditController extends Controller
                 }
                 $approvalProcessKeys = array_keys($approvalProcess->toArray());
                 $bill_status = $request->status;
-                if($approval->status == MrCommonApproval::STATUS_APPROVED) {                    
+                if($approval->status == MrCommonApproval::STATUS_APPROVED) {
                     $finalFlag = 0;
                     if(!isset($approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1])) {
                         $finalFlag = 1;
                     }
                     $flag = 1;
 
-                    if($finalFlag == 0) {                        
+                    if($finalFlag == 0) {
                         // $approve_data_exist = false;
                         $notification_data = [];
                         if(auth()->user()->canany(['Cost and Freight Bill Audit Head','Bill Approval Audit Head','TT RTGS Audit Head'])) {
@@ -606,8 +606,8 @@ class BillAuditController extends Controller
                         $approve_data_exist = !MrCommonApproval::where('approval_name',$approval->approval_name)
                         ->where('permission',$nextProcess['permission'])
                         ->where('status',0)
-                        ->where('subject_id',$billReceive->id)->exists();                        
-                        $billReceive->update();                        
+                        ->where('subject_id',$billReceive->id)->exists();
+                        $billReceive->update();
                         $users =  User::permission($nextProcess['permission'])->get();
 
                         if($users->isEmpty()){
@@ -737,7 +737,7 @@ class BillAuditController extends Controller
                                                     DB::rollback();
                                                     return response()->json($data);
                                                 }
-                                            }else{                                                
+                                            }else{
                                                 $not_payable_bill_types = [BillType::BILL_TYPE_TRANSPORT,BillType::BILL_TYPE_SERVICE_N_SUPPORT, 94];
                                                 $entry_cq = Entry::where('subject_id', $billReceive->id)->where('subject_type', 'Bill Payable');
                                                 if(!$entry_cq->exists() && !in_array($billReceive->bill_receive_type, $not_payable_bill_types)){

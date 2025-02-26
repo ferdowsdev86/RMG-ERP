@@ -97,7 +97,7 @@
                         <li>
                            <div class="timeline-dots"></div>
                            <h6 class="float-left mb-1" style="word-break: break-all;">{{$log->msg??''}}</h6>
-                           <small class="float-right mt-1">{{date('d F, Y',strtotime($log->created_at))}}</small>
+                           <small class="float-right mt-1">{{date('d F, Y H:i:s',strtotime($log->created_at))}}</small>
                         </li>
                         @endforeach
                     @else
@@ -1205,6 +1205,41 @@
                                               </div>
                                               <div class="feature-icon-small">
                                                   <h5>Import Monitoring Report</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        @endif
+                                    </div>
+                                  </div>
+                              </section>
+                            </div>
+                          </div>
+                       </div>
+                      </div>
+                      @endif
+                      @if($user->canany(['Store Management Report', 'Order Allocation Dashboard']))
+                      <div class="col-lg-12">
+                       <div class="iq-card m-0">
+                          <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
+                             <div class="iq-header-title">
+                                <h4 class="card-title text-primary border-left-heading">Store Shortcut Link </h4>
+                             </div>
+                          </div>
+                          <div class="iq-card-body p-0">
+                            <div class="hr-section">
+                              <section id="features">
+                                <div class="container-fluid p-0 text-center">
+                                    <div class="row">
+                                        @if($user->can('Order Allocation Dashboard'))
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('store_inventory/order-allocation-dashboard') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-danger d-block mauto">
+                                                <i class="lab la-first-order"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Order Allocation Dashboard</h5>
                                               </div>
                                             </div>
                                           </a>

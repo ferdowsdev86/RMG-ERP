@@ -635,6 +635,7 @@ Route::group(['prefix' => 'merch/setup', 'namespace' => 'Merch\Setup'], function
     Route::get('get_supplier_by_id', 'ThreadTexConsumptionController@get_supplier_by_id');
 
     Route::get('thread_tex_consumption_get', 'ThreadTexConsumptionController@get_data');
+    Route::post('thread_tex_consumption_remarks', 'ThreadTexConsumptionController@storeRemarks');
 
     //Country
     Route::resource('country', 'CountryController');

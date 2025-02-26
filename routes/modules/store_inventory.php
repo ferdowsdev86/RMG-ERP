@@ -557,3 +557,8 @@ Route::group(['prefix' => 'stationary-inventory', 'namespace' => 'DirectInventor
     Route::post('get-items-by-search', 'DirectMachinaryInventoryController@getStationaryItemsBySearch');
 });
 //
+Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], function () {
+    Route::get('order-allocation-dashboard', 'OrderAllocationController@index');
+    Route::get('order-allocation-attributes', 'OrderAllocationController@attributes');
+    Route::get('order-allocation-data', 'OrderAllocationController@getData');
+});

@@ -56,6 +56,16 @@
                                                 </v-select>
                                                 <label for="contract_id">Sales Contract</label>
                                             </div>
+                                            <!-- <div class="col-3"> -->
+                                            <div class="form-group has-required has-float-label">
+                                                <v-select class="select-data " v-model="inputField.foc_type"
+                                                    :options="foc_type" label="name"
+                                                    :reduce="(foc) => foc.id" placeholder="Choose FOC Type..."
+                                                        style="text-align: center;">
+                                                </v-select>
+                                                <label for="foc_type">FOC Type</label>
+                                            </div>
+                                        <!-- </div> -->
                                         </div>
                                         <div class="col-3">
                                             <div class="form-group has-float-label">
@@ -68,6 +78,11 @@
                                                     :options="['Yes', 'No']" placeholder="Choose TT...">
                                                 </v-select>
                                                 <label for="tt">TT</label>
+                                            </div>
+                                            <div class="form-group has-float-label">
+                                                <input type="text" v-model="inputField.pi_no" class="form-control"
+                                                    id="pi_no" placeholder="Courier No" />
+                                                <label for="pi_no">PI NO:</label>
                                             </div>
                                             <!-- <div class="form-group has-required has-float-label">
                                                 <vue-autosuggest v-model="inputField.stl_no" :suggestions="filteredOptions"
@@ -100,10 +115,10 @@
                                                 <label for="supplier">Supplier</label>
                                             </div>
                                             <div class="form-group has-float-label" :class="inputField.tt == 'Yes' ? 'has-required' : ''">
-                                                <v-textarea v-model="inputField.remarks" class="form-control"></v-textarea>
+                                                <v-textarea v-model="inputField.remarks"  class="form-control"></v-textarea>
                                                 <label for="payment">Remarks</label>
                                             </div>
-                                            
+                                            <!-- style="margin-top: -119px;" -->
                                             <!-- <div class="form-group has-float-label" v-if="exist_sales_contract == false">
                                                 <v-select class="select-data" id="contract_source"
                                                     @input="onChangeContractSource" v-model="inputField.contract_source"
@@ -131,7 +146,10 @@
                                                 <label for="payment">Payment</label>
                                             </div>
                                         </div>
+                                        
+                                        
                                     </div>
+                                   
                                     <!-- <div class="row">
                                         <div class="col-6">
                                             
@@ -149,28 +167,49 @@
                                     </div>
                                     <div class="row border" v-for="(style_item, style_index) in inputField.style"
                                         :key="style_index">
-                                        <div class="d-flex flex-row justify-content-between w-100">
-                                            <div class="p-2">
-                                                <div class="form-group has-required has-float-label">
-                                                    <vue-autosuggest v-model="style_item.stl_no"
-                                                        :suggestions="filteredOptions" @focus="focusMe"
-                                                        @click="clickHandler(style_index)" @input="onInputChange"
-                                                        @selected="onSelected" :get-suggestion-value="getSuggestionValue"
-                                                        :input-props="{ id: 'autosuggest__input', class: 'form-control', disabled: inputField.buyer == null ? true : false, placeholder: 'Choose Style...' }">
-                                                        <div slot-scope="{suggestion}"
-                                                            style="display: flex; align-items: center;">
-                                                            <div style="{ display: 'flex', color: 'navyblue'}">
-                                                                {{ suggestion.item.stl_no }}</div>
-                                                        </div>
-                                                    </vue-autosuggest>
-                                                    <label for="autosuggest__input">Style No.</label>
+                                        <!-- d-flex flex-row justify-content-between w-100    -->
+                                        <div class="d-flex1  justify-content-between w-100 align-items-center">
+                                            <div class="d-flex1 row" style="gap: 10px;">
+                                                <div class="p-2 col-md-2">
+                                                    <div class="form-group has-required has-float-label">
+                                                        <vue-autosuggest v-model="style_item.stl_no"
+                                                            :suggestions="filteredOptions" @focus="focusMe"
+                                                            @click="clickHandler(style_index)" @input="onInputChange"
+                                                            @selected="onSelected" :get-suggestion-value="getSuggestionValue"
+                                                            :input-props="{ id: 'autosuggest__input', class: 'form-control', disabled: inputField.buyer == null ? true : false, placeholder: 'Choose Style...' }">
+                                                            <div slot-scope="{suggestion}"
+                                                                style="display: flex; align-items: center;">
+                                                                <div style="{ display: 'flex', color: 'navyblue'}">
+                                                                    {{ suggestion.item.stl_no }}</div>
+                                                            </div>
+                                                        </vue-autosuggest>
+
+                                                        <label for="autosuggest__input">Style No.</label>
+                                                    </div>
+                                                    
                                                 </div>
-                                            </div>
-                                            <div class="p-2">
-                                                <button class="btn btn-xs btn-outline-danger"
-                                                    @click="remove_style_item(style_index)">
-                                                    <i class="ace-icon fa fa-trash"></i>Remove
-                                                </button>
+                                                
+                                                <div class="p-2 col-md-4">
+                                                    <!-- <div class="form-group has-required has-float-label" style="width: 180px;">
+                                                        <v-select class="select-data " v-model="inputField.foc_type"
+                                                            :options="foc_type" label="name"
+                                                            :reduce="(foc) => foc.id" placeholder="Choose FOC Type..."
+                                                             style="text-align: center;">
+                                                        </v-select>
+                                                        <label for="foc_type">FOC Type</label>
+                                                    </div> -->
+                                                    <div class="form-group  has-float-label" style="width: 180px;">
+                                                        <input type="text" v-model="style_item.hs_code" class="form-control"
+                                                            id="hs_code" placeholder="Courier No" />
+                                                        <label for="hs_code">HS Code:</label>
+                                                    </div>
+                                                </div>
+                                                <div class="p-2 col-md-5" style="text-align: end;">
+                                                    <button class="btn btn-xs btn-outline-danger"
+                                                        @click="remove_style_item(style_index)">
+                                                        <i class="ace-icon fa fa-trash"></i>Remove
+                                                    </button>
+                                                </div>
                                             </div>
                                         </div>
                                         <div class="px-3 w-100">
@@ -293,12 +332,15 @@ export default {
             article: [],
             contract: [],
             color: null,
+          
             inputField: {
                 buyer: null,
                 supplier: null,
                 unit: null,
                 stl_no: "",
                 contract_no: "",
+                foc_type:"",
+                pi_no:"",
                 contract_source: null,
                 courier_no: null,
                 contract_id: null,
@@ -306,6 +348,7 @@ export default {
                 payment: null,
                 style: [{
                     stl_no: "",
+                    hs_code:"",
                     items: [{
                         item_id: null,
                         color_id: null,
@@ -351,6 +394,7 @@ export default {
                     this.items = Object.values(response.data.items);
                     this.uom = Object.values(response.data.uom);
                     this.color = Object.values(response.data.color);
+                    this.foc_type = Object.values(response.data.foc_type);
                     this.loader = false;
                 }
             });
@@ -567,7 +611,6 @@ export default {
             if (this.inputField.tt == 'No') {
                 this.inputField.payment = null;
             }
-
             if (!this.inputField.buyer) {
                 $.notify("Buyer is required!", "error");
             } else if (!this.inputField.supplier) {
@@ -580,7 +623,11 @@ export default {
                 $.notify("TT is required!", "error");
             } else if (this.inputField.tt == 'Yes' && !this.inputField.payment) {
                 $.notify("Payment is required!", "error");
+            } else if(this.inputField.foc_type == null){
+                $.notify("FOC Type is required!", "error");
             }
+           
+
             // else if (this.inputField.contract_no == null || this.inputField.contract_no == "" || this.inputField.contract_no.trim().length == "") {
             //     $.notify("Contract No. is required!", "error");
             // } 

@@ -553,18 +553,19 @@
                                             <label class="font-weight-bold" for="tax_amount_check"><input type="checkbox" name="tax_amount_check" id="tax_amount_check" @change="calculateTotalBill" v-model="tax_apply_checked"> TAX</label>
                                         </div>
                                         <div class="col-12 pb-0">
-                                            <div v-if="selected_supplier_id > 0 || selected_bill_type == 47 || selected_bill_type == 118" class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                            <!-- <div v-if="selected_supplier_id > 0 || selected_bill_type == 47 || selected_bill_type == 118" class="form-group has-float-label has-required" style="margin-bottom: 0px;"> -->
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <v-select v-model="fieldsConfirm.payment_method" @input="fieldsConfirm.payment_method === 3 ? getIOUList() : resetIOUData()"
                                                             :options="payments_types" label="key" id="payment_method" :reduce="(pm) => pm.value"
                                                             placeholder="Select Please..."/>
                                                 <label :for="'payment_method'">Payment Method</label>
                                             </div>
-                                            <div v-else class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                            <!-- <div v-else class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <v-select v-model="fieldsConfirm.payment_method" @input="fieldsConfirm.payment_method === 3 ? getIOUList() : resetIOUData()"
                                                             :options="payments_types2" label="key" id="payment_method" :reduce="(pm) => pm.value"
                                                             placeholder="Select Please..."/>
                                                 <label :for="'payment_method'">Payment Method</label>
-                                            </div>
+                                            </div> -->
                                         </div>
                                         <div class="col-12 pb-0" v-if="selected_bill_type == 47 || selected_bill_type == 118">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
@@ -1651,14 +1652,20 @@ import Journal from "./../../Bill-Booking/Journal.vue";
             settleBill()
             {
                 let flag = false;
-                if(this.options.filter.unit_id.length > 1  && !this.options.filter.unit_id.every(id => [2, 8, 17].includes(id)))
+                if(this.options.filter.unit_id.length > 1)
                 {
-                    flag = true;
+                    if(this.options.filter.unit_id.every(id => [2, 8, 17].includes(id))){
+                        flag = false;
+                    } else if(this.options.filter.unit_id.every(id => [1, 10].includes(id))){
+                        flag = false;
+                    } else {
+                        flag = true;
+                    }
                 }
 
                 if(flag)
                 {
-                    $.notify("Multiple unit bill can settle only for CEIL,CEW-1,CEW-2",'error');
+                    $.notify("Multiple unit bill can settle only for [CEIL, CEW-1, CEW-2] and [MBM, FCL-2]",'error');
                     return;
                 }
                 this.inputFields={

@@ -20,7 +20,7 @@
                 <li class="active">Line Loading Plan</li>
                 <li class="top-nav-btn">
                     @if (Auth::user()->hasRole('Super Admin') || Auth::user()->hasPermissionTo('Delete Production Plan'))
-                        <a class="btn btn-sm btn-danger text-white line-plan-delete mr-5"><i class="las la-file-excel"></i> Delete Plan</a>
+                        <a class="btn btn-sm btn-danger text-white line-plan-delete mr-5"><i class="las la-trash"></i> Delete Plan</a>
                     @endif
                     <a class="btn btn-sm btn-success text-white line-file-upload"><i class="las la-file-excel"></i> Upload File</a>
                 </li>
@@ -176,8 +176,8 @@
                                         </div>
                                         
                                         <div class="form-group">
-                                            <button type="submit" class="btn btn-primary" id="upload" type="button">
-                                                <i class="fa fa-check bigger-110"></i> Upload
+                                            <button type="submit" class="btn btn-danger" id="delete" type="button">
+                                                <i class="fa fa-trash bigger-110"></i> Delete
                                             </button>
                                             
                                         </div> 

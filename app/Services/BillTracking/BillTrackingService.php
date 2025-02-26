@@ -958,8 +958,7 @@ class BillTrackingService
                     $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement :: Bill No - '. $billReceive->invoice_no . $bank_name . $supplier_name, $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);
                     $data['entry'] = $journal['entry'];
                     $data['random_code'] = $journal['random_code'];
-                    if($billReceive->supplier_id || $get_employee_id)
-                    {
+                    //if($billReceive->supplier_id || $get_employee_id){
                         if($billReceive->supplier_id){
                             $bill_type_text = $billReceive->bill->bill_type.( $billReceive->tr_bill_type != null ? ' ('.$billReceive->tr_bill_type->name.')' : '');
                             $supplier_ledger = (object)[
@@ -1059,6 +1058,7 @@ class BillTrackingService
                                         $cheque_type = 'cash';
                                     }
 
+                                    $get_supplier_name = "";
                                     if($get_employee_id){
                                         $emp_info = Employee::find($get_employee_id['id']);
                                         $get_supplier_name = $emp_info->as_name;
@@ -1152,7 +1152,8 @@ class BillTrackingService
                                 }
                             }
                         }
-                    }
+                    //}
+
                     $vat_tax_item = [];
                     if($vat_amount > 0 || $tax_amount > 0)
                     {

@@ -733,7 +733,8 @@ class OrderBookingController extends Controller
                         $tex_type = $b->thread_brand == "D-CORE" ? 'D-CORE' : 'Thread';
                         $getTexCount = DB::table('mr_tex_count')
                             ->select('id', 'supplier_id','b_id', 'tex_name', 'length', 'price', DB::raw("'' as brand"),
-                                DB::raw("'' as unit_consumption"), DB::raw("'0' as req_qty"), DB::raw("'0' as booking_qty"),
+                                DB::raw("'' as unit_consumption"), DB::raw("'0' as req_qty"),
+                                 DB::raw("'0' as booking_qty"),DB::raw("'0' as booking_req_qty"),
                                 DB::raw("'0' as booking_price"), DB::raw("'' as price_difference"), DB::raw("'0' as total_value"),DB::raw("null as stock_data"),
                                 DB::raw("'0' as stock_qty"),DB::raw("'0' as stock_booking_qty"))
                             ->where('tex_type', $tex_type)
@@ -972,6 +973,7 @@ class OrderBookingController extends Controller
                                                         $t->stock_data = $booking_tex ? (!empty($booking_tex->stock_data) ? json_decode($booking_tex->stock_data) : []) : [];
                                                         // $t->order_code = $booking_tex ? $booking_tex->order_code : null;
 
+                                                        $t->booking_req_qty = $booking_tex ? ($booking_tex->req_qty ?? $t->req_qty) : $t->req_qty;
                                                         $t->stock_qty = 0;
                                                         $t->stock_booking_qty = $booking_tex ? $booking_tex->stock_booking_qty : 0;
                                                         $total_price += $t->booking_price;
@@ -1157,6 +1159,7 @@ class OrderBookingController extends Controller
                                                             $t->total_value = number_format(($t->req_qty ? $t->req_qty : 0) * $t->price, 4, '.', '');
                                                             $t->stock_data = $booking_tex ? (!empty($booking_tex->stock_data) ? json_decode($booking_tex->stock_data) : []) : [];
                                                             // $t->order_code = $booking_tex ? $booking_tex->order_code : null;
+                                                            $t->booking_req_qty = $booking_tex ? ($booking_tex->req_qty ?? $t->req_qty) : $t->req_qty;
                                                             $t->stock_qty = 0;
                                                             $t->stock_booking_qty = $booking_tex ? $booking_tex->stock_booking_qty : 0;
                                                             $total_price += $t->booking_price;

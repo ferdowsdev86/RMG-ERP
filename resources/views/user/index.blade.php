@@ -825,8 +825,8 @@
                                                 <i class="las la-sitemap"></i>
                                               </div>
                                               <div class="feature-icon">
-                                                  <h5>Journal Monitoring</h5>
-                                                  <p>Report</p>
+                                                  <h5>Journal Report</h5>
+                                                  <p>Monitoring</p>
                                               </div>
                                           </div>
                                         </a>
@@ -1218,7 +1218,9 @@
                        </div>
                       </div>
                       @endif
-                      @if($user->canany(['Store Management Report', 'Order Allocation Dashboard']))
+
+                    @endif
+                    @if($user->canany(['Store Management Report', 'Order Allocation Dashboard']))
                       <div class="col-lg-12">
                        <div class="iq-card m-0">
                           <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -1252,9 +1254,7 @@
                           </div>
                        </div>
                       </div>
-                      @endif
                     @endif
-
 
                     @if($user->canany(['Sewing WIP Report','Cutting Production Report', 'Fabric Dashboard','Daily Production List', 'Wash Production Report', 'Finishing Production Report','Production Management Report']))
                       <div class="col-lg-12">

@@ -559,12 +559,25 @@ class CashIncentiveController extends Controller
             ->select('a.*', 'b.lc_status', 'b.lc_number', 'b.lc_date', 'b.mr_supplier_id as supplier_id', 'c.sup_name as supplier_name', 'c.sup_address as supplier_address')
             ->get();
 
+
         if ($cash_incentive_btb->count() > 0) {
+            $supplier_addresses = DB::table('mr_supplier_address as sa')
+            ->select('sa.*', 'c.cnt_name')
+            ->leftJoin('mr_country as c', 'sa.country_id', 'c.cnt_id')
+            ->whereIn('mr_supplier_id', collect($cash_incentive_btb)->pluck('supplier_id')->unique()->all())
+            ->orderBy('id', 'asc')
+            ->get();
+            $cash_incentive_btb = collect($cash_incentive_btb)->map(function($q) use ($supplier_addresses){
+                $address = collect($supplier_addresses)->where('mr_supplier_id', $q->supplier_id);
+                $supplier_address = count($address) > 0 ? $address->first()->address : $q->supplier_address;
+                $q->supplier_address = in_array($supplier_address, ['N/A', 'NA', 'n/a', 'tba', 'N', 'NA']) ? '' : $supplier_address;
+                return $q;
+            });
             $ci_master->btb_group = $cash_incentive_btb->groupBy('lc_status');
             $ci_master->local_import_qty = isset($ci_master->btb_group['Local']) ? number_format($ci_master->btb_group['Local']->sum('pi_qty'), 2, '.', '') : 0;
             $ci_master->foreign_import_qty = isset($ci_master->btb_group['Foreign']) ? number_format($ci_master->btb_group['Foreign']->sum('pi_qty'), 2, '.', '') : 0;
             $ci_master->local_import_value = isset($ci_master->btb_group['Local']) ? number_format($ci_master->btb_group['Local']->sum('lc_value'), 2, '.', '') : 0;
-            $ci_master->foreign_import_value = isset($ci_master->btb_group['Foreign']) ? number_format($ci_master->btb_group['Foreign']->sum('lc_value'), 2, '.', '') : 0;;
+            $ci_master->foreign_import_value = isset($ci_master->btb_group['Foreign']) ? number_format($ci_master->btb_group['Foreign']->sum('lc_value'), 2, '.', '') : 0;
         } else {
             $supplier_ids = collect($pi_child_list)->pluck('sup_id')->unique()->all();
 
@@ -691,7 +704,7 @@ class CashIncentiveController extends Controller
             ->orderBy('a.id', 'asc')
             ->get();
         if ($cash_incentive_btb->count() > 0) {
-            $ci_master->btb_list = $cash_incentive_btb ;
+            $ci_master->btb_list = $cash_incentive_btb;
         } else {
             $ci_master->btb_list = DB::table('mbmcomm.btb_master as e')
                 ->leftJoin('mr_supplier as s', 'e.mr_supplier_id', 's.sup_id')

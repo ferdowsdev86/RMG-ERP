@@ -21,6 +21,7 @@ use App\Models\Merch\Reservation;
 use App\Models\Merch\Style;
 use App\Models\Merch\StyleSizeGroup;
 use App\Models\Merch\TnaLibrary;
+use App\Models\StoreInventory\FabricColorRoll;
 use App\Notifications\Merch\OrderUnitApprovalNotification;
 use App\Notifications\Merch\PlannerNotification;
 use App\Packages\QueryExtra\QueryExtra;
@@ -28,7 +29,7 @@ use App\Services\Merch\OrderService;
 use App\Services\Merch\StyleService;
 use App\User;
 use Carbon\Carbon;
-use DB, Validator;
+use DB, Validator, TableActivityLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
@@ -4079,5 +4080,121 @@ class OrderController extends Controller
             $result['message'] = $e->getMessage();
         }
         return response()->json($result);
+    }
+
+    public function ordRefAllocate(Request $request)
+    {
+        $result['type'] = 'error';
+        // dd($request->all());
+        DB::beginTransaction();
+        try {
+            $order = $request->order;
+            
+            if(!isset($order['order_id'])){
+                $result['message'] = 'Choose Order Not Found!';
+                return $result;
+            }
+            if($request->master_order_id == $order['order_id']){
+                $result['message'] = 'Choose Order and selected order are same!';
+                return $result;
+            }
+
+            // set fabric color roll
+            $orderId = $request->order['order_id'];
+            $clrId = $request->color['clr_id'];
+            $getStockFabric = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
+                ->select('fcr.id as fcr_id', 'fcr.roll_no', 'fcr.inv_yds', 'fcr.act_yds')
+                ->leftJoin('mbm_store_inventory.st_inventory as si', 'fcr.roll_no', '=', 'si.roll')
+                ->whereNull('si.roll')
+                ->where(function ($query) use ($orderId) {
+                    $query->where('fcr.order_id', $orderId)
+                        ->orWhere(function ($q) use ($orderId) {
+                            $q->where('fcr.gi_order_id', $orderId)
+                              ->whereNull('fcr.order_id');
+                        });
+                })
+                ->where(function ($query) use ($clrId) {
+                    $query->where('fcr.aw_clr_id', $clrId)
+                        ->orWhere(function ($q) use ($clrId) {
+                            $q->where('fcr.gi_clr_id', $clrId)
+                              ->whereNull('fcr.aw_clr_id');
+                        });
+                })
+                ->get();
+            if(count($getStockFabric) == 0){
+                $result['message'] = 'Roll wise data not found, please reload and try again!';
+                return $result;
+            }
+            $updateRolls = $this->getRollSetQty($request->clr_qty, $getStockFabric);
+            if(count($updateRolls) == 0){
+                $result['message'] = 'Roll Yds data not found, please reload and try again!';
+                return $result;
+            }
+            $fcrIds = collect($updateRolls)->pluck('fcr_id');
+            $rolls = collect($updateRolls)->pluck('roll_no');
+            // INITIAL FABRIC COLOR ROLL
+            $initialFabricColorRolls = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+                ->select('f.*')
+                ->whereIn('f.roll_no', $rolls)
+                ->get()->keyBy('id');
+
+            // update fabric color roll
+            DB::table('mbm_store_inventory.fabric_color_rolls')
+                ->whereIn('id', $fcrIds)
+                ->update(['order_id'=> $orderId, 'aw_clr_id'=> $clrId, 'aw_clr_name' => $request->color['clr_name'], 'aw_clr_addt_name' => $request->color['addt_clr_name']]);
+            // MUTATE INVENTORY
+            $mutateFabricColorRolls = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+                ->select('f.*')
+                ->whereIn('f.roll_no', $rolls)
+                ->get()->keyBy('id');
+            $operationId = Str::uuid();
+            // LOG INVENTORY CHANGE
+            TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutateFabricColorRolls, $initialFabricColorRolls, 'roll_no', ['description' => 'Merchandising Order Allocation.']);
+            
+            // update/insert lib
+            $meta[] = [
+                'order_id' => $order['order_id'],
+                'order_code' => $order['order_code'],
+                'stl_no' => $order['stl_no'],
+                'stl_id' => $order['mr_style_stl_id'],
+                'qty' => $order['order_qty'],
+            ];
+
+            $insertLiability = [
+                'order_id' => $order['order_id'],
+                'qty' => 0, // $order['order_qty'],
+                'master_order_id' => $request->master_order_id,
+                'meta_data' => json_encode($meta),
+                'created_by' => auth()->user()->id
+            ];
+            
+            DB::table('mr_order_ref_liability')->insert($insertLiability);
+            DB::commit();
+            $result['message'] = 'Successfully assign';
+            $result['type'] = 'success';
+        } catch (\Exception $e) {
+            DB::commit();
+            $result['message'] = $e->getMessage();
+        }
+        dd($result);
+        return response()->json($result);
+    }
+
+    public function getRollSetQty($qty, $data)
+    {
+        $info = [];
+        foreach ($data as $key => $value) {
+            if($qty > 0){
+                $yds = (float)$value->act_yds > 0?(float)$value->act_yds:(float)$value->inv_yds;
+                if($qty > $yds){
+                    $info[] = $value;
+                    $qty -= $yds; 
+                }else{
+                    $info[] = $value;
+                    $qty = 0;
+                }
+            }
+        }
+        return $info;
     }
 }

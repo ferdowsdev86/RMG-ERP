@@ -58,6 +58,7 @@ $totalBooking = 0;
                 @endif
                 <th width="4%">Width</th>
                 <th width="4%">Color Code</th>
+                <th width="4%">Adjustment Stock</th>
                 <th width="4%">Booking qty<br> (in {{ $bookingDetails[0]->uom??'' }})</th>
                 @if ($buyer_id != 47)
                     <th width="4%">Garment qty</th>
@@ -236,7 +237,7 @@ $totalBooking = 0;
                                 @endif
 
                             </td>
-
+                            <td>{{ $booking->stock_booking_qty??0 }}</td>
                             <td>
                                 @if ($booking->qty != '')
                                     {{ $booking->qty??0 }}
@@ -271,6 +272,7 @@ $totalBooking = 0;
                     @endif
                     class="text-right">Total
                 </td>
+                <td>{{ round(collect($bookingDetails)->sum('stock_booking_qty')??0) }}</td>
                 @if(count($getDetails) > 0)
                     <td>{{$totalBookingDetails}}</td>
                 @else

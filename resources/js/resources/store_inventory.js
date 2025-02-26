@@ -134,3 +134,6 @@ Vue.component("store-wash-challan", require("../components/Store-Inventory/Wash-
 Vue.component("internal-roll-transfer", require("../components/Store-Inventory/RollTransfer/Index.vue").default);
 
 // Vue.component("thread-stock-exzcel-format",require("../components/Store-Inventory/ThreadStockExcelFormat/Index.vue").default);
+
+// 
+Vue.component("order-allocation-dashboard", require("../components/Store-Inventory/OrderAllocation/Dashboard.vue").default);

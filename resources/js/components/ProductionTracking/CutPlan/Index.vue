@@ -283,7 +283,7 @@
                                                 <small v-if="errors.clr_qty" class="text-danger">{{ errors.clr_qty[0] }}</small>
                                             </div>
                                         </div>
-                                        
+
                                         <!-- <div class="col-md-2 pr-0 pt-0 pl-1">
                                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                                 <input type="text" class="form-control" id="sup_name" readonly v-model="fields.sup_name" autocomplete="off" />
@@ -294,7 +294,7 @@
 
                                         <div class="col-md-1 pr-0 pt-0 pl-1">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                <input type="text" class="form-control" id="excess_cut_prctg" v-model="fields.excess_cut_prctg" @input="calculateAllData" autocomplete="off" />
+                                                <input type="number" min="1" class="form-control" id="excess_cut_prctg" v-model="fields.excess_cut_prctg" @input="calculateAllData" autocomplete="off" />
                                                 <label for="excess_cut_prctg">Excess Cut %</label>
                                                 <small v-if="errors.excess_cut_prctg" class="text-danger">{{ errors.excess_cut_prctg[0] }}</small>
                                             </div>
@@ -305,10 +305,10 @@
                                                     <input type="checkbox" v-model="fields.percentage_category" @click="togglePercentCategory">
                                                     <div class="slider round"></div>
                                                 </label>
-                                                <b class="mr-0" style="position: absolute; top: 4px;">% 
+                                                <b class="mr-0" style="position: absolute; top: 4px;">%
                                                     <span v-if="fields.percentage_category === true || fields.percentage_category === '1'">Group Sizes</span>
                                                     <span v-else>Every PO Sizes</span>
-                                                </b> 
+                                                </b>
                                             </div>
                                         </div>
                                         <div class="col-md-1 pt-0 pr-0 pl-1">
@@ -344,7 +344,7 @@
                                                 </label>
                                                 <b class="mr-0" style="position: absolute; top: 4px;">
                                                     <span>BIG/REG</span>
-                                                </b> 
+                                                </b>
                                             </div>
                                         </div>
                                     </div>
@@ -417,7 +417,25 @@
                                                         <th colspan="3" class="text-right sticky-head1">
                                                             <i v-if="modalType == 'Add'" @click="toggleFilterModal('po', fields.po_lists, $event)" class="las la-filter f-16"></i> &nbsp;<b>Size</b>
                                                         </th>
-                                                        <th v-for="(size,i) in fields.sizes" :key="i" class="text-center sticky-head1">{{ size.size_no }}</th>
+                                                        <template v-if="fields.id">
+                                                            <th v-for="(size,i) in fields.sizes" :key="i" class="text-center sticky-head1">{{ size.size_no }}</th>
+                                                        </template>
+                                                        <template v-else>
+                                                            <th
+                                                            v-for="(size, i) in fields.sizes"
+                                                            :key="i"
+                                                            class="text-center sticky-head1" style="cursor: move;"
+                                                            draggable="true"
+                                                            @dragstart="onDragStart($event, i)"
+                                                            @dragover.prevent="onDragOver($event, i)"
+                                                            @drop="onDrop($event, i)"
+                                                            >
+                                                            {{ size.size_no }}
+                                                            </th>
+                                                        </template>
+
+
+
                                                         <th class="text-center sticky-head1"><b>Total</b></th>
                                                         <th style="white-space: nowrap;" class="text-center sticky-head1"><b>Delivery Dt</b></th>
                                                         <th class="text-center sticky-head1" colspan="2"><b>Country</b></th>
@@ -425,7 +443,7 @@
                                                 </thead>
                                                 <tbody is="draggable" :list="fields.po_sizes" v-bind:element="'tbody'" :options="{ handle: '.drag-handle' }" v-on:move="rowMoved" :move="checkMove">
                                                     <template v-if="Object.values(fields.po_sizes).length > 0">
-                                                        <tr v-for="(item,i) in Object.values(fields.po_sizes)" :key="i" class="drag-handle" :class="{ 'no-drag': item.fixed }" style="cursor:grabbing;">
+                                                        <tr v-for="(item,i) in Object.values(fields.po_sizes)" :key="i" class="drag-handle" :class="{ 'no-drag': item.fixed }" style="cursor:move;">
                                                             <td colspan="2" class="text-center">{{ i+1 }}</td>
                                                             <td>{{ item.ref_po_no != null?item.ref_po_no:item.po_no }}</td>
                                                             <td v-for="(size,j) in item.sizes" :key="i+'_'+j" class="text-center" :style="parseInt(size.size_qty) === 0 ? 'background:#ffbaba;' : ''">{{ size.size_qty }}</td>
@@ -444,7 +462,6 @@
                                                                 <td colspan="2" class="text-center" style="background:#ffd68b;">{{ i+1 }}</td>
                                                                 <td  style="background:#ffd68b;">{{ item.ref_po_no != null?item.ref_po_no:item.po_no }}</td>
                                                                 <td v-for="(size,j) in item.sizes" :key="i+'_'+j" class="text-center p-0" style="background:#ffebc7;">
-                                                                    <!-- {{ size.size_extra_qty }} -->
                                                                     <template v-if="parseInt(size.size_extra_qty) > 0 || size.size_extra_qty == ''">
                                                                         <input type="number" @focus="selectAll" v-model="size.size_extra_qty" @input="poExtraQtyUpdate(item,i)" min="0" :id="`size_extra_qty_${i}_${j}`" class="text-center custom-input bg-white" />
                                                                     </template>
@@ -458,7 +475,6 @@
                                                             <td colspan="3" class="text-right" style="background:#dcf3dc;"><b>Total Excess Cut Qty</b></td>
                                                             <td v-for="(size,i) in fields.sizes" :key="i" class="text-center" style="padding:3px !important;background:#dcf3dc;font-weight:bold;">
                                                                 {{ size.size_exc_cut_qty }}
-                                                                <!-- <input type="number" v-model="size.size_exc_cut_qty" @input="reCalculateSizeData" min="0" :id="`size_exc_cut_qty_${i}`" class="text-center custom-input" /> -->
                                                             </td>
                                                             <td class="text-center" style="background:#dcf3dc;font-weight:bold;">{{ fields.total_exc_cut_qty }}</td>
                                                         </tr>
@@ -525,7 +541,6 @@
                                                                             <input type="number" v-model="item.max_cut_qty" @input="callMarkerEachRow(item,i)" min="1" :max="fields.max_marker_pcs" :id="`marker_max_cut_qty_${i}`" class="text-center custom-input bg-white"/>
                                                                         </template>
                                                                         <template v-else>
-                                                                            <!-- :disabled="(i !== (fields.markers.length - 1))" -->
                                                                             <input type="number" v-model="item.max_cut_qty" @input="callMarkerEachRow(item,i)" min="1" :max="fields.max_marker_pcs" :id="`marker_max_cut_qty_${i}`" class="text-center custom-input bg-white"/>
                                                                         </template>
 
@@ -541,7 +556,6 @@
                                                                             <input type="number" v-model="item.total_plies" @input="callMarkerEachRow(item,i)" min="0" :id="`marker_cut_qty_${i}`" class="text-center custom-input" />
                                                                         </template>
                                                                         <template v-else>
-                                                                            <!-- :disabled="(i !== (fields.markers.length - 1))" -->
                                                                             <input type="number"  v-model="item.total_plies" @input="callMarkerEachRow(item,i)" min="0" :id="`marker_cut_qty_${i}`" class="text-center custom-input" />
                                                                         </template>
 
@@ -593,7 +607,6 @@
                                                                     <td class="text-center" style="background:#ffeedb;">{{ item.total_cut_qty }}</td>
                                                                     <td class="text-center" style="background:#ffeedb;">{{ item.max_cut_qty }}</td>
                                                                     <td class="text-center" style="background:#ffeedb;">
-                                                                        <!-- {{ item.total_plies }} -->
                                                                         <input type="number" v-model="item.total_plies" class="text-center custom-input" @input="callMarkerEachRow(item,i)">
                                                                     </td>
                                                                     <td colspan="12" style="background:#ffeedb;"></td>
@@ -602,7 +615,6 @@
                                                                 <tr  v-for="(st,j) in item.statements" :key="i+'_'+j+'_mark_st'">
 
                                                                     <td class="text-center p-0" style="white-space:nowrap !important;">
-                                                                        <!-- delete button -->
                                                                          <template v-if="parseInt(st.cad_status) === 0">
                                                                             <input type="checkbox" :id="`marker_st_${i}_${j}`" v-model="cut_cad_marker_id" :value="st.id" style="float:left;margin-left:5px;">
                                                                          </template>
@@ -659,42 +671,12 @@
                                                                     </td>
                                                                     <td v-if="typeof fields.size_category !== 'undefined' && Object.values(fields.size_category).length > 1" class="text-center">{{ item.size_category }}</td>
                                                                     <td class="text-center">
-                                                                        <!-- {{ item.remaining_plies }} -->
                                                                         <input type="number"  v-model="item.remaining_plies" @input="callRemainingRow(item,i)" min="0" :id="`marker_cut_qty_${i}`" class="text-center custom-input" />
                                                                     </td>
                                                                     <td class="text-center">{{ parseInt(item.total_item_qty) - parseInt(Object.values(item.statements).reduce((total,st) => parseInt(total) + parseInt(st.st_total_item_qty || 0),0)) }}</td>
 
                                                                     <td colspan="11" style="background:rgb(255, 186, 186);"></td>
-                                                                    <!--
-                                                                    <td class="text-center p-0">
-                                                                        <input type="text" v-model="item.marker_cw" :id="`marker_cw_${i}`" class="text-center custom-input" />
-                                                                    </td>
-                                                                    <td class="text-center p-0">
-                                                                        <input type="text" @input="summedMarker" v-model="item.yds" :id="`marker_yds_${i}`" class="text-center custom-input" />
-                                                                    </td>
-                                                                    <td class="text-center p-0">
-                                                                        <input type="text" @input="summedMarker" v-model="item.inches" :id="`marker_inches_${i}`" class="text-center custom-input" />
-                                                                    </td>
-                                                                    <td class="text-center">{{ item.net_yds }}</td>
-                                                                    <td class="text-center">{{ item.net_yds_extra }}</td>
-                                                                    <td class="text-center p-0">
-                                                                        <input type="text" v-model="item.m_eff" :id="`marker_eff_${i}`" class="text-center custom-input" />
-                                                                    </td>
-                                                                    <td class="text-center p-0">
-                                                                        <input type="text" v-model="item.pattern" :id="`marker_pattern_${i}`" class="text-center custom-input" />
-                                                                    </td>
-                                                                    <td class="text-center p-0">
-                                                                        <input type="text" v-model="item.sg" @keyup="item.cut_date = item.sg ? data.current_date : ''" :id="`marker_sg_${i}`" class="text-center custom-input" />
-                                                                    </td>
-                                                                    <td class="text-center p-0">
-                                                                        <input type="date" v-model="item.cut_date" :id="`marker_cut_date_${i}`" class="text-center custom-input" />
-                                                                    </td>
-                                                                    <td class="text-center p-0">
-                                                                        <input type="text" v-model="item.shade" :id="`marker_shade_${i}`" class="text-center custom-input" />
-                                                                    </td>
-                                                                    <td class="text-center p-0">
-                                                                        <input type="text" v-model="item.remarks" :id="`marker_remarks_${i}`" class="text-center custom-input" />
-                                                                    </td> -->
+
                                                                 </tr>
                                                             </template>
                                                         </template>
@@ -831,7 +813,7 @@
                                     <tbody :list="fields.po_sizes">
                                         <template v-if="Object.values(fields.po_sizes).length > 0">
                                             <tr v-for="(item,i) in Object.values(fields.po_sizes)" :key="i"
-                                                class="drag-handle" style="cursor:grabbing;">
+                                                class="drag-handle" style="cursor:move;">
                                                 <td colspan="2" class="text-center">{{ i+1 }}</td>
                                                 <td>{{ item.po_no }}</td>
                                                 <td v-for="(size,j) in item.sizes" :key="i+'_'+j" class="text-center"
@@ -1274,6 +1256,7 @@ export default {
             modalPosition: { top: 0, left: 0 }, // Modal position
             showFilterModal: false, // Show/Hide Filter Modal
             order_po_data: [],
+            draggedIndex: null,
         };
     },
     created(){
@@ -1302,6 +1285,69 @@ export default {
     },
 
     methods: {
+        onDragStart(event, index) {
+            this.draggedIndex = index;
+        },
+        onDragOver(event, index) {
+            event.preventDefault();
+        },
+        onDrop(event, index) {
+            if (this.draggedIndex !== null) {
+                // Reorder fields.sizes
+                const movedSize = this.fields.sizes.splice(this.draggedIndex, 1)[0];
+                this.fields.sizes.splice(index, 0, movedSize);
+
+                // Update size_index in fields.sizes
+                this.updateSizeIndex();
+
+                // Reorder sizes in all items in fields.po_sizes
+                this.fields.po_sizes.forEach((item) => {
+                const movedItemSize = item.sizes.splice(this.draggedIndex, 1)[0];
+                item.sizes.splice(index, 0, movedItemSize);
+                });
+
+                // Reorder sizes in all items in fields.markers
+                this.fields.markers.forEach((marker) => {
+                const movedMarkerSize = marker.sizes.splice(this.draggedIndex, 1)[0];
+                marker.sizes.splice(index, 0, movedMarkerSize);
+
+                // Reorder sizes in all statements in fields.markers (if statements exist)
+                if (marker.statements && marker.statements.length > 0) {
+                    marker.statements.forEach((statement) => {
+                    const movedStatementSize = statement.sizes.splice(this.draggedIndex, 1)[0];
+                    statement.sizes.splice(index, 0, movedStatementSize);
+                    });
+                }
+                });
+
+                // Update size_index in item.sizes for all items in fields.po_sizes
+                this.updateItemSizesIndex(this.fields.po_sizes);
+
+                // Update size_index in item.sizes for all items in fields.markers
+                this.updateItemSizesIndex(this.fields.markers);
+
+                // Update size_index in statement.sizes for all statements in fields.markers (if statements exist)
+                this.fields.markers.forEach((marker) => {
+                if (marker.statements && marker.statements.length > 0) {
+                    this.updateItemSizesIndex(marker.statements);
+                }
+                });
+
+                this.draggedIndex = null;
+            }
+        },
+        updateSizeIndex() {
+            this.fields.sizes.forEach((size, index) => {
+                size.size_index = index;
+            });
+        },
+        updateItemSizesIndex(items) {
+            items.forEach((item) => {
+                item.sizes.forEach((size, index) => {
+                size.size_index = index;
+                });
+            });
+        },
         achieveConsumption(item)
         {
             this.consumptionData = item;
@@ -2223,7 +2269,6 @@ export default {
                 this.fields.markers = [];
                 this.order_po_data = [];
                 this.loading = true;
-                
                 await axios
                     .post(`/production/order-wise-po-size-list`,{
                         order_id:this.fields.order_id,
@@ -2369,7 +2414,7 @@ export default {
                         sizeGroupData[`${size.size_po_key}`] = size.size_extra_qty;
                     });
                 });
-                
+
                 Object.values(this.fields.po_sizes).forEach(po => {
                     let total_extra_qty = 0;
                     Object.values(po.sizes).forEach(size => {
@@ -2955,26 +3000,9 @@ export default {
             this.bundleGenerateModal = true;
         },
         getQtyBasedOnRange(percentage, value) {
-            const matchingItem = this.data.percentages[percentage].find(item => parseFloat(item.min_val) <= parseFloat(value) && parseFloat(value) <= parseFloat(item.max_val));
+            const matchingItem = Object.values(this.data.percentages?.[percentage] ?? []).find(item => parseFloat(item.min_val) <= parseFloat(value) && parseFloat(value) <= parseFloat(item.max_val));
             let extra_percentage_qty = parseFloat(Math.round(parseInt(value) * parseInt(percentage)/100));
             extra_percentage_qty = parseFloat(extra_percentage_qty) >= 0 && parseFloat(extra_percentage_qty) < 1 ? 1 : parseInt(extra_percentage_qty);
-            // if(matchingItem)
-            // {
-            //     console.log(`${parseInt(matchingItem.qty)} <= ${parseInt(extra_percentage_qty)}`);
-            //     if(parseInt(matchingItem.qty) <= parseInt(extra_percentage_qty))
-            //     {
-            //         console.log(`range qty : ${parseInt(matchingItem.qty)}`);
-            //     }else{
-            //         if(parseInt(extra_percentage_qty) > 0 && parseInt(extra_percentage_qty) < 1)
-            //         {
-            //             console.log('default qty: '+1);
-            //         }else{
-            //             parseInt('first extra: '+extra_percentage_qty);
-            //         }
-            //     }
-            // }else{
-            //     console.log(`Extra prct : ${parseInt(extra_percentage_qty)}`);
-            // }
             return matchingItem ? (parseInt(matchingItem.qty) <= parseInt(extra_percentage_qty) ? parseInt(matchingItem.qty) : parseInt(extra_percentage_qty)) : parseInt(extra_percentage_qty);
         },
         async deleteStMarker(stMarkerId, stMarkerNo){
@@ -3104,7 +3132,7 @@ export default {
                 const search_column = Array.isArray(this.search[column]) ? this.search[column] : [];
 
                 // Check if itemData is a valid array, map values accordingly
-                const itemList = Array.isArray(itemData) 
+                const itemList = Array.isArray(itemData)
                     ? itemData.map(val => ({
                         item: val,
                         checked: search_column.includes(val),
@@ -3127,7 +3155,7 @@ export default {
                     // let left = rect.left + window.scrollX;
                     // left = left - 170;
                     let left = rect.left + window.scrollX;
-                    
+
                     if ((rect.left + modalWidth + modalOffsetX) > window.innerWidth) {
                         left = left - modalWidth - modalOffsetX - 30; // Align modal to the right edge
                     }else{
@@ -3136,7 +3164,7 @@ export default {
                     if (left < 0) {
                         left = modalOffsetX; // Push modal away from the left edge
                     }
-                    
+
                     this.modalPosition = {
                         top: rect.bottom + modalOffsetY + window.scrollY - 10,  // Accurate Y position
                         // left: rect.left + modalOffsetX + window.scrollX - 180,  // Accurate X position

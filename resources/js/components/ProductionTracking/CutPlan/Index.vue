@@ -995,7 +995,7 @@
                 <!-- Filter Options -->
                 <div class="filter-options" style="height: 170px; overflow: auto;">
                     <div v-for="(option, index) in filteredOptions" :key="index" class="custom-control custom-checkbox filter-option">
-                        <input type="checkbox" class="custom-control-input" :id="'filterCheck'+index" v-model="option.checked" :value="option" @change="toggleSelectAll($event, 'single', option.item)">
+                        <input type="checkbox" class="custom-control-input" :id="'filterCheck'+index" v-model="option.checked" :value="option" @change="toggleSelectAll($event, 'single', option.po_id)">
                         <label class="custom-control-label" :for="'filterCheck'+index">{{ option.item }}</label>
                     </div>
                 </div>
@@ -3132,12 +3132,11 @@ export default {
                 const search_column = Array.isArray(this.search[column]) ? this.search[column] : [];
 
                 // Check if itemData is a valid array, map values accordingly
-                const itemList = Array.isArray(itemData)
-                    ? itemData.map(val => ({
-                        item: val,
-                        checked: search_column.includes(val),
-                    }))
-                    : [];
+                const itemList = Object.entries(itemData ?? []).map(([po_id, val]) => ({
+                    po_id,
+                    item: val,
+                    checked: search_column.includes(po_id),
+                }));
 
                 // Set selected items and items list in the modal
                 this.filter_modal = {
@@ -3197,8 +3196,8 @@ export default {
                     this.filteredOptions.forEach((item) => {
                         if (!item.checked) {
                             item.checked = true;
-                            if (!this.filter_modal.selected.includes(item.item)) {
-                                this.filter_modal.selected.push(item.item);
+                            if (!this.filter_modal.selected.includes(item.po_id)) {
+                                this.filter_modal.selected.push(item.po_id);
                             }
                         }
                     });
@@ -3208,7 +3207,7 @@ export default {
                     this.filteredOptions.forEach((item) => {
                         if (item.checked) {
                             item.checked = false;
-                            const index = this.filter_modal.selected.indexOf(item.item);
+                            const index = this.filter_modal.selected.indexOf(item.po_id);
                             if (index !== -1) {
                                 this.filter_modal.selected.splice(index, 1); // Remove unchecked item from this.rolls
                             }
@@ -3237,24 +3236,124 @@ export default {
         },
         async onChangeSearch(){
             $('.app-loader').show();
-            let data = {
-                search: this.search,
-                po_data: this.order_po_data,
-            };
-            await axios.post(this.base_url+'/production/order-wise-po-size-list-filter', data)
-            .then(response => {
-                // console.log(response.data)
-                if(response.data.type === 'success'){
-                    this.fields.po_sizes = Object.values(response.data.values);
-                    this.calculateAllData();
-                }else{
-                    $.notify(response.data.message, response.data.type);
-                }
-                $('.app-loader').hide();
-            })
-            .finally(error => {
-                $('.app-loader').hide();
-            })
+            // let data = {
+            //     search: this.search,
+            //     po_data: this.order_po_data,
+            // };
+            // await axios.post(this.base_url+'/production/order-wise-po-size-list-filter', data)
+            // .then(response => {
+            //     // console.log(response.data)
+            //     if(response.data.type === 'success'){
+            //         this.fields.po_sizes = Object.values(response.data.values);
+            //         this.calculateAllData();
+            //     }else{
+            //         $.notify(response.data.message, response.data.type);
+            //     }
+            //     $('.app-loader').hide();
+            // })
+            // .finally(error => {
+            //     $('.app-loader').hide();
+            // })
+
+            if (this.fields.clr_id.length > 0) {
+                this.setData();
+                this.fields.inseams = [];
+                this.fields.sizes = [];
+                this.fields.po_sizes = [];
+                // this.fields.po_lists = [];
+                this.fields.sizes_group_index = [];
+                this.fields.markers = [];
+                this.order_po_data = [];
+                this.loading = true;
+                await axios
+                    .post(`/production/order-wise-po-size-list`,{
+                        order_id:this.fields.order_id,
+                        clr_id:this.fields.clr_id,
+                        size_category_flag: this.fields.size_category_flag,
+                        po_id:this.search.po
+                    })
+                    .then((response) => {
+                        this.fields.inseams = response.data.inseams;
+                        this.fields.sizes = response.data.sizes;
+                        this.fields.po_sizes = response.data.po_sizes;
+                        this.order_po_data = JSON.parse(JSON.stringify(response.data.po_sizes));
+                        // this.fields.po_lists = response.data.po_lists;
+                        this.fields.sizes_group_index = response.data.sizes_group_index;
+                        this.fields.size_category = response.data.size_category;
+                        if(typeof this.fields.size_category !== 'undefined' && Object.values(this.fields.size_category).length > 1){
+                            this.fields.size_category_flag = true;
+                        }else{
+                            this.fields.size_category_flag = false;
+                        }
+                        this.fields.size_colspan = response.data.size_colspan;
+                        this.fields.markers = [];
+                        if(Object.values(this.fields.po_sizes).length > 0)
+                        {
+                            this.callSetSizeData();
+                        }
+                        if(Object.values(this.fields.sizes).length > 0)
+                        {
+                            this.fields.markers = [
+                                {
+                                    marker_no:'M1',
+                                    cut_no:'SAMPLE',
+                                    total_cut_qty:'',
+                                    max_cut_qty:this.fields.max_marker_pcs,
+                                    total_plies:'',
+                                    size_category:'REG',
+                                    total_item_qty:'',
+                                    marker_cw:'',
+                                    yds:'',
+                                    inches:'',
+                                    net_yds:'',
+                                    net_yds_extra:'',
+                                    m_eff:'',
+                                    pattern:'',
+                                    sg:'',
+                                    cut_date:'',
+                                    shade:'',
+                                    remarks:'',
+                                    sizes: JSON.parse(JSON.stringify(this.fields.sizes.map(size => ({
+                                        size_index:size.size_index,size_no:size.size_no,cut_qty:''
+                                    })))),
+                                    statements:[]
+                                },
+                                {
+                                    marker_no:'M2',
+                                    cut_no:'CUT#1',
+                                    total_cut_qty:'',
+                                    max_cut_qty:this.fields.max_marker_pcs,
+                                    total_plies:'',
+                                    size_category:'REG',
+                                    total_item_qty:'',
+                                    marker_cw:'',
+                                    yds:'',
+                                    inches:'',
+                                    net_yds:'',
+                                    net_yds_extra:'',
+                                    m_eff:'',
+                                    pattern:'',
+                                    sg:'',
+                                    shade:'',
+                                    cut_date:'',
+                                    remarks:'',
+                                    sizes: JSON.parse(JSON.stringify(this.fields.sizes.map(size => ({
+                                        size_index:size.size_index,size_no:size.size_no,cut_qty:''
+                                    })))),
+                                    statements:[]
+                                }
+                            ];
+                        }
+                        this.loading = false;
+                    })
+                    .finally(error => {
+                        $('.app-loader').hide();
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    });
+            }
         }
     }
 }

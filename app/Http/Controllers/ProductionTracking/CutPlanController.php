@@ -58,6 +58,8 @@ class CutPlanController extends Controller
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('ms.stl_no', 'like', "%{$request->search}%")
+                ->orWhere('cpm.id', 'like', "%".str_replace(['cp-', 'CP-'], '', $request->search)."%")
+                ->orWhere('cpm.code', 'like', "%{$request->search}%")
                 ->orWhere('moe.order_code', 'like', "%{$request->search}%")
                 ->orWhere('mmc.clr_name', 'like', "%{$request->search}%")
                 ->orWhere('mb.b_name', 'like', "%{$request->search}%")
@@ -186,7 +188,7 @@ class CutPlanController extends Controller
                 //Insert Cut Plan Master Data
                 $orders = DB::table('mr_order_entry')->whereIn('order_id',$request->order_id)->select('order_id','order_code','order_qty','mr_style_stl_id as stl_id')->get()->toArray();
                 $colors = DB::table('mr_material_color')->whereIn('clr_id',$request->clr_id)->select('clr_id','clr_name','clr_addt_name')->get()->toArray();
-                
+
                 $master_data = CutPlanMaster::create(
                     collect($request->all())
                     ->except(['id','order_id','clr_id','inseams', 'po_lists', 'sizes_group_index','po_sizes','sizes','markers','order_qty','se_name','sup_name','size_category','size_colspan', 'remove_marker'])->merge([
@@ -300,6 +302,7 @@ class CutPlanController extends Controller
                 'colspan'  => count($sizes)
             ];
         })->sortBy('ins_group');
+
         // check bundle generate
         $markerStatementIds = DB::table('mbm_production.cut_plan_marker_statement as ms')
             ->where('ms.cpm_id', $id)
@@ -588,8 +591,9 @@ class CutPlanController extends Controller
     public function indStyleList(Request $request)
     {
         $styles = DB::table('mr_style as s')
+            ->leftJoin('mr_season as ms','s.mr_season_se_id','ms.se_id')
             ->where('s.stl_no','LIKE',"%{$request->search_text}%")
-            ->select('s.stl_id', 's.stl_no')
+            ->selectRaw("s.stl_id, CONCAT_WS(' ',s.stl_no,ms.se_name) as stl_no")
             ->orderBy('s.stl_id', 'asc')
             ->get();
         return response()->json($styles);
@@ -622,6 +626,7 @@ class CutPlanController extends Controller
     {
         $order_id = $request->order_id;
         $clr_id   = $request->clr_id;
+        $po_id = isset($request->po_id) ? $request->po_id : [];
 
         $size_sorting = ['XXXS' => '0','XXS' => '1','XS' => '2','S' => '3','M' => '4','L' => '5','XL' => '6',
         'XXL' => '7','2XL' => '7','XXXL' => '8','3XL' => '8','CH' => '3','M' => '4','G' => '5','EG' => '6','ECH' => '7'];
@@ -629,6 +634,9 @@ class CutPlanController extends Controller
             ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
             ->whereIn('po.mr_order_entry_order_id',$order_id)
             ->whereIn('po.clr_id',$clr_id)
+            ->when(count($po_id) > 0, function($query) use ($po_id){
+                return $query->whereIn('po.po_id',$po_id);
+            })
             ->select('po.po_id',
             DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"), DB::raw('CASE WHEN po.ref_po_no != "" THEN CASE WHEN po.po_type = "ppk" THEN CONCAT(po.ref_po_no, " (PPK)") ELSE po.ref_po_no END ELSE po.ref_po_no END AS ref_po_no'),'po.ref_po_qty',
             'po.po_qty',DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) as delivery_dt"),'c.cnt_name','po.po_type',
@@ -636,8 +644,8 @@ class CutPlanController extends Controller
             )
             ->orderByRaw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) ASC")
             ->get();
-        $poCntList = collect($po)->sortBy('delivery_dt')->pluck('po_cnt')->unique()->values()->toArray()??[];
-        
+        $poCntList = collect($po)->sortBy('delivery_dt')->pluck('po_cnt','po_id')->all()??[];
+
         $pr_cutting_size =  DB::table('mbm_production.pr_cutting_size as pcs')
         ->join('mr_country as c','pcs.country_id','c.cnt_id')
         ->selectRaw("c.cnt_name,pcs.ref_size,pcs.digit_size,pcs.text_size")
@@ -656,13 +664,13 @@ class CutPlanController extends Controller
         $size_numeric_count = collect($po_size_list)->whereNotIn('size_no',array_keys($size_sorting))->count();
         $po_id_wise = collect($po)->keyBy('po_id');
         $pr_cutting_size = !$pr_cutting_size->isEmpty() ? collect($pr_cutting_size)->groupBy(['cnt_name','ref_size']) : [];
-        
+
         if(!isset($request->size_category_flag) || $request->size_category_flag === null || $request->size_category_flag === true){
             $sizeCategory = DB::table('mbm_production.size_category')->pluck('category_name', 'size_name');
         }else{
             $sizeCategory = [];
         }
-        
+
         if($size_alphabet_count >= $size_numeric_count)
         {
             $po_size_list = collect($po_size_list)->map(function($q) use ($po_id_wise,$pr_cutting_size,$size_sorting, $sizeCategory){
@@ -879,7 +887,6 @@ class CutPlanController extends Controller
         $data['size_category'] = $sizeCategory;
         $data['size_colspan'] = $sizeColspan;
         $data['po_lists'] = $poCntList;
-        // dd($data);
         return response()->json($data);
     }
 
@@ -1387,7 +1394,7 @@ class CutPlanController extends Controller
                         }
                     }
                 }
-                
+
                 $cutMark = $markerSize[$q->id]??$markerSize[$q->cp_marker_id];
                 $cutMarkSet = [];
                 foreach ($cutMark as $key => $cut) {
@@ -1419,14 +1426,14 @@ class CutPlanController extends Controller
                                         $cutMarkSet[$key]['shades'][$kse]['shade_qty'] = $cutMarkSet[$key]['shades'][$kse]['shade_qty'] - (int)($cntData['qty']??0);
                                     }
                                 }
-                                
+
                             }
                         }
                     }else{
                         $cutMarkSet[$key] = ['qty'=>$cvalue, 'ratio'=>$cut];
                     }
                 }
-                
+
                 foreach ($poData as $pd) {
                     $poz = [];
                     $poz = clone $pd;
@@ -1455,7 +1462,7 @@ class CutPlanController extends Controller
                                     $st_total_plies = $stQty;
                                     $cutMarkSet[$key]['qty'] = $st_total_plies;
                                 }
-                                
+
                                 $countries = collect(array_column($cutMarkSet[$key]['shades'], 'countries'))->flatten(1)->filter()->values()->toArray();
                                 $checkStQty = $stQty;
                                 if(isset($cutMarkSet[$key]['shades'])){
@@ -1480,7 +1487,7 @@ class CutPlanController extends Controller
                                             $cutMarkSet[$key]['shades'][$kse]['shade_qty'] = $cutMarkSet[$key]['shades'][$kse]['shade_qty'] - ($countryAddit[$pd->country][$mainShade['shade_no']]??0);
                                         }
                                     }
-                                    
+
                                     foreach ($cutMarkSet[$key]['shades'] as $skey => $sh) {
 
                                         if($sh['shade_qty'] == 0 || $checkStQty == 0){
@@ -1492,17 +1499,17 @@ class CutPlanController extends Controller
                                         if (!empty($sh['initial_status']) && in_array($key, $sh['initial_sizes']) && !empty($sh['countries']) && !in_array($pd->country, $sh['countries'])) {
                                             continue;
                                         }
-                                        
+
                                         if (!empty($sh['countries']) && !in_array($pd->country, $sh['countries'])) {
                                             continue;
                                         }
-                                        
+
                                         if($sh['shade_qty'] >= $checkStQty){
                                             $shaData = [
                                                 'shade_no' => $sh['shade_no'],
                                                 'shade_qty' => $checkStQty
                                             ];
-                                            
+
                                             $cutMarkSet[$key]['shades'][$skey]['shade_qty'] = $sh['shade_qty']-$checkStQty;
                                             $checkStQty = 0;
                                         }else{
@@ -1512,9 +1519,9 @@ class CutPlanController extends Controller
                                             ];
                                             $checkStQty = $checkStQty - $sh['shade_qty'];
                                             $cutMarkSet[$key]['shades'][$skey]['shade_qty'] = 0;
-                                            
+
                                         }
-                                        
+
                                         $divSize = $shaData['shade_qty'] > 0 && $maxSize > 0 && ($shaData['shade_qty'] > $maxSize)?(int)ceil($shaData['shade_qty']/$maxSize):1;
                                         // dd($divSize);
                                         if($divSize > 1){
@@ -1544,7 +1551,7 @@ class CutPlanController extends Controller
                                 $pd->sizes[$key]->size_extra_qty -= $stQty;
                             }
                         }
-                        
+
                         $shade_wise_qty = '';
                         foreach ($shades as $sk => $value) {
                             // $shade_wise_qty .= 'Shade - '.$value['shade_no'].'; qty - '.$value['shade_qty'].',';
@@ -1573,7 +1580,7 @@ class CutPlanController extends Controller
                         $poz->sizes = $po_sizes;
                         $poz->po_qty = collect($po_sizes)->sum('qty');
                         $q->po[] = $poz;
-                    }   
+                    }
                 }
                 $q->total_po = isset($q->po)?count($q->po):1;
                 // $q->total_po = 1;
@@ -1831,7 +1838,7 @@ class CutPlanController extends Controller
                 ->whereIn('m.id', $cutMarkerIds)
                 ->orderBy('cp_marker_id', 'asc')
                 ->get();*/
-            
+
             $markerIds = array_unique(array_column($makerStatement->toArray(), 'cp_marker_id'));
             $sizes = collect(DB::table('mbm_production.cut_plan_size')->where('cpm_id',$id)->select(
                 "id","cpm_id", "inseam","size_index","size_no","size_order_qty","size_exc_cut_qty",
@@ -1932,7 +1939,7 @@ class CutPlanController extends Controller
             })->values()->sortBy('serial')->all();
 
             $maxSize = (int)$master_data->max_bundle_size > 0?$master_data->max_bundle_size:30;
-            
+
             $sizes = collect($sizes)->keyBy('size_index');
             $markerRecode = collect($makerStatement)->groupBy('id', true)->map(function($q)use($sizes){
                 $p = $q->first();
@@ -2163,7 +2170,6 @@ class CutPlanController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-
             $style = $request->style;
             // $makerStatement = $request->cut['markers'];
             $markersData = $request->cut;
@@ -2370,7 +2376,7 @@ class CutPlanController extends Controller
                                                 if (!empty($sh['initial_status']) && in_array($key, $sh['initial_sizes']) && !empty($sh['countries']) && !in_array($pd->country, $sh['countries'])) {
                                                     continue;
                                                 }
-                                                
+
                                                 if (!empty($sh['countries']) && !in_array($pd->country, $sh['countries'])) {
                                                     continue;
                                                 }
@@ -2528,9 +2534,11 @@ class CutPlanController extends Controller
                         }else{
                             $code = $code.'1';
                         }
+
                         $master_data = BundleCutMaster::create([
                             'code' => $code,
                             'cut_no'=> $marker->cut_no.$marker->st_marker_no,
+                            'cpm_id'=> $request->cmp_id,
                             'st_marker_id'=> $marker->id,
                             'stl_id' => $style['stl_id'],
                             'order_id' => is_array($style['order_id']) ? rtrim(implode(',',$style['order_id']),',') : $style['order_id'],
@@ -2896,11 +2904,135 @@ class CutPlanController extends Controller
         return response()->json($data);
     }
 
+    // public function orderColorAchieveConsumption($id)
+    // {
+    //     $cutPlan = CutPlanMaster::findOrFail($id);
+    //     $order_ids = collect($cutPlan->order_data)->pluck('order_id')->all();
+    //     $clr_ids = collect($cutPlan->clr_data)->pluck('clr_id')->all();
+
+    //     $orderColorAchieveConsumption = CutPlanOrderColorAchieveConumption::whereIn('order_id',$order_ids)
+    //     ->whereIn('clr_id',$clr_ids)
+    //     ->where('cpm_id',$id)
+    //     ->selectRaw("order_id, clr_id, net_consumption, wastage_consumption, achieve_consumption, fabric_req_qty, cut_waste_pct, head_cut_pct, penal_defect, total_pct,CONCAT_WS('_',order_id,clr_id) as order_clr")
+    //     ->get()->keyBy('order_clr');
+
+    //     $orderColorReceivedFabric = collect(StStocks::whereIn('order_id',$order_ids)
+    //     ->whereIn('clr_id',$clr_ids)
+    //     ->selectRaw("order_id,clr_id,receive_qty,CONCAT_WS('_',order_id,clr_id) as order_clr")
+    //     ->get())->groupBy('order_clr')->map(function($q){
+    //         return $q->sum('receive_qty');
+    //     })->all();
+
+    //     $orderColorReceivedBulkConsumption = OrderColorConsumption::whereIn('order_id',$order_ids)
+    //     ->whereIn('clr_id',$clr_ids)
+    //     ->selectRaw("order_id,clr_id,bulk_consumption,CONCAT_WS('_',order_id,clr_id) as order_clr")
+    //     ->groupBy('order_id','clr_id')
+    //     ->get()
+    //     ->keyBy('order_clr');
+
+    //     $fabricWidth = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
+    //     ->join('mbm_store_inventory.fabric_colors as fc', 'fcr.fc_id', '=', 'fc.id')
+    //     ->whereIn('fcr.order_id', $order_ids)
+    //     ->whereIn('fc.pm_clr_id', $clr_ids)
+    //     ->selectRaw("fcr.order_id, fc.pm_clr_id, MAX(COALESCE(fcr.act_width, fcr.inv_width)) as width, CONCAT_WS('_', fcr.order_id, fc.pm_clr_id) as order_clr")
+    //     ->groupBy('fcr.order_id', 'fc.pm_clr_id')
+    //     ->get()
+    //     ->keyBy('order_clr');
+
+
+    //     $order_colors = collect(DB::table('mr_purchase_order as po')
+    //     ->join('mr_material_color as c','po.clr_id','c.clr_id')
+    //     ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+    //     ->whereIn('po.mr_order_entry_order_id',$order_ids)
+    //     ->whereIn('po.clr_id',$clr_ids)
+    //     ->select('o.order_id','o.order_code','c.clr_id',DB::raw("CONCAT_WS('_',o.order_id,c.clr_id) as order_clr"),
+    //     DB::raw("CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')') ELSE c.clr_name END as clr_name"),'o.order_qty','po.po_qty as clr_qty')
+    //     ->orderBy('o.order_id','asc')
+    //     ->get())->groupBy('order_clr')->map(function($q) use ($orderColorAchieveConsumption,$id,$orderColorReceivedFabric,$orderColorReceivedBulkConsumption,$fabricWidth){
+    //         $clr_data = $q->first();
+    //         $order_clr = (Object)[];
+    //         $order_clr->cpm_id = $id;
+    //         $order_clr->order_id = $clr_data->order_id;
+    //         $order_clr->order_code = $clr_data->order_code;
+    //         $order_clr->clr_id = $clr_data->clr_id;
+    //         $order_clr->clr_name = $clr_data->clr_name;
+    //         $order_clr->order_qty = $clr_data->order_qty;
+    //         $order_clr->clr_qty = collect($q)->sum('clr_qty');
+    //         $order_clr->net_consumption = $orderColorAchieveConsumption[$clr_data->order_clr]->net_consumption ?? null;
+    //         $order_clr->wastage_consumption = $orderColorAchieveConsumption[$clr_data->order_clr]->wastage_consumption ?? null;
+    //         $order_clr->achieve_consumption = $orderColorAchieveConsumption[$clr_data->order_clr]->achieve_consumption ?? null;
+    //         $order_clr->fabric_req_qty = $orderColorAchieveConsumption[$clr_data->order_clr]->fabric_req_qty ?? null;
+    //         $order_clr->cut_waste_pct = $orderColorAchieveConsumption[$clr_data->order_clr]->cut_waste_pct ?? null;
+    //         $order_clr->head_cut_pct = $orderColorAchieveConsumption[$clr_data->order_clr]->head_cut_pct ?? null;
+    //         $order_clr->penal_defect = $orderColorAchieveConsumption[$clr_data->order_clr]->penal_defect ?? null;
+    //         $order_clr->total_wastage = $orderColorAchieveConsumption[$clr_data->order_clr]->total_wastage ?? (($order_clr->cut_waste_pct||0) + ($order_clr->head_cut_pct||0) + ($order_clr->penal_defect||0));
+    //         $order_clr->total_pct = $orderColorAchieveConsumption[$clr_data->order_clr]->total_pct ?? null;
+    //         $order_clr->fabric_rcv_qty = $orderColorReceivedFabric[$clr_data->order_clr] ?? 0;
+    //         $order_clr->bulk_consumption = $orderColorReceivedBulkConsumption[$clr_data->order_clr]->bulk_consumption ?? null;
+    //         $order_clr->width = $$fabricWidth[$clr_data->order_clr]->width ?? null;
+    //         return $order_clr;
+    //     })->values();
+
+    //     return response()->json($order_colors);
+    // }
+
     public function orderColorAchieveConsumption($id)
     {
         $cutPlan = CutPlanMaster::findOrFail($id);
-        $order_ids = collect($cutPlan->order_data)->pluck('order_id')->all();
-        $clr_ids = collect($cutPlan->clr_data)->pluck('clr_id')->all();
+        // $order_ids = collect($cutPlan->order_data)->pluck('order_id')->all();
+        // $clr_ids = collect($cutPlan->clr_data)->pluck('clr_id')->all();
+
+
+        $cut_plan_po_ids = DB::table("mbm_production.cut_plan_po_size")
+        ->where('cpm_id',$id)
+        ->pluck('po_id')
+        ->unique()
+        ->toArray();
+
+        $order_colors = DB::table('mr_purchase_order as po')
+        ->join('mr_material_color as c','po.clr_id','c.clr_id')
+        ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+        ->whereIn('po.po_id',$cut_plan_po_ids)
+        ->selectRaw("o.order_id,o.order_code,o.order_qty,po.po_qty as clr_qty,c.clr_id,CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name,' (',c.clr_addt_name,')') ELSE c.clr_name END as clr_name,
+        CONCAT_WS('_',o.order_id,c.clr_id) as order_color")
+        ->groupBy('o.order_id','c.clr_id')
+        ->get();
+
+        $order_ids = $order_colors->pluck('order_id')->unique()->all();
+        $clr_ids = $order_colors->pluck('clr_id')->unique()->all();
+
+        $orderColorIssue = DB::table("mbm_store_inventory.st_issue as si")
+        ->join("mbm_store_inventory.st_issue_details as sid",'si.id','sid.issue_id')
+        ->whereIn('si.ref_order_id',$order_ids)
+        ->whereIn('sid.clr_id',$clr_ids)
+        ->selectRaw("si.ref_order_id as order_id,sid.clr_id,AVG(sid.approved_consumption) as consumption,SUM(sid.qty) as issue_qty,CONCAT_WS('_',si.ref_order_id,sid.clr_id) as order_clr")
+        ->groupBy('si.ref_order_id','sid.clr_id')
+        ->get()
+        ->keyBy('order_clr');
+
+        $cuttingLaysheets = DB::table('mbm_production.laysheet as l')
+        ->join('mbm_production.bundle_cut_master as bc', 'l.cpms_id', 'bc.st_marker_id')
+        ->join('mbm_production.bundle_cut_size as bcs','bc.id','bcs.bcm_id')
+        ->join('mr_purchase_order as po','bcs.po_id','po.po_id')
+        ->selectRaw("l.id AS laysheet_id,po.mr_order_entry_order_id as order_id,po.clr_id,CONCAT_WS('_',po.mr_order_entry_order_id,po.clr_id) as order_color")
+        ->where('l.cpm_id', $id)
+        ->groupBy('l.id','po.mr_order_entry_order_id','po.clr_id')  // Ensure each laysheet gets summed correctly
+        ->get()->groupBy('order_color')->map(function($q){
+            return $q->pluck('laysheet_id')->unique()->all();
+        })->all();
+
+
+
+
+
+        // SUM(lr.qty) as qty,SUM(lr.extra_roll_qty) AS extra_roll_qty,
+        // SUM(lr.used_qty) AS used,
+        // SUM(CASE WHEN lr.remaining_qty >= 10 THEN lr.remaining_qty ELSE 0 END) AS end_bit,
+        // SUM(lr.replaced_qty) AS defect,
+        // SUM(lr.short_qty) AS short,
+        // l.total_lay,
+        // SUM(CASE WHEN lr.replaced_qty > 0 THEN lr.lay ELSE 0 END) AS total_replaced_lay
+        // dd($orderColorIssue);
 
         $orderColorAchieveConsumption = CutPlanOrderColorAchieveConumption::whereIn('order_id',$order_ids)
         ->whereIn('clr_id',$clr_ids)
@@ -2908,19 +3040,19 @@ class CutPlanController extends Controller
         ->selectRaw("order_id, clr_id, net_consumption, wastage_consumption, achieve_consumption, fabric_req_qty, cut_waste_pct, head_cut_pct, penal_defect, total_pct,CONCAT_WS('_',order_id,clr_id) as order_clr")
         ->get()->keyBy('order_clr');
 
-        $orderColorReceivedFabric = collect(StStocks::whereIn('order_id',$order_ids)
-        ->whereIn('clr_id',$clr_ids)
-        ->selectRaw("order_id,clr_id,receive_qty,CONCAT_WS('_',order_id,clr_id) as order_clr")
-        ->get())->groupBy('order_clr')->map(function($q){
-            return $q->sum('receive_qty');
-        })->keyBy('order_clr');
+        // $orderColorReceivedFabric = collect(StStocks::whereIn('order_id',$order_ids)
+        // ->whereIn('clr_id',$clr_ids)
+        // ->selectRaw("order_id,clr_id,receive_qty,CONCAT_WS('_',order_id,clr_id) as order_clr")
+        // ->get())->groupBy('order_clr')->map(function($q){
+        //     return $q->sum('receive_qty');
+        // })->all();
 
-        $orderColorReceivedBulkConsumption = OrderColorConsumption::whereIn('order_id',$order_ids)
-        ->whereIn('clr_id',$clr_ids)
-        ->selectRaw("order_id,clr_id,bulk_consumption,CONCAT_WS('_',order_id,clr_id) as order_clr")
-        ->groupBy('order_id','clr_id')
-        ->get()
-        ->keyBy('order_clr');
+        // $orderColorReceivedBulkConsumption = OrderColorConsumption::whereIn('order_id',$order_ids)
+        // ->whereIn('clr_id',$clr_ids)
+        // ->selectRaw("order_id,clr_id,bulk_consumption,CONCAT_WS('_',order_id,clr_id) as order_clr")
+        // ->groupBy('order_id','clr_id')
+        // ->get()
+        // ->keyBy('order_clr');
 
         $fabricWidth = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
         ->join('mbm_store_inventory.fabric_colors as fc', 'fcr.fc_id', '=', 'fc.id')
@@ -2931,38 +3063,41 @@ class CutPlanController extends Controller
         ->get()
         ->keyBy('order_clr');
 
+        $laysheet_rolls = DB::table('mbm_production.laysheet_rolls as lr')
+        ->join('mbm_production.laysheet as l', 'lr.ls_id', '=', 'l.id')
+        ->selectRaw("
+            l.id AS laysheet_id,
+            SUM(lr.used_qty) AS used,IFNULL(SUM(lr.replaced_qty),0) AS replaced_qty,
+            SUM(CASE WHEN lr.remaining_qty > 10 THEN lr.remaining_qty ELSE 0 END) AS usable_end_bit,
+            SUM(CASE WHEN lr.remaining_qty BETWEEN 1 AND 10 THEN lr.remaining_qty ELSE 0 END) AS unused_end_bit,
+            l.total_lay,l.total_fabric_cutting_qty,
+            SUM(CASE WHEN lr.replaced_qty > 0 THEN lr.lay ELSE 0 END) AS total_replaced_lay
+        ")
+        ->where('l.cpm_id', $id)
+        ->groupBy('l.id')  // Ensure each laysheet gets summed correctly
+        ->get();
 
-        $order_colors = collect(DB::table('mr_purchase_order as po')
-        ->join('mr_material_color as c','po.clr_id','c.clr_id')
-        ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
-        ->whereIn('po.mr_order_entry_order_id',$order_ids)
-        ->whereIn('po.clr_id',$clr_ids)
-        ->select('o.order_id','o.order_code','c.clr_id',DB::raw("CONCAT_WS('_',o.order_id,c.clr_id) as order_clr"),
-        DB::raw("CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')') ELSE c.clr_name END as clr_name"),'o.order_qty','po.po_qty as clr_qty')
-        ->orderBy('o.order_id','asc')
-        ->get())->groupBy('order_clr')->map(function($q) use ($orderColorAchieveConsumption,$id,$orderColorReceivedFabric,$orderColorReceivedBulkConsumption,$fabricWidth){
-            $clr_data = $q->first();
-            $order_clr = (Object)[];
-            $order_clr->cpm_id = $id;
-            $order_clr->order_id = $clr_data->order_id;
-            $order_clr->order_code = $clr_data->order_code;
-            $order_clr->clr_id = $clr_data->clr_id;
-            $order_clr->clr_name = $clr_data->clr_name;
-            $order_clr->order_qty = $clr_data->order_qty;
-            $order_clr->clr_qty = collect($q)->sum('clr_qty');
-            $order_clr->net_consumption = $orderColorAchieveConsumption[$clr_data->order_clr]->net_consumption ?? null;
-            $order_clr->wastage_consumption = $orderColorAchieveConsumption[$clr_data->order_clr]->wastage_consumption ?? null;
-            $order_clr->achieve_consumption = $orderColorAchieveConsumption[$clr_data->order_clr]->achieve_consumption ?? null;
-            $order_clr->fabric_req_qty = $orderColorAchieveConsumption[$clr_data->order_clr]->fabric_req_qty ?? null;
-            $order_clr->cut_waste_pct = $orderColorAchieveConsumption[$clr_data->order_clr]->cut_waste_pct ?? null;
-            $order_clr->head_cut_pct = $orderColorAchieveConsumption[$clr_data->order_clr]->head_cut_pct ?? null;
-            $order_clr->penal_defect = $orderColorAchieveConsumption[$clr_data->order_clr]->penal_defect ?? null;
-            $order_clr->total_wastage = $orderColorAchieveConsumption[$clr_data->order_clr]->total_wastage ?? (($order_clr->cut_waste_pct||0) + ($order_clr->head_cut_pct||0) + ($order_clr->penal_defect||0));
-            $order_clr->total_pct = $orderColorAchieveConsumption[$clr_data->order_clr]->total_pct ?? null;
-            $order_clr->fabric_rcv_qty = $orderColorReceivedFabric[$clr_data->order_clr] ?? 0;
-            $order_clr->bulk_consumption = $orderColorReceivedBulkConsumption[$clr_data->order_clr]->bulk_consumption ?? null;
-            $order_clr->width = $$fabricWidth[$clr_data->order_clr]->width ?? null;
-            return $order_clr;
+        $order_colors = $order_colors->map(function($q) use ($id,$orderColorIssue,$cuttingLaysheets,$laysheet_rolls,$fabricWidth){
+            $q->width = $fabricWidth[$q->order_color]->width ?? null;
+            $laySheetIds = $cuttingLaysheets[$q->order_color] ?? [];
+            $rolls = count($laySheetIds) > 0 ? collect($laysheet_rolls)->whereIn('laysheet_id',$laySheetIds) : [];
+            $q->bulk_consumption = number_format($orderColorIssue[$q->order_color]->consumption,2,'.','') ?? null;
+            $q->required_qty = number_format(($q->bulk_consumption ?? 0) * $q->clr_qty,2,'.','');
+            $q->total_fabric_cutting_qty = $rolls->sum('total_fabric_cutting_qty') ?? 0;
+            $q->panel_cutting = $rolls->sum('total_lay') ?? 0;
+            $q->panel_reject = $rolls->sum('total_replaced_lay') ?? 0;
+            $q->panel_defect_pct = $q->panel_reject > 0 && $q->panel_cutting > 0 ? number_format(($q->panel_reject/$q->panel_cutting)*100,2,'.','') : 0;
+            $q->total_issue_qty = $orderColorIssue[$q->order_color]->issue_qty ?? null;
+            $q->used_qty = ($rolls->sum('used') ?? 0) + ($rolls->sum('replaced_qty') ?? 0);
+            $q->replaced_qty = $rolls->sum('replaced_qty') ?? 0;
+            $q->total_used_qty = $q->used_qty+$q->replaced_qty;
+            $q->total_usable_end_bit = $rolls->sum('usable_end_bit') ?? 0;
+            $q->total_unused_end_bit = $rolls->sum('unused_end_bit') ?? 0;
+            $q->total_rcvd_qty = $q->total_used_qty+$q->total_usable_end_bit+$q->total_unused_end_bit;
+            $q->total_short_qty = $q->total_issue_qty - $q->total_rcvd_qty;
+            $q->total_head_cut_qty = 0;
+            $q->achieve_consumption = $q->total_fabric_cutting_qty > 0 && $q->total_used_qty > 0 ? number_format($q->total_used_qty/$q->total_fabric_cutting_qty,2,'.','') : 0;
+            return $q;
         })->values();
 
         return response()->json($order_colors);
@@ -3015,7 +3150,7 @@ class CutPlanController extends Controller
         try {
             $filter = $request->search;
             $poList = collect($request->po_data);
-            
+
             if(isset($filter['po']) && $filter['po'] != null && count($filter['po']) > 0){
                 $poList = collect($poList)->whereIn('po_cnt', $filter['po']);
             }

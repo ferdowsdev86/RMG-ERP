@@ -25,7 +25,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <div class="row w-100">
-                        <div class="col-md-6 d-flex">
+                        <div class="col-md-6 d-flex" style="position: relative;">
                             <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report" >
                             <i class="las la-chevron-left"></i>
                             </a>
@@ -39,7 +39,12 @@
                         <div class="col-2 p-0 text-center">
                             
                         </div>
-                        <div class="col-md-4 d-flex justify-content-end">
+                        <div class="col-md-4 d-flex justify-content-end" style="position: relative;">
+                            <button type="button" class="btn btn-sm btn-outline-danger" style="position: absolute; top: 10px; right: 50px;" @click="printPdf">
+                                <i class="las la-file-pdf"></i>
+                                Save as PDF
+                            </button>
+
                             <div>
                                 <button type="button" class="close" data-dismiss="modal" aria-label="Close" >
                                 <span aria-hidden="true">&times;</span>
@@ -476,6 +481,82 @@ export default {
         this.fields.return_date = this.attributes.current_date;
     },
     methods: {
+        printPdf() {
+            var base_url = window.location.origin;
+
+            // Create a new print window
+            let printWindow = window.open("", "_blank", "width=800,height=600");
+
+            // Generate dynamic tbody rows
+            let tbodyContent = (this.result?.rolls?.length > 0)
+                ? this.result.rolls.map((roll, r) => `
+                    <tr>
+                        <td class="text-center">${roll.roll_no}</td>
+                        <td class="text-center">${roll.sup_roll_no}</td>
+                        <td class="text-center">${roll.shrinkage_group}</td>
+                        <td class="text-center">${roll.shade}</td>
+                        <td class="text-center">${roll.act_width}</td>
+                        <td class="text-center">${roll.qty}</td>
+                    </tr>
+                `).join("")
+                : `<tr><td colspan="7" class="text-center">No data found!</td></tr>`;
+
+            // Create virtual content
+            let content = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>End Bits Roll List</title>
+                    <link rel="stylesheet" href="${base_url}/assets/css/bootstrap-5-2-0.css">
+                    <style>
+                        table {
+                            width: 100%;
+                            border-collapse: collapse;
+                        }
+                        th, td {
+                            border: 1px solid #000;
+                            padding: 8px;
+                            text-align: center;
+                        }
+                        .top_fixed_area {
+                            background: #f9f9f9;
+                            position: sticky;
+                            top: 0;
+                        }
+                    </style>
+                </head>
+                <body style="line-height: 18px;">
+                    <h1>END BITS - ROLLS</h1>
+                    <p>Unit: ${this.result.info.unit_name} , Order: ${this.result.info.order_no}, Color: ${this.result.info.clr_name}</p>
+                    <p>Rolls: ${this.result.rolls.length}, Yds:${this.result.info.qty}</p>
+                    <table class="table table-bordered table-hover table-fixed table-head table-fiexed-section">
+                        <thead class="top_fixed_area">
+                            <tr class="text-center active">
+                                <th width="120">Roll</th>
+                                <th width="80">Sup Roll</th>
+                                <th width="50">Shrinkage</th>
+                                <th width="50">Shade</th>
+                                <th width="80">A/Width</th>
+                                <th width="50">Yds</th>
+                            </tr>
+                        </thead>
+                        <tbody>${tbodyContent}</tbody>
+                    </table>
+                    <script>
+                        window.onload = function() {
+                            window.print();
+                            setTimeout(function() { window.close(); }, 500);
+                        };
+                    <\/script>
+                </body>
+                </html>
+            `;
+
+            // Write the virtual content to the new window
+            printWindow.document.open();
+            printWindow.document.write(content);
+            printWindow.document.close();
+        },
         onClickCreate() {
             this.open_modal_type = 'create';
             this.result.rolls = [];

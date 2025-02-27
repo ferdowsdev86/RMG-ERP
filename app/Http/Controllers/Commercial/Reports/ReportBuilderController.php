@@ -68,6 +68,7 @@ class ReportBuilderController extends Controller
         $data['export_prc_from_date'] = date('Y-01-01');
         $data['export_prc_to_date'] = date('Y-m-d');
         $data['user'] = auth()->user()->name;
+        $data['shipping_companies'] = DB::table('mbmcomm.setup_shipping_company_name')->select('id','ship_company_name as name')->get();
         return view('commercial.reports.index', compact('data'));
     }
 
@@ -1393,6 +1394,7 @@ class ReportBuilderController extends Controller
                             ->leftJoin('mbmcomm.setup_vessel_name as fvn','imfc.feeder_vessel','fvn.id')
                             ->leftJoin('mbmcomm.setup_vessel_name as mvn','imfc.mother_vessel','mvn.id')
                             ->leftJoin('mr_port as port','imfc.loading_port','port.id')
+                            ->leftJoin('mbmcomm.setup_shipping_company_name as ssc','imfc.ship_co_id','ssc.id')
                             ->select('imfc.id',
                             'f.file_no',
                             'b.b_shortname as buyer',
@@ -1434,7 +1436,7 @@ class ReportBuilderController extends Controller
                             'imfc.fcl','imfc.epz_id','imfc.ship_mode_id','imfc.fac_arrive_date','imfc.berth_date as vsl_berth',
                             'port.port_name as loading_port',
                             'cur.currency_name as currency',
-                            'sm.shipping_mode_name','imfc.unit_id');
+                            'sm.shipping_mode_name','imfc.unit_id','ssc.ship_company_name as shipping_company');
                                     // ->orderBy('b.b_shortname', 'ASC');
 
         // Ship mode
@@ -1469,6 +1471,9 @@ class ReportBuilderController extends Controller
         // freight
         if (isset($input['freight']) && $input['freight'] != '') {
             $foc_lists = $foc_lists->where('freight', $input['freight']);
+        }
+        if (isset($input['shipping_company_id']) && count($input['shipping_company_id']) > 0) {
+            $foc_lists = $foc_lists->whereIn('imfc.ship_co_id', $input['shipping_company_id']);
         }
 
         // bill date
@@ -1548,6 +1553,7 @@ class ReportBuilderController extends Controller
                     'import_container',
                     'import_child.cm_pi_master_for_buyer',
                     'import_child_manual_pi.cm_pi_master_for_buyer',
+                    'shipping_company'
                 ])
                 ->whereHas('btb_master')
                 ->where('ship_mode_id', '=', 4)
@@ -1564,6 +1570,11 @@ class ReportBuilderController extends Controller
                             ->orWhere('delivery', '=', null);
                         });
                     }
+                })
+                ->when(isset($input['shipping_company_id']) && count($input['shipping_company_id']) > 0, function (Builder $builder) use ($input) {
+                    $builder->whereHas('shipping_company', function ($q) use ($input) {
+                        $q->whereIn('id', $input['shipping_company_id']);
+                    });
                 })
                 ->when(isset($input['lc_type']) && $input['lc_type'] != '', function (Builder $builder) use ($input) {
                     $builder->whereHas('btb_master', function ($q) use ($input) {
@@ -1603,6 +1614,7 @@ class ReportBuilderController extends Controller
                     'import_container',
                     'import_child.cm_pi_master_for_buyer',
                     'import_child_manual_pi.cm_pi_master_for_buyer',
+                    'shipping_company'
                 ])
                 ->whereHas('btb_master')
                 ->where('ship_mode_id', '=', 2)
@@ -1619,6 +1631,11 @@ class ReportBuilderController extends Controller
                             ->orWhere('delivery', '=', null);
                         });
                     }
+                })
+                ->when(isset($input['shipping_company_id']) && count($input['shipping_company_id']) > 0, function (Builder $builder) use ($input) {
+                    $builder->whereHas('shipping_company', function ($q) use ($input) {
+                        $q->whereIn('id', $input['shipping_company_id']);
+                    });
                 })
                 ->when(isset($input['lc_type']) && $input['lc_type'] != '', function (Builder $builder) use ($input) {
                     $builder->whereHas('btb_master', function ($q) use ($input) {
@@ -1659,6 +1676,7 @@ class ReportBuilderController extends Controller
                     'import_container',
                     'import_child.cm_pi_master_for_buyer',
                     'import_child_manual_pi.cm_pi_master_for_buyer',
+                    'shipping_company'
                 ])
                 ->whereHas('btb_master')
                 ->where('ship_mode_id', 1)
@@ -1675,6 +1693,11 @@ class ReportBuilderController extends Controller
                             ->orWhere('delivery', '=', null);
                         });
                     }
+                })
+                ->when(isset($input['shipping_company_id']) && count($input['shipping_company_id']) > 0, function (Builder $builder) use ($input) {
+                    $builder->whereHas('shipping_company', function ($q) use ($input) {
+                        $q->whereIn('id', $input['shipping_company_id']);
+                    });
                 })
                 ->when(isset($input['lc_type']) && $input['lc_type'] != '', function (Builder $builder) use ($input) {
                     $builder->whereHas('btb_master', function ($q) use ($input) {
@@ -1716,6 +1739,7 @@ class ReportBuilderController extends Controller
                     'import_container',
                     'import_child.cm_pi_master_for_buyer',
                     'import_child_manual_pi.cm_pi_master_for_buyer',
+                    'shipping_company'
                 ])
                 ->whereHas('btb_master')
                 ->where('ship_mode_id', '=', 5)
@@ -1734,6 +1758,11 @@ class ReportBuilderController extends Controller
                     }
                 })
                 ->orderByDesc('epz_id')
+                ->when(isset($input['shipping_company_id']) && count($input['shipping_company_id']) > 0, function (Builder $builder) use ($input) {
+                    $builder->whereHas('shipping_company', function ($q) use ($input) {
+                        $q->whereIn('id', $input['shipping_company_id']);
+                    });
+                })
                 ->when(isset($input['lc_type']) && $input['lc_type'] != '', function (Builder $builder) use ($input) {
                     $builder->whereHas('btb_master', function ($q) use ($input) {
                         $q->where('lc_status', $input['lc_type']);
@@ -1774,6 +1803,7 @@ class ReportBuilderController extends Controller
                     'import_container',
                     'import_child.cm_pi_master_for_buyer',
                     'import_child_manual_pi.cm_pi_master_for_buyer',
+                    'shipping_company'
                 ])
                 ->whereHas('btb_master')
                 ->when($input['delivery_date'] != '', function (Builder $builder) use ($input) {
@@ -1785,6 +1815,11 @@ class ReportBuilderController extends Controller
                             ->orWhere('delivery', '=', null);
                         });
                     }
+                })
+                ->when(isset($input['shipping_company_id']) && count($input['shipping_company_id']) > 0, function (Builder $builder) use ($input) {
+                    $builder->whereHas('shipping_company', function ($q) use ($input) {
+                        $q->whereIn('id', $input['shipping_company_id']);
+                    });
                 })
                 ->when(isset($input['lc_type']) && $input['lc_type'] != '', function (Builder $builder) use ($input) {
                     $builder->whereHas('btb_master', function ($q) use ($input) {
@@ -1867,6 +1902,7 @@ class ReportBuilderController extends Controller
                     'country' => $item->country_id ? get_country_name_by_id($item->country_id) : '',
                     'loading_port' => $item->port_id ? (isset($ports[$item->port_id]) ? $ports[$item->port_id] : "") : '',
                     'epz' => optional($item->epz)->name,
+                    'shipping_company' => optional($item->shipping_company)->ship_company_name,
                     'currency' => get_currency_name_by_id($item->pkg_currency_id),
                     'item' => isset($item->btb_master) && isset($item->btb_master->mr_cat_id) ? $this->item_name($item->btb_master->mr_cat_id) : '',
                     // 'file_no' => isset($item->btb_master) && isset($item->btb_master->file) && isset($item->btb_master->file->file_no) ?$item->btb_master->file->file_no : '',
@@ -1967,7 +2003,8 @@ class ReportBuilderController extends Controller
                 'cbm' => $import_data->cubic_measurement,
                 'weight' => $import_data->weight,
                 'document_dispatch' => $import_data->document_dsp,
-                'delivery_date' => $import_data->delivery
+                'delivery_date' => $import_data->delivery,
+                'shipping_company' => optional($import_data->shipping_company)->ship_company_name,
             ];
             array_push($buyers, $buyer);
         }
@@ -2045,6 +2082,7 @@ class ReportBuilderController extends Controller
                     'loading_port' => $import_data->port_id ? (isset($ports[$import_data->port_id]) ? $ports[$import_data->port_id] : "") : '',
                     'epz' => optional($import_data->epz)->name,
                     'currency' => get_currency_name_by_id($import_data->pkg_currency_id),
+                    'shipping_company' => optional($import_data->shipping_company)->ship_company_name,
                     'item' => isset($import_data->btb_master) && isset($import_data->btb_master->mr_cat_id) ? $this->item_name($import_data->btb_master->mr_cat_id) : '',
                 ];
             }
@@ -2127,6 +2165,7 @@ class ReportBuilderController extends Controller
                     'loading_port' => $import_data->port_id ? (isset($ports[$import_data->port_id]) ? $ports[$import_data->port_id] : "") : '',
                     'epz' => optional($import_data->epz)->name,
                     'currency' => get_currency_name_by_id($import_data->pkg_currency_id),
+                    'shipping_company' => optional($import_data->shipping_company)->ship_company_name,
                     'item' => isset($import_data->btb_master) && isset($import_data->btb_master->mr_cat_id) ? $this->item_name($import_data->btb_master->mr_cat_id) : '',
                 ];
             }
@@ -8921,4 +8960,6 @@ class ReportBuilderController extends Controller
 
         return $data;
     }
+
+
 }

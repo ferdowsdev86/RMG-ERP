@@ -50,6 +50,10 @@ Vue.component('brand-setup', require('./../components/Merch/setup/Brand.vue').de
 Vue.component('buyer_wise_supplier', require('./../components/Merch/setup/BuyerWiseSupplier.vue').default);
 Vue.component('colors', require('./../components/Merch/setup/Colors.vue').default);
 Vue.component('items', require('./../components/Merch/setup/item.vue').default);
+Vue.component('articles', require('./../components/Merch/setup/Article.vue').default);
+
+
+
 
 // tracking
 Vue.component('ord-tracking-create', require('./../components/Merch/tracking/Create.vue').default);

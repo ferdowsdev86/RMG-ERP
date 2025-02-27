@@ -75,7 +75,7 @@
                                                         </template>
 
                                                         <template v-else-if="column.type === 'action'">
-                                                            <div class="btn-group">
+                                                            <div class="btn-group" v-if="row.file_id">
                                                                 <a type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" title="Action" @click.prevent="closeAction">
                                                                     <i class="las la-cog icon-action action-icon-group"></i>
                                                                 </a>
@@ -160,6 +160,17 @@
                                                                             )
                                                                         "><i class="text-warning fa fa-upload bigger-120"></i>
                                                                         <span class="text-black">Loding Advice</span>
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                            <div class="btn-group" v-else>
+                                                                <a type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" title="Action" @click.prevent="closeAction">
+                                                                    <i class="las la-cog icon-action action-icon-group"></i>
+                                                                </a>
+                                                                <div class="dropdown-menu dropdown-button-menu">
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="viewItem(row.id)">
+                                                                        <i class="text-success fa fa-file-text bigger-120"></i>
+                                                                        <span class="text-black">View</span>
                                                                     </a>
                                                                 </div>
                                                             </div>
@@ -951,7 +962,11 @@
                                                                     <th class="text-center" style="width: 100px;">Export Qty</th>
                                                                     <th></th>
                                                                     <th class="text-center" style="width: 100px;">Invoice Qty</th>
+                                                                    <th class="text-center" style="width: 100px;" v-if="fields.id && fields.is_hub">Prev. <br>Transfer Qty</th>
+                                                                    <th class="text-center" style="width: 100px;" v-if="fields.id && fields.is_hub">Transfer Qty</th>
                                                                     <th class="text-center" style="width:65px;">Cartons</th>
+                                                                    <th class="text-center" style="width: 100px;" v-if="fields.id && fields.is_hub">Prev. Transfer<br> Ctn Qty</th>
+                                                                    <th class="text-center" style="width: 100px;" v-if="fields.id && fields.is_hub">Transfer Ctn <br>Qty</th>
                                                                     <th class="text-center" style="width: 105px;">Value $</th>
                                                                     <th class="text-center" style="width: 120px;">Action</th>
                                                                 </tr>
@@ -960,7 +975,10 @@
                                                                 <template v-if="fields.po_list.length > 0">
                                                                     <tr v-for="(po_list,i) in fields.po_list" :key="po_list.rand_code">
                                                                         <td class="text-center" :class="po_list.unit_id ? '' : 'table-danger'">
-                                                                            <input v-if="po_list.id" type="checkbox" v-model="transferPo" :id="`po_no_${po_list.id}`" :value="po_list" />
+                                                                            <template v-if="po_list.id && fields.is_hub">
+                                                                                <input v-if="parseFloat(po_list.invoice_qty) - parseFloat(po_list.prev_transfer_qty||0) > 0" type="checkbox" v-model="transferPo" :id="`po_no_${po_list.id}`" :value="po_list" />
+                                                                            </template>
+
                                                                             {{ po_list.po_no }}
                                                                         </td>
                                                                         <td class="text-center">
@@ -1114,12 +1132,22 @@
                                                                                     ][0]
                                                                                 }}</small>
                                                                         </td>
+                                                                        <td class="text-center" v-if="fields.id && fields.is_hub">{{ po_list.prev_transfer_qty }}</td>
+                                                                        <td class="text-center" v-if="fields.id && fields.is_hub">
+                                                                            <input type="number" :disabled="parseFloat(po_list.invoice_qty) - parseFloat(po_list.prev_transfer_qty||0) > 0 ? false : true" v-model="po_list.transfer_qty" @input="checkTransferableQty(po_list)" :id="`transfer_qty_${i}`" class="form-control text-center">
+
+                                                                        </td>
                                                                         <td class="text-right">
                                                                             <input type="text"
                                                                                 class="form-control text-right" style="width:60px;"
                                                                                 v-model="
                                                                                     po_list.carton_qty
                                                                                 " />
+                                                                        </td>
+                                                                        <td class="text-center" v-if="fields.id && fields.is_hub">{{ po_list.prev_transfer_ctn_qty }}</td>
+                                                                        <td class="text-center" v-if="fields.id && fields.is_hub">
+                                                                            <input type="number" :disabled="parseFloat(po_list.carton_qty) - parseFloat(po_list.prev_transfer_ctn_qty||0) > 0 ? false : true" v-model="po_list.transfer_ctn_qty" @input="checkTransferableCtnQty(po_list)" :id="`transfer_qty_${i}`" class="form-control text-center">
+
                                                                         </td>
                                                                         <td class="text-right">
                                                                             <input type="text"
@@ -1207,7 +1235,7 @@
                                                                     </tr>
                                                                     <template v-if="parseInt(fields.buyer_id) === 44">
                                                                         <tr>
-                                                                            <td :colspan="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12"></td>
+                                                                            <td :colspan="(fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12)+(fields.id && fields.is_hub ? 4 : 0)"></td>
                                                                             <td>
                                                                                 <input type="text"
                                                                                     class="form-control wd100 text-right"
@@ -1218,7 +1246,7 @@
                                                                             <td></td>
                                                                         </tr>
                                                                         <tr>
-                                                                            <td :colspan="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12">DEDUCT {{ fields.pli_discount }} PERCENT FOR P.L.I. ( - )</td>
+                                                                            <td :colspan="(fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12)+(fields.id && fields.is_hub ? 4 : 0)">DEDUCT {{ fields.pli_discount }} PERCENT FOR P.L.I. ( - )</td>
                                                                             <td>
                                                                                 <input type="text"
                                                                                     class="form-control wd100 text-right"
@@ -1229,7 +1257,7 @@
                                                                             <td></td>
                                                                         </tr>
                                                                         <tr>
-                                                                            <td  :colspan="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12">DEDUCT {{ fields.spl_discount }} PERCENT FOR SPECIAL PROGRAM ( - )</td>
+                                                                            <td  :colspan="(fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12)+(fields.id && fields.is_hub ? 4 : 0)">DEDUCT {{ fields.spl_discount }} PERCENT FOR SPECIAL PROGRAM ( - )</td>
                                                                             <td>
                                                                                 <input type="text"
                                                                                     class="form-control wd100 text-right"
@@ -1241,12 +1269,12 @@
                                                                         </tr>
                                                                         <template v-if="parseInt(fields.buyer_id) === 44">
                                                                             <tr>
-                                                                                <td  :colspan="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12">Subtotal</td>
+                                                                                <td  :colspan="(fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12)+(fields.id && fields.is_hub ? 4 : 0)">Subtotal</td>
                                                                                 <td><span class="form-control wd100 text-right">{{ totalInvoiceValue }}</span> </td>
                                                                                 <td></td>
                                                                             </tr>
                                                                             <tr>
-                                                                                <td  :colspan="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12">
+                                                                                <td  :colspan="(fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12)+(fields.id && fields.is_hub ? 4 : 0)">
                                                                                     <p style="display: flex;align-items: center;">
                                                                                         Inland Transport Charge:
                                                                                         <input type="text" class="form-control wd100 text-right ml-2"
@@ -1269,7 +1297,7 @@
 
                                                                     <template v-if="parseInt(fields.buyer_id) === 51">
                                                                         <tr>
-                                                                            <td  :colspan="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12"></td>
+                                                                            <td  :colspan="(fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12)+(fields.id && fields.is_hub ? 4 : 0)"></td>
                                                                             <td>
                                                                                 <input type="text"
                                                                                     class="form-control wd100 text-right"
@@ -1280,7 +1308,7 @@
                                                                             <td></td>
                                                                         </tr>
                                                                         <tr>
-                                                                            <td  :colspan="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12"><b>Less {{fields.inspection_charge}} % Inspection Charge</b></td>
+                                                                            <td  :colspan="(fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12)+(fields.id && fields.is_hub ? 4 : 0)"><b>Less {{fields.inspection_charge}} % Inspection Charge</b></td>
                                                                             <td>
                                                                                 <input type="text"
                                                                                     class="form-control wd100 text-right"
@@ -1293,7 +1321,7 @@
                                                                     </template>
                                                                     <template v-if="![44,51].includes(parseInt(fields.buyer_id))">
                                                                         <tr>
-                                                                            <td  :colspan="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : (parseInt(fields.buyer_id) === 72 ? 13 : 12)"></td>
+                                                                            <td  :colspan="(fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : (parseInt(fields.buyer_id) === 72 ? 13 : 12))+(fields.id && fields.is_hub ? 4 : 0)"></td>
                                                                             <td>
                                                                                 <input type="text"
                                                                                     class="form-control wd100 text-right"
@@ -1304,7 +1332,7 @@
                                                                             <td></td>
                                                                         </tr>
                                                                         <tr>
-                                                                            <td  :colspan="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : (parseInt(fields.buyer_id) === 72 ? 13 : 12)">
+                                                                            <td  :colspan="(fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : (parseInt(fields.buyer_id) === 72 ? 13 : 12))+(fields.id && fields.is_hub ? 4 : 0)">
                                                                                 <div class="form-group">
                                                                                     <input type="text" v-model="fields.discount_remarks" class="form-control" placeholder="Discount Remarks" />
                                                                                 </div>
@@ -1317,7 +1345,7 @@
                                                                             <td></td>
                                                                         </tr>
                                                                         <tr v-if="parseInt(fields.buyer_id) === 171">
-                                                                            <td  :colspan="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12">
+                                                                            <td  :colspan="(fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12)+(fields.id && fields.is_hub ? 4 : 0)">
                                                                                 <div class="form-group">
                                                                                     <input type="text" v-model="fields.prc_remarks" class="form-control" placeholder="Discount Remarks" />
                                                                                 </div>
@@ -1367,7 +1395,15 @@
                                                                                 fields.total_invoice_qty
                                                                             " readonly />
                                                                     </td>
-                                                                    <td></td>
+                                                                    <td class="text-center" v-if="fields.id && fields.is_hub">{{ po_list.reduce((total,{prev_transfer_qty}) => parseFloat(total)+parseFloat(prev_transfer_qty||0),0) }}</td>
+                                                                    <td class="text-center" v-if="fields.id && fields.is_hub">
+                                                                        {{ po_list.reduce((total,{transfer_qty}) => parseFloat(total)+parseFloat(transfer_qty||0),0) }}
+                                                                    </td>
+                                                                    <td class="text-center" > {{ po_list.reduce((total,{carton_qty}) => parseFloat(total)+parseFloat(carton_qty||0),0) }}</td>
+                                                                    <td class="text-center" v-if="fields.id && fields.is_hub">{{ po_list.reduce((total,{prev_transfer_ctn_qty}) => parseFloat(total)+parseFloat(prev_transfer_ctn_qty||0),0) }}</td>
+                                                                    <td class="text-center" v-if="fields.id && fields.is_hub">
+                                                                        {{ po_list.reduce((total,{transfer_ctn_qty}) => parseFloat(total)+parseFloat(transfer_ctn_qty||0),0) }}
+                                                                    </td>
                                                                     <td>
                                                                         <input type="text"
                                                                             class="form-control wd100 text-right"
@@ -1386,7 +1422,7 @@
                             </div>
                             <div class="modal-footer">
                                 <div class="transfer-invoice-toggle" v-if="transferPo.length > 0">
-                                    <input type="checkbox" v-model="transerInvoiceToggle" class="mr-2"> Transfer to Existing Invoice
+                                    <input type="checkbox" v-model="transerInvoiceToggle" class="mr-2"> Transfer to Existing Export Invoice
                                 </div>
                                 <div class="p-0" style="width:180px;" v-if="transerInvoiceToggle">
                                     <div class="form-group has-required has-float-label m-0">
@@ -1408,7 +1444,7 @@
                                 </button>
                                 <button :disabled="invoiceBtnDisable" v-if="transferPo.length > 0" type="button" class="btn btn-success btn-sm text-white pull-left mr-2"
                                     @click="createNewInvoice()">
-                                    <i v-if="invoiceBtnloader" class="fa fa-spinner fa-spin"></i> <i v-else class="las la-file"></i> Create New Invoice
+                                    <i v-if="invoiceBtnloader" class="fa fa-spinner fa-spin"></i> <i v-else class="las la-file"></i> Generate New Export Invoice
                                 </button>
                                 <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
                                     @click="dialog = false">
@@ -2465,6 +2501,7 @@ import statementOfAcceptance from "./StatementOfAcceptance.vue";
 import ovsAllReport from "./OvsAllReport.vue";
 import JCPReportModal from "./JCPReportModal.vue";
 import Create from "../../Bank/ApparelInvoice/Create.vue";
+import moment from "moment-timezone";
 
 
 
@@ -2864,6 +2901,24 @@ export default {
         calculateTransportCost(){
             this.fields.transport_value = (parseFloat(this.fields.transport_charge||0) * Object.values(this.fields.po_list).reduce((total,{invoice_qty}) => parseInt(total) + parseInt(invoice_qty||0),0)).toFixed(2);
             this.calculateTotalValue();
+        },
+        checkTransferableQty(po)
+        {
+            const total_qty = parseFloat(po.invoice_qty||0)-parseFloat(po.prev_transfer_qty||0);
+            if(parseFloat(po.transfer_qty) > parseFloat(total_qty))
+            {
+                $.notify(`You can transfer only ${total_qty}`,'error');
+                po.transfer_qty = total_qty;
+            }
+        },
+        checkTransferableCtnQty(po)
+        {
+            const total_qty = parseFloat(po.carton_qty||0)-parseFloat(po.prev_transfer_ctn_qty||0);
+            if(parseFloat(po.transfer_ctn_qty) > parseFloat(total_qty))
+            {
+                $.notify(`You can transfer only ${total_qty}`,'error');
+                po.transfer_ctn_qty = total_qty;
+            }
         },
         //Start::DataTable
         async getListData(url) {
@@ -3586,7 +3641,7 @@ export default {
                 bank: data.bank_name,
                 buyer_bank: data.buyer_bank_name,
                 country_id: data.country_id,
-                elc_id: data.cm_sales_contract_id,
+                elc_id: data.cm_sales_contract_id || data.elc_id,
                 elc_no: data.elc_no,
                 elc_date: data.elc_date,
                 contract_pi_id: data.contract_pi_id,
@@ -3828,8 +3883,13 @@ export default {
                 axios
                     .get("/commercial/export/export-entry/show/" + id)
                     .then((response) => {
-                        this.viewData = response.data;
-                        this.viewModal = true;
+                        var file_id = response.data.file_id;
+                        //if(file_id){
+                            this.viewData = response.data;
+                            this.viewModal = true;
+                        //} else {
+                            //alert('Under construction');
+                        //}
                     });
             } catch (e) {
                 console.log(e);
@@ -3928,41 +3988,52 @@ export default {
             {
                 return;
             }
-            if(confirm("Are you sure to create new invoice for selected PO"))
+            if(confirm("Are you sure to create new export invoice for selected PO"))
             {
-                let newInvoiceData = JSON.parse(JSON.stringify(this.fields));
-                newInvoiceData.po_list = this.transferPo;
-                newInvoiceData.total_invoice_value = Object.values(this.transferPo).reduce((total,{value}) => parseFloat(total)+parseFloat(value||0),0);
-                newInvoiceData.invoice_value = newInvoiceData.total_invoice_value;
-                newInvoiceData.total_discount_amount = 0;
-                newInvoiceData.pli_discount_amount = 0;
-                newInvoiceData.spl_discount_amount = 0;
-                newInvoiceData.inspection_charge = 0;
-                newInvoiceData.pli_discount = 0;
-                newInvoiceData.spl_discount = 0;
-                newInvoiceData.transport_charge = 0;
-                newInvoiceData.transport_value = 0;
-                newInvoiceData.hub_new_invoice = 'yes';
-                this.invoiceBtnDisable = this.invoiceBtnloader = true;
-                await axios
-                    .post(
-                        `/commercial/export/export-entry/store`,newInvoiceData
-                    )
-                    .then((response) => {
-                        this.invoiceBtnDisable = this.invoiceBtnloader = false;
-                        $.notify(response.data.message,response.data.type);
-                        if(response.data.type === 'success')
-                        {
-                            this.fields.po_list = this.fields.po_list.filter(po =>
-                                !this.transferPo.some(tpo => tpo.id === po.id)
-                            );
-                            this.transferPo = [];
-                            this.calculateTotalValue();
-                            this.invoice_no = response.data.invoice_no;
-                            this.invoiceModal = true;
-                            this.getListData();
-                        }
-                    });
+                const hasError = this.transferPo.some(po => {
+                    if (parseFloat(po.transfer_qty) <= 0) {
+                        $.notify(`${po.po_no} transfer quantity is required`, 'error');
+                        return true; // Stops further iterations
+                    }
+                    return false; // Continue checking
+                });
+                if (!hasError)
+                {
+                    let newInvoiceData = JSON.parse(JSON.stringify(this.fields));
+                    newInvoiceData.po_list = this.transferPo;
+                    newInvoiceData.total_invoice_value = Object.values(this.transferPo).reduce((total,{value}) => parseFloat(total)+parseFloat(value||0),0);
+                    newInvoiceData.invoice_value = newInvoiceData.total_invoice_value;
+                    newInvoiceData.total_discount_amount = 0;
+                    newInvoiceData.pli_discount_amount = 0;
+                    newInvoiceData.spl_discount_amount = 0;
+                    newInvoiceData.inspection_charge = 0;
+                    newInvoiceData.pli_discount = 0;
+                    newInvoiceData.spl_discount = 0;
+                    newInvoiceData.transport_charge = 0;
+                    newInvoiceData.transport_value = 0;
+                    newInvoiceData.hub_new_invoice = 'yes';
+                    newInvoiceData.exp_no = '';
+                    newInvoiceData.exp_date = '';
+                    newInvoiceData.invoice_date = moment().format('YYYY-MM-DD');
+                    this.invoiceBtnDisable = this.invoiceBtnloader = true;
+                    await axios
+                        .post(
+                            `/commercial/export/export-entry/store`,newInvoiceData
+                        )
+                        .then((response) => {
+                            this.invoiceBtnDisable = this.invoiceBtnloader = false;
+                            $.notify(response.data.message,response.data.type);
+                            if(response.data.type === 'success')
+                            {
+                                this.transferPo = [];
+                                this.invoice_no = response.data.invoice_no;
+                                this.options.request.search = response.data.invoice_no;
+                                this.invoiceModal = true;
+                                this.dialog = false;
+                                this.getListData();
+                            }
+                        });
+                }
 
             }
         },
@@ -3988,11 +4059,9 @@ export default {
                         $.notify(response.data.message,response.data.status);
                         if(response.data.status === 'success')
                         {
-                            this.fields.po_list = this.fields.po_list.filter(po =>
-                                !this.transferPo.some(tpo => tpo.id === po.id)
-                            );
                             this.transferPo = [];
-                            this.calculateTotalValue();
+                            this.transerInvoiceToggle = false;
+                            this.dialog = false;
                             this.getListData();
                         }
                     });

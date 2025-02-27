@@ -255,7 +255,7 @@
                                                         </template>
                                                         <template v-else-if="column.key === 'sent_by'">
                                                             <span
-                                                                v-html="`${row.subject.author.name}<br>(${row.subject.author.associate_id})<br>${ dateFormat(row.subject.bill_of_date) }`"></span>
+                                                                v-html="`${row.subject.author?.name}<br>(${row.subject.author?.associate_id})<br>${ dateFormat(row.subject.bill_of_date) }`"></span>
                                                         </template>
                                                         <template v-else-if="column.key === 'supplier'">
                                                                 <template v-if="row.subject.supplier_id">
@@ -536,7 +536,7 @@
                                                 <th>Total</th>
                                             </tr>
                                         </thead>
-                                        <tbody>                                            
+                                        <tbody>
                                             <tr v-for="(wbis, wbik) in sampleCourierData" :key="wbik">
                                                 <td class="text-center">{{ wbik+1 }}</td>
                                                 <td>{{ wbis.shipper }}</td>

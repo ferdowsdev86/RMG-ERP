@@ -550,6 +550,24 @@
                             </div>
                             <!-- End :: PO Number Input Box -->
 
+                            <!-- Start :: PO Number Input Box -->
+                            <div
+                                class="form-group has-float-label select-search-group"
+                                v-if="achievementSection"
+                            >
+                                <input
+                                    type="achievement"
+                                    id="achievement"
+                                    v-model="fields.achievement"
+                                    placeholder="Enter achievement(%)"
+                                    required="required"
+                                    autocomplete="off"
+                                    class="achievement form-control"
+                                />
+                                <label for="achievement">Achievement(>= (90)) </label>
+                            </div>
+                            <!-- End :: PO Number Input Box -->
+
                             <div v-if="fields.report_type === 'cutting_to_ship'">
                                 Category
                                 <div class="form-inline mb-3">
@@ -564,7 +582,7 @@
                                 </div>
                             </div>
 
-                            <div class="month_section" v-if="monthSection">
+                            <div class="month_section" v-if="monthSection ">
                                 <div class="form-inline mb-3 mt-10">
                                     <div class="custom-control custom-radio custom-control-inline" v-if="
                                             fields.report_type !=
@@ -617,12 +635,11 @@
                                             fields.report_type !=
                                                 'order_po_details' &&
                                             fields.report_type !=
-                                                'pi_details' &&
-                                            fields.report_type !=
                                                 'pi_cad_review' &&
                                             fields.report_type != 'cutting_to_ship' &&  fields.report_type !== 'production'
                                         "
                                     >
+
                                         <input
                                             type="radio"
                                             id="form-range"
@@ -673,8 +690,10 @@
                                     />
                                     <label for="month">Month</label>
                                 </div>
+                                <!-- {{ 'pi_details' }} -->
+                               
                                 <div v-else-if="fields.date_type === 'range'">
-                                    <div v-if="fields.report_type === 'shipment_schedule' || fields.report_type === 'cutting_to_ship' || fields.report_type === 'order_consumption_monitoring'">
+                                    <div v-if="fields.report_type === 'shipment_schedule' ||  fields.report_type === 'cutting_to_ship' || fields.report_type === 'order_consumption_monitoring'">
                                         <div class="form-inline mb-3">
 
 
@@ -760,9 +779,9 @@
                                 <label for="year">Year</label>
                             </div>
                             <!-- End :: Year Input Box -->
-
                             <!-- Start :: Ex Factory Date Input Box -->
                             <div class="row" v-if="exFactoryDateSection">
+
                                 <div class="col">
                                     <div class="form-group has-float-label select-search-group mb-1" v-if="exFactoryDateSection">
                                         <input type="date"
@@ -898,11 +917,12 @@
                                     fields.report_type !== 'bom_monitoring_detail_report' &&
                                     fields.report_type !== 'raw_material_monitoring' &&
                                     fields.report_type !== 'cutting_to_ship' &&
-                                    fields.report_type !== 'sales_turnover'
+                                    fields.report_type !== 'sales_turnover' &&
+                                    fields.report_type !== 'style_reconciliation'
                                 "
                             >
                                 <hr class="mt-2" />
-                                <v-expansion-panels>
+                                <v-expansion-panels  >
                                     <v-expansion-panel>
                                         <v-expansion-panel-header
                                             >Available
@@ -1005,6 +1025,7 @@ export default {
             productionDateSection: false,
             columnSection: true,
             poSection: false,
+            achievementSection: false,
             unitCatFlag: false,
             showAttributes: {
                 unit: { show: false },
@@ -1044,6 +1065,7 @@ export default {
                 order_no: "",
                 file_no:"",
                 po_no: "",
+                achievement:90,
                 date_type: "",
                 tna_type: "",
                 tna_buyer: "",
@@ -1115,6 +1137,7 @@ export default {
                 { key: "Order To Ship Monitoring", value: "order_to_ship" },
                 { key: "Sales Turnover", value: "sales_turnover" },
                 { key: "Raw Material Monitoring", value: "raw_material_monitoring" },
+                { key: "Style Reconciliation", value: "style_reconciliation" },
             ],
         };
     },
@@ -1551,7 +1574,7 @@ export default {
                 }else{
                     $.notify(msg, "error");
                 }
-            } else {
+            }else {
                 this.reportShow = true;
                 this.$router.push({
                     name: "filterReport",
@@ -1577,6 +1600,7 @@ export default {
             this.exFactoryDateSection = false;
             this.productionDateSection = false;
             this.poSection = false;
+            this.achievementSection = false;
             this.unitCatFlag = false;
             this.multipleOrderSection = false;
 
@@ -2039,7 +2063,8 @@ export default {
                 this.styleSection = true;
                 this.orderSection = true;
                 this.monthSection = true;
-                this.exFactoryDateSection = true;
+                // this.exFactoryDateSection = true;
+                this.fields.date_type ='range';
                 this.styles = styles;
                 this.orders = orders;
                 this.fields.columns = [
@@ -2052,6 +2077,7 @@ export default {
                     { sl: 7, name: "stl_no" },
                     { sl: 8, name: "order_code" },
                     { sl: 9, name: "item_category" },
+                    { sl: 10, name: "sub_category" },
                     { sl: 10, name: "item_name" },
                     { sl: 11, name: "pi_qty" },
                     { sl: 12, name: "pi_value" },
@@ -2230,6 +2256,16 @@ export default {
                 this.prodTypeSection = true;
                 this.columnSection = false;
 
+            }else if(this.fields.report_type === "style_reconciliation"){
+                this.styleSection = true;
+                // this.monthSection = true;
+                this.orderSection = true;
+                this.poSection = true;
+                this.fields.date_type = 'range';
+                this.monthSection = true;
+                this.achievementSection = true;
+                this.availableColumn = [];
+                this.achievement = 90;
             }
             if (this.fields.report_type !== "shipment_schedule" && this.fields.report_type !== 'order_consumption_monitoring') {
                 this.availableColumn = this.fields.columns;

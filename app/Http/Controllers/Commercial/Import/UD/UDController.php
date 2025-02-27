@@ -152,7 +152,7 @@ class UDController extends Controller
 
     /**
      * Generate and response as doc formate of Main UD Forwarding
-     * 
+     *
      * @param \App\Models\Commercial\UdMaster $udMaster
      * @return mixed|\Symfony\Component\HttpFoundation\StreamedResponse
      */
@@ -197,7 +197,7 @@ class UDController extends Controller
         );
 
         (int)$udMaster->file->hr_unit == 1 ;
-        
+
         $licenseNo = '';
 
         switch((int)$udMaster->file->hr_unit) {
@@ -295,7 +295,7 @@ class UDController extends Controller
 
     /**
      * Generate and response UD Amendment Certificate in Doc format
-     * 
+     *
      * @param \App\Models\Commercial\UdMaster $udMaster
      * @return mixed|\Symfony\Component\HttpFoundation\StreamedResponse
      */
@@ -404,7 +404,7 @@ class UDController extends Controller
             if ($request->wants == 'stream') {
                 return $this->_mainUDFrowarding($udMaster);
             }
-            
+
             return response()->json($udMaster, 200);
         }
 
@@ -447,7 +447,7 @@ class UDController extends Controller
             if ($request->wants == 'stream') {
                 return $this->_udAmendmentCertificate($udMaster);
             }
-            
+
             return response()->json($udMaster, 200);
         }
     }
@@ -813,10 +813,12 @@ class UDController extends Controller
 
         $data['type'] = 'error';
         try {
-            $data['btbMaster'] = BTBMaster::join('mr_supplier as s','btb_master.mr_supplier_id','s.sup_id')
-            ->where('btb_master.file_id', $file_id)
-            ->select('btb_master.id','btb_master.lc_number','s.sup_name')
+            $data['btbMaster'] = DB::table('mbmcomm.btb_master as btb')
+            ->join('mr_supplier as s','btb.mr_supplier_id','s.sup_id')
+            ->where('btb.file_id', $file_id)
+            ->select('btb.id','btb.lc_number','s.sup_name')
             ->get()->toArray();
+
             $data['invoiceNo'] = DB::table('mbmcomm.import_foc as ifc')
             ->leftJoin('mr_foc as mfc','ifc.mr_foc_id','mfc.id')
             ->leftJoin('mr_supplier as sup', 'ifc.supplier_sup_id', 'sup.sup_id')

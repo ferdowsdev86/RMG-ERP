@@ -40,7 +40,7 @@ class FarbricWeightRecordController extends Controller
             $from_date = $to_date = "";
             $challan_no = $request->has('challan_no') && !empty($request->challan_no) ? $request->challan_no : '';
             $lot_no = $request->has('lot_no') && !empty($request->lot_no) ? $request->lot_no : '';
-           
+
             if($request->has('from_date') && $request->has('to_date'))
             {
                 if(!empty($request->from_date) && !empty($request->to_date))
@@ -49,7 +49,7 @@ class FarbricWeightRecordController extends Controller
                     $to_date = $request->to_date;
                 }
             }
-            
+
             DB::enableQueryLog();
             $query = DB::table('mbm_store_inventory.st_inspection_fabric as f')
                         ->leftJoin('mbm_store_inventory.st_inspection_master as m','f.inspection_id','m.id')
@@ -67,7 +67,7 @@ class FarbricWeightRecordController extends Controller
                         DB::raw("CASE WHEN f.inspection_status = '1' THEN 'Done' ELSE '' END AS inspection_status_label"),
                         // DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE '' END AS result_label"),
                         // DB::raw("CASE WHEN f.result = '1' THEN 'bg-success'  WHEN f.result = '0' THEN 'bg-danger' ELSE '' END AS result_bg"),
-                        'f.inspection_status','f.sup_roll_no','f.total_point','f.avg_point','g.challan_no',DB::raw('DATE_FORMAT(f.inspection_date,"%d-%b-%Y") AS inspection_date'), 
+                        'f.inspection_status','f.sup_roll_no','f.total_point','f.avg_point','g.challan_no',DB::raw('DATE_FORMAT(f.inspection_date,"%d-%b-%Y") AS inspection_date'),
                         DB::raw("CASE WHEN r.is_passed = '1' THEN 'Pass' WHEN r.is_passed = '0' THEN 'Fail' ELSE 'Pending' END AS result"),
                         DB::raw("CASE WHEN r.is_passed = '1' THEN 'bg-success'  WHEN r.is_passed = '0' THEN 'bg-danger' ELSE '' END AS result_bg")
                         )
@@ -79,15 +79,15 @@ class FarbricWeightRecordController extends Controller
             {
                 $limit = $query->count();
             }
-            
+
             $query = $query->paginate($limit);
-            
+
             return FabricRollResource::collection($query);
         }catch (\Throwable $th) {
-            $data['message'] = $th->getMessage();     
+            $data['message'] = $th->getMessage();
             return response()->json($data);
         }
-        
+
     }
 
     public function inspection_data($challanNo = false)
@@ -110,7 +110,7 @@ class FarbricWeightRecordController extends Controller
         // if (strlen(request()->clr_id) == 0) {
         //     throw new UserDisplayableException("Color information required.");
         // }
-        
+
         $data['type'] = 'error';
         try {
             $inspection_fabrics = DB::table('mbm_store_inventory.st_inspection_fabric as f')
@@ -136,7 +136,7 @@ class FarbricWeightRecordController extends Controller
                                     )
                                     ->where('g.challan_no',$challanNo)
                                     ->when(strlen(request()->clr_id) > 0, function($q) {
-                                        $q->where('f.clr_id', request()->clr_id); 
+                                        $q->where('f.clr_id', request()->clr_id);
                                     })
                                     ->where('f.inspection_status', 1)
                                     ->first();
@@ -160,10 +160,10 @@ class FarbricWeightRecordController extends Controller
                                 ->where('inspection_id', $inspection_fabrics->inspection_id)
                                 ->where('inspection_status', 1)
                                 ->when(strlen(request()->clr_id) > 0, function($q) {
-                                    $q->where('clr_id', request()->clr_id); 
+                                    $q->where('clr_id', request()->clr_id);
                                 })
                                 ->get();
-                                
+
             if($inspection_fabrics) {
                 $inspection_fabrics->rollDatalist = $rollDatalist;
                 $data['inspection_fabrics'] = $inspection_fabrics;
@@ -225,7 +225,7 @@ class FarbricWeightRecordController extends Controller
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();
-            
+
             $data['message'] = $th->getMessage();
         }
 

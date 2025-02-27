@@ -147,15 +147,13 @@
                                                     <template v-else-if="column.key === 'department'">
                                                         {{ row.department.hr_department_name }}
                                                     </template>
-                                                    
-                                                    <!-- <template v-else-if="column.key === 'cost_center'">
-                                                        [{{ row.costcenter.code }}] {{ row.costcenter.name }}
-                                                    </template> -->
                                                     <template v-else-if="column.key === 'bill_type'">
-                                                        {{ row.bill.bill_type + (row.tr_bill_type !== null ? ' ('+row.tr_bill_type?.name+')' : '') }}
+                                                        {{ row.bill.bill_type }}
+                                                        {{ row.tr_bill_type !== null ? ' ('+row.tr_bill_type?.name+')' : '' }}
+                                                        {{ row.ss_bill_type !== null ? ' ('+row.ss_bill_type?.name+')' : '' }}
                                                     </template>
                                                     <template v-else-if="column.key === 'invoice_no'">
-                                                        {{ row.invoice_no }}
+                                                        <a class="text-primary" @click="viewbillReceive(row)">{{ row.invoice_no }}</a>
                                                     </template>
                                                     <template v-else-if="column.key === 'amount'">
                                                         <span style="float: left;">{{row.currency.currency_symbol}}</span>
@@ -164,21 +162,6 @@
                                                     <template v-else-if="column.key === 'supplier'">
                                                         {{ row.supplier ? row.supplier.name : '' }}
                                                         <span v-if="row.vehicle_no"><br>({{ row.vehicle_no.vehicle_no }})</span>
-                                                        <!-- <template v-if="row.supplier_id">
-                                                            <span v-if="(row.supplier.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ row.supplier?.ship_company_name }}</span>
-                                                        </template> -->
-                                                        <!-- { "id": 104, "ship_company_name": "FREIGHT OPTIONS LIMITED", "short_name": "FOL", "created_by": "273", "created_at": "2023-10-07T09:04:34.000000Z", "updated_at": "2024-01-02T18:38:00.000000Z", "status": "1", "updated_by": null, "license_no": null, "payable_account_id": "181", "address": null } -->
-                                                        <!-- <template v-if="row.supplier_id">
-                                                            <span v-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-Merch-Supplier'">{{ row.supplier?.sup_name }}</span>
-                                                            <span v-else-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrSupplier'">{{ row.supplier?.name  }}</span>
-                                                            <span v-else-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrVehicle'">{{ row.supplier?.vehicle_no  }}</span>
-                                                            <span v-else-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ row.supplier?.ship_company_name }}</span>
-                                                            <span v-else-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ExportForwarder'">{{ row.supplier?.name }}</span>
-                                                            <span v-else-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ row.supplier?.company_name }}</span>
-                                                            <span v-else-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-CnfAgent'">{{ row.supplier?.agent_name }}</span>
-                                                            <span v-else-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-PmsModels-Suppliers'">{{ row.supplier?.name }}</span>
-                                                            <span v-else>{{ row.supplier_name }}</span>
-                                                        </template> -->
                                                     </template>
                                                     <template v-else>
                                                         {{ row[column.key] }}
@@ -262,6 +245,47 @@
                 </template>
             </div>
         </div>
+
+        <!-- Start :: View Dialog Modal -->
+        <div id="splTrack-modal" v-if="viewDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
+            <div role="document" class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title text-primary">{{ viewData.invoice_no }} - Bill Details</h4>
+                    </div>
+                    <form id="sampleModal">
+                        <div class="modal-body" style="padding: 0px 15px;">
+                            <div class="container">
+                                <table class="table table-bordered table-sm mt-2">
+                                    <tbody>
+                                        <tr>
+                                            <td><b>Bill Submitted By</b></td>
+                                            <td>{{ viewData.submitted_by.name }}</td>
+                                            <td><b>Remarks:</b></td>
+                                            <td>{{ viewData.remarks }}</td>
+                                        </tr>
+                                        <tr v-if="viewData.bill_receive_file.length > 0">
+                                            <td colspan="4">
+                                                <b>Files : </b>
+                                                <li v-for="(file,i) in viewData.bill_receive_file" :key="i">
+                                                    <a :href="file.file_path" class="link-success" target="_blank">{{file.file_name}}</a>
+                                                    <br />
+                                                </li>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="modal-footer text-right">
+                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm" @click="viewDialog=false">Close</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- End :: Add  View Dialog Modal -->
+
     </div>
 </template>
 
@@ -278,6 +302,8 @@ export default {
             btnDisable: false,
             modalLoader: true,
             url: window.location.origin,
+            viewData: {},
+            viewDialog: false,
             defaultOrder: "",
             checkPerPage: "",
             oldRowIndex: "",
@@ -571,6 +597,12 @@ export default {
         },
     },
     methods: {
+        viewbillReceive(data){
+            this.viewData = {...data,billData:{}};
+            console.log(data);
+            console.log(this.viewData);
+            this.viewDialog = true;
+        },
         async saveData(){
             if(this.btnDisable){
                 return;

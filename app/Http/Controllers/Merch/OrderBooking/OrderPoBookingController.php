@@ -890,8 +890,7 @@ class OrderPoBookingController extends Controller
     {
         $data = $this->bookingReportData($booking_id);
         $view_type = $request["view_type"];
-
-
+        
         $booking_info = $data["booking_info"];
         // $booking_items_id = $booking_info->mr_cat_item_id;
        // $booking_order_id = $booking_info->order_id;
@@ -1583,6 +1582,7 @@ class OrderPoBookingController extends Controller
                     "mpo.vendor_code",
                     "mpo.po_delivery_country as country_id",
                     "mpo.remarks as pc_nine",
+                    "mbd.stock_booking_qty",
                     "mbd.carton_type_id"
                 );
         }

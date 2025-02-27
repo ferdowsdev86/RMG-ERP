@@ -168,6 +168,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::get('get-order-liability', 'OrderController@ordLiability');
     Route::post('orders-modify-update', 'OrderController@modifyUpdate');
     Route::post('order-ref-include', 'OrderController@ordRefInc');
+    Route::post('order-ref-allocation', 'OrderController@ordRefAllocate');
     Route::get('orders/unlock-order/{order_id}', 'OrderController@unlockOrder');
     Route::get('orders_new', 'OrderController@indexNew');
     Route::get('orders/costingView/{id}/{view_type}', 'OrderController@costingView');
@@ -504,7 +505,12 @@ Route::group(['prefix' => 'merch/setup', 'namespace' => 'Merch\Setup'], function
     Route::post('colorupdate', 'MaterialController@colorUpdate');
 
     //article
-    Route::get('article/{sup_id}', 'ArticleController@articleForm');
+    Route::get('article-old', 'ArticleController@articleOld');
+    Route::get('article-datas', 'ArticleController@articleData'); ///New Vue file converts
+    Route::post('article-store-new', 'ArticleController@articleStoreNew');  ///New Vue file converts
+    Route::get('article-index','ArticleController@articleIndex');
+
+    Route::get('article/{sup_id}', 'ArticleController@articleOld');
     Route::get('article', 'ArticleController@articleForm');
     Route::post('article_store', 'ArticleController@articleStore');
     Route::post('ajax_save_article', 'ArticleController@articleAjaxStore');
@@ -629,6 +635,7 @@ Route::group(['prefix' => 'merch/setup', 'namespace' => 'Merch\Setup'], function
     Route::get('get_supplier_by_id', 'ThreadTexConsumptionController@get_supplier_by_id');
 
     Route::get('thread_tex_consumption_get', 'ThreadTexConsumptionController@get_data');
+    Route::post('thread_tex_consumption_remarks', 'ThreadTexConsumptionController@storeRemarks');
 
     //Country
     Route::resource('country', 'CountryController');
@@ -928,6 +935,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
 
     // item-wise-stock-check
     Route::get('item-wise-stock-check', 'OrderBookingController@getStock');
+    Route::get('buyer-article-wise-stock', 'OrderBookingController@getArtStock');
 });
 
 /*
@@ -1069,6 +1077,8 @@ Route::get('merch/reports/builder/capacity_utilization_order_po_details_report_d
 Route::get('merch/reports/builder/bom_monitoring_booking_data/{order_id}/{bm_cost_bk_id}', 'Merch\Reports\ReportBuilderController@bom_monitoring_booking_data');
 Route::get('merch/reports/builder/order-bom-details/{order_id}', 'Merch\Reports\ReportBuilderController@orderBomDetailReport');
 Route::post('merch/reports/builder/order-item-details', 'Merch\Reports\ReportBuilderController@orderItemDetailReport');
+Route::get('merch/reports/builder/style-reconciliation', 'Merch\Reports\ReportBuilderController@styleReconciliation');
+
 //Query
 Route::group(['prefix' => 'merch/query/', 'namespace' => 'Merch\Query'], function () {
 

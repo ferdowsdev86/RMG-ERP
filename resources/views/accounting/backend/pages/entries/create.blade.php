@@ -78,6 +78,7 @@ tr td{
                     @csrf
                     <input type="hidden" name="random_code" id="random_code" value="{{ auth()->user()->id . '-'. date('ymdHis') . '-'. rand(1000, 9999) . '-'. uniqid() }}">
                     <input type="hidden" name="unit_id" value="{{ $unit->hr_unit_id }}">
+                    <input type="hidden" name="journal_type" value="{{ request()->get('type') }}">
                     @if(request()->get('type') == "payment")
                         <div class="row pr-3">
                             <div class="col-md-2">
@@ -558,7 +559,7 @@ tr td{
         var trade_receivable_local = [931];
         var trade_payable_local = [181, 182, 225, 226, 584, 585, 586];//trade payable local, trade payable project, account payable, Advance payment to Suppliers-Project
         var ofc_fct_rent_coa = [584, 224];
-        var vids = [244,328,329,330,349,354,362,363,364,382,383,384,390,418,439,444,449,459,486,494,498,990];
+        var vids = [244,328,329,330,349,354,362,363,364,382,383,384,390,418,439,444,449,459,486,494,498,927,990];
         var req_f = [354,444];
         var employee_coa = [229, 946];
         var sub_contract_suppliers_coa = [933]; //Advance Against Subcontract

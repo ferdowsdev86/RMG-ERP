@@ -170,26 +170,52 @@ export default {
                     orderable: true,
                     textAlign: 'left',
                 },
-                
                 {
-                    title: "Action",
-                    type: "action",
-                    key: "actions",
-                    isVisible: true,
-                    orderable: false,
-                    componentName: "action-button",
-                    textAlign: 'center',
-                    actions: [
-                        { 
-                            label: "Edit",
-                            icon: "fa-edit",
-                            url: row => `/merch/foc-tracking-data-lists/${row.id}/edit`,
-                            disabled: row => !this.bom_generate
-                        },
+                        title: "Action",
+                        type: "action",
+                        key: "actions",
+                        isVisible: true,
+                        isFilter: false,
+                        orderable: false,
+                        textAlign: 'center',
+                        render: row => '<button type="button" class="action-btn dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Action"><i class="las la-cog action-icon-group"></i></button>',
+                        icon: row => 'ace-icon fa fa-pencil bigger-120',
+                        actions: [
+
+                                // {
+                                //     label: "View",
+                                //     icon: "fa-eye",
+                                //     action: this.view,
+                                //     disabled: row => !this.views
+                                // },
+                                {
+                                    label: "Edit",
+                                    icon: "fa-edit",
+                                    action: this.edit,
+                                    disabled: row => this.edits
+                                },
+                            ],
+                    },
+                
+                // {
+                //     title: "Action",
+                //     type: "action",
+                //     key: "actions",
+                //     isVisible: true,
+                //     orderable: false,
+                //     componentName: "action-button",
+                //     textAlign: 'center',
+                //     actions: [
+                //         { 
+                //             label: "Edit",
+                //             icon: "fa-edit",
+                //             url: row => `/merch/foc-tracking/${row.id}/edit`,
+                //             disabled: row => !this.bom_generate
+                //         },
                         
                         
-                    ],
-                },
+                //     ],
+                // },
 
             ],
            
@@ -218,7 +244,7 @@ export default {
     },
     methods: {
         edit(item) {
-            if (item.status) {
+            if (!item.status) {
                 $.notify("Already Foc Created on the commercial end!", "error");
             } else if (item.tt_approval_status == '1') {
                 $.notify("Already Management Approved!", "error");

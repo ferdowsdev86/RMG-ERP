@@ -130,6 +130,7 @@
                         this.process = [
                             {'flag':true, 'name': 'Initial', 'status':'info', 'value':1, 'message':'Processing'},
                             {'flag':false, 'name': 'Remove if already generate Bill', 'status':'warning', 'value':2, 'message':'Processing'},
+                            {'flag':false, 'name': 'Generate Bill - 07:00:00', 'status':'warning', 'value':3, 'time':'07:00:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 08:00:00', 'status':'warning', 'value':3, 'time':'08:00:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 09:00:00', 'status':'warning', 'value':3, 'time':'09:00:00', 'message':'Processing'},
                         ];

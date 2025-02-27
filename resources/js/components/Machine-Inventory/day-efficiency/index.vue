@@ -108,18 +108,19 @@
                                 <th scope="col" class="t_head" :colspan="Number((availableColumn.find(({ name }) => name === 'MO')).isVisible) + Number((availableColumn.find(({ name }) => name === 'HP')).isVisible) + Number((availableColumn.find(({ name }) => name === 'IM')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Total Manpower')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan Vs Present MP')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Day Working Hour')).isVisible)" v-if="(availableColumn.find(({ name }) => name === 'MO')).isVisible||(availableColumn.find(({ name }) => name === 'HP')).isVisible||(availableColumn.find(({ name }) => name === 'IM')).isVisible||(availableColumn.find(({ name }) => name === 'Total Manpower')).isVisible||(availableColumn.find(({ name }) => name === 'Plan Vs Present MP')).isVisible||(availableColumn.find(({ name }) => name === 'Day Working Hour')).isVisible">
                                     Total Worker Present
                                 </th>
-                                <th scope="col" class="t_head" 
+                                <th scope="col" class="t_head"
                                 :colspan="
-                                Number((availableColumn.find(({ name }) => name === 'Input Qty (Pcs)')).isVisible) 
+                                Number((availableColumn.find(({ name }) => name === 'Input Qty (Pcs)')).isVisible)
                                 + Number((availableColumn.find(({ name }) => name === 'Total Output Qty (Pcs)')).isVisible)
                                 + Number((availableColumn.find(({ name }) => name === 'WIP')).isVisible)
                                 + Number((availableColumn.find(({ name }) => name === 'Sewing Start Date')).isVisible)
                                 + Number((availableColumn.find(({ name }) => name === 'Running Days')).isVisible)
                                 + Number((availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible)
+                                + Number((availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible)
                                 + Number((availableColumn.find(({ name }) => name === 'Day SAH')).isVisible)
                                 + Number((availableColumn.find(({ name }) => name === 'Efficiency %')).isVisible)
                                 + Number((availableColumn.find(({ name }) => name === 'Avg. Efficiency %')).isVisible)
-                                " 
+                                "
                                     v-if="
                                         (availableColumn.find(({ name }) => name === 'Input Qty (Pcs)')).isVisible
                                         ||(availableColumn.find(({ name }) => name === 'Total Output Qty (Pcs)')).isVisible
@@ -127,15 +128,16 @@
                                         ||(availableColumn.find(({ name }) => name === 'Sewing Start Date')).isVisible
                                         ||(availableColumn.find(({ name }) => name === 'Running Days')).isVisible
                                         ||(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible
+                                        ||(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible
                                         ||(availableColumn.find(({ name }) => name === 'Day SAH')).isVisible
                                         ||(availableColumn.find(({ name }) => name === 'Efficiency %')).isVisible
                                         ||(availableColumn.find(({ name }) => name === 'Avg. Efficiency %')).isVisible
                                         ">
                                     Productivity & Efficiency
                                 </th>
-                                <th scope="col" class="t_head" 
+                                <th scope="col" class="t_head"
                                 :colspan="
-                                Number((availableColumn.find(({ name }) => name === 'CPM ($)')).isVisible) 
+                                Number((availableColumn.find(({ name }) => name === 'CPM ($)')).isVisible)
                                 + Number((availableColumn.find(({ name }) => name === 'Line Cost as per CPM')).isVisible)
                                 + Number((availableColumn.find(({ name }) => name === 'Line Earn as per CM')).isVisible)
                                 + Number((availableColumn.find(({ name }) => name === 'Profit/Loss')).isVisible)
@@ -179,7 +181,8 @@
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible">WIP</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Sewing Start Date')).isVisible">Sewing Start Date</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Running Days')).isVisible">Running Days</th>
-                                <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible">Day Man Hour</th>
+                                <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible">Man Hours Per(PO)</th>
+                                <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible">Total Day Man Hour</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Day SAH')).isVisible">Day SAH</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Efficiency %')).isVisible">Efficiency %</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Avg. Efficiency %')).isVisible">Line Efficiency %</th>
@@ -195,7 +198,7 @@
                                 <td colspan="36">No Data Found!</td>
                             </tr>
                             <template v-else>
-                                
+
                                 <template v-for="(line_data, line_index) in input_field.data">
                                     <template v-for="(order_data, order_index) in line_data">
                                         <template v-for="(item, po_index) in order_data">
@@ -270,13 +273,14 @@
                                                 </td>
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Sewing Start Date')).isVisible">{{ item.sewing_start_date }}</td>
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Running Days')).isVisible">{{ item.running_days }}</td>
+                                                <td class="t_body"  v-if="(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible">{{ item.single_item_man_hrs }}</td>
                                                 <td class="t_body" :rowspan="total_line_span_count(line_data)" v-if="(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible">{{ item.total_man_hrs }}</td>
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Day SAH')).isVisible">
                                                     {{
-                                                        parseFloat(((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) 
-                                                        ? 0 
-                                                        : parseFloat(item.out_d_p_prod_qty)) * (item.production_smv == null || isNaN(item.production_smv) 
-                                                            ? 0 
+                                                        parseFloat(((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty)
+                                                        ? 0
+                                                        : parseFloat(item.out_d_p_prod_qty)) * (item.production_smv == null || isNaN(item.production_smv)
+                                                            ? 0
                                                             : parseFloat(item.production_smv))) / 60).toFixed(2)
                                                     }}
                                                 </td>
@@ -372,18 +376,18 @@
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Input Qty (Pcs)')).isVisible">{{ numberFormat(item.in_d_p_prod_qty, 0, '.', ',') }}</td>
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Total Output Qty (Pcs)')).isVisible">{{ numberFormat(item.out_d_p_prod_qty, 0, '.', ',') }}</td>
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible">
-                                                    
+
                                                     {{ numberFormat(item.wip, 0, '.', ',') }}
                                                 </td>
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Sewing Start Date')).isVisible">{{ item.sewing_start_date }}</td>
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Running Days')).isVisible">{{ item.running_days }}</td>
-                                                <!-- <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible">{{ item.total_man_hrs }}</td> -->
+                                                <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible">{{ item.single_item_man_hrs }}</td>
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Day SAH')).isVisible">
                                                     {{
-                                                        parseFloat(((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) 
-                                                        ? 0 
-                                                        : parseFloat(item.out_d_p_prod_qty)) * (item.production_smv == null || isNaN(item.production_smv) 
-                                                            ? 0 
+                                                        parseFloat(((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty)
+                                                        ? 0
+                                                        : parseFloat(item.out_d_p_prod_qty)) * (item.production_smv == null || isNaN(item.production_smv)
+                                                            ? 0
                                                             : parseFloat(item.production_smv))) / 60).toFixed(2)
                                                     }}
                                                 </td>
@@ -416,7 +420,7 @@
                                                                 parseFloat(item.cm))) - parseFloat(item.line_cost_as_per_cpm)), 2, '.', ',')
                                                     }}
                                                 </td>
-                                                
+
                                                 <td class="t_body" @click="remarks_modal(item)" style="color: #0db5c8; cursor: pointer; background: #e2f4f8;" v-if="(availableColumn.find(({ name }) => name === 'Remarks')).isVisible">{{
                                                     item.remarks }}</td>
                                             </tr>
@@ -448,6 +452,7 @@
                                     <td v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible" v-text="totalWip(input_field.data)"></td>
                                     <td colspan="2"></td>
                                     <td v-if="(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible" v-text="totalDayManHour(input_field.data)"></td>
+                                    <td v-if="(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible" v-text="totalDayManHour(input_field.data)"></td>
                                     <td v-if="(availableColumn.find(({ name }) => name === 'Day SAH')).isVisible" v-text="totalDaySah(input_field.data)"></td>
                                     <td v-text="unitEfficiency(input_field.data)" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="Calculate based on only defined man hours row greater than 0"></td>
                                     <td v-text="unitAvgEfficiency(input_field.data)"></td>
@@ -457,7 +462,7 @@
                                     <td v-if="(availableColumn.find(({ name }) => name === 'Profit/Loss')).isVisible" v-text="totalProfitLoss(input_field.data)"></td>
                                 </tr>
                             </template>
-                            
+
                         </tbody>
                     </table>
                 </div>
@@ -747,7 +752,7 @@ export default {
 
         excelDownload() {
             this.isDownload = true;
-            setTimeout(function() { 
+            setTimeout(function() {
                 var myBlob =  new Blob( [$("#printArea").html()] , {type:'application/vnd.ms-excel'});
                 var url = window.URL.createObjectURL(myBlob);
                 var a = document.createElement("a");
@@ -756,7 +761,7 @@ export default {
                 a.download = "Day-efficiency-report.xls";
                 a.click();
             }, 200);
-            
+
             setTimeout(function() { window.URL.revokeObjectURL(url); }, 300);
 
             let self = this;
@@ -775,7 +780,7 @@ export default {
                             totals[a.hr_line_id] = parseFloat(a.number_worker);
                         }
                     })
-                    
+
                 })
             });
 
@@ -794,7 +799,7 @@ export default {
         //     data.map(a => {
         //         total += a[0] != undefined && a[0][0] != undefined ? parseInt(a[0][0].plan_target) : 0;
         //     });
-            
+
         //     if (isNumberFormat) {
         //         return this.numberFormat(total, 0, '.', ',');
         //     }
@@ -812,7 +817,7 @@ export default {
                             totals[a.hr_line_id] = parseFloat(a.plan_target);
                         }
                     })
-                    
+
                 })
             });
 
@@ -831,7 +836,7 @@ export default {
         //     data.map(a => {
         //         total += a[0] != undefined && a[0][0] != undefined ? parseInt(a[0][0].number_worker) * parseInt(a[0][0].hour) : 0;
         //     });
-            
+
         //     if (isNumberFormat) {
         //         return this.numberFormat(total, 0, '.', ',');
         //     }
@@ -848,7 +853,7 @@ export default {
                             totals[a.hr_line_id] = parseFloat(a.number_worker) * parseFloat(a.hour);
                         }
                     })
-                    
+
                 })
             });
 
@@ -877,12 +882,12 @@ export default {
             });
             // planSah = planSah.map(plan => {
             //     plan.sah = (parseFloat(plan.stl_smv) * parseFloat(plan.plan_target)) / 60;
-                
+
             //     return plan;
             // })
 
             let total = planSah.reduce((accumulator, currentValue) => { return accumulator + parseFloat(currentValue.sah); }, 0)
-            
+
             if (isNumberFormat) {
                 return this.numberFormat(total, 2, '.', ',');
             }
@@ -934,7 +939,7 @@ export default {
                             totalSewingSMV += parseFloat(a.production_smv);
                         }
                     })
-                    
+
                 })
             });
 
@@ -957,7 +962,7 @@ export default {
                             totalStlSMV += parseFloat(a.stl_smv);
                         }
                     })
-                    
+
                 })
             });
 
@@ -980,7 +985,7 @@ export default {
                             hours[a.hr_line_id] = parseFloat(a.hour);
                         }
                     })
-                    
+
                 })
             });
 
@@ -1017,7 +1022,7 @@ export default {
                             cms += parseFloat(a.cm);
                         }
                     })
-                    
+
                 })
             });
 
@@ -1038,7 +1043,7 @@ export default {
                             mos[a.hr_line_id] = parseFloat(a.mo);
                         }
                     })
-                    
+
                 })
             });
 
@@ -1063,7 +1068,7 @@ export default {
                             helpers[a.hr_line_id] = parseFloat(a.helper);
                         }
                     })
-                    
+
                 })
             });
 
@@ -1088,7 +1093,7 @@ export default {
                             ironMans[a.hr_line_id] = parseFloat(a.iron_man);
                         }
                     })
-                    
+
                 })
             });
 
@@ -1113,14 +1118,14 @@ export default {
                             manPowers[a.hr_line_id] = a.total_man_power;
                         }
                     });
-                    
+
                 });
             });
 
             var res = manPowers.reduce((accumulator, currentValue) => {
                 return accumulator + currentValue
             }, 0);
-            
+
             if (isNumberFormat) {
                 return this.numberFormat(res, 0, '.', ',')
             }
@@ -1142,7 +1147,7 @@ export default {
                             totalManPower += parseFloat(a.total_man_power);
                         }
                     });
-                    
+
                 });
             });
 
@@ -1165,7 +1170,7 @@ export default {
                             // count++;
                         }
                     });
-                    
+
                 });
             });
 
@@ -1199,6 +1204,8 @@ export default {
 
             return unitEfficiency;
         },
+
+
 
         unitAvgEfficiency(data, isNumberFormat = true) {
             // console.log(data)
@@ -1263,6 +1270,7 @@ export default {
                 });
             });
 
+
             var res = total.reduce((accumulator, currentValue) => {
                 return accumulator + currentValue
             }, 0);
@@ -1273,13 +1281,48 @@ export default {
 
             return res;
         },
+
+        // totalPOManHour: function (data) {
+        //     console.log(data);
+            // return data.reduce((i, val) => {
+            //     return i + parseInt(val.single_item_man_hrs);
+            // }, 0);
+        // },
+
+        // totalPOManHour(data, isNumberFormat = true) {
+        //     let total = 0;
+        //     data.map(a => {
+        //         a.map(b => {
+        //             b.map(c => {
+        //                 total =  data.reduce((i, c) => {
+        //                     return i + parseInt(c.single_item_man_hrs);
+        //                 }, 0);
+        //                 // if (parseInt(c.po_id) != 406) {
+        //                 // console.log(c);
+        //                     // total[c.po_id] = parseFloat(c.single_item_man_hrs);
+        //                 // }
+        //             });
+        //         });
+        //     });
+
+
+            // var res = total.reduce((accumulator, currentValue) => {
+            //     return accumulator + currentValue
+            // }, 0);
+
+            // if (isNumberFormat) {
+            //     return this.numberFormat(res, 2, '.', ',');
+            // }
+
+        //     return total;
+        // },
         totalDaySah(data, isNumberFormat = true, forEfficiency = false) {
             let daySah = [];
             data.map(a => {
                 a.map(b => {
                     b.map(c => {
                         if (parseInt(c.hr_line_id) != 406) {
-                            
+
                             if (c.out_d_p_prod_qty != null && parseInt(c.out_d_p_prod_qty) > 0) {
                                 if (!forEfficiency) {
                                     daySah.push({
@@ -1533,18 +1576,18 @@ export default {
         },
         calculateEfficiency(item, isNumberFormat = true)
         {
-            let sah = parseFloat(((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) 
-                        ? 0 
-                        : parseFloat(item.out_d_p_prod_qty)) * (item.production_smv == null || isNaN(item.production_smv) 
-                            ? 0 
+            let sah = parseFloat(((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty)
+                        ? 0
+                        : parseFloat(item.out_d_p_prod_qty)) * (item.production_smv == null || isNaN(item.production_smv)
+                            ? 0
                             : parseFloat(item.production_smv))) / 60)
 
             let efficiency = !isNaN(parseFloat(item.total_man_hrs)) && parseFloat(item.total_man_hrs) > 0 ? sah / parseFloat(item.total_man_hrs) * 100 : 0;
-            
+
             if (isNumberFormat) {
                 return parseFloat(this.numberFormat(efficiency, 2, '.', ','));
             }
-            
+
             return efficiency;
         },
         avgEfficiency(line_data, isNumberFormat = true)

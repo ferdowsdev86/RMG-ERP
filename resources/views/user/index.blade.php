@@ -96,8 +96,8 @@
                         @foreach($display_log as $log)
                         <li>
                            <div class="timeline-dots"></div>
-                           <h6 class="float-left mb-1">{{$log->msg??''}}</h6>
-                           <small class="float-right mt-1">{{date('d F, Y',strtotime($log->created_at))}}</small>
+                           <h6 class="float-left mb-1" style="word-break: break-all;">{{$log->msg??''}}</h6>
+                           <small class="float-right mt-1">{{date('d F, Y H:i:s',strtotime($log->created_at))}}</small>
                         </li>
                         @endforeach
                     @else
@@ -467,6 +467,42 @@
                                                       </a>
                                                     </div>
                                                     <div class="col-sm-25  ml-4 mr-0">
+                                                      <a href="{{ url('/cutting-reconciliation-report') }}">
+                                                        <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                          <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
+                                                            <i class="las la-file-invoice"></i>
+                                                          </div>
+                                                            <div class="feature-icon-small">
+                                                                <h5>Cutting Reconciliation Report</h5>
+                                                            </div>
+                                                        </div>
+                                                      </a>
+                                                    </div>
+                                                    <div class="col-sm-25  ml-4 mr-0">
+                                                        <a href="{{ url('/po-size-breakdown-reconciliation-report') }}">
+                                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                            <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
+                                                              <i class="las la-file-invoice"></i>
+                                                            </div>
+                                                              <div class="feature-icon-small">
+                                                                  <h5>PO Size Breakdown Reconciliation Report</h5>
+                                                              </div>
+                                                          </div>
+                                                        </a>
+                                                      </div>
+                                                      <div class="col-sm-25  ml-4 mr-0">
+                                                        <a href="{{ url('/import-export-weight-report') }}">
+                                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                            <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
+                                                              <i class="las la-weight-hanging"></i>
+                                                            </div>
+                                                              <div class="feature-icon-small">
+                                                                  <h5>Import & Export Weight Report</h5>
+                                                              </div>
+                                                          </div>
+                                                        </a>
+                                                      </div>
+                                                    <div class="col-sm-25  ml-4 mr-0">
                                                       <a href="{{ url('hr/payroll/increment-approval') }}">
                                                         <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                                                             <div class="feature-i-small iq-bg-danger d-block mauto custom-menu-item-mobile">
@@ -493,12 +529,12 @@
                                                     <div class="col-sm-25 ml-4 mr-0">
                                                         <a href="{{ url('commercial/management-reports/builder') }}">
                                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                                            <div class="feature-i-small iq-bg-primary d-block mauto custom-menu-item-mobile">
-                                                                <i class="las la-file-invoice-dollar"></i>
-                                                            </div>
-                                                            <div class="feature-icon-small">
-                                                                <h5>Commercial Management Report</h5>
-                                                            </div>
+                                                                <div class="feature-i-small iq-bg-primary d-block mauto custom-menu-item-mobile">
+                                                                    <i class="las la-file-invoice-dollar"></i>
+                                                                </div>
+                                                                <div class="feature-icon-small">
+                                                                    <h5>Commercial Management Report</h5>
+                                                                </div>
                                                             </div>
                                                         </a>
                                                     </div>
@@ -789,8 +825,8 @@
                                                 <i class="las la-sitemap"></i>
                                               </div>
                                               <div class="feature-icon">
-                                                  <h5>Journal Monitoring</h5>
-                                                  <p>Report</p>
+                                                  <h5>Journal Report</h5>
+                                                  <p>Monitoring</p>
                                               </div>
                                           </div>
                                         </a>
@@ -1182,8 +1218,43 @@
                        </div>
                       </div>
                       @endif
-                    @endif
 
+                    @endif
+                    @if($user->canany(['Store Management Report', 'Order Allocation Dashboard']))
+                      <div class="col-lg-12">
+                       <div class="iq-card m-0">
+                          <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
+                             <div class="iq-header-title">
+                                <h4 class="card-title text-primary border-left-heading">Store Shortcut Link </h4>
+                             </div>
+                          </div>
+                          <div class="iq-card-body p-0">
+                            <div class="hr-section">
+                              <section id="features">
+                                <div class="container-fluid p-0 text-center">
+                                    <div class="row">
+                                        @if($user->can('Order Allocation Dashboard'))
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('store_inventory/order-allocation-dashboard') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-danger d-block mauto">
+                                                <i class="lab la-first-order"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Order Allocation Dashboard</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        @endif
+                                    </div>
+                                  </div>
+                              </section>
+                            </div>
+                          </div>
+                       </div>
+                      </div>
+                    @endif
 
                     @if($user->canany(['Sewing WIP Report','Cutting Production Report', 'Fabric Dashboard','Daily Production List', 'Wash Production Report', 'Finishing Production Report','Production Management Report']))
                       <div class="col-lg-12">
@@ -1221,6 +1292,48 @@
                                                 </div>
                                                   <div class="feature-icon-small">
                                                       <h5>Fabric Dashboard</h5>
+                                                  </div>
+                                              </div>
+                                            </a>
+                                          </div>
+                                          @endif
+                                          @if($user->can('Cutting Reconciliation Report'))
+                                          <div class="col-sm-25  ml-4 mr-0">
+                                            <a href="{{ url('/cutting-reconciliation-report') }}">
+                                              <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
+                                                  <i class="las la-file-invoice"></i>
+                                                </div>
+                                                  <div class="feature-icon-small">
+                                                      <h5>Cutting Reconciliation Report</h5>
+                                                  </div>
+                                              </div>
+                                            </a>
+                                          </div>
+                                          @endif
+                                          @if($user->can('Po Size Breakdown Reconciliation Report'))
+                                          <div class="col-sm-25  ml-4 mr-0">
+                                            <a href="{{ url('/po-size-breakdown-reconciliation-report') }}">
+                                              <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
+                                                  <i class="las la-file-invoice"></i>
+                                                </div>
+                                                  <div class="feature-icon-small">
+                                                      <h5>PO Size Breakdown Reconciliation Report</h5>
+                                                  </div>
+                                              </div>
+                                            </a>
+                                          </div>
+                                          @endif
+                                          @if($user->can('Import & Export Weight Report'))
+                                          <div class="col-sm-25  ml-4 mr-0">
+                                            <a href="{{ url('/import-export-weight-report') }}">
+                                              <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
+                                                  <i class="las la-weight-hanging"></i>
+                                                </div>
+                                                  <div class="feature-icon-small">
+                                                      <h5>Import & Export Weight Report</h5>
                                                   </div>
                                               </div>
                                             </a>

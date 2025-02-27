@@ -477,7 +477,7 @@ class BillAuditController extends Controller
                     'Invoice Date' => $row->subject->bill_of_date,
                     'Currency' => optional($row->subject->currencyData)->currency_name,
                     'Amount' => (float) $row->subject->amount,
-                    'Submitted By' => $row->subject->author->name,
+                    'Submitted By' => optional($row->subject->author)->name,
                     'Department' => $row->subject->department->hr_department_name,
                     'Status' => $row->status == 1 ? 'Approved' : ($row->status == 2 ? 'Rejected' : 'Pending'),
                     'Approved By' => $row->creator->name,
@@ -742,7 +742,6 @@ class BillAuditController extends Controller
                                                 $entry_cq = Entry::where('subject_id', $billReceive->id)->where('subject_type', 'Bill Payable');
                                                 if(!$entry_cq->exists() && !in_array($billReceive->bill_receive_type, $not_payable_bill_types)){
                                                     $journal = $this->billTrackingService->payable_create_journal($billReceive);
-                                                    //dd($journal);
                                                     if($journal['status'] == false)
                                                     {
                                                         $data['type'] = 'error';
@@ -752,7 +751,6 @@ class BillAuditController extends Controller
                                                     }
                                                 }
                                             }
-
                                         }
                                     }
                                 }
@@ -760,7 +758,6 @@ class BillAuditController extends Controller
 
                             Cache::forget('typewise_approval_count');
                         }
-
                     }
                 } else {
                     $billReceive->status = BillReceive::STATUS_AUDIT_REJECTED;

@@ -99,12 +99,14 @@ class ProformaInvoiceController extends Controller
                 "a.c_n_b_comment",
                 "a.ship_mode",
                 "a.lc_amend_path",
+                "a.audit_status",
                 "mbm.mr_booking_id as booking_no",
                 "a.tt_foc_type",
                 "a.tt_approval_status",
                 "a.tt_payment_type",
                 "a.booking_master_id",
                 "a.created_by",
+                DB::raw("DATE_FORMAT(a.created_at, '%d %b, %Y %h:%i %p') as created_at"),
                 DB::raw("DATE_FORMAT(a.created_at, '%Y-%m-%d') as created_date")
             )->leftJoin("mr_booking_masters as mbm", "a.booking_master_id", "mbm.id")
             ->leftJoin("cm_sales_contract as csc", "a.contract_id", "csc.id")
@@ -243,6 +245,7 @@ class ProformaInvoiceController extends Controller
             $shipmode = collect(ship_mode_by_id())->pluck('shipping_mode_name', 'id');
             $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
             $suppliers = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
+
             $users = DB::table('users')->pluck('name','id');
             if($request->export == 'excel'){
                 $import_child_info = DB::table("mbmcomm.import_child as i")->select('cm_pi_master_id')->get()->keyBy('cm_pi_master_id');
@@ -361,6 +364,8 @@ class ProformaInvoiceController extends Controller
             ->whereIn('cm_pi_master_id', $cm_pi_master_ids)
             ->get();
 
+        $cm_pi_details = DB::table('cm_pi_details')->select('mr_cat_item_mcat_id','pi_id')->whereIn('pi_id', $cm_pi_master_ids)->get()->keyBy('pi_id')->all();
+
         $tt_approval = DB::table('mr_common_approval as mca')
             ->select('cpm.id', 'mca.approval_name', DB::raw('GROUP_CONCAT(u.name SEPARATOR ", ") as user_names'))
             ->join('cm_pi_master as cpm', 'mca.subject_id', '=', 'cpm.id')
@@ -372,9 +377,11 @@ class ProformaInvoiceController extends Controller
             ->where('mca.approval_name', 'pi_tt_payment')
             ->groupBy('cpm.id')
             ->pluck('user_names', 'cpm.id');
-        $results->getCollection()->transform(function ($q) use ($import_child_info, $tt_approval) {
+
+        $results->getCollection()->transform(function ($q) use ($import_child_info, $tt_approval, $cm_pi_details) {
             $q->consignment = $import_child_info[$q->id] ?? [];
             $q->tt_approval = $tt_approval[$q->id] ?? '';
+            $q->mr_cat_item_mcat_id = $cm_pi_details[$q->id]->mr_cat_item_mcat_id ?? '';
             return $q;
         });
         return new QueryBuilderBaseDataTableCollection($results);

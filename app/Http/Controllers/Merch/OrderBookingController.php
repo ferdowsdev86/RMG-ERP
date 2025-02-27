@@ -2,19 +2,21 @@
 
 namespace App\Http\Controllers\Merch;
 
-use App\Models\Merch\MrBookingSizeDetail;
-use DB;
-use Illuminate\Http\Request;
-use App\Models\Merch\MrBooking;
 use App\Http\Controllers\Controller;
+use App\Models\Merch\MrBooking;
 use App\Models\Merch\MrBookingDetail;
 use App\Models\Merch\MrBookingMaster;
+use App\Models\Merch\MrBookingSizeDetail;
 use App\Models\Merch\MrSupplierShade;
 use App\Models\Merch\TexCount;
-use App\Models\StoreInventory\StockBooking;
-use App\Services\Merch\BookingPiService;
-use App\Repository\Merch\BookingPiRepository;
+use App\Models\StoreInventory\StInventory;
 use App\Models\StoreInventory\StStocks;
+use App\Models\StoreInventory\StockBooking;
+use App\Repository\Merch\BookingPiRepository;
+use App\Services\Merch\BookingPiService;
+use Illuminate\Support\Str;
+use DB,TableActivityLog;
+use Illuminate\Http\Request;
 
 class OrderBookingController extends Controller
 {
@@ -733,7 +735,8 @@ class OrderBookingController extends Controller
                         $tex_type = $b->thread_brand == "D-CORE" ? 'D-CORE' : 'Thread';
                         $getTexCount = DB::table('mr_tex_count')
                             ->select('id', 'supplier_id','b_id', 'tex_name', 'length', 'price', DB::raw("'' as brand"),
-                                DB::raw("'' as unit_consumption"), DB::raw("'0' as req_qty"), DB::raw("'0' as booking_qty"),
+                                DB::raw("'' as unit_consumption"), DB::raw("'0' as req_qty"),
+                                 DB::raw("'0' as booking_qty"),DB::raw("'0' as booking_req_qty"),
                                 DB::raw("'0' as booking_price"), DB::raw("'' as price_difference"), DB::raw("'0' as total_value"),DB::raw("null as stock_data"),
                                 DB::raw("'0' as stock_qty"),DB::raw("'0' as stock_booking_qty"))
                             ->where('tex_type', $tex_type)
@@ -972,6 +975,7 @@ class OrderBookingController extends Controller
                                                         $t->stock_data = $booking_tex ? (!empty($booking_tex->stock_data) ? json_decode($booking_tex->stock_data) : []) : [];
                                                         // $t->order_code = $booking_tex ? $booking_tex->order_code : null;
 
+                                                        $t->booking_req_qty = $booking_tex ? ($booking_tex->req_qty ?? $t->req_qty) : $t->req_qty;
                                                         $t->stock_qty = 0;
                                                         $t->stock_booking_qty = $booking_tex ? $booking_tex->stock_booking_qty : 0;
                                                         $total_price += $t->booking_price;
@@ -1157,6 +1161,7 @@ class OrderBookingController extends Controller
                                                             $t->total_value = number_format(($t->req_qty ? $t->req_qty : 0) * $t->price, 4, '.', '');
                                                             $t->stock_data = $booking_tex ? (!empty($booking_tex->stock_data) ? json_decode($booking_tex->stock_data) : []) : [];
                                                             // $t->order_code = $booking_tex ? $booking_tex->order_code : null;
+                                                            $t->booking_req_qty = $booking_tex ? ($booking_tex->req_qty ?? $t->req_qty) : $t->req_qty;
                                                             $t->stock_qty = 0;
                                                             $t->stock_booking_qty = $booking_tex ? $booking_tex->stock_booking_qty : 0;
                                                             $total_price += $t->booking_price;
@@ -1663,6 +1668,7 @@ class OrderBookingController extends Controller
 
             // $bookItems = $this->selectedOrdItemBook($request);
             $getBookItems = $this->selectedOrdItemBookOperation($request);
+            // dd($getBookItems);
             if($getBookItems['clr_addt_name_missing'] == true)
             {
                 $data['type'] = 'error';
@@ -1967,7 +1973,8 @@ class OrderBookingController extends Controller
                 return collect($q)->sum('value');
             });
             // liability qty
-            $mainFabOrderIds = collect($itemDetails)->whereIn('item_sub_category_name', ['Main Fabric', ['Shell Fabric']])->pluck('order_id')->unique();
+            $mainFabOrderIds = collect($itemDetails)->whereIn('item_sub_category_name', ['Main Fabric', 'Shell Fabric'])->pluck('order_id')->unique();
+
             $ordLiabilityQty = [];
             if(count($mainFabOrderIds) > 0){
                 $ordLiabilityQty = DB::table('mr_order_ref_liability')
@@ -1975,6 +1982,48 @@ class OrderBookingController extends Controller
                     ->whereIn('order_id', $mainFabOrderIds)
                     ->groupBy('order_id')
                     ->pluck('liability_qty', 'order_id');
+            }
+            // article wise stock
+            $mainFabArtIds = collect($itemDetails)->whereIn('item_sub_category_name', ['Main Fabric', 'Shell Fabric'])->pluck('mr_article_id')->unique()->filter();
+            $ordStockQty = [];
+            if(count($mainFabArtIds) > 0){
+                $units = DB::table('hr_unit')->pluck('hr_unit_short_name', 'hr_unit_id');
+                $ordStockQty = DB::table('mbm_store_inventory.st_stocks as s')
+                    ->select('s.unit_id', 'o.order_code', 's.order_id', 's.item_id', 's.stock', 's.clr_id', 's.art_id', 'i.roll', 'i.remaining_qty as qty', 's.id as stock_id', DB::raw("CONCAT_WS('-', s.unit_id,s.order_id,s.item_id,s.clr_id,s.art_id) as item_key"), DB::raw("CONCAT_WS('-', s.clr_id,s.art_id) as clr_art"))
+                    ->leftJoin('mr_order_entry as o', 's.order_id', '=', 'o.order_id')
+                    ->join('mbm_store_inventory.st_inventory as i', function($join) {
+                        $join->on('s.unit_id', '=', 'i.unit_id')
+                             ->on('s.order_id', '=', 'i.order_id')
+                             ->on('s.clr_id', '=', 'i.clr_id')
+                             ->on('s.art_id', '=', 'i.art_id')
+                             ->where('i.roll_stage', 2)
+                             ->where('i.remaining_qty', '>', 0);
+                    })
+                    ->where('o.mr_buyer_b_id', $request->buyer_id)
+                    ->whereIn('s.art_id', $mainFabArtIds)
+                    ->where('s.stock', '>', 0)
+                    ->where('s.item_type', 1)
+                    ->get();
+                $ordStockQty = collect($ordStockQty)->groupBy('clr_art', true)
+                    ->map(function($q)use($units, $getColor, $article, $item){
+                        return collect($q)->groupBy('stock_id', true)
+                            ->map(function($i)use($units, $getColor, $article, $item){
+                                $obj = collect($i)->first();
+                                $artClr = (object)[];
+                                $artClr->stock_id = $obj->stock_id;
+                                $artClr->unit_name = $units[$obj->unit_id]??null;
+                                $artClr->order_code = $obj->order_code;
+                                $artClr->clr_name = ($getColor[$obj->clr_id]->clr_name??null).'-'.($getColor[$obj->clr_id]->clr_addt_name??null);
+                                $artClr->article_name = $article[$obj->art_id]->art_name??null;
+                                $artClr->total_yds = collect($i)->sum('qty')??0;
+                                $artClr->checked = false;
+                                $artClr->qty_yds = 0;
+                                $artClr->rolls = collect($i)->map(function($r){
+                                    return collect($r)->only(['roll', 'qty', 'checked'])->merge(['checked'=>false]);
+                                });
+                                return $artClr;
+                            });
+                    });
             }
 
             $getItemNames = collect($itemDetails)->pluck('item_name')->unique()->toArray();
@@ -2094,7 +2143,7 @@ class OrderBookingController extends Controller
             // });
 
             $data = collect($itemDetails)->groupBy('id', true)
-                ->map(function ($s,$skey) use ($previous_value, $ordLiabilityQty,$purchaseOrder, $poSizes, $getSize, $getColor, $size_measurements, $booking_supplier_id, $booking_buyer_id,
+                ->map(function ($s,$skey) use ($previous_value, $ordLiabilityQty, $ordStockQty,$purchaseOrder, $poSizes, $getSize, $getColor, $size_measurements, $booking_supplier_id, $booking_buyer_id,
                 $bookCategory, $styleColor, $byrItems, $common_shades_library, $additional_shades_library, $color_shades_texes, $color_shades, $getBooking,
                 $libraryType,$request,&$clr_addt_name_missing,&$clr_addt_name_missing_order) {
                     $b = (object)[];
@@ -2146,7 +2195,7 @@ class OrderBookingController extends Controller
                     unset($b->item_group);
                     // $b->details = $s;
 
-                    $b->orderDetails = collect($s)->map(function ($bd) use ($previous_value, $ordLiabilityQty, $poSizes, $purchaseOrder, $getSize, $getColor, $getTexCount, $size_measurements, $b, $booking_supplier_id,
+                    $b->orderDetails = collect($s)->map(function ($bd) use ($previous_value, $ordLiabilityQty, $ordStockQty, $poSizes, $purchaseOrder, $getSize, $getColor, $getTexCount, $size_measurements, $b, $booking_supplier_id,
                     $booking_buyer_id, $bookCategory, $styleColor, $byrItems, $common_shades_library, $additional_shades_library, $color_shades_texes, $color_shades,
                     $getBooking,$libraryType,$request,&$clr_addt_name_missing,&$clr_addt_name_missing_order) {
 
@@ -2302,10 +2351,11 @@ class OrderBookingController extends Controller
                             } else {
                                 $orderPo = collect($orderPo)->groupBy('color_name', true);
                             }
-                            $bd_data->orderPo = collect($orderPo)->map(function ($cn, $ck) use ($bd, $getTexCount, $booking_supplier_id, $bd_data, $poSizeData, $size_measurements, $b, $byrItems,
+                            $bd_data->orderPo = collect($orderPo)->map(function ($cn, $ck) use ($bd, $ordStockQty, $getTexCount, $booking_supplier_id, $bd_data, $poSizeData, $size_measurements, $b, $byrItems,
                                 $getColor, $booking_buyer_id, $common_shades_library, $additional_shades_library, $color_shades_texes, $color_shades,
                                  $mr_costing_booking,$libraryType,$request,&$clr_addt_name_missing,&$clr_addt_name_missing_order) {
                                 $cs = (object)[];
+                                $cs->adjustment_stock = null;
                                 $cns = array_values($cn->toArray());
                                 $cs->po_delivery_country_name = $cns[0]->po_delivery_country_name;
                                 $cs->po_delivery_country_id = $cns[0]->po_delivery_country;
@@ -2335,7 +2385,12 @@ class OrderBookingController extends Controller
                                 if ($bd->depends_on == 2 || $bd->depends_on == 6) {
                                     $cs->req_qty = collect($bd_data->poSize)->sum('req_qty');
                                 }
-
+                                if(in_array($bd->item_sub_category_name, ['Main Fabric', 'Shell Fabric'])){
+                                    // dd($ordStockQty, $cs->clr_id); // 5024, 5008
+                                    $cs->adjustment_stock = $ordStockQty[$cs->clr_id.'-'.$cs->mr_article_id]??null;
+                                    // $cs->adjustment_stock = $ordStockQty['5024-'.$cs->mr_article_id]??null;
+                                }
+                                $cs->adjustment_qty = 0;
                                 // $cs->req_qty = round($cs->qty * $bd->unit_consumption);
                                 $cs->req_value = number_format((float)$cs->req_qty * $bd->precost_unit_price, 2, '.', '');
                                 $cs->booking_qty = $cs->req_qty;
@@ -2747,9 +2802,6 @@ class OrderBookingController extends Controller
                                 }
                                 return $cs;
                             })->sortBy('size_name')->values();
-
-
-                            // dd($bd_data);
 
                             if(in_array($bd->depends_on, [2,6]) && count($bd_data->poSize) > 0){
                                 $bd_data->total_garments = collect($bd_data->poSize)->sum('qty');
@@ -3621,6 +3673,7 @@ class OrderBookingController extends Controller
             $total_booking_require_qty = 0.00;
             $total_booking_qty = 0.00;
             $total_booking_value = 0.00;
+            $rollLists = [];
             foreach ($request->data as $bookData) {
                 foreach ($bookData['orderDetails'] as $details) {
                     if(isset($details['orderBom']['item_sub_category_name']) && in_array($details['orderBom']['item_sub_category_name'], ['Main Fabric', 'Shell Fabric']) && (int)$details['orderBom']['liability_qty'] > 0){
@@ -3635,14 +3688,35 @@ class OrderBookingController extends Controller
                             return $result;
                         }
                     }
+                    $adjustData = collect($details['orderPo'])->where('adjustment_qty', '>', 0);
+                    if(count($adjustData) > 0){
+                        foreach ($adjustData as $key => $adj) {
+                            $rollColumn = array_column($adj['adjustment_stock'], 'rolls');
+                            $rolls = collect($rollColumn)->flatten(1)->where('checked', true)->where('qty', '>',0);
+                            $rollNos = collect($rolls)->pluck('roll')->toArray();
+                            if(count(array_intersect($rollLists, $rollNos)) > 0){
+                                $result['message'] = 'Rolls '.implode(',', array_intersect($rollLists, $rollNos)).' Already Use another order/color, please remove/change roll adjust order-'.$bookData['order_code'].' color-'.$adj['color_name'];
+                                return $result;
+                            }
+                            $rollLists = collect($rollLists)->merge($rollNos);
+                        }
+                    }
                     $total_booking_require_qty += $details['orderBom']['total_booking_require_qty'] ?? 0;
                     $total_booking_qty += $details['orderBom']['booking_qty'] ?? 0;
                     $total_booking_value += $details['orderBom']['total_booking_value'] ?? 0;
                 }
             }
+            
             if (isset($request->cal_summary['value'])) {
                 $total_booking_qty = $request->cal_summary['qty'];
                 $total_booking_value = $request->cal_summary['value'];
+            }
+            if(count($rollLists) > 0){
+                // INITIAL INVENTORY
+                $initialInventoryInfos = DB::table('mbm_store_inventory.st_inventory as i')
+                    ->select('i.*')
+                    ->whereIn('i.roll', $rollLists)
+                    ->get()->keyBy('id');
             }
 
             $bookingID = $randOrder . date('ymd') . $request->booking_supplier_id;
@@ -3691,6 +3765,7 @@ class OrderBookingController extends Controller
             $bookingRefId = null;
             $refDate = null;
             $poids = [];
+            $stock_booking = [];
             foreach ($request->data as $bookingdetails) {
                 $item_description = $bookingdetails['item_description'];
                 foreach ($bookingdetails['orderDetails'] as $bookItemdetails) {
@@ -3836,9 +3911,22 @@ class OrderBookingController extends Controller
                         if ($bookingdetail['depends_on'] == '1') {
                             foreach ($bookItemdetails['orderPo'] as $key => $po) {
                                 $poids[] = $po['po_id'];
+                                $stock_data = [];
+                                if(($po['adjustment_qty']??0) > 0){
+                                    foreach ($po['adjustment_stock'] as $adjustOrd) {
+                                        $stock_data[] = [
+                                            'id' => $adjustOrd['stock_id'],
+                                            'stock' => $adjustOrd['total_yds'],
+                                            'order_code' => $adjustOrd['order_code'],
+                                            'booking_qty' => $adjustOrd['qty_yds'],
+                                            'roll_info' => collect($adjustOrd['rolls'])->where('checked', true)->all()
+                                        ];
+                                    }                           
+                                }
                                 $reqQty = $po['booking_max_qty']??$po['req_qty'];
-                                DB::table('mr_booking_details')
-                                    ->insert([
+                                $reqQtyBook = $reqQty-($po['adjustment_qty']??0);
+                                $detailsId = DB::table('mr_booking_details')
+                                    ->insertGetId([
                                         'booking_id' => $id,
                                         'po_id' => $po['po_id'],
                                         'crl_id' => $po['clr_id'],
@@ -3846,12 +3934,34 @@ class OrderBookingController extends Controller
                                         'unit_consumption' => $po['booking_consumption'],
                                         'req_qty' => $reqQty,
                                         'qty' => $po['booking_qty'],
-                                        'remaining_qty' => $reqQty - $po['booking_qty'],
+                                        'stock_booking_qty' => ($po['adjustment_qty']??0),
+                                        'stock_data' => json_encode($stock_data),
+                                        'remaining_qty' => $reqQtyBook - $po['booking_qty'],
                                         'garment_qty' => $po['qty'],
                                         'price' => $po['booking_unit_price'],
-                                        'booking_status' => $reqQty <= $po['booking_qty'] ? 1 : 2,
+                                        'booking_status' => $reqQtyBook <= $po['booking_qty'] ? 1 : 2,
                                         'description' => $item_description
                                     ]);
+                                if(($po['adjustment_qty']??0) > 0){
+                                    foreach ($po['adjustment_stock'] as $adjustOrd) {
+                                        $stock_booking[] = [
+                                            'st_stock_id' => $adjustOrd['stock_id'],
+                                            'order_id' => $bookingdetail['order_id'],
+                                            'bom_id' => $bookingdetail['id'],
+                                            'subject_id' => $detailsId,
+                                            'subject_type' => 'App\Models\Merch\MrBookingDetail',
+                                            'booking_qty' => $adjustOrd['qty_yds'],
+                                            'booking_type' => 'order_costing',
+                                            'json_data' => json_encode(collect($adjustOrd['rolls'])->where('checked', true)->all()),
+                                            'created_by' => auth()->user()->id,
+                                        ];
+                                        $getStock = StStocks::findOrFail($adjustOrd['stock_id']);
+                                        $stock = $getStock->stock - $adjustOrd['qty_yds'];
+                                        $booking_qty = $adjustOrd['qty_yds'];
+                                        $getStock->update(['stock'=>$stock, 'booking_qty'=>$booking_qty]);
+                                    }                           
+                                }
+                                
                                 if(isset($pi_master_id)){
                                     DB::table('cm_pi_size_details')
                                     ->insert([
@@ -4005,6 +4115,29 @@ class OrderBookingController extends Controller
                     }
                 }
             }
+            // insert stock booking and update inventory
+            if(count($stock_booking) > 0){
+                $chunk = collect($stock_booking)->chunk(100);
+                foreach ($chunk as $key => $n) {        
+                    DB::table('mbm_store_inventory.stock_bookings')->insertOrIgnore(collect($n)->toArray());
+                }
+            }
+            if(count($rollLists) > 0){
+                // update roll
+                DB::table('mbm_store_inventory.st_inventory')
+                    ->whereIn('roll', $rollLists)
+                    ->update(['roll_stage' => 5]);
+                    
+                // MUTATE INVENTORY
+                $mutateInventoryInfos = DB::table('mbm_store_inventory.st_inventory as i')
+                    ->select('i.*')
+                    ->whereIn('i.roll', $rollLists)
+                    ->get()->keyBy('id');
+                $operationId = Str::uuid();
+                // LOG INVENTORY CHANGE
+                TableActivityLog::createLog($operationId, StInventory::class, 'Inventory', 'Roll', $mutateInventoryInfos, $initialInventoryInfos, 'roll', ['description' => 'Merchandising roll booked']);
+            }
+            
             // purchase order lock
             if (count(array_filter($poids)) > 0) {
                 $poids = array_filter(array_unique($poids));
@@ -5913,7 +6046,6 @@ class OrderBookingController extends Controller
         }
     }
 
-
     public function bookingIncreasedQty($id)
     {
         $booking_master = DB::table('mr_booking_masters as bm')
@@ -6589,6 +6721,62 @@ class OrderBookingController extends Controller
                 'total_leftover' => $totalLeftoverQty,
             ];
             // dd($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function getArtStock(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $units = DB::table('hr_unit')->pluck('hr_unit_short_name', 'hr_unit_id');
+            $ordStockQty = DB::table('mbm_store_inventory.st_stocks as s')
+                ->select('s.unit_id', 'o.order_code', 's.order_id', 's.item_id', 's.stock', 's.clr_id', 's.art_id', 'i.roll', 'i.remaining_qty as qty', 's.id as stock_id', DB::raw("CONCAT_WS('-', s.unit_id,s.order_id,s.item_id,s.clr_id,s.art_id) as item_key"), DB::raw("CONCAT_WS('-', s.clr_id,s.art_id) as clr_art"))
+                ->leftJoin('mr_order_entry as o', 's.order_id', '=', 'o.order_id')
+                ->join('mbm_store_inventory.st_inventory as i', function($join) {
+                    $join->on('s.unit_id', '=', 'i.unit_id')
+                         ->on('s.order_id', '=', 'i.order_id')
+                         ->on('s.clr_id', '=', 'i.clr_id')
+                         ->on('s.art_id', '=', 'i.art_id')
+                         ->where('i.roll_stage', 2)
+                         ->where('i.remaining_qty', '>', 0);
+                })
+                ->where('o.mr_buyer_b_id', $request->buyer_id)
+                ->where('s.art_id', $request->art_id)
+                ->where('s.clr_id', $request->clr_id)
+                // ->where('s.clr_id', 5024)
+                ->where('s.stock', '>', 0)
+                ->where('s.item_type', 1)
+                ->get();
+            $item = item_by_id();
+            $getColor = material_color_by_id();
+            $article = article_by_id();
+            $ordStockQty = collect($ordStockQty)->groupBy('stock_id', true)
+                ->map(function($i)use($units, $getColor, $article, $item){
+                    $obj = collect($i)->first();
+                    $artClr = (object)[];
+                    $artClr->stock_id = $obj->stock_id;
+                    $artClr->unit_name = $units[$obj->unit_id]??null;
+                    $artClr->order_code = $obj->order_code;
+                    $artClr->clr_name = ($getColor[$obj->clr_id]->clr_name??null).'-'.($getColor[$obj->clr_id]->clr_addt_name??null);
+                    $artClr->article_name = $article[$obj->art_id]->art_name??null;
+                    $artClr->total_yds = collect($i)->sum('qty')??0;
+                    $artClr->checked = false;
+                    $artClr->qty_yds = 0;
+                    $artClr->rolls = collect($i)->map(function($r){
+                        return collect($r)->only(['roll', 'qty', 'checked'])->merge(['checked'=>false]);
+                    });
+                    return $artClr;
+                })->all();
+
+            $data['type'] = 'success';
+            $data['value'] = [
+                'adjustment_stock' => count($ordStockQty) > 0?$ordStockQty:null,
+                'adjustment_qty' => 0,
+            ];
+
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
         }

@@ -357,7 +357,8 @@ class PoRepository implements PoInterface
                 'vendor_code' => $params['summery']['vendor_code']??'',
                 'season_code' => $params['summery']['season_code']??'',
                 'inco_term' => $params['summery']['inco_term']??'',
-                'ship_mode' => $params['summery']['ship_mode']??''
+                'ship_mode' => $params['summery']['ship_mode']??'',
+                'seller' => $params['summery']['seller']??''
             ]);
 
             // purchase file update
@@ -463,6 +464,7 @@ class PoRepository implements PoInterface
                 'ship_mode' => $params['summery']['ship_mode']??$po->ship_mode,
                 're_cycle_flag' => $params['summery']['re_cycle_flag']??$po->re_cycle_flag,
                 'item_description' => $params['summery']['item_description']??'',
+                'seller' => $params['summery']['seller']??'',
             ]);
 
             // purchase file update

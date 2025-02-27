@@ -23,7 +23,7 @@ class ThreadTexConsumptionController extends Controller
 
         // $data['colors'] = material_color_by_id();
        // $data['suppliers'] = supplier_by_id();
-       
+
         $data['colors'] = collect(material_color_by_id())->where('status',1)->keyBy('clr_id');
         $data['suppliers'] = collect(supplier_by_id())->where('status',1)->keyBy('sup_id');
 
@@ -43,7 +43,7 @@ class ThreadTexConsumptionController extends Controller
             ->get();
 
         $data['thread_brands'] = MrThreadBrand::get();
-     
+
         $data['items'] = ThreadTexConsumptionMaster::select('clr_id','shade_id','type','remarks','mr_supplier_id',DB::raw("CONCAT_WS('-', clr_id, mr_supplier_id) as group_key"))->orderBy('id', 'desc')->get();
 
 //        $data['items'] = $data['items']->groupBy('mr_supplier_id');
@@ -77,7 +77,7 @@ class ThreadTexConsumptionController extends Controller
 
         $data['items'] = $items;
 
-       
+
 
         return view("merch.setup.thread_tex_consumption", compact("data"));
     }
@@ -100,7 +100,7 @@ class ThreadTexConsumptionController extends Controller
      */
     public function store(Request $request)
     {
-           
+
 
         $data["status"] = false;
 
@@ -228,7 +228,7 @@ class ThreadTexConsumptionController extends Controller
         $data["status"] = false;
         try {
             $thread_tex_consumption_master = ThreadTexConsumptionMaster::with('tex_and_consumptions')->where('id', $id)->get();
-           
+
             $data['brand_id'] = $thread_tex_consumption_master->first()->tex_and_consumptions->first()->brand_id ?? '';
             $data['mr_supplier_id'] = $thread_tex_consumption_master->first()->mr_supplier_id ?? '';
             $data['commons'] = $thread_tex_consumption_master->where('type', 1);
@@ -448,5 +448,28 @@ class ThreadTexConsumptionController extends Controller
        return response()->json($data);
     }
 
-    
+    public function storeRemarks(Request $request)
+    {
+        $data['status'] = 'error';
+        try {
+            if(!DB::table('thread_tex_consumption_remarks')->where('remarks', $request->remarks)->exists())
+            {
+                $result = DB::table('thread_tex_consumption_remarks')->insert(['remarks' => $request->remarks]);
+                if($result)
+                {
+                    $data['remarks'] = DB::table('thread_tex_consumption_remarks')->pluck('remarks');
+                    $data['status'] = 'success';
+                    $data['message'] = 'New remarks added successfully';
+                }else{
+                    $data['message'] = 'Something went wrong';
+                }
+            }else{
+                $data['message'] = 'Remarks already exists';
+            }
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
 }

@@ -128,7 +128,7 @@
                                     <div>
                                         <div v-for="(c_item, c_index) in fields.commons" :key="c_index">
                                             <div class="row mt-1">
-                                                <div class="col-3">
+                                                <div class="col-6">
                                                     <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                                         <v-select :disabled="!supplier_shade_fields.supplier_id"
                                                                   v-model="c_item.shade_id" :options="filterShades"
@@ -144,14 +144,12 @@
                                                                   :options="thread_remarks"
                                                                   placeholder="Choose remarks..." id="remarks">
                                                         </v-select>
-                                                        <!-- <textarea id="remarks" v-model="c_item.remarks"
-                                                            placeholder="Enter Remarks..."
-                                                            style="  border-radius: 6px; border: 1px solid #d7dbda;  height: 35px; border-color: #d7dbda; width: 100%; padding: 5px 12px; "
-                                                            autocomplete="off" rows="1"></textarea> -->
+
                                                         <label for="remarks">Remarks</label>
                                                     </div>
+                                                    <a @click="remarkModal=true;new_remarks=null;" class="text-success" style="position:absolute;right:20px;top:-7px;">Add New</a>
                                                 </div>
-                                                <div class="col-6">
+                                                <div class="col-3">
                                                     <div class="form-group text-center pull-right">
                                                         <button type="button" class="btn btn-xs btn-danger text-white"
                                                                 @click="removeCommonShade(c_index, 1)">
@@ -414,6 +412,31 @@
             </div>
         </div>
         <!-- End :: Add Edit Modal -->
+        <div class="modal fade show" v-if="remarkModal" id="smallModal"  aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+            <div class="modal-dialog modal-md" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="smallModalLabel">Add New Remarks</h5>
+                        <button type="button" @click="remarkModal=false">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="col-md-12">
+                            <div class="form-group has-float-label has-required">
+                                <input type="text" v-model="new_remarks" class="form-control" id="remarks"
+                                       placeholder="Enter Remarks..." autocomplete="off"/>
+                                <label for="remarks">Remarks</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer text-right">
+                        <button @click="remarkModal=false;" type="button" class="btn btn-sm btn-outline-danger">Close</button>
+                        <button @click="saveNewRemarks()" type="button" class="btn btn-sm btn-outline-success ml-2">Save</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 <script>
@@ -486,7 +509,9 @@ export default {
             errors: {},
             duplicateThread: {},
             perviousFields: {},
-            pervious_supplier_id : null
+            pervious_supplier_id : null,
+            remarkModal: false,
+            new_remarks: null,
         };
     },
     props: ["attributes"],
@@ -517,6 +542,21 @@ export default {
         },
     },
     methods: {
+        saveNewRemarks()
+        {
+            if(this.new_remarks.length > 0)
+            {
+                axios.post("/merch/setup/thread_tex_consumption_remarks", {remarks: this.new_remarks}).then((response) => {
+                    $.notify(response.data.message, response.data.status);
+                    if (response.data.status === 'success') {
+                        this.thread_remarks = Object.values(response.data.remarks);
+                        this.new_remarks = null;
+                        this.remarkModal = false;
+                    }
+                });
+            }
+
+        },
         // createSupplierShade() {
         //     this.supplier_shade_fields = {
         //         supplier_id: null,
@@ -558,24 +598,24 @@ export default {
             this.checkColorAndSupplierExistence();
             this.filterShades = this.shades.filter(shade => shade.supplier_id == this.supplier_shade_fields.supplier_id);
             this.tex_list = this.filterTex.filter(tex => tex.sup_id == this.supplier_shade_fields.supplier_id);
-        
+
             if( parseInt(this.supplier_shade_fields.supplier_id) != parseInt(this.pervious_supplier_id))
             {
-                Object.values(this.fields.additional).forEach((currentElement) => { 
+                Object.values(this.fields.additional).forEach((currentElement) => {
                 currentElement.shade_id = null;
                 if(currentElement.tex_and_consumptions.length>0){
-                 for (let i = 0; i < currentElement.tex_and_consumptions.length; i++) 
-                 { 
+                 for (let i = 0; i < currentElement.tex_and_consumptions.length; i++)
+                 {
                     currentElement.tex_and_consumptions[i].tex_id = null;
                  }
                 }
             })
 
-            Object.values(this.fields.commons).forEach((currentElement) => { 
+            Object.values(this.fields.commons).forEach((currentElement) => {
                 currentElement.shade_id = null;
                 if(currentElement.tex_and_consumptions.length>0){
-                 for (let i = 0; i < currentElement.tex_and_consumptions.length; i++) 
-                 { 
+                 for (let i = 0; i < currentElement.tex_and_consumptions.length; i++)
+                 {
                     currentElement.tex_and_consumptions[i].tex_id = null;
                  }
                 }
@@ -583,7 +623,7 @@ export default {
 
             }
             else
-            {   
+            {
                 this.fields.commons = JSON.parse(JSON.stringify(this.perviousFields.commons));
                 this.fields.additional = JSON.parse(JSON.stringify(this.perviousFields.additional));
             }

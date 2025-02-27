@@ -131,6 +131,7 @@ class ShipmentScheduleController extends Controller
                 'a.ship_mode as ship_mode',
                 'a.rfid_requirement',
                 'a.ship_priority_flag',
+                'a.seller',
                 'a.hanger_status',
                 'a.buyer_contract',
                 'a.inco_term as inco_term',
@@ -261,11 +262,11 @@ class ShipmentScheduleController extends Controller
                     $q->article = $order_bom_costing_booking ? $order_bom_costing_booking->art_name : null;
                     $q->sup_name = $order_bom_costing_booking ? $order_bom_costing_booking->sup_name : null;
                     $q->cnt_name = $order_bom_costing_booking ? $order_bom_costing_booking->cnt_name : null;
-                    if($q->lsa_status == 'LSA'){
-                        $q->seller = 'APPAREL';
-                    }else{
-                        $q->seller = $q->unit;
-                    }
+                    // if($q->lsa_status == 'LSA'){
+                    //     $q->seller = 'APPAREL';
+                    // }else{
+                    //     $q->seller = $q->unit;
+                    // }
                     $q->lc_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
                     $q->file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
                     return $q;

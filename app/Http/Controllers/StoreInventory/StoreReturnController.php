@@ -1250,7 +1250,7 @@ class StoreReturnController extends Controller
                 ];
                 // update inventory
                 $updateInv[] = [
-                    'data' => ['laysheet_remaining_qty' => 0, 'remaining_qty' => $roll['qty'], 'roll_stage' => $rollStage],
+                    'data' => ['remaining_qty' => $roll['qty'], 'roll_stage' => $rollStage],
                     'keyval' => $roll['inv_id'],
                 ];
             }

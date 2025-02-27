@@ -396,11 +396,18 @@ class OrderAllocationController extends Controller
                 })->values()->all();
                 return $p;
             });
-
+            $chartData = [
+                'failed' => count($pcdFailed),
+                'plan' => count($planData),
+                'archive' => count($planData) - count($pcdFailed),
+                'plan_not_update' => collect($planData)->whereNull('clr_id')->count()??0,
+            ];
+            
             $data['type'] = 'success';
             $data['values'] = [
                 'stock_plan_data' => $getData,
                 // 'stock_data' => $getStockFabric,
+                'chart_data' => $chartData,
                 'pcd_failed' => $pcdFailed,
                 'plan_data' => $planData,
                 'order_color' => $orderClrData

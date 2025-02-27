@@ -161,153 +161,160 @@
                             </div>
                             <div v-else>
                                 <div class="row">
-                                    <div class="col-12 p-1 pr-0">
-                                        <div class="panel border-1 p-1 m-0 mb-0">
-                                            <div class="panel-heading p-1"><b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="plan_data_expand = !plan_data_expand" :class="plan_data_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>As Per Plan Data</b></div>
-                                            <div class="panel-body p-0" v-if="plan_data_expand">
-                                                <div class="table-responsive cost_making">
-                                                    <table class="table table-bordered table-hover table-fixed item-table-head table-sm mb-0" >
-                                                        <tr class="table-info text-center">
-                                                            <th nowrap>Input Date</th>
-                                                            <th>Style</th>
-                                                            <th>Order</th>
-                                                            <th nowrap>Order Qty</th>
-                                                            <th>PCD</th>
-                                                            <th nowrap>Delivery Date</th>
-                                                            <th>Color</th>
-                                                            <th>Color Qty</th>
-                                                            <th>Line</th>
-                                                            <th>Allocated Qty</th>
-                                                            <th>Sewing Start</th>
-                                                            <th>Sewing End</th>
-                                                        </tr>
-                                                        <tr v-for="(ord, k) in base_result.plan_data">
-                                                            <td nowrap>{{ ord.input_date }}</td>
-                                                            <td>{{ ord.stl_no }}</td>
-                                                            <td>{{ ord.order_code }}</td>
-                                                            <td>{{ ord.order_qty }}</td>
-                                                            <td nowrap>{{ ord.pcd }}</td>
-                                                            <td nowrap>{{ ord.order_delivery_date }}</td>  
-                                                            <td>{{ ord.color_name }}</td>   
-                                                            <td>{{ ord.po_qty }}</td>   
-                                                            <td>{{ ord.line }}</td>   
-                                                            <td>{{ ord.allocated_qty }}</td>   
-                                                            <td>{{ ord.sew_start }}</td>   
-                                                            <td>{{ ord.sew_end }}</td>   
-                                                        </tr>
-                                                        <tr v-if="typeof base_result.pcd_failed === 'undefined' || base_result.pcd_failed.length === 0">
-                                                            <td :colspan="11" class="text-center">No Data Found!</td>
-                                                        </tr>
-                                                    </table>
+                                    <div class="col-sm-4 p-0">
+                                        <div ref="chart" style="width: 100%; height: 180px;"></div>    
+                                    </div>
+                                    <div class="col-sm-8 pl-0">
+                                        <div class="col-12 p-1 pr-0">
+                                            <div class="panel border-1 p-1 m-0 mb-0">
+                                                <div class="panel-heading p-1"><b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="plan_data_expand = !plan_data_expand" :class="plan_data_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>As Per Plan Data</b></div>
+                                                <div class="panel-body p-0" v-if="plan_data_expand">
+                                                    <div class="table-responsive cost_making">
+                                                        <table class="table table-bordered table-hover table-fixed item-table-head table-sm mb-0" >
+                                                            <tr class="table-info text-center">
+                                                                <th nowrap>Input Date</th>
+                                                                <th>Style</th>
+                                                                <th>Order</th>
+                                                                <th nowrap>Order Qty</th>
+                                                                <th>PCD</th>
+                                                                <th nowrap>Delivery Date</th>
+                                                                <th>Color</th>
+                                                                <th>Color Qty</th>
+                                                                <th>Line</th>
+                                                                <th>Allocated Qty</th>
+                                                                <th>Sewing Start</th>
+                                                                <th>Sewing End</th>
+                                                            </tr>
+                                                            <tr v-for="(ord, k) in base_result.plan_data">
+                                                                <td nowrap>{{ ord.input_date }}</td>
+                                                                <td>{{ ord.stl_no }}</td>
+                                                                <td>{{ ord.order_code }}</td>
+                                                                <td>{{ ord.order_qty }}</td>
+                                                                <td nowrap>{{ ord.pcd }}</td>
+                                                                <td nowrap>{{ ord.order_delivery_date }}</td>  
+                                                                <td>{{ ord.color_name }}</td>   
+                                                                <td>{{ ord.po_qty }}</td>   
+                                                                <td>{{ ord.line }}</td>   
+                                                                <td>{{ ord.allocated_qty }}</td>   
+                                                                <td>{{ ord.sew_start }}</td>   
+                                                                <td>{{ ord.sew_end }}</td>   
+                                                            </tr>
+                                                            <tr v-if="typeof base_result.pcd_failed === 'undefined' || base_result.pcd_failed.length === 0">
+                                                                <td :colspan="11" class="text-center">No Data Found!</td>
+                                                            </tr>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- <div class="col-7 p-1 pr-0">
+                                            <div class="panel panel-primary border-panel m-0">
+                                                <div class="panel-heading">
+                                                    <div class="row">
+                                                        <div class="col">
+                                                            <b style="text-transform:uppercase"> Available Goods order list </b>
+                                                        </div>
+                                                        <div class="col text-right pa-7">
+                                                            
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="panel-body p-0">
+                                                    <div class="table-responsive cost_making">
+                                                        <table class="table table-bordered table-hover table-fixed item-table-head table-sm mb-0" >
+                                                            <tr class="bg-primary text-center">
+                                                                <th>Unit</th>
+                                                                <th>Order</th>
+                                                                <th nowrap>Order Qty</th>
+                                                                <th>Available Yds</th>
+                                                                <th>Color</th>
+                                                                <th>Color Qty</th>
+                                                                <th>PCD</th>
+                                                                <th nowrap>Delivery Date</th>
+                                                                <th>Article</th>
+                                                                <th>Style</th>
+                                                            </tr>
+                                                            <tr v-for="(ord, k) in base_result.stock_data">
+                                                                <td>{{ ord.prod_unit_name }}</td>
+                                                                <td>{{ ord.order_code }}</td>
+                                                                <td>{{ ord.order_qty }}</td>
+                                                                <td>
+                                                                    <a @click="onClickOrderInclude(ord)" class="text-success"> {{ ord.qty }} </a>
+                                                                </td>
+                                                                <td>
+                                                                    <span class="nowrap">{{ ord.color_name}}</span>
+                                                                    {{ ord.addt_color_name }}
+                                                                </td>   
+                                                                <td>
+                                                                    {{ ord.clr_qty}}
+                                                                </td>   
+                                                                <td nowrap>{{ ord.pcd }}</td>
+                                                                <td nowrap>{{ ord.order_delivery_date }}</td>
+                                                                <td nowrap>{{ ord.art_name}}</td>   
+                                                                <td nowrap>{{ ord.stl_no }}</td>
+                                                            </tr>
+                                                            <tr v-if="typeof base_result.stock_data === 'undefined' || base_result.stock_data.length === 0">
+                                                                <td :colspan="10" class="text-center">No Data Found!</td>
+                                                            </tr>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div> -->
+                                        <div class="col-12 p-1 pr-0">
+                                            <div class="panel panel-warning border-panel border-1 p-1 m-0 mb-0">
+                                                <div class="panel-heading p-1">
+                                                    <div class="row">
+                                                        <div class="col-10">
+                                                            <b style="text-transform:uppercase"><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="pcd_failed_expand = !pcd_failed_expand" :class="pcd_failed_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> PCD Failed as per plan </b>
+                                                        </div>
+                                                        <div class="col-2 text-right pa-7">
+                                                            <!-- <a target="_blank" @click="excelDownloadUrl" v-if="result.rolls.length > 0" type="button" class="btn btn-sm btn-outline-primary"> <i class="fa fa-file-excel-o"></i>Generate Excel</a> -->
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="panel-body p-0" v-if="pcd_failed_expand">
+                                                    <div class="table-responsive cost_making">
+                                                        <table class="table table-bordered table-hover table-fixed item-table-head table-sm mb-0" >
+                                                            <tr class="table-info text-center">
+                                                                <th nowrap>Input Date</th>
+                                                                <th>Order</th>
+                                                                <th>Order Qty</th>
+                                                                <th>PCD</th>
+                                                                <th nowrap>Delivery Date</th>
+                                                                <th>Color</th>
+                                                                <th>Color Qty</th>
+                                                                <th>Line</th>
+                                                                <th>Allocated Qty</th>
+                                                                <th>Sewing Start</th>
+                                                                <th>Sewing End</th>
+                                                                <th>Style</th>
+                                                            </tr>
+                                                            <tr v-for="(ord, k) in base_result.pcd_failed">
+                                                                <td nowrap>{{ ord.input_date }}</td>
+                                                                <td>{{ ord.order_code }}</td>
+                                                                <td>{{ ord.order_qty }}</td>
+                                                                <td nowrap>{{ ord.pcd }}</td>
+                                                                <td nowrap>{{ ord.order_delivery_date }}</td>  
+                                                                <td nowrap>{{ ord.color_name }}</td>   
+                                                                <td>{{ ord.po_qty }}</td>   
+                                                                <td nowrap>{{ ord.line }}</td>   
+                                                                <td>{{ ord.allocated_qty }}</td>   
+                                                                <td nowrap>{{ ord.sew_start }}</td>   
+                                                                <td nowrap>{{ ord.sew_end }}</td>   
+                                                                <td nowrap>{{ ord.stl_no }}</td>
+                                                            </tr>
+                                                            <tr v-if="typeof base_result.pcd_failed === 'undefined' || base_result.pcd_failed.length === 0">
+                                                                <td :colspan="12" class="text-center">No Data Found!</td>
+                                                            </tr>
+                                                        </table>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                    <!-- <div class="col-7 p-1 pr-0">
-                                        <div class="panel panel-primary border-panel m-0">
-                                            <div class="panel-heading">
-                                                <div class="row">
-                                                    <div class="col">
-                                                        <b style="text-transform:uppercase"> Available Goods order list </b>
-                                                    </div>
-                                                    <div class="col text-right pa-7">
-                                                        
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="panel-body p-0">
-                                                <div class="table-responsive cost_making">
-                                                    <table class="table table-bordered table-hover table-fixed item-table-head table-sm mb-0" >
-                                                        <tr class="bg-primary text-center">
-                                                            <th>Unit</th>
-                                                            <th>Order</th>
-                                                            <th nowrap>Order Qty</th>
-                                                            <th>Available Yds</th>
-                                                            <th>Color</th>
-                                                            <th>Color Qty</th>
-                                                            <th>PCD</th>
-                                                            <th nowrap>Delivery Date</th>
-                                                            <th>Article</th>
-                                                            <th>Style</th>
-                                                        </tr>
-                                                        <tr v-for="(ord, k) in base_result.stock_data">
-                                                            <td>{{ ord.prod_unit_name }}</td>
-                                                            <td>{{ ord.order_code }}</td>
-                                                            <td>{{ ord.order_qty }}</td>
-                                                            <td>
-                                                                <a @click="onClickOrderInclude(ord)" class="text-success"> {{ ord.qty }} </a>
-                                                            </td>
-                                                            <td>
-                                                                <span class="nowrap">{{ ord.color_name}}</span>
-                                                                {{ ord.addt_color_name }}
-                                                            </td>   
-                                                            <td>
-                                                                {{ ord.clr_qty}}
-                                                            </td>   
-                                                            <td nowrap>{{ ord.pcd }}</td>
-                                                            <td nowrap>{{ ord.order_delivery_date }}</td>
-                                                            <td nowrap>{{ ord.art_name}}</td>   
-                                                            <td nowrap>{{ ord.stl_no }}</td>
-                                                        </tr>
-                                                        <tr v-if="typeof base_result.stock_data === 'undefined' || base_result.stock_data.length === 0">
-                                                            <td :colspan="10" class="text-center">No Data Found!</td>
-                                                        </tr>
-                                                    </table>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div> -->
-                                    <div class="col-12 p-1 pr-0">
-                                        <div class="panel panel-warning border-panel border-1 p-1 m-0 mb-0">
-                                            <div class="panel-heading p-1">
-                                                <div class="row">
-                                                    <div class="col-10">
-                                                        <b style="text-transform:uppercase"><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="pcd_failed_expand = !pcd_failed_expand" :class="pcd_failed_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> PCD Failed as per plan </b>
-                                                    </div>
-                                                    <div class="col-2 text-right pa-7">
-                                                        <!-- <a target="_blank" @click="excelDownloadUrl" v-if="result.rolls.length > 0" type="button" class="btn btn-sm btn-outline-primary"> <i class="fa fa-file-excel-o"></i>Generate Excel</a> -->
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="panel-body p-0" v-if="pcd_failed_expand">
-                                                <div class="table-responsive cost_making">
-                                                    <table class="table table-bordered table-hover table-fixed item-table-head table-sm mb-0" >
-                                                        <tr class="table-info text-center">
-                                                            <th nowrap>Input Date</th>
-                                                            <th>Order</th>
-                                                            <th>Order Qty</th>
-                                                            <th>PCD</th>
-                                                            <th nowrap>Delivery Date</th>
-                                                            <th>Color</th>
-                                                            <th>Color Qty</th>
-                                                            <th>Line</th>
-                                                            <th>Allocated Qty</th>
-                                                            <th>Sewing Start</th>
-                                                            <th>Sewing End</th>
-                                                            <th>Style</th>
-                                                        </tr>
-                                                        <tr v-for="(ord, k) in base_result.pcd_failed">
-                                                            <td nowrap>{{ ord.input_date }}</td>
-                                                            <td>{{ ord.order_code }}</td>
-                                                            <td>{{ ord.order_qty }}</td>
-                                                            <td nowrap>{{ ord.pcd }}</td>
-                                                            <td nowrap>{{ ord.order_delivery_date }}</td>  
-                                                            <td nowrap>{{ ord.color_name }}</td>   
-                                                            <td>{{ ord.po_qty }}</td>   
-                                                            <td nowrap>{{ ord.line }}</td>   
-                                                            <td>{{ ord.allocated_qty }}</td>   
-                                                            <td nowrap>{{ ord.sew_start }}</td>   
-                                                            <td nowrap>{{ ord.sew_end }}</td>   
-                                                            <td nowrap>{{ ord.stl_no }}</td>
-                                                        </tr>
-                                                        <tr v-if="typeof base_result.pcd_failed === 'undefined' || base_result.pcd_failed.length === 0">
-                                                            <td :colspan="12" class="text-center">No Data Found!</td>
-                                                        </tr>
-                                                    </table>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+                                </div>
+                                <div class="row">
                                     <div class="col-12 p-1 pr-0">
                                         <div class="panel panel-primary border-panel m-0">
                                             <div class="panel-heading">
@@ -377,22 +384,19 @@
                                                               <td>{{ item.order_code }}</td>
                                                               <td>{{ item.order_qty }}</td>
                                                               <td>{{ item.clr_qty }}</td>   
-                                                              <td>{{ item.pcd }}</td>
-                                                              <td>{{ item.order_delivery_date }}</td>
+                                                              <td nowrap>{{ item.pcd }}</td>
+                                                              <td nowrap>{{ item.order_delivery_date }}</td>
                                                               <td>{{ item.prod_unit_name }}</td>
-                                                              <td>{{ item.stl_no }}</td>
-                                                              <td>{{ item.input_date }}</td>
-                                                              <td>{{ item.line }}</td>
+                                                              <td nowrap>{{ item.stl_no }}</td>
+                                                              <td nowrap>{{ item.input_date }}</td>
+                                                              <td nowrap>{{ item.line }}</td>
                                                               <td>{{ item.allocated_qty }}</td>   
-                                                              <td>{{ item.sew_start }}</td>   
-                                                              <td>{{ item.sew_end }}</td>
+                                                              <td nowrap>{{ item.sew_start }}</td>   
+                                                              <td nowrap>{{ item.sew_end }}</td>
                                                             </tr>
                                                           </draggable>
                                                         </template>
 
-   
-                                                        
-                                                        
                                                         <tr v-if="typeof base_result.stock_plan_data === 'undefined' || base_result.stock_plan_data.length === 0">
                                                             <td :colspan="15" class="text-center">No Data Found!</td>
                                                         </tr>
@@ -471,6 +475,22 @@
 </template>
 
 <script>
+    import * as echarts from 'echarts';
+    // import { CanvasRenderer } from 'echarts/renderers';
+    // import { PieChart } from 'echarts/charts';
+    // import {
+    //   TitleComponent,
+    //   TooltipComponent,
+    //   LegendComponent,
+    // } from 'echarts/components';
+
+    // echarts.use([
+    //   CanvasRenderer,
+    //   PieChart,
+    //   TitleComponent,
+    //   TooltipComponent,
+    //   LegendComponent,
+    // ]);
     import { http } from '@/http';
     import draggable from 'vuedraggable';
     export default {
@@ -639,6 +659,7 @@
                             this.itemLoading = false;
                             this.$nextTick(() => {
                                 $('[data-toggle="tooltip"]').tooltip();
+                                this.initChart(response.data.values.chart_data);
                             });
                         }else{
                             $.notify(response.data.message, response.data.type);
@@ -839,6 +860,65 @@
                 // console.log("old Item:", oldItem); 
                 this.onClickOrderInclude(movedItem, oldItem, allocate_clr);
 
+            },
+            initChart(data) {
+              const chart = echarts.init(this.$refs.chart);
+              const option = {
+                backgroundColor: '#FFF', // White theme
+                title: {
+                  text: '',
+                  left: 'center',
+                  textStyle: { color: '#000', fontSize: 18, fontWeight: 'bold' },
+                },
+                tooltip: { trigger: 'item' },
+                // legend: {
+                //   top: '0%',
+                //   left: 'center',
+                //   textStyle: { color: '#000' },
+                // },
+                // legend: {
+                //   orient: 'vertical',
+                //   left: 'left',
+                //   top: '5%',
+                //   textStyle: { color: '#000' },
+                // },
+                legend: {
+                    orient: 'horizontal',
+                    left: 'center',
+                    bottom: '0%',
+                    textStyle: { color: '#000' },
+                    formatter: function (name) {  
+                      const item = option.series[0].data.find(d => d.name === name);
+                      return `${name}: ${item.value}`;  // Format as "Label: Value"
+                    }
+                },
+                series: [
+                  {
+                    type: 'pie',
+                    radius: ['40%', '80%'],
+                    data: [
+                        { value: data.plan, name: 'Plan', itemStyle: { color: '#58D9F9' } },
+                        { value: data.archive, name: 'Archive', itemStyle: { color: '#4992FF' } }, //parseInt((data.archive / data.plan) * 100)
+                        { value: data.failed, name: 'Failed', itemStyle: { color: '#FF6347' } }, //parseInt((data.failed / data.plan) * 100)
+                        { value: data.plan_not_update, name: 'Provisional', itemStyle: { color: '#FFD700' } }
+                    ],
+                    // color: ['#4169E1', '#66CDAA', '#FFD700', '#FF6347', '#00BFFF'],
+                    label: {
+                      show: true,
+                      color: '#000',
+                      formatter: '{b}: {c}',// '{b}: {c} ({d}%)',
+                    },
+                    emphasis: {
+                      itemStyle: {
+                        shadowBlur: 10,
+                        shadowOffsetX: 0,
+                        shadowColor: 'rgba(0, 0, 0, 0.5)',
+                      },
+                    },
+                  },
+                ],
+              };
+              chart.setOption(option);
             },
         },
     };

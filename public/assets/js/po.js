@@ -126,6 +126,7 @@ $(document).on('click','.po-quick-updated', function(){
     var poId = $(this).data('po-id');
     var poDelayCode = $(this).data('po-delaycode');
     var rfidRequirement = $(this).data('rfid-requirement');
+    var seller = $(this).data('seller');
     if(rfidRequirement == 'Yes'){
         rfidRequirement = 1;
     }
@@ -142,6 +143,7 @@ $(document).on('click','.po-quick-updated', function(){
     $("#quick-rfid-requirement").val(rfidRequirement).change();
     $("#quick-hanger-status").val(hangerStatus).change();
     $("#quick-shipment-status").val(shipmentStatus).change();
+    $("#quick-seller").val(seller).change();
     $("#po-updated-id").val(poId);
 });
 

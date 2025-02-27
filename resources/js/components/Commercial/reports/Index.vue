@@ -465,6 +465,18 @@
                                 <label for="supplier"> Supplier </label>
                             </div>
                             <div class="form-group has-float-label select-search-group"
+                                v-if="fields.report_type === 'consignment_import_monitoring'"
+                            >
+                                <v-select
+                                    v-model="fields.shipping_company_id" multiple
+                                    :options="Object.values(attributes.shipping_companies)" id="shipping_company_id"
+                                    label="name"
+                                    :reduce="(sup) => sup.id"
+                                    placeholder="Select Please..."
+                                ></v-select>
+                                <label for="shipping_company_id"> Shipping Company </label>
+                            </div>
+                            <div class="form-group has-float-label select-search-group"
                                 v-if="fields.report_type === 'import_monitoring'"
                             >
                                 <v-select
@@ -1248,6 +1260,7 @@ export default {
                 elc_id:'',
                 export_master_id: "",
                 export_invoice_type: 1,
+                shipping_company_id:[],
                 amount_type: 2,
                 prc_date_type: 3,
                 from_date: "",
@@ -1951,7 +1964,8 @@ export default {
                         { sl: 41, name: "mother_voyage_no" },
                         { sl: 42, name: "epz" },
                         { sl: 43, name: "loading_port" },
-                        { sl: 44, name: "currency" }
+                        { sl: 44, name: "currency" },
+                        { sl: 45, name: "shipping_company" }
                     ];
                     this.focColumn = [
                         { sl: 1, name: "file_no" },
@@ -1997,22 +2011,23 @@ export default {
                         { sl: 41, name: "epz" },
                         { sl: 42, name: "loading_port" },
                         { sl: 43, name: "currency" },
-                        { sl: 44, name: "delivery_point"}
+                        { sl: 44, name: "delivery_point"},
+                        { sl: 45, name: "shipping_company" }
                     ];
                     if(this.fields.monitoring_type === 'air_wise_report')
                     {
-                        this.fields.columns = this.availableColumn.filter(column => ![6,13,18,19,21,22,24,26,27,28,29,34,35,36,37,38,39,40,41,42,43,44,45].includes(column.sl));
+                        this.fields.columns = this.availableColumn.filter(column => ![6,13,18,19,21,22,24,26,27,28,29,34,35,36,37,38,39,40,41,42,43,44].includes(column.sl));
                         this.fields.focColumns = this.focColumn.filter(column => ![6,13,18,19,21,22,24,26,27,28,29,34,35,36,37,38,39,40,41,42,43].includes(column.sl));
                     }else if (this.fields.monitoring_type === 'sea_ship_wise_report'){
-                        this.fields.columns = this.availableColumn.filter(column => ![6,14,17,25,34,35,36,37,38,39,40,41,42,43,44,45].includes(column.sl));
+                        this.fields.columns = this.availableColumn.filter(column => ![6,14,17,25,34,35,36,37,38,39,40,41,42,43,44].includes(column.sl));
                         this.fields.focColumns = this.focColumn.filter(column => ![6,14,17,25,34,35,36,37,38,39,40,41,42,43,44].includes(column.sl));
                     }else if (this.fields.monitoring_type === 'land_road_wise_report'){
-                        this.fields.columns = this.availableColumn.filter(column => ![6,13,14,17,18,19,21,22,24,26,34,35,36,37,38,39,40,41,42,43,44,45].includes(column.sl));
+                        this.fields.columns = this.availableColumn.filter(column => ![6,13,14,17,18,19,21,22,24,26,34,35,36,37,38,39,40,41,42,43,44].includes(column.sl));
                         this.fields.focColumns = this.focColumn.filter(column => ![6,13,14,17,18,19,21,22,24,26,34,35,36,37,38,39,40,41,42,43,44].includes(column.sl));
                     }else if (this.fields.monitoring_type === 'epz_wise_report'){
                         this.availableColumn[this.availableColumn.findIndex(item => item.name === 'master_bl')].name = "delivery_challan_no";
                         this.availableColumn[this.availableColumn.findIndex(item => item.name === 'bl_date')].name = "challan_date";
-                        this.fields.columns = this.availableColumn.filter(column => ![6,13,14,17,18,19,21,22,24,25,26,27,28,29,34,35,36,37,38,39,40,41,43,44,45].includes(column.sl));
+                        this.fields.columns = this.availableColumn.filter(column => ![6,13,14,17,18,19,21,22,24,25,26,27,28,29,34,35,36,37,38,39,40,41,43,44].includes(column.sl));
                         this.focColumn[this.focColumn.findIndex(item => item.name === 'master_bl')].name = "delivery_challan_no";
                         this.focColumn[this.focColumn.findIndex(item => item.name === 'bl_date')].name = "challan_date";
                         this.fields.focColumns = this.focColumn.filter(column => ![6,13,14,17,18,19,21,22,24,25,26,27,28,29,34,35,36,37,38,39,40,41,43].includes(column.sl));
@@ -2035,7 +2050,7 @@ export default {
                             { sl: 15, name: "cbm" },
                             { sl: 16, name: "weight" },
                             { sl: 17, name: "document_dispatch"},
-                            { sl: 18, name: "delivery_date"},
+                            { sl: 18, name: "delivery_date"}
                         ];
                         this.fields.columns = this.availableColumn;
                         this.focColumn = [
@@ -2078,7 +2093,8 @@ export default {
                         { sl: 37, name: "vsl_berth" },
                         { sl: 38, name: "loading_port" },
                         { sl: 39, name: "currency" },
-                        { sl: 40, name: "delivery_point" }
+                        { sl: 40, name: "delivery_point" },
+                        { sl: 41, name: "shipping_company" }
                         ];
                         this.fields.focColumns = [
                         { sl: 1, name: "file_no" },
@@ -2105,7 +2121,8 @@ export default {
                         { sl: 23, name: "examine_date" },
                         { sl: 24, name: "delivery_date" },
                         { sl: 29, name: "doc_date" },
-                        { sl: 30, name: "delivery_point" }
+                        { sl: 30, name: "delivery_point" },
+                        { sl: 31, name: "shipping_company" },
                         ];
                     }
             }

@@ -2,16 +2,17 @@
 
 namespace App\Models\Commercial;
 
-use App\Models\Commercial\BTBMaster;
-use App\Models\Commercial\BillOfEntry;
-use App\Models\Commercial\Import\ImportChild;
-use App\Models\Commercial\Import\ImportChildContainer;
-use App\Models\Commercial\Import\ImportChildManualPi;
-use App\Models\Commercial\Setup\Epz;
-use App\Models\Commercial\Setup\SetupShippingMode;
-use App\Models\Commercial\Setup\SetupVesselName;
 use App\Models\UOM;
+use App\Models\Commercial\BTBMaster;
+use App\Models\Commercial\Setup\Epz;
+use App\Models\Commercial\BillOfEntry;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Commercial\Import\ImportChild;
+use App\Models\Commercial\Setup\SetupVesselName;
+use App\Models\Commercial\Setup\ShippingCompany;
+use App\Models\Commercial\Setup\SetupShippingMode;
+use App\Models\Commercial\Import\ImportChildManualPi;
+use App\Models\Commercial\Import\ImportChildContainer;
 
 class ImportMaster extends Model
 {
@@ -61,6 +62,10 @@ class ImportMaster extends Model
     public function epz()
     {
         return $this->belongsTo(Epz::class, 'epz_id', 'id');
+    }
+    public function shipping_company()
+    {
+        return $this->belongsTo(ShippingCompany::class, 'ship_company_id', 'id');
     }
 
     public function import_child()

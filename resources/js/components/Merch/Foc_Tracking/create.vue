@@ -81,7 +81,7 @@
                                             </div>
                                             <div class="form-group has-float-label">
                                                 <input type="text" v-model="inputField.pi_no" class="form-control"
-                                                    id="pi_no" placeholder="Courier No" />
+                                                    id="pi_no" placeholder="PI NO" />
                                                 <label for="pi_no">PI NO:</label>
                                             </div>
                                             <!-- <div class="form-group has-required has-float-label">
@@ -146,13 +146,13 @@
                                                 <label for="payment">Payment</label>
                                             </div>
                                         </div>
-                                        
-                                        
+
+
                                     </div>
-                                   
+
                                     <!-- <div class="row">
                                         <div class="col-6">
-                                            
+
                                         </div>
                                     </div> -->
                                     <hr>
@@ -186,9 +186,9 @@
 
                                                         <label for="autosuggest__input">Style No.</label>
                                                     </div>
-                                                    
+
                                                 </div>
-                                                
+
                                                 <div class="p-2 col-md-4">
                                                     <!-- <div class="form-group has-required has-float-label" style="width: 180px;">
                                                         <v-select class="select-data " v-model="inputField.foc_type"
@@ -332,7 +332,7 @@ export default {
             article: [],
             contract: [],
             color: null,
-          
+
             inputField: {
                 buyer: null,
                 supplier: null,
@@ -433,7 +433,7 @@ export default {
             return suggestion.item.stl_no;
         },
         focusMe(e) {
-            // console.log(e) 
+            // console.log(e)
             // FocusEvent
         },
         onChangeBuyer() {
@@ -626,11 +626,11 @@ export default {
             } else if(this.inputField.foc_type == null){
                 $.notify("FOC Type is required!", "error");
             }
-           
+
 
             // else if (this.inputField.contract_no == null || this.inputField.contract_no == "" || this.inputField.contract_no.trim().length == "") {
             //     $.notify("Contract No. is required!", "error");
-            // } 
+            // }
             else if (this.inputField.style.length == 0) {
                 $.notify("Please select At least one style and Item", "error");
             } else if (style_empty) {

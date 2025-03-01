@@ -106,6 +106,7 @@ class ProformaInvoiceController extends Controller
                 "a.tt_payment_type",
                 "a.booking_master_id",
                 "a.created_by",
+                "a.audited_by",
                 DB::raw("DATE_FORMAT(a.created_at, '%d %b, %Y %h:%i %p') as created_at"),
                 DB::raw("DATE_FORMAT(a.created_at, '%Y-%m-%d') as created_date")
             )->leftJoin("mr_booking_masters as mbm", "a.booking_master_id", "mbm.id")
@@ -348,7 +349,8 @@ class ProformaInvoiceController extends Controller
                         'Cons.' => $consignment_status,
                         'Status' => $status,
                         'PI Type' => $pi_type,
-                        'Creator' => $users[$row->created_by] ?? ""
+                        'Creator' => $users[$row->created_by] ?? "",
+                        'Audited By' => $users[$row->audited_by] ?? ""
                     ];
                 });
                 // return response()->json(['download' => $filename]);

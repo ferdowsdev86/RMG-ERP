@@ -53,6 +53,24 @@ class GateIn2InventoryController extends Controller
                     'value' => 2,
                 ]
             ],
+            'reportTypes' => [
+                [
+                    'label' => 'All',
+                    'value' => 1,
+                ],
+                [
+                    'label' => 'Bulk',
+                    'value' => 2,
+                ],
+                [
+                    'label' => 'FOC Bulk',
+                    'value' => 3,
+                ],
+                [
+                    'label' => 'FOC Sample',
+                    'value' => 4,
+                ]
+            ],
             'inventory_modify' => auth()->user()->can('Store Inventory Modify'),
         ];
         $data['request'] = $request->all();
@@ -84,6 +102,24 @@ class GateIn2InventoryController extends Controller
                     [
                         'label' => 'Accessories',
                         'value' => 2,
+                    ]
+                ],
+                'reportTypes' => [
+                    [
+                        'label' => 'All',
+                        'value' => 1,
+                    ],
+                    [
+                        'label' => 'Bulk',
+                        'value' => 2,
+                    ],
+                    [
+                        'label' => 'FOC Bulk',
+                        'value' => 3,
+                    ],
+                    [
+                        'label' => 'FOC Sample',
+                        'value' => 4,
                     ]
                 ],
                 'inventory_modify' => auth()->user()->can('Store Inventory Modify'),
@@ -1421,6 +1457,8 @@ class GateIn2InventoryController extends Controller
     public function getReport(Request $request)
     {
 
+        // dd($request->report_type);
+
         try {
             if (!$request->has('unit')) {
                 throw new UserDisplayableException("Please mention Unit.");
@@ -1457,6 +1495,28 @@ class GateIn2InventoryController extends Controller
             }
 
             $supplier = supplier_by_id();
+            $reportType = '';
+            $orderIds = [];
+            if($request->report_type == 3){
+                $reportType = 1;
+                $orderIds = DB::table("cm_pi_master as pi")
+                            ->leftJoin('cm_pi_details as pid', 'pid.pi_id', 'pi.id')
+                            ->where('pi.foc_type',1)
+                            ->pluck('order_id')->toArray();
+
+            }else if($request->report_type == 4){
+                $reportType = 2;
+                $orderIds = DB::table("cm_pi_master as pi")
+                            ->leftJoin('cm_pi_details as pid', 'pid.pi_id', 'pi.id')
+                            ->where('pi.foc_type',2)
+                            ->pluck('order_id')->toArray();
+            }else if($request->report_type == 2){
+                $reportType = 0;
+                $orderIds = DB::table("cm_pi_master as pi")
+                            ->leftJoin('cm_pi_details as pid', 'pid.pi_id', 'pi.id')
+                            ->whereIn('pi.foc_type',[1,2])
+                            ->pluck('order_id')->toArray();
+            }
 
             if ($request->category == 1) {
 
@@ -1500,8 +1560,14 @@ class GateIn2InventoryController extends Controller
                     ->leftJoin('mr_cat_item as i', 'i.id', 'gid.mr_cat_item_id')
                     ->leftJoin('mr_article as a', 'a.id', 'f.art_id')
                     ->leftJoin('cm_pi_details as pid', "pid.id", "gid.cm_pi_details_id")
-                    ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id")
-                    ->leftJoin('mbm_store_inventory.st_inventory as inv', "inv.roll", "f.roll_no")
+                    ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id");
+                    if($request->report_type == 3 || $request->report_type ==4){
+                        $data->where('pi.foc_type', $reportType);
+                    }
+                    if($request->report_type == 2 ){
+                        $data->whereNotIn('pid.order_id', $orderIds);
+                    }
+                $data =  $data->leftJoin('mbm_store_inventory.st_inventory as inv', "inv.roll", "f.roll_no")
                     ->leftJoin('mr_buyer as b', 'b.b_id', 'gi.mr_buyer_b_id')
                     ->leftJoin('mr_supplier as sup', 'sup.sup_id', 'gi.mr_supplier_id')
                     ->where('inv.qty', NULL)
@@ -1547,7 +1613,7 @@ class GateIn2InventoryController extends Controller
                         return !is_null($_data->order_code) && Str::contains($_data->order_code, $searchParams['order_code']);
                     });
                 }
-                // dd($data);
+
 
                 $maxDate = [];
                 // $data->groupBy('gi_id')->map(function ($grp, $key) use (&$maxDate) {
@@ -1596,6 +1662,13 @@ class GateIn2InventoryController extends Controller
                     ->leftJoin('mr_article as a', 'a.id', 's.art_id')
                     ->where("s.item_type", StStocks::ITEM_TYPE_FABRIC)
                     ->where('s.unit_id', $request->unit);
+                    if($request->report_type == 3 || $request->report_type ==4){
+                        $s =  $s->whereIn('o.order_id', $orderIds);
+                    }
+                    if($request->report_type == 2 ){
+                        $s =  $s->whereNotIn('o.order_id', $orderIds);
+                    }
+
 
                 // $s = $s->where('s.order_id', 13236)
                 //     ->where('s.clr_id', 4070)
@@ -1667,7 +1740,6 @@ class GateIn2InventoryController extends Controller
                 $colors = material_color_by_id();
 
                 $_data = [];
-
                 $data = $data->map(function ($item) {
 
                     $item->clr = $item->aw_clr_id;
@@ -1691,13 +1763,14 @@ class GateIn2InventoryController extends Controller
                     $a->issue = 0;
                     $a->total_bin_qty = $grpWise->sum('bin_qty');
                     // $a->totalRollQty = $grpWise->count();
-
                     $_data[] = $a;
                 });
 
-                // dd($_data);
+
 
                 $serial = 1;
+
+
                 $data = collect($_data)->map(function ($item) use ($buyers, $units, &$s, &$serial, $colors, $maxDate, $supplier) {
                     if (isset($s[$item->grp_key])) {
                         $s[$item->grp_key]->used = true;
@@ -1891,7 +1964,6 @@ class GateIn2InventoryController extends Controller
                 $data = collect($finalData)->keyBy('serial')->unique('serial');
 
                 // dd(collect($finalData), $data);
-
                 if ($request->has('action')) {
                     $data = $data->toArray();
 
@@ -1949,6 +2021,7 @@ class GateIn2InventoryController extends Controller
 
                 return response()->json($data);
             }
+
             if ($request->category == 2) {
                 $x = time();
 
@@ -1994,8 +2067,11 @@ class GateIn2InventoryController extends Controller
                         DB::raw("CONCAT_WS('-', 'po:', sad.po_id,'i:', sad.mr_cat_item_id, 'o:', sad.order_id, 'a:', sad.art_id, 'sz:', sad.size_id, 'szl:', sad.size_length, 'tp:', sad.tape_id, 's:', sad.shade_id, 'tx:', sad.tex_id, 'tb:', sad.brand) as grp_key"),
                     )
                   ->where('sad.unit_id', $request->unit)
+                //   ->where('sad.order_id',5387)
                 //   ->where('sti.inspection_type', 'Accessories')
               ->get()->keyBy('grp_key');
+            //   dd($aid);
+
               $aidKey = collect($aid)->pluck('grp_key')->toArray();
 
                 $stks = DB::table("mbm_store_inventory.st_stocks as st")
@@ -2176,6 +2252,7 @@ class GateIn2InventoryController extends Controller
                     }
                 }
 
+
                 if ($request->has('action')) {
                     // $data = $data->toArray();
 
@@ -2216,13 +2293,13 @@ class GateIn2InventoryController extends Controller
                 ];
 
 
-                // dd($total)
-
-
                 $page = $request->has('page') ? $request->page : 1;
-                $perPage = 100;
+                $perPage = 14;
+                if ($request->has('per_page')) $perPage = $request->per_page;
+
                 $offset = max(0, ($page - 1) * $perPage);
-                $resultArray = $data;
+                // return $data->toArray();
+                $resultArray = array_slice($data, $offset, $perPage);
                 $paginator = new LengthAwarePaginator($resultArray, count($data), $perPage, $page);
                 $paginator->setPath(url()->current());
                 $paginator->appends(['per_page' => $perPage]);
@@ -2232,6 +2309,22 @@ class GateIn2InventoryController extends Controller
                     'summary' => $total,
                     'prev_request' => $request->all()
                 ];
+
+
+
+                // $page = $request->has('page') ? $request->page : 1;
+                // $perPage = 20;
+                // $offset = max(0, ($page - 1) * $perPage);
+                // $resultArray = $data;
+                // $paginator = new LengthAwarePaginator($resultArray, count($data), $perPage, $page);
+                // $paginator->setPath(url()->current());
+                // $paginator->appends(['per_page' => $perPage]);
+
+                // $data = [
+                //     'data' => extract_paginated_response($paginator->toArray()),
+                //     'summary' => $total,
+                //     'prev_request' => $request->all()
+                // ];
 
                 return response()->json($data);
             }
@@ -2278,6 +2371,29 @@ class GateIn2InventoryController extends Controller
                 $searchParams['buyer'];
             }
 
+            $reportType = '';
+            $orderIds = [];
+            if($request->report_type == 3){
+                $reportType = 1;
+                $orderIds = DB::table("cm_pi_master as pi")
+                            ->leftJoin('cm_pi_details as pid', 'pid.pi_id', 'pi.id')
+                            ->where('pi.foc_type',1)
+                            ->pluck('order_id')->toArray();
+
+            }else if($request->report_type == 4){
+                $reportType = 2;
+                $orderIds = DB::table("cm_pi_master as pi")
+                            ->leftJoin('cm_pi_details as pid', 'pid.pi_id', 'pi.id')
+                            ->where('pi.foc_type',2)
+                            ->pluck('order_id')->toArray();
+            }else if($request->report_type == 2){
+                $reportType = 0;
+                $orderIds = DB::table("cm_pi_master as pi")
+                            ->leftJoin('cm_pi_details as pid', 'pid.pi_id', 'pi.id')
+                            ->whereIn('pi.foc_type',[1,2])
+                            ->pluck('order_id')->toArray();
+            }
+
             if ($request->category == 1) {
                 $now = Carbon::now()->format('Y-m-d');
 
@@ -2319,8 +2435,15 @@ class GateIn2InventoryController extends Controller
                 ->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id')
                 ->leftJoin('mr_cat_item as i', 'i.id', 's.item_id')
                 ->leftJoin('mr_article as a', 'a.id', 's.art_id')
-                ->where("s.item_type", StStocks::ITEM_TYPE_FABRIC)
-                ->where('s.unit_id', $request->unit)->groupBy('grp_key')->get()->keyBy('grp_key');
+                ->where("s.item_type", StStocks::ITEM_TYPE_FABRIC);
+                if($request->report_type == 3 || $request->report_type ==4){
+                    $s =  $s->whereIn('o.order_id', $orderIds);
+                }
+                if($request->report_type == 2 ){
+                    $s =  $s->whereNotIn('o.order_id', $orderIds);
+                }
+
+                $s = $s->where('s.unit_id', $request->unit)->groupBy('grp_key')->get()->keyBy('grp_key');
                 $serial = 1;
 
                 $s = $s->map(function ($a, $key) use (&$buyers, $serial, $units, $colors, $supplier) {
@@ -2407,7 +2530,7 @@ class GateIn2InventoryController extends Controller
                 ];
 
                 $page = $request->has('page') ? $request->page : 1;
-                $perPage = 200;
+                $perPage = 20;
                 if ($request->has('per_page')) $perPage = $request->per_page;
 
                 $offset = max(0, ($page - 1) * $perPage);
@@ -2478,8 +2601,14 @@ class GateIn2InventoryController extends Controller
                 ->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id')
                 ->leftJoin('mr_cat_item as i', 'i.id', 's.item_id')
                 ->leftJoin('mr_article as a', 'a.id', 's.art_id')
-                ->where("s.item_type", 2)
-                ->where('s.unit_id', $request->unit)->groupBy('grp_key')->get();
+                ->where("s.item_type", 2);
+                if($request->report_type == 3 || $request->report_type ==4){
+                    $s =  $s->whereIn('o.order_id', $orderIds);
+                }
+                if($request->report_type == 2 ){
+                    $s =  $s->whereNotIn('o.order_id', $orderIds);
+                }
+                $s =  $s->where('s.unit_id', $request->unit)->groupBy('grp_key')->get();
                 $serial = 1;
                 $s = $s->map(function ($a, $key) use (&$buyers, $serial, $units, $colors, $supplier, $uoms, $articles, $tapes, $sizes, $shades, $texs, $brand) {
 
@@ -2629,7 +2758,7 @@ class GateIn2InventoryController extends Controller
                 ];
 
                 $page = $request->has('page') ? $request->page : 1;
-                $perPage = 2000;
+                $perPage = 20;
                 if ($request->has('per_page')) $perPage = $request->per_page;
 
                 $offset = max(0, ($page - 1) * $perPage);

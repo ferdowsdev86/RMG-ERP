@@ -1129,7 +1129,6 @@ class BillTrackingService
                                         return $data;
                                     }
 
-
                                     //ChequeBookPage::find($cheque_book_page->id)->update(['entry_id'=>$journal['entry']->id]);
                                     // $register = ChequeRegister::create([
                                     //     'bank_account_id' => $billReceive->bank_id,

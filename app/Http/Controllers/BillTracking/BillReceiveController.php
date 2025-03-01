@@ -1105,7 +1105,9 @@ class BillReceiveController extends Controller
             $collection = collect($input)->only(['bill_receive_type','amount','rate','buyer_id','dollar_amount','import_supplier','currency','unit_id','remarks','invoice_no','bill_of_date','iou_id','iou_adjust', 'freight_mode'])
             ->merge([
                 'department_id' => $departmentId,
-                'cost_center' => $cost_center ? $cost_center->id : null,
+                'cost_center' => isset($input->cost_center_id) ? $input->cost_center_id : ($cost_center ? $cost_center->id : null),
+                'sub_cost_center_id' => isset($input->sub_cost_center_id) ? $input->sub_cost_center_id : NULL,
+                //'cost_center' => $cost_center ? $cost_center->id : null,
                 'updated_by'=>auth()->user()->id,
                 'supplier_name' => $input->supplier_name ? $input->supplier_name : '',
                 'supplier_id' => $input->supplier_id ? $input->supplier_id : '',

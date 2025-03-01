@@ -649,7 +649,8 @@ class POController extends Controller
                     'rfid_requirement',
                     'hanger_status',
                     'ship_priority_flag',
-                    'vendor_code'
+                    'vendor_code',
+                    'seller'
                 ],
                 "desc"
             );
@@ -2365,7 +2366,8 @@ class POController extends Controller
                 return back();
             }
             $po = PurchaseOrder::findOrFail($request->po_id);
-            $po->update(['hanger_status'=>$request->hanger_status, 'priority_flag'=>$request->priority_flag, 'rfid_requirement'=>$request->rfid_requirement, 'ship_priority_flag'=>$request->ship_priority_flag]);
+            $seller = $request->seller??null;
+            $po->update(['hanger_status'=>$request->hanger_status, 'priority_flag'=>$request->priority_flag, 'rfid_requirement'=>$request->rfid_requirement, 'ship_priority_flag'=>$request->ship_priority_flag, 'seller'=>$seller]);
             toastr()->success("Successfully update");
             return back();
         } catch (\Exception $e) {

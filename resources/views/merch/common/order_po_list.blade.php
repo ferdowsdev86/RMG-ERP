@@ -11,6 +11,7 @@
                 <th>Country Address</th>
                 <th>Quantity</th>
                 @if($order->mr_buyer_b_id == '68')
+                <th>Seller</th>
                 <th>Delay Code</th>
                 <th>Vendor code</th>
                 @elseif($order->mr_buyer_b_id == '49')
@@ -29,10 +30,10 @@
                    document.getElementById('form-all-po-delete')
                    .submit()
                    }"><i class="fa fa-trash" ></i> Delete All</a>
-                   <form style="display:none" id="form-all-po-delete" method="post" action="{{ url('merch/po-all-delete') }}">
-                    @csrf
-                    <input type="hidden" name="order_id" value="{{ $order->order_id }}">
-                </form>
+                    <form style="display:none" id="form-all-po-delete" method="post" action="{{ url('merch/po-all-delete') }}">
+                        @csrf
+                        <input type="hidden" name="order_id" value="{{ $order->order_id }}">
+                    </form>
                 </th>
             </tr>
             </thead>
@@ -68,6 +69,9 @@
                             <a class="po-qty-raw" data-po-id="{{ $po->id }}" data-po-qty="{{ $po->po_qty }}" data-po-no="{{ $po->po_no }}" data-toggle="tooltip" data-placement="top" title="Size Breakdown Qty">{{ $po->po_qty }}</a>
                         </td>
                         @if($order->mr_buyer_b_id == '68')
+                        <td class="@if($po->seller == null)table-danger @else @endif">
+                            {{ $po->seller }}
+                        </td>
                         <td style="@if($po->priority_flag == '1') background-color:#bce6cc @endif"> 
                             @php
                                 $delayCode = $po->priority_flag == '1'?'D8':'Blank';
@@ -142,7 +146,7 @@
                                 @if($po->sent_commercial == 1)
                                     <a data-toggle="tooltip" data-placement="top" title="PO sent to commercial" data-original-title="PO sent to commercial"><i class="las la-check-circle text-green f-25"></i></a>
                                 @else
-                                    <a class="btn btn-sm btn-success text-white po-quick-updated" data-po-id="{{ $po->id }}" data-po-qty="{{ $po->po_qty }}" data-po-no="{{ $po->po_no }}" data-hanger-status="{{ $delayCode }}" data-rfid-requirement="{{ $rfidCode }}" data-po-delaycode="{{ $po->priority_flag }}" data-po-ship-flag="{{ $po->ship_priority_flag }}" data-toggle="tooltip" data-placement="top" title="Quick Basic Modify"><i class="las la-fighter-jet"></i></a>
+                                    <a class="btn btn-sm btn-success text-white po-quick-updated" data-po-id="{{ $po->id }}" data-po-qty="{{ $po->po_qty }}" data-po-no="{{ $po->po_no }}" data-hanger-status="{{ $delayCode }}" data-rfid-requirement="{{ $rfidCode }}" data-po-delaycode="{{ $po->priority_flag }}" data-po-ship-flag="{{ $po->ship_priority_flag }}" data-seller="{{ $po->seller }}" data-toggle="tooltip" data-placement="top" title="Quick Basic Modify"><i class="las la-fighter-jet"></i></a>
 
                                     <a href="{{url('merch/po-modify/').'/'.$po->id}}" class="btn btn-sm btn-primary text-white" data-toggle="tooltip" data-placement="top" title="PO Modify"><i class="fa fa-refresh"></i></a>
                                     @if(isset($po->po_plan) && $po->po_plan > 1 || $po->lock_status == 1 || $po->ref_po_no != '')
@@ -334,7 +338,7 @@
 {{-- modal quick  --}}
 <div class="modal fade apps-modal" id="po-quick-details" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
     <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content" style="height:300px;width: 400px;left: 25%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
+        <div class="modal-content" style="height:320px;width: 400px;left: 25%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
             <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
             <div class="content-area pt-4 pl-4 pb-0">
                 <h4 class="font-weight-bold text-center">PO Quick Modify <b id="po-total-qty"></b></h4>
@@ -386,6 +390,16 @@
                                     </div>
                                 </div>
                             </div>
+                            @if(in_array($order->mr_buyer_b_id, [68]))
+                            <div class="row">
+                                <div class="col">
+                                    <div class="form-group has-float-label has-required">
+                                        <input type="text" class="form-control" value="" name="seller" id="quick-seller" oninput="this.value = this.value.toUpperCase()" required>
+                                        <label for="quick-seller"> Seller Name </label>
+                                    </div>
+                                </div>
+                            </div>
+                            @endif
                             <hr>
                             <button type="submit" class="btn btn-primary btn-sm "><i class="fa fa-save"></i> Update</button>
                         </form>

@@ -443,6 +443,19 @@
                                             @else
                                                 <span style="color: #36c271; font-size:12px;" id="po_qty_total"> PO Completed</span>
                                             @endif
+                                            @if($order->mr_buyer_b_id == '68')
+                                                @php
+                                                    $sellerNameMissing = '';
+                                                    $missingSeller = collect($polist)->whereNull('seller')->pluck('po_no')->all();
+                                                    if(count($missingSeller) > 0){
+                                                        $sellerNameMissing = implode(',', $missingSeller);
+                                                    }
+                                                @endphp
+                                                @if($sellerNameMissing != '')
+                                                <br>
+                                                <span style="color: #f64111; font-size:12px;"> The seller name for that PO( {{ $sellerNameMissing }} )is missing, please update it. </span>
+                                                @endif
+                                            @endif
                                             </th>
                                         </tr>
                                     </tbody>

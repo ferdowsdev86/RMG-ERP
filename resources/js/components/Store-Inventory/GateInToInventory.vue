@@ -70,6 +70,22 @@
                                                     <label for="unit">Unit</label>
                                                 </div>
                                             </div>
+                                            <div class="col-md-2 pb-0" style="max-width: 11.666667%;">
+                                                <div class="form-group has-float-label has-required select-search-group">
+                                                    <v-select
+                                                        v-model="fields.report_type"
+                                                        label="label"
+                                                        :reduce="rtype => rtype.value"
+                                                        :filterable="false"
+                                                        :options="attributes.reportTypes"
+                                                        id="report_type"
+                                                        placeholder="Report Type"
+
+                                                    >
+                                                    </v-select>
+                                                    <label for="category">Report Type</label>
+                                                </div>
+                                            </div>
 
                                             <div class="col-md-2 pb-0" style="max-width: 11.666667%;">
                                                 <div class="form-group has-float-label has-required select-search-group">
@@ -1399,6 +1415,7 @@
                 fields: {
                     category: null,
                     unit: null,
+                    report_type:1,
                     has_incomplete: true,
                     has_inventory: true,
                     has_stock: true,
@@ -1416,6 +1433,7 @@
                 search: {
                     buyer: null,
                     mill: null,
+                    report_type:1,
                     order_code: null,
                     color: null,
                     style: null,
@@ -1658,6 +1676,7 @@
                         if(typeof this.$route.query.unit != 'undefined' && typeof this.$route.query.category != 'undefined' && this.$route.query.unit != null && this.$route.query.category != null){
                             this.fields.unit = parseInt(this.$route.query.unit);
                             this.fields.category = parseInt(this.$route.query.category);
+                            this.fields.reportTypes = parseInt(this.$route.query.reportTypes);
                             this.getReport('web', 1, true);
                         }
                     }else{
@@ -1780,7 +1799,7 @@
 
                     let data = action != 'web' ?
                                             {action: action, unit: this.fields.unit, category: this.fields.category} :
-                                            {unit: this.fields.unit, category: this.fields.category}
+                                            {unit: this.fields.unit, category: this.fields.category, report_type: this.fields.report_type}
 
                     data.page = this.page;
                     data.search = this.search;
@@ -1849,7 +1868,7 @@
                     // alert('ss');
                     let data = action != 'web' ?
                                             {action: action, unit: this.fields.unit, category: this.fields.category} :
-                                            {unit: this.fields.unit, category: this.fields.category}
+                                            {unit: this.fields.unit, category: this.fields.category, report_type: this.fields.report_type}
 
                     data.page = this.page;
                     data.search = this.search;

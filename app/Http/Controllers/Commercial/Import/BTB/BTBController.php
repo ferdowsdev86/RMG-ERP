@@ -606,8 +606,11 @@ class BTBController extends Controller
                                                 }
 
                                                 BillReceive::findOrFail($billReceive->id)->update(['subject_id'=>$insuranceData->id,'subject_type'=>'App\Models\Commercial\BTBChildInsurance']);
+                                            }else{
+                                                DB::rollBack();
+                                                $data['message'] = 'Please enter marine cover no, receipt no and amount data!';
+                                                return response()->json($data);
                                             }
-
                                         }
                                     }
 
@@ -839,6 +842,10 @@ class BTBController extends Controller
                                                     'file_path'=> $file_path
                                                 ]);
                                                 BillReceive::findOrFail($billReceive->id)->update(['subject_id'=>$insuranceData->id,'subject_type'=>'App\Models\Commercial\BTBChildInsurance']);
+                                            }else{
+                                                DB::rollBack();
+                                                $data['message'] = 'Please enter marine cover no, receipt no and amount data!';
+                                                return response()->json($data);
                                             }
                                         }
                                     }

@@ -14,6 +14,7 @@ use App\User;
 use Rap2hpoutre\FastExcel\FastExcel;
 use Spatie\PdfToText\Pdf;
 use Validator, DB, Excel;
+use Illuminate\Support\Str;
 
 class PoService
 {
@@ -408,6 +409,7 @@ class PoService
             $summery['season_code'] = '';
             $summery['inco_term'] = '';
             $summery['ship_mode'] = '';
+            $summery['seller'] = '';
             $summery['po_type'] = 'regular';
             $summery['item_description'] = '';
             $getColor = collect(material_color_by_id())->where('status', 1)->pluck('clr_id', 'clr_name');
@@ -423,6 +425,7 @@ class PoService
                 if(strpos($remNewLine, 'Schedule Line# Quantity') !== false){
                     $pcFlag = 1;
                 }
+
                 $getPoExplode = array_values(array_filter(explode('Purchase Order', $page->getText())));
                 $poNo = substr($getPoExplode[1], 0, strpos($getPoExplode[1], "Brand"));
                 $summery['po_no'] = trim(preg_replace('/([\r\n\t#])/', '', $poNo));
@@ -479,7 +482,23 @@ class PoService
                     array_pop($headExpl);
                     $summery['selling_fob'] = (float)end($headExpl);
                 }
-                // dd($summery);
+                // get seller info
+                $seller = '';
+                $sellerInfoEx = explode('Seller', $page->getText());
+                if(isset($sellerInfoEx[1])){
+                    $sellerNoInfoSplit = array_values(array_filter(preg_split('/\r\n|\t\n|\r|\n|\t/', $sellerInfoEx[1])))[0]??'';
+                    if($sellerNoInfoSplit != ''){
+                        $sellerCode = trim($sellerNoInfoSplit);
+                        if(strpos($sellerCode, '3249') !== false) {
+                            $seller = 'MBM';
+                        }else if(strpos($sellerCode, '5373') !== false) {
+                            $seller = 'CEIL';
+                        }else if(strpos($sellerCode, '270088') !== false) {
+                            $seller = 'APPAREL';
+                        }
+                    }
+                }
+                $summery['seller'] = $seller;
                 // additional info vendor, season code
                 if(strpos($page->getText(), 'PO Value') !== false){
                     $additionInfoEx = explode('Season', $page->getText());
@@ -517,6 +536,23 @@ class PoService
                     $summery['season_code'] = $additionIndex[1];
                     $summery['inco_term'] = $additionIndex[6];
                 }
+                // seller info
+                $seller = '';
+                $sellerInfoEx = explode('US$', $page->getText());
+                if(isset($sellerInfoEx[1])){
+                    $sellerNoInfoSplit = array_values(array_filter(preg_split('/\r\n|\t\n|\r|\n|\t/', $sellerInfoEx[1])))[0]??'';
+                    if($sellerNoInfoSplit != ''){
+                        $sellerCode = trim($sellerNoInfoSplit);
+                        if(strpos($sellerCode, 'MBM') !== false) {
+                            $seller = 'MBM';
+                        }else if(strpos($sellerCode, 'CUTTING') !== false) {
+                            $seller = 'CEIL';
+                        }else if(strpos($sellerCode, 'APPAREL') !== false) {
+                            $seller = 'APPAREL';
+                        }
+                    }
+                }
+                $summery['seller'] = $seller;
                 // get address, country code
                 $getRegularEx = explode('LEVI STRAUSS DO ', $page->getText());
                 $getRegularInfo = $getRegularEx[1];
@@ -569,7 +605,25 @@ class PoService
                 if(substr($getRegularInfo, 0, strpos($getRegularInfo, "Line Trans. Mode Hot")) != ''){
                     $getRegularInfo = substr($getRegularInfo, 0, strpos($getRegularInfo, "Line Trans. Mode Hot"));
                 }
+                // get seller info
+                $seller = '';
+                $sellerInfoEx = explode('SELLER', $page->getText());
+                if(isset($sellerInfoEx[1])){
+                    $sellerInfoEx = explode('PO', $sellerInfoEx[1]);
+                    $sellerNoInfoSplit = array_values(array_filter(preg_split('/\r\n|\t\n|\r|\n|\t/', $sellerInfoEx[0])))[0]??'';
+                    if($sellerNoInfoSplit != ''){
+                        $sellerCode = trim($sellerNoInfoSplit);
+                        if(strpos($sellerCode, '3249') !== false) {
+                            $seller = 'MBM';
+                        }else if(strpos($sellerCode, '5373') !== false) {
+                            $seller = 'CEIL';
+                        }else if(strpos($sellerCode, '270088') !== false) {
+                            $seller = 'APPAREL';
+                        }
+                    }
+                }
 
+                $summery['seller'] = $seller;
                 // po price
                 $poHead = array_filter(array_diff(explode(PHP_EOL, $getRegularInfo), array(' ')));
                 $poHeadLast = end($poHead);
@@ -1237,6 +1291,18 @@ class PoService
                             if ($color == '') {
                                 $color = array_slice($keyValue, -2, 1);
                                 $color = $color[0];
+                                if ($color !== null) {
+                                    foreach ($keyValue as $string) {
+                                        if (preg_match("/\b\d{9}\b/", $string, $matches)) {
+                                            if (Str::contains($matches[0], (string) $color)) {
+                                                $colorNameEx = explode($color, $matches[0]);
+                                                $color = $colorNameEx[0].'-'.$color;
+                                                break;
+                                            }
+                                        }
+                                    }
+                                }
+
                             }
                             $key = end($keyValue);
                             if (strlen($key) > 3) {

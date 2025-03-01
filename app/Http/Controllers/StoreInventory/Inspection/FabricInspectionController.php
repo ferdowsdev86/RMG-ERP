@@ -203,6 +203,7 @@ class FabricInspectionController extends Controller
             'f.unit_id',
             'g.id as gate_in_id',
             'g.challan_no',
+            'g.inv_no',
             'f.stl_id',
             'f.aw_clr_id',
             'f.aw_clr_name',
@@ -343,7 +344,7 @@ class FabricInspectionController extends Controller
         if($request->export == 'excel'){
             $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($articles, $buyerList, $supplier) {
                 return [
-                    'Invoice No' => $row->inv_no,
+                    'Invoice No' => $row->inv_no??'-',
                     'Challan No' => $row->challan_no,
                     'Color' => $row->ref_clr_name,
                     'Article' => $articles[$row->art_id] ?? "",

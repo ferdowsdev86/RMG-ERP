@@ -62,13 +62,13 @@ class OrderAllocationController extends Controller
     {
         $data['type'] = 'error';
         try {
-            if(isset($request->pcd) && $request->pcd != null){
+            if($request->shipment_flag != 'true' && isset($request->pcd) && $request->pcd != null){
                 $toDate = date('Y-m-d', strtotime('+1 days', strtotime($request->pcd)));
                 $fromDate = date('Y-m-d', strtotime('-15 days', strtotime($toDate)));
             }else{
                 if(isset($request->from_delivery_date) && $request->from_delivery_date != null && isset($request->to_delivery_date) && $request->to_delivery_date != null && date('Y-m-d', strtotime($request->from_delivery_date)) <= date('Y-m-d', strtotime($request->to_delivery_date))){
-                    $toDate = date('Y-m-d', strtotime('+1 days', strtotime($request->from_delivery_date)));
-                    $fromDate = date('Y-m-d', strtotime('-15 days', strtotime($request->to_delivery_date)));
+                    $toDate = date('Y-m-d', strtotime($request->to_delivery_date));
+                    $fromDate = date('Y-m-d', strtotime($request->from_delivery_date));
                 }else{
                     $data['message'] = 'PCD data mismatch!';
                     return $data;
@@ -76,12 +76,15 @@ class OrderAllocationController extends Controller
             }
 
             $orderQuery = DB::table('mr_order_entry as ord')
-                ->select('ord.order_id', 'ord.order_code', 'ord.pcd', 'ord.order_delivery_date', 'ord.order_qty', 's.stl_no', 'ord.prod_unit')
+                ->select('ord.order_id', 'ord.order_code', 'ord.pcd', 'ord.order_delivery_date', 'ord.order_qty', 's.stl_no', 'ord.prod_unit', 'ord.mr_buyer_b_id as buyer_id')
                 ->leftJoin('mr_style as s', 'ord.mr_style_stl_id', 's.stl_id')
                 ->whereIn('ord.prod_unit', $request->unit_ids)
-                ->where('ord.mr_buyer_b_id', $request->buyer_id)
                 ->whereBetween('ord.pcd', [$fromDate, $toDate])
-                ->where('ord.order_qty', '>', 0);
+                ->where('ord.order_qty', '>', 0)
+                ->whereIn('ord.mr_buyer_b_id', auth()->user()->buyer_permissions());
+            if(isset($request->buyer_ids) && count($request->buyer_ids) > 0){
+                $orderQuery->whereIn('ord.mr_buyer_b_id', $request->buyer_ids);
+            }
             $getOrders = $orderQuery->orderBy('pcd', 'asc')->get();
             $orderIds = collect($getOrders)->pluck('order_id')->unique(); 
 
@@ -133,6 +136,7 @@ class OrderAllocationController extends Controller
                     ->whereIn('cd.order_id', $ordIds)
                     ->whereIn('cd.mr_order_bom_costing_booking_id', $bomIds)
                     ->get();
+                // dd($pi_dtl);
                 // Extracting relevant IDs for subsequent queries
                 $piIds = $pi_dtl->pluck('pi_id')->toArray();
                 $contractIds = $pi_dtl->pluck('contract_id')->unique()->toArray();
@@ -154,23 +158,25 @@ class OrderAllocationController extends Controller
                     ->get()
                     ->keyBy('cm_pi_master_id');
                 $units = DB::table('hr_unit')->pluck('hr_unit_short_name', 'hr_unit_id');
-                $getOrders = collect($getOrders)->map(function($p)use($ordBomData, $ord_bom_cost_bk, $booking_details, $pi_details,$consignment, $units){
+                $buyers = buyer_by_id();
+                $getOrders = collect($getOrders)->map(function($p)use($ordBomData, $ord_bom_cost_bk, $booking_details, $pi_details,$consignment, $units, $buyers){
                     $bomInfo = $ordBomData[$p->order_id]??'';
                     $p->bom_cost_bk_id = $ordBomData[$p->order_id]->bom_cost_bk_id??'';
                     $p->booking_no = isset($booking_details[$p->bom_cost_bk_id]) ? $booking_details[$p->bom_cost_bk_id]->pluck('mr_booking_id')->first() : null;
-                    $piNo = isset($pi_details[$p->bom_cost_bk_id])?(collect($pi_details[$p->bom_cost_bk_id])->pluck('pi_no')??''):'';
-                    
-                    if(is_array($piNo) && count($piNo) > 0){
+                    $piNo = isset($pi_details[$p->bom_cost_bk_id])?(collect($pi_details[$p->bom_cost_bk_id])->pluck('pi_no')->all()??''):collect([])->all();
+                    if(count($piNo) > 0){
                         $p->pi_no = implode(', ', $piNo);
                     }else{
                         $p->pi_no = '';
                     }
                     $p->pi_id = isset($pi_details[$p->bom_cost_bk_id]) ? $pi_details[$p->bom_cost_bk_id][0]->pi_id : null;
+                    
                     $p->eta_date = $consignment[$p->pi_id]->eta_date??null;
                     $p->etd_date = $consignment[$p->pi_id]->etd_date??null;
                     $p->prod_unit_name = $units[$p->prod_unit]??null;
+                    $p->buyer_name = $buyers[$p->buyer_id]->b_shortname??null;
                     return $p;
-                })->values();
+                })->sortBy('buyer_id')->values();
             }
             $data['type'] = 'success';
             $data['values'] = [
@@ -189,9 +195,8 @@ class OrderAllocationController extends Controller
         $data['type'] = 'error';
         // dd($request->all());
         try {
-            // $inputDate = date('Y-m-d');
-            $inputDate = date('Y-m-d', strtotime('2025-02-01'));
-            $pcdFailed = DB::table('line_loading_plan as llp')
+            $inputDate = date('Y-m-d');
+            $pcdFailed = DB::table('line_loading_plan_edge as llp')
                 ->select('llp.unit_id',  'llp.line',  'llp.order_no as order_code',  'llp.style_no as stl_no',  'llp.color_name',  'llp.allocated_qty',  'llp.input_date',  'llp.sew_start',  'llp.sew_end',  'llp.po_no',  'o.order_id',  'o.pcd',  'o.order_delivery_date',  'o.order_qty',  'o.prod_unit', 'o.mr_style_stl_id',  'po.po_id',  'po.clr_id', 'po.po_qty', DB::raw("CONCAT_WS('-', o.order_id, po.clr_id) as ord_clr"))
                 ->leftJoin('mr_order_entry as o', 'llp.order_no', '=', 'o.order_code')
                 ->leftJoin('mr_purchase_order as po', function($join) {
@@ -372,6 +377,10 @@ class OrderAllocationController extends Controller
                     $p->art_full_name = $obj->art_name;
                     $p->total_rows = collect($q)->count()+1??1;
                     $p->values = $q;
+                    $p->plan_status = collect($q)->whereNotNull('input_date')->where('input_date', '!=', '-')->count() > 0?1:0;
+                    $p->archive_status = collect($q)->whereNotNull('input_date')->where('input_date', '!=', '-')->where('qty', '>', 0)->count() > 0?1:0;
+                    $p->failed_status = collect($q)->whereNotNull('input_date')->where('input_date', '!=', '-')->where('qty', 0)->count() > 0?1:0;
+                    $p->provisional_status = collect($q)->whereNotNull('input_date')->where('input_date', '!=', '-')->whereNull('color_name')->count() > 0?1:0;
                     return $p;
                 });
             

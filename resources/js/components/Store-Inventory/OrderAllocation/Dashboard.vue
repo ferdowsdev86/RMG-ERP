@@ -48,7 +48,9 @@
                         </div>
                         <div class="col-sm-2 pr-0 pb-0">
                             <div class="form-group mb-0 m-0 has-float-label select-search-group">
-                                <v-select  v-model="fields.buyer_id" :options="buyerList" label="b_shortname" :reduce="b=>b.b_id" id="b_id" placeholder="Type to search buyer ...">
+                                <v-select v-if="fields.report_type == 'pcd_failed'" v-model="fields.buyer_ids" :options="buyerList" label="b_shortname" :reduce="b=>b.b_id" id="b_id" multiple placeholder="Type to search buyer ...">
+                                </v-select>
+                                <v-select v-if="fields.report_type == 'order_allocation'" v-model="fields.buyer_id" :options="buyerList" label="b_shortname" :reduce="b=>b.b_id" id="b_id" placeholder="Type to search buyer ...">
                                 </v-select>
                                 <label for="b_id">Buyer</label>
                             </div>
@@ -128,6 +130,7 @@
                                 <table class="table table-bordered table-sm mb-0" >
                                     <tr class="table-info">
                                         <th>SL</th>
+                                        <th>Buyer</th>
                                         <th nowrap>Prod Unit</th>
                                         <th>Style</th>
                                         <th>Order</th>
@@ -137,11 +140,12 @@
                                         <!-- <th>Rev Status</th> -->
                                         <th>Booking</th>
                                         <th>PI</th>
-                                        <th>ETA</th>
                                         <th>EDT</th>
+                                        <th>ETA</th>
                                     </tr>
                                     <tr v-for="(ord, k) in base_result.data">
                                         <td>{{ ++k }}</td>
+                                        <td>{{ ord.buyer_name }}</td>
                                         <td>{{ ord.prod_unit_name }}</td>
                                         <td>{{ ord.stl_no }}</td>
                                         <td>{{ ord.order_code }}</td>
@@ -151,18 +155,18 @@
                                         <!-- <td>No</td> -->
                                         <td>{{ ord.booking_no }}</td>
                                         <td>{{ ord.pi_no }}</td>
-                                        <td nowrap>{{ ord.eta_date }}</td>
                                         <td nowrap>{{ ord.etd_date }}</td>
+                                        <td nowrap>{{ ord.eta_date }}</td>
                                     </tr>
                                     <tr v-if="base_result.length === 0">
-                                        <td :colspan="11" class="text-center">No Data Found!</td>
+                                        <td :colspan="12" class="text-center">No Data Found!</td>
                                     </tr>
                                 </table>
                             </div>
                             <div v-else>
                                 <div class="row">
                                     <div class="col-sm-4 p-0">
-                                        <div ref="chart" style="width: 100%; height: 180px;"></div>    
+                                        <div ref="chart" style="width: 100%; height: 200px;"></div>    
                                     </div>
                                     <div class="col-sm-8 pl-0">
                                         <div class="col-12 p-1 pr-0">
@@ -542,6 +546,7 @@
                     pcd: null,
                     unit_ids:[],
                     buyer_id: null,
+                    buyer_ids: [],
                     order_id: null,
                     clr_id: null,
                     shrinkage_group: null,
@@ -605,6 +610,7 @@
                         this.buyerList = this.attributes.buyerList;
                         this.fields.unit_ids = [this.attributes.unit_id];
                         this.fields.buyer_id = this.attributes.buyer_id;
+                        this.fields.buyer_ids = [this.attributes.buyer_id];
                         this.fields.pcd = this.attributes.pcd;
                         this.pageLoader = false;
                     }else{
@@ -622,13 +628,15 @@
                     this.pcdFlag = true;
                     this.pcdRangeFlag = true;
                 }else{
+                    this.fields.buyer_id = this.attributes.buyer_id;
                     this.pcdFlag = false;
                     this.pcdRangeFlag = false;
+                    this.dateSection = false;
                 }
             },
             
             async onClickGenerate() {
-                if(this.fields.buyer_id == null){
+                if(this.fields.report_type == 'order_allocation' && this.fields.buyer_id == null){
                     $.notify('No buyer selected, please make sure it', 'error');
                     return;
                 }
@@ -699,10 +707,6 @@
                         $('.app-loader').hide(); 
                     })
                 }
-            },
-            
-            checkStatus(){
-                this.isCheckAll = this.result.rolls.every(item => item.checked);
             },
             onClickOrderInclude(ord, allocate_order=null, allocate_clr=null){
                 this.set_bucket = {
@@ -882,10 +886,11 @@
                 //   top: '5%',
                 //   textStyle: { color: '#000' },
                 // },
+                
                 legend: {
                     orient: 'horizontal',
                     left: 'center',
-                    bottom: '0%',
+                    bottom: '0px',
                     textStyle: { color: '#000' },
                     formatter: function (name) {  
                       const item = option.series[0].data.find(d => d.name === name);
@@ -919,6 +924,13 @@
                 ],
               };
               chart.setOption(option);
+              // 
+                chart.on('click', function (params) {
+                  if (params.seriesType === 'pie') {
+                    // alert(`You clicked on ${params.name}: ${params.value}`);
+
+                  }
+                });
             },
         },
     };

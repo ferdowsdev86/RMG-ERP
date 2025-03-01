@@ -213,7 +213,7 @@
 
                             <div class="row my-0">
                                 <div class="col py-0 pr-1">
-                                    <div class="form-group has-float-label" :class="inputField.item.toLowerCase().includes('fab') ? 'has-required' : ''">
+                                    <div class="form-group has-float-label" :class="inputField.item && inputField.item.toLowerCase().includes('fab') ? 'has-required' : ''">
                                         <input type="number" v-model="inputField.weight" class="form-control" id="weight"
                                             autocomplete="off" />
                                         <label for="weight">Weight(KG)</label>

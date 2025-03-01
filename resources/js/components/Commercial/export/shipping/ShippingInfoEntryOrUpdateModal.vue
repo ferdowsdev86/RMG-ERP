@@ -173,6 +173,59 @@
                                                     </label>
                                                 </div>
                                             </div>
+                                            <div class="col-md-12 table-responsive" v-if="inputField.weight_record_status !== 1 && inputField.po_list.length > 0">
+                                                <div class="alert alert-danger alert-dismissible fade show m-0" style="border:1px solid white !important;width:100%;" role="alert">
+                                                    <marquee behavior="scroll" direction="left"><strong>As per management's instructions, each invoice must include the net weight. Please ensure the net weight is entered.</strong></marquee>
+                                                </div>
+                                                <table class="table table-bordered table-sm" style="width: 100%;">
+                                                    <thead>
+                                                        <tr class="text-center bg-primary">
+                                                            <th>SL</th>
+                                                            <th>Style</th>
+                                                            <th>Order Code</th>
+                                                            <th>PO No</th>
+                                                            <th>Country</th>
+                                                            <th>Color</th>
+                                                            <th>Inv Qty</th>
+                                                            <th>Net Weight (Kg)</th>
+                                                            <th>Net Net Weight (Kg)</th>
+                                                            <th>Gross Weight (Kg)</th>
+                                                            <th>CBM</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr v-for="(item,index) in inputField.po_list" :key="index">
+                                                            <td>{{ index+1 }}</td>
+                                                            <td>{{ item.stl_no }}</td>
+                                                            <td>{{ item.order_code }}</td>
+                                                            <td>{{ item.po_no }}</td>
+                                                            <td>{{ item.cnt_name }}</td>
+                                                            <td>{{ item.clr_name }}</td>
+                                                            <td>{{ item.inv_qty }}</td>
+                                                            <td>
+                                                                <input type="number" v-model="item.net_weight" :id="`net_weight_${index}`" class="form-control text-right" />
+                                                            </td>
+                                                            <td>
+                                                                <input type="number" v-model="item.net_net_weight" :id="`net_weight_${index}`" class="form-control text-right" />
+                                                            </td>
+                                                            <td>
+                                                                <input type="number" v-model="item.gross_weight" :id="`net_weight_${index}`" class="form-control text-right" />
+                                                            </td>
+                                                            <td>
+                                                                <input type="number" v-model="item.cbm" :id="`net_weight_${index}`" class="form-control text-right" />
+                                                            </td>
+                                                        </tr>
+                                                        <tr class="bg-primary">
+                                                            <td colspan="6" class="text-right">Total</td>
+                                                            <td class="text-center">{{ inputField.po_list.reduce((total,{inv_qty}) => parseFloat(total)+parseFloat(inv_qty||0),0) }}</td>
+                                                            <td class="text-right">{{ inputField.po_list.reduce((total,{net_weight}) => parseFloat(total)+parseFloat(net_weight||0),0) }}</td>
+                                                            <td class="text-right">{{ inputField.po_list.reduce((total,{net_net_weight}) => parseFloat(total)+parseFloat(net_net_weight||0),0) }}</td>
+                                                            <td class="text-right">{{ inputField.po_list.reduce((total,{gross_weight}) => parseFloat(total)+parseFloat(gross_weight||0),0) }}</td>
+                                                            <td class="text-right">{{ inputField.po_list.reduce((total,{cbm}) => parseFloat(total)+parseFloat(cbm||0),0) }}</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
                                         </div>
                                     </div>
                                     <!-- end Export Document vessel -->
@@ -739,7 +792,9 @@ export default {
                 insurance_dollar_amount :0,
                 forwarder_id:'',
                 mbl_no:'',
-                mbl_date:''
+                mbl_date:'',
+                weight_record_status: 0,
+                po_list: [],
             },
             feeder_modes: ["Collect", "Prepaid"],
             import_fabric_from_epz: false,
@@ -824,6 +879,8 @@ export default {
         this.inputField.insurance_dollar_amount = this.resultData.value.insurance_dollar_amount;
         this.inputField.mbl_no = this.resultData.value.mbl_no;
         this.inputField.mbl_date = this.resultData.value.mbl_date;
+        this.inputField.weight_record_status = this.resultData.weight_record_status;
+        this.inputField.po_list = this.resultData.po_list;
         this.loader = false;
     },
     computed: {},
@@ -886,6 +943,14 @@ export default {
             }
             if(!flag)
             {
+                if(self.inputField.weight_record_status !== 1 && self.inputField.po_list.length > 0)
+                {
+                    if(self.inputField.po_list.reduce((total,{net_weight}) => parseFloat(total)+parseFloat(net_weight||0),0) <= 0)
+                    {
+                        $.notify("Net weight is required", "error");
+                        return;
+                    }
+                }
                 try {
                     axios
                         .put(

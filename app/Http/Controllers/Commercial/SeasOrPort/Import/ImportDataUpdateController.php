@@ -493,18 +493,18 @@ class ImportDataUpdateController extends Controller
                 'transp_doc_no2' => $request->house_bL ?? null,
                 'comments' => $request->comments ?? null,
             ]);
-            if($import_master->delivery && $import_master->container_unstaff_date && $import_master->provision_status != 1)
-            {
-               $provision_data =  $this->provision_journal($import_master);
+            // if($import_master->delivery && $import_master->container_unstaff_date && $import_master->provision_status != 1)
+            // {
+            //    $provision_data =  $this->provision_journal($import_master);
 
-               if($provision_data['status'] == 'error')
-               {
-                    DB::rollback();
-                    $data['type'] = 'error';
-                    $data['message'] = 'Failed update data';
-                    return $data;
-               }
-            }
+            //    if($provision_data['status'] == 'error')
+            //    {
+            //         DB::rollback();
+            //         $data['type'] = 'error';
+            //         $data['message'] = 'Failed update data';
+            //         return $data;
+            //    }
+            // }
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Successfully Consignment on Port Saved';

@@ -464,7 +464,7 @@ class BTBController extends Controller
                                         // dd(collect($amend->amend_insurance)->pluck('id')->all(),collect($value['insurance'])->pluck('id')->filter()->all(),$removedID,$removed_insurance);
                                         $mc_code = $value['amend_no'] == 0 ? $insurance_company->mc_code : $insurance_company->mc_code.'/ADDN';
                                         foreach ($value['insurance'] as $insurance) {
-                                            if($insurance['marine_cover_no'])
+                                            if($insurance['marine_cover_no'] && $insurance['receipt_no'] && $insurance['insurance_charge'] > 0)
                                             {
 
                                                 $mc_no = ($value['amend_no'] == 0 ? 'MC' : 'ADDN').'-'.$insurance['marine_cover_no'];
@@ -472,14 +472,14 @@ class BTBController extends Controller
                                                 {
                                                     $billReceive = BillReceive::findOrFail($insurance['bill_rcv_id']);
                                                 }else{
-                                                    $billReceive = BillReceive::where('invoice_no',$mc_no)->first();
+                                                    $billReceive = isset($insurance['id']) && !empty($insurance['id']) ? BillReceive::where('subject_id',$insurance['id'])->where('subject_type','LIKE',"%BTBChildInsurance%")->first() : null;
                                                 }
 
                                                 if(!$billReceive)
                                                 {
                                                     $billReceive = BillReceive::create([
                                                         'code' => 'BL'.date('ymdHis'),
-                                                        'invoice_no' => $mc_no,
+                                                        'invoice_no' => $insurance['receipt_no'],
                                                         'bill_receive_type' => 13,//Insurance charge (import)
                                                         'transport_bill_type' => null,
                                                         'service_support_bill_type' => null,
@@ -605,9 +605,12 @@ class BTBController extends Controller
                                                     ]);
                                                 }
 
-                                                BillReceive::findOrFail($billReceive->id)->update(['subject_id'=>$insuranceData->id]);
+                                                BillReceive::findOrFail($billReceive->id)->update(['subject_id'=>$insuranceData->id,'subject_type'=>'App\Models\Commercial\BTBChildInsurance']);
+                                            }else{
+                                                DB::rollBack();
+                                                $data['message'] = 'Please enter marine cover no, receipt no and amount data!';
+                                                return response()->json($data);
                                             }
-
                                         }
                                     }
 
@@ -720,21 +723,19 @@ class BTBController extends Controller
                                     {
                                         $mc_code = $value['amend_no'] == 0 ? $insurance_company->mc_code : $insurance_company->mc_code.'/ADDN';
                                         foreach ($value['insurance'] as $insurance) {
-                                            if($insurance['marine_cover_no'])
+                                            if($insurance['marine_cover_no'] && $insurance['receipt_no'] && $insurance['insurance_charge'] > 0)
                                             {
                                                 $mc_no = ($value['amend_no'] == 0 ? 'MC' : 'ADDN').'-'.$insurance['marine_cover_no'];
                                                 if(isset($insurance['bill_rcv_id']) && !empty($insurance['bill_rcv_id']))
                                                 {
                                                     $billReceive = BillReceive::findOrFail($insurance['bill_rcv_id']);
-                                                }else{
-                                                    $billReceive = BillReceive::where('invoice_no',$mc_no)->first();
                                                 }
 
                                                 if(!$billReceive)
                                                 {
                                                     $billReceive = BillReceive::create([
                                                         'code' => 'BL'.date('ymdHis'),
-                                                        'invoice_no' => $mc_no,
+                                                        'invoice_no' => $insurance['receipt_no'],
                                                         'bill_receive_type' => 13,//Insurance charge (import)
                                                         'transport_bill_type' => null,
                                                         'service_support_bill_type' => null,
@@ -840,9 +841,12 @@ class BTBController extends Controller
                                                     'bill_rcv_id' => $billReceive->id,
                                                     'file_path'=> $file_path
                                                 ]);
-                                                BillReceive::findOrFail($billReceive->id)->update(['subject_id'=>$insuranceData->id]);
+                                                BillReceive::findOrFail($billReceive->id)->update(['subject_id'=>$insuranceData->id,'subject_type'=>'App\Models\Commercial\BTBChildInsurance']);
+                                            }else{
+                                                DB::rollBack();
+                                                $data['message'] = 'Please enter marine cover no, receipt no and amount data!';
+                                                return response()->json($data);
                                             }
-
                                         }
                                     }
                                 }

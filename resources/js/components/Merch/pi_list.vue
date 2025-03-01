@@ -316,6 +316,18 @@ export default {
                     render: row => this.attributes.users[row.created_by] || ''
                 },
                 {
+                    title: "Audited By",
+                    type: "text",
+                    key: "audited_by",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: false,
+                    textAlign: 'center',
+                    width: '100px',
+                    render: row => this.attributes.users[row.audited_by] || ''
+                },
+
+                {
                     title: "Action",
                     type: "action",
                     key: "actions",

@@ -18,6 +18,25 @@
                 <div class="modal-body py-2" style="padding-top: 20px; margin-bottom: 80px">
                     <div class="container-fluid">
                         <div class="row">
+<!--
+                            <div class="col-md-1 text-center" style="flex: 0 0 9.33333333%;">
+                                <div class="toggle-container">
+                                    <label class="toggle">
+                                        <input type="checkbox" v-model="toggleText">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                                <span class="toggle-text">{{ toggleText }}</span>
+                            </div> -->
+                            <!-- <div class="col-md-1 text-center" style="flex: 0 0 10.33333333%;padding-right: 0px;max-width: 9.33333333%;">
+                                <div class="toggle-container">
+                                    <label class="toggle">
+                                        <input type="checkbox" v-model="isToggled">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                                <span class="toggle-text">{{ toggleText }}</span>
+                            </div> -->
                             <div class="col-3 pb-0">
                                 <div class="form-group has-float-label has-required">
                                     <input type="text" v-model="inputField.supplier_name" @keyup.enter="getSupplierWisePi(2)" class="form-control" id="supplier"
@@ -25,6 +44,14 @@
                                     <label for="supplier">Supplier</label>
                                 </div>
                             </div>
+                            <div class="col-3 pb-0">
+                                <div class="form-group has-float-label has-required">
+                                    <input type="text" v-model="inputField.courier_no" @keyup.enter="getSupplierWisePi(2)" class="form-control" id="CourierNo"
+                                        autocomplete="off" placeholder="Courier No / BL / AWB" />
+                                    <label for="CourierNo">Courier No / BL / AWB</label>
+                                </div>
+                            </div>
+
                             <!-- <div class="col-3 pb-0">
                                 <div class="form-group has-required has-float-label">
                                     <v-select class="select-data" id="supplier" v-model="inputField.supplier_id"
@@ -61,12 +88,13 @@
                         <hr />
                         <div class="row">
                             <div class="col-9 py-0">
-                                <div class=" table-responsive" style="height: calc(100vh - 200px); width: auto">
+                                <div class=" table-responsive" style="height: calc(50vh - 100px); width: auto">
                                     <table class="table table-hover table-sm table-bordered" style="text-align: center">
                                         <thead>
                                             <tr style="background: aliceblue;" class="sticky-top">
                                                 <th scope="col" style="vertical-align: middle;">
-                                                    <input v-if="Object.keys(inputField.pi).length > 0" type="checkbox" id="check" v-model="check_all_pi" :value="false" @change="check_all_pi_data()" />
+                                                    Action
+                                                    <!-- <input  type="checkbox" id="check" v-model="check_all_pi" :value="false" @change="check_all_pi_data()" /> -->
                                                 </th>
                                                 <th scope="col" style="vertical-align: middle;">
                                                     <input v-model="filter_pi_no" type="text" name="filter" id="filter_pi_no" class="form-control" autocomplete="off" placeholder="PI. No." :readonly="Object.keys(inputField.pi).length == 0" />
@@ -85,6 +113,9 @@
                                                 </th>
                                                 <th scope="col" style="vertical-align: middle;">
                                                     <input v-model="filter_category" type="text" name="filter" id="filter_category" class="form-control" autocomplete="off" placeholder="Category" :readonly="Object.keys(inputField.pi).length == 0" />
+                                                </th>
+                                                <th scope="col" style="vertical-align: middle;">
+                                                    <input v-model="filter_pi_type" type="text" name="filter" id="filter_pi_type" class="form-control" autocomplete="off" placeholder="PI Type" :readonly="Object.keys(inputField.pi).length == 0" />
                                                 </th>
                                                 <th scope="col" style="vertical-align: middle;">
                                                     <input v-model="filter_total_pi_qty" type="text" name="filter" id="filter_total_pi_qty" class="form-control" autocomplete="off" placeholder="Total PI Qty" :readonly="Object.keys(inputField.pi).length == 0" />
@@ -119,11 +150,137 @@
                                                     </div>
                                                 </td>
                                             </tr>
-                                            <tr v-else v-for="(pi_data, index) in filteredPiData" :key="index">
-                                                <td>
-                                                    <input type="checkbox" id="check" v-model="pi_data.check" :value="false" @change="check_all_pi_data_are_select_or_not()" />
+
+                                                <tr v-else v-for="(pi_data, index) in filteredPiData" :key="index">
+                                                    <!-- {{ directGateInData }} -->
+                                                    <td  >
+                                                        <button class="btn btn-xs btn-outline-success" @click="directGateInDataGet(pi_data)">
+                                                            <i class="ace-icon fa fa-plus"></i>Add
+                                                        </button>
+                                                        <!-- <input type="checkbox" id="check" v-model="pi_data.check" :value="false" @change="check_all_pi_data_are_select_or_not()" /> -->
+                                                    </td>
+                                                    <td  @click="directGateInDataGet(pi_data)">
+                                                        {{ pi_data.pi_no }}
+                                                    </td>
+                                                    <td>
+                                                        {{ pi_data.unit_name }}
+                                                    </td>
+                                                    <td>
+                                                        {{ pi_data.buyer_name }}
+                                                    </td>
+                                                    <td>
+                                                        {{
+                                                            pi_data.sup_name
+                                                        }}
+                                                    </td>
+                                                    <td>
+                                                        {{ pi_data.booking_no }}
+                                                    </td>
+                                                    <td>
+                                                        {{ pi_data.pi_category }}
+                                                    </td>
+                                                    <td>
+                                                        {{ pi_data.foc_type_name }}
+                                                    </td>
+                                                    <td>
+                                                        {{ pi_data.total_pi_qty }}
+                                                    </td>
+                                                    <td>
+                                                        {{ pi_data.sender }}
+                                                    </td>
+                                                </tr>
+                                                <!-- <template v-if="isToggled">
+                                                    <tr>
+                                                        <td colspan="10">Selected PI</td>
+                                                    </tr>
+                                                    <tr v-for="(pi_data, index) in directGateInData" :key="index">
+                                                        <td >
+                                                            <input type="checkbox" id="check" v-model="pi_data.check" :value="true" @change="check_all_pi_data_are_select_or_not()" />
+                                                        </td>
+                                                        <td >
+                                                            {{ pi_data.pi_no }}
+                                                        </td>
+                                                        <td>
+                                                            {{ pi_data.unit_name }}
+                                                        </td>
+                                                        <td>
+                                                            {{ pi_data.buyer_name }}
+                                                        </td>
+                                                        <td>
+                                                            {{
+                                                                pi_data.sup_name
+                                                            }}
+                                                        </td>
+                                                        <td>
+                                                            {{ pi_data.booking_no }}
+                                                        </td>
+                                                        <td>
+                                                            {{ pi_data.pi_category }}
+                                                        </td>
+                                                        <td>
+                                                            {{ pi_data.total_pi_qty }}
+                                                        </td>
+                                                        <td>
+                                                            {{ pi_data.sender }}
+                                                        </td>
+                                                    </tr>
+                                                </template> -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class=" table-responsive" style="height: calc(50vh - 100px); width: auto">
+                                    <table class="table table-hover table-sm table-bordered" style="text-align: center">
+                                        <thead>
+                                            <tr>
+                                                <td colspan="12" style="background: #f0f8ff;border: 1px solid #dee2e6;text-align: left;"><h3>Selected PI</h3></td>
+                                            </tr>
+                                            <tr style="background: aliceblue;" class="sticky-top">
+                                                <th scope="col" style="vertical-align: middle;">
+                                                    Action
+                                                </th>
+                                                <th scope="col" style="vertical-align: middle;">
+                                                    <input v-model="filter_pi_no" type="text" name="filter" id="filter_pi_no" class="form-control" autocomplete="off" placeholder="PI. No." :readonly="Object.keys(inputField.pi).length == 0" />
+                                                </th>
+                                                <th scope="col" style="vertical-align: middle;">
+                                                    <input v-model="filter_unit" type="text" name="filter" id="filter_unit" class="form-control" autocomplete="off" placeholder="Unit" :readonly="Object.keys(inputField.pi).length == 0" />
+                                                </th>
+                                                <th scope="col" style="vertical-align: middle;">
+                                                    <input v-model="filter_buyer" type="text" name="filter" id="filter_buyer" class="form-control" autocomplete="off" placeholder="Buyer" :readonly="Object.keys(inputField.pi).length == 0" />
+                                                </th>
+                                                <th scope="col" style="vertical-align: middle;">
+                                                    <input v-model="filter_sup_name" type="text" name="filter" id="filter_sup_name" class="form-control" autocomplete="off" placeholder="Supplier" :readonly="Object.keys(inputField.pi).length == 0" />
+                                                </th>
+                                                <th scope="col" style="vertical-align: middle;">
+                                                    <input v-model="filter_booking_no" type="text" name="filter" id="filter_booking_no" class="form-control" autocomplete="off" placeholder="Booking. No." :readonly="Object.keys(inputField.pi).length == 0" />
+                                                </th>
+                                                <th scope="col" style="vertical-align: middle;">
+                                                    <input v-model="filter_category" type="text" name="filter" id="filter_category" class="form-control" autocomplete="off" placeholder="Category" :readonly="Object.keys(inputField.pi).length == 0" />
+                                                </th>
+                                                <th scope="col" style="vertical-align: middle;">
+                                                    <input v-model="filter_pi_type" type="text" name="filter" id="filter_pi_type" class="form-control" autocomplete="off" placeholder="PI Type" :readonly="Object.keys(inputField.pi).length == 0" />
+                                                </th>
+                                                <th scope="col" style="vertical-align: middle;">
+                                                    <input v-model="filter_total_pi_qty" type="text" name="filter" id="filter_total_pi_qty" class="form-control" autocomplete="off" placeholder="Total PI Qty" :readonly="Object.keys(inputField.pi).length == 0" />
+                                                </th>
+                                                <th scope="col" style="vertical-align: middle;">
+                                                    <input v-model="filter_send_by" type="text" name="filter" id="filter_send_by" class="form-control" autocomplete="off" placeholder="Send By" :readonly="Object.keys(inputField.pi).length == 0" />
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+
+
+                                            <tr v-for="(pi_data, index) in directGateInData" :key="index">
+                                                <!-- {{ directGateInData }} -->
+                                                <td >
+                                                    <!-- <input type="checkbox" id="check" v-model="pi_data.check" :value="false" @change="check_all_pi_data_are_select_or_not()" /> -->
+                                                    <button class="btn btn-xs btn-outline-danger"
+                                                        @click="remove_item(index)">
+                                                        <i class="ace-icon fa fa-trash"></i>Remove
+                                                    </button>
                                                 </td>
-                                                <td>
+
+                                                <td >
                                                     {{ pi_data.pi_no }}
                                                 </td>
                                                 <td>
@@ -142,6 +299,9 @@
                                                 </td>
                                                 <td>
                                                     {{ pi_data.pi_category }}
+                                                </td>
+                                                <td>
+                                                    {{ pi_data.foc_type_name }}
                                                 </td>
                                                 <td>
                                                     {{ pi_data.total_pi_qty }}
@@ -220,7 +380,7 @@
                         </button>
                         <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="store">
                             <i v-if="btn_loader" class="fa fa-spinner fa-spin"></i>
-                            <i v-else class="las la-check"></i> 
+                            <i v-else class="las la-check"></i>
                             Save
                         </button>
                     </div>
@@ -243,6 +403,7 @@ export default {
             filter_sup_name: "",
             filter_booking_no: "",
             filter_category: "",
+            filter_pi_type:"",
             filter_total_pi_qty: "",
             filter_send_by: "",
 
@@ -250,13 +411,13 @@ export default {
             loader: false,
             check_all_pi: false,
             supplier: [],
-
+            isToggled: false,
             isCameraOpen: false,
             isPhotoTaken: false,
             isShotPhoto: false,
             isLoading: false,
             imageData: [],
-
+            directGateInData:[],
             inputField: {
                 supplier_id: null,
                 supplier_name: '',
@@ -377,15 +538,19 @@ export default {
 
             return filteredPi;
         },
+        toggleText() {
+            return this.isToggled ? "Multiple Supplier PI" : "Single Supplier PI";
+        }
     },
     methods: {
         getSupplierWisePi(type) {
             this.pi_loader = true;
-            if ((type == 1 && this.inputField.supplier_name.trim().length >= 3) || (type == 2 && this.inputField.supplier_name.trim().length > 0)) {
+            if ((type == 1 && this.inputField.supplier_name.trim().length >= 3) || (type == 2 && this.inputField.supplier_name.trim().length > 0 ||
+            this.inputField.courier_no.trim().length >= 3) || (type == 2 && this.inputField.courier_no.trim().length > 0)) {
                 axios
                     .get(
                         "/store_inventory/direct_gate_in/get_supplier_wise_pi/", {
-                        params: { supplier_name: this.inputField.supplier_name.trim() }
+                        params: { supplier_name: this.inputField.supplier_name.trim(), courier_no: this.inputField.courier_no.trim() }
                     }
                     )
                     .then((response) => {
@@ -415,6 +580,7 @@ export default {
             }
         },
         check_all_pi_data_are_select_or_not() {
+
             let found_uncheck_pi = false;
             Object.values(this.filteredPiData).forEach(function (val) {
                 if (val.check == false) {
@@ -426,6 +592,23 @@ export default {
             } else {
                 this.check_all_pi = true;
             }
+        },
+        directGateInDataGet(row){
+            console.log(row);
+            let exists = this.directGateInData.some(item => item.pi_no === row.pi_no);
+            if (exists) {
+                $.notify("This PI is already added!", "error");
+                // alert("This PI is already added!");
+            } else {
+                this.directGateInData.push(row);
+            }
+
+            // this.directGateInData.push(row);
+            // this.check_all_pi_data_are_select_or_not();
+        },
+        remove_item(index) {
+            this.directGateInData.splice(index, 1);
+            this.check_all_pi_data_are_select_or_not();
         },
         calculatePiInfo(pi_information) {
             let total_pi_qty = 0;
@@ -530,6 +713,60 @@ export default {
             this.imageData.splice(k, 1);
         },
         store() {
+            // console.log( this.inputField.pi[0].mr_supplier_sup_id);
+            this.btn_loader = true;
+            // console.log(this.inputField.inputField);
+            // console.log('ddd');
+            this.inputField.pi = this.directGateInData;
+            if (this.inputField.challan_no.trim().length == 0) {
+                this.btn_loader = false;
+                $.notify("Challan No is required!", "error");
+            } else if (this.inputField.item == null) {
+                this.btn_loader = false;
+                $.notify("Item is required!", "error");
+            }
+            else if (Object.values(this.inputField.pi).length == 0) {
+                this.btn_loader = false;
+                $.notify("PI Not Found!", "error");
+            } else {
+
+                console.log(this.directGateInData);
+                console.log( this.inputField.inputField);
+
+                if (this.inputField.pi) {
+                    let self = this;
+                    this.inputField.supplier_id =  this.inputField.pi[0].mr_supplier_sup_id;
+                    this.inputField.mr_buyer_b_id =  this.inputField.pi[0].mr_buyer_b_id;
+                    this.inputField.unit_id =  this.inputField.pi[0].unit_id;
+                    // this.inputField.supplier_id =  this.inputField.pi[0].mr_supplier_sup_id;
+                    this.inputField.images = this.imageData;
+                    axios
+                        .post(
+                            "/store_inventory/direct_gate_in",
+                            this.inputField
+                        )
+                        .then(function (response) {
+                            if (response.data.type === "success") {
+                                if (self.isCameraOpen) {
+                                    self.isCameraOpen = false;
+                                    self.isPhotoTaken = false;
+                                    self.isShotPhoto = false;
+                                    self.stopCameraStream();
+                                }
+                                self.$emit("tableReset", response.data.value);
+                                self.$emit("hideModal");
+                            }
+                            this.directGateInData = [];
+                            self.btn_loader = false;
+                            $.notify(response.data.message, response.data.type);
+                        });
+                } else {
+                    this.btn_loader = false;
+                    $.notify("Please select at least one PI!", "error");
+                }
+            }
+        },
+        store_old() {
             this.btn_loader = true;
             if (this.inputField.challan_no.trim().length == 0) {
                 this.btn_loader = false;
@@ -692,4 +929,51 @@ input[type="number"] {
     color: #000;
     z-index: 99;
 }
+.toggle {
+            position: relative;
+            width: 60px;
+            height: 30px;
+        }
+
+        .toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.4s;
+            border-radius: 30px;
+        }
+
+        .slider::before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #089bab;
+        }
+
+        input:checked + .slider::before {
+            transform: translateX(28px);
+        }
+        .col-3 {
+            flex: 0 0 20%;
+            max-width: 25%;
+        }
 </style>

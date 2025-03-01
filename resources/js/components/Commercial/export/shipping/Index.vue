@@ -221,13 +221,15 @@
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="edit(row.id)">
                                                                         <i class="ace-icon fa fa-pencil bigger-120"></i> <span class="text-black">Edit</span>
                                                                     </a>
-
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="view(row.id)">
                                                                         <i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">View</span>
                                                                     </a>
                                                                     <a type="button" v-if="parseInt(row.ex_fty_dt_status) === 1 && attributes.ex_fty_unlock" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="unlockExFty(row)">
                                                                         <i class="text-danger fa fa-lock bigger-120"></i> <span class="text-black">Unlock Ex Factory Date</span>
                                                                     </a>
+                                                                    <!-- <a type="button" v-if="[1,11].includes(parseInt(row.ship_mode_id))" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="airFreightAuthorization(row)">
+                                                                        <i class="text-success fa fa-file-o bigger-120"></i> <span class="text-black">Air Freight Authorization</span>
+                                                                    </a> -->
                                                                 </div>
                                                             </div>
                                                             <!-- </center> -->
@@ -282,7 +284,7 @@
                 <UpdateModal v-if="viewModalUpdate" :data="shippingInfoData" @hideModal="viewModalUpdate = false" @refreshTable="getListData" />
                 <ViewModal v-if="viewModal" :data="shippingInfoData" @hideModalview="viewModal = false" />
                 <BillOfDraftModal v-if="BillOfDraftModal" :item="billOfDraftData" @hideModal="BillOfDraftModal = false" />
-
+                <AirFreightAuthorizationModal v-if="freightAuthoroirzationModal" :id="invoice_id" @hideModal="freightAuthoroirzationModal=false" />
                 <!-- </div> -->
             </div>
         </div>
@@ -294,12 +296,14 @@
     import UpdateModal from "./ShippingInfoEntryOrUpdateModal";
     import BillOfDraftModal from "./BIllOfDraftModal";
     import ViewModal from "./ShippingInfoEntryOrViewModal";
+    import AirFreightAuthorizationModal from "./AirFreightAuthorizationModal.vue";
     export default {
         name: "Shipping_List",
         components: {
             UpdateModal,
             BillOfDraftModal,
             ViewModal,
+            AirFreightAuthorizationModal
         },
         data() {
             return {
@@ -311,7 +315,6 @@
                 tableData: [],
                 search: "",
                 delayTimeout:null,
-
                 top: "0px",
                 left: "0px",
                 defaultOrder: "",
@@ -569,7 +572,10 @@
                         bl_surrender_date_to: "",
                     },
                 },
+                freightAuthoroirzationModal: false,
+                invoice_id: null
             };
+
         },
         props: ["attributes"],
 
@@ -733,6 +739,11 @@
         },
 
         methods: {
+            airFreightAuthorization(row)
+            {
+                this.freightAuthoroirzationModal = true;
+                this.invoice_id = row.id;
+            },
             //Start::DataTable
             async getListData(url) {
                 this.options.loader = true;

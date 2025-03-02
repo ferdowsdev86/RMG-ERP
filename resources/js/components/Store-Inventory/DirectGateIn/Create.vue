@@ -423,7 +423,7 @@ export default {
                 supplier_name: '',
                 item: null,
                 receive_date: null,
-                challan_no: "",
+                challan_no: null,
                 images: [],
                 pi: [],
             },
@@ -545,12 +545,24 @@ export default {
     methods: {
         getSupplierWisePi(type) {
             this.pi_loader = true;
-            if ((type == 1 && this.inputField.supplier_name.trim().length >= 3) || (type == 2 && this.inputField.supplier_name.trim().length > 0 ||
-            this.inputField.courier_no.trim().length >= 3) || (type == 2 && this.inputField.courier_no.trim().length > 0)) {
+            let supplier_name = '';
+            let courier_no = '';
+
+            if(this.inputField.supplier_name !== ''){
+                supplier_name = this.inputField.supplier_name.trim();
+            }
+            // alert(this.inputField.courier_no);
+            if(this.inputField.courier_no !== undefined){
+                courier_no = this.inputField.courier_no.trim();
+            }
+
+
+            if ((type == 1 && supplier_name.length >= 3) || (type == 2 && supplier_name.length > 0) ||
+            (type == 1 && courier_no.length >= 3) || (type == 2 && courier_no.length > 0)) {
                 axios
                     .get(
                         "/store_inventory/direct_gate_in/get_supplier_wise_pi/", {
-                        params: { supplier_name: this.inputField.supplier_name.trim(), courier_no: this.inputField.courier_no.trim() }
+                        params: { supplier_name: supplier_name, courier_no: courier_no }
                     }
                     )
                     .then((response) => {

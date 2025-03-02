@@ -63,6 +63,8 @@ class BillingMaster extends BaseModel
     protected $_bill_no;
     protected $_bill_from_date;
     protected $_bill_to_date;
+    protected $_audit_from_date;
+    protected $_audit_to_date;
     protected $_po_no;
     protected $_grn_no;
     protected $_challan_no;
@@ -75,6 +77,7 @@ class BillingMaster extends BaseModel
     protected $_bill_max_amount;
     protected $_supplier_id;
     protected $_unit_id;
+    protected $_audit_excel_download;
 
 
     //methods to set custom search property value
@@ -102,6 +105,14 @@ class BillingMaster extends BaseModel
     public function setBillToDate($bill_to_date)
     {
         $this->_bill_to_date = $bill_to_date;
+    }
+    public function setAuditFromDate($audit_from_date)
+    {
+        $this->_audit_from_date = $audit_from_date;
+    }
+    public function setAuditToDate($audit_to_date)
+    {
+        $this->_audit_to_date = $audit_to_date;
     }
     public function setStatus($status)
     {
@@ -139,12 +150,16 @@ class BillingMaster extends BaseModel
     {
         $this->_unit_id = $unit_id;
     }
+    public function setAuditExcelDownload($audit_excel_download)
+    {
+        $this->_audit_excel_download = $audit_excel_download;
+    }
 
     private function get_datatable_query()
     {
         $this->column_order = ['id',null,null, null];
 
-        $query = self::with(['supplier','purchase_order.Unit','creator','auditor','po_amend']);
+        $query = self::with(['supplier','purchase_order.Unit','creator.employee','auditor','po_amend']);
         if(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Top Management') && !auth()->user()->hasRole('Developer') && !auth()->user()->hasRole('Bill Tracking Finance') && !auth()->user()->hasRole('Bill Tracking Finance Head') && !auth()->user()->can('Bill Approval Finance Reviewer'))
         {
             if(auth()->user()->canany(['Bill Approval Audit','Bill Approval Audit Head'])){
@@ -187,6 +202,9 @@ class BillingMaster extends BaseModel
         if (!empty($this->_bill_from_date) && !empty($this->_bill_to_date)) {
             $query->whereBetween('bill_date', [$this->_bill_from_date,$this->_bill_to_date]);
         }
+        if (!empty($this->_audit_from_date) && !empty($this->_audit_to_date)) {
+            $query->whereBetween('audit_date', [$this->_audit_from_date,$this->_audit_to_date]);
+        }
         if ($this->_status >= 0 && $this->_status !== null) {
             $query->where('status', $this->_status);
         }
@@ -211,7 +229,12 @@ class BillingMaster extends BaseModel
 
         //order by data fetching code
         if(auth()->user()->canany(['Bill Approval Audit','Bill Approval Audit Head'])){
-            $query->orderByRaw("FIELD(status, 1, 4)")->orderBy('status');
+            if($this->_audit_excel_download == 1){
+                $query->whereNotNull('audit_date')->orderBy('audit_date','asc');
+            }else{
+                $query->orderByRaw("FIELD(status, 1, 4)")->orderBy('status');
+            }
+
         }else{
             if (isset($this->orderValue) && isset($this->dirValue)) { //orderValue is the index number of table header and dirValue is asc or desc
                 $query->orderBy($this->column_order[$this->orderValue], $this->dirValue); //fetch data order by matching column

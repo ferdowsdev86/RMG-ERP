@@ -214,6 +214,9 @@
                                                         <template v-else-if="column.key === 'bill_date'">
                                                             {{ dateFormat(row.subject.bill_of_date) }}
                                                         </template>
+                                                        <template v-else-if="column.key === 'created_at'">
+                                                            {{ dateFormat(row.subject.created_at) }}
+                                                        </template>
                                                         <template v-else-if="column.key === 'approved_by'">
                                                             <template v-if="attributes.finance_admin">
                                                                 <template v-if="row.creator !== null">
@@ -1362,6 +1365,14 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                             title: "Invoice Date",
                             type: "text",
                             key: "bill_date",
+                            isVisible: true,
+                            orderable: false,
+                            textAlign:'center'
+                        },
+                        {
+                            title: "Input Date",
+                            type: "text",
+                            key: "created_at",
                             isVisible: true,
                             orderable: false,
                             textAlign:'center'

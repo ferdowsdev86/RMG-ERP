@@ -174,6 +174,9 @@
                                                         <template v-else-if="column.key === 'sent_date'">
                                                             {{ dateFormat(row.subject.bill_of_date) }}
                                                         </template>
+                                                        <template v-else-if="column.key === 'created_at'">
+                                                            {{ dateFormat(row.subject.created_at) }}
+                                                        </template>
                                                         <template v-else-if="column.key === 'buyer_id'">
                                                                 {{ row.subject.buyer_id ? attributes.buyers[row.subject.buyer_id]?.b_name : null }}
                                                             </template>
@@ -785,6 +788,14 @@ import BillCard from "./BillCard.vue";
                             title: "Invoice Date",
                             type: "text",
                             key: "sent_date",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign:'center'
+                        },
+                        {
+                            title: "Input Date",
+                            type: "text",
+                            key: "created_at",
                             isVisible: true,
                             orderable: true,
                             textAlign:'center'

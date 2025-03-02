@@ -1077,7 +1077,7 @@ class EntryController extends Controller
                     }
                 }
 
-                if(count($request->utilities_supplier_id) > 0){
+                if(isset($request->utilities_supplier_id) && count($request->utilities_supplier_id) > 0){
                     for($utid = 0; $utid < count($request->utilities_supplier_id); $utid++) {
                         if($request->utilities_supplier_id[$utid]){
                             $v_debit = $request->debit[$utid] ?? 0;

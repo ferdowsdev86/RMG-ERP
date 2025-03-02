@@ -40,7 +40,155 @@
                         <h4 class="text-center">BTB Certificate Report</h4>
                         <hr />
                         <div class="report-gsp-fixed" id="printArea" :style="`background: url('https://erp.mbm.group/assets/letterheads/${data.unit.hr_unit_short_name.toLowerCase()}-letterhead.svg') repeat-y center top; width: 210mm; margin: 0 auto; border: 1px solid #efefef; padding-left: 5mm; padding-right: 5mm;`">
-                            <div class="col" id="brac-bank-first-page" v-if="data.sales_contract[0].lc_open_bank_id==37" style="padding-top: 0px; padding-bottom: 0px;">
+                            <div class="col" id="brac-bank-first-page" v-if="data.sales_contract[0].lc_open_bank_id == 16" style="padding-top: 0px; padding-bottom: 0px;">
+                                <div class="row fixed-a4-height" id="firstPageOnly">
+                                    <div class="col">
+                                        <br>
+                                        <br>
+                                        <p style="font-weight: 600; font-size: 12px; margin-top: 100px;">{{ data.file.file_no }}/{{ data.sales_contract[0].b_shortname }}/{{ data.sales_contract[0].short_code }}/{{ new Date().getFullYear() }}</p>
+                                        <br>
+                                        <p style="font-weight: 600; font-size: 12px;">{{ month[date.getMonth()] }} {{ date.getDate() }}, {{ date.getFullYear() }}</p>
+                                        <br>
+                                        <br>
+                                        <!-- <br>
+                                        <br>
+                                        <br/>
+                                        <br/> -->
+                                        <p style="font-weight: 600 !important; font-size: 12px; text-align: center; text-decoration: underline;">
+                                            TO WHOM IT MAY CONCERN
+                                        </p>
+                                        <br>
+                                        <br>
+                                        <br>
+                                        <br>
+                                        <p style="font-weight: 600; font-size: 12px;">
+                                            This is to certify that following Back-to-Back Letter of Credits has been opened under export LC/contract No.
+                                            <span v-for="(gd, gd_key) in Object.values(
+                                                    data.sales_contract
+                                                )"
+                                                :key="gd_key"
+                                                style="font-size: 12px; font-weight: 600;"
+                                            >
+                                                #{{ gd.lc_contract_no }} dated
+                                                {{ gd.contract_issue_date }}
+                                                Value {{ gd.currency_name
+                                                }}{{ gd.currency_symbol
+                                                }}{{ gd.contract_value }}
+                                                <span style="font-size: 12px; font-weight: 600;"
+                                                    v-if="
+                                                        gd_key !=
+                                                            Object.keys(
+                                                                data.sales_contract
+                                                            ).length -
+                                                                2 &&
+                                                        gd_key + 1 !=
+                                                            Object.keys(
+                                                                data.sales_contract
+                                                            ).length
+                                                    "
+                                                    >,
+                                                </span>
+                                                <span v-else style="font-size: 12px; font-weight: 600;">
+                                                    <span style="font-size: 12px; font-weight: 600;"
+                                                        v-if="
+                                                            Object.keys(
+                                                                data.sales_contract
+                                                            ).length != 1 &&
+                                                            gd_key + 1 !=
+                                                                Object.keys(
+                                                                    data.sales_contract
+                                                                ).length
+                                                        "
+                                                    >
+                                                        &
+                                                    </span>
+                                                </span>
+                                            </span> for at the request of 
+                                             {{ data.unit.hr_unit_name }} having address at , {{ data.unit.hr_unit_address }}: 
+                                            
+                                        </p>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <div class="w-100">
+                                            <table
+                                                class="table table-sm table-bordered "
+                                                style="display: table"
+                                            >
+                                                <thead>
+                                                    <tr style="border-color: black;">
+                                                        <th scope="col" style="border-color: black; font-size: 12px; padding: 3px 10px;">Sl No.</th>
+                                                        <th scope="col" style="border-color: black; font-size: 12px; padding: 3px 10px;">BB L/C No.</th>
+                                                        <th scope="col" style="border-color: black; font-size: 12px; padding: 3px 10px;">DATE</th>
+                                                        <!-- <th scope="col" style="border-color: black; font-size: 12px; padding: 3px 10px;">ITEMS</th> -->
+                                                        <th scope="col" style="border-color: black; font-size: 12px; padding: 3px 10px;">Present Value</th>                                                        
+                                                        <th scope="col" style="border-color: black; font-size: 12px; padding: 3px 10px;">Beneficiary</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr v-if="data.btb.length == 0">
+                                                        <td
+                                                            colspan="5"
+                                                            style="text-align: center; font-size: 12px;">
+                                                            No L/C Found
+                                                        </td>
+                                                    </tr>
+                                                    <tr
+                                                        v-for="(
+                                                            btb_item, index
+                                                        ) in data.btb"
+                                                        :key="index"
+                                                    >
+                                                        <td style="font-size: 12px;">{{ index + 1 }}</td>
+                                                        <td style="font-size: 12px;">{{ btb_item.lc_number }}</td>
+                                                        <td style="font-size: 12px;">{{ btb_item.lc_date }}</td>
+                                                        <!-- <td style="font-size: 12px;">{{ btb_item.btb_item_name }}</td> -->
+                                                        <td style="font-size: 12px;">
+                                                            {{ btb_item.currency_symbol }}
+                                                            {{ btb_item.total_amend_amount }}
+                                                        </td>                                                        
+                                                        <td style="font-size: 12px;">{{ btb_item.sup_name }}</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <p style="font-weight: 600; font-size: 12px;">
+                                            FOR <br/>{{ data.sales_contract[0].bank_name }}
+                                        </p>
+
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+
+                                        <div>
+                                            <table style="border: none; width: 100%">
+                                                <tbody>
+                                                    <td style="width: 30%; text-align: center;">
+                                                        <div class="p-2" style="font-weight: 600; border-top: 2px dotted; font-size: 12px;">Authorized Signature</div>
+                                                    </td>
+                                                    <td style="min-width: 40%;">&nbsp;</td>
+                                                    <td style="width: 30%; text-align: center;">
+                                                        <div class="p-2" style="font-weight: 600; border-top: 2px dotted; font-size: 12px;">Authorized Signature</div>
+                                                    </td>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col" id="brac-bank-first-page" v-else-if="data.sales_contract[0].lc_open_bank_id==37" style="padding-top: 0px; padding-bottom: 0px;">
                                 <div class="row fixed-a4-height" id="firstPageOnly">
                                     <div class="col">
                                         <br>
@@ -688,6 +836,8 @@
     </div>
 </template>
 <script>
+import { data } from 'jquery';
+
 // import { data } from "jquery";
 // import moment from "moment";
 export default {
@@ -823,6 +973,10 @@ export default {
 
             if (parseInt(this.data.sales_contract[0].lc_open_bank_id) == 41) {
                 bank = 'mtb';
+            }
+
+            if (parseInt(this.data.sales_contract[0].lc_open_bank_id) == 16) {
+                bank = 'dbl';
             }
 
             let filename = `btb-certificate-${this.data.file.file_no}-${this.data.sales_contract[0].b_shortname}-${this.data.sales_contract[0].short_code}-${this.date.getFullYear()}.docx`;

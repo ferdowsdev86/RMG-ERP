@@ -443,6 +443,7 @@ class DirectGateInController extends Controller
             // });
             // $filtered_supplier = collect($get_supplier)->where('sup_name', 'LIKE', '%' .  $supplier_name . '%')->pluck('sup_id');
             $supplierIds = [];
+            // dd('ss');
             if(!empty($supplier_name)){
                 $supplierIds = collect($get_supplier)
                 ->filter(function ($item) use ($supplier_name) {
@@ -451,12 +452,13 @@ class DirectGateInController extends Controller
                 ->pluck('sup_id');
             }
             // dd($supplierIds);
-
-
-            $focId = DB::table('mr_foc')
-                    ->where('courier_no', 'LIKE', '%' . $request->courier_no . '%')
-                    ->pluck('cm_pi_master_id')
-                    ->toArray();
+            $focId = [];
+            if(!empty($request->courier_no)){
+                $focId = DB::table('mr_foc')
+                        ->where('courier_no', 'LIKE', '%' . $request->courier_no . '%')
+                        ->pluck('cm_pi_master_id')
+                        ->toArray();
+            }
                     // dd([$supplierIds,$focId]);
 
             $pi1 = DB::table('cm_pi_master as a')

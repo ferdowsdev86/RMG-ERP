@@ -158,30 +158,40 @@ class DirectGateInController extends Controller
         } else {
             DB::beginTransaction();
             try {
+                $mr_supplier_id = isset($request->pi[0]['mr_supplier_sup_id']) ? $request->pi[0]['mr_supplier_sup_id']: null;
+                $mr_buyer_b_id = isset($request->pi[0]['mr_buyer_b_id']) ? $request->pi[0]['mr_buyer_b_id']: null;
+
                 $gate_in_code = date('ymdHis') . substr(number_format(time() * rand(), 0, '', ''), 0, 3);
                 $master_id = DB::table('mbm_store_inventory.direct_gate_in_master')->insertGetId([
                     'gate_in_code' => $gate_in_code,
                     'item' => $request->item,
                     'challan_no' => $request->challan_no,
                     'receive_date' => $request->receive_date ?? null,
-                    'mr_supplier_id' => $request->supplier_id ?? null,
-                    'mr_buyer_b_id' => collect($request->pi)->where('check', true)->first()['mr_buyer_b_id'] ?? null,
-                    'unit_id' => collect($request->pi)->where('check', true)->first()['unit_id'] ?? null,
+                    'mr_supplier_id' => $mr_supplier_id,
+                    'mr_buyer_b_id' => $mr_buyer_b_id,
+                    'unit_id' => isset($request->pi[0]['unit_id']) ? $request->pi[0]['unit_id']: null,
                     'receiver_unit_id' => auth()->user()->unit_permissions()[0] ?? 1,
                     'created_by' => auth()->user()->id,
                 ]);
+                $pi_type = 0;
+                $pi_types = isset($request->pi[0]['foc_type']) ? $request->pi[0]['foc_type']:0;
+                $request->supplier_id =  $pi_types = isset($request->pi[0]['foc_type']) ? $request->pi[0]['foc_type']:0;
+                if($pi_types == 1 || $pi_types == 2){
+                    $pi_type = 1;
+                }
 
                 $gate_in = GateIn::create([
                     'challan_no' => $request->challan_no,
                     'gate_in_code' => $gate_in_code,
                     'd_gate_in_master_id' => $master_id,
                     'mr_cat_id' => $request->item,
-                    'mr_supplier_id' => $request->supplier_id ?? null,
-                    'mr_buyer_b_id' => collect($request->pi)->where('check', true)->first()['mr_buyer_b_id'] ?? null,
-                    'unit_id' => collect($request->pi)->where('check', true)->first()['unit_id'] ?? null,
+                    'mr_supplier_id' => $mr_supplier_id,
+                    'mr_buyer_b_id' => $mr_buyer_b_id,
+                    'unit_id' => isset($request->pi[0]['unit_id']) ? $request->pi[0]['unit_id']: null,
                     'receiver_unit_id' => auth()->user()->unit_permissions()[0] ?? 1,
                     'receive_date' => $request->receive_date,
                     'status' => 1,
+                    'pi_type' => $pi_type,
                     'direct_status' => 1,
                     'received_by' => auth()->user()->id,
                 ]);
@@ -213,10 +223,11 @@ class DirectGateInController extends Controller
                                 ]);
                         }
                     }
+
                     foreach ($request->pi as $key => $pi) {
-                        if ($pi['check'] == false) {
-                            continue;
-                        }
+                        // if ($pi['check'] == false) {
+                        //     continue;
+                        // }
                         $child_id = DB::table('mbm_store_inventory.direct_gate_in_child')->insertGetId([
                             'd_gate_in_master_id' => $master_id,
                             'gate_in_id' => $gate_in->id,
@@ -226,6 +237,7 @@ class DirectGateInController extends Controller
                             'mr_supplier_sup_id' => $pi['mr_supplier_sup_id'] ?? null,
                             'booking_master_id' => $pi['booking_master_id'] ?? null,
                             'ship_mode_id' => $pi['ship_mode'] ?? null,
+                            'pi_type' => $pi['foc_type'],
                         ]);
                     }
                 }
@@ -415,30 +427,86 @@ class DirectGateInController extends Controller
             $unit = unit_by_id();
             $buyer = buyer_by_id();
 
-            $supplier_name = $request->supplier_name;
-            $filtered_supplier = collect($get_supplier)->filter(function ($item) use ($supplier_name) {
-                return false !== stripos($item->sup_name, $supplier_name);
-            });
 
-            //sent merchandise to store
+            $supplier_name = $request->supplier_name;
+            // dd($request->all());
+
+
+            // $filtered_supplier = collect($get_supplier)->filter(function ($item) use ($supplier_name) {
+            //     return false !== stripos($item->sup_name, $supplier_name);
+            // });
+            // $filtered_supplier = collect($get_supplier)->where('sup_name', 'LIKE', '%' .  $supplier_name . '%')->pluck('sup_id');
+            $supplierIds = [];
+            // dd('ss');
+            if(!empty($supplier_name)){
+                $supplierIds = collect($get_supplier)
+                ->filter(function ($item) use ($supplier_name) {
+                    return stripos($item->sup_name, $supplier_name) !== false;
+                })
+                ->pluck('sup_id');
+            }
+            // dd($supplierIds);
+            $focId = [];
+            if(!empty($request->courier_no)){
+                $focId = DB::table('mr_foc')
+                        ->where('courier_no', 'LIKE', '%' . $request->courier_no . '%')
+                        ->pluck('cm_pi_master_id')
+                        ->toArray();
+            }
+                    // dd([$supplierIds,$focId]);
+
             $pi1 = DB::table('cm_pi_master as a')
-                ->leftJoin('mr_booking_masters as c', 'a.booking_master_id', 'c.id')
-                ->leftJoin('mbmcomm.setup_shipping_mode as d', 'a.ship_mode', 'd.id')
-                ->leftJoin('users as e', 'a.sent_by', 'e.id')
-                ->select(['a.*', 'c.mr_booking_id as booking_no', 'd.shipping_mode_name', 'e.name as sender'])
-                ->whereIn('a.status', [3, 5])
-                ->where('a.c_n_b_approval', 1)
-                ->whereIn('a.mr_supplier_sup_id', $filtered_supplier->pluck('sup_id'))
-                ->orderBy('a.id', 'DESC')
-                ->get()->toArraY();
-            //local pi which consignment delivery date in not given 
+                    ->leftJoin('mr_booking_masters as c', 'a.booking_master_id', 'c.id')
+                    ->leftJoin('mbmcomm.setup_shipping_mode as d', 'a.ship_mode', 'd.id')
+                    ->leftJoin('users as e', 'a.sent_by', 'e.id')
+                    ->select([
+                        'a.*',
+                        'c.mr_booking_id as booking_no',
+                        'd.shipping_mode_name',
+                        'e.name as sender',
+                        DB::raw("
+                            CASE
+                                WHEN a.foc_type = 0 THEN 'Bulk'
+                                WHEN a.foc_type = 1 THEN 'FOC Bulk'
+                                WHEN a.foc_type = 2 THEN 'Sample'
+                                ELSE 'Unknown'
+                            END AS foc_type_name
+                        ")
+                    ])
+                    ->whereIn('a.status', [3, 5])
+                    ->where('a.c_n_b_approval', 1)
+                    ->when(!empty($supplierIds), function ($query) use ($supplierIds) {
+                        if(count($supplierIds) > 0){
+                            $query->whereIn('a.mr_supplier_sup_id', $supplierIds);
+                        }
+                    })
+                    ->when(!empty($focId), function ($query) use ($focId) {
+                        if(count($focId) > 0){
+                            $query->whereIn('a.id', $focId);
+                        }
+
+                    })
+                    ->orderBy('a.id', 'DESC')
+                    ->get()
+                    ->toArray();
+
+            // dd($pi1);
+            //local pi which consignment delivery date in not given
             $pi2 = DB::table('cm_pi_master as a')
                 ->leftJoin('mr_booking_masters as c', 'a.booking_master_id', 'c.id')
                 ->leftJoin('mbmcomm.setup_shipping_mode as d', 'a.ship_mode', 'd.id')
                 ->leftJoin('mbmcomm.import_child as ic', 'a.id', 'ic.cm_pi_master_id')
                 ->leftJoin('mbmcomm.import_master as im', 'ic.import_id', 'im.id')
                 ->leftJoin('users as e', 'a.sent_by', 'e.id')
-                ->select(['a.*', 'c.mr_booking_id as booking_no', 'd.shipping_mode_name', 'e.name as sender'])
+                ->select(['a.*', 'c.mr_booking_id as booking_no', 'd.shipping_mode_name', 'e.name as sender',
+                        DB::raw("
+                            CASE
+                                WHEN a.foc_type = 0 THEN 'Bulk'
+                                WHEN a.foc_type = 1 THEN 'FOC Bulk'
+                                WHEN a.foc_type = 2 THEN 'Sample'
+                                ELSE 'Unknown'
+                            END AS foc_type_name
+                        ")])
                 ->where('a.status', 1)
                 ->where('a.pi_category', 'Local')
                 // ->where(function ($query) {
@@ -446,9 +514,20 @@ class DirectGateInController extends Controller
                 //         ->orWhereNull('im.delivery');
                 // })
                 ->where('a.c_n_b_approval', 1)
-                ->whereIn('a.mr_supplier_sup_id', $filtered_supplier->pluck('sup_id'))
+                ->when(!empty($supplierIds), function ($query) use ($supplierIds) {
+                    if(count($supplierIds) > 0){
+                        $query->whereIn('a.mr_supplier_sup_id', $supplierIds);
+                    }
+                })
+                ->when(!empty($focId), function ($query) use ($focId) {
+                    if(count($focId) > 0){
+                        $query->whereIn('a.id', $focId);
+                    }
+                })
+                // ->whereIn('a.mr_supplier_sup_id', $filtered_supplier->pluck('sup_id'))
                 ->orderBy('a.id', 'DESC')
                 ->get()->toArraY();
+
             //already exist on direct gate in local pi
             $pi3 = DB::table('cm_pi_master as a')
                 ->join('mbm_store_inventory.direct_gate_in_child as dgi', 'a.id', 'dgi.pi_id')
@@ -456,24 +535,43 @@ class DirectGateInController extends Controller
                 ->leftJoin('mbmcomm.setup_shipping_mode as d', 'a.ship_mode', 'd.id')
                 ->leftJoin('mbmcomm.import_child as ic', 'a.id', 'ic.cm_pi_master_id')
                 ->leftJoin('users as e', 'a.sent_by', 'e.id')
-                ->select(['a.*', 'c.mr_booking_id as booking_no', 'd.shipping_mode_name', 'e.name as sender'])
+                ->select(['a.*', 'c.mr_booking_id as booking_no', 'd.shipping_mode_name', 'e.name as sender',
+                        DB::raw("
+                            CASE
+                                WHEN a.foc_type = 0 THEN 'Bulk'
+                                WHEN a.foc_type = 1 THEN 'FOC Bulk'
+                                WHEN a.foc_type = 2 THEN 'Sample'
+                                ELSE 'Unknown'
+                            END AS foc_type_name
+                        ")])
                 ->where('a.status', 1)
                 ->where('a.pi_category', 'Local')
                 ->where('a.c_n_b_approval', 1)
                 ->whereNotIn('a.id', collect($pi2)->pluck('id'))
-                ->whereIn('a.mr_supplier_sup_id', $filtered_supplier->pluck('sup_id'))
+                ->when(!empty($supplierIds), function ($query) use ($supplierIds) {
+                    if(count($supplierIds) > 0){
+                        $query->whereIn('a.mr_supplier_sup_id', $supplierIds);
+                    }
+                })
+                ->when(!empty($focId), function ($query) use ($focId) {
+                    if(count($focId) > 0){
+                     $query->whereIn('a.id', $focId);
+                    }
+                })
+                // ->whereIn('a.mr_supplier_sup_id', $filtered_supplier->pluck('sup_id'))
                 ->groupBy('a.id')
                 ->orderBy('a.id', 'DESC')
                 ->get()->toArraY();
 
             $pi = collect(array_merge($pi1, $pi2, $pi3))->values();
-
-            $data['pi'] = collect($pi)->map(function ($q) use ($filtered_supplier, $unit, $buyer) {
+            $data['pi'] = collect($pi)->map(function ($q) use ($get_supplier, $unit, $buyer) {
                 $q->check = false;
                 $q->unit_name = $unit[$q->unit_id]['hr_unit_short_name'] ?? null;
                 $q->buyer_name = $buyer[$q->mr_buyer_b_id]->b_shortname ?? null;
-                $q->sup_id = $filtered_supplier[$q->mr_supplier_sup_id]->sup_id ?? null;
-                $q->sup_name = $filtered_supplier[$q->mr_supplier_sup_id]->sup_name ?? null;
+                $q->sup_id = $get_supplier[$q->mr_supplier_sup_id]->sup_id ?? null;
+                $q->sup_name = $get_supplier[$q->mr_supplier_sup_id]->sup_name ?? null;
+                // $q->pi_type = $q->pi_type;
+                // $q->pi_type = $q->pi_type;
                 return $q;
             });
 

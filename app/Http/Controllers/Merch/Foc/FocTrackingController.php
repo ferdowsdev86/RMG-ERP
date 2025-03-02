@@ -218,11 +218,11 @@ class FocTrackingController extends Controller
             $data['color'] = material_color_by_id();
             $data['foc_type'] = [
                 '0'=>[
-                    'id' => 0,
+                    'id' => 1,
                     'name' => 'Bulk'
                 ],
                 '1'=>[
-                    'id' => 1,
+                    'id' => 2,
                     'name' => 'Sample'
                 ]
             ];

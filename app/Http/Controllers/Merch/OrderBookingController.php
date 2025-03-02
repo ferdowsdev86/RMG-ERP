@@ -3688,19 +3688,22 @@ class OrderBookingController extends Controller
                             return $result;
                         }
                     }
-                    $adjustData = collect($details['orderPo'])->where('adjustment_qty', '>', 0);
-                    if(count($adjustData) > 0){
-                        foreach ($adjustData as $key => $adj) {
-                            $rollColumn = array_column($adj['adjustment_stock'], 'rolls');
-                            $rolls = collect($rollColumn)->flatten(1)->where('checked', true)->where('qty', '>',0);
-                            $rollNos = collect($rolls)->pluck('roll')->toArray();
-                            if(count(array_intersect($rollLists, $rollNos)) > 0){
-                                $result['message'] = 'Rolls '.implode(',', array_intersect($rollLists, $rollNos)).' Already Use another order/color, please remove/change roll adjust order-'.$bookData['order_code'].' color-'.$adj['color_name'];
-                                return $result;
+                    if(isset($details['details'])){
+                        $adjustData = collect($details['orderPo'])->where('adjustment_qty', '>', 0);
+                        if(count($adjustData) > 0){
+                            foreach ($adjustData as $key => $adj) {
+                                $rollColumn = array_column($adj['adjustment_stock'], 'rolls');
+                                $rolls = collect($rollColumn)->flatten(1)->where('checked', true)->where('qty', '>',0);
+                                $rollNos = collect($rolls)->pluck('roll')->toArray();
+                                if(count(array_intersect($rollLists, $rollNos)) > 0){
+                                    $result['message'] = 'Rolls '.implode(',', array_intersect($rollLists, $rollNos)).' Already Use another order/color, please remove/change roll adjust order-'.$bookData['order_code'].' color-'.$adj['color_name'];
+                                    return $result;
+                                }
+                                $rollLists = collect($rollLists)->merge($rollNos);
                             }
-                            $rollLists = collect($rollLists)->merge($rollNos);
                         }
                     }
+                    
                     $total_booking_require_qty += $details['orderBom']['total_booking_require_qty'] ?? 0;
                     $total_booking_qty += $details['orderBom']['booking_qty'] ?? 0;
                     $total_booking_value += $details['orderBom']['total_booking_value'] ?? 0;

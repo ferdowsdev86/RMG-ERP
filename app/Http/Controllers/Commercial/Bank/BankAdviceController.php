@@ -2,24 +2,27 @@
 
 namespace App\Http\Controllers\Commercial\Bank;
 
-use App\Http\Controllers\Controller;
-use App\Models\Commercial\CmBankAdviceChild;
-use App\Models\Commercial\CmBankAdviceMaster;
+use App\User;
+use Illuminate\Http\Request;
 use App\Models\Commercial\CmDad;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
 use App\Models\Commercial\ExportMaster;
 use App\Models\PmsModels\Accounts\Entry;
-use App\Models\PmsModels\Accounts\EntryItem;
 use App\Services\Finance\FinanceService;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-
+use App\Models\Commercial\CmBankAdviceChild;
+use App\Models\PmsModels\Accounts\EntryItem;
+use App\Models\Commercial\CmBankAdviceMaster;
 class BankAdviceController extends Controller
 {
     protected $financeService;
     public function __construct(FinanceService $financeService)
     {
         $this->financeService = $financeService;
+        ini_set('zlib.output_compression', 1);
+        ini_set('max_execution_time', 10000);
     }
+
     public function index()
     {
         $data['current_date'] = date('Y-m-d');

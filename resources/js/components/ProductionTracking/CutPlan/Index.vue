@@ -108,9 +108,9 @@
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="statementList(row)"><i class="text-primary fa fa-eye bigger-120"></i> <span class="text-black">Statement View</span>
                                                                     </a>
-                                                                    <a v-if="data.achive_consumption" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    <!-- <a v-if="data.achive_consumption" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="achieveConsumption(row)"><i class="text-primary fa fa-plus-square bigger-120"></i> <span class="text-black">Achieve Consumption</span>
-                                                                    </a>
+                                                                    </a> -->
                                                                 </div>
                                                             </div>
                                                             <!-- </center> -->

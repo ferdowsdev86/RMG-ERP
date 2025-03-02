@@ -291,22 +291,9 @@ tr td{
 <script type="text/javascript">
     var cash_point_id = parseFloat("{{ $cash_point_id }}");
     var utilities = <?=$utilities;?>;
-    var electric_meters = "<option value=''>Select</option>";
-    var wasa_meters = "<option value=''>Select</option>";
-    var gas_meters = "<option value=''>Select</option>";
+    var _utilities = "<option value=''>Select</option>";
     $(utilities).each(function(){
-        if(this.utility_type == 'electric'){
-            electric_meters += "<option value='"+this.id+"'>"+this.name+' ['+this.meter_no+']</option>';
-        }
-
-        if(this.utility_type == 'wasa'){
-            wasa_meters += "<option value='"+this.id+"'>"+this.name+' ['+this.meter_no+']</option>';
-        }
-
-        if(this.utility_type == 'gas'){
-            gas_meters += "<option value='"+this.id+"'>"+this.name+' ['+this.meter_no+']</option>';
-        }
-        
+        _utilities += "<option value='"+this.id+"' utype='"+this.utility_type+"'>"+this.name+' ['+this.meter_no+']</option>';
     });
 
     var combine_suppliers = <?=$combine_suppliers;?>;
@@ -373,18 +360,12 @@ tr td{
                         <input type="hidden" name="combine_supplier_name2[]" class="general_supplier_name">
                         <label class='p-abs t--10 l-12 bg-white'>Supplier/Vehicle No<span class='text-red'>*</span></label>
                     </div>
-                    <div class='electric-meter-data d-none p-rel all-data-hide'>
-                        <select name="electric_meter_id[]" class="form-control select2">`+electric_meters+`</select>
-                        <label class='p-abs t--10 l-12 bg-white'>Electric Meters</label>
+
+                    <div class='utilities_cls d-none p-rel all-data-hide'>
+                        <select name='utilities_supplier_id[]' class="form-control select2">`+_utilities+`</select>
+                        <label class='p-abs t--10 l-12 bg-white'>Select</label>
                     </div>
-                    <div class='wasa-meter-data d-none p-rel all-data-hide'>
-                        <select name="wasa_meter_id[]" class="form-control select2">`+wasa_meters+`</select>
-                        <label class='p-abs t--10 l-12 bg-white'>Wasa Meters</label>
-                    </div>
-                    <div class='gas-meter-data d-none p-rel all-data-hide'>
-                        <select name="gas_meter_id[]" class="form-control select2">`+gas_meters+`</select>
-                        <label class='p-abs t--10 l-12 bg-white'>Gas Meters</label>
-                    </div>
+
                     <div class='fcl-customer-data d-none p-rel all-data-hide'>
                         <select name="combine_supplier_id[]" class="form-control select2 supplier_type_detection">`+combine_suppliers_data+`</select>
                         <input type="hidden" name="combine_supplier_type[]" class="get_supplier_type">
@@ -553,9 +534,9 @@ tr td{
 
     $(document).on("change", ".chart_of_account_id", function(){
         //var vids = [362, 363, 364, 449, 494];
-        var gas_meters      = [394, 467];
-        var electric_meters = [396, 460];
-        var wasa_meters     = [395, 465];
+        var _utilities_ = [394,467,396,460,395,465,361,448];
+        var utilities_cls = $(this).parents('tr').find('.utilities_cls');
+
         var trade_receivable_local = [931];
         var trade_payable_local = [181, 182, 225, 226, 584, 585, 586];//trade payable local, trade payable project, account payable, Advance payment to Suppliers-Project
         var ofc_fct_rent_coa = [584, 224];
@@ -570,9 +551,7 @@ tr td{
         var idn2 = $(this).parents('tr').find('.vehicle-data');
         var idn3 = $(this).parents('tr').find('.fcl-customer-data');
         var idn4 = $(this).parents('tr').find('.general-supplier-data');
-        var gas_cls = $(this).parents('tr').find('.gas-meter-data');
-        var wasa_cls = $(this).parents('tr').find('.wasa-meter-data');
-        var electric_cls = $(this).parents('tr').find('.electric-meter-data');
+
         var global_idn = $(this).parents('tr').find('.all-data-hide'); 
         var employee_idn = $(this).parents('tr').find('.employee-data');
         var ofc_fct_rent_spl = $(this).parents('tr').find('.office-factory-rent-supplier-data');
@@ -610,21 +589,11 @@ tr td{
             global_idn.addClass('d-none');
             idn4.removeClass('d-none');
         }
-        
-        else if(gas_meters.includes(val)){
+
+        else if(_utilities_.includes(val)){
             global_idn.addClass('d-none');
-            gas_cls.removeClass('d-none');
-        } 
-        
-        else if(electric_meters.includes(val)){
-            global_idn.addClass('d-none');
-            electric_cls.removeClass('d-none');
-        } 
-        
-        else if(wasa_meters.includes(val)){
-            global_idn.addClass('d-none');
-            wasa_cls.removeClass('d-none');
-        } 
+            utilities_cls.removeClass('d-none');
+        }
 
         else if(employee_coa.includes(val)){
             global_idn.addClass('d-none');

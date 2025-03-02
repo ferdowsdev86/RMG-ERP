@@ -800,7 +800,7 @@ class BillingMasterController extends BaseController
                         'source' => $bill->id
                     ];
 
-                    $entry = saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($bill->bill_date)), 1, '', 'Bill Approval', $entry_data, $exchange_rate, 0, 0, 0, getCostCentreCompany($po->cost_centre_id),$json_data);
+                    $entry = saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Approval', $entry_data, $exchange_rate, 0, 0, 0, getCostCentreCompany($po->cost_centre_id),$json_data);
                     if ($entry['success']) {
                         PurchaseOrderEntry::create([
                             'supplier_id' => $bill->supplier_id,
@@ -808,7 +808,7 @@ class BillingMasterController extends BaseController
                             'type' => 'bill-approval',
                             'entry_id' => $entry['entry']->id,
                         ]);
-                        saveSupplierLedger($bill->supplier_id, date('Y-m-d',strtotime($bill->bill_date)), 0, $bill->bill_amount, '', '', 'Bill Approval :: Supplier Payable Credit', 0, 0, $exchange_rate,$entry['entry']->id);
+                        saveSupplierLedger($bill->supplier_id, date('Y-m-d'), 0, $bill->bill_amount, '', '', 'Bill Approval :: Supplier Payable Credit', 0, 0, $exchange_rate,$entry['entry']->id);
                     }else{
                         DB::rollBack();
                         $data['status'] = 'error';

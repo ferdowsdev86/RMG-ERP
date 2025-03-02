@@ -47,7 +47,7 @@
                             </div>
                         </div>
                         <div class="col-sm-2 pr-0 pb-0">
-                            <div class="form-group mb-0 m-0 has-float-label select-search-group">
+                            <div class="form-group mb-0 m-0 has-float-label select-search-group" :class="fields.report_type == 'order_allocation'?'has-required':''">
                                 <v-select v-if="fields.report_type == 'pcd_failed'" v-model="fields.buyer_ids" :options="buyerList" label="b_shortname" :reduce="b=>b.b_id" id="b_id" multiple placeholder="Type to search buyer ...">
                                 </v-select>
                                 <v-select v-if="fields.report_type == 'order_allocation'" v-model="fields.buyer_id" :options="buyerList" label="b_shortname" :reduce="b=>b.b_id" id="b_id" placeholder="Type to search buyer ...">
@@ -166,6 +166,7 @@
                             <div v-else>
                                 <div class="row">
                                     <div class="col-sm-4 p-0">
+                                        <a @click="onClickReset" class="btn btn-sm btn-outline-danger"><i class="fa fa-refresh" aria-hidden="true"></i></a>
                                         <div ref="chart" style="width: 100%; height: 200px;"></div>    
                                     </div>
                                     <div class="col-sm-8 pl-0">
@@ -334,6 +335,7 @@
                                                         <thead>
                                                             <tr class="bg-primary text-center">
                                                                 <th>Color</th>
+                                                                <th>Color Addt</th>
                                                                 <th>Article</th>
                                                                 <th>Available Yds</th>
                                                                 <th>Order</th>
@@ -361,6 +363,11 @@
                                                               <td :rowspan="data.total_rows">
                                                                 <a class="nowrap" data-toggle="tooltip" data-placement="top" :title="data.addt_color_name">
                                                                   {{ data.color_name }}
+                                                                </a>
+                                                              </td>
+                                                              <td :rowspan="data.total_rows">
+                                                                <a class="nowrap" data-toggle="tooltip" data-placement="top" :title="data.addt_color_name">
+                                                                  {{ data.addt_color_short }}
                                                                 </a>
                                                               </td>
                                                               <td :rowspan="data.total_rows">
@@ -402,7 +409,7 @@
                                                         </template>
 
                                                         <tr v-if="typeof base_result.stock_plan_data === 'undefined' || base_result.stock_plan_data.length === 0">
-                                                            <td :colspan="15" class="text-center">No Data Found!</td>
+                                                            <td :colspan="16" class="text-center">No Data Found!</td>
                                                         </tr>
                                                     </table>
                                                 </div>
@@ -532,6 +539,7 @@
                 filter_expand: false,
                 isCheckAll: false,
                 resultFlag: false,
+                reset_flag: false,
                 set_bucket:{
                     master_ord: {},
                     master_order_id: '',
@@ -652,6 +660,7 @@
                 this.itemLoading = true;
                 this.disableGenerateBtn = true;
                 this.base_result = [];
+                this.result = [];
                 await axios.get(this.url+'/store_inventory/order-allocation-data', {
                         params: this.fields
                     })
@@ -660,6 +669,7 @@
                         if(response.data.type === 'success'){
                             this.disableGenerateBtn = false;
                             this.base_result = response.data.values;
+                            this.result = JSON.parse(JSON.stringify(this.base_result));
                             if(this.fields.report_type == 'order_allocation'){
                                 this.order_clr_list = Object.values(JSON.parse(JSON.stringify(this.base_result.order_color)));
                                 
@@ -866,73 +876,102 @@
 
             },
             initChart(data) {
-              const chart = echarts.init(this.$refs.chart);
-              const option = {
-                backgroundColor: '#FFF', // White theme
-                title: {
-                  text: '',
-                  left: 'center',
-                  textStyle: { color: '#000', fontSize: 18, fontWeight: 'bold' },
-                },
-                tooltip: { trigger: 'item' },
-                // legend: {
-                //   top: '0%',
-                //   left: 'center',
-                //   textStyle: { color: '#000' },
-                // },
-                // legend: {
-                //   orient: 'vertical',
-                //   left: 'left',
-                //   top: '5%',
-                //   textStyle: { color: '#000' },
-                // },
+                const chart = echarts.init(this.$refs.chart);
+                const option = {
+                    backgroundColor: '#FFF', // White theme
+                    title: {
+                        text: '',
+                        left: 'center',
+                        textStyle: { color: '#000', fontSize: 18, fontWeight: 'bold' },
+                    },
+                    tooltip: { trigger: 'item' },
+                    // legend: {
+                    //   top: '0%',
+                    //   left: 'center',
+                    //   textStyle: { color: '#000' },
+                    // },
+                    // legend: {
+                    //   orient: 'vertical',
+                    //   left: 'left',
+                    //   top: '5%',
+                    //   textStyle: { color: '#000' },
+                    // },
                 
-                legend: {
-                    orient: 'horizontal',
-                    left: 'center',
-                    bottom: '0px',
-                    textStyle: { color: '#000' },
-                    formatter: function (name) {  
-                      const item = option.series[0].data.find(d => d.name === name);
-                      return `${name}: ${item.value}`;  // Format as "Label: Value"
-                    }
-                },
-                series: [
-                  {
-                    type: 'pie',
-                    radius: ['40%', '80%'],
-                    data: [
-                        { value: data.plan, name: 'Plan', itemStyle: { color: '#58D9F9' } },
-                        { value: data.archive, name: 'Archive', itemStyle: { color: '#4992FF' } }, //parseInt((data.archive / data.plan) * 100)
-                        { value: data.failed, name: 'Failed', itemStyle: { color: '#FF6347' } }, //parseInt((data.failed / data.plan) * 100)
-                        { value: data.plan_not_update, name: 'Provisional', itemStyle: { color: '#FFD700' } }
-                    ],
-                    // color: ['#4169E1', '#66CDAA', '#FFD700', '#FF6347', '#00BFFF'],
-                    label: {
-                      show: true,
-                      color: '#000',
-                      formatter: '{b}: {c}',// '{b}: {c} ({d}%)',
+                    legend: {
+                        orient: 'horizontal',
+                        left: 'center',
+                        bottom: '0px',
+                        textStyle: { color: '#000' },
+                        formatter: function (name) {  
+                          const item = option.series[0].data.find(d => d.name === name);
+                          return `${name}: ${item.value}`;  // Format as "Label: Value"
+                        }
                     },
-                    emphasis: {
-                      itemStyle: {
-                        shadowBlur: 10,
-                        shadowOffsetX: 0,
-                        shadowColor: 'rgba(0, 0, 0, 0.5)',
+                    series: [
+                      {
+                        type: 'pie',
+                        radius: ['40%', '80%'],
+                        data: [
+                            { value: data.plan, name: 'Plan', itemStyle: { color: '#58D9F9' } },
+                            { value: data.archive, name: 'Archive', itemStyle: { color: '#4992FF' } }, //parseInt((data.archive / data.plan) * 100)
+                            { value: data.failed, name: 'Failed', itemStyle: { color: '#FF6347' } }, //parseInt((data.failed / data.plan) * 100)
+                            { value: data.plan_not_update, name: 'Provisional', itemStyle: { color: '#FFD700' } }
+                        ],
+                        // color: ['#4169E1', '#66CDAA', '#FFD700', '#FF6347', '#00BFFF'],
+                        label: {
+                          show: true,
+                          color: '#000',
+                          formatter: '{b}: {c}',// '{b}: {c} ({d}%)',
+                        },
+                        emphasis: {
+                          itemStyle: {
+                            shadowBlur: 10,
+                            shadowOffsetX: 0,
+                            shadowColor: 'rgba(0, 0, 0, 0.5)',
+                          },
+                        },
                       },
-                    },
-                  },
-                ],
-              };
-              chart.setOption(option);
-              // 
+                    ],
+                };
+                chart.setOption(option);
+                // 
+                const self = this;
                 chart.on('click', function (params) {
-                  if (params.seriesType === 'pie') {
-                    // alert(`You clicked on ${params.name}: ${params.value}`);
-
-                  }
+                    if (params.seriesType === 'pie') {
+                        self.onChangeSearch(params.name);
+                    }
                 });
             },
+            async onChangeSearch(value) {
+                this.reset_flag = true;
+                $('.app-loader').show();
+                let data = {
+                    search: value,
+                    data: this.result.stock_plan_data,
+                };
+                await axios.post(this.url+'/store_inventory/order-allocation-filter', data)
+                .then(response => {
+                    // console.log(response.data.type)
+                    if(response.data.type === 'success'){
+                        this.base_result.stock_plan_data = response.data.values;
+                    }else{
+                        $.notify(response.data.message, response.data.type);
+                    }
+                    $('.app-loader').hide();
+                })
+                .finally(error => {
+                    $('.app-loader').hide();
+                    // this.disableGetRollBtn = false;
+                })
+            },
+            onClickReset(){
+                $('.app-loader').show();
+                this.reset_flag = false;
+                this.base_result.stock_plan_data = this.result.stock_plan_data;
+                $('.app-loader').hide();
+            }
         },
+        
     };
 </script>
 <style scoped>

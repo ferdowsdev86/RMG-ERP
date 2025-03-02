@@ -794,6 +794,10 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
             'as'=>'bill.list.datatable',
             'uses'=>'BillingMasterController@dataTable'
         ]);
+        Route::get('bill-list-datatable-audit-export-excel-download',[
+            'as'=>'bill.list.datatable',
+            'uses'=>'BillingMasterController@auditExcelDownload'
+        ]);
         Route::post('bill-store',[
             'as'=>'bill.store',
             'uses'=>'BillingMasterController@store'

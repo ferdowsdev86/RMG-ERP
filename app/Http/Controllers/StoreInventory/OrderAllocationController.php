@@ -373,6 +373,7 @@ class OrderAllocationController extends Controller
                     $obj = collect($q)->first();
                     $p->color_name = $obj->color_name;
                     $p->addt_color_name = $obj->addt_color_name;
+                    $p->addt_color_short = Str::limit($obj->addt_color_name, 15);
                     $p->art_name = Str::limit($obj->art_name, 25);
                     $p->art_full_name = $obj->art_name;
                     $p->total_rows = collect($q)->count()+1??1;
@@ -380,7 +381,7 @@ class OrderAllocationController extends Controller
                     $p->plan_status = collect($q)->whereNotNull('input_date')->where('input_date', '!=', '-')->count() > 0?1:0;
                     $p->archive_status = collect($q)->whereNotNull('input_date')->where('input_date', '!=', '-')->where('qty', '>', 0)->count() > 0?1:0;
                     $p->failed_status = collect($q)->whereNotNull('input_date')->where('input_date', '!=', '-')->where('qty', 0)->count() > 0?1:0;
-                    $p->provisional_status = collect($q)->whereNotNull('input_date')->where('input_date', '!=', '-')->whereNull('color_name')->count() > 0?1:0;
+                    $p->provisional_status = collect($q)->whereNotNull('input_date')->where('input_date', '!=', '-')->whereNull('clr_id')->count() > 0?1:0;
                     return $p;
                 });
             
@@ -422,6 +423,35 @@ class OrderAllocationController extends Controller
                 'order_color' => $orderClrData
             ];
 
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function filter(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            // dd($request->all());
+            $data = $request->data;
+            if($request->search == 'Failed'){
+                $result = collect($data)->filter(function ($item) {
+                    return $item['failed_status'] == 1 || $item['provisional_status'] == 1;
+                })->all();
+            } elseif ($request->search == 'Plan') {
+                $result = collect($data)->where('plan_status', 1)->all();
+            } elseif ($request->search == 'Archive') {
+                $result = collect($data)->where('archive_status', 1)->all();
+            } elseif ($request->search == 'Provisional') {
+                $result = collect($data)->where('provisional_status', 1)->all();
+            } else {
+                $result = collect($data)->all();
+            }
+            $data = [
+                'type' => 'success',
+                'values' => $result
+            ];
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
         }

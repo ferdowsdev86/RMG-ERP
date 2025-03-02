@@ -152,14 +152,14 @@ class DirectGateInController extends Controller
      */
     public function store(Request $request)
     {
-        // dd($request);
-        // dd($request->pi);
         $data['type'] = 'error';
         if (DB::table('mbm_store_inventory.direct_gate_in_master')->where('challan_no', $request->challan_no)->exists()) {
             $data['message'] = 'This challan number already exists!';
         } else {
             DB::beginTransaction();
             try {
+                $mr_supplier_id = isset($request->pi[0]['mr_supplier_sup_id']) ? $request->pi[0]['mr_supplier_sup_id']: null;
+                $mr_buyer_b_id = isset($request->pi[0]['mr_buyer_b_id']) ? $request->pi[0]['mr_buyer_b_id']: null;
 
                 $gate_in_code = date('ymdHis') . substr(number_format(time() * rand(), 0, '', ''), 0, 3);
                 $master_id = DB::table('mbm_store_inventory.direct_gate_in_master')->insertGetId([
@@ -167,12 +167,9 @@ class DirectGateInController extends Controller
                     'item' => $request->item,
                     'challan_no' => $request->challan_no,
                     'receive_date' => $request->receive_date ?? null,
-                    'mr_supplier_id' => $request->supplier_id ?? null,
-                    'mr_buyer_b_id' => isset($request->pi[0]['mr_buyer_b_id']) ? $request->pi[0]['mr_buyer_b_id']: null,
-                    // collect($request->pi)->where('check', true)->first()['mr_buyer_b_id'] ?? null,
+                    'mr_supplier_id' => $mr_supplier_id,
+                    'mr_buyer_b_id' => $mr_buyer_b_id,
                     'unit_id' => isset($request->pi[0]['unit_id']) ? $request->pi[0]['unit_id']: null,
-                    // $request->unit_id ?? null,
-                    // collect($request->pi)->where('check', true)->first()['unit_id'] ?? null,
                     'receiver_unit_id' => auth()->user()->unit_permissions()[0] ?? 1,
                     'created_by' => auth()->user()->id,
                 ]);
@@ -188,12 +185,9 @@ class DirectGateInController extends Controller
                     'gate_in_code' => $gate_in_code,
                     'd_gate_in_master_id' => $master_id,
                     'mr_cat_id' => $request->item,
-                    'mr_supplier_id' => $request->supplier_id ?? null,
-                    'mr_buyer_b_id' => isset($request->pi[0]['mr_buyer_b_id']) ? $request->pi[0]['mr_buyer_b_id']: null,
-                    // collect($request->pi)->where('check', true)->first()['mr_buyer_b_id'] ?? null,
+                    'mr_supplier_id' => $mr_supplier_id,
+                    'mr_buyer_b_id' => $mr_buyer_b_id,
                     'unit_id' => isset($request->pi[0]['unit_id']) ? $request->pi[0]['unit_id']: null,
-                    // collect($request->pi)->where('check', true)->first()['unit_id'] ?? null,
-                    'mr_buyer_b_id' => $request->mr_buyer_b_id ?? null,
                     'receiver_unit_id' => auth()->user()->unit_permissions()[0] ?? 1,
                     'receive_date' => $request->receive_date,
                     'status' => 1,
@@ -443,6 +437,7 @@ class DirectGateInController extends Controller
             // });
             // $filtered_supplier = collect($get_supplier)->where('sup_name', 'LIKE', '%' .  $supplier_name . '%')->pluck('sup_id');
             $supplierIds = [];
+            // dd('ss');
             if(!empty($supplier_name)){
                 $supplierIds = collect($get_supplier)
                 ->filter(function ($item) use ($supplier_name) {
@@ -451,12 +446,13 @@ class DirectGateInController extends Controller
                 ->pluck('sup_id');
             }
             // dd($supplierIds);
-
-
-            $focId = DB::table('mr_foc')
-                    ->where('courier_no', 'LIKE', '%' . $request->courier_no . '%')
-                    ->pluck('cm_pi_master_id')
-                    ->toArray();
+            $focId = [];
+            if(!empty($request->courier_no)){
+                $focId = DB::table('mr_foc')
+                        ->where('courier_no', 'LIKE', '%' . $request->courier_no . '%')
+                        ->pluck('cm_pi_master_id')
+                        ->toArray();
+            }
                     // dd([$supplierIds,$focId]);
 
             $pi1 = DB::table('cm_pi_master as a')

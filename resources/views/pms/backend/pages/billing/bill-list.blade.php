@@ -15,6 +15,10 @@
         background: #0caec0 !important;
         border: 1px solid #0caec0 !important;
     }
+    .dt-buttons .excel-btn{
+        background: #2fa360 !important;
+        border: 1px solid #2fa360 !important;
+    }
     .dtable tr th {
         position: sticky;
         top: 0;
@@ -440,6 +444,22 @@
                             </div>
                         </div>
                         <div class="col-md-12">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group has-float-label">
+                                        <input type="date" name="audit_from_date" id="audit_from_date" class="form-control">
+                                        <label for="audit_from_date">From Audit Date</label>
+                                     </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group has-float-label">
+                                        <input type="date" name="audit_to_date" id="audit_to_date" class="form-control">
+                                        <label for="audit_to_date">To Audit Date</label>
+                                     </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
                             <div class="form-group has-float-label">
                                 <input type="text" name="bill_amount" id="bill_amount" class="form-control">
                                  <label for="bill_amount">Bill Amount</label>
@@ -659,7 +679,8 @@ $(document).ready(function(){
                 data.bill_amount = $("#form-filter #bill_amount").val();
                 data.bill_min_amount = $("#form-filter #bill_min_amount").val();
                 data.bill_max_amount = $("#form-filter #bill_max_amount").val();
-
+                data.audit_from_date = $("#form-filter #audit_from_date").val();
+                data.audit_to_date = $("#form-filter #audit_to_date").val();
                 data._token       = "{{csrf_token()}}";
             }
         },
@@ -669,7 +690,7 @@ $(document).ready(function(){
                 @else
                 "targets": [0,1,2,3,4,5,6,7,8,9,10,11,12,12],
                 @endif
-                "orderable": false,
+                "orderable": true,
             },
             {
                 @if(auth()->user()->canany(['Bill Edit','Bill Approval Audit Head','Bill Approval Audit']))
@@ -691,6 +712,15 @@ $(document).ready(function(){
             "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'<'float-right'p>>>",
 
         "buttons": [
+            @if(auth()->user()->canany(['Bill Approval Audit Head','Bill Approval Audit']))
+            {
+                'className':'btn btn-success btn-sm text-white excel-btn',
+                'text':'<i class="fa fa-file-excel-o"></i> Audit Excel List',
+                // action:function(e,dt,node,config){
+
+                // }
+            },
+            @endif
             @if(auth()->user()->canany(['Bill Edit']))
             {
                 'className':'btn btn-primary btn-sm add-btn text-white',
@@ -832,6 +862,42 @@ $(document).ready(function(){
         $("#form-filter #status").val('').trigger('change');
         $("#form-filter #payment_status").val('').trigger('change');
         table.ajax.reload();
+    });
+
+    $(document).on('click','.excel-btn',function(){
+        let column = '';
+        let dir    = '';
+        let start  = table.page.info().start;
+        let length = table.page.len();
+        if(table.order().length == 1){
+            column = table.order()[0][0];
+            dir    = table.order()[0][1];
+        }
+        let query = {
+            unit_id: $("#form-filter #unit_id").val(),
+            supplier_id: $("#form-filter #supplier_id").val(),
+            created_by: $("#form-filter #created_by").val(),
+            audited_by: $("#form-filter #audited_by").val(),
+            status: $("#form-filter #status").val(),
+            payment_status: $("#form-filter #payment_status").val(),
+            po_no: $("#form-filter #po_no").val(),
+            grn_no: $("#form-filter #grn_no").val(),
+            challan_no: $("#form-filter #challan_no").val(),
+            bill_no: $("#form-filter #bill_no").val(),
+            bill_from_date: $("#form-filter #bill_from_date").val(),
+            bill_to_date: $("#form-filter #bill_to_date").val(),
+            bill_amount: $("#form-filter #bill_amount").val(),
+            bill_min_amount: $("#form-filter #bill_min_amount").val(),
+            bill_max_amount: $("#form-filter #bill_max_amount").val(),
+            audit_from_date: $("#form-filter #audit_from_date").val(),
+            audit_to_date: $("#form-filter #audit_to_date").val(),
+            start: start,
+            length: -1,
+            column: column,
+            dir: dir
+        };
+        let url = "{{url('pms/billing-audit/bill-list-datatable-audit-export-excel-download')}}?"+$.param(query);
+        window.open(url,'_blank');
     });
 });
 function showPODetails(element){

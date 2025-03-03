@@ -39,14 +39,16 @@ class BillApprovalController extends Controller
         ini_set('zlib.output_compression', 1);
     }
 
-    public function index()
+    public function index(Request $request)
     {
+
         $data['billType'] = BillType::select('id', 'bill_type', 'supplier_type','coa_id','section_type')->get();
         $data['units'] = Unit::get();
         $data['departments'] = HrDepartment::get();
         $data['users'] = User::selectRaw("id,CONCAT(name,' | ',associate_id) as name")->get();
         $data['buyers'] = DB::table('mr_buyer')->selectRaw("b_id,b_name")->get()->keyBy('b_id');
         $data['custom_column'] = auth()->user()->employee->as_department_id == 53 || auth()->user()->hasRole('Super Admin') ? true : false;
+        $data['search_text'] = $request->search_text;
         return view('bill-tracking.bill_approval',compact('data'));
     }
 
@@ -62,7 +64,8 @@ class BillApprovalController extends Controller
         ->whereIn('approval_name',['cf_bill','bill_approval','tt_rtgs_bill','sub_contract_bill_approval'])
         ->whereIn('permission',['Cost and Freight Bill Approver','Bill Approval Approver',
         'Cost and Freight Bill Reviewer','TT RTGS Level One','TT RTGS Level Two','TT RTGS Level Three','TT RTGS Level Four','Courier Document Finance Approve','Sub Contract Bill CEO','Sub Contract Bill DMD','Sub Contract Bill Finance Head'])
-        ->where('notified_id','LIKE',"%".auth()->user()->id."%")
+        // ->where('notified_id','LIKE',"%".auth()->user()->id."%")
+        ->whereRaw("FIND_IN_SET(?, notified_id)", [auth()->user()->id])
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->when(isset($request->invoice_no) && !empty($request->invoice_no),function($q) use ($request){
@@ -88,6 +91,7 @@ class BillApprovalController extends Controller
                 $u->where('bill_receive_type',$request->bill_type_id);
             });
         })
+
         ->when(isset($request->unit_id) && !empty($request->unit_id),function($q) use ($request){
             $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
                 $u->where('unit_id',$request->unit_id);
@@ -109,6 +113,21 @@ class BillApprovalController extends Controller
         ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
             $q->orderByDesc('id');
         });
+        if(auth()->user()->hasRole('Top Management'))
+        {
+
+                if(isset($request->search_text) && !empty($request->search_text) && $request->search_text == 'tt_rtgs')
+                {
+                    $query = $query->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
+                        $u->whereIn('tt_rtgs',[2,3]);
+                    });
+                }else{
+                    $query = $query->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
+                        $u->whereIn('tt_rtgs',[1]);
+                    });
+                }
+
+        }
 
         if ($request->per_page == 'All' && $query->count() > 0) {
             $per_page = $query->count();

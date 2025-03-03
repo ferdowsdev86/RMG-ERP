@@ -165,11 +165,11 @@
                             </div>
                             <div v-else>
                                 <div class="row">
-                                    <div class="col-sm-4 p-0">
+                                    <div class="col-sm-5 p-0">
                                         <a @click="onClickReset" class="btn btn-sm btn-outline-danger"><i class="fa fa-refresh" aria-hidden="true"></i></a>
-                                        <div ref="chart" style="width: 100%; height: 200px;"></div>    
+                                        <div ref="chart" style="width: 100%; height: 240px;"></div>    
                                     </div>
-                                    <div class="col-sm-8 pl-0">
+                                    <div class="col-sm-7 pl-0">
                                         <div class="col-12 p-1 pr-0">
                                             <div class="panel border-1 p-1 m-0 mb-0">
                                                 <div class="panel-heading p-1"><b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="plan_data_expand = !plan_data_expand" :class="plan_data_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>As Per Plan Data</b></div>
@@ -359,7 +359,7 @@
                                                             :options="{ handle: '.drag-handle' }" 
                                                             @end="onDragEnd($event, Object.values(data.values))"
                                                           >
-                                                            <tr :class="{ 'table-warning': data.color_name === '' }">
+                                                            <tr :class="{ 'table-warning': data.color_name == '' }">
                                                               <td :rowspan="data.total_rows">
                                                                 <a class="nowrap" data-toggle="tooltip" data-placement="top" :title="data.addt_color_name">
                                                                   {{ data.color_name }}
@@ -380,7 +380,8 @@
                                                             <tr v-for="(item, i) in Object.values(data.values)" 
                                                               :key="`${k}-${i}`" 
                                                               :class="{
-                                                                'table-danger': item.fixed,
+                                                                'table-danger': item.fixed && item.red_zone == 1,
+                                                                'table-can-danger': item.fixed && item.red_zone == 0,
                                                                 'drag-handle': item.fixed,
                                                                 'table-success': item.input_date === '-' && item.qty > 0
                                                               }" 
@@ -901,7 +902,11 @@
                         orient: 'horizontal',
                         left: 'center',
                         bottom: '0px',
-                        textStyle: { color: '#000' },
+                        textStyle: { 
+                            color: '#000',
+                            overflow: 'break',
+                            width: 90
+                        },
                         formatter: function (name) {  
                           const item = option.series[0].data.find(d => d.name === name);
                           return `${name}: ${item.value}`;  // Format as "Label: Value"
@@ -910,12 +915,14 @@
                     series: [
                       {
                         type: 'pie',
-                        radius: ['40%', '80%'],
+                        radius: ['40%', '78%'],
+                        center: ['50%', '42%'],
                         data: [
                             { value: data.plan, name: 'Plan', itemStyle: { color: '#58D9F9' } },
                             { value: data.archive, name: 'Archive', itemStyle: { color: '#4992FF' } }, //parseInt((data.archive / data.plan) * 100)
-                            { value: data.failed, name: 'Failed', itemStyle: { color: '#FF6347' } }, //parseInt((data.failed / data.plan) * 100)
-                            { value: data.plan_not_update, name: 'Provisional', itemStyle: { color: '#FFD700' } }
+                            { value: data.failed, name: 'Failed', itemStyle: { color: '#FF6347' } },
+                            { value: data.can_failed, name: 'Can be Failed', itemStyle: { color: '#FDBFB4' } },
+                            { value: data.plan_not_update, name: 'Provisional', itemStyle: { color: '#FFD700' } },
                         ],
                         // color: ['#4169E1', '#66CDAA', '#FFD700', '#FF6347', '#00BFFF'],
                         label: {
@@ -1124,5 +1131,8 @@
     .no-drag {
       cursor: not-allowed !important;
       background-color: #f7c6c5; /* #f5f5f5; */
+    }
+    .table-can-danger{
+        background-color: #ffe6e6;
     }
 </style>

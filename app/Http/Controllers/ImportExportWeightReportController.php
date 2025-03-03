@@ -83,19 +83,22 @@ class ImportExportWeightReportController extends Controller
             return (int) round($item->sum('order_weight'));
         })->filter()->toArray();
 
-        $export_data = DB::table('mbmcomm.export_child_po_info')
-        ->selectRaw("mr_order_entry_order_id,ROUND(SUM(net_weight)) as weight")
-        ->whereIn('mr_order_entry_order_id',$orderIds)
-        ->where([['net_weight','>',0],['export_master_id','>',0]])
-        ->groupBy('mr_order_entry_order_id')
-        ->pluck('weight','mr_order_entry_order_id')
-        ->toArray();
+        $export_data = DB::table('mbmcomm.export_child_po_info as epo')
+        ->join('mbmcomm.export_master as e','epo.export_master_id','e.id')
+        ->selectRaw("epo.mr_order_entry_order_id,ROUND(SUM(epo.net_weight)) as weight,GROUP_CONCAT(DISTINCT e.invoice_no SEPARATOR ', ') as invoice_no")
+        ->whereIn('epo.mr_order_entry_order_id',$orderIds)
+        ->where([['epo.net_weight','>',0],['epo.export_master_id','>',0]])
+        ->groupBy('epo.mr_order_entry_order_id')
+        ->get()
+        // ->pluck('weight','mr_order_entry_order_id')
+        ->keyBy('mr_order_entry_order_id');
 
         $orders = collect($orders)->map(function($item) use ($import_data,$export_data,$units,$buyers,$order_id){
             $item->unit_name = $item->unit_id ? $units[$item->unit_id] : null;
             $item->buyer_name = $item->mr_buyer_b_id ? $buyers[$item->mr_buyer_b_id] : null;
             $item->import_weight = $import_data[$item->order_id] ?? 0;
-            $item->export_weight = $export_data[$item->order_id] ?? 0;
+            $item->export_weight = $export_data[$item->order_id]->weight ?? 0;
+            $item->export_invoice_no = $export_data[$item->order_id]->invoice_no ?? null;
             return $item;
         })->filter()->values();
         $data['orders'] = $orders;

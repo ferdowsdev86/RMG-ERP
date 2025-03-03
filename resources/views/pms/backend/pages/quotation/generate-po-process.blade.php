@@ -30,8 +30,7 @@
         <div class="page-content">
             <div class="">
                 <div class="panel panel-info">
-                    @if($countProductDoesntHaveCoa > 0)
-                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <div class="alert alert-danger alert-dismissible fade {{ $countProductDoesntHaveCoa > 0 ? 'show' : 'd-none'}}" role="alert">
                         <strong style="padding-top:5px;"><i class="fa fa-exclamation-triangle fa-3x" aria-hidden="true"></i></strong>
                         <span class="ml-2">Please contact with finance department to set the ledger head for the red-marked product; otherwise, you won't be able to create PO.<br>
                             লাল রং চিহ্নিত পণ্যের জন্য লেজার হেড সেট করতে অনুগ্রহ করে ফাইনান্স ডিপার্টমেন্ট এর সাথে যোগাযোগ করুন; অন্যথায়, আপনি পি.ও. তৈরি করতে পারবেন না।</span>
@@ -39,7 +38,6 @@
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
-                    @endif
                     <form  method="post" action="{{ route('pms.quotation.quotations.generate.po.store') }}" enctype="multipart/form-data">
                         @csrf
                         <div class="panel-body">
@@ -192,15 +190,21 @@
                                                 <input type="hidden" name="vat_percentage" id="vat_percentage" value="{{$item->vat_percentage}}">
 
                                             </td>
-                                            <td>{{isset($item->relProduct->category->name) ? $item->relProduct->category->name : ''}}</td>
+                                            <td>{{ $item->product_type == 1 ? (isset($item->relProduct->category->name) ? $item->relProduct->category->name : '') : 'Material'}}</td>
                                             <td>
+                                                @if($item->product_type == 1)
                                                 @if(isset($item->relProduct->name))
                                                     {{$item->relProduct->name}} {{ getProductAttributes($item->relProduct->id) }}
                                                 @endif
+                                                @else
+                                                    {{ optional($item->relMaterial)->item_name }}
+                                                @endif
                                             </td>
                                             <td>
+                                                @if($item->product_type == 1)
                                                 @if(isset($item->relProduct->name))
                                                     {{$item->relProduct->productUnit->unit_name}}
+                                                @endif
                                                 @endif
                                             </td>
                                             <td class="text-right">{{$item->unit_price}}</td>

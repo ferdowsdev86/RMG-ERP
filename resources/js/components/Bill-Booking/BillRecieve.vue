@@ -261,6 +261,9 @@
                                                             <template v-else-if="column.key === 'bill_of_date'">
                                                                 {{ dateFormat(row.bill_of_date) }}
                                                             </template>
+                                                            <template v-else-if="column.key === 'created_at'">
+                                                                {{ dateFormat(row.created_at) }}
+                                                            </template>
 
                                                             <template v-else-if="column.key === 'buyer_name'">
                                                                 {{ row.buyer_id ? attributes.buyers[row.buyer_id]?.b_name : null }}
@@ -1629,9 +1632,16 @@ export default {
                         textAlign:'right'
                     },
                     {
-                        title: 'Date',
+                        title: 'Bill Date',
                         type: 'text',
                         key: 'bill_of_date',
+                        isVisible: true,
+                        orderable: true,
+                    },
+                    {
+                        title: 'Input Date',
+                        type: 'text',
+                        key: 'created_at',
                         isVisible: true,
                         orderable: true,
                     },

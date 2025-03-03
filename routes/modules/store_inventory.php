@@ -561,4 +561,5 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('order-allocation-dashboard', 'OrderAllocationController@index');
     Route::get('order-allocation-attributes', 'OrderAllocationController@attributes');
     Route::get('order-allocation-data', 'OrderAllocationController@getData');
+    Route::post('order-allocation-filter', 'OrderAllocationController@filter');
 });

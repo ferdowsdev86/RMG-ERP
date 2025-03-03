@@ -501,7 +501,7 @@ class LaysheetController extends Controller
                 $laysheet->history = $history;
                 if($laysheet->update())
                 {
-                    $rolls = LaysheetRoll::where('ls_id',$id)->select('roll_no','remaining_qty')->get()->keyBy('roll_no');
+                    $rolls = LaysheetRoll::where('ls_id',$id)->select('roll_no','remaining_qty')->get();
                     $counter = 0;
                     foreach ($rolls as $roll) {
                         $laysheet_status_update = StInventory::where('roll',$roll->roll_no)->update(['laysheet_status' => 1,'laysheet_remaining_qty' => $roll->remaining_qty]);

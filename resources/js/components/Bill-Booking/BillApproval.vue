@@ -833,7 +833,8 @@ import BillCard from "./BillCard.vue";
                         from_date:'',
                         to_date:'',
                         invoice_no:'',
-                        billStatus:''
+                        billStatus:'',
+                        search_text:''
                     },
                 },
                 checkAll: false,
@@ -854,6 +855,7 @@ import BillCard from "./BillCard.vue";
             this.transportNameViewList = this.attributes.transportNameView;
         },
         mounted() {
+            this.options.filter.search_text = this.attributes.search_text;
             this.getListData();
         },
         watch: {

@@ -1783,11 +1783,17 @@ function getPODueAmount($purchaseOrder){
 
 function employee_due($id)
 {
+	DB::table('pms.employee_ledgers')
+	->where('notes', 'LIKE', '%loan%')
+	->where('iou_category', 0)
+	->update(['iou_category' => 1]);
+	
     $previous_data = DB::table('pms.employee_ledgers')
                                         ->selectRaw('SUM(debit) - SUM(credit) as balance')
                                         ->when($id,function($q) use ($id){
                                             $q->where('employee_id',$id);
                                         })
+										->where('iou_category', 0)
                                         ->groupBy('employee_id')
                                         ->first();
     return $previous_data ? $previous_data->balance : 0;

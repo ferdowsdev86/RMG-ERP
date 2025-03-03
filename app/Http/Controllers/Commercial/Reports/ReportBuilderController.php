@@ -2872,7 +2872,7 @@ class ReportBuilderController extends Controller
             DB::raw("DATE_FORMAT(e.ex_factory_date,'%d-%b-%y') as ex_fty"),
             DB::raw("DATE_FORMAT(d.po_ex_fty,'%d-%b-%y') as actual_ex_fty"),
             DB::raw("DATE_FORMAT(e.vessel_sail,'%d-%b-%y') as bl_date"),'e.item','st.stl_no as style','a.garment_description',
-            'o.order_code as order_no','d.po_no','a.inv_qty as ship_qty','a.value as ship_value','d.po_qty',
+            'o.order_code as order_no', 'o.mr_season_se_id','d.po_no','a.inv_qty as ship_qty','a.value as ship_value','d.po_qty',
             DB::raw("REPLACE(FORMAT((d.po_qty * a.unit_price),2),',','') as po_value"),
             DB::raw("IFNULL((a.inv_qty - d.po_qty),0) as excess_short"),
             DB::raw("REPLACE(FORMAT(d.po_qty * a.unit_price,2),',','') as excess_short_value"),
@@ -2918,8 +2918,8 @@ class ReportBuilderController extends Controller
                 return $g->first()->gender;
             })->values();
         })->all();
-
-        $po_list = collect($po_list)->map(function($q) use ($hs_codes,$packing_info){
+        $getSeason = season_by_id();
+        $po_list = collect($po_list)->map(function($q) use ($hs_codes,$packing_info, $getSeason){
             if($q->buyer_id == 51)
             {
                 $q->garment_description = isset($packing_info[$q->po_id]) ? implode(', ',collect($packing_info[$q->po_id])->map(function($g) use ($q){
@@ -2943,6 +2943,7 @@ class ReportBuilderController extends Controller
                 $q->hs_code = '';
             }
             $q->excess_short_value = number_format($q->ship_value - $q->excess_short_value,2,'.','');
+            $q->season = $getSeason[$q->mr_season_se_id]->se_name??null;
             return $q;
         });
         return $po_list;

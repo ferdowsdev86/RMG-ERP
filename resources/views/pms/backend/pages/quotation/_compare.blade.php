@@ -135,11 +135,17 @@
                                         @foreach($quotation->relQuotationItems as $key=>$item)
                                         <tr>
                                             <td>{{$key+1}}</td>
-                                            <td>{{isset($item->relProduct->category->name)?$item->relProduct->category->name:''}}</td>
+                                            <td>{{$item->product_type == 1 ? (isset($item->relProduct->category->name)?$item->relProduct->category->name:'') : 'Material'}}</td>
 
-                                            <td>{{isset($item->relProduct->name)?$item->relProduct->name:''}} {{ getProductAttributesFaster($item->relProduct) }}</td>
+                                            <td>
+                                                @if($item->product_type == 1)
+                                                {{isset($item->relProduct->name)?$item->relProduct->name:''}} {{ getProductAttributesFaster($item->relProduct) }}
+                                                @else
+                                                {{optional($item->relMaterial)->item_name}}
+                                                @endif
+                                            </td>
 
-                                            <td>{{ isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:'' }}</td>
+                                            <td>{{ $item->product_type == 1 ? (isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:'') : '' }}</td>
 
                                             <td class="text-center">{{$item->qty}}</td>
                                             @if(isset($quotations[0]))

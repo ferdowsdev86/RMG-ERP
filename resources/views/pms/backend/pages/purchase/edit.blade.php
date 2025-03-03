@@ -64,6 +64,7 @@
                                         <label for="iou_date">Reference</label>
                                         <input type="text" disabled value="{{$purchaseOrder->reference_no}}" name="reference_no" id="reference_no" class="form-control">
                                         <input type="hidden" value="{{$purchaseOrder->id}}" name="update_id" id="update_id" class="form-control">
+                                        <input type="hidden" value="{{$requisition->type}}" name="product_type" id="product_type" class="form-control">
                                     </div>
                                 </div>
                                 {{-- <div class="col-md-2 col-sm-12">
@@ -234,7 +235,7 @@
                                             @endif
 
                                             <tr class="total-row">
-                                                <td colspan="6" class="text-right">
+                                                <td colspan="{{$requisition->type != 3 ? 6 : 5}}" class="text-right">
                                                     <strong>Total: </strong>
                                                 </td>
                                                 <td class="text-right">

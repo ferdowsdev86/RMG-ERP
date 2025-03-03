@@ -251,8 +251,8 @@ class RequisitionController extends Controller
                         }
 
                         $actions.='<li><a href="javascript:void(0)"  onclick="sendRequisition($(this))" class="sendRequisition" data-id="'.$requisition->id.'"
-                          data-status="1" data-type="1" data-reqtype="'.$requisition->type.'" title="'.(in_array($requisition->type,[1,2,3]) ? 'Generate IOU and Send For Approval' : 'Click Here To Send').'">
-                          '.(in_array($requisition->type,[1,2,3]) ? '<i class="las la-file"></i>Generate IOU' : '<i class="la la-paper-plane"></i>Send').'</a>
+                          data-status="1" data-type="1" data-reqtype="'.$requisition->type.'" title="'.(in_array($requisition->type,[1,2]) ? 'Generate IOU and Send For Approval' : 'Click Here To Send').'">
+                          '.(in_array($requisition->type,[1,2]) ? '<i class="las la-file"></i>Generate IOU' : '<i class="la la-paper-plane"></i>Send').'</a>
                         </li>';
                         // $actions.='<li>
                         // <a href="javascript:void(0)" data-role="delete" data-src="'. route('pms.requisition.requisition.destroy', $requisition->id) .'" class="text-danger deleteBtn requisition-delete" onclick="deleteBtn($(this))"><i class="las la-trash"></i>&nbsp;Delete</a>
@@ -1471,8 +1471,8 @@ class RequisitionController extends Controller
                         'approved_id' => $newApproved,
                         'admin_remark' => $request->admin_remark,
                         'updated_at' => date('Y-m-d H:i:s'),
-                        'is_send_to_rfp' => $newStatus == 1 ? (!in_array($requisition->type,[1,2,3]) ? 'no' : 'yes') : 'no',
-                        'delivery_status' =>  $newStatus == 1 ? (!in_array($requisition->type,[1,2,3]) ? 'processing' : 'rfp') : 'processing',
+                        'is_send_to_rfp' => $newStatus == 1 ? (!in_array($requisition->type,[1,2]) ? 'no' : 'yes') : 'no',
+                        'delivery_status' =>  $newStatus == 1 ? (!in_array($requisition->type,[1,2]) ? 'processing' : 'rfp') : 'processing',
                         'updated_by' => Auth::user()->id,
                        // 'approved_by' => Auth::user()->id
 
@@ -1482,7 +1482,7 @@ class RequisitionController extends Controller
 
                 if($newStatus==1)
                 {
-                    if (!in_array($requisition->type,[1,2,3])) {
+                    if (!in_array($requisition->type,[1,2])) {
 
                         RequisitionTracking::storeRequisitionTracking($requisition->id,'approved');
                         if($requisition->project_task_id)

@@ -145,13 +145,21 @@
                                         @foreach($quotation->relQuotationItems as $key=>$item)
                                         <tr>
                                             <td class="text-right">{{$key+1}}</td>
-                                            <td>{{isset($item->relProduct->category->name)?$item->relProduct->category->name:''}}</td>
+                                            <td>{{$item->product_type == 1 ? (isset($item->relProduct->category->name)?$item->relProduct->category->name:'') : 'Material'}}</td>
                                             <td class="custom-tooltip" data-toggle="tooltip"
                                             data-placement="right"
                                             title=""
-                                            data-original-title="{{isset($item->relProduct->name)?$item->relProduct->name:''}} {{isset($item->relProduct->id)? getProductAttributesFaster($item->relProduct) :''}}">{{isset($item->relProduct->name)?$item->relProduct->name:''}} {{isset($item->relProduct->id)? read_more(getProductAttributesFaster($item->relProduct),100):''}}</td>
-                                            <td>{{isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:''
-                                            }}</td>
+                                            @if($item->product_type == 1)
+                                            data-original-title="{{isset($item->relProduct->name)?$item->relProduct->name:''}} {{isset($item->relProduct->id)? getProductAttributesFaster($item->relProduct) :''}}"
+                                            @endif
+                                            >
+                                            @if($item->product_type == 1)
+                                            {{isset($item->relProduct->name)?$item->relProduct->name:''}} {{isset($item->relProduct->id)? read_more(getProductAttributesFaster($item->relProduct),100):''}}
+                                            @else
+                                            {{optional($item->relMaterial)->item_name}}
+                                            @endif
+                                            </td>
+                                            <td>{{$item->product_type == 1 ? (isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:'') : ''}}</td>
                                             <td class="text-center">{{$item->qty}}</td>
 
                                             @foreach($quotations as $key=>$quotation)

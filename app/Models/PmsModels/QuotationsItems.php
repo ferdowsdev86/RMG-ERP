@@ -2,6 +2,7 @@
 
 namespace App\Models\PmsModels;
 
+use App\Models\Inventory\MrCatItem;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -33,5 +34,9 @@ class QuotationsItems extends Model
     public function relProduct()
     {
         return $this->belongsTo(Product::class, 'product_id', 'id');
+    }
+    public function relMaterial()
+    {
+        return $this->belongsTo(MrCatItem::class, 'product_id', 'id');
     }
 }

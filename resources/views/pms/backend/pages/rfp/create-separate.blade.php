@@ -123,7 +123,12 @@
                                         @endif
 
                                         <td>
-                                            {{isset($values->product->name)?$values->product->name:''}} {{ getProductAttributesFaster($values->product) }}
+                                            @if($requisition->type == 3)
+                                            {{isset($values->material->item_name) ? $values->material->item_name : ''}}
+                                            @else
+                                            {{isset($values->product->name)?$values->product->name: ''}} {{ getProductAttributesFaster($values->product) }}
+                                            @endif
+
                                         </td>
 
                                         <td>

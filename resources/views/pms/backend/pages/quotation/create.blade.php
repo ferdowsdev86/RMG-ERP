@@ -129,40 +129,47 @@
                                         @if(isset($requestProposal->requestProposalDetails))
 
                                         @foreach($requestProposal->requestProposalDetails as $key=>$item)
+
                                         <tr>
                                             {{-- <td>{{$key+1}}</td>
                                             <td>{{$item->product->category?$item->product->category->name:''}}</td> --}}
                                             <td>
+                                                @if($item->product_type == 1)
+
                                                 {{isset($item->product->name)?$item->product->name:''}} {{ getProductAttributesFaster($item->product) }}
-                                                <input type="hidden" name="product_id[]" class="form-control" value="{{$item->product->id}}">
+                                                @else
+                                                {{ optional($item->material)->item_name }}
+                                                @endif
+                                                <input type="hidden" name="product_id[]" class="form-control" value="{{$item->product_id}}">
+                                                <input type="hidden" name="product_type[{{$item->product_id}}]" class="form-control" value="{{$item->product_type}}">
                                             </td>
                                             <td>
-                                                {{$item->product->productUnit->unit_name}}
+                                                {{$item->product_type == 1 ? $item->product->productUnit->unit_name : ''}}
                                             </td>
                                             <td>
-                                            <input type="text" name="unit_price[{{$item->product->id}}]" required class="form-control text-right" value="0.00"  id="unitPrice{{$item->product->id}}" placeholder="0.00" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})">
-                                                {{-- <input type="text" name="unit_price[{{$item->product->id}}]" required class="form-control text-right" onKeyPress="if(this.value.length==8) return false;"  min="0.0" value="0.00"  id="unitPrice{{$item->product->id}}" placeholder="0.00" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})"> --}}
+                                            <input type="text" name="unit_price[{{$item->product_id}}]" required class="form-control text-right" value="0.00"  id="unitPrice{{$item->product_id}}" placeholder="0.00" onkeyup="calculateSubtotal({{$item->product_id}})" onchange="calculateSubtotal({{$item->product_id}})">
+                                                {{-- <input type="text" name="unit_price[{{$item->product_id}}]" required class="form-control text-right" onKeyPress="if(this.value.length==8) return false;"  min="0.0" value="0.00"  id="unitPrice{{$item->product_id}}" placeholder="0.00" onkeyup="calculateSubtotal({{$item->product_id}})" onchange="calculateSubtotal({{$item->product_id}})"> --}}
                                             </td>
                                             <td>
-                                                <input type="text" name="qty[{{$item->product->id}}]" required class="form-control summation-qty  text-center"  id="qty{{$item->product->id}}" value="{{$item->request_qty}}" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})">
+                                                <input type="text" name="qty[{{$item->product_id}}]" required class="form-control summation-qty  text-center"  id="qty{{$item->product_id}}" value="{{$item->request_qty}}" onkeyup="calculateSubtotal({{$item->product_id}})" onchange="calculateSubtotal({{$item->product_id}})">
                                             </td>
                                             <td>
-                                                <input type="number" name="sub_total_price[{{$item->product->id}}]" required class="form-control calculateSumOfSubtotal" readonly id="subTotalPrice_{{$item->product->id}}" placeholder="0.00" value="0.00">
+                                                <input type="number" name="sub_total_price[{{$item->product_id}}]" required class="form-control calculateSumOfSubtotal" readonly id="subTotalPrice_{{$item->product_id}}" placeholder="0.00" value="0.00">
                                             </td>
                                             <td>
-                                                <input type="text" name="item_discount_percent[{{$item->product->id}}]" class="form-control calculateDiscount bg-white" id="itemDiscountPercent{{$item->product->id}}" placeholder="0"  onkeyup="calculateItemDiscount('{{$item->product->id}}', true)"  onchange="calculateItemDiscount('{{$item->product->id}}', true)" data-id="{{$item->product->id}}" min="0">
+                                                <input type="text" name="item_discount_percent[{{$item->product_id}}]" class="form-control calculateDiscount bg-white" id="itemDiscountPercent{{$item->product_id}}" placeholder="0"  onkeyup="calculateItemDiscount('{{$item->product_id}}', true)"  onchange="calculateItemDiscount('{{$item->product_id}}', true)" data-id="{{$item->product_id}}" min="0">
 
-                                                <input type="hidden" name="item_discount_amount[{{$item->product->id}}]" id="itemWiseDiscount_{{$item->product->id}}" class="itemWiseDiscount">
+                                                <input type="hidden" name="item_discount_amount[{{$item->product_id}}]" id="itemWiseDiscount_{{$item->product_id}}" class="itemWiseDiscount">
 
-                                                <input type="hidden" name="sub_total_vat_price[{{$item->product->id}}]" required class="form-control calculateSumOfVat" readonly id="sub_total_vat_price{{$item->product->id}}" placeholder="0.00" value="0.00" >
+                                                <input type="hidden" name="sub_total_vat_price[{{$item->product_id}}]" required class="form-control calculateSumOfVat" readonly id="sub_total_vat_price{{$item->product_id}}" placeholder="0.00" value="0.00" >
                                             </td>
-                                            <td class="text-right" id="discount_amount_{{$item->product->id}}" style="padding-right: 2.25rem !important;">0.00</td>
-                                            <td class="text-right summation-after-discount-amount" id="after_discount_amount_{{$item->product->id}}">0.00</td>
+                                            <td class="text-right" id="discount_amount_{{$item->product_id}}" style="padding-right: 2.25rem !important;">0.00</td>
+                                            <td class="text-right summation-after-discount-amount" id="after_discount_amount_{{$item->product_id}}">0.00</td>
                                             <td class="text-right">
-                                                <input type="text" step="0.01" name="product_vat[{{$item->product->id}}]" id="product_vat_{{$item->product->id}}" data-id="{{$item->product->id}}" value="0.00" class="form-control calculateProductVat mask-money" onkeyup="calculateSumOfVatValue('{{$item->product->id}}', true)"  onchange="calculateSumOfVatValue('{{$item->product->id}}', true)">
+                                                <input type="text" step="0.01" name="product_vat[{{$item->product_id}}]" id="product_vat_{{$item->product_id}}" data-id="{{$item->product_id}}" value="0.00" class="form-control calculateProductVat mask-money" onkeyup="calculateSumOfVatValue('{{$item->product_id}}', true)"  onchange="calculateSumOfVatValue('{{$item->product_id}}', true)">
                                             </td>
-                                            <td class="text-right" id="sub_total_vat_price{{$item->product->id}}_show" style="padding-right: 2.25rem !important;">0.00</td>
-                                            <td class="text-right summation-gross-amount" id="item_gross_total_{{$item->product->id}}">0.00</td>
+                                            <td class="text-right" id="sub_total_vat_price{{$item->product_id}}_show" style="padding-right: 2.25rem !important;">0.00</td>
+                                            <td class="text-right summation-gross-amount" id="item_gross_total_{{$item->product_id}}">0.00</td>
                                         </tr>
                                         @endforeach
                                         @endif

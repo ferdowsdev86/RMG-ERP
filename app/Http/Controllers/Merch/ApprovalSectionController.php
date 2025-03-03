@@ -69,7 +69,7 @@ class ApprovalSectionController extends Controller
                 }elseif($k == 'bill_approval' || $k == 'sub_contract_bill_approval'){
                     $name = ($k == 'sub_contract_bill_approval' ? 'Sub Contract Bill Approval' : 'Bill Tracking');
                 }elseif($k == 'tt_rtgs_bill'){
-                    $name = 'TT/RTGS Bill';
+                    $name = 'Bill Tracking TT/RTGS';
                 }else{
                     $name = $k;
                 }

@@ -2348,6 +2348,7 @@ export default {
                         { sl: 8, name: "bl_date" },
                         { sl: 9, name: "item" },
                         { sl: 10, name: "style" },
+                        { sl: 10, name: "season" },
                         { sl: 11, name: "brand" },
                         { sl: 12, name: "pc9" },
                         { sl: 13, name: "order_no" },

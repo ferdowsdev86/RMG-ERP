@@ -1380,10 +1380,12 @@ class BillReceiveController extends Controller
     }
     public function import_cnf_bill_store(Request $request)
     {
+        //dd($request->all());
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
             $input = json_decode($request->fields);
+            //dd($input);
             $bill_no_exist_check = DB::table('mbmcomm.cf_import_bill_master')
             ->where('file_id',$input->file_id)
             ->where('bill_type',$input->bill_type)
@@ -1493,7 +1495,7 @@ class BillReceiveController extends Controller
                 ]);
 
                 $types = [];
-
+                //dd($input->internal->category_groups);
                 if($input->type == 'Internal')
                 {
                     foreach ($input->internal->category_groups as $group) {

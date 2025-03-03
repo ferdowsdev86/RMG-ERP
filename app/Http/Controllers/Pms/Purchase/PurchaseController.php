@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Pms\Purchase;
 
-use App\Http\Controllers\BaseController;
 use DB;
 use App\User;
 use PDF, DataTables;
@@ -12,26 +11,28 @@ use App\Models\Hr\Department;
 use App\Models\PmsModels\Product;
 use App\Models\PmsModels\Category;
 use App\Mail\Pms\PurchaseOrderMail;
+use App\Models\Inventory\MrCatItem;
 use App\Models\PmsModels\Suppliers;
 use App\Http\Controllers\Controller;
 use App\Models\PmsModels\Quotations;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\View;
 use App\Models\PmsModels\Requisition;
+use App\Http\Controllers\BaseController;
 use App\Models\PmsModels\QuotationsItems;
 use App\Models\PmsModels\RequisitionItem;
 use App\Models\PmsModels\SupplierPayment;
+use App\Models\PmsModels\PurchaseOrderAmend;
 use App\Models\PmsModels\RequisitionTracking;
 use App\Models\PmsModels\Rfp\RequestProposal;
+
 use App\Models\PmsModels\SupplierPaymentTerm;
 use App\Models\PmsModels\Accounts\CurrencyType;
-
 use App\Models\PmsModels\Accounts\ExchangeRate;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\PmsModels\Purchase\PurchaseOrderItem;
 use App\Models\PmsModels\Rfp\RequestProposalDetails;
 use App\Models\PmsModels\Purchase\PurchaseOrderRequisition;
-use App\Models\PmsModels\PurchaseOrderAmend;
 use App\Models\PmsModels\Rfp\RequestProposalDefineSupplier;
 
 class PurchaseController extends BaseController
@@ -487,6 +488,12 @@ class PurchaseController extends BaseController
                 'updated_by' => auth()->user()->id,
                 'updated_at' => date('Y-m-d H:i:s'),
             ]);
+            $productIds=collect($request->po_items)->pluck('product_id')->unique()->toArray();
+            if($request->product_type != 3){
+                $productData = Product::whereIn('id',$productIds)->pluck('expense_account_id','id')->toArray();
+            }else{
+                $productData = MrCatItem::whereIn('id',$productIds)->pluck('expense_account_id','id')->toArray();
+            }
             $products = [];
             foreach ($request->po_items as $item) {
                 if(isset($item['replace_product_id']) && !empty($item['replace_product_id']))
@@ -495,13 +502,24 @@ class PurchaseController extends BaseController
                         'product_id' => $item['product_id'],
                         'replaced_product_id' => $item['replace_product_id']
                     ];
+                    if($item['coa_type'] == 3){
+                        if(isset($productData[$item['product_id']]) && !empty($productData[$item['product_id']])){
+                            $po_items->service_account_id = $productData[$item['product_id']];
+                        }else{
+                            DB::rollback();
+                            $data['message'] = 'Please kindly set expense ledger account head!';
+                        }
+                        $service_account_id = $productData[$item['product_id']];
+                    }else{
+                        $service_account_id = '';
+                    }
                     PurchaseOrderItem::find($item['id'])->update([
                         'product_id' => $item['replace_product_id'],
                         'replaced_product_id' => $item['product_id'],
                         'coa_type' => $item['coa_type'],
                         'inventory_account_id' => $item['coa_type'] ==  1 ? $item['account_id'] : '',
                         'cwip_asset_account_id' => $item['coa_type'] ==  2 ? $item['account_id'] : '',
-                        'service_account_id' => $item['coa_type'] ==  3 ? $item['account_id'] : '',
+                        'service_account_id' => $service_account_id,
                     ]);
                 }
             }

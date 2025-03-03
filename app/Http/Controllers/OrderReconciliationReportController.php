@@ -163,7 +163,7 @@ class OrderReconciliationReportController extends Controller
             $q->clr_qty_with_pct = $q->total_plan_cut_qty > 0 && $q->clr_qty > 0 ?   number_format(($q->total_plan_cut_qty/$q->clr_qty)*100,2,'.','') : 0;
 
             $q->consumption = $order_color_issue[$q->order_color]->consumption ?? 0;
-            $q->required_qty = round($q->consumption * $q->total_plan_cut_qty);
+            $q->required_qty = round($q->consumption * $q->clr_qty);
             $q->issue_qty = $order_color_issue[$q->order_color]->issue_qty ?? 0;
             $q->total_cutting_qty = $rolls->sum('total_fabric_cutting_qty');
             $q->total_panel = $q->total_cutting_qty * 4;

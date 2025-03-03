@@ -323,7 +323,8 @@ class OrderAllocationController extends Controller
                 $stockAvailFabric = $planData;
             }
             // dd($stockAvailFabric);
-            $stockAvailFabric = collect($stockAvailFabric)->map(function($q)use($fabricColors, $getOrd, $getArticle, $getClr, $ordPoClr, $units, $bomData){
+            $maxDays = date('Y-m-d', strtotime('+3 days'));
+            $stockAvailFabric = collect($stockAvailFabric)->map(function($q)use($fabricColors, $getOrd, $getArticle, $getClr, $ordPoClr, $units, $bomData, $maxDays){
                 $q->fixed = true;
                 if(isset($q->available)){
                     $q->fixed = false;
@@ -362,11 +363,20 @@ class OrderAllocationController extends Controller
                     $q->art_name = $getArticle[$q->art_id]->art_name??'';
                 }
                 $q->clr_art = $q->clr_id.'-'.$q->art_id;
+                $q->red_zone = 0;
+                if($q->fixed){
+                    if($maxDays >= date('Y-m-d', strtotime($q->pcd))){
+                        $q->red_zone = 1;
+                        $q->clr_art = $q->clr_id.'-'.$q->art_id.'-1';
+                    }
+                }
+                
                 $q->label_name = $q->color_name.'(Qty: '.($q->po_qty??($q->clr_qty??0)).')';
                 return $q;
             })->sortBy(function ($item) {
                 return [$item->pcd ?? INF, $item->clr_art ?? INF];
             })->values();
+            // dd($stockAvailFabric);
             $getData = collect($stockAvailFabric)->groupBy('clr_art', true)
                 ->map(function($q){
                     $p = (object)[];
@@ -380,8 +390,11 @@ class OrderAllocationController extends Controller
                     $p->values = $q;
                     $p->plan_status = collect($q)->whereNotNull('input_date')->where('input_date', '!=', '-')->count() > 0?1:0;
                     $p->archive_status = collect($q)->whereNotNull('input_date')->where('input_date', '!=', '-')->where('qty', '>', 0)->count() > 0?1:0;
-                    $p->failed_status = collect($q)->whereNotNull('input_date')->where('input_date', '!=', '-')->where('qty', 0)->count() > 0?1:0;
+                    $p->failed_status = collect($q)->whereNotNull('input_date')->where('input_date', '!=', '-')->where('qty', 0)->where('red_zone', 1)->count() > 0?1:0;
+                    $p->can_failed_status = collect($q)->whereNotNull('input_date')->where('input_date', '!=', '-')->where('qty', 0)->where('red_zone', 0)->count() > 0?1:0;
                     $p->provisional_status = collect($q)->whereNotNull('input_date')->where('input_date', '!=', '-')->whereNull('clr_id')->count() > 0?1:0;
+                    $p->provisional_failed_status = collect($q)->whereNotNull('input_date')->where('input_date', '!=', '-')->whereNull('clr_id')->where('red_zone', 1)->count() > 0?1:0;
+                    $p->provisional_can_failed_status = collect($q)->whereNotNull('input_date')->where('input_date', '!=', '-')->whereNull('clr_id')->where('red_zone', 0)->count() > 0?1:0;
                     return $p;
                 });
             
@@ -406,10 +419,12 @@ class OrderAllocationController extends Controller
                 })->values()->all();
                 return $p;
             });
+
             $chartData = [
-                'failed' => count($pcdFailed),
+                'failed' => collect($stockAvailFabric)->where('fixed', true)->where('red_zone', 1)->count()??0,
+                'can_failed' => collect($stockAvailFabric)->where('fixed', true)->where('red_zone', 0)->count()??0,
                 'plan' => count($planData),
-                'archive' => count($planData) - count($pcdFailed),
+                'archive' => count($planData) - (collect($stockAvailFabric)->where('fixed', true)->count()??0),
                 'plan_not_update' => collect($planData)->whereNull('clr_id')->count()??0,
             ];
             
@@ -437,9 +452,13 @@ class OrderAllocationController extends Controller
             $data = $request->data;
             if($request->search == 'Failed'){
                 $result = collect($data)->filter(function ($item) {
-                    return $item['failed_status'] == 1 || $item['provisional_status'] == 1;
+                    return $item['failed_status'] == 1 || $item['provisional_failed_status'] == 1;
                 })->all();
-            } elseif ($request->search == 'Plan') {
+            } elseif ($request->search == 'Can be Failed') {
+                $result = collect($data)->filter(function ($item) {
+                    return $item['can_failed_status'] == 1 || $item['provisional_can_failed_status'] == 1;
+                })->all();
+            }  elseif ($request->search == 'Plan') {
                 $result = collect($data)->where('plan_status', 1)->all();
             } elseif ($request->search == 'Archive') {
                 $result = collect($data)->where('archive_status', 1)->all();

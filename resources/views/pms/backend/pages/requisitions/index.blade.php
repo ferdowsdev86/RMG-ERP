@@ -233,7 +233,7 @@
         let texStatus='Send';
        // let textContent='Would you like to send this requisition to your {{ auth()->user()->hasRole('Department-Head') ? 'SBU head' : (auth()->user()->hasRole('SBU Head') ? 'Management' : 'Department head') }}?';
        let textContent = ''
-       if([1,2,3].includes(parseInt(type)))
+       if([1,2].includes(parseInt(type)))
         {
             textContent = 'Would you like to generate IOU and send this IOU for approval?';
         }else{

@@ -360,12 +360,10 @@ tr td{
                         <input type="hidden" name="combine_supplier_name2[]" class="general_supplier_name">
                         <label class='p-abs t--10 l-12 bg-white'>Supplier/Vehicle No<span class='text-red'>*</span></label>
                     </div>
-
                     <div class='utilities_cls d-none p-rel all-data-hide'>
                         <select name='utilities_supplier_id[]' class="form-control select2">`+_utilities+`</select>
                         <label class='p-abs t--10 l-12 bg-white'>Select</label>
                     </div>
-
                     <div class='fcl-customer-data d-none p-rel all-data-hide'>
                         <select name="combine_supplier_id[]" class="form-control select2 supplier_type_detection">`+combine_suppliers_data+`</select>
                         <input type="hidden" name="combine_supplier_type[]" class="get_supplier_type">

@@ -22,6 +22,8 @@ class BTBCertificateExportController extends Controller
                 return $this->_mtbBTBCertificate($request);
             case 'brac':
                 return $this->_bracBTBCertificate($request);
+            case 'dbl':
+                return $this->_dblBTBCertificate($request);
         }
 
         return response()->json(['message' => 'No match on your request', 'status' => 'error'], 400);
@@ -406,6 +408,130 @@ class BTBCertificateExportController extends Controller
             ]
         );
     }
+
+
+
+    /**
+     * Brac Bank BTB Certificate
+     * 
+     * @param \Illuminate\Http\Request $request
+     * @return mixed|\Illuminate\Http\JsonResponse|\Symfony\Component\HttpFoundation\StreamedResponse
+     */
+    private function _dblBTBCertificate(Request $request)
+    {
+        // Validate input
+        $request->validate([
+            'filename' => 'required|string',
+            'data' => 'required|string', // JSON data
+        ]);
+
+        // Decode JSON data
+        $data = json_decode($request->input('data'), true);
+        if (!$data) {
+            return response()->json(['error' => 'Invalid JSON data'], 400);
+        }
+
+        // Extract file name
+        $fileName = $request->input('filename');
+
+        // Create a new PHPWord instance
+        $phpWord = new PhpWord();
+        $section = $phpWord->addSection();
+        $fontSize = 10;
+        $lineHeight = 1;
+
+
+        $section->addTextBreak(2);
+        // Add File Number and Sales Contract Information
+        $section->addText(
+            $data['file']['file_no'] . '/' . 
+            $data['sales_contract'][0]['b_shortname'] . '/' . 
+            $data['sales_contract'][0]['short_code'] . '/' . 
+            date('Y'), // Equivalent of `new Date().getFullYear()`
+            ['bold' => true, 'size' => $fontSize, 'lineHeight' => $lineHeight], // Font styles
+            ['alignment' => Jc::LEFT] // Left align, margin top equivalent
+        );
+
+        // Add Current Date in "Month Day, Year" format
+        $section->addText(
+            date('F j, Y'), // Equivalent of `month[date.getMonth()] + ' ' + date.getDate() + ', ' + date.getFullYear()`
+            ['bold' => true, 'size' => $fontSize, 'lineHeight' => $lineHeight],
+            ['alignment' => Jc::LEFT]
+        );
+
+        $section->addTextBreak();
+        
+
+        // Add document title
+        $section->addText('TO WHOM IT MAY CONCERN', ['bold' => true, 'underline' => true, 'size' => $fontSize, 'lineHeight' => $lineHeight], ['align' => 'center']);
+        $section->addTextBreak(2);
+
+        // Document Body
+        $contractInfo = "This is to certify that the following Back-to-Back Letter of Credits has been opened under export LC/contract No. ";
+        foreach ($data['sales_contract'] as $index => $contract) {
+            $contractInfo .= "#{".htmlspecialchars($contract['lc_contract_no'])."} dated {$contract['contract_issue_date']} Value {$contract['currency_name']}{$contract['currency_symbol']}{$contract['contract_value']}";
+            if ($index < count($data['sales_contract']) - 1) {
+                $contractInfo .= ", ";
+            }
+        }
+        $contractInfo .= " for at the request of {$data['unit']['hr_unit_name']} having address at {$data['unit']['hr_unit_address']}.";
+
+        $section->addText($contractInfo, ['size' => $fontSize, 'lineHeight' => $lineHeight]);
+
+        // Add table
+        $table = $section->addTable(['borderSize' => 6, 'borderColor' => '000000', 'cellMargin' => 80]);
+        $table->addRow();
+        $table->addCell(1000)->addText("Sl No.", ['bold' => true]);
+        $table->addCell(2000)->addText("BB L/C No.", ['bold' => true]);
+        $table->addCell(1300)->addText("DATE", ['bold' => true]);
+        $table->addCell(1500)->addText("Present Value", ['bold' => true], ['alignment' => Jc::RIGHT]);
+        $table->addCell(3500)->addText("Beneficiary", ['bold' => true]);
+
+        if (empty($data['btb'])) {
+            $table->addRow();
+            $table->addCell(10000, ['gridSpan' => 5])->addText("No L/C Found", ['align' => 'center']);
+        } else {
+            foreach ($data['btb'] as $index => $btbItem) {
+                $table->addRow();
+                $table->addCell(1000)->addText($index + 1);
+                $table->addCell(2000)->addText(htmlspecialchars($btbItem['lc_number']), ['size' => $fontSize, 'lineHeight' => $lineHeight]);
+                $table->addCell(1300)->addText($btbItem['lc_date'], ['size' => $fontSize, 'lineHeight' => $lineHeight]);
+                $table->addCell(1500)->addText($btbItem['currency_symbol'] . ' ' . number_format($btbItem['total_amend_amount'], 2, '.', ','), ['size' => $fontSize, 'lineHeight' => $lineHeight], ['alignment' => Jc::RIGHT]);
+                $table->addCell(3500)->addText($btbItem['sup_name'], ['size' => $fontSize, 'lineHeight' => $lineHeight]);
+            }
+        }
+        
+        $section->addTextBreak(2);
+        $section->addText("For, ", ['bold' => true]);
+        $section->addText(strtoupper($data['sales_contract'][0]['bank_name']), ['bold' => true]);
+        $section->addTextBreak(2);
+
+        // Signature area
+        $signatureTable = $section->addTable();
+        $signatureTable->addRow();
+        $signatureTable->addCell(3000)->addText("Authorized Signature", ['bold' => true, 'size' => $fontSize, 'lineHeight' => $lineHeight], ['align' => 'center']);
+        $signatureTable->addCell(4000)->addText("");
+        $signatureTable->addCell(3000)->addText("Authorized Signature", ['bold' => true, 'size' => $fontSize, 'lineHeight' => $lineHeight], ['align' => 'center']);
+
+        // Save to a temporary file
+        $tempFile = tempnam(sys_get_temp_dir(), 'word');
+        $objWriter = IOFactory::createWriter($phpWord, 'Word2007');
+        $objWriter->save($tempFile);
+
+        // Return the file as a download response
+        return response()->stream(
+            function () use ($tempFile) {
+                readfile($tempFile);
+                unlink($tempFile);
+            },
+            200,
+            [
+                "Content-Type" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                "Content-Disposition" => "attachment; filename=\"$fileName\"",
+            ]
+        );
+    }
+
 
     /**
      * Function to clean HTML and make it XHTML compliant

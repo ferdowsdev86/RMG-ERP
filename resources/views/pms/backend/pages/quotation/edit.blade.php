@@ -112,12 +112,12 @@
                                             {{-- <td>{{$key+1}}</td>
                                             <td>{{$item->product->category?$item->product->category->name:''}}</td> --}}
                                             <td>
-                                                {{isset($item->relProduct->name)?$item->relProduct->name:''}} {{ getProductAttributesFaster($item->relProduct) }}
+                                             @if($item->product_type == 1) {{isset($item->relProduct->name)?$item->relProduct->name:''}} {{ getProductAttributesFaster($item->relProduct) }} @else {{ optional($item->relMaterial)->item_name }} @endif
                                                 <input type="hidden" name="form_data[{{$key+1}}][product_id]" class="form-control" value="{{$item->product_id}}">
                                                 <input type="hidden" name="form_data[{{$key+1}}][id]" class="form-control" value="{{$item->id}}">
                                             </td>
                                             <td>
-                                                {{$item->relProduct->productUnit->unit_name}}
+                                                {{$item->product_type == 1 ? $item->relProduct->productUnit->unit_name : ''}}
                                             </td>
                                             <td>
                                                 <input type="text" name="form_data[{{$key+1}}][unit_price]" value="{{$item->unit_price}}" required class="form-control text-right"

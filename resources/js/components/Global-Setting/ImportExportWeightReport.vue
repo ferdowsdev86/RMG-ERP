@@ -114,7 +114,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="col-md-11 pt-0">
+                                        <div class="col-md-12 pt-0">
                                             <ul class="nav nav-pills mb-2 mt-2" id="pills-tab" role="tablist">
                                                 <li v-for="(item, k) in tabs" :key="k" class="nav-item" style="position:relative;margin-right: 20px;">
                                                     <a @click="activeTab = item" data-toggle="tab" class="amend-active-tav nav-link font-weight-bold" role="tab" aria-controls="home" aria-selected="true"
@@ -125,23 +125,21 @@
                                                 </li>
                                             </ul>
                                         </div>
-                                        <div class="col-md-1 text-right">
-                                            <button type="button" class="btn btn-sm btn-outline-warning mr-2" @click="printReport()" title="Print"><i class="fa fa-print"></i></button>
-                                            <button type="button" class="btn btn-sm btn-outline-success" @click="excelDownload()" title="Excel Download"><i class="fa fa-file-excel-o"></i></button>
-                                        </div>
                                         <div class="col-md-12 pt-0">
                                             <div class="tabbable">
                                                 <div class="tab-content no-border">
                                                     <div v-for="(item, k) in tabs" :key="k" :id="'tab_' + item" class="tab-pane" :class="item === activeTab ? ' in active' : ''">
                                                         <div class="panel-body p-0">
-                                                            <div class="report-section-fixed pb-0" id="report-section">
-                                                                <div style="width: 100%;text-align: center;">
+                                                            <div class="report-section-fixed pb-0" :id="`report-section_${item}`">
+                                                                <div style="width: 100%;text-align: center;position: relative;">
                                                                     <h4 class="unit_name" style="margin: 0;font-weight: bold;">{{ report_data.unit_id == -1 ? 'All Unit' : (report_data.unit_id ? units.find(item => item.hr_unit_id == report_data.unit_id).hr_unit_short_name : null) }}</h4>
                                                                     <h5 class="report_name" style="text-transform: capitalize;margin: 0;font-weight: bold;">{{ activeTab }} Weight Report</h5>
                                                                     <h6 class="date_range" style="text-transform: capitalize;margin: 0;font-weight: bold;">Date: {{  dateFormat(report_data.from_date)+' To '+dateFormat(report_data.to_date) }}</h6>
+                                                                    <button type="button" :id="item+'_print_btn'" class="btn btn-sm btn-outline-warning mr-2 hidden-print" style="position: absolute;top: 0;right: 45px;" @click="printReport()" title="Print"><i class="fa fa-print"></i></button>
+                                                                    <button type="button" :id="item+'_excel_btn'" class="btn btn-sm btn-outline-success hidden-print" style="position: absolute;top: 0;right: 10px;" @click="excelDownload()" title="Excel Download"><i class="fa fa-file-excel-o"></i></button>
                                                                 </div>
 
-                                                                <table class="table table-bordered table-sm custom-table"  style="width: 100%;">
+                                                                <table class="table table-bordered table-sm custom-table" border="1"  style="width: 100%;">
                                                                     <thead>
                                                                         <tr class="sticky-head bg-primary">
                                                                             <th style="text-align: center;">SL</th>
@@ -151,12 +149,13 @@
                                                                             <th style="text-align: center;">Order No.</th>
                                                                             <th style="text-align: center;">Delivery Date</th>
                                                                             <th style="text-align: center;">Order Qty</th>
+                                                                            <th style="text-align: center;" v-if="item === 'export'">Invoice No</th>
                                                                             <th style="text-align: center;">Weight (KG)</th>
                                                                         </tr>
                                                                     </thead>
                                                                     <tbody>
-                                                                        <!-- <template v-for="(chunk,i) in (item === 'import' ? chunkedImportWeightRecords : chunkedExportWeightRecords)"> -->
-                                                                        <template v-for="(chunk,i) in weightRecords">
+                                                                        <template v-for="(chunk,i) in (item === 'import' ? chunkedImportWeightRecords : chunkedExportWeightRecords)">
+                                                                        <!-- <template v-for="(chunk,i) in weightRecords"> -->
                                                                             <tr v-for="(order,j) in chunk" :key="i+'_'+j">
                                                                                 <td style="text-align: center;">{{ parseInt((i*200))+parseInt(j+1) }}</td>
                                                                                 <td style="text-align: center;">{{ order.unit_name }}</td>
@@ -165,12 +164,13 @@
                                                                                 <td style="text-align: center;white-space: nowrap;">{{ order.order_code }}</td>
                                                                                 <td style="text-align: center;white-space: nowrap;">{{ dateFormat(order.order_delivery_date) }}</td>
                                                                                 <td style="text-align: center;">{{ numberFormat(order.order_qty) }}</td>
+                                                                                <td style="text-align: center;" v-if="item === 'export'" v-html="addNewLine(order.export_invoice_no)"></td>
                                                                                 <td style="text-align: center;">{{ numberFormat(item === 'import' ? order.import_weight : order.export_weight) }}</td>
                                                                             </tr>
                                                                         </template>
 
                                                                         <tr class="sticky-footer bg-primary">
-                                                                            <td colspan="7" class="text-right"><strong>Total</strong></td>
+                                                                            <td :colspan="item === 'export' ? 8 : 7" class="text-right"><strong>Total</strong></td>
                                                                             <td style="text-align: center;"><strong>{{ numberFormat(item === 'import' ? importWeightTotal : exportWeightTotal) }}</strong></td>
                                                                         </tr>
                                                                     </tbody>
@@ -232,40 +232,40 @@ export default {
         this.getData();
     },
     computed: {
-        // importWeightRecords()
-        // {
-        //     return this.report_data.orders.length > 0 ? this.report_data.orders.filter(order => parseInt(order.import_weight) > 0) : [];
-        // },
-        // exportWeightRecords()
-        // {
-        //     return this.report_data.orders.length > 0 ? this.report_data.orders.filter(order => parseInt(order.export_weight) > 0) : [];
-        // },
-        // chunkedImportWeightRecords() {
-        //     return _.chunk(this.importWeightRecords, 200);
-        // },
-        // chunkedExportWeightRecords() {
-        //     return _.chunk(this.exportWeightRecords, 200);
-        // },
-        // importWeightTotal()
-        // {
-        //     return this.importWeightRecords.length > 0 ? this.importWeightRecords.reduce((acc, order) => acc + parseInt(order.import_weight), 0) : 0;
-        // },
-        // exportWeightTotal()
-        // {
-        //     return this.exportWeightRecords.length > 0 ? this.exportWeightRecords.reduce((acc, order) => acc + parseInt(order.export_weight), 0) : 0;
-        // },
-        weightRecords()
+        importWeightRecords()
         {
-            return this.report_data.orders.length > 0 ? _.chunk(this.report_data.orders, 200) : [];
+            return this.report_data.orders.length > 0 ? this.report_data.orders : [];
+        },
+        exportWeightRecords()
+        {
+            return this.report_data.orders.length > 0 ? this.report_data.orders.filter(order => order.export_invoice_no) : [];
+        },
+        chunkedImportWeightRecords() {
+            return _.chunk(this.importWeightRecords, 200);
+        },
+        chunkedExportWeightRecords() {
+            return _.chunk(this.exportWeightRecords, 200);
         },
         importWeightTotal()
         {
-            return this.weightRecords.length > 0 ? this.weightRecords.flatMap(item => item).reduce((acc, order) => acc + parseInt(order.import_weight), 0) : 0;
+            return this.importWeightRecords.length > 0 ? this.importWeightRecords.reduce((acc, order) => acc + parseInt(order.import_weight), 0) : 0;
         },
         exportWeightTotal()
         {
-            return this.weightRecords.length > 0 ? this.weightRecords.flatMap(item => item).reduce((acc, order) => acc + parseInt(order.export_weight), 0) : 0;
+            return this.exportWeightRecords.length > 0 ? this.exportWeightRecords.reduce((acc, order) => acc + parseInt(order.export_weight), 0) : 0;
         },
+        // weightRecords()
+        // {
+        //     return this.report_data.orders.length > 0 ? _.chunk(this.report_data.orders, 200) : [];
+        // },
+        // importWeightTotal()
+        // {
+        //     return this.weightRecords.length > 0 ? this.weightRecords.flatMap(item => item).reduce((acc, order) => acc + parseInt(order.import_weight), 0) : 0;
+        // },
+        // exportWeightTotal()
+        // {
+        //     return this.weightRecords.length > 0 ? this.weightRecords.flatMap(item => item).reduce((acc, order) => acc + parseInt(order.export_weight), 0) : 0;
+        // },
     },
     methods: {
 
@@ -348,25 +348,47 @@ export default {
             return new Intl.NumberFormat('en-IN').format(value);
         },
         printReport() {
-            var base_url = window.location.origin;
-            var print = new SimplePrint({
-                styles: [
-                    base_url + "/assets/css/print/commercial/dynamic-report.css",
-                ],
-            });
+            this.$nextTick(() => {
+                let reportSection = document.querySelector(`#report-section_${this.activeTab}`);
 
-            print.render(document.getElementById("report-section"));
+                if (!reportSection) {
+                    console.error("Report section not found for:", this.activeTab);
+                    return;
+                }
+
+                var base_url = window.location.origin;
+                var print = new SimplePrint({
+                    styles: [base_url + "/assets/css/print/commercial/dynamic-report.css"],
+                });
+
+                print.render(reportSection);
+            });
         },
+
+
         excelDownload() {
-            var myBlob =  new Blob( [$("#report-section").html()] , {type:'application/vnd.ms-excel'});
-            var url = window.URL.createObjectURL(myBlob);
-            var a = document.createElement("a");
-            document.body.appendChild(a);
-            a.href = url;
-            a.download = (this.report_data.unit_id ? this.units.find(item => item.hr_unit_id == this.report_data.unit_id).hr_unit_short_name.replace(/\s+/g, '-') : '')+'-'+this.activeTab+"-weight-report.xls";
-            a.click();
-            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+            this.$nextTick(() => {
+                let reportSection = document.querySelector(`#report-section_${this.activeTab}`);
+
+                if (!reportSection) {
+                    console.error("Report section not found for:", this.activeTab);
+                    return;
+                }
+
+                var myBlob = new Blob([reportSection.innerHTML], { type: "application/vnd.ms-excel" });
+                var url = window.URL.createObjectURL(myBlob);
+                var a = document.createElement("a");
+                document.body.appendChild(a);
+                a.href = url;
+                a.download =
+                    (this.report_data.unit_id ? this.units.find(item => item.hr_unit_id == this.report_data.unit_id).hr_unit_short_name.replace(/\s+/g, '-') : '') +
+                    '-' + this.activeTab + "-weight-report.xls";
+                a.click();
+                setTimeout(() => window.URL.revokeObjectURL(url), 0);
+            });
         },
+
+
         onStyleSearch(search, loading) {
             if (search.length) {
                 clearTimeout(this.delayTimeout);
@@ -561,6 +583,32 @@ export default {
             window.addEventListener("resize", () => {
                 chart.resize();
             });
+        },
+        addNewLine(invoices)
+        {
+            // Split the invoices string by ', '
+            let parts = invoices.split(', ');
+
+            // Define the threshold for new line insertion
+            // let threshold = containsMBLorHBL ? 2 : 3;
+            let threshold = 3;
+
+            // Join the parts array, adding a newline after every threshold element
+            let result = parts.reduce((acc, cur, index) => {
+            // Add current part to the accumulator
+            acc += cur.trim();
+
+            // Add newline after every threshold element
+            if ((index + 1) % threshold === 0 && index !== parts.length - 1) {
+                acc += '<br>';
+            } else {
+                acc += ', ';
+            }
+
+            return acc;
+            }, '');
+
+            return result;
         }
     },
 

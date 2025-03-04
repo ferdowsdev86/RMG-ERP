@@ -1364,21 +1364,32 @@ export default {
                     if (!acc[index]) {
                         acc[index] = { sizes: {}, t_qty: 0 };
                     }
+                    size.size_po_key = `${size.size_index}-${size.size_po_key.split('-')[1]}`;
                     acc[index].sizes[size.size_qty] = size; // Key by size_qty
+
+
                     acc[index].t_qty += Number(size.size_qty); // Sum total size_qty
                     return acc;
                 }, {});
                 this.fields.sizes_group_index = sizeGroupIndex;
                 // console.log(sizeGroupIndex,this.fields.sizes_group_index);
-
-                this.summedSizes = Object.values(this.fields.po_sizes)
-                        .flatMap((po) => po.sizes)
-                        .reduce((result, size) => {
-                            const sizeIndex = size.size_index;
-                            const currentOrderQtySum = result[sizeIndex] || 0;
-                            result[sizeIndex] = currentOrderQtySum + parseInt(size.size_qty,10);
-                            return result;
-                        }, {});
+                this.calculateSummedSizes();
+                // this.summedSizes = Object.values(this.fields.po_sizes)
+                //     .flatMap((po) => po.sizes)
+                //     .reduce((result, size) => {
+                //         const sizeIndex = size.size_index;
+                //         const currentOrderQtySum = result[sizeIndex] || 0;
+                //         result[sizeIndex] = currentOrderQtySum + parseInt(size.size_qty,10);
+                //         return result;
+                //     }, {});
+                // this.summedSizesExtraQty = Object.values(this.fields.po_sizes)
+                //     .flatMap((po) => po.sizes)
+                //     .reduce((result, size) => {
+                //         const sizeIndex = size.size_index;
+                //         const currentExtraQtySum = result[sizeIndex] || 0;
+                //         result[sizeIndex] = currentExtraQtySum + parseInt(size.size_extra_qty,10);
+                //         return result;
+                //     }, {});
             }, 500);
         },
         updateItemSizesIndex(items) {
@@ -2519,6 +2530,9 @@ export default {
                         sizeGroupData[`${size.size_po_key}`] = size.size_extra_qty;
                     });
                 });
+
+                // console.log(sizeGroupData);
+
 
                 Object.values(this.fields.po_sizes).forEach(po => {
                     let total_extra_qty = 0;

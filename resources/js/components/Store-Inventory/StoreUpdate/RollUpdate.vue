@@ -134,6 +134,7 @@
                                                     <th>Color Qty</th>
                                                     <th>Cons.</th>
                                                     <th>Total Yds</th>
+                                                    <th>Total Receive</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -152,6 +153,7 @@
                                                         <td>{{ clr.clr_qty }}</td>
                                                         <td>{{ clr.consumption }}</td>
                                                         <td>{{ Math.round(clr.clr_qty*clr.consumption) }}</td>
+                                                        <td>{{ clr.receive_qty }}</td>
                                                     </tr>
                                                 </template>
                                             </tbody>
@@ -436,7 +438,17 @@
                                                     Type to search color ...
                                                 </template>
                                             </v-select>
-                                            <label for="filter-clr-id">Color </label>
+                                            <label for="filter-clr-id">PO Color </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3 pr-0">
+                                        <div class="form-group has-float-label">
+                                            <v-select v-model="fields.stl_clr_id" :options="style_clr_list" label="clr_name" :reduce="(clr) =>clr.clr_id" id="filter-stl-clr-id" placeholder="Select style Color ..." append-to-body>
+                                                <template slot="no-options">
+                                                    Type to search style color ...
+                                                </template>
+                                            </v-select>
+                                            <label for="filter-stl-clr-id">Style Color </label>
                                         </div>
                                     </div>
                                     <div class="col-sm-1 pr-0">
@@ -445,7 +457,7 @@
                                             <label for="group_name"> Group</label>
                                         </div>
                                     </div>
-                                    <div class="col-sm-2 pr-0">
+                                    <!-- <div class="col-sm-2 pr-0">
                                         <div class="form-group has-float-label mb-0">
                                             <input type="text" class="form-control" id="shrinkage_name" placeholder="Shrinkage" v-model="fields.shrinkage_group" autocomplete="off">
                                             <label for="shrinkage_name"> Shrinkage</label>
@@ -456,14 +468,14 @@
                                             <input type="text" class="form-control" id="shade_name" placeholder="Shade" v-model="fields.shade" autocomplete="off">
                                             <label for="shade_name"> Shade</label>
                                         </div>
-                                    </div>
-                                    <div class="col-sm-2 pr-0">
+                                    </div> -->
+                                    <div class="col-sm-2">
                                         <div class="form-group has-float-label mb-0">
                                             <input type="text" class="form-control" id="remarks_name" placeholder="Remarks" v-model="fields.remarks">
                                             <label for="remarks_name"> Remarks</label>
                                         </div>
                                     </div>
-                                    <div class='col-sm-1 pr0'>
+                                    <div class='col-sm-1 pl-0 pr-0'>
                                         <div class="submit-invoice invoice-save-btn pull-right">
                                             <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Update</button>
                                         </div>
@@ -599,6 +611,7 @@
                     unit_id:null,
                     order_id: null,
                     clr_id: null,
+                    stl_clr_id: null,
                     shrinkage_group: null,
                     shade: null,
                     group: null,
@@ -620,6 +633,7 @@
                 },
                 pi_info:[],
                 order_clr_list:[],
+                style_clr_list:[],
                 order_clr_info:[],
                 pi_order_clr_info:[],
                 rolls: [],
@@ -915,7 +929,7 @@
                 }
             },
             async formSubmit(){
-                if(this.fields.order_id != null && this.fields.clr_id == null){
+                if(this.fields.order_id != null && (this.fields.clr_id == null && this.fields.stl_clr_id == null)){
                     $.notify('Order Color can not be null!', 'error');
                     return;
                 }
@@ -945,14 +959,17 @@
             },
             onChangeOrd(){
                 this.order_clr_list = [];
+                this.style_clr_list = [];
                 if(this.fields.order_id != null){
                     let ordId = this.fields.order_id;
                     this.order_clr_list = this.order_clr_info[ordId].clr_info;
+                    this.style_clr_list = this.order_clr_info[ordId].stl_clr_info;
                 }
             },
             resetFilter(){
                 this.fields.order_id = null;
                 this.fields.clr_id = null;
+                this.fields.stl_clr_id = null;
                 this.fields.shrinkage_group = null;
                 this.fields.shade = null;
                 this.fields.group = null;

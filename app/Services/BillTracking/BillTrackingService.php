@@ -2043,6 +2043,7 @@ class BillTrackingService
 
         if ((int)$cnfData['payment_method'] == 3) {
             $default_coa = accountDefaultSettings();
+            //dd($default_coa);
             $total_aj_amount = 0;
 
             if($billReceive->cost_center){
@@ -2101,7 +2102,7 @@ class BillTrackingService
                 'show_json_data' => 1,
                 'details' => $json_details,
                 'subject_id' => $billReceive->id,
-                'subject_type' => 'Bill Payable',
+                'subject_type' => 'Bill Settlement',
                 'unit_id' => $billReceive->unit_id
             ];
 
@@ -2109,7 +2110,7 @@ class BillTrackingService
             // DEBIT PART
             array_push($item_data, [
                 'cost_centre_id' => $cost_center,
-                'chart_of_account_id' => $debit,
+                'chart_of_account_id' => (int) $debit,
                 'debit' => $amount,
                 'credit' => 0,
                 'narration' => "SETTLEMENT OF BILL AMOUNT :: [BILL NO. ". $billReceive->invoice_no . "]",
@@ -2120,7 +2121,7 @@ class BillTrackingService
             // CREDIT PART
             array_push($item_data, [
                 'cost_centre_id' => $cost_center,
-                'chart_of_account_id' => $credit,
+                'chart_of_account_id' => (int) $credit,
                 'debit' => 0,
                 'credit' => $amount,
                 'narration' => "SETTLEMENT OF BILL AMOUNT :: [BILL NO. ". $billReceive->invoice_no . "]",
@@ -2128,7 +2129,7 @@ class BillTrackingService
                 'source' => $billReceive->id,
             ]);
 
-            // dump($item_data);
+            //dd($item_data);
 
             if($billReceive->iou_adjust == 2 && $billReceive->iou_id) {
                 $iou_list = IOUAdjustment::with('debit_coa','employee')
@@ -2179,36 +2180,37 @@ class BillTrackingService
             // dd($total_aj_amount);
             $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement', $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);
             // dd(count($iouData) > 0 && $total_aj_amount > 0);
-            if(count($iouData) > 0 && $total_aj_amount > 0){
-                EmployeeLedger::create([
-                    'employee_id' => $billReceive->author_id ? $billReceive->author_id : $billReceive->created_by,
-                    'date' => date('Y-m-d'),
-                    'debit' => 0,
-                    'credit' => $total_aj_amount,
-                    'payment_type' => 'cash',
-                    'payment_details' => 'IOU Adjustment',
-                    'notes' => "IOU No. ".rtrim(implode(', ',$iouData),', ')." adjustment for ".$billReceive->bill->bill_type." bill settlement ::  [Invoice No. ".$billReceive->invoice_no."]",
-                    'bank_account_id' => 0,
-                    'exchange_rate_id' => $exchangeRateId,
-                    'subject_type' => 'App\Models\BillTracking\BillReceive',
-                    'subject_id'   => $billReceive->id,
-                    'entry_id' => $journal['entry']->id
-                ]);
-
-            }
-
-            BillReceive::find($billReceive->id)->update(['coa_id'=>$credit]);
             if($journal['success'] == true){
+                if(count($iouData) > 0 && $total_aj_amount > 0){
+                    EmployeeLedger::create([
+                        'employee_id' => $billReceive->author_id ? $billReceive->author_id : $billReceive->created_by,
+                        'date' => date('Y-m-d'),
+                        'debit' => 0,
+                        'credit' => $total_aj_amount,
+                        'payment_type' => 'cash',
+                        'payment_details' => 'IOU Adjustment',
+                        'notes' => "IOU No. ".rtrim(implode(', ',$iouData),', ')." adjustment for ".$billReceive->bill->bill_type." bill settlement ::  [Invoice No. ".$billReceive->invoice_no."]",
+                        'bank_account_id' => 0,
+                        'exchange_rate_id' => $exchangeRateId,
+                        'subject_type' => 'App\Models\BillTracking\BillReceive',
+                        'subject_id'   => $billReceive->id,
+                        'entry_id' => $journal['entry']->id
+                    ]);
+                }
+    
+                BillReceive::find($billReceive->id)->update(['coa_id'=>$credit]);
+
                 $data['status'] = true;
                 $data['entry'] = $journal['entry'];
                 $data['random_code'] = $journal['random_code'];
             }else{
-                $data['message'] = 'Failed!';
+                $data['message'] = $journal['message'];
             }
 
+            return $data;
         }
 
-        $this->_chargeAmountSettlement($billReceive, $cnfData);
+        //$this->_chargeAmountSettlement($billReceive, $cnfData);
 
         return ['status' => $data['status'], 'type' => 'success', 'message' => 'C&F Settlement Successful!'];
     }

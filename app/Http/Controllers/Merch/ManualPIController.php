@@ -93,6 +93,7 @@ class ManualPIController extends Controller
                 'item_key'=> array_key_first(collect($bookItems)->all()),
                 'item_description' => collect($bookItems)->first()->item_description
             ];
+            $data['summary']['item']->pi_category = supplier_by_id()[$request->booking_supplier_id]->sup_type ?? null;
             $data['articles'] = collect(article_by_id())->where('mr_supplier_sup_id',$request->booking_supplier_id)->all();
             if(isset($data['summary']['item']->supplier_name)){
                 $data['summary']['item']->supplier_name = collect(supplier_by_id())->where('sup_id', $request->booking_supplier_id)->pluck('sup_name')->first()??'';

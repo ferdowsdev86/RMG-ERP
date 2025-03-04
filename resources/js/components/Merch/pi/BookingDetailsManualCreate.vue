@@ -614,6 +614,7 @@
                 }, 2000);
             }, 400);
             this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
+            this.fields.pi_category = this.summary.pi_category;
             setTimeout(() => this.summaryChangeData(), 500);
 
             axios.get("/merch/get_block_pi/", {

@@ -502,6 +502,18 @@
                                                           </div>
                                                         </a>
                                                       </div>
+                                                      <div class="col-sm-25  ml-4 mr-0">
+                                                        <a href="{{ url('/export-challan-invoice-tracking-report') }}">
+                                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                            <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
+                                                              <i class="fa fa-file-o"></i>
+                                                            </div>
+                                                              <div class="feature-icon-small">
+                                                                  <h5>Export Challan & Invoice Tracking Report</h5>
+                                                              </div>
+                                                          </div>
+                                                        </a>
+                                                      </div>
                                                     <div class="col-sm-25  ml-4 mr-0">
                                                       <a href="{{ url('hr/payroll/increment-approval') }}">
                                                         <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
@@ -1334,6 +1346,20 @@
                                                 </div>
                                                   <div class="feature-icon-small">
                                                       <h5>Import & Export Weight Report</h5>
+                                                  </div>
+                                              </div>
+                                            </a>
+                                          </div>
+                                          @endif
+                                          @if($user->can('Export Challan & Invoice Tracking Report'))
+                                          <div class="col-sm-25  ml-4 mr-0">
+                                            <a href="{{ url('/export-challan-invoice-tracking-report') }}">
+                                              <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
+                                                  <i class="fa fa-file-o"></i>
+                                                </div>
+                                                  <div class="feature-icon-small">
+                                                      <h5>Export Challan & Invoice Tracking Report</h5>
                                                   </div>
                                               </div>
                                             </a>

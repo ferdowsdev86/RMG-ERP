@@ -1286,68 +1286,172 @@ export default {
 
     methods: {
         onDragStart(event, index) {
-            this.draggedIndex = index;
+            // Store the dragged index (starting from 1)
+            this.draggedIndex = index + 1;
         },
         onDragOver(event, index) {
             event.preventDefault();
         },
         onDrop(event, index) {
             if (this.draggedIndex !== null) {
+                // Adjust index to start from 1
+                const adjustedIndex = index + 1;
+                const adjustedDraggedIndex = this.draggedIndex;
+
                 // Reorder fields.sizes
-                const movedSize = this.fields.sizes.splice(this.draggedIndex, 1)[0];
-                this.fields.sizes.splice(index, 0, movedSize);
+                const movedSize = this.fields.sizes.splice(adjustedDraggedIndex - 1, 1)[0];
+                this.fields.sizes.splice(adjustedIndex - 1, 0, movedSize);
 
                 // Update size_index in fields.sizes
                 this.updateSizeIndex();
 
                 // Reorder sizes in all items in fields.po_sizes
                 this.fields.po_sizes.forEach((item) => {
-                const movedItemSize = item.sizes.splice(this.draggedIndex, 1)[0];
-                item.sizes.splice(index, 0, movedItemSize);
+                    const movedItemSize = item.sizes.splice(adjustedDraggedIndex - 1, 1)[0];
+                    item.sizes.splice(adjustedIndex - 1, 0, movedItemSize);
                 });
 
                 // Reorder sizes in all items in fields.markers
                 this.fields.markers.forEach((marker) => {
-                const movedMarkerSize = marker.sizes.splice(this.draggedIndex, 1)[0];
-                marker.sizes.splice(index, 0, movedMarkerSize);
+                    const movedMarkerSize = marker.sizes.splice(adjustedDraggedIndex - 1, 1)[0];
+                    marker.sizes.splice(adjustedIndex - 1, 0, movedMarkerSize);
 
-                // Reorder sizes in all statements in fields.markers (if statements exist)
-                if (marker.statements && marker.statements.length > 0) {
-                    marker.statements.forEach((statement) => {
-                    const movedStatementSize = statement.sizes.splice(this.draggedIndex, 1)[0];
-                    statement.sizes.splice(index, 0, movedStatementSize);
-                    });
-                }
+                    // Reorder sizes in all statements in fields.markers (if statements exist)
+                    if (marker.statements && marker.statements.length > 0) {
+                        marker.statements.forEach((statement) => {
+                            const movedStatementSize = statement.sizes.splice(adjustedDraggedIndex - 1, 1)[0];
+                            statement.sizes.splice(adjustedIndex - 1, 0, movedStatementSize);
+                        });
+                    }
                 });
 
                 // Update size_index in item.sizes for all items in fields.po_sizes
-                this.updateItemSizesIndex(this.fields.po_sizes);
+                this.updatePoSizeIndex(this.fields.po_sizes);
 
                 // Update size_index in item.sizes for all items in fields.markers
                 this.updateItemSizesIndex(this.fields.markers);
 
                 // Update size_index in statement.sizes for all statements in fields.markers (if statements exist)
                 this.fields.markers.forEach((marker) => {
-                if (marker.statements && marker.statements.length > 0) {
-                    this.updateItemSizesIndex(marker.statements);
-                }
+                    if (marker.statements && marker.statements.length > 0) {
+                        this.updateItemSizesIndex(marker.statements);
+                    }
                 });
 
+                // Reset draggedIndex
                 this.draggedIndex = null;
             }
         },
         updateSizeIndex() {
+            // Update size_index starting from 1
             this.fields.sizes.forEach((size, index) => {
-                size.size_index = index;
+                size.size_index = index + 1;
             });
         },
+        updatePoSizeIndex()
+        {
+            this.fields.po_sizes.forEach((item) => {
+                item.sizes.forEach((size, index) => {
+                    size.size_index = index + 1;
+                });
+            });
+            setTimeout(() => {
+                const sizeGroupIndex = this.fields.po_sizes
+                .flatMap(po => po.sizes) // Flatten all sizes from multiple POs
+                .filter(size => size.size_qty > 0) // Filter sizes with size_qty > 0
+                .reduce((acc, size) => {
+                    const index = size.size_index;
+                    if (!acc[index]) {
+                        acc[index] = { sizes: {}, t_qty: 0 };
+                    }
+                    acc[index].sizes[size.size_qty] = size; // Key by size_qty
+                    acc[index].t_qty += Number(size.size_qty); // Sum total size_qty
+                    return acc;
+                }, {});
+                this.fields.sizes_group_index = sizeGroupIndex;
+                // console.log(sizeGroupIndex,this.fields.sizes_group_index);
+
+                this.summedSizes = Object.values(this.fields.po_sizes)
+                        .flatMap((po) => po.sizes)
+                        .reduce((result, size) => {
+                            const sizeIndex = size.size_index;
+                            const currentOrderQtySum = result[sizeIndex] || 0;
+                            result[sizeIndex] = currentOrderQtySum + parseInt(size.size_qty,10);
+                            return result;
+                        }, {});
+            }, 500);
+        },
         updateItemSizesIndex(items) {
+            // Update size_index starting from 1
             items.forEach((item) => {
                 item.sizes.forEach((size, index) => {
-                size.size_index = index;
+                    size.size_index = index + 1;
                 });
             });
         },
+        // onDragStart(event, index) {
+        //     this.draggedIndex = index;
+        // },
+        // onDragOver(event, index) {
+        //     event.preventDefault();
+        // },
+        // onDrop(event, index) {
+        //     if (this.draggedIndex !== null) {
+        //         // Reorder fields.sizes
+        //         const movedSize = this.fields.sizes.splice(this.draggedIndex, 1)[0];
+        //         this.fields.sizes.splice(index, 0, movedSize);
+
+        //         // Update size_index in fields.sizes
+        //         this.updateSizeIndex();
+
+        //         // Reorder sizes in all items in fields.po_sizes
+        //         this.fields.po_sizes.forEach((item) => {
+        //         const movedItemSize = item.sizes.splice(this.draggedIndex, 1)[0];
+        //         item.sizes.splice(index, 0, movedItemSize);
+        //         });
+
+        //         // Reorder sizes in all items in fields.markers
+        //         this.fields.markers.forEach((marker) => {
+        //         const movedMarkerSize = marker.sizes.splice(this.draggedIndex, 1)[0];
+        //         marker.sizes.splice(index, 0, movedMarkerSize);
+
+        //         // Reorder sizes in all statements in fields.markers (if statements exist)
+        //         if (marker.statements && marker.statements.length > 0) {
+        //             marker.statements.forEach((statement) => {
+        //             const movedStatementSize = statement.sizes.splice(this.draggedIndex, 1)[0];
+        //             statement.sizes.splice(index, 0, movedStatementSize);
+        //             });
+        //         }
+        //         });
+
+        //         // Update size_index in item.sizes for all items in fields.po_sizes
+        //         this.updateItemSizesIndex(this.fields.po_sizes);
+
+        //         // Update size_index in item.sizes for all items in fields.markers
+        //         this.updateItemSizesIndex(this.fields.markers);
+
+        //         // Update size_index in statement.sizes for all statements in fields.markers (if statements exist)
+        //         this.fields.markers.forEach((marker) => {
+        //         if (marker.statements && marker.statements.length > 0) {
+        //             this.updateItemSizesIndex(marker.statements);
+        //         }
+        //         });
+
+        //         this.draggedIndex = null;
+        //     }
+        // },
+        // updateSizeIndex() {
+        //     this.fields.sizes.forEach((size, index) => {
+        //         size.size_index = index;
+        //     });
+        // },
+        // updateItemSizesIndex(items) {
+        //     items.forEach((item) => {
+        //         item.sizes.forEach((size, index) => {
+        //         size.size_index = index;
+        //         });
+        //     });
+        // },
         achieveConsumption(item)
         {
             this.consumptionData = item;

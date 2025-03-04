@@ -39,8 +39,8 @@ class AttSalTransferController extends Controller
         $select = array_diff($table_columns, (array) $exclude_columns);
         // $endDate = date('Y-m-t', strtotime($startDate));
         $getSalary = HrMonthlySalary::select($select)
-            ->where('year', 2024)
-            ->where('month', '12')
+            ->where('year', 2025)
+            ->where('month', '02')
             ->whereIn('unit_id', [2])
             // ->where('ot_status', 0)
             ->get()
@@ -48,7 +48,7 @@ class AttSalTransferController extends Controller
         
         $chunked = array_chunk($getSalary, 300);
         foreach ($chunked as $key => $insert) {
-            DB::table('hr_salary_temp')->insertOrIgnore($insert);
+            DB::table('hr_salary_temp_1')->insertOrIgnore($insert);
         }
         return count($getSalary);
         return 'success';
@@ -78,18 +78,18 @@ class AttSalTransferController extends Controller
 
     public function dataModify()
     {
-        $shift_out_limit = 6;
-        $startDate = date('Y-m-d', strtotime('2024-12-16'));
-        $endDate = date('Y-m-d', strtotime('2024-12-31'));
-        // $endDate = date('Y-m-t', strtotime($startDate));
+        $shift_out_limit = 4;
+        $startDate = date('Y-m-d', strtotime('2025-02-01'));
+        // $endDate = date('Y-m-d', strtotime('2024-12-31'));
+        $endDate = date('Y-m-t', strtotime($startDate));
         $tableName = 'hr_attendance_ceil';
         $getAttendance = DB::table($tableName)
             ->select('id', 'as_id', 'in_date', 'in_time', 'out_time', 'hr_shift_code', 'ot_hour', 'remarks', 'night_flag', 'shift_end', 'break_minute')
             ->whereBetween('in_date', [$startDate, $endDate])
             // ->whereNotIn('as_id', [4539, 4569, 4536, 4516, 4523, 4518, 3130, 4520, 4521, 4548, 3120, 4499, 4504, 4541,10152, 9742,14796,14797,14801,14803,15128,17249,17516,20095,20545,20932,22339,23135,23265,25841,28204,28205, 28206,28731])
             // ->whereNull('o_time')
-            // ->where('ot_hour', '>', 6)
-            // ->where('ot_hour', 0)
+            // ->where('ot_hour', '>', 4)
+            ->where('ot_hour', 0)
             // ->where('remarks', '!=', 'OM')
             ->get()
             ->toArray();
@@ -139,7 +139,8 @@ class AttSalTransferController extends Controller
             }else{
                 $f_out_time = Carbon::parse($outTime)
                     ->addHours($shift_out_limit)
-                    ->subMinutes(3)
+                    // ->subMinutes(3)
+                    ->addMinutes(9)
                     ->format('Y-m-d H:i:s');
             }
 
@@ -158,6 +159,7 @@ class AttSalTransferController extends Controller
             }
             if($q->out_time > $f_out_time){
                 // dd($q, $q->out_time, $f_out_time);
+                // $addMin = Carbon::parse($f_out_time)->subSeconds(rand(0,539))->format('Y-m-d H:i:s');
                 $addMin = Carbon::parse($f_out_time)->subSeconds(rand(0,539))->format('Y-m-d H:i:s');
                 $q->o_time = $q->out_time;
                 $q->out_time = $addMin;
@@ -167,7 +169,7 @@ class AttSalTransferController extends Controller
                     if($shift_out_limit == 0){
                         $q->new_ot = 0; // 8
                     }else{
-                        $q->new_ot = 6;
+                        $q->new_ot = 4;
                     }
                 }else{
                     $q->new_ot = 0;
@@ -187,7 +189,7 @@ class AttSalTransferController extends Controller
                     'remarks' => $q->remarks
                 ];
                 $hourDiff = round((strtotime($q->o_time) - strtotime($q->out_time))/3600, 1);
-                if($hourDiff > 6){
+                if($hourDiff > 4){
                     $hour_diff[] =  [
                         'associate' => $basic[$q->as_id]??'',
                         'o_time' => $q->o_time,
@@ -214,7 +216,7 @@ class AttSalTransferController extends Controller
             }
         }
         $hour_diff = collect($hour_diff)->sortByDesc('as_id');
-        
+        // dd($data);
         // return (new FastExcel(collect($hour_diff)))->download('att-issue.xlsx');
         $chunked = array_chunk($data, 500);
         foreach ($chunked as $key => $update) {

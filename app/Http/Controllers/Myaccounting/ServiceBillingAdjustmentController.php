@@ -648,21 +648,20 @@ class ServiceBillingAdjustmentController extends BaseController{
                             ]);
                         }
 
-                        // if (intval($billReceive->bill_receive_type) == 22) {
-                        //     // dd($request->cnf_bank_id);
-                        //     $journal = $this->billTrackingService->cnfSettlement($billReceive, [
-                        //         'amount' => $request->amount,
-                        //         'amount_paid' => $request->amount_paid,
-                        //         'payment_method' => $request->payment_method,
-                        //         'cnf_bank_id' => $request->cnf_bank_id,
-                        //         'cnf_amount_paid' => $request->cnf_amount_paid,
-                        //         'cnf_charges' => $request->cnf_charges
-                        //     ]);
-                        // }
-
-                        // if (intval($billReceive->bill_receive_type) != 22) {
+                        if (intval($billReceive->bill_receive_type) == 22) {
+                            // dd($request->cnf_bank_id);
+                            $journal = $this->billTrackingService->cnfSettlement($billReceive, [
+                                'amount' => $request->amount,
+                                'amount_paid' => $request->amount_paid,
+                                'payment_method' => $request->payment_method,
+                                'cnf_bank_id' => $request->cnf_bank_id,
+                                'cnf_amount_paid' => $request->cnf_amount_paid,
+                                'cnf_charges' => $request->cnf_charges
+                            ]);
+                        //} else if (intval($billReceive->bill_receive_type) != 22) {
+                        } else if (intval($billReceive->bill_receive_type) != 22) {
                             $journal = $this->billTrackingService->journal($billReceive, $approval, $request->cheque_type, $request->employee_id, $request);
-                        // }
+                        }
 
                         if($journal['status'] == false)
                         {
@@ -671,9 +670,9 @@ class ServiceBillingAdjustmentController extends BaseController{
                             $data['message'] = $journal['message'];
                             return response()->json($data);
                         }else{
-                            if (intval($billReceive->bill_receive_type) != 22) {
-                                $data['entry'] = $journal['entry'];
-                            }
+                            // if (intval($billReceive->bill_receive_type) != 22) {
+                            //     $data['entry'] = $journal['entry'];
+                            // }
 
                             $data['vat_tax_entry'] = $journal['vat_tax_entry'] ?? null;
                             $data['entry'] = $journal['entry'];

@@ -1268,7 +1268,7 @@
                       </div>
                     @endif
 
-                    @if($user->canany(['Sewing WIP Report','Cutting Production Report', 'Fabric Dashboard','Daily Production List', 'Wash Production Report', 'Finishing Production Report','Production Management Report']))
+                    @if($user->canany(['Sewing WIP Report','Cutting Production Report', 'Fabric Dashboard','Daily Production List', 'Wash Production Report', 'Finishing Production Report','Production Management Report','Import & Export Weight Report','Export Challan & Invoice Tracking Report']))
                       <div class="col-lg-12">
                        <div class="iq-card m-0">
                           <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">

@@ -25,6 +25,7 @@ use App\Models\BillTracking\BillReceiveHistory;
 use App\Models\BillTracking\Setup\TransportName;
 use App\Services\BillTracking\BillTrackingService;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\PmsModels\Accounts\Entry;
 use App\Notifications\BillReceive\BillSubmissionNotification;
 
 
@@ -142,6 +143,7 @@ class BillApprovalController extends Controller
 
     public function billRecieve(Request $request, $id)
     {
+        //dd($request->all());
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -150,13 +152,12 @@ class BillApprovalController extends Controller
             if($approval->status == 0)
             {
                 $billReceive = BillReceive::with('bill','subject','tr_bill_type','vehicle_no','invoice')->findOrFail($approval->subject_id);
-                //dd($billReceive->bill->approval_process_id);
+                //dd($billReceive->bill->approval_process_id);                
                 if($billReceive->bill->approval_process_id == 11)
                 {
                     $getProcess = BillReceive::getCFBillProcess();
                     $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
                     if(auth()->user()->canany(['Cost and Freight Bill Reviewer'])){
-
                         $approval_status = $request->status == 5 ? 1 : 2;
                         $bill_status = $request->status == 5 ? 1 : 12;
                         $comment = $request->comment ? $request->comment : ($request->status == 5 ? 'Approved By Reviewer And Sent For Supervior Approval' : 'Rejected By Reviewer');
@@ -259,7 +260,7 @@ class BillApprovalController extends Controller
                     'updated_by' => auth()->user()->id
                 ]);
 
-                //dd($request->status);
+                // dd($request->status, $approval->status);
 
                 if(in_array($request->status,[1,5,7,51,52]))//1=Sent to HOD,5=Sent to Audit
                 {
@@ -394,6 +395,22 @@ class BillApprovalController extends Controller
                                     'created_at' => date('Y-m-d H:i:s'),
                                     'notified_id' => $approval['notified_id']
                                 ]);
+                                
+                                if($billReceive->bill_receive_type == 22){
+                                    //make provision journal for each charge heads
+                                    $cq = Entry::where('subject_id', $billReceive->id)->where('subject_type', 'Bill Provision')
+                                    ->where('source_point', 'C&F IMPORT BILL BILL');
+                                    if(!$cq->exists()){
+                                        $journal = $this->billTrackingService->provision_journal($billReceive);
+                                        if($journal['status'] == false){
+                                            $data['type'] = 'error';
+                                            $data['message'] = $journal['message'];
+                                            DB::rollback();
+                                            return response()->json($data);
+                                        }
+                                    }                                    
+                                }
+
                                 if(in_array($billReceive->status,[5,7]) && $billReceive->bill->approval_process_id == 12)
                                 {
                                     if($billReceive->bill->grir_status == 1)

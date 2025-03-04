@@ -829,7 +829,7 @@ class StockController extends Controller
                         // }
                     }
 
-                    // if($opening > 0 || $receivedYds > 0 || $retunQty > 0 || $issueYds > 0){
+                    if($opening > 0 || $receivedYds > 0){
                         $data []= [
                             'serial' => ++$i,
                             'keys' => $oKey,
@@ -860,7 +860,7 @@ class StockController extends Controller
                             'closing' => number_format(((($opening) + $receivedYds + $retunQty) - $issueYds),2),
                             // 'closing' => number_format(((($openingYds- $openingIssYds) + $receivedYds) - $issueYds),2),
                         ];
-                    // }
+                    }
 
                         $totalRetunQty += $retunQty;
                         $totalOpeing += ($opening);

@@ -318,11 +318,11 @@
                                                     <i @click="toggleFilterModal('orders', result.orderList, $event)" class="las la-filter f-16"></i>
                                                 </b>
                                             </th>
-                                            <th nowrap class="vertical-align" width="110">
+                                            <th nowrap class="vertical-align" width="80">
                                                 <!-- <v-select v-model="search.shrinkages" @input="onChangeSearch()" multiple :options="result.shrinkageList" :reduce="item=>item" id="shrinkages" placeholder="Shrinkage"></v-select> -->
                                                 
                                                 <b :class="search.shrinkages != null && search.shrinkages.length > 0?'text-success':'text-default'">
-                                                    Shrinkage
+                                                    <a data-toggle="tooltip" data-placement="top" title="Shrinkage">SG#</a>
                                                     <i @click="toggleFilterModal('shrinkages', result.shrinkageList, $event)" class="las la-filter f-16"></i>
                                                 </b>
                                             </th>
@@ -350,7 +350,12 @@
                                             <th nowrap class="vertical-align" width="420">
                                                 <v-select v-model="search.child_colors" multiple @input="onChangeSearch()" :options="result.colorList" label="label" :reduce="(clr) =>clr.value" id="child_clr_id" placeholder="Color"></v-select>
                                             </th>
-                                            <th class="vertical-align" width="80">Article</th>
+                                            <th class="vertical-align nowrap" width="130">
+                                                <b :class="search.articles != null && search.articles.length > 0?'text-success':'text-default'">
+                                                    Article
+                                                    <i @click="toggleFilterModal('articles', result.articleList, $event)" class="las la-filter f-16"></i>
+                                                </b>
+                                            </th>
                                             <th nowrap class="vertical-align" width="100">
                                                 <!-- <v-select v-model="search.groups" @input="onChangeSearch()" multiple :options="result.groupList" :reduce="item=>item" id="groups" placeholder="Group"></v-select> -->
                                                 
@@ -359,10 +364,10 @@
                                                     <i @click="toggleFilterModal('groups', result.groupList, $event)" class="las la-filter f-16"></i>
                                                 </b>
                                             </th>
-                                            <th nowrap class="vertical-align" width="100">
+                                            <th nowrap class="vertical-align nowrap" width="100">
                                                 <!-- <v-select v-model="search.approved" @input="onChangeSearch()" multiple :options="result.approvalList" :reduce="item=>item" id="approved" placeholder="Approved"></v-select> -->
                                                 
-                                                <b :class="search.approved != null && search.approved.length > 0?'text-success':'text-default'">
+                                                <b :class="search.approved != null && search.approved.length > 0?'text-success':'text-default'" class="nowrap">
                                                     Approved
                                                     <i @click="toggleFilterModal('approved', result.approvalList, $event)" class="las la-filter f-16"></i>
                                                 </b>
@@ -401,7 +406,11 @@
                                                 <td class="text-center">{{ roll.inv_mtr }}</td>
                                                 <td class="text-center">{{ roll.inv_width }}</td>
                                                 <td class="text-center">{{ roll.act_width }}</td>
-                                                <td class="text-center">{{ roll.color_name }}</td>
+                                                <td class="text-center">
+                                                    <!-- {{ roll.color_name }} -->
+                                                    <p class="nowrap">{{ roll.aw_clr_name }}</p>
+                                                    {{ roll.aw_clr_addt_name }}
+                                                </td>
                                                 <td class="text-center">{{ roll.art_name }}</td>
                                                 <td class="text-center">{{ roll.group_name }}</td>
                                                 <td class="text-center">{{ roll.is_bin }}</td>
@@ -624,6 +633,7 @@
                     orders: null,
                     rolls: null,
                     approved: null,
+                    articles: null,
                     groups: null,
                     widths: null,
                     shades: null,
@@ -831,6 +841,8 @@
                     flag = 1;
                 }else if(this.search.shades != null){
                     flag = 1;
+                }else if(this.search.articles != null){
+                    flag = 1;
                 }else if(this.search.groups != null){
                     flag = 1;
                 }else if(this.search.widths != null){
@@ -881,6 +893,9 @@
                             }
                             if(this.search.widths == null || this.search.widths.length == 0){
                                 this.result.widthList = response.data.values.widthList
+                            }
+                            if(this.search.articles == null || this.search.articles.length == 0){
+                                this.result.articleList = response.data.values.articleList
                             }
                             if(this.search.groups == null || this.search.groups.length == 0){
                                 this.result.groupList = response.data.values.groupList

@@ -1202,6 +1202,7 @@ class RollUpdateController extends Controller
             $result['approvalList'] = collect($rolls)->pluck('is_bin')->unique()->values()->toArray();
             $result['rollList'] = collect($rolls)->pluck('roll_no')->unique()->values()->toArray();
             $result['rolls'] = $rolls;
+            $result['articleList'] = collect($rolls)->pluck('art_name_filter')->unique()->values()->toArray();
             // $result['colorList'] = collect($rolls)->pluck('color_filter')->unique()->values()->toArray();
             $result['colorList'] = collect($rolls)->groupBy('color_filter', true)->map(function ($clr, $ck) {
                 $c = (object)[];
@@ -1262,6 +1263,9 @@ class RollUpdateController extends Controller
             }
             if (isset($filter['orders']) && $filter['orders'] != null && count($filter['orders']) > 0) {
                 $rolls = collect($rolls)->whereIn('order_filter', $filter['orders']);
+            }
+            if (isset($filter['articles']) && $filter['articles'] != null && count($filter['articles']) > 0) {
+                $rolls = collect($rolls)->whereIn('art_name_filter', $filter['articles']);
             }
             /*$result['shrinkageWiseRoll'] = collect($rolls)->sortBy('shrinkage_filter')->groupBy('shrinkage_filter', true)
                 ->map(function($q){
@@ -1361,6 +1365,7 @@ class RollUpdateController extends Controller
                 return $c;
             })->values();
 
+            $result['articleList'] = collect($result['rolls'])->pluck('art_name_filter')->unique()->values()->toArray();
             $result['remarksList'] = collect($result['rolls'])->pluck('remarks_filter')->unique()->values()->toArray();
             $fileData = collect($result['rolls'])->pluck('file_filter_name');
             $result['filesList'] = $fileData->flatten()->unique()->values()->toArray();

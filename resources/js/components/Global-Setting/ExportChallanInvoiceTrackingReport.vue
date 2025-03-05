@@ -190,11 +190,11 @@
                                                                                 </td>
                                                                                 <td colspan="2"></td>
                                                                                 <td>
-                                                                                    <input type="text" class="form-control" v-model="invoice_search.challan_no">
+                                                                                    <input type="text" class="form-control" v-model="invoice_search.invoice_no">
                                                                                 </td>
                                                                                 <td colspan="2"></td>
                                                                                 <td>
-                                                                                    <input type="text" class="form-control" v-model="invoice_search.invoice_no">
+                                                                                    <input type="text" class="form-control" v-model="invoice_search.challan_no">
                                                                                 </td>
                                                                                 <td colspan="2"></td>
                                                                                 <td></td>
@@ -379,7 +379,7 @@ export default {
         },
         invoiceRecords() {
             let export_invoice_po_list = Object.values(this.report_data.export_invoice_po_list).filter(item => {
-                return Object.entries(this.challan_search).every(([key, conditionValue]) => {
+                return Object.entries(this.invoice_search).every(([key, conditionValue]) => {
                     if (typeof conditionValue !== "string") {
                         conditionValue = conditionValue ? conditionValue.toString() : ""; // Convert to string safely
                     }

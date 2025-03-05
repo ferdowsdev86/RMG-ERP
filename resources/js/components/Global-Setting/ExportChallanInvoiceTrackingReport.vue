@@ -307,7 +307,7 @@
                                                                         <template v-else>
                                                                             <template v-for="(discripancy,i) in report_data.discripancy_po">
                                                                                 <template v-if="report_data.discripancy_po[i].length > 0">
-                                                                                    <tr :key="i"><td colspan="19" style="text-align: left;text-transform: capitalize;font-weight: bold;" :style="`background:${report_data.discripancy_po[i][0].bg}`">{{ i === 'challan_invoice_missing' ? 'Missing Challan Or Invoice' : stringUnderscoreReplace(i) }}</td></tr>
+                                                                                    <tr :key="i"><td colspan="19" style="text-align: left;text-transform: capitalize;font-weight: bold;" :style="`background:${report_data.discripancy_po[i][0].bg}`">{{ report_data.discripancy_keys[i] }}</td></tr>
                                                                                     <tr v-for="(po,j) in report_data.discripancy_po[i]" :key="i+'_'+j">
                                                                                         <td>{{ j+1 }}</td>
                                                                                         <td style="text-align: center;">{{  po.order_unit_id ? units.find(u => parseInt(u.hr_unit_id) === parseInt(po.order_unit_id))?.hr_unit_short_name : null }}</td>
@@ -332,6 +332,14 @@
                                                                                             <span class="badge badge-success" v-if="parseInt(po.is_hub) === 1">Yes</span>
                                                                                             <span class="badge badge-danger" v-else>No</span>
                                                                                         </td>
+                                                                                    </tr>
+                                                                                    <tr :key="i+'_total'"  :style="`background:${report_data.discripancy_po[i][0].bg}`">
+                                                                                        <td colspan="13"><b>{{ report_data.discripancy_keys[i] }} Total</b></td>
+                                                                                        <td style="text-align: center;white-space: nowrap;"><b>{{ Object.values(report_data.discripancy_po[i]).reduce((total,po) => parseFloat(total) + parseFloat(po.shipped_qty||0),0) }}</b></td>
+                                                                                        <td colspan="2"></td>
+                                                                                        <td style="text-align: center;white-space: nowrap;"><b>{{ Object.values(report_data.discripancy_po[i]).reduce((total,po) => parseFloat(total) + parseFloat(po.inv_qty||0),0) }}</b></td>
+                                                                                        <td style="text-align: center;color: red;"><b>{{ i === 'qty_mismatched' ? Object.values(report_data.discripancy_po[i]).reduce((total,po) => parseFloat(total) + Math.abs(parseFloat(po.shipped_qty||0) - parseFloat(po.inv_qty||0)),0) : null }}</b></td>
+                                                                                        <td></td>
                                                                                     </tr>
                                                                                 </template>
 

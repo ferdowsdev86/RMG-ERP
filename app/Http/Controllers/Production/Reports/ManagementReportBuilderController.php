@@ -212,11 +212,19 @@ class ManagementReportBuilderController extends Controller
             )
             ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id');
         if($shipFlag == 1 && isset($input['all_po_status']) && $input['all_po_status'] == true){
-            $prodPoQuery->where('b.prod_unit', $input['unit_id'])
-            ->leftJoin('daily_productions as dp', 'a.po_id', '=', 'dp.po_id');
+            $prodPoQuery->leftJoin('daily_productions as dp', 'a.po_id', '=', 'dp.po_id')
+                // ->where('b.prod_unit', $input['unit_id'])
+                ->where(function($query) use($input) {
+                    $query->where('b.prod_unit', $input['unit_id'])
+                        ->orWhere('dp.wash_send_unit_id', $input['unit_id']);
+                });
         }else{
-            $prodPoQuery->where('dp.prod_unit_id', $input['unit_id'])
-            ->join('daily_productions as dp', 'a.po_id', '=', 'dp.po_id');
+            $prodPoQuery->join('daily_productions as dp', 'a.po_id', '=', 'dp.po_id')
+                // ->where('dp.prod_unit_id', $input['unit_id'])
+                ->where(function($query) use($input) {
+                    $query->where('dp.prod_unit_id', $input['unit_id'])
+                        ->orWhere('dp.wash_send_unit_id', $input['unit_id']);
+                });
         }
             
         $prodPoQuery->whereNotNull('a.po_no')
@@ -249,6 +257,7 @@ class ManagementReportBuilderController extends Controller
         }
             
         $prodPo = $prodPoQuery->groupBy('a.po_id')->get();
+
         $getStlIds = collect($prodPo)->pluck('stl_id')->unique()->values();
         if(count($getStlIds) > 0){
             $getStlProd = DB::table('mr_style')

@@ -1350,7 +1350,7 @@ class UDController extends Controller
         // Get the last two digits of the year
         $lastTwoDigits = substr($fullYear, -2);
 
-        $fileName = 'main-ud-forwarding-' . $data['file']['file_no'] . '-' . $data['file']['unit']['hr_unit_short_name'] . '-' . (!empty($data['file']['bank']) ? $data['file']['bank']['short_code'] . '-' : '-') . $lastTwoDigits.'.docx';
+        $fileName = 'ud-amendment-certificate-' . $data['file']['file_no'] . '-' . $data['file']['unit']['hr_unit_short_name'] . '-' . (!empty($data['file']['bank']) ? $data['file']['bank']['short_code'] . '-' : '-') . $lastTwoDigits.'.docx';
 
         // Create Word document
         $phpWord = new PhpWord();

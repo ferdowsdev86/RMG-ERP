@@ -9,13 +9,14 @@ use App\Models\Production\DailyProduction;
 use App\Models\StoreInventory\StInventory;
 use App\Models\StoreInventory\StIssueRoll;
 use App\Models\ProductionTracking\Laysheet;
+use App\Models\ProductionTracking\BundlePart;
 use App\Models\ProductionTracking\LaysheetRoll;
 use App\Models\ProductionTracking\CutPlanMarker;
 use App\Models\ProductionTracking\CutPlanMaster;
 use App\Models\ProductionTracking\CutPlanPoSize;
+use App\Models\ProductionTracking\BundleCutMaster;
 use App\Models\ProductionTracking\CutPlanMarkerStatement;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use App\Models\ProductionTracking\BundleCutMaster;
 use App\Models\ProductionTracking\CutPlanMarkerStatementSize;
 use App\Models\ProductionTracking\Sewing\DailyProductionSize;
 
@@ -357,7 +358,7 @@ class LaysheetController extends Controller
             $start_time = date('H:i:s',strtotime($request->start_time));
             $end_time   = date('H:i:s',strtotime($request->end_time));
 
-            $shrinkage_group = array_column($request->rolls, 'shrinkage_group');
+            $shrinkage_group = array_unique(array_column($request->rolls, 'shrinkage_group'));
 
             $currentShade = '';
             $totalLay = 0;
@@ -399,7 +400,7 @@ class LaysheetController extends Controller
             if($cutPlanMarkerStatement->lock_status == 1)
             {
                 $markerStatemtnData = [
-                    'shrinkage' => max($shrinkage_group),
+                    'shrinkage' => implode('+',$shrinkage_group),
                     'st_shade' => implode(',',collect($rolls)->pluck('shade')->unique()->all()),
                     'st_date' => $request->laysheet_date,
                     'st_cut_date' => $request->laysheet_date,
@@ -416,7 +417,7 @@ class LaysheetController extends Controller
                 ];
             }else{
                 $markerStatemtnData = [
-                    'shrinkage' => max($shrinkage_group),
+                    'shrinkage' => implode('+',$shrinkage_group),
                     'shades' => json_encode($shades),
                     'st_shade' => implode(',',collect($rolls)->pluck('shade')->unique()->all()),
                     'st_total_plies' => $request->total_lay,
@@ -772,6 +773,9 @@ class LaysheetController extends Controller
     public function show(int $id)
     {
         $laysheet = Laysheet::with(['cut_plan','cut_plan_marker','cut_plan_marker_statement','rolls'])->findOrFail($id);
+        $laysheet->total_fabric_qty = collect($laysheet->rolls)->groupBy('roll_no')->map(function($q){
+            return $q->first()->qty;
+        })->sum();
         return response()->json($laysheet);
     }
 
@@ -783,8 +787,7 @@ class LaysheetController extends Controller
             // dd($request->all());
 
             $end_time   = date('H:i:s',strtotime($request->end_time));
-            $shrinkage_group = array_column($request->rolls, 'shrinkage_group');
-
+            $shrinkage_group = array_unique(array_column($request->rolls, 'shrinkage_group'));
             $currentShade = '';
             $totalLay = 0;
             $shades = [];
@@ -826,7 +829,7 @@ class LaysheetController extends Controller
             if($cutPlanMarkerStatement->lock_status == 1)
             {
                 $markerStatemtnData = [
-                    'shrinkage' => max($shrinkage_group),
+                    'shrinkage' => implode('+',$shrinkage_group),
                     'st_shade' => implode(',',collect($rolls)->pluck('shade')->unique()->all()),
                     'st_date' => $request->laysheet_date,
                     'st_cut_date' => $request->laysheet_date,
@@ -843,7 +846,7 @@ class LaysheetController extends Controller
                 ];
             }else{
                 $markerStatemtnData = [
-                    'shrinkage' => max($shrinkage_group),
+                    'shrinkage' => implode('+',$shrinkage_group),
                     'shades' => json_encode($shades),
                     'st_shade' => implode(',',collect($rolls)->pluck('shade')->unique()->all()),
                     'st_total_plies' => $request->total_lay,
@@ -994,19 +997,13 @@ class LaysheetController extends Controller
 
     public function partReplacement(int $id)
     {
-        $laysheet = Laysheet::findOrFail($id);
-        $parts =  DB::table('mbm_production.bundle_cut_slips as sp')
-        ->join('mbm_production.bundle_cut_master as bcm','sp.bcm_id','bcm.id')
-        ->where('bcm.st_marker_id',$laysheet->cpms_id)
-        ->orderBy('sp.id','asc')
-        ->pluck('sp.part')
-        ->unique()
-        ->toArray();
-
+        $laysheet = Laysheet::with('cut_plan')->findOrFail($id);
+        $parts = BundlePart::where([['stl_id',$laysheet->cut_plan->stl_id],['panel_replacement',1]])->pluck('name')->toArray();
+        $total_panel = $laysheet->total_fabric_cutting_qty * count($parts);
         $jsonResponse   = $this->panelReplacementSheet($id);
         $panelSheet  = $jsonResponse->getData(true);
         $shades = collect($panelSheet['roll_size'])->pluck('shade')->unique()->values()->all();
-        return response()->json(compact('parts','panelSheet','shades'));
+        return response()->json(compact('parts','panelSheet','shades','total_panel'));
     }
 
     public function updatePartReplacementData(Request $request)

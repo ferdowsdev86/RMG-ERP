@@ -7,7 +7,7 @@
                         <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
                     </div>
                 </div>
-            </div>  
+            </div>
         </div>
         <div v-else class="row">
             <div class="col-sm-12">
@@ -536,7 +536,7 @@
                                                                                                                 @keydown.right="focusRight($event, roll, 6)"
                                                                                                                 @keydown.left="focusLeft($event, roll, 6)">
                                                                                                         </td>
-                                                                                                        
+
                                                                                                         <td style="text-align: center;">
                                                                                                             <span class="badge badge-sm" :class="roll.roll_type_badge_color">{{ roll.roll_type_name }}</span>
                                                                                                         </td>
@@ -559,7 +559,7 @@
                                                                                                         </td>
                                                                                                     </tr>
                                                                                                 </template>
-                                                                                                
+
                                                                                             </tbody>
                                                                                         </table>
                                                                                     </div>
@@ -780,7 +780,7 @@
             </div>
         </div>
     </div>
-    
+
 </template>
 
 <script>

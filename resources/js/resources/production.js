@@ -54,6 +54,14 @@ Vue.component('sub-contract-wash-challan', require('../components/Production/Sub
 
 // cutting requisition
 Vue.component('cutting-requisition-create', require('../components/Production/Requisition/Create.vue').default);
+Vue.component("requisitionlists", require("../components/Store-Inventory/Requisition/List.vue").default);
+
 
 Vue.component('pi-list-review', require('./../components/Production/PI/PiReview.vue').default);
 Vue.component("cad-bulk-consumption",require("./../components/Production/CadBulkConsumption/Index.vue").default);
+
+Vue.component('foc-requisition-create', require('../components/Production/Requisition/Create.vue').default);
+Vue.component("focrequisitionlists", require("../components/Store-Inventory/Requisition/List.vue").default);
+
+
+

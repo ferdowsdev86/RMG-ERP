@@ -29,7 +29,7 @@ class RequisitionController extends Controller
     }
 
     public function storeRequisitionList(Request $request)
-    {  
+    {
         $searchStyleId = collect();
         $searchOrderId = collect();
         $searchUserId = collect();
@@ -44,20 +44,29 @@ class RequisitionController extends Controller
             $searchStyleId = DB::table('mr_style')
                 ->where('stl_no', 'like', '%' . $request->search . '%')
                 ->pluck('stl_id');
-            
+
             $searchOrderId = DB::table('mr_order_entry')
                 ->where('order_code', 'like', '%' . $request->search . '%')
                 ->pluck('order_id');
-            
+
             $searchUserId = DB::table('users')
                 ->where('name', 'like', '%' . $request->search . '%')
                 ->pluck('id');
+        }
+        $req_type = '';
+        if($request->types == 1){
+            $req_type = 0;
+        } else if ($request->types == 2){
+            $req_type = 1;
         }
 
         // Initial query to fetch the requisitions
         $query = DB::table('mbm_store_inventory.st_requisition as sr')
             ->select('sr.*')
             ->orderBy('sr.id', 'desc')
+            ->when(!empty($req_type), function ($q) use ($req_type) {
+                return $q->where('sr.req_type', $req_type);
+            })
             ->when($request->filled('search'), function ($q) use ($request, $searchStyleId, $searchOrderId, $searchUserId) {
                 if ($searchStyleId->isNotEmpty()) {
                     $q->whereIn('sr.style_id', $searchStyleId);
@@ -171,12 +180,12 @@ class RequisitionController extends Controller
                         'Created By' => $getUser[$row->created_by] ?? '',
                         'Review Status' => $row->status == 0 ? 'Pending' : 'Approved',
                         'Delivery Status' => $delivery_status
-                    ];                
+                    ];
                 });
                 $explodedPath = explode('/', $exportedFilePath);
                 $fileName = $explodedPath[count($explodedPath) - 1];
                 return response()->json(['download' => config('app.url').'/'.$fileName]);
-            }   
+            }
         // Pagination handling
         $perPage = $request->input('per_page', 20);
         $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
@@ -492,7 +501,7 @@ class RequisitionController extends Controller
             $sizes = size_by_id();
 
             $requisition = StoreInventoryRequisition::with('details')->findOrFail($id);
-            
+
             $requisition->requisition_category = requisition_category_by_type($requisition->requisition_type);
             if($requisition->item_type == 1){
                 $requisition->requisition_item = 'Fabric';
@@ -515,8 +524,8 @@ class RequisitionController extends Controller
             $requisition->issue_date = $getIssueQuery->count() > 0 ? $getIssueQuery->first()->issue_date : '-';
 
             $getIssue = $getIssueQuery->pluck('issue_qty', 'details_id');
-            
-            
+
+
             /*$unit_id_get= DB::table("mr_order_entry as me")->select(
                 "me.*")
                 ->where('order_id',$requisition->order_id)
@@ -575,7 +584,7 @@ class RequisitionController extends Controller
             $issuedBy = '';
             $requisition->details = collect($requisition->details)->map(function ($q) use ($user, $uom,$item,$color,$articles, $shades, $texs, $tapes, $sizes, $getIssue, &$receivedBy, &$issuedBy) {
                 $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
-                
+
                 $q->item_name = $item[$q->item_id]->item_name??'';
                 $q->color_name = $color[$q->clr_id]->clr_name??'';
                 $clr_name = '';
@@ -703,7 +712,7 @@ class RequisitionController extends Controller
         if(count($stlIds) > 0){
             $getStyle = DB::table('mr_style')->whereIn('stl_id', $stlIds)->pluck('stl_no', 'stl_id');
         }
-        
+
         $getUnit = unit_by_id();
         $getRequisition = collect($getRequisition)->map(function($q)use($getUnit, $getOrder, $getStyle){
             $q->item = $q->item_type== 1?'Fabric':'Accessories';
@@ -712,12 +721,12 @@ class RequisitionController extends Controller
             $q->unit_name = $getUnit[$q->unit_id]['hr_unit_short_name']??null;
             return $q;
         });
-        
+
         return view("store_inventory.approval-list", compact("getRequisition"));
     }
 
     public function approvedListdata(Request $request)
-    {  
+    {
         $searchStyleId = collect();
         $searchOrderId = collect();
 
@@ -725,7 +734,7 @@ class RequisitionController extends Controller
             $searchStyleId = DB::table('mr_style')
                 ->where('stl_no', 'like', '%' . $request->search . '%')
                 ->pluck('stl_id');
-            
+
             $searchOrderId = DB::table('mr_order_entry')
                 ->where('order_code', 'like', '%' . $request->search . '%')
                 ->pluck('order_id');
@@ -779,9 +788,9 @@ class RequisitionController extends Controller
 
         return new QueryBuilderBaseDataTableCollection($results);
     }
-    
+
     public function approvalListdata(Request $request)
-    {  
+    {
         $searchStyleId = collect();
         $searchOrderId = collect();
         $status = $request->status ?? 1;
@@ -790,7 +799,7 @@ class RequisitionController extends Controller
             $searchStyleId = DB::table('mr_style')
                 ->where('stl_no', 'like', '%' . $request->search . '%')
                 ->pluck('stl_id');
-            
+
             $searchOrderId = DB::table('mr_order_entry')
                 ->where('order_code', 'like', '%' . $request->search . '%')
                 ->pluck('order_id');
@@ -996,12 +1005,12 @@ class RequisitionController extends Controller
             }
         }
         $getItem = item_by_id();
-        
+
         DB::beginTransaction();
         try {
-            
+
             $requisition_no = StoreInventoryRequisition::generateRequisitionNo(10);
-            
+
             // $requisition_no = StoreInventoryRequisition::generateRequisitionNo(10);
             $requisition = StoreInventoryRequisition::create(collect($request->all())->only(['style_id','order_id','unit_id', 'buyer_id','remarks'])->merge([
                 'requisition_no' => $requisition_no,
@@ -1012,7 +1021,7 @@ class RequisitionController extends Controller
                 'status' => 0,
                 'delivery_status' => 0
             ])->all());
-            
+
             // get issue details
             $inv_details = [];
             $details = [];
@@ -1023,7 +1032,7 @@ class RequisitionController extends Controller
                         $avaQty = (float)$value['qty'] + (float)$value['stock'];
                         $totalReqQty += $value['issue_qty'];
                         $reqItem = collect($value)->only([
-                            "item_id", "uom_id","clr_id", 'art_id', 'size_id','shade_id', 'size_length', 'tex_id','tape_id', 'cutting_percentage' 
+                            "item_id", "uom_id","clr_id", 'art_id', 'size_id','shade_id', 'size_length', 'tex_id','tape_id', 'cutting_percentage'
                         ])->merge([
                             'requisition_id' => $requisition->id,
                             'qty' => $value['issue_qty'],
@@ -1050,7 +1059,7 @@ class RequisitionController extends Controller
                     DB::table('mbm_store_inventory.st_requisition_details')->insertOrIgnore(collect($n)->toArray());
                 }
             }
-            
+
             DB::commit();
             $data['type'] = 'success';
             $data['url'] = url("/store_inventory/requisition/requisition-operation/$requisition->id?send=requisition");
@@ -1091,7 +1100,7 @@ class RequisitionController extends Controller
             }else{
                 $requisition->ref_order_code = '';
             }
-            
+
             $inventoryQuery = DB::table('mbm_store_inventory.st_inventory as inv')
                 ->select('inv.id', 'inv.roll','inv.remaining_qty',
                     DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(inv.item_id, '-', inv.clr_id), '-', IFNULL (fab.art_id, '')), '-', IFNULL (fab.shrinkage_group, '')), '-',(CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END)) as item_shirnk")
@@ -1102,7 +1111,7 @@ class RequisitionController extends Controller
                 ->whereIn('inv.roll_stage', [1,2])
                 ->get()
                 ->groupBy('item_shirnk', true);
-            
+
             $requisition->details = collect($requisition->details)->map(function($q)use($items, $colors, $articles, $uoms, $shades, $texs, $tapes, $sizes, $request, $inventoryQuery){
                 $q->item_name = $items[$q->item_id]->item_name;
                 $clr_name = '';
@@ -1176,10 +1185,10 @@ class RequisitionController extends Controller
         // dd($request->all());
         DB::beginTransaction();
         try {
-            
+
             // get issue details
             $totalReqGarment = collect($requisition['details'])->where('approved_consumption', '>', 0)->sum('require_garment')??0;
-            
+
             $inv_details = [];
             $details = [];
             $totalReqQty = 0;
@@ -1196,7 +1205,7 @@ class RequisitionController extends Controller
                     );
                 }
             }
-            
+
             StoreInventoryRequisition::where('id', $requisition['id'])->update(['status'=>1, 'approve_by'=>auth()->user()->id, 'updated_by'=>auth()->user()->id, 'requisition_qty' => $totalReqQty, 'require_garment' => $totalReqGarment]);
 
             DB::commit();
@@ -1268,7 +1277,7 @@ class RequisitionController extends Controller
                 })->keyBy('roll_no');
 
             $inventoryRolls = $_rollDetails->where('inv_id', '!=', NULL);
-            
+
             $data['summary'] = [];
 
             $data['summary']['challan_no'] = implode(', ', $inventoryRolls->pluck('challan_no')->unique()->filter()->values()->toArray());
@@ -1291,7 +1300,7 @@ class RequisitionController extends Controller
 
             $data['summary']['color'] = implode(', ', $inventoryRolls->pluck('aw_clr_addt_name')->unique()->filter()->values()->toArray());
 
-        
+
             $pis = null_clean_array($inventoryRolls->pluck('po_no')->unique()->toArray());
             // $pis = implode(', ', $pis);
             $giForPiSearch = $inventoryRolls->where('po_no', null)->pluck('gi_id')->unique()->filter()->values()->toArray();
@@ -1346,7 +1355,7 @@ class RequisitionController extends Controller
                 DB::enableQueryLog();
                 // $gateIns = DB::table("mbm_store_inventory.gate_in")->select('id as gi_id', 'challan_no', 'package')->whereIn('id', $gateIns)->get()->keyBy('gi_id');
                 // dd(DB::getQueryLog(), $gateIns);
-            // dd($requisition->details, $inventoryQuery); 
+            // dd($requisition->details, $inventoryQuery);
             $getIssue = DB::table('mbm_store_inventory.st_issue_details')
                 ->select('requisition_details_id as details_id', DB::raw('SUM(qty+stock) as issued_qty'))
                 ->whereIn('requisition_details_id', $requisitionIds)
@@ -1431,10 +1440,10 @@ class RequisitionController extends Controller
                                 $q->cutting_selected = isset($getRollNo[$q->roll])?'Yes':null;
                                 return $q;
                             });
-                        } 
+                        }
                     }
                 }
-                
+
                 $q->roll_details = $_rollDetails;
                 $q->inventory_roll = collect($rolls)->where('roll_stage', 1)->map(function ($item) use($_rollDetails) {
                     $item->checked = $item->checked ? true : false;
@@ -1466,7 +1475,7 @@ class RequisitionController extends Controller
 
             $data['rolls'] = $inventoryRolls->filter(function ($_roll) use ($requisition_rolls) {
                 $_roll->cutting_req = in_array($_roll->roll_no, $requisition_rolls) ? 'Yes' : 'No';
-                
+
                 return $_roll;
             })->toArray();
 
@@ -1572,7 +1581,7 @@ class RequisitionController extends Controller
                 ->where('sr.order_id', $ordClrExp[1])
                 ->where('srd.clr_id', $ordClrExp[2]);
             }
-            
+
             $requisitions = $reqQuery->groupBy('shrinkage_width')->get();
             // dd($requisitions);
             $reqRolls = [];
@@ -1597,7 +1606,7 @@ class RequisitionController extends Controller
                     return $item->qty > $item->total_issue_qty;
                 })->pluck('shrinkage_width')->unique()->values();
             }
-            
+
             // get issue
             // $chunkSize = 100;
             // $getIssueRoll = collect();
@@ -1625,7 +1634,7 @@ class RequisitionController extends Controller
                 }
             }
             // dd($getIssueRoll);
-            
+
             $getGateInInfo->clr_qty = DB::table('mr_purchase_order')
                 ->where('mr_order_entry_order_id', $ordClrExp[1])
                 ->where('clr_id', $ordClrExp[2])
@@ -1659,7 +1668,7 @@ class RequisitionController extends Controller
                 return $roll;
             });
             $rollDetails = collect($rollDetails)->whereIn('req_shrinkage_width', $getShrinkWid);
-            
+
             if($ordClrExp[5] != 2){
                 $requisitionsGroup = collect($requisitions);
                 $getGateInInfo->avg_consumption = round(collect($requisitionsGroup)->avg('approved_consumption'), 2)??0;
@@ -1690,7 +1699,7 @@ class RequisitionController extends Controller
             }
 
             $getGateInInfo->total_req = $getGateInInfo->clr_qty > 0?round($getGateInInfo->clr_qty*$getGateInInfo->avg_consumption,2):$getGateInInfo->requisition_qty;
-            
+
             if($getGateInInfo->requisition_qty > $getGateInInfo->total_req){
                $getGateInInfo->requisition_qty = $getGateInInfo->total_req;
             }
@@ -1698,7 +1707,7 @@ class RequisitionController extends Controller
                $getGateInInfo->total_req = $getGateInInfo->requisition_qty;
             }
             $getGateInInfo->requisition_base_qty = round(collect($requisitionsGroup)->sum('total_require_qty'), 2)??0;
-            
+
             // summary
             $result['top_summary'] = $getGateInInfo;
             $result['shadeList'] = collect($rollDetails)->sortBy('shade_filter')->pluck('shade_filter')->unique()->values()->toArray()??[];

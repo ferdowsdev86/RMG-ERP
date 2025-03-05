@@ -251,8 +251,8 @@ class FinalInventoryController extends Controller
                 ->leftJoin('mbm_store_inventory.gate_in AS g', 'g.id', 'd.gate_in_id')
                 ->leftJoin('mr_article AS a', 'a.id', 'd.art_id');
 
-                $x = is_array($request->roll_no) 
-                        ? $x->whereIn("f.roll_no", $request->roll_no)->get() 
+                $x = is_array($request->roll_no)
+                        ? $x->whereIn("f.roll_no", $request->roll_no)->get()
                         : $x->where("f.roll_no", $request->roll_no)->get();
 
         // dd($x);
@@ -296,7 +296,7 @@ class FinalInventoryController extends Controller
                 ]
             ]);
         }
-        
+
     }
 
     public function rollList(Request $request)
@@ -741,7 +741,7 @@ class FinalInventoryController extends Controller
     {
         $input = $request->all();
         $data['type'] = 'error';
-        
+
         $validator = Validator::make($request->all(), [
             "ware_house_id" => "required",
             "bin_id" => "required",
@@ -766,7 +766,7 @@ class FinalInventoryController extends Controller
             $stockInsert = [];
             $stockUpdate = [];
             $selectItem = collect($request->selectedData)->keyby('id');
-            // process select item 
+            // process select item
             $selectItem = $this->processSelectItems($request->selectedData);
             // dd($selectItem);
             // st inventory
@@ -797,7 +797,7 @@ class FinalInventoryController extends Controller
                         $stId = $current_st_inventory['id'];
                         $invUpdate[] =
                         [
-                            'data' => 
+                            'data' =>
                             [
                                 'ware_house_id' => $request->ware_house_id,
                                 'bin_id' => $request->bin_id,
@@ -807,7 +807,7 @@ class FinalInventoryController extends Controller
                             ],
                             'keyval' => $stId
                         ];
-                        
+
                     }else{
                         $prev_stock_qty = $current_st_inventory['qty']??0;
                         // dd($row);
@@ -882,7 +882,7 @@ class FinalInventoryController extends Controller
                         }
                         $stStock = $stQuery->first();
                         dd($stStock);*/
-                        
+
                         $st = [];
                         $st['order_id'] = $p['order_id'];
                         $st['item_id'] = $p['item_id'];
@@ -910,7 +910,7 @@ class FinalInventoryController extends Controller
                             $preStock = $stItemClr[$key]->first();
                             $stockUpdate[] =
                             [
-                                'data' => 
+                                'data' =>
                                 [
                                     'garment_qty' => $st['garment_qty'] > $preStock->garment_qty?$st['garment_qty']:$preStock->garment_qty,
                                     'order_qty' => $preStock->order_qty == 0 ? $st['order_qty']:$preStock->order_qty,

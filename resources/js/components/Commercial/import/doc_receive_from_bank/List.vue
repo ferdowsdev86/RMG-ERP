@@ -162,7 +162,7 @@
                 </v-col>
               </v-row>
             </v-container>
-            
+
           </v-card-text>
           <v-card-actions>
             <v-spacer></v-spacer>
@@ -213,18 +213,18 @@
                     </tbody>
                   </table>
                 </v-col>
-                
+
               </v-row>
-              
+
             </v-container>
-            
+
           </v-card-text>
           <v-card-actions>
             <v-spacer></v-spacer>
             <v-btn color="blue darken-1" text @click="viewDialog = false">
               Close
             </v-btn>
-            
+
           </v-card-actions>
         </v-card>
       </v-dialog>
@@ -340,7 +340,7 @@ export default {
       if (this.filterIlcNbrInput) {
         conditions.push(this.filterIlcNbr);
       }
-      
+
       if (conditions.length > 0) {
         return this.tableData.filter((data) => {
           return conditions.every((condition) => {
@@ -386,7 +386,7 @@ export default {
     }
     ,
     update(){
-            
+
             try{
                 axios.patch('/commercial/import/doc_receive_from_bank/'+this.fields.import_master_id, this.fields)
 
@@ -401,7 +401,7 @@ export default {
                             this.tableData[k].sg_submit_to_bank_date = response.data.value.sg_submit_to_bank_date;
                             this.dialog = false;
                         }
-                        
+
                         $.notify(response.data.message, response.data.type);
                     })
             } catch (e){

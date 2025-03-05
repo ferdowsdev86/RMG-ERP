@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\StoreInventory\StoreInventoryRequisition;
 use App\Models\StoreInventory\StoreInventoryRequisitionDetails;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+
 use App\User;
 use DB, Validator;
 
@@ -18,8 +20,26 @@ class RequisitionsController extends Controller
      */
     public function index()
     {
-        
+        $data["requisition"] = StoreInventoryRequisition::orderBy(
+            "id",
+            "desc"
+        )->get();
+        $data["units"] = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+        $data["types"] = 1;
+        return view("production.requisition.requisition_list", compact("data"));
     }
+
+    public function indexList(Request $request){
+        $data["requisition"] = StoreInventoryRequisition::orderBy(
+            "id",
+            "desc"
+        )->get();
+        $data["units"] = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+        $data["types"] = 2;
+        return view("production.foc-requisition.requisition_list", compact("data"));
+    }
+
+
 
     /**
      * Show the form for creating a new resource.
@@ -42,6 +62,7 @@ class RequisitionsController extends Controller
         $unitIds = array_column($data["unitList"]->toArray(), 'hr_unit_id');
         $data['unit_id'] = '';
         $data['buyer_id'] = '';
+        $data['req_type'] = 0;
         if(in_array(1, $unitIds)){
             $data['unit_id'] = '1';
             $data['buyer_id'] = '68';
@@ -54,6 +75,37 @@ class RequisitionsController extends Controller
         }
         $data['current_date'] = date('Y-m-d');
         return view('production.requisition.create', compact("data"));
+    }
+
+    public function focCreate()
+    {
+        $data["buyerList"] = DB::table("mr_buyer")
+            ->select("b_id", "b_shortname")
+            ->get();
+        $data["uomList"] = DB::table("uom")
+            ->select("id", "measurement_name", "measurement_short_name")
+            ->get();
+        $data["unitList"] = DB::table("hr_unit")
+            ->select("hr_unit_id", "hr_unit_short_name")
+            ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+            ->whereIn('hr_unit_id', [1,2,3,8])
+            ->get();
+        $unitIds = array_column($data["unitList"]->toArray(), 'hr_unit_id');
+        $data['unit_id'] = '';
+        $data['buyer_id'] = '';
+        $data['req_type'] = 1;
+        if(in_array(1, $unitIds)){
+            $data['unit_id'] = '1';
+            $data['buyer_id'] = '68';
+        }elseif(in_array(2, $unitIds)){
+            $data['unit_id'] = '2';
+        }elseif(in_array(3, $unitIds)){
+            $data['unit_id'] = '3';
+        }elseif(in_array(8, $unitIds)){
+            $data['unit_id'] = '8';
+        }
+        $data['current_date'] = date('Y-m-d');
+        return view('production.foc-requisition.create', compact("data"));
     }
 
     /**
@@ -78,6 +130,7 @@ class RequisitionsController extends Controller
         // dd($request->all());
         DB::beginTransaction();
         try {
+
             $requisition_no = StoreInventoryRequisition::generateRequisitionNo(10);
             // $requisition_no = StoreInventoryRequisition::generateRequisitionNo(10);
             $requisition = StoreInventoryRequisition::create(collect($request->all())->only(['style_id','order_id','unit_id', 'buyer_id','remarks'])->merge([
@@ -86,10 +139,11 @@ class RequisitionsController extends Controller
                 'item_type' => $request->type,
                 'requisition_type' => $request->requisition_type,
                 'created_by' => auth()->user()->id,
-                'status' => 0,
+                'req_type' => $request->req_type ?? 0,
                 'delivery_status' => 0
             ])->all());
-            
+            // dd($requisition->id);
+
             // get issue details
             $inv_details = [];
             $details = [];
@@ -101,12 +155,12 @@ class RequisitionsController extends Controller
                     }else{
                         $reqGarment = collect($value['shrinkage_width'])->sum('pcs')??0;
                     }
-                    
+
                     if($reqGarment > 0){
                         // $avaQty = (float)$value['qty'] + (float)$value['stock'];
                         // $totalReqQty += $reqGarment;
                         $reqItem = collect($value)->only([
-                            "item_id", "uom_id","clr_id", 'art_id', 'size_id','shade_id', 'size_length', 'tex_id','tape_id', 'cutting_percentage' 
+                            "item_id", "uom_id","clr_id", 'art_id', 'size_id','shade_id', 'size_length', 'tex_id','tape_id', 'cutting_percentage'
                         ])->merge([
                             'requisition_id' => $requisition->id,
                             'unit_consumption' => $value['pi_consumption'],
@@ -129,7 +183,7 @@ class RequisitionsController extends Controller
                                         $reqItem['available_qty'] = $shade['total_roll']??0;
                                         $reqItem['qty_seg'] = json_encode([]);
                                         $details[] = $reqItem;
-                                    }  
+                                    }
                                 }
                             }elseif($request->requisition_type == 3){
                                 if((int)$shrinkWid['pcs'] > 0){
@@ -150,7 +204,7 @@ class RequisitionsController extends Controller
                                     $details[] = $reqItem;
                                 }
                             }
-                            
+
                         }
                     }
                 }
@@ -162,11 +216,46 @@ class RequisitionsController extends Controller
             // requisition details insert
             if(count($details) > 0){
                 $chunk = collect($details)->chunk(10);
-                foreach ($chunk as $key => $n) {
-                    DB::table('mbm_store_inventory.st_requisition_details')->insertOrIgnore(collect($n)->toArray());
+                $requisition_qty = 0;
+                $require_garment = 0;
+                foreach ($chunk as $key => $n) {  /// this block only for Used FOC Requisitions
+                    if($request->req_type == 1){
+                        $a = collect($n)->toArray();
+                        foreach ($a as $key1 => $n1) {
+                            $requireGarment = 0;
+                            if($n1['unit_consumption'] > 0){
+                                $requireGarment =  round($n1['qty'] /$n1['unit_consumption']);
+                            }
+                            $qtys = round(($requireGarment * $n1['unit_consumption']));
+                            $require_garment += $requireGarment;
+                            $n1['approved_consumption'] = $n1['unit_consumption'];
+                            $n1['require_garment'] = $requireGarment;
+                            $n1['total_require_qty'] = $qtys;
+                            $n1['total_require_qty'] = $qtys;
+                            $n1['qty'] = $qtys;
+                            $requisition_qty += $qtys;
+                        }
+
+                        DB::table('mbm_store_inventory.st_requisition_details')->insertOrIgnore($n1);
+
+                    } else {
+
+                        DB::table('mbm_store_inventory.st_requisition_details')->insertOrIgnore(collect($n)->toArray());
+                    }
+
+                }
+                // $requisition->id
+                // approve_by
+                if($request->req_type == 1){  /// this block only for Used FOC Requisitions
+                    StoreInventoryRequisition::where('id', $requisition->id)->update([
+                        'requisition_qty'=>$requisition_qty,
+                        'require_garment'=>$require_garment,
+                        'approve_by'=> auth()->user()->id,
+                        'status' => 1,
+                    ]);
                 }
             }
-            
+
             DB::commit();
             $data['type'] = 'success';
             $data['url'] = url("/store_inventory/requisition/requisition-operation/$requisition->id?send=requisition");
@@ -178,6 +267,8 @@ class RequisitionsController extends Controller
             return $data;
         }
     }
+
+
 
     /**
      * Display the specified resource.

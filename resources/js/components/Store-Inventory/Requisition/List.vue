@@ -177,7 +177,8 @@
                     id: "",
                 },
                 search: "",
-                dataUrl: "/store_inventory/requisition-store-data",
+                // dataUrl: "/store_inventory/requisition-store-data?types=this.attributes.types ??",
+                dataUrl: `/store_inventory/requisition-store-data?types=${this.attributes.types ?? 0}`,
                 columns: [
                     {
                         title: "SL",

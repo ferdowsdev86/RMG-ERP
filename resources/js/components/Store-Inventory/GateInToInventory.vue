@@ -80,7 +80,6 @@
                                                         :options="attributes.reportTypes"
                                                         id="report_type"
                                                         placeholder="Report Type"
-
                                                     >
                                                     </v-select>
                                                     <label for="category">Report Type</label>
@@ -856,12 +855,13 @@
                                                                             <span v-else class="hover-text-primary" style="cursor: pointer;" @click="openTimeLine(data)">{{ numberFormat(data.incomplete_stock_qty, 2, '.', ',') }}</span>
                                                                         </td>
                                                                         <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Inventory')).isVisible">
-                                                                            <a @click="getRollInfo(data, '1', 'inventory')" v-if="data.inventory_qty.length > 0" class="hover-text-primary">
+                                                                            <!-- v-if="data.inventory_qty.length > 0 || data.booking_qty.length > 0" -->
+                                                                            <a @click="getRollInfo(data, '1', 'inventory')" class="hover-text-primary">
                                                                                 {{ numberFormat(data.inventory_qty, 2, '.', ',') }}
                                                                             </a>
-                                                                            <p v-else>
+                                                                            <!-- <p v-else>
                                                                                 {{ numberFormat(data.inventory_qty, 2, '.', ',') }}
-                                                                            </p>
+                                                                            </p> -->
                                                                         </td>
                                                                         <!-- <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Booking')).isVisible"> -->
                                                                             <!-- <a @click="getRollInfo(data, '1', 'inventory')" v-if="data.booking_qty.length > 0" class="hover-text-primary">
@@ -1420,8 +1420,8 @@
                     has_inventory: true,
                     has_stock: true,
                     has_leftover: true,
-                    has_receive: false,
-                    has_issue: false,
+                    has_receive: true,
+                    has_issue: true,
                     has_booking: true,
                 },
                 links: {},
@@ -1809,7 +1809,7 @@
                     data.has_leftover = this.fields.has_leftover;
                     data.has_receive = this.fields.has_receive;
                     data.has_issue = this.fields.has_issue;
-                    data.has_booking = this.fields.has_booking;
+                   // data.has_booking = this.fields.has_booking;
 
                     if (action != 'web') {
                         const query = decodeURI($.param(data));

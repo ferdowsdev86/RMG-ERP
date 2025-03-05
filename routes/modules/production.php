@@ -121,6 +121,9 @@ Route::group(['prefix' => 'production'], function () {
     // cutting requisition
     Route::group(['prefix' => 'raw-material', 'namespace' => 'Production'], function(){
         Route::resource('requisitions', 'RequisitionsController');
+        Route::get('requisitions/list', 'RequisitionsController@index');
+        Route::get('foc-requisitions/create', 'RequisitionsController@focCreate');
+        Route::get('foc-requisitions/list', 'RequisitionsController@indexList');
     });
     // pi review
     Route::get('review-pi-list', 'Merch\ProformaInvoice\ProformaInvoiceController@piReview');

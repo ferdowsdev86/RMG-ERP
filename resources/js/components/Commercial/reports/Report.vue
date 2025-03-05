@@ -3901,6 +3901,20 @@
                     :fields="fields"
                 ></BtbReport>
             </div>
+            <!-- Start :: Main UD Forwarding Report -->
+            <div v-else-if="fields.report_type === 'main_ud_forwarding'">
+                <mainUdForwardingReport
+                    :data="getData.data"
+                    :fields="fields"
+                ></mainUdForwardingReport>
+            </div>
+            <!-- Start :: UD Amendment Certificate -->
+            <div v-else-if="fields.report_type === 'ud_amendment_certificate'">
+                <UdAmendmentCertificate
+                    :data="getData.data"
+                    :fields="fields"
+                ></UdAmendmentCertificate>
+            </div>
             <div v-else-if="fields.report_type === 'lcaf'">
                 <LcafReport :data="getData.data" :fields="fields"></LcafReport>
             </div>
@@ -4256,6 +4270,8 @@ import B255EReport from "./B255EReport";
 import Canada_customs_invoice_report from "./Canada_customs_invoice_report";
 import LDCReport from "./LdcReport";
 import BtbReport from "./BtbReport";
+import mainUdForwardingReport from "./mainUdForwardingReport";
+import UdAmendmentCertificate from "./udAmendmentCertificate";
 import ShippingGuaranteeSubmissionReport from "./ShippingGuaranteeSubmissionReport";
 import LcafReport from "./LcafReport";
 import LcReport from "./LcReport";
@@ -4288,6 +4304,8 @@ export default {
         Canada_customs_invoice_report,
         LDCReport,
         BtbReport,
+        mainUdForwardingReport,
+        UdAmendmentCertificate,
         LcafReport,
         LcReport,
         ShippingGuaranteeSubmissionReport,

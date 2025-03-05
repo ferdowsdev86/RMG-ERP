@@ -188,6 +188,7 @@
                                                 <thead>
                                                     <tr>
                                                         <th class="text-center bg-primary text-white">Sl</th>
+                                                        <th class="text-center bg-primary text-white">Panel Replacement</th>
                                                         <th class="text-center bg-primary text-white">Part Name</th>
                                                         <th class="text-center bg-primary text-white"><i class="fa fa-trash"></i></th>
                                                     </tr>
@@ -195,6 +196,9 @@
                                                 <tbody>
                                                     <tr v-for="(part,i) in fields.parts" :key="i">
                                                         <td>{{ i+1 }}</td>
+                                                        <td>
+                                                            <input type="checkbox" v-model="part.panel_replacement"  :id="`panel_replacement_${i}`">
+                                                        </td>
                                                         <td>
                                                             <input type="text" v-model="part.name" class="form-control" :id="`name_${i}`">
                                                         </td>
@@ -210,7 +214,9 @@
                                                                             </button>
                                                         </td>
                                                     </tr>
-                                                    <tr><td colspan="2"></td><td class="text-center"><button type="button" data-toggle="tooltip"
+                                                    <tr>
+                                                        <td colspan="3"></td>
+                                                        <td class="text-center"><button type="button" data-toggle="tooltip"
                                                                                 data-placement="top" title="Remove"
                                                                                 data-original-title="Remove"
                                                                                 class="btn btn-xs btn-success mb-1" @click="
@@ -228,7 +234,7 @@
                             <div class="modal-footer">
                                 <div class="col-md-12 text-right">
                                     <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialog = false"><i class="las la-times"></i> Close</button>
-                                    <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="save()"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
+                                    <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="save()" :disabled="btnDisable"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
                                 </div>
                             </div>
                         </form>
@@ -246,6 +252,7 @@ export default {
     data() {
         return {
             btnLoader:false,
+            btnDisable:false,
             dialog: false,
             modalType:'Add',
             modalTitle:'',
@@ -429,29 +436,30 @@ export default {
             this.fields.parts.splice(i, 1);
         },
         addRow(){
-            this.fields.parts.push({name:''});
+            this.fields.parts.push({name:'',panel_replacement:false});
         },
         addItem(){
             this.fields = {
                 id:"",
                 stl_id:"",
                 parts:[
-                    {name:''},
-                    {name:''},
-                    {name:''},
-                    {name:''},
-                    {name:''},
-                    {name:''},
-                    {name:''},
-                    {name:''},
-                    {name:''},
-                    {name:''},
+                    {name:'',panel_replacement:false},
+                    {name:'',panel_replacement:false},
+                    {name:'',panel_replacement:false},
+                    {name:'',panel_replacement:false},
+                    {name:'',panel_replacement:false},
+                    {name:'',panel_replacement:false},
+                    {name:'',panel_replacement:false},
+                    {name:'',panel_replacement:false},
+                    {name:'',panel_replacement:false},
+                    {name:'',panel_replacement:false},
                 ],
             };
             this.dialog = true;
             this.modalType = 'Add';
             this.modalTitle = `Parts Entry`;
             this.editIndex = '';
+            this.btnDisable = this.btnLoader = false;
         },
         editItem(data){
             this.style_list = [{stl_id:data.stl_id,stl_no:data.stl_no+' '+data?.season.se_name}];
@@ -462,7 +470,7 @@ export default {
             };
             axios.get(`/production/bundle-cut-style-parts/${this.fields.stl_id}`)
                 .then(response => {
-                    this.fields.parts = response.data;
+                    this.fields.parts = response.data.map(item => ({id:item.id,name:item.name,panel_replacement:parseInt(item.panel_replacement) === 1 ? true : false}));
                     this.dialog = true;
                     this.modalType = 'Edit';
                     this.modalTitle = `Parts Edit`;
@@ -481,7 +489,7 @@ export default {
             };
             axios.get(`/production/bundle-cut-style-parts/${this.fields.stl_id}`)
                 .then(response => {
-                    this.fields.parts = response.data.map(item => ({name:item.name}));
+                    this.fields.parts = response.data.map(item => ({name:item.name,panel_replacement:parseInt(item.panel_replacement) === 1 ? true : false}));
                     this.dialog = true;
                     this.modalType = 'Add';
                     this.modalTitle = `Parts Add`;
@@ -493,12 +501,13 @@ export default {
         },
 
         save(){
+            if(this.btnDisable) return;
             if(this.fields.stl_id)
             {
-                this.btnLoader = true;
+                this.btnDisable = this.btnLoader = true;
                 axios.post('/production/bundle-cut-parts',this.fields)
                 .then(res => {
-                    this.btnLoader = false;
+                    this.btnDisable = this.btnLoader = false;
                     $.notify(res.data.message,res.data.status);
                     if(res.data.status === 'success')
                     {

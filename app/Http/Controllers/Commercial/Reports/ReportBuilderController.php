@@ -8,7 +8,9 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Models\Merch\OrderEntry;
+use App\Models\Commercial\MrBuyer;
 use Illuminate\Support\Facades\DB;
+use App\Models\Commercial\UdMaster;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\Setup\Epz;
 use Rap2hpoutre\FastExcel\FastExcel;
@@ -23,9 +25,9 @@ use App\Exports\Commercial\BFOrderDetailsExport;
 use App\Exports\Commercial\CanadaCustomsInvoice;
 use App\Models\Commercial\BudgetForcastingDetail;
 use App\Models\Commercial\Setup\SetupShippingMode;
+use App\Models\Commercial\Bank\BankAcceptanceImport;
 use Maatwebsite\Excel\Facades\Excel as FacadesExcel;
 use App\Exports\Commercial\ConsignmentMonitoringFocReport;
-use App\Models\Commercial\Bank\BankAcceptanceImport;
 use Excel, DateTime, DatePeriod, DateInterval, stdClass, PDF;
 
 // use Box\Spout\Writer\Style\Style as DesignStyle;
@@ -69,6 +71,8 @@ class ReportBuilderController extends Controller
         $data['export_prc_to_date'] = date('Y-m-d');
         $data['user'] = auth()->user()->name;
         $data['shipping_companies'] = DB::table('mbmcomm.setup_shipping_company_name')->select('id','ship_company_name as name')->get();
+        $data['uds'] = DB::table('mbmcomm.ud_master')->select('id as value', 'ud_no as label')->get()->toArray();
+
         return view('commercial.reports.index', compact('data'));
     }
 
@@ -674,6 +678,16 @@ class ReportBuilderController extends Controller
                 return response()->json($result);
             } elseif ($input['report_type'] == 'btb_certificate') {
                 $data = $this->getBtbCertificateReport($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                return response()->json($result);
+            } elseif ($input['report_type'] == 'main_ud_forwarding') {
+                $data = $this->_getMainUDForwardingReport($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                return response()->json($result);
+            } elseif ($input['report_type'] == 'ud_amendment_certificate') {
+                $data = $this->_getUdAmendmentCertificate($input);
                 $result['data']     = $data;
                 $result['input']    = $input;
                 return response()->json($result);
@@ -8600,6 +8614,167 @@ class ReportBuilderController extends Controller
         $data['btb'] = $btb;
 
         return $data;
+    }
+
+    private function _getMainUDForwardingReport($input)
+    {
+        $data['sales_contract'] = DB::table('cm_sales_contract as a')
+            ->leftJoin('currencies as b', 'a.currency_id', '=', 'b.id')
+            ->leftJoin('bank_branch as c', 'a.lc_bank_branch_id', '=', 'c.id')
+            ->leftJoin('bank as d', 'a.lc_open_bank_id', '=', 'd.id')
+            ->leftJoin('mr_buyer as e', 'a.mr_buyer_b_id', '=', 'e.b_id')
+            ->leftJoin(DB::raw('(SELECT file_id, 
+                                SUM(total_invoice_qty) AS total_invoice_sum, 
+                                GROUP_CONCAT(DISTINCT item ORDER BY item ASC SEPARATOR ", ") AS unique_items 
+                                FROM mbmcomm.export_master 
+                                GROUP BY file_id) AS em'), 
+                        'a.file_no_id', '=', 'em.file_id')
+            ->where('a.file_no_id', $input['file_no'])
+            ->select(
+                'a.*', 
+                'b.currency_name', 
+                'b.currency_symbol', 
+                'c.address as bank_address', 
+                'd.bank_name', 
+                'd.short_code', 
+                'e.b_shortname', 
+                'e.b_country',
+                'em.total_invoice_sum', 
+                'em.unique_items'
+            )
+            ->get();
+
+        // dd($data['sales_contract']);
+        $sales_contract_amend = DB::table('cm_sales_contract_amend')->whereIn('cm_sales_contract_id', $data['sales_contract']->pluck('id'))->where('lock_status', 1)->get();
+        $sales_contract_amend = $sales_contract_amend->groupBy('cm_sales_contract_id');
+
+        $data['sales_contract'] = collect($data['sales_contract'])->map(function ($q) use ($sales_contract_amend) {
+            $q->contract_value = isset($sales_contract_amend[$q->id]) ? $sales_contract_amend[$q->id]->last()->contract_value : null;
+            return $q;
+        });
+
+        $data['file'] = DB::table('cm_file')->where('id', $input['file_no'])->first();
+        $data['unit'] = unit_by_id()[$data['sales_contract']->first()->hr_unit_id ?? null] ?? null;
+
+        $btb = DB::table('mbmcomm.btb_master as a')
+        ->leftJoin('mr_supplier as b', 'a.mr_supplier_id', '=', 'b.sup_id')
+        ->leftJoin('currencies as c', 'a.lc_currency', '=', 'c.id')
+            ->select('a.*', 'b.sup_name', DB::raw("CASE WHEN a.mr_cat_id = '2,3' THEN 'ACCESSORIES'
+        WHEN a.mr_cat_id = '1' THEN 'FABRIC'
+        WHEN a.mr_cat_id = '2' THEN 'ACCESSORIES'
+        WHEN a.mr_cat_id = '3' THEN 'ACCESSORIES'
+        WHEN a.mr_cat_id = '4' THEN 'MACHINE'
+        WHEN a.mr_cat_id = '5' THEN 'CHEMICAL'
+        ELSE 'FABRIC & ACCESSORIES' END AS btb_item_name"), 'c.currency_name as lc_currency', 'c.currency_symbol')
+            ->whereIn('a.id', $input['btb_id'])
+            ->get();
+        $btb_child = DB::table('mbmcomm.btb_child')->whereIn('btb_master_id', $btb->pluck('id'))->get();
+        collect($btb)->map(function ($q) use ($btb_child) {
+            $ammend = $btb_child->where('btb_master_id', $q->id);
+            $ammend_last = $ammend->last();
+            $q->previous_value = 'NA';
+            if ($ammend_last && $ammend->count() != 1) {
+                if ($ammend_last->amend_reason == 'Decrease') {
+                    $q->previous_value = (((float)$q->total_amend_amount) ?? 0) + (((float)$ammend_last->amount) ?? 0);
+                    $q->previous_value = number_format($q->previous_value, 2, '.', '');
+                } else {
+                    $q->previous_value = (((float)$q->total_amend_amount) ?? 0) - (((float)$ammend_last->amount) ?? 0);
+                    $q->previous_value = number_format($q->previous_value, 2, '.', '');
+                }
+            }
+            return $q;
+        });
+        $data['btb'] = $btb;
+
+        return $data;
+    }
+
+    private function _getUdAmendmentCertificate($input)
+    {
+        $udMaster = UdMaster::find($input['ud_id']);
+
+        // $udMaster->load('file.unit', 'file.bank', 'btbMasters', 'salesContracts.latest_amend', 'buyer.country', 'amends.amendPi', 'amend_pi');
+        $udMaster->load([
+            'file.unit', 
+            'file.bank', 
+            'btbMasters' => function ($query) use ($input) {
+                $query->whereIn('mbmcomm.btb_master.id', function ($subQuery) use ($input) {
+                    $subQuery->select('mbmcomm.ud_amend_pi.btb_master_id')
+                        ->from('mbmcomm.ud_amend_pi')
+                        ->where('mbmcomm.ud_amend_pi.ud_master_id', $input['ud_id'])
+                        ->where('mbmcomm.ud_amend_pi.ud_amend_id', $input['ud_amendment_id']);
+                });
+            }, 
+            'salesContracts.latest_lock_amend' => function ($query) use ($input) {
+                $query->whereIn('cm_sales_contract_amend.cm_sales_contract_id', function ($subQuery) use ($input) { 
+                    $subQuery->select('mbmcomm.ud_amend_pi.sales_contract_id')
+                        ->from('mbmcomm.ud_amend_pi')
+                        ->where('mbmcomm.ud_amend_pi.ud_master_id', $input['ud_id'])
+                        ->where('mbmcomm.ud_amend_pi.ud_amend_id', $input['ud_amendment_id']);
+                });
+            }, 
+            'buyer.country', 
+            'amends' => function ($query) use ($input) {
+                $query->where('mbmcomm.ud_amend.id', $input['ud_amendment_id']);
+            }, 
+            'amends.amendPi' => function ($query) use ($input) {
+                $query->where('mbmcomm.ud_amend_pi.ud_master_id', $input['ud_id'])
+                      ->where('mbmcomm.ud_amend_pi.ud_amend_id', $input['ud_amendment_id']);
+            }, 
+            'amend_pi' => function ($query) use ($input) {
+                $query->where('mbmcomm.ud_amend_pi.ud_master_id', $input['ud_id'])
+                      ->where('mbmcomm.ud_amend_pi.ud_amend_id', $input['ud_amendment_id']);
+            }
+        ]);
+
+        $udMaster->salesContracts->map(function($salesContract) {
+            $lastAmend = $salesContract->latest_lock_amend;
+            // dd(!is_null($lastAmend->lsa_value) && (float)$lastAmend->lsa_value > 0, $lastAmend->lsa_value, $lastAmend->contract_value);
+
+            if (!is_null($lastAmend->lsa_value) && (float)$lastAmend->lsa_value > 0) {
+                $salesContract->latest_lock_amend->actual_contract_value = $salesContract->latest_lock_amend->contract_value;
+                $salesContract->latest_lock_amend->contract_value = $lastAmend->lsa_value;
+            }
+
+            if ($salesContract->mr_buyer_b_id == MrBuyer::JCP) {
+                $salesContract->latest_lock_amend->contract_value *= 0.06;
+            }
+
+            return $salesContract;
+        });
+        
+        
+        $udMaster->buyer_shortname = $udMaster->buyer ? $udMaster->buyer->b_shortname : null;
+
+        $udMaster->currency = '';
+        $firstBtb = $udMaster->btbMasters->first();
+        if ($firstBtb && $firstBtb->currency()) {
+            $udMaster->currency = $firstBtb->currency->currency_name == 'USD' ? 'US' : '';
+            $udMaster->currency .= $firstBtb->currency->currency_symbol;
+        }
+
+        $udMaster->sales_contract_value = $udMaster->salesContracts->sum(function ($item) {
+            return $item->latest_lock_amend->contract_value;
+        });
+
+        $udMaster->btb_info_in_string = $udMaster->btbMasters
+            ->map(function ($btb) use ($udMaster) {
+                // dd($btb->lc_number, $btb->lc_date, $btb->total_amend_amount);
+                $string = "LC#" . $btb->lc_number . " Dt." . $btb->lc_date . " value " . $udMaster->currency. number_format($btb->total_amend_amount, 2, '.', ',') . " covering ";
+                $string .= $btb->mr_cat_id == 1 ? 'Fabric' : 'Accessories' . ' favouring ';
+                $string .= ' favouring ' .  $btb->supplier->sup_name;
+
+                return htmlspecialchars(str_replace(' favouring  favouring ', ' favouring ', $string));
+            })
+            ->implode(', ');;
+
+        $udMaster->lc_info_in_string = $udMaster->salesContracts
+            ->map(function ($contract) {
+                return "$contract->lc_contract_no dated: $contract->lc_date";
+            })
+            ->implode(', ');
+
+        return $udMaster;
     }
 
     public function getShippingGuaranteeSubmissionReport($input)

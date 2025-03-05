@@ -5,312 +5,316 @@
                 <div class="row">
                     <!-- Left Side Start:: Search Input Fileds -->
                     <div class="col-sm-8 report-top-section" >
-                        <!-- Start :: File No. Select Box -->
-                        <div
-                            class="row"
-                            v-if="
-                                fields.report_type !==
-                                    'certificate_of_origin' &&
-                                fields.report_type !== 'dad_transaction' && fields.report_type !== 'fcy_transaction' &&
-                                fields.report_type !==
-                                    'chiles_certificate_of_origin' &&
-                                fields.report_type !== 'lc' &&
-                                fields.report_type !== 'lcaf' &&
-                                fields.report_type !== 'GSP' &&
-                                fields.report_type !== 'B255E' &&
-                                fields.report_type !==
-                                    'manufacturers_decleration' &&
-                                fields.report_type !== 'ldc' &&  fields.report_type !== 'budgeting_and_forcasting' && fields.report_type !== 'canada_customs_invoice'
-                                 && fields.report_type !== 'export_monitoring'
-                                 && fields.report_type !== 'sales_contract_monitoring'
-                                 && fields.report_type !== 'export_prc'
-                                 && fields.report_type !== 'export_apparel_payment_monitoring'
-                            "
-                        >
-                            <div class="col-sm-3">
-                                <button
-                                    class="btn btn-sm w-100p btn-outline-primary"
-                                    @click="openNav('file_no', 'click')"
-                                    @mouseover="openNav('file_no', 'mouseover')"
-                                    @mouseleave="
-                                        openNav('file_no', 'mouseleave')
-                                    "
-                                >
-                                    File No.
-                                </button>
-                            </div>
-                            <div class="col-sm-9 input-col z-index-2">
-                                <div
-                                    class="form-group has-float-label"
-                                    v-if="showAttributes.file_no.show"
-                                >
-                                    <v-select
-                                        v-if="
-                                            fields.report_type ===
-                                            'dad_transaction' || fields.report_type === 'import_vat_return'
-                                            || fields.report_type === 'import_monitoring' || fields.report_type === 'po_wise_ex_fty'
-                                            || fields.report_type === 'po_wise_ex_bd'
-                                            || fields.report_type === 'consignment_import_monitoring'
-                                            || fields.report_type === 'export_elc_monitoring'
-                                            || fields.report_type === 'import_payment_monitoring'
-                                            || fields.report_type === 'import_export_performance'
-                                            || fields.report_type === 'import_bank_charge_monitoring'
+                        <div class="row" v-if="fields.report_type === 'ud_amendment_certificate'">
 
-                                        "
-                                        v-model="fields.file_no"
-                                        multiple
-                                        :options="attributes.erp_files"
-                                        label="file_no"
-                                        :reduce="(file) => file.id"
-                                        placeholder="Type To Search File No. ..."
-                                    >
-                                        <template slot="no-options">Type To Search File No. ...</template>
-                                    </v-select>
-                                    <v-select
-                                        v-else-if="
-                                            fields.report_type === 'btb_certificate' ||
-                                            fields.report_type === 'Shipping_Guarantee_Submission'
-
-
-                                        "
-                                        v-model="fields.file_no"
-                                        :options="attributes.erp_files"
-                                        @input="select_btb_lc"
-                                        label="file_no"
-                                        :reduce="(file) => file.id"
-                                        placeholder="Type To Search File No. ..."
-                                    >
-                                        <template slot="no-options"
-                                            >Type To Search File No.
-                                            ...</template
-                                        >
-                                    </v-select>
-                                    <v-select
-                                        v-else-if="fields.report_type === 'proceeds_realization_certificate' || fields.report_type === 'file_wise_export_monitoring' || fields.report_type === 'file_wise_import_monitoring' || fields.report_type === 'file_wise_sales_contract_monitoring' || fields.report_type === 'cash_incentive_monitoring'"
-                                        v-model="fields.file_id"
-                                        :options="attributes.erp_files"
-                                        label="file_no"
-                                        :reduce="(file) => file.id"
-                                        placeholder="Type To Search File No. ..."
-                                    >
-                                        <template slot="no-options"
-                                            >Type To Search File No.
-                                            ...</template
-                                        >
-                                    </v-select>
-                                    <v-select
-                                        v-else
-                                        v-model="fields.file_no"
-                                        multiple
-                                        :options="attributes.oracle_files"
-                                        label="fno"
-                                        :reduce="(file) => file.fno"
-                                        placeholder="Type To Search File No. ..."
-                                    >
-                                        <template slot="no-options"
-                                            >Type To Search File No.
-                                            ...</template
-                                        >
-                                    </v-select>
-                                </div>
-                            </div>
                         </div>
-                        <!-- End :: File No. Select Box -->
-                        <!-- Start :: BTB List -->
-                        <div class="row" v-if="fields.report_type === 'btb_certificate'||fields.report_type === 'Shipping_Guarantee_Submission'">
-                            <div
-                                class="w-100 px-3 table-responsive"
-                                style="height: 200px; z-index: 0;"
+
+                        <template v-else>
+                             <!-- Start :: File No. Select Box -->
+                            <div class="row"
+                                v-if="
+                                    fields.report_type !==
+                                        'certificate_of_origin' &&
+                                    fields.report_type !== 'dad_transaction' && fields.report_type !== 'fcy_transaction' &&
+                                    fields.report_type !==
+                                        'chiles_certificate_of_origin' &&
+                                    fields.report_type !== 'lc' &&
+                                    fields.report_type !== 'lcaf' &&
+                                    fields.report_type !== 'GSP' &&
+                                    fields.report_type !== 'B255E' &&
+                                    fields.report_type !==
+                                        'manufacturers_decleration' &&
+                                    fields.report_type !== 'ldc' &&  fields.report_type !== 'budgeting_and_forcasting' && fields.report_type !== 'canada_customs_invoice'
+                                    && fields.report_type !== 'export_monitoring'
+                                    && fields.report_type !== 'sales_contract_monitoring'
+                                    && fields.report_type !== 'export_prc'
+                                    && fields.report_type !== 'export_apparel_payment_monitoring'
+                                "
                             >
-                                <table
-                                    class="table table-sm table-bordered table-hover"
-                                    style="display: table"
-                                >
-                                    <thead>
-                                        <tr
-                                            class="sticky-top"
-                                            style="background: aliceblue"
+                                <div class="col-sm-3">
+                                    <button
+                                        class="btn btn-sm w-100p btn-outline-primary"
+                                        @click="openNav('file_no', 'click')"
+                                        @mouseover="openNav('file_no', 'mouseover')"
+                                        @mouseleave="
+                                            openNav('file_no', 'mouseleave')
+                                        "
+                                    >
+                                        File No.
+                                    </button>
+                                </div>
+                                <div class="col-sm-9 input-col z-index-2">
+                                    <div
+                                        class="form-group has-float-label"
+                                        v-if="showAttributes.file_no.show"
+                                    >
+                                        <v-select
+                                            v-if="
+                                                fields.report_type ===
+                                                'dad_transaction' || fields.report_type === 'import_vat_return'
+                                                || fields.report_type === 'import_monitoring' || fields.report_type === 'po_wise_ex_fty'
+                                                || fields.report_type === 'po_wise_ex_bd'
+                                                || fields.report_type === 'consignment_import_monitoring'
+                                                || fields.report_type === 'export_elc_monitoring'
+                                                || fields.report_type === 'import_payment_monitoring'
+                                                || fields.report_type === 'import_export_performance'
+                                                || fields.report_type === 'import_bank_charge_monitoring'
+
+                                            "
+                                            v-model="fields.file_no"
+                                            multiple
+                                            :options="attributes.erp_files"
+                                            label="file_no"
+                                            :reduce="(file) => file.id"
+                                            placeholder="Type To Search File No. ..."
                                         >
-                                            <th scope="col">L/C Number</th>
-                                            <th scope="col">Status</th>
-                                            <th scope="col" style="width: 95px">
-                                                Date
-                                            </th>
-                                            <th scope="col">Currency</th>
-                                            <th scope="col">Previous Value</th>
-                                            <th scope="col">Present Value</th>
-                                            <th scope="col">Bank</th>
-                                            <th scope="col">Beneficiary</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td
-                                                colspan="8"
-                                                style="text-align: center"
-                                                v-if="btb_certificate_btb.length == 0"
+                                            <template slot="no-options">Type To Search File No. ...</template>
+                                        </v-select>
+                                        <v-select
+                                            v-else-if="
+                                                fields.report_type === 'btb_certificate' ||
+                                                fields.report_type === 'Shipping_Guarantee_Submission' ||
+                                                fields.report_type === 'main_ud_forwarding'
+                                            "
+                                            v-model="fields.file_no"
+                                            :options="attributes.erp_files"
+                                            @input="select_btb_lc"
+                                            label="file_no"
+                                            :reduce="(file) => file.id"
+                                            placeholder="Type To Search File No. ..."
+                                        >
+                                            <template slot="no-options"
+                                                >Type To Search File No.
+                                                ...</template
                                             >
-                                                No L/C Found
-                                            </td>
-                                        </tr>
-                                        <tr
-                                            v-for="(
-                                                btb_item, index
-                                            ) in btb_certificate_btb"
-                                            :key="index"
+                                        </v-select>
+                                        <v-select
+                                            v-else-if="fields.report_type === 'proceeds_realization_certificate' || fields.report_type === 'file_wise_export_monitoring' || fields.report_type === 'file_wise_import_monitoring' || fields.report_type === 'file_wise_sales_contract_monitoring' || fields.report_type === 'cash_incentive_monitoring'"
+                                            v-model="fields.file_id"
+                                            :options="attributes.erp_files"
+                                            label="file_no"
+                                            :reduce="(file) => file.id"
+                                            placeholder="Type To Search File No. ..."
                                         >
-                                            <td>{{ btb_item.lc_number }}</td>
-                                            <td>{{ btb_item.lc_status }}</td>
-                                            <td>{{ btb_item.lc_date }}</td>
-                                            <td>
-                                                {{ btb_item.lc_currency }}
-                                            </td>
-                                            <td>{{ btb_item.previous_value }}</td>
-                                            <td>{{ btb_item.total_amend_amount }}</td>
-                                            <td>{{ btb_item.bank_short_code }}</td>
-                                            <td>{{ btb_item.sup_name }}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                        <!-- End :: BTB List -->
-                        <!-- Start :: Bank Select Box -->
-
-                        <div
-                            class="row"
-                            v-if="
-                                fields.report_type !==
-                                    'certificate_of_origin' &&
-                                fields.report_type !==
-                                    'chiles_certificate_of_origin' &&
-                                fields.report_type !== 'lc' &&
-                                fields.report_type !== 'lcaf' &&
-                                fields.report_type !== 'GSP' &&
-                                fields.report_type !== 'B255E' &&
-                                fields.report_type !==
-                                    'manufacturers_decleration' &&
-                                fields.report_type !== 'ldc' &&
-                                fields.report_type !== 'btb_certificate' &&
-                                fields.report_type !== 'Shipping_Guarantee_Submission' &&
-                                fields.report_type !== 'budgeting_and_forcasting' &&
-                                fields.report_type !== 'import_vat_return'&&
-                                fields.report_type !== 'canada_customs_invoice' &&
-                                fields.report_type !== 'file_wise_export_monitoring' &&
-                                fields.report_type !== 'proceeds_realization_certificate' && fields.report_type !== 'export_monitoring'
-                                 && fields.report_type !== 'file_wise_sales_contract_monitoring'
-                                 && fields.report_type !== 'file_wise_import_monitoring'
-                                 && fields.report_type !== 'cash_incentive_monitoring'
-                                 && fields.report_type !== 'sales_contract_monitoring'
-                                 && fields.report_type !== 'import_export_performance'
-                                 && fields.report_type !== 'export_apparel_payment_monitoring'
-                            "
-                        >
-                            <div class="col-sm-3">
-                                <button
-                                    class="btn btn-sm w-100p btn-outline-primary"
-                                    @click="openNav('bank', 'click')"
-                                    @mouseover="openNav('bank', 'mouseover')"
-                                    @mouseleave="openNav('bank', 'mouseleave')"
-                                >
-                                    Bank
-                                </button>
-                            </div>
-                            <div class="col-sm-9 input-col z-index-1">
-                                <div
-                                    class="form-group has-float-label"
-                                    v-if="showAttributes.bank.show"
-                                >
-                                    <v-select
-                                        v-if="
-                                            fields.report_type ===
-                                            'dad_transaction' || fields.report_type === 'import_vat_return' ||
-                                            fields.report_type === 'fcy_transaction'
-                                            || fields.report_type === 'po_wise_ex_fty'
-                                             || fields.report_type === 'po_wise_ex_bd' || fields.report_type === 'consignment_import_monitoring'"
-                                        v-model="fields.bank"
-                                        :options="attributes.erp_banks"
-                                        label="bank_name"
-                                        :reduce="(bank) => bank.id"
-                                        placeholder="Choose Banks..."
-                                    ></v-select>
-
-                                    <v-select
-                                        v-else-if="['import_monitoring','export_history','import_payment_monitoring','export_epp_charge','export_outstanding','erp_oracle_export_monitoring','export_prc','export_sms_and_photo_sample_history','export_elc_monitoring','import_bank_charge_monitoring'].includes(fields.report_type)"
-                                        v-model="fields.bank" multiple
-                                        :options="attributes.erp_banks"
-                                        label="bank_name"
-                                        :reduce="(bank) => bank.id"
-                                        placeholder="Choose Banks..."
-                                    ></v-select>
-
-                                    <v-select
-                                        v-else
-                                        v-model="fields.bank"
-                                        multiple
-                                        :options="attributes.banks"
-                                        label="bnk"
-                                        :reduce="(bank) => bank.bnk"
-                                        placeholder="Choose Banks..."
-                                    ></v-select>
+                                            <template slot="no-options"
+                                                >Type To Search File No.
+                                                ...</template
+                                            >
+                                        </v-select>
+                                        <v-select
+                                            v-else
+                                            v-model="fields.file_no"
+                                            multiple
+                                            :options="attributes.oracle_files"
+                                            label="fno"
+                                            :reduce="(file) => file.fno"
+                                            placeholder="Type To Search File No. ..."
+                                        >
+                                            <template slot="no-options"
+                                                >Type To Search File No.
+                                                ...</template
+                                            >
+                                        </v-select>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                        <!-- End :: File No. Select Box -->
-
-                        <!-- Start :: Invoice No. Select Box -->
-                        <div class="row" v-if="['export_history','export_epp_charge','export_outstanding','erp_oracle_export_monitoring','export_sms_and_photo_sample_history'].includes(fields.report_type)">
-                            <div class="col-sm-3">
-                                <button
-                                    class="btn btn-sm w-100p btn-outline-primary"
-                                    @click="openNav('export_invoice', 'click')"
-                                    @mouseover="openNav('export_invoice', 'mouseover')"
-                                    @mouseleave="openNav('export_invoice', 'mouseleave')"
-                                >
-                                    Invoice No.
-                                </button>
-                            </div>
-                            <div class="col-sm-9 input-col z-index-1">
+                            <!-- End :: File No. Select Box -->
+                            <!-- Start :: BTB List -->
+                            <div class="row" v-if="fields.report_type === 'btb_certificate'||fields.report_type === 'Shipping_Guarantee_Submission'||fields.report_type === 'main_ud_forwarding'">
                                 <div
-                                    class="form-group has-float-label"
-                                    v-if="showAttributes.export_invoice.show"
+                                    class="w-100 px-3 table-responsive"
+                                    style="height: 200px; z-index: 0;"
                                 >
-                                <input type="text" class="form-control" v-model="fields.export_invoices" />
-                                    <!-- <v-select
-                                        v-model="fields.export_invoices" multiple
-                                        :options="export_invoices" @search="onSearchExportInvoice"
-                                        label="invoice_no"
-                                        :reduce="(invoice) => invoice.id"
-                                        placeholder="Search Invoices..."
-                                    ></v-select> -->
+                                    <table
+                                        class="table table-sm table-bordered table-hover"
+                                        style="display: table"
+                                    >
+                                        <thead>
+                                            <tr
+                                                class="sticky-top"
+                                                style="background: aliceblue"
+                                            >
+                                                <th scope="col">L/C Number</th>
+                                                <th scope="col">Status</th>
+                                                <th scope="col" style="width: 95px">
+                                                    Date
+                                                </th>
+                                                <th scope="col">Currency</th>
+                                                <th scope="col">Previous Value</th>
+                                                <th scope="col">Present Value</th>
+                                                <th scope="col">Bank</th>
+                                                <th scope="col">Beneficiary</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td
+                                                    colspan="8"
+                                                    style="text-align: center"
+                                                    v-if="btb_certificate_btb.length == 0"
+                                                >
+                                                    No L/C Found
+                                                </td>
+                                            </tr>
+                                            <tr
+                                                v-for="(
+                                                    btb_item, index
+                                                ) in btb_certificate_btb"
+                                                :key="index"
+                                            >
+                                                <td>{{ btb_item.lc_number }}</td>
+                                                <td>{{ btb_item.lc_status }}</td>
+                                                <td>{{ btb_item.lc_date }}</td>
+                                                <td>
+                                                    {{ btb_item.lc_currency }}
+                                                </td>
+                                                <td>{{ btb_item.previous_value }}</td>
+                                                <td>{{ btb_item.total_amend_amount }}</td>
+                                                <td>{{ btb_item.bank_short_code }}</td>
+                                                <td>{{ btb_item.sup_name }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
-                        </div>
-                        <!-- End :: Invoice No. Select Box -->
+                            <!-- End :: BTB List -->
+                            <!-- Start :: Bank Select Box -->
 
-                        <!-- Start :: Apparel Reference Code -->
-                        <div class="row" v-if="['export_apparel_payment_monitoring'].includes(fields.report_type)">
-                            <div class="col-sm-3">
-                                <button
-                                    class="btn btn-sm w-100p btn-outline-primary"
-                                    @click="openNav('reference_code', 'click')"
-                                    @mouseover="openNav('reference_code', 'mouseover')"
-                                    @mouseleave="openNav('reference_code', 'mouseleave')"
-                                >
-                                    Ref. Code
-                                </button>
-                            </div>
-                            <div class="col-sm-9 input-col z-index-1">
-                                <div
-                                    class="form-group has-float-label"
-                                    v-if="showAttributes.reference_code.show"
-                                >
-                                <input type="text" class="form-control" v-model="fields.reference_code" />
+                            <div class="row"
+                                v-if="
+                                    fields.report_type !==
+                                        'certificate_of_origin' &&
+                                    fields.report_type !==
+                                        'chiles_certificate_of_origin' &&
+                                    fields.report_type !== 'lc' &&
+                                    fields.report_type !== 'lcaf' &&
+                                    fields.report_type !== 'GSP' &&
+                                    fields.report_type !== 'B255E' &&
+                                    fields.report_type !==
+                                        'manufacturers_decleration' &&
+                                    fields.report_type !== 'ldc' &&
+                                    fields.report_type !== 'btb_certificate' &&
+                                    fields.report_type !== 'main_ud_forwarding' &&
+                                    fields.report_type !== 'ud_amendment_certificate' &&
+                                    fields.report_type !== 'Shipping_Guarantee_Submission' &&
+                                    fields.report_type !== 'budgeting_and_forcasting' &&
+                                    fields.report_type !== 'import_vat_return'&&
+                                    fields.report_type !== 'canada_customs_invoice' &&
+                                    fields.report_type !== 'file_wise_export_monitoring' &&
+                                    fields.report_type !== 'proceeds_realization_certificate' && fields.report_type !== 'export_monitoring'
+                                    && fields.report_type !== 'file_wise_sales_contract_monitoring'
+                                    && fields.report_type !== 'file_wise_import_monitoring'
+                                    && fields.report_type !== 'cash_incentive_monitoring'
+                                    && fields.report_type !== 'sales_contract_monitoring'
+                                    && fields.report_type !== 'import_export_performance'
+                                    && fields.report_type !== 'export_apparel_payment_monitoring'
+                                "
+                            >
+                                <div class="col-sm-3">
+                                    <button
+                                        class="btn btn-sm w-100p btn-outline-primary"
+                                        @click="openNav('bank', 'click')"
+                                        @mouseover="openNav('bank', 'mouseover')"
+                                        @mouseleave="openNav('bank', 'mouseleave')"
+                                    >
+                                        Bank
+                                    </button>
+                                </div>
+                                <div class="col-sm-9 input-col z-index-1">
+                                    <div
+                                        class="form-group has-float-label"
+                                        v-if="showAttributes.bank.show"
+                                    >
+                                        <v-select
+                                            v-if="
+                                                fields.report_type ===
+                                                'dad_transaction' || fields.report_type === 'import_vat_return' ||
+                                                fields.report_type === 'fcy_transaction'
+                                                || fields.report_type === 'po_wise_ex_fty'
+                                                || fields.report_type === 'po_wise_ex_bd' || fields.report_type === 'consignment_import_monitoring'"
+                                            v-model="fields.bank"
+                                            :options="attributes.erp_banks"
+                                            label="bank_name"
+                                            :reduce="(bank) => bank.id"
+                                            placeholder="Choose Banks..."
+                                        ></v-select>
+
+                                        <v-select
+                                            v-else-if="['import_monitoring','export_history','import_payment_monitoring','export_epp_charge','export_outstanding','erp_oracle_export_monitoring','export_prc','export_sms_and_photo_sample_history','export_elc_monitoring','import_bank_charge_monitoring'].includes(fields.report_type)"
+                                            v-model="fields.bank" multiple
+                                            :options="attributes.erp_banks"
+                                            label="bank_name"
+                                            :reduce="(bank) => bank.id"
+                                            placeholder="Choose Banks..."
+                                        ></v-select>
+
+                                        <v-select
+                                            v-else
+                                            v-model="fields.bank"
+                                            multiple
+                                            :options="attributes.banks"
+                                            label="bnk"
+                                            :reduce="(bank) => bank.bnk"
+                                            placeholder="Choose Banks..."
+                                        ></v-select>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                        <!-- End :: Apparel Reference Code -->
+                            <!-- End :: File No. Select Box -->
 
+                            <!-- Start :: Invoice No. Select Box -->
+                            <div class="row" v-if="['export_history','export_epp_charge','export_outstanding','erp_oracle_export_monitoring','export_sms_and_photo_sample_history'].includes(fields.report_type)">
+                                <div class="col-sm-3">
+                                    <button
+                                        class="btn btn-sm w-100p btn-outline-primary"
+                                        @click="openNav('export_invoice', 'click')"
+                                        @mouseover="openNav('export_invoice', 'mouseover')"
+                                        @mouseleave="openNav('export_invoice', 'mouseleave')"
+                                    >
+                                        Invoice No.
+                                    </button>
+                                </div>
+                                <div class="col-sm-9 input-col z-index-1">
+                                    <div
+                                        class="form-group has-float-label"
+                                        v-if="showAttributes.export_invoice.show"
+                                    >
+                                    <input type="text" class="form-control" v-model="fields.export_invoices" />
+                                        <!-- <v-select
+                                            v-model="fields.export_invoices" multiple
+                                            :options="export_invoices" @search="onSearchExportInvoice"
+                                            label="invoice_no"
+                                            :reduce="(invoice) => invoice.id"
+                                            placeholder="Search Invoices..."
+                                        ></v-select> -->
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- End :: Invoice No. Select Box -->
+
+                            <!-- Start :: Apparel Reference Code -->
+                            <div class="row" v-if="['export_apparel_payment_monitoring'].includes(fields.report_type)">
+                                <div class="col-sm-3">
+                                    <button
+                                        class="btn btn-sm w-100p btn-outline-primary"
+                                        @click="openNav('reference_code', 'click')"
+                                        @mouseover="openNav('reference_code', 'mouseover')"
+                                        @mouseleave="openNav('reference_code', 'mouseleave')"
+                                    >
+                                        Ref. Code
+                                    </button>
+                                </div>
+                                <div class="col-sm-9 input-col z-index-1">
+                                    <div
+                                        class="form-group has-float-label"
+                                        v-if="showAttributes.reference_code.show"
+                                    >
+                                    <input type="text" class="form-control" v-model="fields.reference_code" />
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- End :: Apparel Reference Code -->
+                        </template>
                     </div>
 
                     <!-- Left Side End:: Search Input Fileds -->
@@ -334,6 +338,31 @@
                             <label for="report_type">Report Type </label>
                         </div>
                         <!-- End :: Report Type Select Box -->
+
+                        <div v-if="fields.report_type === 'ud_amendment_certificate'" class="form-group has-float-label select-search-group capitalize">
+                            <v-select
+                                id="ud"
+                                v-model="fields.ud_id"
+                                :options="uds"
+                                label="label"
+                                :reduce="(item) => item.value"
+                                placeholder="Chose an UD"
+                                @input="udChange"
+                            ></v-select>
+                            <label for="ud">UD</label>
+                        </div>
+
+                        <div v-if="fields.report_type === 'ud_amendment_certificate'" class="form-group has-float-label select-search-group capitalize">
+                            <v-select
+                                id="ud"
+                                v-model="fields.ud_amendment_id"
+                                :options="udAmendments"
+                                label="label"
+                                :reduce="(item) => item.value"
+                                placeholder="Chose an Amendment"
+                            ></v-select>
+                            <label for="ud">UD Amendment</label>
+                        </div>
 
                         <!-- Start :: Export Invoice Type Select Box -->
                         <div v-if="fields.report_type === 'export_monitoring'" class="form-group has-float-label select-search-group capitalize">
@@ -715,6 +744,8 @@
                                         'manufacturers_decleration' &&
                                     fields.report_type !== 'ldc' &&
                                     fields.report_type !== 'btb_certificate' &&
+                                    fields.report_type !== 'main_ud_forwarding' &&
+                                    fields.report_type !== 'ud_amendment_certificate' &&
                                 fields.report_type !== 'Shipping_Guarantee_Submission' &&  fields.report_type !== 'budgeting_and_forcasting' && fields.report_type != 'fund_position_summary' &&
                                 fields.report_type !== 'consignment_import_monitoring' && fields.report_type !== 'import_monitoring' && fields.report_type !== 'proceeds_realization_certificate'
                                 && fields.report_type !== 'export_monitoring' && fields.report_type !== 'file_wise_export_monitoring'
@@ -1244,6 +1275,8 @@ export default {
             filter_lc_no: "",
             items:[{key:'Fabric',value:'FAB'},{key:'Accessories',value:'ACC'},{key:'Fabric & Accessories',value:'FAB & ACC'}],
             export_invoice_types:[{key:'Bulk',value:1},{key:'SMS',value:2},{key:'Photo Sample',value:3},{key:'SMS & Photo Sample',value:4}],
+            uds: [],
+            udAmendments: [],
             export_invoices:[],
             elc_list:[],
             fields: {
@@ -1330,6 +1363,8 @@ export default {
                 delivery_date:"",
                 lc_type: "",
                 freight: "",
+                ud_id: "",
+                ud_amendment_id: "",
             },
             export_dates_checked:[],
             export_search_dates:[
@@ -1454,6 +1489,8 @@ export default {
                 { key: "Manufacturer's Decleration", value: "manufacturers_decleration" },
                 { key: "LDC", value: "ldc"},
                 { key: "BTB Certificate", value: "btb_certificate" },
+                { key: "Main UD Forwarding", value: "main_ud_forwarding" },
+                { key: "UD Amendment Certificate", value: "ud_amendment_certificate" },
                 { key: "Shipping Guarantee Submission", value: "Shipping_Guarantee_Submission" },
                 { key: "Consignment monitoring Report", value: "consignment_import_monitoring" },
                 { key: "Proceeds Realization Certificate", value: "proceeds_realization_certificate" },
@@ -1503,6 +1540,9 @@ export default {
     },
     props: ["attributes"],
     router,
+    created() {
+        this.uds = this.attributes.uds;
+    },
     computed: {
         columnSequence() {
             return _.orderBy(this.fields.columns, "sl", "asc");
@@ -1519,6 +1559,15 @@ export default {
         },
     },
     methods: {
+        udChange() {
+            axios.get(`/commercial/import/ud/get-amendment-list/${this.fields.ud_id}`)
+                .then(response => {
+                    this.udAmendments = response.data
+                })
+                .error(err => {
+                    console.log(err)
+                })
+        },
         //On Click, Mouse Over and Mouse Leave Show Hide Search Input Fields
         openNav(type, category) {
             let flag = 0;
@@ -1665,7 +1714,8 @@ export default {
             }
             if (
                 this.fields.report_type === "btb_certificate" ||
-                this.fields.report_type === "Shipping_Guarantee_Submission"
+                this.fields.report_type === "Shipping_Guarantee_Submission" ||
+                this.fields.report_type === "main_ud_forwarding"
             ) {
                 this.fields.btb = this.btb_certificate_btb;
                 if (this.fields.btb.length == 0) {
@@ -1907,6 +1957,10 @@ export default {
             } else if (this.fields.report_type === "ldc") {
                 this.columnSection = false;
             } else if (this.fields.report_type === "btb_certificate") {
+                this.columnSection = false;
+            } else if (this.fields.report_type === "main_ud_forwarding") {
+                this.columnSection = false;
+            } else if (this.fields.report_type === "ud_amendment_certificate") {
                 this.columnSection = false;
             }
             else if (this.fields.report_type === "Shipping_Guarantee_Submission") {
@@ -2542,7 +2596,9 @@ export default {
             } else if (
                 this.fields.report_type === "dad_transaction" ||
                 this.fields.report_type === "btb_certificate" ||
-                this.fields.report_type === "Shipping_Guarantee_Submission"
+                this.fields.report_type === "Shipping_Guarantee_Submission" ||
+                this.fields.report_type === "main_ud_forwarding" ||
+                this.fields.report_type === "ud_amendment_certificate"
             ) {
                 type = "erp";
             }

@@ -357,7 +357,7 @@ class LaysheetController extends Controller
             $start_time = date('H:i:s',strtotime($request->start_time));
             $end_time   = date('H:i:s',strtotime($request->end_time));
 
-            $shrinkage_group = array_column($request->rolls, 'shrinkage_group');
+            $shrinkage_group = array_unique(array_column($request->rolls, 'shrinkage_group'));
 
             $currentShade = '';
             $totalLay = 0;
@@ -399,7 +399,7 @@ class LaysheetController extends Controller
             if($cutPlanMarkerStatement->lock_status == 1)
             {
                 $markerStatemtnData = [
-                    'shrinkage' => max($shrinkage_group),
+                    'shrinkage' => implode('+',$shrinkage_group),
                     'st_shade' => implode(',',collect($rolls)->pluck('shade')->unique()->all()),
                     'st_date' => $request->laysheet_date,
                     'st_cut_date' => $request->laysheet_date,
@@ -416,7 +416,7 @@ class LaysheetController extends Controller
                 ];
             }else{
                 $markerStatemtnData = [
-                    'shrinkage' => max($shrinkage_group),
+                    'shrinkage' => implode('+',$shrinkage_group),
                     'shades' => json_encode($shades),
                     'st_shade' => implode(',',collect($rolls)->pluck('shade')->unique()->all()),
                     'st_total_plies' => $request->total_lay,
@@ -772,6 +772,9 @@ class LaysheetController extends Controller
     public function show(int $id)
     {
         $laysheet = Laysheet::with(['cut_plan','cut_plan_marker','cut_plan_marker_statement','rolls'])->findOrFail($id);
+        $laysheet->total_fabric_qty = collect($laysheet->rolls)->groupBy('roll_no')->map(function($q){
+            return $q->first()->qty;
+        })->sum();
         return response()->json($laysheet);
     }
 
@@ -783,8 +786,7 @@ class LaysheetController extends Controller
             // dd($request->all());
 
             $end_time   = date('H:i:s',strtotime($request->end_time));
-            $shrinkage_group = array_column($request->rolls, 'shrinkage_group');
-
+            $shrinkage_group = array_unique(array_column($request->rolls, 'shrinkage_group'));
             $currentShade = '';
             $totalLay = 0;
             $shades = [];
@@ -826,7 +828,7 @@ class LaysheetController extends Controller
             if($cutPlanMarkerStatement->lock_status == 1)
             {
                 $markerStatemtnData = [
-                    'shrinkage' => max($shrinkage_group),
+                    'shrinkage' => implode('+',$shrinkage_group),
                     'st_shade' => implode(',',collect($rolls)->pluck('shade')->unique()->all()),
                     'st_date' => $request->laysheet_date,
                     'st_cut_date' => $request->laysheet_date,
@@ -843,7 +845,7 @@ class LaysheetController extends Controller
                 ];
             }else{
                 $markerStatemtnData = [
-                    'shrinkage' => max($shrinkage_group),
+                    'shrinkage' => implode('+',$shrinkage_group),
                     'shades' => json_encode($shades),
                     'st_shade' => implode(',',collect($rolls)->pluck('shade')->unique()->all()),
                     'st_total_plies' => $request->total_lay,

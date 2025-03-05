@@ -124,35 +124,35 @@
                                 </table>
                                 <br>
                                 <div class="row">
-                                    <div class="col-md-3">
+                                    <div class="col-md-3 col-sm-3">
                                         <div class="form-group has-float-label has-required">
                                             <v-select v-model="fields.part" multiple :options="parts" id="part"
                                                 placeholder="Search Part ..."></v-select>
                                             <label for="part">Part</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-1">
+                                    <div class="col-md-2 col-sm-2">
                                         <div class="form-group has-float-label has-required">
                                             <input type="number" v-model="fields.start" @input="searchRolls" class="form-control"
                                                 id="start_fly" />
                                             <label for="part">Start</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-1">
+                                    <div class="col-md-2 col-sm-2">
                                         <div class="form-group has-float-label has-required">
                                             <input type="number" v-model="fields.end" @input="searchRolls" class="form-control"
                                                 id="end_fly" />
                                             <label for="part">End</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-2 col-sm-2">
                                         <div class="form-group has-float-label">
                                             <v-select v-model="fields.shade" :options="shades" @input="searchRolls" id="shade"
                                                 placeholder="Search Shade ..."></v-select>
                                             <label for="shade">Shade</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-2 col-sm-2">
                                         <div class="form-group has-float-label">
                                             <!-- <button type="button" class="btn btn-sm btn-outline-success mr-2" @click="searchRoll()"><i class="fa fa-search"></i></button>
                                             <button type="button" class="btn btn-sm btn-outline-danger" @click="resetAll()"><i class="fa fa-undo"></i></button> -->

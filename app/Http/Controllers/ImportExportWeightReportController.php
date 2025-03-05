@@ -15,7 +15,7 @@ class ImportExportWeightReportController extends Controller
 
     public function index()
     {
-        if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Top Management'))
+        if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Top Management') || auth()->user()->hasRole('Cost & Budget') || auth()->user()->hasRole('Finance') || auth()->user()->hasRole('Commercial Admin'))
         {
             $units = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3])->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get()->toArray();
             array_unshift($units, (object) ["hr_unit_id" => -1, "hr_unit_name" => "All", "hr_unit_short_name" => "All"]);

@@ -742,9 +742,6 @@ export default {
                 $.notify("PI Not Found!", "error");
             } else {
 
-                console.log(this.directGateInData);
-                console.log( this.inputField.inputField);
-
                 if (this.inputField.pi) {
                     let self = this;
                     this.inputField.supplier_id =  this.inputField.pi[0].mr_supplier_sup_id;
@@ -767,10 +764,18 @@ export default {
                                 }
                                 self.$emit("tableReset", response.data.value);
                                 self.$emit("hideModal");
+                                this.directGateInData = [];
+                                self.btn_loader = false;
+                                $.notify(response.data.message, response.data.type);
+
+                            }else{
+                                self.btn_loader = false;
+                                $.notify(response.data.message);
                             }
                             this.directGateInData = [];
                             self.btn_loader = false;
                             $.notify(response.data.message, response.data.type);
+
                         });
                 } else {
                     this.btn_loader = false;

@@ -65,7 +65,7 @@ $segment5 = request()->segment(5);
                 <li class="@if($segment2 == 'raw-material' && $segment4 == 'create') active @endif"><a href="{{ url('production/raw-material/requisitions/create') }}"><i class="las la-folder-plus"></i>Requisition Create</a></li>
                 @endif
                 @if($user->can('Store Inventory Requisition List'))
-                <li class="@if($segment2 == 'requisition' && $segment3 == 'requisition-operation') active @endif"><a href="{{ url('store_inventory/requisition/requisition-operation') }}"><i class="las la-list-ul"></i> Requisition List</a></li>
+                <li class="@if($segment2 == 'requisition' && $segment3 == 'requisition-operation') active @endif"><a href="{{ url('production/raw-material/requisitions') }}"><i class="las la-list-ul"></i> Requisition List</a></li>
                 @endif
                 @if($user->canany(['Store Inventory Create Requisition', 'Manage Store Issue']))
                 <li class="@if($segment2 == 'requisition' && $segment3 == 'relaxation') active @endif"><a href="{{ url('store_inventory/requisition/relaxation') }}"><i class="las la-list-ol"></i> Relaxation</a></li>
@@ -109,6 +109,20 @@ $segment5 = request()->segment(5);
                         <i class="las la-file"></i>Style Parts
                     </a>
                 </li>
+                @endif
+            </ul>
+        </li>
+        @endif
+        @if(auth()->user()->canany(['Store Inventory Create FOC Requisition', 'Store Inventory FOC Requisition List']))
+        <li class="menu-level">
+            <a href="#prod-foc" class="iq-waves-effect collapsed" data-toggle="collapse"
+                aria-expanded="false"><i class="lab la-cuttlefish"></i><span>FOC</span><i class="las la-angle-right iq-arrow-right"></i></a>
+            <ul id="prod-foc" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @if($user->can('Store Inventory FOC Create Requisition'))
+                <li class="@if($segment2 == 'raw-material' && $segment4 == 'create') active @endif"><a href="{{ url('production/raw-material/foc-requisitions/create') }}"><i class="las la-folder-plus"></i>Requisition Create</a></li>
+                @endif
+                @if($user->can('Store Inventory FOC Requisition List'))
+                <li class="@if($segment2 == 'requisition' && $segment3 == 'requisition-operation') active @endif"><a href="{{ url('production/raw-material/foc-requisitions/list') }}"><i class="las la-list-ul"></i> Requisition List</a></li>
                 @endif
             </ul>
         </li>

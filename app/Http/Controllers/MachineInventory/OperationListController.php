@@ -29,7 +29,7 @@ class OperationListController extends Controller
     }
 
     public function list(Request $request)
-    { 
+    {
         $query = OperationList::select('id','operation_name','operation_type','created_by','updated_by','created_at','updated_at');
         return $this->commService->sortPaginate($query, $request);
     }
@@ -54,11 +54,11 @@ class OperationListController extends Controller
     {
          //
          $data['status'] = false;
-    
+
          $validator = Validator::make($request->all(), [
              "operation_name" => "required",
          ]);
- 
+
          if ($validator->fails()) {
              foreach ($validator->errors()->all() as $message) {
                  $data["message"][] = $message;
@@ -71,7 +71,7 @@ class OperationListController extends Controller
              $data["message"] = "This record already used!";
              return $data;
          }
- 
+
          DB::beginTransaction();
          try {
                  $operationLibrary = new OperationList();
@@ -79,13 +79,13 @@ class OperationListController extends Controller
                  $operationLibrary->operation_type = $request->operation_type;
                  $operationLibrary->created_by = auth()->user()->id;
                  $operationLibrary->save();
- 
+
              $data['status'] = true;
              $data['message'] = 'Data Saved Successfully';
- 
-           
+
+
              $data["value"] = $operationLibrary;
- 
+
              DB::commit();
          } catch (\Throwable $th) {
              DB::rollback();
@@ -128,11 +128,11 @@ class OperationListController extends Controller
          //
          $input = $request->all();
          $data['status'] = false;
- 
+
          $validator = Validator::make($request->all(), [
            "operation_name" => "required"
          ]);
- 
+
          if ($validator->fails()) {
              foreach ($validator->errors()->all() as $message) {
                  $data["message"][] = $message;
@@ -146,19 +146,19 @@ class OperationListController extends Controller
                  return $data;
              }
          }
- 
-       
+
+
          DB::beginTransaction();
          try {
- 
+
              $operationLibrary = OperationList::find($id);
              $operationLibrary->update(collect($request->all())->except(['id','index'])->merge([
                  'updated_by'=>auth()->user()->id
              ])->all());
- 
+
              $data['status'] = true;
              $data['message'] = 'Data Update Successfully';
-             
+
              $data["value"] = OperationList::findOrFail($id);
              DB::commit();
          } catch (\Throwable $th) {

@@ -63,11 +63,11 @@ class GateIn2InventoryController extends Controller
                     'value' => 2,
                 ],
                 [
-                    'label' => 'FOC Bulk',
+                    'label' => 'Replenishment',
                     'value' => 3,
                 ],
                 [
-                    'label' => 'FOC Sample',
+                    'label' => 'Sample',
                     'value' => 4,
                 ]
             ],
@@ -114,11 +114,11 @@ class GateIn2InventoryController extends Controller
                         'value' => 2,
                     ],
                     [
-                        'label' => 'FOC Bulk',
+                        'label' => 'Replenishment',
                         'value' => 3,
                     ],
                     [
-                        'label' => 'FOC Sample',
+                        'label' => 'Sample',
                         'value' => 4,
                     ]
                 ],
@@ -1823,7 +1823,7 @@ class GateIn2InventoryController extends Controller
                     // }
                     // if ($a->used == false) {
                     if (isset($data[$a->grp_key])) {
-                        $data[$a->grp_key]->inventory_qty = $a->qty;
+                        $data[$a->grp_key]->inventory_qty = $a->qty+$a->booking_qty;
                         $data[$a->grp_key]->stock_qty = $a->stock ?? 0;
                         $data[$a->grp_key]->leftover = $a->leftover ?? 0;
                         $data[$a->grp_key]->receive = $a->receive;

@@ -3,9 +3,10 @@
         <div class="panel panel-info border-panel">
             <div class="panel-body">
                 <div class="row">
-                    
+
                     <div class="col-sm-2 pr-0 pb-0">
                         <div class="form-group has-float-label has-required">
+                            <input type="hidden" class="form-control"  v-model="fields.req_type" readonly autocomplete="off" />
                             <v-select v-model="fields.unit_id" :options="unitList" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="unit"></v-select>
                             <label for="unit">Unit</label>
                         </div>
@@ -56,7 +57,7 @@
                             <small v-if="errors.order_qty" class="text-danger">{{ errors.order_qty[0] }}</small>
                         </div>
                     </div>
-                    
+
                 </div>
             </div>
         </div>
@@ -121,7 +122,7 @@
                                             <tr>
                                                 <!-- <td :rowspan="value.shrinkage_row">{{ value.description }}</td> -->
                                                 <td :rowspan="value.shrinkage_row">{{ value.art_name }}</td>
-                                                <td :rowspan="value.shrinkage_row" :class="value.order_qty > 0?'table-success':'table-warning'"> 
+                                                <td :rowspan="value.shrinkage_row" :class="value.order_qty > 0?'table-success':'table-warning'">
                                                     <input type="number" step="any" v-model="value.order_qty" class="form-control cursor-pointer">
                                                 </td>
                                                 <td :rowspan="value.shrinkage_row"> {{ value.receive_qty }}</td>
@@ -129,7 +130,7 @@
                                                 <td :rowspan="value.shrinkage_row" class="table-warning">
                                                     <input type="number" step="any" v-model="value.cutting_percentage" class="form-control cursor-pointer">
                                                 </td>
-                                                
+
                                                 <td :rowspan="value.shrinkage_row">{{ parseFloat(parseFloat(value.issued_qty)+parseFloat(value.issued_stock)).toFixed(2) }} {{ value.uom_name }}</td>
                                                 <td :rowspan="value.shrinkage_row">{{ value.qty }} {{ value.uom_name }}</td>
                                                 <td :rowspan="value.shrinkage_row">{{ value.stock }} {{ value.uom_name }}</td>
@@ -144,8 +145,8 @@
                                                         <!-- <input type="text" step="any" v-model="shrink_wid.width" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()"> -->
                                                         {{ shrink_wid.width }}
                                                     </td>
-                                                    
-                                                    <td> 
+
+                                                    <td>
                                                         <a @click="onClickRollDetails(value.description, shrink_wid, shrink_wid.available_qty, 'view', i, j, s)" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Roll" class="number fwb">{{ shrink_wid.available_qty }} ({{ shrink_wid.no_of_roll }})</a>
                                                     </td>
                                                     <td v-if="fields.requisition_type == 2">
@@ -177,7 +178,7 @@
                             </div>
                         </div>
                     </div>
-                    
+
                 </div>
                 <div class="panel panel-info border-panel">
                     <div class="panel-body">
@@ -190,7 +191,7 @@
                             </div>
                             <div class='col-sm-8'>
                                 <div class='row'>
-                                    
+
                                     <div class="col-sm-3 pr-0">
                                         <div class="form-group has-float-label has-required">
                                             <v-select v-model="fields.ref_order_id" :options="order_list" label="order_code" :reduce="(order) =>order.order_id" id="ref_order_id" @search="onOrderSearch" placeholder="Search order No. ...">
@@ -212,8 +213,8 @@
                                             <div class="info-box1 has-float-text">
                                                 <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total" class="number fwb">
                                                     {{ totalCalculate() }}
-                                                </a> 
-                                                <p>Total 
+                                                </a>
+                                                <p>Total
                                                     <span v-if="fields.requisition_type == 2"> Yds</span>
                                                     <span v-else>Roll</span>
                                                 </p>
@@ -231,7 +232,7 @@
                     </div>
                 </div>
             </div>
-            
+
         </div>
         <div v-else class="panel panel-info border-panel">
             <div class="panel-body">
@@ -254,7 +255,7 @@
                             <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Choose Item </h5>
                         </div>
                         <div class="col-4 p-0 text-center">
-                             
+
                         </div>
                         <div class="col-md-4 d-flex justify-content-end">
                             <!-- <div class="icon-input">
@@ -289,7 +290,7 @@
                                                     </div> -->
                                                </th>
                                                 <th class="vertical-align" style= " width:6% !important">Item Name</th>
-                                                
+
                                                 <th class="vertical-align" style= " width:6% !important">Article</th>
                                                 <th class="vertical-align" style= " width:6% !important">Consumption</th>
                                                 <th class="vertical-align" style= " width:6% !important">UOM </th>
@@ -306,7 +307,7 @@
                                                         </div>
                                                     </template>
                                                 </td>
-                                                
+
                                                 <td> {{ item.item_name }}</td>
                                                 <td> {{ item.art_name }}</td>
                                                 <td> {{ item.pi_consumption }}</td>
@@ -320,17 +321,17 @@
                                     </div>
                                 </div>
                             </div>
-                            
+
                         </div>
                       </div>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <div style="display: flex; justify-content: center;">
-                        
+
                     </div>
                     <div style="display: flex; justify-content: center;">
-                        
+
                     </div>
                   <div class="inner_buttons">
 
@@ -344,7 +345,7 @@
             </div>
           </div>
         </div>
-        
+
         <!-- roll details -->
         <div class="modal fade apps-modal apps-data-modal" id="sizeQtyModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
             <div class="modal-dialog modal-dialog-centered" role="document">
@@ -369,7 +370,7 @@
                                         </thead>
                                         <tbody>
                                             <tr v-for="roll in roll_info.shade_data">
-                                                
+
                                                 <td>{{ roll_info.shrinkage }}</td>
                                                 <td>{{ roll_info.width }}</td>
                                                 <td>{{ roll.shade_name }}</td>
@@ -452,9 +453,9 @@
                                         </tbody>
                                     </table>
                                 </template>
-                                
+
                             </div>
-                        </div> 
+                        </div>
                         <hr>
                         <div class="row">
                             <div class="col">
@@ -473,7 +474,7 @@
                             </div>
                             <div class="col pl-0">
                                 <div class="submit-invoice invoice-save-btn pull-right">
-                                    <button type="button" class="btn btn-outline-success" @click="okModal"> <i class="fa fa-check"></i> OK &nbsp; </button> 
+                                    <button type="button" class="btn btn-outline-success" @click="okModal"> <i class="fa fa-check"></i> OK &nbsp; </button>
                                 </div>
                             </div>
                         </div>
@@ -486,7 +487,7 @@
 <script>
     export default {
         name: "CuttingRequisitionCreate",
-        components: { 
+        components: {
             //
         },
         data() {
@@ -513,6 +514,7 @@
                 },
                 fields:{
                     unit_id:"",
+                    req_type:"",
                     order_id:"",
                     ref_order_id:"",
                     style_id:"",
@@ -548,12 +550,13 @@
             // this.fields.type = 1;
             this.fields.unit_id = this.attributes.unit_id;
             this.fields.buyer_id = this.attributes.buyer_id;
+            this.fields.req_type = this.attributes.req_type;
         },
         methods: {
             dataChange(type){
 
             },
-            
+
             onSearch(search, loading){
                 if(this.fields.unit_id != '' && search.length) {
                     loading(true);
@@ -637,8 +640,8 @@
                     // console.log(response.data)
                     if(response.data.type === 'success'){
                         this.itemList = response.data.value;
-                        // this.itemList = Array.isArray(response.data.value) 
-                        //   ? response.data.value 
+                        // this.itemList = Array.isArray(response.data.value)
+                        //   ? response.data.value
                         //   : JSON.parse(JSON.stringify(response.data.value));
                         this.fields.ref_order_id = this.fields.order_id;
                         if(loadType == 'auto'){
@@ -680,7 +683,7 @@
             },*/
             onChangeReq(value){
                 if(parseFloat(value.cutting_percentage) > 0 && parseFloat(value.order_qty) > 0){
-                    
+
                     value.required_qty = parseFloat(parseFloat((value.cutting_percentage/100)*value.order_qty)+parseFloat(value.order_qty)).toFixed(2);
                     if(value.required_qty < 0){
                         value.required_qty = 0;
@@ -689,7 +692,7 @@
                     value.required_qty = 0;
                 }
             },
-            
+
             onClickRollDetails(description, shrinkage_data, total_yds, category, itemkey, clrKey, shrinkageKey){
                 let checkedAll = false;
                 if(shrinkage_data.available_qty == shrinkage_data.qty){
@@ -771,7 +774,7 @@
                             total += parseInt(val.pcs);
                         }
                     });
-                    
+
                     this.selectedItems[item_key].values[clr_key].shrinkage_width[shrinkage_key].pcs = total;
                 }else{
                     $.each(this.roll_info.data, function(index, val){
@@ -780,7 +783,7 @@
                             total += parseFloat(val.remaining_qty);
                         }
                     });
-                    
+
                     this.selectedItems[item_key].values[clr_key].shrinkage_width[shrinkage_key].qty = total;
                     if(this.selectedItems[item_key].values[clr_key].shrinkage_width[shrinkage_key].no_of_roll == count){
                         this.selectedItems[item_key].values[clr_key].shrinkage_width[shrinkage_key].check = true;
@@ -789,7 +792,7 @@
                         this.roll_info.checked = false;
                         this.selectedItems[item_key].values[clr_key].shrinkage_width[shrinkage_key].check = false;
                     }
-                    
+
                 }
                 // this.roll_info.total_yds = total;
             },
@@ -807,7 +810,7 @@
                                     qty = 1;
                                     if(parseInt(item.cutting_percentage) == 0){
                                         msg = 'Cutting percentage can not be null!';
-                                        count++; 
+                                        count++;
                                         return ;
                                     }
                                 }
@@ -815,7 +818,7 @@
                                     pcs = 1;
                                     if(parseInt(item.cutting_percentage) == 0){
                                         msg = 'Cutting percentage can not be null!';
-                                        count++; 
+                                        count++;
                                         return ;
                                     }
                                 }
@@ -827,16 +830,16 @@
                     if(this.fields.requisition_type == 4 || this.fields.requisition_type == 3){
                         if(pcs == 0){
                             msg = 'Requisition Roll can not be null!';
-                            count++; 
+                            count++;
                         }
                     }else{
                         if(qty == 0){
                             msg = 'Requisition item can not be null!';
-                            count++; 
-                        } 
+                            count++;
+                        }
                     }
-                    
-                    
+
+
                     if(count === 0)
                     {
                         $('.app-loader').show();
@@ -861,11 +864,11 @@
                     $.notify("Please select item!", "error");
                 }
             },
-            
+
             onClickShadData(data){
                 this.shade_roll = data;
                 this.shade_flag = true;
-                
+
             },
 
             totalCalculate() {
@@ -886,8 +889,8 @@
                 });
 
                 // Return totalYds or totalPcs based on requisition type
-                return this.fields.requisition_type == 2 
-                ? totalYds.toFixed(2) 
+                return this.fields.requisition_type == 2
+                ? totalYds.toFixed(2)
                 : totalPcs;
             }
 

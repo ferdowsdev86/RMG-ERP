@@ -9,13 +9,14 @@ use App\Models\Production\DailyProduction;
 use App\Models\StoreInventory\StInventory;
 use App\Models\StoreInventory\StIssueRoll;
 use App\Models\ProductionTracking\Laysheet;
+use App\Models\ProductionTracking\BundlePart;
 use App\Models\ProductionTracking\LaysheetRoll;
 use App\Models\ProductionTracking\CutPlanMarker;
 use App\Models\ProductionTracking\CutPlanMaster;
 use App\Models\ProductionTracking\CutPlanPoSize;
+use App\Models\ProductionTracking\BundleCutMaster;
 use App\Models\ProductionTracking\CutPlanMarkerStatement;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use App\Models\ProductionTracking\BundleCutMaster;
 use App\Models\ProductionTracking\CutPlanMarkerStatementSize;
 use App\Models\ProductionTracking\Sewing\DailyProductionSize;
 
@@ -996,19 +997,13 @@ class LaysheetController extends Controller
 
     public function partReplacement(int $id)
     {
-        $laysheet = Laysheet::findOrFail($id);
-        $parts =  DB::table('mbm_production.bundle_cut_slips as sp')
-        ->join('mbm_production.bundle_cut_master as bcm','sp.bcm_id','bcm.id')
-        ->where('bcm.st_marker_id',$laysheet->cpms_id)
-        ->orderBy('sp.id','asc')
-        ->pluck('sp.part')
-        ->unique()
-        ->toArray();
-
+        $laysheet = Laysheet::with('cut_plan')->findOrFail($id);
+        $parts = BundlePart::where([['stl_id',$laysheet->cut_plan->stl_id],['panel_replacement',1]])->pluck('name')->toArray();
+        $total_panel = $laysheet->total_fabric_cutting_qty * count($parts);
         $jsonResponse   = $this->panelReplacementSheet($id);
         $panelSheet  = $jsonResponse->getData(true);
         $shades = collect($panelSheet['roll_size'])->pluck('shade')->unique()->values()->all();
-        return response()->json(compact('parts','panelSheet','shades'));
+        return response()->json(compact('parts','panelSheet','shades','total_panel'));
     }
 
     public function updatePartReplacementData(Request $request)

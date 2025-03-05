@@ -219,7 +219,7 @@ class FocTrackingController extends Controller
             $data['foc_type'] = [
                 '0'=>[
                     'id' => 1,
-                    'name' => 'Bulk'
+                    'name' => 'Replenishment'
                 ],
                 '1'=>[
                     'id' => 2,
@@ -301,6 +301,12 @@ class FocTrackingController extends Controller
             $total_pi_value = 0;
             // }
 
+            if($request->foc_type == 1){
+                $order_type = 10;
+            } else {
+                $order_type = 2;
+            }
+
             $foc_no = $this->autoCode();
             $foc_id = DB::table('mr_foc')->insertGetId([
                 'foc_no' => $foc_no,
@@ -356,6 +362,7 @@ class FocTrackingController extends Controller
                     'mr_style_stl_id' => $style->stl_id ?? null,
                     'created_by' => auth()->user()->id,
                     'mr_foc_id' => $foc_id,
+                    'order_type' => $order_type,
                 ]);
                 DB::table('mr_order_bom_other_costing')->insert([
                     'mr_style_stl_id' => $style->stl_id,

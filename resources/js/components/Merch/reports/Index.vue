@@ -691,7 +691,7 @@
                                     <label for="month">Month</label>
                                 </div>
                                 <!-- {{ 'pi_details' }} -->
-                               
+
                                 <div v-else-if="fields.date_type === 'range'">
                                     <div v-if="fields.report_type === 'shipment_schedule' ||  fields.report_type === 'cutting_to_ship' || fields.report_type === 'order_consumption_monitoring'">
                                         <div class="form-inline mb-3">

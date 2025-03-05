@@ -641,7 +641,7 @@ export default {
             if (type === 'print') {
                 this.printFunction(_url)
             } else {
-                http.get(_url) // download the file
+                http.get(this.dataUrl, { params: Object.assign(this.options.request, this.options.filter, { export: type }, { range: this.daterance }) }) // download the file
                     // .then(r => {
                     //     console.log(r)
                     //     if (r.data && r.data.download) {

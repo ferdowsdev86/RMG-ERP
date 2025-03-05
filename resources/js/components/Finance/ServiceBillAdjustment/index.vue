@@ -181,7 +181,7 @@
                                                         </template>
                                                         <template v-else-if="column.key === 'department'">
                                                             <!-- {{ row.subject.department.hr_department_name }}<br> -->
-                                                            {{ row.subject.costcenter.name }}
+                                                            {{ row.subject.costcenter?.name }}
                                                         </template>
                                                         <template v-else-if="column.key === 'bill_type'">
                                                             {{ row.subject.bill.bill_type+ (row.subject.tr_bill_type !== null ? ' ('+row.subject.tr_bill_type?.name+')' : '') }}
@@ -193,7 +193,7 @@
                                                             {{ row.subject.currency_data.currency_symbol+' '+new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.subject.amount) }}
                                                         </template>
                                                         <template v-else-if="column.key === 'sent_by'">
-                                                            <span v-html="`${row.subject.author.name}<br>(${row.subject.author.associate_id})`"></span>
+                                                            <span v-html="`${row.subject.author?.name}<br>(${row.subject.author?.associate_id})`"></span>
                                                         </template>
                                                         <template v-else-if="column.key === 'supplier'">
                                                             <template v-if="parseInt(row.subject.supplier_id) > 0">

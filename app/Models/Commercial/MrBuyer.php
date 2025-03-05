@@ -26,4 +26,9 @@ class MrBuyer extends Model
     {
         $this->nameColumn = $nameColumn;
     }
+
+    public function country()
+    {
+        return $this->belongsTo(Country::class, 'cnt_id', 'cnt_id');
+    }
 }

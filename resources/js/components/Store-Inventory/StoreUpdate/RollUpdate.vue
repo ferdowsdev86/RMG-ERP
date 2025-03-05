@@ -431,7 +431,7 @@
                                             <label for="order_name">Order </label>
                                         </div>
                                     </div>
-                                    <div class="col-sm-3 pr-0">
+                                    <div class="col-sm-2 pr-0">
                                         <div class="form-group has-float-label">
                                             <v-select v-model="fields.clr_id" :options="order_clr_list" label="clr_name" :reduce="(clr) =>clr.clr_id" id="filter-clr-id" placeholder="Select Color ..." append-to-body>
                                                 <template slot="no-options">
@@ -441,7 +441,7 @@
                                             <label for="filter-clr-id">PO Color </label>
                                         </div>
                                     </div>
-                                    <div class="col-sm-3 pr-0">
+                                    <div class="col-sm-2 pr-0">
                                         <div class="form-group has-float-label">
                                             <v-select v-model="fields.stl_clr_id" :options="style_clr_list" label="clr_name" :reduce="(clr) =>clr.clr_id" id="filter-stl-clr-id" placeholder="Select style Color ..." append-to-body>
                                                 <template slot="no-options">
@@ -457,7 +457,7 @@
                                             <label for="group_name"> Group</label>
                                         </div>
                                     </div>
-                                    <!-- <div class="col-sm-2 pr-0">
+                                    <div class="col-sm-1 pr-0">
                                         <div class="form-group has-float-label mb-0">
                                             <input type="text" class="form-control" id="shrinkage_name" placeholder="Shrinkage" v-model="fields.shrinkage_group" autocomplete="off">
                                             <label for="shrinkage_name"> Shrinkage</label>
@@ -468,7 +468,7 @@
                                             <input type="text" class="form-control" id="shade_name" placeholder="Shade" v-model="fields.shade" autocomplete="off">
                                             <label for="shade_name"> Shade</label>
                                         </div>
-                                    </div> -->
+                                    </div>
                                     <div class="col-sm-2">
                                         <div class="form-group has-float-label mb-0">
                                             <input type="text" class="form-control" id="remarks_name" placeholder="Remarks" v-model="fields.remarks">

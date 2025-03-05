@@ -181,7 +181,7 @@
                                                         </template>
                                                         <template v-else-if="column.key === 'department'">
                                                             <!-- {{ row.subject.department.hr_department_name }}<br> -->
-                                                            {{ row.subject.costcenter?.name }}
+                                                            {{ row.subject.costcenter ? row.subject.costcenter.name : row.subject.department.hr_department_name }}
                                                         </template>
                                                         <template v-else-if="column.key === 'bill_type'">
                                                             {{ row.subject.bill.bill_type+ (row.subject.tr_bill_type !== null ? ' ('+row.subject.tr_bill_type?.name+')' : '') }}

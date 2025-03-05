@@ -302,7 +302,7 @@
                                         <br/>
                                         <br/>
                                         <p style="font-weight: 600; font-size: 12px;">
-                                            FOR {{ data.unit.hr_unit_name }}
+                                            FOR {{ data.sales_contract[0].bank_name }}
                                         </p>
 
                                         <br/>

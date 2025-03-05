@@ -611,6 +611,7 @@
                                                         <th>SL</th>
                                                         <th>Roll No</th>
                                                         <th>Shade</th>
+                                                        <th>Shrinkage</th>
                                                         <th>Yard Qty</th>
                                                         <th style="width: 175px;">No. Of Lay</th>
                                                         <th>Total Lay</th>
@@ -635,6 +636,7 @@
                                                             <td class="text-center">{{ i+1 }}</td>
                                                             <td class="text-center">{{ roll.roll_no }}</td>
                                                             <td class="text-center">{{ roll.shade }}</td>
+                                                            <td class="text-center">{{ roll.shrinkage_group }}</td>
                                                             <td class="text-center">{{ roll.qty }}</td>
                                                             <td class="text-center">
                                                                 <div class="d-flex">

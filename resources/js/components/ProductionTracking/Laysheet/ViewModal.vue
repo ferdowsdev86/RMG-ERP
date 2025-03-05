@@ -40,18 +40,25 @@
                         <div class="modal-body row" style="padding: 10px 0 0 0;">
                             <div class="col-md-12 heading-table py-0">
                                 <table class="table table-borderless table-sm mb-0 table-heading" style="width:100%;">
+                                    <tr>
+                                        <td width="20%"></td>
+                                        <td style="text-align: center;width:60%;">
+                                            <b style="text-transform: uppercase;font-size: 16px;">
+                                                {{ item.hr_unit_name }}<br>
+                                                Laysheet Information Report
+                                            </b><br>
+                                            <b style="border: 2px solid black;padding: 0px 15px; border-radius: 5px;">{{ parseInt(item.shade_type) === 1 ? 'TWILL' : 'COT' }}</b>
+                                        </td>
+                                        <td width="20%" class="text-right">
+                                            <div style="position: relative;width: 100%;height: 80px;">
+                                                <img :src="logo_src+item.hr_unit_logo" style="width: 90px;position: absolute;top: 0px;right: 10px;">
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                                <table class="table table-borderless table-sm mb-0 table-heading" style="width:100%;">
                                     <tbody>
-                                        <tr>
-                                            <td colspan="2"></td>
-                                            <td style="text-align: center;" colspan="4">
-                                                <b style="text-transform: uppercase;font-size: 16px;">
-                                                    {{ item.hr_unit_name }}<br>
-                                                    Laysheet Information Report
-                                                </b><br>
-                                                <b style="border: 2px solid black;padding: 0px 15px; border-radius: 5px;">{{ parseInt(item.shade_type) === 1 ? 'TWILL' : 'COT' }}</b>
-                                            </td>
-                                            <td colspan="2" class="text-right"><img :src="logo_src+item.hr_unit_logo" style="width: 80px;"></td>
-                                        </tr>
+
                                         <tr><td colspan="8" style="height: 15px;"></td></tr>
                                         <tr>
                                             <td><b>BUYER</b></td>
@@ -202,6 +209,7 @@
                                             <th>SL</th>
                                             <th>Roll No</th>
                                             <th>Shade</th>
+                                            <th>Shrinkage</th>
                                             <th>Yard Qty</th>
                                             <th>No. Of Lay</th>
                                             <th>Total Lay</th>
@@ -216,6 +224,7 @@
                                             <td style="text-align: center;">{{ ++i }}</td>
                                             <td style="text-align: center;">{{ roll.roll_no }}</td>
                                             <td style="text-align: center;">{{ roll.shade }}</td>
+                                            <td style="text-align: center;">{{ roll.shrinkage_group }}</td>
                                             <td style="text-align: center;">{{ roll.qty }}</td>
                                             <td style="text-align: center;">{{ roll.lay }}</td>
                                             <td style="text-align: center;">{{ roll.total_lay }}</td>
@@ -225,7 +234,7 @@
                                             <td style="text-align: center;">{{ roll.remarks }}</td>
                                         </tr>
                                         <tr>
-                                            <td class="text-right" colspan="3"><b>TOTAL</b></td>
+                                            <td class="text-right" colspan="4"><b>TOTAL</b></td>
                                             <td class="text-center"><b>{{ item.total_fabric_qty }}</b></td>
                                             <td class="text-center"><b>{{ item.total_lay }}</b></td>
                                             <td class="text-center"><b></b></td>

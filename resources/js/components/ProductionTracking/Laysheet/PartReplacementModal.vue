@@ -163,13 +163,12 @@
                                     style="width: 100%;">
                                     <thead>
                                         <tr>
-                                            <th colspan="10" style="text-align: center;"><b>Size</b></th>
+                                            <th colspan="11" style="text-align: center;"><b>Size</b></th>
                                             <th colspan="2" v-for="(size,i) in sizes" :key="i"
                                                 style="text-align: center;"><b>{{ size }}</b></th>
                                         </tr>
                                         <tr>
-                                            <th style="text-align: center;text-transform: uppercase;"><b>Roll No</b>
-                                            </th>
+                                            <th style="text-align: center;text-transform: uppercase;"><b>Roll No</b></th>
                                             <th style="text-align: center;text-transform: uppercase;"><b>Shade</b></th>
                                             <th style="text-align: center;text-transform: uppercase;"><b>Shrinkage</b></th>
                                             <th style="text-align: center;text-transform: uppercase;"><b>Used Qty</b></th>
@@ -177,6 +176,7 @@
                                             <th style="text-align: center;text-transform: uppercase;"><b>No Of Lay</b></th>
                                             <th style="text-align: center;text-transform: uppercase;"><b>Total Panel</b> </th>
                                             <th style="text-align: center;text-transform: uppercase;"><b>Defect Panel</b> </th>
+                                            <th style="text-align: center;text-transform: uppercase;"><b>Defect Percentage</b> </th>
                                             <th style="text-align: center;text-transform: uppercase;"><b>New Roll</b></th>
                                             <th style="text-align: center;text-transform: uppercase;width:85px;"><b>Replaced Qty</b></th>
 
@@ -199,12 +199,12 @@
                                                 <td style="text-align: center;">{{ roll.used_qty }}</td>
                                                 <td style="text-align: center;">{{ roll.stock_qty }}</td>
                                                 <td style="text-align: center;">{{ roll.lay }}</td>
-                                                <td style="text-align: center;">{{ item.total_fabric_cutting_qty * 4 }}</td>
+                                                <td style="text-align: center;">{{ total_panel }}</td>
                                                 <td style="text-align: center;">
                                                     <input type="number" v-model="roll.defect_panel"
-                                                         class="form-control text-center"
-                                                        style="width: 85px;" />
+                                                         class="form-control text-center" />
                                                 </td>
+                                                <td style="text-align: center;">{{ parseFloat(total_panel) > 0 ? ((parseFloat(roll.defect_panel)/parseFloat(total_panel))*100).toFixed(2) : 0 }}%</td>
                                                 <td style="text-align: center;white-space: nowrap;">
                                                     <span v-if="!roll.extra_roll_no" @click="showRollModal(roll,i)"><i
                                                             class="fa fa-plus-square text-primary"></i> Use New Roll</span>
@@ -343,7 +343,8 @@ export default {
                 shade:null,
                 shrinkage_group:null
             },
-            roll_index:null
+            roll_index:null,
+            total_panel:0
         }
     },
     created(){
@@ -470,6 +471,7 @@ export default {
                     this.shades = res.data.shades;
                     this.sizes = res.data.panelSheet.sizes;
                     this.roll_size = res.data.panelSheet.roll_size;
+                    this.total_panel = res.data.total_panel;
                     this.loading = false;
                 })
                 .catch(err => console.log(err));
@@ -495,6 +497,22 @@ export default {
             {
                 error++;
                 $.notify("Please enter end fly",'error');
+            }
+
+            if(this.fields.rolls.length > 0)
+            {
+                this.fields.rolls.forEach(roll => {
+                    if(!roll.defect_panel)
+                    {
+                        error++;
+                        $.notify("Defect panel is required",'error');
+                    }
+                    if(!roll.replaced_qty)
+                    {
+                        error++;
+                        $.notify("Replaced qty is required",'error');
+                    }
+                });
             }
 
             if(error === 0)

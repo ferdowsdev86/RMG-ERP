@@ -82,9 +82,9 @@
                                             </ul>
                                         </div>
                                         <div class="col-md-5" style="display: flex;justify-content: space-around;">
-                                            <span class="text-primary"><b>Total Challan:{{  challanTotalQty }} (Pcs)</b></span>
+                                            <!-- <span class="text-primary"><b>Total Challan:{{  challanTotalQty }} (Pcs)</b></span>
                                             <span class="text-success"><b>Total Invoice:{{  invoiceTotalQty }} (Pcs)</b></span>
-                                            <span class="text-danger"><b>Total Discripancy:{{  Math.abs(parseFloat(challanTotalQty) - parseFloat(invoiceTotalQty)) }} (Pcs)</b></span>
+                                            <span class="text-danger"><b>Total Discripancy:{{  Math.abs(parseFloat(challanTotalQty) - parseFloat(invoiceTotalQty)) }} (Pcs)</b></span> -->
                                         </div>
                                         <div class="col-md-12 pt-0">
                                             <div class="tabbable">
@@ -104,7 +104,8 @@
                                                                     <thead>
                                                                         <tr class="sticky-head bg-primary">
                                                                             <th>SL</th>
-                                                                            <th>Unit</th>
+                                                                            <th>Contract Unit</th>
+                                                                            <th>Production Unit</th>
                                                                             <th>Buyer</th>
                                                                             <th>Style</th>
                                                                             <th>Order Code</th>
@@ -113,20 +114,103 @@
                                                                             <th>Color</th>
                                                                             <th>Po Ex-Fty</th>
                                                                             <th>Po Qty</th>
-                                                                            <th v-if="['challan','discripancy'].includes(item)">Challan No</th>
-                                                                            <th v-if="['challan','discripancy'].includes(item)">Challan Date</th>
-                                                                            <th v-if="['challan','discripancy'].includes(item)">Challan Qty</th>
-                                                                            <th v-if="['invoice','discripancy'].includes(item)">Invoice No.</th>
-                                                                            <th v-if="['invoice','discripancy'].includes(item)">Invoice Ex-Fty</th>
-                                                                            <th v-if="['invoice','discripancy'].includes(item)">Invoice Qty</th>
+                                                                            <template v-if="item === 'challan' || item === 'discripancy'">
+                                                                                <th>Challan No</th>
+                                                                                <th>Challan Date</th>
+                                                                                <th>Challan Qty</th>
+                                                                                <th>Invoice No.</th>
+                                                                                <th>Invoice Ex-Fty</th>
+                                                                                <th>Invoice Qty</th>
+                                                                                <th>HUB</th>
+                                                                            </template>
+                                                                            <template v-else>
+                                                                                <th>Invoice No.</th>
+                                                                                <th>Invoice Ex-Fty</th>
+                                                                                <th>Invoice Qty</th>
+                                                                                <th>Challan No</th>
+                                                                                <th>Challan Date</th>
+                                                                                <th>Challan Qty</th>
+                                                                                <th>HUB Invoice No</th>
+                                                                                <th>HUB</th>
+                                                                            </template>
+
                                                                         </tr>
                                                                     </thead>
                                                                     <tbody>
                                                                         <template v-if="['invoice','challan'].includes(item)">
+                                                                            <tr v-if="item === 'challan'">
+                                                                                <td colspan="4"></td>
+                                                                                <td>
+                                                                                    <input type="text" class="form-control" v-model="challan_search.stl_no">
+                                                                                </td>
+                                                                                <td>
+                                                                                    <input type="text" class="form-control" v-model="challan_search.order_code">
+                                                                                </td>
+                                                                                <td>
+                                                                                    <input type="text" class="form-control" v-model="challan_search.po_no">
+                                                                                </td>
+                                                                                <td>
+                                                                                    <input type="text" class="form-control" v-model="challan_search.cnt_name">
+                                                                                </td>
+                                                                                <td>
+                                                                                    <input type="text" class="form-control" v-model="challan_search.clr_name">
+                                                                                </td>
+                                                                                <td colspan="2"></td>
+                                                                                <td>
+                                                                                    <input type="text" class="form-control" v-model="challan_search.challan_no">
+                                                                                </td>
+                                                                                <td colspan="2"></td>
+                                                                                <td>
+                                                                                    <input type="text" class="form-control" v-model="challan_search.invoice_no">
+                                                                                </td>
+                                                                                <td colspan="2"></td>
+                                                                                <td>
+                                                                                    <v-select v-model="challan_search.is_hub"
+                                                                                        :options="Object.values(hub)" label="key" :reduce="(acc) => acc.value" style="width: 100px;"
+                                                                                        placeholder="Select Please...">
+                                                                                </v-select>
+                                                                                </td>
+                                                                            </tr>
+                                                                            <tr v-if="item === 'invoice'">
+                                                                                <td colspan="4"></td>
+                                                                                <td>
+                                                                                    <input type="text" class="form-control" v-model="invoice_search.stl_no">
+                                                                                </td>
+                                                                                <td>
+                                                                                    <input type="text" class="form-control" v-model="invoice_search.order_code">
+                                                                                </td>
+                                                                                <td>
+                                                                                    <input type="text" class="form-control" v-model="invoice_search.po_no">
+                                                                                </td>
+                                                                                <td>
+                                                                                    <input type="text" class="form-control" v-model="invoice_search.cnt_name">
+                                                                                </td>
+                                                                                <td>
+                                                                                    <input type="text" class="form-control" v-model="invoice_search.clr_name">
+                                                                                </td>
+                                                                                <td colspan="2"></td>
+                                                                                <td>
+                                                                                    <input type="text" class="form-control" v-model="invoice_search.invoice_no">
+                                                                                </td>
+                                                                                <td colspan="2"></td>
+                                                                                <td>
+                                                                                    <input type="text" class="form-control" v-model="invoice_search.challan_no">
+                                                                                </td>
+                                                                                <td colspan="2"></td>
+                                                                                <td></td>
+                                                                                <td>
+                                                                                    <v-select v-model="invoice_search.invoice_hub"
+                                                                                        :options="Object.values(hub)" label="key" :reduce="(acc) => acc.value" style="width: 100px;"
+                                                                                        placeholder="Select Please...">
+                                                                                    </v-select>
+                                                                                </td>
+
+                                                                            </tr>
                                                                             <template v-for="(chunk,i) in (item === 'challan' ? challanRecords : invoiceRecords)">
                                                                                 <tr v-for="(po,j) in chunk" :key="i+'_'+j">
                                                                                     <td style="text-align: center;">{{ parseInt((i*200))+parseInt(j+1) }}</td>
-                                                                                    <td style="text-align: center;">{{ item === 'challan' ? units.find(u => parseInt(u.hr_unit_id) === parseInt(po.challan_unit_id))?.hr_unit_short_name : units.find(u => parseInt(u.hr_unit_id) === parseInt(po.invoice_unit_id))?.hr_unit_short_name }}</td>
+                                                                                    <td style="text-align: center;">{{  po.order_unit_id ? units.find(u => parseInt(u.hr_unit_id) === parseInt(po.order_unit_id))?.hr_unit_short_name : null }}</td>
+                                                                                    <td style="text-align: center;">{{  po.prod_unit_id ? units.find(u => parseInt(u.hr_unit_id) === parseInt(po.prod_unit_id))?.hr_unit_short_name : null }}</td>
                                                                                     <td style="text-align: center;white-space: nowrap;">{{ buyers[po.mr_buyer_b_id] }}</td>
                                                                                     <td style="text-align: left;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;" :title="po.stl_no">{{ po.stl_no }}</td>
                                                                                     <td style="text-align: center;white-space: nowrap;">{{ po.order_code }}</td>
@@ -135,24 +219,62 @@
                                                                                     <td style="text-align: left;white-space: nowrap;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;" :title="po.clr_name">{{ po.clr_name }}</td>
                                                                                     <td style="text-align: center;white-space: nowrap;">{{ dateFormat(po.po_ex_fty) }}</td>
                                                                                     <td style="text-align: center;">{{ po.po_qty }}</td>
-                                                                                    <td style="text-align: center;white-space: nowrap;">{{ item === 'challan' ? po.challan_no : po.invoice_no }}</td>
-                                                                                    <td style="text-align: center;white-space: nowrap;">{{ item === 'challan' ? dateFormat(po.challan_date) : dateFormat(po.ex_factory_date) }}</td>
-                                                                                    <td style="text-align: center;">{{ item === 'challan' ? po.shipped_qty : po.inv_qty }}</td>
+                                                                                    <template v-if="item === 'challan'">
+                                                                                        <td style="text-align: center;white-space: nowrap;">{{  po.challan_no }}</td>
+                                                                                        <td style="text-align: center;white-space: nowrap;">{{  dateFormat(po.challan_date) }}</td>
+                                                                                        <td style="text-align: center;">{{  po.shipped_qty }}</td>
+                                                                                        <td style="text-align: center;white-space: nowrap;">{{   po.invoice_no }}</td>
+                                                                                        <td style="text-align: center;white-space: nowrap;">{{  dateFormat(po.ex_factory_date) }}</td>
+                                                                                        <td style="text-align: center;">{{  po.inv_qty }}</td>
+                                                                                        <td style="text-align: center;">
+                                                                                            <span class="badge badge-success" v-if="parseInt(po.is_hub) === 1">Yes</span>
+                                                                                            <span class="badge badge-danger" v-else>No</span>
+                                                                                        </td>
+
+                                                                                    </template>
+                                                                                    <template v-else>
+                                                                                        <td style="text-align: center;white-space: nowrap;">{{ po.invoice_no }}</td>
+                                                                                        <td style="text-align: center;white-space: nowrap;">{{ dateFormat(po.ex_factory_date) }}</td>
+                                                                                        <td style="text-align: center;">{{  po.inv_qty }}</td>
+                                                                                        <td style="text-align: center;white-space: nowrap;">{{ po.challan_no }}</td>
+                                                                                        <td style="text-align: center;white-space: nowrap;">{{ dateFormat(po.challan_date) }}</td>
+                                                                                        <td style="text-align: center;">{{  po.shipped_qty }}</td>
+                                                                                        <td style="text-align: center;white-space: nowrap;">{{ po.hub_invoice_no }}</td>
+                                                                                        <td style="text-align: center;">
+                                                                                            <span class="badge badge-success" v-if="parseInt(po.invoice_hub) === 1">Yes</span>
+                                                                                            <span class="badge badge-danger" v-else>No</span>
+                                                                                        </td>
+
+                                                                                    </template>
                                                                                 </tr>
                                                                             </template>
 
                                                                             <tr class="sticky-footer bg-primary">
-                                                                                <td colspan="12" class="text-right"><strong>Total</strong></td>
-                                                                                <td style="text-align: center;"><strong>{{ numberFormat(item === 'challan' ? challanTotalQty : invoiceTotalQty) }}</strong></td>
+                                                                                <td colspan="13" class="text-right"><strong>Total</strong></td>
+                                                                                <template v-if="item === 'challan'">
+                                                                                    <td style="text-align: center;"><strong>{{ challanTotalQty }}</strong></td>
+                                                                                    <td colspan="2"></td>
+                                                                                    <td style="text-align: center;"><strong>{{ challanInvTotalQty }}</strong></td>
+                                                                                </template>
+                                                                                <template v-else-if="item === 'invoice'">
+                                                                                    <td style="text-align: center;"><strong>{{ invoiceTotalQty }}</strong></td>
+                                                                                    <td colspan="2"></td>
+                                                                                    <td style="text-align: center;"><strong>{{ invoiceChallnTotalQty }}</strong></td>
+                                                                                </template>
+
+                                                                                <td></td>
+                                                                                <td v-if="item === 'invoice'"></td>
                                                                             </tr>
                                                                         </template>
                                                                         <template v-else>
                                                                             <template v-for="(discripancy,i) in report_data.discripancy_po">
                                                                                 <template v-if="report_data.discripancy_po[i].length > 0">
-                                                                                    <tr :key="i"><td colspan="17" style="text-align: left;text-transform: capitalize;font-weight: bold;" :style="`background:${report_data.discripancy_po[i][0].bg}`">{{ stringUnderscoreReplace(i) }}</td></tr>
+                                                                                    <tr :key="i"><td colspan="18" style="text-align: left;text-transform: capitalize;font-weight: bold;" :style="`background:${report_data.discripancy_po[i][0].bg}`">{{ stringUnderscoreReplace(i) }}</td></tr>
                                                                                     <tr v-for="(po,j) in report_data.discripancy_po[i]" :key="i+'_'+j">
                                                                                         <td>{{ j+1 }}</td>
-                                                                                        <td style="text-align: center;">{{ po.challan_unit_id ? units.find(u => parseInt(u.hr_unit_id) === parseInt(po.challan_unit_id))?.hr_unit_short_name : (po.invoice_unit_id ? units.find(u => parseInt(u.hr_unit_id) === parseInt(po.invoice_unit_id))?.hr_unit_short_name : null) }}</td>
+                                                                                        <td style="text-align: center;">{{  po.order_unit_id ? units.find(u => parseInt(u.hr_unit_id) === parseInt(po.order_unit_id))?.hr_unit_short_name : null }}</td>
+                                                                                        <td style="text-align: center;">{{  po.prod_unit_id ? units.find(u => parseInt(u.hr_unit_id) === parseInt(po.prod_unit_id))?.hr_unit_short_name : null }}</td>
+                                                                                        <!-- <td style="text-align: center;">{{ po.challan_unit_id ? units.find(u => parseInt(u.hr_unit_id) === parseInt(po.challan_unit_id))?.hr_unit_short_name : (po.invoice_unit_id ? units.find(u => parseInt(u.hr_unit_id) === parseInt(po.invoice_unit_id))?.hr_unit_short_name : null) }}</td> -->
                                                                                         <td style="text-align: center;white-space: nowrap;">{{ buyers[po.mr_buyer_b_id] }}</td>
                                                                                         <td style="text-align: left;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;" :title="po.stl_no">{{ po.stl_no }}</td>
                                                                                         <td style="text-align: center;white-space: nowrap;">{{ po.order_code }}</td>
@@ -167,6 +289,10 @@
                                                                                         <td style="text-align: center;white-space: nowrap;">{{   po.invoice_no }}</td>
                                                                                         <td style="text-align: center;white-space: nowrap;">{{  dateFormat(po.ex_factory_date) }}</td>
                                                                                         <td style="text-align: center;">{{  po.inv_qty }}</td>
+                                                                                        <td style="text-align: center;">
+                                                                                            <span class="badge badge-success" v-if="parseInt(po.is_hub) === 1">Yes</span>
+                                                                                            <span class="badge badge-danger" v-else>No</span>
+                                                                                        </td>
                                                                                     </tr>
                                                                                 </template>
 
@@ -195,6 +321,7 @@
 </template>
 
 <script>
+import { template } from 'lodash';
 import moment from 'moment';
 export default {
     name: 'ExportChallanInvoiceTrackingReport',
@@ -209,6 +336,27 @@ export default {
             },
             activeTab: 'challan',
             tabs: ['challan', 'invoice','discripancy'],
+            hub:[{key:'Yes',value:1},{key:'No',value:2}],
+            challan_search:{
+                po_no:'',
+                stl_no:'',
+                order_code:'',
+                cnt_name:'',
+                clr_name:'',
+                challan_no:'',
+                invoice_no:'',
+                is_hub:'',
+            },
+            invoice_search:{
+                po_no:'',
+                stl_no:'',
+                order_code:'',
+                cnt_name:'',
+                clr_name:'',
+                challan_no:'',
+                invoice_no:'',
+                invoice_hub:'',
+            }
         };
     },
     props: ['units','default_unit','buyers'],
@@ -218,18 +366,45 @@ export default {
     computed: {
 
         challanRecords() {
-            return _.chunk(Object.values(this.report_data.challan_po_list), 200);
+            let challan_po_list = Object.values(this.report_data.challan_po_list).filter(item => {
+                return Object.entries(this.challan_search).every(([key, conditionValue]) => {
+                    if (typeof conditionValue !== "string") {
+                        conditionValue = conditionValue ? conditionValue.toString() : ""; // Convert to string safely
+                    }
+                    if (!conditionValue.trim()) return true; // Skip empty conditions
+                    return (item[key] || '').toString().toLowerCase().includes(conditionValue.toLowerCase().trim());
+                });
+            });
+            return _.chunk(challan_po_list, 200);
         },
         invoiceRecords() {
-            return _.chunk(Object.values(this.report_data.export_invoice_po_list), 200);
+            let export_invoice_po_list = Object.values(this.report_data.export_invoice_po_list).filter(item => {
+                return Object.entries(this.invoice_search).every(([key, conditionValue]) => {
+                    if (typeof conditionValue !== "string") {
+                        conditionValue = conditionValue ? conditionValue.toString() : ""; // Convert to string safely
+                    }
+                    if (!conditionValue.trim()) return true; // Skip empty conditions
+                    return (item[key] || '').toString().toLowerCase().includes(conditionValue.toLowerCase().trim());
+                });
+            });
+            return _.chunk(export_invoice_po_list, 200);
+
         },
         challanTotalQty()
         {
-            return this.challanRecords.flatMap(item => item).length > 0 ? this.challanRecords.flatMap(item => item).reduce((acc, order) => acc + parseInt(order.shipped_qty), 0) : 0;
+            return this.challanRecords.flatMap(item => item).length > 0 ? this.challanRecords.flatMap(item => item).reduce((acc, order) => parseInt(acc) + parseInt(order.shipped_qty||0), 0) : 0;
+        },
+        challanInvTotalQty()
+        {
+            return this.challanRecords.flatMap(item => item).length > 0 ? this.challanRecords.flatMap(item => item).reduce((acc, order) => parseInt(acc) + parseInt(order.inv_qty||0), 0) : 0;
         },
         invoiceTotalQty()
         {
-            return this.invoiceRecords.flatMap(item => item).length > 0 ? this.invoiceRecords.flatMap(item => item).reduce((acc, order) => acc + parseInt(order.inv_qty), 0) : 0;
+            return this.invoiceRecords.flatMap(item => item).length > 0 ? this.invoiceRecords.flatMap(item => item).reduce((acc, order) => parseInt(acc) + parseInt(order.inv_qty||0), 0) : 0;
+        },
+        invoiceChallnTotalQty()
+        {
+            return this.invoiceRecords.flatMap(item => item).length > 0 ? this.invoiceRecords.flatMap(item => item).reduce((acc, order) => parseInt(acc) + parseInt(order.shipped_qty||0), 0) : 0;
         },
 
     },

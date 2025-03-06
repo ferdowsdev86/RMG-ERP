@@ -27,7 +27,8 @@ class CuttingSizeController extends Controller
             ->whereNull("deleted_at")
             ->orderBy("cnt_id", "asc")
             ->get();
-        $data['gender_list'] = ["Men's", "Women's", "Men's & Women's"];
+        // $data['gender_list'] = ["Men's", "Women's", "Men's & Women's"];
+        $data['gender_list'] = ["Men's", "Women's"];
         $data['self_id'] = auth()->user()->id;
         $data['manage_access'] = auth()->user()->can('Cutting Size Manage');
         $data["cuttingSize"] = CuttingSize::select("mbm_production.pr_cutting_size.*", "cnt.cnt_name as country_name", "buyer.b_shortname as buyer_name", "u.name as creator")

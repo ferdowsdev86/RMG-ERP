@@ -323,7 +323,7 @@ class OrderAllocationController extends Controller
                 $stockAvailFabric = $planData;
             }
             // dd($stockAvailFabric);
-            $maxDays = date('Y-m-d');
+            $maxDays = date('Y-m-d', strtotime('+1 days'));
             $stockAvailFabric = collect($stockAvailFabric)->map(function($q)use($fabricColors, $getOrd, $getArticle, $getClr, $ordPoClr, $units, $bomData, $maxDays){
                 $q->fixed = true;
                 if(isset($q->available)){

@@ -343,18 +343,7 @@
                                     </div>
                                     <div class="form-group has-float-label select-search-group has-required">
                                         @php
-                                        $gender = [
-                                            'Male' => 'Male',
-                                            'Female' => 'Female',
-                                            "Men's" => "Men's",
-                                            'Ladies' => 'Ladies',
-                                            'Boy' => 'Boy',
-                                            'Boys/Girls' => 'Boys/Girls',
-                                            'Girls' => 'Girls',
-                                            "Women's" => "Women's",
-                                            "Men's & Ladies" => "Men's & Ladies",
-                                            'Baby Boys/Girls' => 'Baby Boys/Girls',
-                                        ];
+                                            $gender = gender_list();
                                         @endphp
                                         {{ Form::select('gender', $gender, null, [
                                         'placeholder' => 'Please Select Gender',

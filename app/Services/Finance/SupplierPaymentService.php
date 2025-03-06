@@ -32,7 +32,7 @@ class SupplierPaymentService
         $data['sub_contract_suppliers'] = SubContractSupplier::select('id', 'sup_name as name')->get()->toArray();
         $data['OfficeFactoryRentSupplier'] = OfficeFactoryRentSupplier::all();
         $data['suppliers'] = $suppliers; //array_merge($suppliers, $shipping_supplier, $SubContractSuppliers);
-        $data['bill_types'] = ['PO Advance','PO Bill','Sub Contract','Oracle Reference'];//,'Office & Factory Rent'];
+        $data['bill_types'] = ['PO Advance','PO Bill','Sub Contract'];//,'Oracle Reference';
         $data['cheque_types'] = ['A/C Payee','Cash'];
         $data['payments_types'] = ['Cash','Cheque','Cash & Cheque','Advance Adjustment'];
         $data['units'] = Unit::where('hr_unit_id', '<>', 5)->get();
@@ -274,7 +274,7 @@ class SupplierPaymentService
                         $bill->payable_amount = $bill->sub_total_amount - ($bill->tax_paid+$bill->paid_amount);
                     }
                 }
-
+                $bill->advance_adjustment = $item->advance_adjustment;
                 $bill->checked = false;
                 $bill->adjustment = 0;
                 $data[] = $bill;
@@ -386,7 +386,7 @@ class SupplierPaymentService
                     $bill_list = [];
                     foreach ($request->bills as $key => $bill){
                         $supplier_bill = SupplierPayment::find($bill['id']);
-                        $bill_advance_amount = 0;
+                        $bill_advance_amount = $advance_adj_amount = 0;
                         if($supplier_bill->bill_type == 'po'){
                             $bill_advance_amount = SupplierPayment::where([['bill_type','po-advance'],['purchase_order_id',$supplier_bill->purchase_order_id]])
                             ->whereIn('payment_status',[1,2])->sum('paid_amount');
@@ -394,6 +394,7 @@ class SupplierPaymentService
 
                         if($bill['vat_amount']){
                             $supplier_bill->vat_paid = $bill['vat_amount'];
+                            $advance_adj_amount += $bill['vat_amount'];
                         }
 
                         if($bill['tax_pct'] > 0){
@@ -403,11 +404,17 @@ class SupplierPaymentService
                         if($bill['tax_amount'] > 0){
                             $supplier_bill->tax_amount = $bill['tax_amount'];
                             $supplier_bill->tax_paid = $bill['tax_amount'];
+                            $advance_adj_amount += $bill['tax_amount'];
                         }
 
+                        $advance_adj_amount += $bill['payable_amount'];
                         $paid_amount = ($supplier_bill->paid_amount ?? 0) +  $bill['payable_amount'];
-                        $supplier_bill->paid_amount = $paid_amount;
+                        if($request->payment_type != 'Advance Adjustment'){
+                            $supplier_bill->paid_amount = $paid_amount;
+                        }
+
                         $supplier_bill->payment_status = ($paid_amount+$bill_advance_amount) >= ($bill['sub_total_amount'] - ($supplier_bill->tax_paid ?? 0)) ? 2 : 1;
+                        $supplier_bill->advance_adjustment = $supplier_bill->advance_adjustment + $advance_adj_amount;
                         $supplier_bill->update();
 
                         // dd($supplier_bill);
@@ -441,8 +448,13 @@ class SupplierPaymentService
                             }
                         }
                     }
+
+                    $jType = 4;
+                    if($request->payment_type == 'Advance Adjustment'){
+                        $jType = 5;
+                    }
     
-                    $journal = saveLedgerEntries(4, date('Y-m-d',strtotime($request->date_time)), 1, '', $request->notes, $items,  $exchangeRateId, 0, 0, 0, getCostCentreCompany($cost_center_id),$json_data);
+                    $journal = saveLedgerEntries($jType, date('Y-m-d',strtotime($request->date_time)), 1, '', $request->notes, $items,  $exchangeRateId, 0, 0, 0, getCostCentreCompany($cost_center_id), $json_data);
 
                     if($journal['success'] == true){
                         DB::commit();

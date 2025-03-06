@@ -827,8 +827,16 @@ class EntryController extends Controller
                     for($empp = 0; $empp < count($request->employee_id); $empp++) {
                         if($request->employee_id[$empp]){
                             if($request->credit[$empp] && $request->credit[$empp] > 0){
+                                //cash amount receive against LOAN
+                                $iou_category = 0;
+                                $iou_txt = 'IOU';
+                                if($request->journal_type == 'receipt'){
+                                    $iou_category = 1;
+                                    $iou_txt = 'LOAN';
+                                }
+
                                 $iou_list = IOUAdjustment::with('debit_coa','employee')
-                                //->where('iou_category', 0)
+                                ->where('iou_category', $iou_category)
                                 ->where([['employee_id', $request->employee_id[$empp]],['aj_status','<>',2]])
                                 ->whereNotNull('paid_by')
                                 ->orderBy('id','asc')
@@ -858,18 +866,18 @@ class EntryController extends Controller
                                             }
                                         }
                                     }else{
-                                        $data['message'] = "IOU amount $iouAmount not enough to adjust bill!";
+                                        $data['message'] = $iou_txt." amount $iouAmount not enough to adjust bill!";
                                         return $data;
                                     }
                                 } else {
-                                    $data['message'] = 'No IOU Data Found to Adjust!';
+                                    $data['message'] = 'No '.$iou_txt.' Data Found to Adjust!';
                                     return $data;
                                 }
                             }
 
                             if($iouData){
                                 $d = Entry::find($entry['entry']->id);
-                                $d->notes = $d->notes ? $d->notes.", IOU :: $iouData Adjustment" : $d->notes;
+                                $d->notes = $d->notes ? $d->notes.", ".$iou_txt." :: $iouData Adjustment" : $d->notes;
                                 $d->save();
                             }
 
@@ -877,10 +885,10 @@ class EntryController extends Controller
                                 'employee_id' => $request->employee_id[$empp],
                                 'date' => date('Y-m-d', strtotime($request->datetime)),
                                 'debit' => $request->debit[$empp] ?? 0,
-                                'credit' => $request->credit[$empp] ?? 0, //$adj_amount->credit,
+                                'credit' => $request->credit[$empp] ?? 0,
                                 'payment_type' => 'cash',
-                                'payment_details' => 'IOU Adjustment',
-                                'notes' => "IOU :: $iouData Adjustment",
+                                'payment_details' => $iou_txt.' Adjustment',
+                                'notes' => $iou_txt." :: $iouData Adjustment",
                                 'bank_account_id' => 0,
                                 'exchange_rate_id' => 194,
                                 'subject_type' => 'App\Models\PmsModels\Accounts\Entry',

@@ -2711,6 +2711,25 @@ class BillTrackingService
             if(in_array($request->payment_method, [2,4,5,6])){
                 $cqn = ', CQ No :: '.$request->cheque_number;
             }
+
+            // $supplier_types = [
+            //     0 => 'App\User',
+            //     1 => 'App\Models\Merch\Supplier',
+            //     2 => 'App\Models\PmsModels\Suppliers',
+            //     3 => 'App\Models\Transport\TrSupplier',
+            //     4 => 'App\Models\Commercial\Setup\ShippingCompany',
+            //     5 => 'App\Models\Commercial\Setup\ExportForwarder',
+            //     6 => 'App\Models\Commercial\Setup\InsuranceCompanyName',
+            //     7 => 'App\Models\Transport\TrVehicle',
+            //     8 => 'App\Models\Commercial\Setup\CnfAgent',
+            //     9 => 'App\Models\Commercial\MrBuyer',
+            //     10 => 'App\Models\Merch\SubContractSupplier',
+            //     11 => 'App\Models\PmsModels\FCLCustomer',
+            //     12 => 'App\Models\PmsModels\Utilities',
+            //     13 => 'App\Models\PmsModels\OfficeFactoryRentSupplier',
+            //     15 => 'App\Models\PmsModels\LicenseRenewalSupplier'
+            // ];
+
             //dd($request->bills);
             // $supplier_types = [
             //     1 => 'App\Models\Merch\Supplier',

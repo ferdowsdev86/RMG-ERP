@@ -17,7 +17,7 @@ class CuttingSize extends Model
         'created_at', 'updated_at','deleted_at'
     ];
 
-    protected static $logAttributes = ['buyer_id','country_id','ref_size','digit_size','tex_size'];
+    protected static $logAttributes = ['buyer_id','country_id','ref_size','digit_size','tex_size', 'gender'];
     protected static $logName = 'pr_cutting_size';
     protected static $logOnlyDirty = true;
 

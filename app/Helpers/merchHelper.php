@@ -679,6 +679,25 @@ if(!function_exists('order_type_category')){
     }
 }
 
+if(!function_exists('gender_list')){
+    function gender_list()
+    {
+        $gender = [
+            'Male' => 'Male',
+            'Female' => 'Female',
+            "Men's" => "Men's",
+            'Ladies' => 'Ladies',
+            'Boy' => 'Boy',
+            'Boys/Girls' => 'Boys/Girls',
+            'Girls' => 'Girls',
+            "Women's" => "Women's",
+            "Men's & Ladies" => "Men's & Ladies",
+            'Baby Boys/Girls' => 'Baby Boys/Girls',
+        ];
+        return $gender;
+    }
+}
+
 if(!function_exists('gStUom')){
     function gStUom($head)
     {

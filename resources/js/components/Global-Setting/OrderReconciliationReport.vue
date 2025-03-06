@@ -333,7 +333,7 @@
                                                                 <!-- <td style="text-align: center;color: red;">
                                                                     {{ (oc.unusable_end_bits).toFixed(2) }}
                                                                 </td> -->
-                                                                <td style="text-align: center;">
+                                                                <td style="text-align: center;color:red;">
                                                                     {{ (oc.end_bit).toFixed(2) }}
                                                                 </td>
                                                                 <!-- <td style="text-align: center;">

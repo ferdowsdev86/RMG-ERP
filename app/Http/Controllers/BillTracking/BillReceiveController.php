@@ -1110,7 +1110,7 @@ class BillReceiveController extends Controller
                 //'cost_center' => $cost_center ? $cost_center->id : null,
                 'updated_by'=>auth()->user()->id,
                 'supplier_name' => $input->supplier_name ? $input->supplier_name : '',
-                'supplier_id' => $input->supplier_id ? $input->supplier_id : '',
+                'supplier_id' => $input->supplier_id > 0 ? $input->supplier_id : NULL,
                 'supplier_type' => $supplierType,
                 'season' => $input->season ?? null,
                 'transport_bill_type' => $input->bill_receive_type == 1 ? $input->transport_bill_type : '',

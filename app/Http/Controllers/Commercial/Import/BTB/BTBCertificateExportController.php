@@ -380,7 +380,7 @@ class BTBCertificateExportController extends Controller
         $section->addTextBreak();
 
         // Add Footer Text
-        $section->addText("FOR {$data['unit']['hr_unit_name']}", ['bold' => true, 'size' => $fontSize, 'lineHeight' => 1]);
+        $section->addText("FOR {$data['sales_contract'][0]['bank_name']}", ['bold' => true, 'size' => $fontSize, 'lineHeight' => 1]);
         $section->addTextBreak(4);
 
         // Add Authorized Signature

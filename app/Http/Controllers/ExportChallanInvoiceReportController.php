@@ -111,6 +111,12 @@ class ExportChallanInvoiceReportController extends Controller
             'month_mismatched' => [],
             'others' => [],
         ];
+        $discripancy_keys = [
+            'qty_mismatched' => 'Quantity mismatch  Challan vs Export invoice',
+            'challan_invoice_missing' => 'Export completed without Challan data',
+            'month_mismatched' => 'Export completed previous month Challan data',
+            'others' => 'Others',
+        ];
         $all_po_data = [];
         foreach ($po_list as $i => $po_id) {
             $po_data = array_merge(collect($challan_po_list[$po_id] ?? [])->all(),collect($export_po_list[$po_id] ?? [])->all());
@@ -237,6 +243,7 @@ class ExportChallanInvoiceReportController extends Controller
         }
         $data['export_invoice_po_list'] = collect($all_po_data)->whereBetween('ex_factory_date',[$start_date,$end_date])->where('invoice_hub','<>',1);
         $data['challan_po_list'] = collect($all_po_data)->whereBetween('challan_date',[$start_date,$end_date]);
+        $data['discripancy_keys'] = $discripancy_keys;
         $data['unit_id'] = $unit_id;
         $data['from_date'] = $start_date;
         $data['to_date'] = $end_date;

@@ -90,15 +90,16 @@
                                             <div class="tabbable">
                                                 <div class="tab-content no-border">
                                                     <div v-for="(item, k) in tabs" :key="k" :id="'tab_' + item" class="tab-pane" :class="item === activeTab ? ' in active' : ''">
-                                                        <div class="panel-body p-0">
-                                                            <div class="report-section-fixed pb-0" :id="`report-section_${item}`">
-                                                                <div style="width: 100%;text-align: center;position: relative;">
-                                                                    <h4 class="unit_name" style="margin: 0;font-weight: bold;">{{ report_data.unit_id == -1 ? 'All Unit' : (report_data.unit_id ? units.find(item => item.hr_unit_id == report_data.unit_id).hr_unit_short_name : null) }}</h4>
-                                                                    <h5 class="report_name" style="text-transform: capitalize;margin: 0;font-weight: bold;">{{ activeTab }} List</h5>
-                                                                    <h6 class="date_range" style="text-transform: capitalize;margin: 0;font-weight: bold;">Date: {{  dateFormat(report_data.from_date)+' To '+dateFormat(report_data.to_date) }}</h6>
-                                                                    <button type="button" :id="item+'_print_btn'" class="btn btn-sm btn-outline-warning mr-2 hidden-print" style="position: absolute;top: 0;right: 45px;" @click="printReport()" title="Print"><i class="fa fa-print"></i></button>
-                                                                    <button type="button" :id="item+'_excel_btn'" class="btn btn-sm btn-outline-success hidden-print" style="position: absolute;top: 0;right: 10px;" @click="excelDownload()" title="Excel Download"><i class="fa fa-file-excel-o"></i></button>
-                                                                </div>
+                                                        <div class="panel-body p-0"  :id="`report-section_${item}`">
+                                                            <div style="width: 100%;text-align: center;position: relative;">
+                                                                <h4 class="unit_name" style="margin: 0;font-weight: bold;">{{ report_data.unit_id == -1 ? 'All Unit' : (report_data.unit_id ? units.find(item => item.hr_unit_id == report_data.unit_id).hr_unit_short_name : null) }}</h4>
+                                                                <h5 class="report_name" style="text-transform: capitalize;margin: 0;font-weight: bold;">{{ activeTab }} List</h5>
+                                                                <h6 class="date_range" style="text-transform: capitalize;margin: 0;font-weight: bold;">Date: {{  dateFormat(report_data.from_date)+' To '+dateFormat(report_data.to_date) }}</h6>
+                                                                <button type="button" :id="item+'_print_btn'" class="btn btn-sm btn-outline-warning mr-2 hidden-print" style="position: absolute;top: 0;right: 45px;" @click="printReport()" title="Print"><i class="fa fa-print"></i></button>
+                                                                <button type="button" :id="item+'_excel_btn'" class="btn btn-sm btn-outline-success hidden-print" style="position: absolute;top: 0;right: 10px;" @click="excelDownload()" title="Excel Download"><i class="fa fa-file-excel-o"></i></button>
+                                                            </div>
+                                                            <div class="report-section-fixed pb-0">
+
 
                                                                 <table class="table table-bordered table-sm custom-table" border="1"  style="width: 100%;">
                                                                     <thead>
@@ -121,6 +122,7 @@
                                                                                 <th>Invoice No.</th>
                                                                                 <th>Invoice Ex-Fty</th>
                                                                                 <th>Invoice Qty</th>
+                                                                                <th v-if="item === 'discripancy'">Mismatch Qty</th>
                                                                                 <th>HUB</th>
                                                                             </template>
                                                                             <template v-else>
@@ -138,8 +140,26 @@
                                                                     </thead>
                                                                     <tbody>
                                                                         <template v-if="['invoice','challan'].includes(item)">
-                                                                            <tr v-if="item === 'challan'">
-                                                                                <td colspan="4"></td>
+                                                                            <tr v-if="item === 'challan'" class="sticky-head2 hidden-print">
+                                                                                <td></td>
+                                                                                <td>
+                                                                                    <v-select v-model="challan_search.order_unit_id"
+                                                                                        :options="Object.values(unitList)" label="hr_unit_short_name" :reduce="(u) => u.hr_unit_id" style="width: 100px;"
+                                                                                        placeholder="Select Please...">
+                                                                                    </v-select>
+                                                                                </td>
+                                                                                <td>
+                                                                                    <v-select v-model="challan_search.prod_unit_id"
+                                                                                        :options="Object.values(unitList)" label="hr_unit_short_name" :reduce="(u) => u.hr_unit_id" style="width: 100px;"
+                                                                                        placeholder="Select Please...">
+                                                                                    </v-select>
+                                                                                </td>
+                                                                                <td>
+                                                                                    <v-select v-model="challan_search.mr_buyer_b_id"
+                                                                                        :options="Object.values(buyerList)" label="name" :reduce="(u) => u.id" style="width: 150px;"
+                                                                                        placeholder="Select Please...">
+                                                                                    </v-select>
+                                                                                </td>
                                                                                 <td>
                                                                                     <input type="text" class="form-control" v-model="challan_search.stl_no">
                                                                                 </td>
@@ -171,8 +191,26 @@
                                                                                 </v-select>
                                                                                 </td>
                                                                             </tr>
-                                                                            <tr v-if="item === 'invoice'">
-                                                                                <td colspan="4"></td>
+                                                                            <tr v-if="item === 'invoice'" class="sticky-head2 hidden-print">
+                                                                                <td></td>
+                                                                                <td>
+                                                                                    <v-select v-model="invoice_search.order_unit_id"
+                                                                                        :options="Object.values(unitList)" label="hr_unit_short_name" :reduce="(u) => u.hr_unit_id" style="width: 100px;"
+                                                                                        placeholder="Select Please...">
+                                                                                    </v-select>
+                                                                                </td>
+                                                                                <td>
+                                                                                    <v-select v-model="invoice_search.prod_unit_id"
+                                                                                        :options="Object.values(unitList)" label="hr_unit_short_name" :reduce="(u) => u.hr_unit_id" style="width: 100px;"
+                                                                                        placeholder="Select Please...">
+                                                                                    </v-select>
+                                                                                </td>
+                                                                                <td>
+                                                                                    <v-select v-model="invoice_search.mr_buyer_b_id"
+                                                                                        :options="Object.values(buyerList)" label="name" :reduce="(u) => u.id" style="width: 150px;"
+                                                                                        placeholder="Select Please...">
+                                                                                    </v-select>
+                                                                                </td>
                                                                                 <td>
                                                                                     <input type="text" class="form-control" v-model="invoice_search.stl_no">
                                                                                 </td>
@@ -269,7 +307,7 @@
                                                                         <template v-else>
                                                                             <template v-for="(discripancy,i) in report_data.discripancy_po">
                                                                                 <template v-if="report_data.discripancy_po[i].length > 0">
-                                                                                    <tr :key="i"><td colspan="18" style="text-align: left;text-transform: capitalize;font-weight: bold;" :style="`background:${report_data.discripancy_po[i][0].bg}`">{{ stringUnderscoreReplace(i) }}</td></tr>
+                                                                                    <tr :key="i"><td colspan="19" style="text-align: left;text-transform: capitalize;font-weight: bold;" :style="`background:${report_data.discripancy_po[i][0].bg}`">{{ report_data.discripancy_keys[i] }}</td></tr>
                                                                                     <tr v-for="(po,j) in report_data.discripancy_po[i]" :key="i+'_'+j">
                                                                                         <td>{{ j+1 }}</td>
                                                                                         <td style="text-align: center;">{{  po.order_unit_id ? units.find(u => parseInt(u.hr_unit_id) === parseInt(po.order_unit_id))?.hr_unit_short_name : null }}</td>
@@ -289,10 +327,19 @@
                                                                                         <td style="text-align: center;white-space: nowrap;">{{   po.invoice_no }}</td>
                                                                                         <td style="text-align: center;white-space: nowrap;">{{  dateFormat(po.ex_factory_date) }}</td>
                                                                                         <td style="text-align: center;">{{  po.inv_qty }}</td>
+                                                                                        <td style="text-align: center;color: red;">{{  i === 'qty_mismatched' ? Math.abs(parseFloat(po.shipped_qty - po.inv_qty)) : null }}</td>
                                                                                         <td style="text-align: center;">
                                                                                             <span class="badge badge-success" v-if="parseInt(po.is_hub) === 1">Yes</span>
                                                                                             <span class="badge badge-danger" v-else>No</span>
                                                                                         </td>
+                                                                                    </tr>
+                                                                                    <tr :key="i+'_total'"  :style="`background:${report_data.discripancy_po[i][0].bg}`">
+                                                                                        <td colspan="13"><b>{{ report_data.discripancy_keys[i] }} Total</b></td>
+                                                                                        <td style="text-align: center;white-space: nowrap;"><b>{{ Object.values(report_data.discripancy_po[i]).reduce((total,po) => parseFloat(total) + parseFloat(po.shipped_qty||0),0) }}</b></td>
+                                                                                        <td colspan="2"></td>
+                                                                                        <td style="text-align: center;white-space: nowrap;"><b>{{ Object.values(report_data.discripancy_po[i]).reduce((total,po) => parseFloat(total) + parseFloat(po.inv_qty||0),0) }}</b></td>
+                                                                                        <td style="text-align: center;color: red;"><b>{{ i === 'qty_mismatched' ? Object.values(report_data.discripancy_po[i]).reduce((total,po) => parseFloat(total) + Math.abs(parseFloat(po.shipped_qty||0) - parseFloat(po.inv_qty||0)),0) : null }}</b></td>
+                                                                                        <td></td>
                                                                                     </tr>
                                                                                 </template>
 
@@ -338,6 +385,9 @@ export default {
             tabs: ['challan', 'invoice','discripancy'],
             hub:[{key:'Yes',value:1},{key:'No',value:2}],
             challan_search:{
+                order_unit_id:'',
+                prod_unit_id:'',
+                mr_buyer_b_id:'',
                 po_no:'',
                 stl_no:'',
                 order_code:'',
@@ -348,6 +398,9 @@ export default {
                 is_hub:'',
             },
             invoice_search:{
+                order_unit_id:'',
+                prod_unit_id:'',
+                mr_buyer_b_id:'',
                 po_no:'',
                 stl_no:'',
                 order_code:'',
@@ -361,10 +414,18 @@ export default {
     },
     props: ['units','default_unit','buyers'],
     mounted() {
-        this.fields.unit_id = this.default_unit;
+        this.defaultValueSet();
+        this.getData();
     },
     computed: {
-
+        unitList()
+        {
+            return this.units.filter(u => parseInt(u.hr_unit_id) !== -1);
+        },
+        buyerList()
+        {
+            return Object.entries(this.buyers).map(([id, name]) => ({ id, name }));
+        },
         challanRecords() {
             let challan_po_list = Object.values(this.report_data.challan_po_list).filter(item => {
                 return Object.entries(this.challan_search).every(([key, conditionValue]) => {
@@ -416,6 +477,8 @@ export default {
         defaultValueSet()
         {
             this.fields.unit_id = this.default_unit;
+            this.fields.from_date = moment().subtract(1, 'months').startOf('month').format('YYYY-MM-DD');
+            this.fields.to_date = moment().subtract(1, 'months').endOf('month').format('YYYY-MM-DD');
         },
         refreshTable()
         {
@@ -426,6 +489,32 @@ export default {
             };
             this.defaultValueSet();
             this.report_data = {};
+            this.challan_search = {
+                    order_unit_id:'',
+                    prod_unit_id:'',
+                    mr_buyer_b_id:'',
+                    po_no:'',
+                    stl_no:'',
+                    order_code:'',
+                    cnt_name:'',
+                    clr_name:'',
+                    challan_no:'',
+                    invoice_no:'',
+                    is_hub:'',
+                };
+                this.invoice_search = {
+                    order_unit_id:'',
+                    prod_unit_id:'',
+                    mr_buyer_b_id:'',
+                    po_no:'',
+                    stl_no:'',
+                    order_code:'',
+                    cnt_name:'',
+                    clr_name:'',
+                    challan_no:'',
+                    invoice_no:'',
+                    invoice_hub:'',
+                };
         },
         url() {
             // return new URLSearchParams(params).toString();
@@ -438,6 +527,7 @@ export default {
             return params.toString();
         },
         async getData() {
+
             let flag = false;
             if(!this.fields.unit_id)
             {
@@ -457,6 +547,32 @@ export default {
 
             if(!flag)
             {
+                this.challan_search = {
+                    order_unit_id:'',
+                    prod_unit_id:'',
+                    mr_buyer_b_id:'',
+                    po_no:'',
+                    stl_no:'',
+                    order_code:'',
+                    cnt_name:'',
+                    clr_name:'',
+                    challan_no:'',
+                    invoice_no:'',
+                    is_hub:'',
+                };
+                this.invoice_search = {
+                    order_unit_id:'',
+                    prod_unit_id:'',
+                    mr_buyer_b_id:'',
+                    po_no:'',
+                    stl_no:'',
+                    order_code:'',
+                    cnt_name:'',
+                    clr_name:'',
+                    challan_no:'',
+                    invoice_no:'',
+                    invoice_hub:'',
+                };
                 this.loader = true;
                 this.report_data = {};
                 $("html, body").animate(
@@ -504,8 +620,6 @@ export default {
                 print.render(reportSection);
             });
         },
-
-
         excelDownload() {
             this.$nextTick(() => {
                 let reportSection = document.querySelector(`#report-section_${this.activeTab}`);
@@ -515,18 +629,49 @@ export default {
                     return;
                 }
 
-                var myBlob = new Blob([reportSection.innerHTML], { type: "application/vnd.ms-excel" });
+                // Clone the report section to avoid modifying the original
+                let clonedReport = reportSection.cloneNode(true);
+
+                // Remove all rows with class 'sticky-head2'
+                clonedReport.querySelectorAll(".sticky-head2").forEach(row => row.remove());
+
+                // Convert the cleaned-up HTML to a Blob
+                var myBlob = new Blob([clonedReport.innerHTML], { type: "application/vnd.ms-excel" });
                 var url = window.URL.createObjectURL(myBlob);
                 var a = document.createElement("a");
                 document.body.appendChild(a);
                 a.href = url;
                 a.download =
-                    (this.report_data.unit_id ? this.units.find(item => item.hr_unit_id == this.report_data.unit_id).hr_unit_short_name.replace(/\s+/g, '-') : '') +
-                    '-' + this.activeTab + "-weight-report.xls";
+                    (this.report_data.unit_id
+                        ? this.units.find(item => item.hr_unit_id == this.report_data.unit_id).hr_unit_short_name.replace(/\s+/g, '-')
+                        : '') + '-' + this.activeTab + "-weight-report.xls";
                 a.click();
                 setTimeout(() => window.URL.revokeObjectURL(url), 0);
             });
         },
+
+
+        // excelDownload() {
+        //     this.$nextTick(() => {
+        //         let reportSection = document.querySelector(`#report-section_${this.activeTab}`);
+
+        //         if (!reportSection) {
+        //             console.error("Report section not found for:", this.activeTab);
+        //             return;
+        //         }
+
+        //         var myBlob = new Blob([reportSection.innerHTML], { type: "application/vnd.ms-excel" });
+        //         var url = window.URL.createObjectURL(myBlob);
+        //         var a = document.createElement("a");
+        //         document.body.appendChild(a);
+        //         a.href = url;
+        //         a.download =
+        //             (this.report_data.unit_id ? this.units.find(item => item.hr_unit_id == this.report_data.unit_id).hr_unit_short_name.replace(/\s+/g, '-') : '') +
+        //             '-' + this.activeTab + "-weight-report.xls";
+        //         a.click();
+        //         setTimeout(() => window.URL.revokeObjectURL(url), 0);
+        //     });
+        // },
         addNewLine(invoices)
         {
             // Split the invoices string by ', '
@@ -567,6 +712,13 @@ export default {
     top:0;
     color: #fff;
     background: #089bab;
+    z-index: 999;
+}
+.sticky-head2{
+    position:sticky;
+    top:48px;
+    color: #000;
+    background: #fff;
     z-index: 999;
 }
 .sticky-footer{

@@ -53,7 +53,7 @@ Route::group(['prefix' => 'commercial'], function () {
     Route::post('import/pi/return_to_merch/', 'Commercial\Import\PI\PiForwardingController@returnToMerch');
 
     // BTB Entry
-
+    
     Route::post('/generate-btb-certificate-docx', 'Commercial\Import\BTB\BTBCertificateExportController@generateDocx');
     Route::get('import/btb_list', 'Commercial\Import\BTB\BTBController@index');
     Route::get('import/btb_list/amendment_letter/{btb_id}', 'Commercial\Import\BTB\BTBController@amendment_letter');
@@ -533,6 +533,10 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
 UD Routes
 ------------------------------------------------------------------------------------------*/
 Route::group(['prefix' => 'commercial/import/ud', 'namespace' => 'Commercial\Import\UD'], function () {
+    Route::get('get-amendment-list/{ud}', 'UDController@getAmendmentList');
+    Route::post('/generate-main-ud-forwarding-docx', 'UDController@generateMainUdForwardingDocx');
+    Route::post('/generate-ud-amendment-certificate-docx', 'UDController@generateUdAmendmentCertificateDocx');
+
     Route::resource('/', 'UDController');
     Route::post('report/{udMaster}', 'UDController@report');
     Route::get('edit/{id}', 'UDController@edit');

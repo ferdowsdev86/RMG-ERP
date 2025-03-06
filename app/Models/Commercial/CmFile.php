@@ -56,6 +56,11 @@ class CmFile extends Model
         return $this->hasMany(ExportMaster::class, 'file_id', 'id');
     }
 
+    public function bank()
+    {
+        return $this->belongsTo(MainBank::class, 'bank_id', 'id');
+    }
+
     // public function getTotalInvoiceQtyAttribute()
     // {
     //     return $this->exportMaster()->sum('total_invoice_qty');

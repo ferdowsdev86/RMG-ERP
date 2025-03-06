@@ -34,6 +34,14 @@ class SalesContract extends Model
     {
     	return $this->hasOne(SalesContractAmend::class, 'cm_sales_contract_id', 'id')->latest();
     }
+
+    public function latest_lock_amend()
+    {
+        return $this->hasOne(SalesContractAmend::class, 'cm_sales_contract_id', 'id')
+                    ->where('lock_status', 1)
+                    ->latest();
+    }
+
     public function approver()
     {
     	return $this->belongsTo(User::class, 'approved_by', 'id');

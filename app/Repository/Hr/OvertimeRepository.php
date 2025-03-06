@@ -388,7 +388,10 @@ class OvertimeRepository
 		$startTime = Carbon::parse($startTime);
 		$endTime   = Carbon::parse($endTime);
 
-		return $endTime->diffInMinutes($startTime);
+		// return $endTime->diffInMinutes($startTime);
+		$sec = $endTime->diffInSeconds($startTime);
+		$sec = $sec > 0?round($sec/60):0;
+		return $sec;
 	}
 
 	/**

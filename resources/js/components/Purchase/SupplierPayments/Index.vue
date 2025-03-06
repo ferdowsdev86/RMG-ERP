@@ -32,7 +32,6 @@
                                     v-model="fields.supplier_id"
                                     :options="attributes.suppliers"
                                     label="name" id="supplier_id"
-                                    :reduce="(sp) => sp.id"
                                     placeholder="Select Please..."
                                     @input="getSupplierInvoices"
                                 ></v-select>
@@ -396,6 +395,7 @@
                                                 v-model="fields.payment_type"
                                                 :options="attributes.payments_types"
                                                 placeholder="Select Please..."
+                                                @input="setNarration"
                                             ></v-select>
                                             <label for="payment_type">Payment Type</label>
                                         </div>
@@ -419,12 +419,11 @@
                                                 v-model="fields.bank_account_id"
                                                 :options="attributes.bank_accounts"
                                                 label="name" id="bank_account_id"
-                                                :reduce="(ba) => ba.id"
                                                 placeholder="Select Please..." @input="getChequeNumber"
                                             ></v-select>
                                             <label for="bank_account_id">Bank Account</label>
                                         </div>
-                                        <label class="font-weight-bold" v-html="cheque_number"></label>
+                                        <label class="font-weight-bold">Cheque Number: <span v-html="cheque_number"></span></label>
                                     </div>
                                     <div class="col-md-2" v-if="fields.payment_type.includes('Cheque','Cash & Cheque')">
                                         <div class="form-group has-float-label select-search-group has-required">
@@ -432,20 +431,21 @@
                                                 v-model="fields.cheque_type"
                                                 :options="attributes.cheque_types"
                                                 placeholder="Select Please..."
+                                                @input="setNarration"
                                             ></v-select>
                                             <label for="cheque_type">Cheque Type</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-5">
-                                        <div class="form-group has-float-label">
-                                            <input type="text" v-model="fields.notes" class="form-control" />
-                                            <label for="cheque_type">Notes</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-5" v-if="fields.payment_type.includes('Cheque','Cash & Cheque')">
+                                    <div class="col-md-3" v-if="fields.payment_type.includes('Cheque','Cash & Cheque')">
                                         <div class="form-group has-float-label">
                                             <input type="text" v-model="fields.beneficiary" class="form-control" />
                                             <label>Beneficiary</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-10">
+                                        <div class="form-group has-float-label">
+                                            <textarea v-model="fields.notes" class="form-control"></textarea>
+                                            <label>Notes</label>
                                         </div>
                                     </div>
                                     <div class="col-md-2">
@@ -464,10 +464,14 @@
 
 <script>
 import moment from 'moment';
+import VSelect from 'vue-select';
 import PaymentJournal from './PaymentJournal.vue';
 export default {
     name:'SupplierPayments',
-    components:{PaymentJournal},
+    components:{
+        PaymentJournal,
+        VSelect
+    },
     data() {
         return {
             loader:false,
@@ -485,6 +489,8 @@ export default {
             cheque_number: "",
             colspan: 11,
             paymentType: "",
+            supplier_name: "",
+            get_bills: "",
             fields:{
                 supplier_id:'',
                 invoice_no:[],
@@ -519,18 +525,44 @@ export default {
         }
     },
     methods: {
+        setNarration(){
+            let narration = "";
+            let billType = "";
+            if(this.fields.bill_type == 'PO Advance'){
+                billType = 'Advance paid to ';
+            } else if(this.fields.bill_type == 'PO Bill'){
+                billType = 'Amount paid to ';
+            }
+            
+            if(this.fields.payment_type == 'Advance Adjustment'){
+                narration += 'Advance to '+this.supplier_name+' is being adjusted.';
+            } else if(this.fields.payment_type == 'Cash'){
+                narration += billType+' '+this.supplier_name+' through Cash.';
+            } else if(this.fields.payment_type == 'Cheque'){
+                narration += billType+' '+this.supplier_name+' through '+this.fields.cheque_type+' CQ#'+this.cheque_number+' of '+this.fields.bank_account_id.name;
+            } else if(this.fields.payment_type == 'Cash & Cheque'){
+                narration += billType+' '+this.supplier_name+' through Cash & '+this.fields.cheque_type+' CQ#'+this.cheque_number+' of '+this.fields.bank_account_id.name;
+            }
+            narration += ' '+this.get_bills;
+            this.fields.notes = narration;
+        },
+
         getChequeNumber(){
             this.cheque_number = "<i class='fa fa-spin fa-spinner'></i>";
-            axios.get('/accounting/get-cheque-number/'+this.fields.bank_account_id)
+            axios.get('/accounting/get-cheque-number/'+this.fields.bank_account_id.id)
                 .then((res) => {
-                    this.cheque_number = 'Cheque Number: '+ (res.data ? res.data : 'Not Found');
+                    this.cheque_number = res.data ? res.data : '';
                     console.log(this.cheque_number);
+                    this.setNarration();
                 })
                 .catch((err) => {
                     console.log(err);
                 });
         },
         getSupplierInvoices(){
+            // this.fields.supplier_id = this.fields.supplier_id.id;
+            this.supplier_name =  this.fields.supplier_id.name;
+
             this.invoiceList = [];
             this.report_data = [];
             this.fields.invoice_no = [];
@@ -619,6 +651,7 @@ export default {
             this.report_data = [];
             this.checked_bill = [];
             this.checkAll=false;
+            this.setNarration();
         },
         refreshTable()
         {
@@ -641,6 +674,7 @@ export default {
                 cheque_amount:'',
                 bills:[]
             };
+            this.setNarration();
         },
         checkAllBill()
         {
@@ -671,17 +705,12 @@ export default {
                     let remarks_cont = "";
                     this.report_data.forEach((item) => {
                         if(this.checked_bill.includes(item.id)){
-                            remarks_cont += item.bill_no+', ';
+                            remarks_cont += item.bill_no+' ['+item.po_no+'], ';
                         }
                     });
 
-                    remarks_cont = remarks_cont.slice(0, -2);
-                    let remarks_cont_pre = "";
-                    if(this.fields.payment_type == 'Advance Adjustment'){
-                        //remarks_cont_pre = 'Advance to is being adjusted. ';
-                    }
-                    this.fields.notes = remarks_cont_pre+'Bill No: '+remarks_cont;
-
+                    this.get_bills = 'Bill No: '+remarks_cont.slice(0, -2);
+                    this.setNarration();
                     resolve(); // Resolve the promise once checkedBill() is done
                 } else {
                     reject(new Error('No data to check')); // Reject the promise if there is no data
@@ -745,6 +774,7 @@ export default {
             this.fields.tax_amount = Math.round(parseFloat(tax_amount));
             this.fields.total_amount = Math.round(parseFloat(this.fields.sub_total_amount) + parseFloat(this.fields.vat_amount) + parseFloat(this.fields.tax_amount));
             console.log(this.fields);
+            this.setNarration();
         },
         async save()
         {

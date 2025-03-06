@@ -3813,6 +3813,8 @@ class GateIn2InventoryController extends Controller
                 $binId = 1;
             } elseif ($request->unit == 2) {
                 $binId = 15;
+            } elseif ($request->unit == 3) {
+                $binId = 557;
             }
 
             $warehouseId = DB::table("mbm_store_inventory.st_bin as b")->select("b.warehouse_id")->where("b.id", $binId)->get()->first()->warehouse_id;

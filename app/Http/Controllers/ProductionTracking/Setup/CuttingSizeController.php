@@ -27,9 +27,11 @@ class CuttingSizeController extends Controller
             ->whereNull("deleted_at")
             ->orderBy("cnt_id", "asc")
             ->get();
-
-    
-        $data["cuttingSize"] = CuttingSize::select("mbm_production.pr_cutting_size.*", "cnt.cnt_name as country_name", "buyer.b_name as buyer_name")
+        // $data['gender_list'] = ["Men's", "Women's", "Men's & Women's"];
+        $data['gender_list'] = ["Men's", "Women's"];
+        $data['self_id'] = auth()->user()->id;
+        $data['manage_access'] = auth()->user()->can('Cutting Size Manage');
+        $data["cuttingSize"] = CuttingSize::select("mbm_production.pr_cutting_size.*", "cnt.cnt_name as country_name", "buyer.b_shortname as buyer_name", "u.name as creator")
             ->leftJoin(
                 "mr_country as cnt",
                 "mbm_production.pr_cutting_size.country_id",
@@ -42,9 +44,15 @@ class CuttingSizeController extends Controller
                 "=",
                 "buyer.b_id"
             )
+            ->leftJoin(
+                "users as u",
+                "mbm_production.pr_cutting_size.created_by",
+                "=",
+                "u.id"
+            )
             ->orderBy("mbm_production.pr_cutting_size.id", "desc")
             ->get();
-
+            // dd($data);
         return view("production.setup.cutting_size", compact("data"));
     }
 
@@ -90,6 +98,7 @@ class CuttingSizeController extends Controller
                         ["buyer_id", $request->buyer_id],
                         ["country_id", $request->country_id],
                         ["ref_size", $request->ref_size],
+                        ["gender", $request->gender],
                     ])
                     ->whereNull("deleted_at")
                     ->exists()
@@ -104,13 +113,14 @@ class CuttingSizeController extends Controller
             $cuttingSize->ref_size = $request->ref_size;
             $cuttingSize->digit_size = $request->digit_size;
             $cuttingSize->text_size = $request->text_size;
+            $cuttingSize->gender = $request->gender;
             $cuttingSize->created_by = auth()->user()->id;
             $cuttingSize->created_at = date("Y-m-d H:i:s");
             $cuttingSize->save();
 
             $data["status"] = true;
             $data["message"] = "Data Saved Successfully";
-            $data["value"] = CuttingSize::select("mbm_production.pr_cutting_size.*", "cnt.cnt_name as country_name", "buyer.b_name as buyer_name")
+            $data["value"] = CuttingSize::select("mbm_production.pr_cutting_size.*", "cnt.cnt_name as country_name", "buyer.b_shortname as buyer_name", "u.name as creator")
             ->leftJoin(
                 "mr_country as cnt",
                 "mbm_production.pr_cutting_size.country_id",
@@ -122,6 +132,12 @@ class CuttingSizeController extends Controller
                 "mbm_production.pr_cutting_size.buyer_id",
                 "=",
                 "buyer.b_id"
+            )
+            ->leftJoin(
+                "users as u",
+                "mbm_production.pr_cutting_size.created_by",
+                "=",
+                "u.id"
             )
             ->orderBy("mbm_production.pr_cutting_size.id", "desc")
             ->get();
@@ -183,6 +199,7 @@ class CuttingSizeController extends Controller
                         ["buyer_id", $request->buyer_id],
                         ["country_id", $request->country_id],
                         ["ref_size", $request->ref_size],
+                        ["gender", $request->gender],
                         ["id", "<>", $id],
                     ])
                     ->whereNull("deleted_at")
@@ -205,13 +222,14 @@ class CuttingSizeController extends Controller
                         "ref_size" => $request->ref_size,
                         "digit_size" => $request->digit_size,
                         "text_size" => $request->text_size,
+                        "gender" => $request->gender,
                         "updated_at" => date("Y-m-d H:i:s"),
                     ])
                     ->all()
             );
             $data["status"] = true;
             $data["message"] = "Data Update Successfully";
-            $data["value"] = CuttingSize::select("mbm_production.pr_cutting_size.*", "cnt.cnt_name as country_name", "buyer.b_name as buyer_name")
+            $data["value"] = CuttingSize::select("mbm_production.pr_cutting_size.*", "cnt.cnt_name as country_name", "buyer.b_shortname as buyer_name", "u.name as creator")
             ->leftJoin(
                 "mr_country as cnt",
                 "mbm_production.pr_cutting_size.country_id",
@@ -223,6 +241,12 @@ class CuttingSizeController extends Controller
                 "mbm_production.pr_cutting_size.buyer_id",
                 "=",
                 "buyer.b_id"
+            )
+            ->leftJoin(
+                "users as u",
+                "mbm_production.pr_cutting_size.created_by",
+                "=",
+                "u.id"
             )
             ->orderBy("mbm_production.pr_cutting_size.id", "desc")
             ->get();
@@ -250,7 +274,7 @@ class CuttingSizeController extends Controller
             $cuttingSize->delete();
             $cuttingSize["type"] = "success";
             $cuttingSize["message"] = "Successfully Deleted";
-            $cuttingSize["value"] = CuttingSize::select("mbm_production.pr_cutting_size.*", "cnt.cnt_name as country_name", "buyer.b_name as buyer_name")
+            $cuttingSize["value"] = CuttingSize::select("mbm_production.pr_cutting_size.*", "cnt.cnt_name as country_name", "buyer.b_shortname as buyer_name", "u.name as creator")
             ->leftJoin(
                 "mr_country as cnt",
                 "mbm_production.pr_cutting_size.country_id",
@@ -262,6 +286,12 @@ class CuttingSizeController extends Controller
                 "mbm_production.pr_cutting_size.buyer_id",
                 "=",
                 "buyer.b_id"
+            )
+            ->leftJoin(
+                "users as u",
+                "mbm_production.pr_cutting_size.created_by",
+                "=",
+                "u.id"
             )
             ->orderBy("mbm_production.pr_cutting_size.id", "desc")
             ->get();

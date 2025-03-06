@@ -201,7 +201,7 @@
                                                         </thead>
                                                         <tbody>
                                                             <tr v-for="(payment,i) in reportData" :key="i">
-                                                                <td><input type="checkbox" :id="`bill_id_${payment.id}`" :name="`bill_id_${payment.id}`" v-model="checked_bill" :value="payment.id" @change="checkBill()" v-if="(parseFloat(payment.due_amount) > 0) || (parseFloat(payment.due_amount) < 0 && fields.payment_type.includes('Advance Adjustment'))"></td>
+                                                                <td><input type="checkbox" :id="`bill_id_${payment.id}`" :name="`bill_id_${payment.id}`" v-model="checked_bill" :value="payment.id" @change="checkBill()" v-if="(parseFloat(payment.due_amount) > 0) || (fields.bill_type == 'PO Bill' && fields.payment_type.includes('Advance Adjustment'))"></td>
                                                                 <td style="text-align: center;">{{(i+1)}}</td>
                                                                 <td style="text-align: center;white-space: nowrap;vertical-align: top;">
                                                                     <table class="table table-borderless table-sm">
@@ -317,6 +317,11 @@
                                                                                     <td class="text-left"><b>Advance Amount</b></td>
                                                                                     <td class="text-center" style="width: 5%;"><b>:</b></td>
                                                                                     <td class="text-right"><b>{{ numberFormat(payment.advance_amount) }}</b></td>
+                                                                                </tr>
+                                                                                <tr>
+                                                                                    <td class="text-left"><b>Advance Adjustments</b></td>
+                                                                                    <td class="text-center" style="width: 5%;"><b>:</b></td>
+                                                                                    <td class="text-right"><b>{{ numberFormat(payment.advance_adjustment) }}</b></td>
                                                                                 </tr>
                                                                                 <tr>
                                                                                     <td class="text-left"><b>Due Amount</b></td>
@@ -671,7 +676,11 @@ export default {
                     });
 
                     remarks_cont = remarks_cont.slice(0, -2);
-                    this.fields.notes = 'Bill No: '+remarks_cont;
+                    let remarks_cont_pre = "";
+                    if(this.fields.payment_type == 'Advance Adjustment'){
+                        //remarks_cont_pre = 'Advance to is being adjusted. ';
+                    }
+                    this.fields.notes = remarks_cont_pre+'Bill No: '+remarks_cont;
 
                     resolve(); // Resolve the promise once checkedBill() is done
                 } else {
@@ -739,12 +748,28 @@ export default {
         },
         async save()
         {
-            console.log(this.fields.payment_type == 'Advance Adjustment');
+            //console.log(this.fields.payment_type == 'Advance Adjustment');
             if(this.btnDisable)
             {
                 return;
             }
             let flag = false;
+
+            // if(this.options.filter.unit_id.length > 1){
+            //     if(this.options.filter.unit_id.every(id => [2, 8, 17].includes(id))){
+            //         flag = false;
+            //     } else if(this.options.filter.unit_id.every(id => [1, 10].includes(id))){
+            //         flag = false;
+            //     } else {
+            //         flag = true;
+            //     }
+            // }
+
+            // if(flag){
+            //     $.notify("Multiple unit bill can settle only for [CEIL, CEW-1, CEW-2] and [MBM, FCL-2]",'error');
+            //     return;
+            // }
+
             if(!this.fields.supplier_id)
             {
                 flag = true;

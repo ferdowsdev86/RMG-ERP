@@ -258,7 +258,7 @@
                                             </div>
                                         </div>
                                         <div class="col-md-2 p-1" v-if="this.fields.employee_type">
-                                            <div class="form-group has-float-label">
+                                            <div class="form-group  has-required has-float-label">
                                                 <v-select v-model="fields.new_emp_designation_id" :options="proposedDesignations" @input="designationWiseGradeNew" label="hr_designation_name"
                                                     :reduce="designation=>designation.hr_designation_id" id="new_emp_designation_id" placeholder="Type to search grade ...">
                                                 <template slot="no-options">
@@ -1366,6 +1366,8 @@ methods: {
             if(!this.fields.employee_id)
             {
                 $.notify('The employee field is required!','error');
+            }else if(!this.fields.new_emp_designation_id){
+                $.notify('Proposed Designation is required!','error');
             }
             // else if(!this.fields.designation)
             // {

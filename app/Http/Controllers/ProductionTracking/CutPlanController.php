@@ -639,18 +639,24 @@ class CutPlanController extends Controller
             ->when(count($po_id) > 0, function($query) use ($po_id){
                 return $query->whereIn('po.po_id',$po_id);
             })
-            ->select('po.po_id',
+            ->select('po.po_id','po.mr_order_entry_order_id as order_id',
             DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"), DB::raw('CASE WHEN po.ref_po_no != "" THEN CASE WHEN po.po_type = "ppk" THEN CONCAT(po.ref_po_no, " (PPK)") ELSE po.ref_po_no END ELSE po.ref_po_no END AS ref_po_no'),'po.ref_po_qty',
             'po.po_qty',DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) as delivery_dt"),'c.cnt_name','po.po_type',
             DB::raw('CONCAT_WS("-", po_no, cnt_name) as po_cnt')
             )
             ->orderByRaw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) ASC")
             ->get();
+        $ordWiseGender = DB::table('mr_order_entry as o')
+            ->select('gender', 'order_id')
+            ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+            ->whereIn('o.order_id', $order_id)
+            ->pluck('gender', 'order_id');
+
         $poCntList = collect($po)->sortBy('delivery_dt')->pluck('po_cnt','po_id')->all()??[];
 
         $pr_cutting_size =  DB::table('mbm_production.pr_cutting_size as pcs')
         ->join('mr_country as c','pcs.country_id','c.cnt_id')
-        ->selectRaw("c.cnt_name,pcs.ref_size,pcs.digit_size,pcs.text_size")
+        ->selectRaw("c.cnt_name,pcs.ref_size,pcs.digit_size,pcs.text_size, pcs.gender")
         ->whereIn('c.cnt_name',collect($po)->pluck('cnt_name')->unique()->all())
         ->get();
 
@@ -675,14 +681,25 @@ class CutPlanController extends Controller
 
         if($size_alphabet_count >= $size_numeric_count)
         {
-            $po_size_list = collect($po_size_list)->map(function($q) use ($po_id_wise,$pr_cutting_size,$size_sorting, $sizeCategory){
+            $po_size_list = collect($po_size_list)->map(function($q) use ($po_id_wise,$pr_cutting_size,$size_sorting, $sizeCategory, $ordWiseGender){
                 $country = $po_id_wise[$q->po_id]->cnt_name;
 
+                $orderId = $po_id_wise[$q->po_id]->order_id;
+                $gender = isset($ordWiseGender[$orderId])?$this->getGender($ordWiseGender[$orderId]):null;
                 $q->size_category = $sizeCategory[$q->size_no]??'REG';
                 $q->actual_size = $q->size_no;
                 if(isset($pr_cutting_size[$country][$q->size_no]))
                 {
                     $cnt_size = collect($pr_cutting_size[$country][$q->size_no])->whereNotNull('text_size')->values();
+                    // check gender
+                    if(collect($cnt_size)->whereNotNull('gender')->count() > 0){
+                        $genderSize = collect($cnt_size)->where('gender', $gender)->values();
+                        if(count($genderSize) > 0){
+                            $cnt_size = $genderSize;
+                        }else{
+                            $cnt_size = collect($cnt_size)->whereNull('gender')->values();
+                        }
+                    }
                     $q->size_no = isset($cnt_size[0]) ?$cnt_size[0]->text_size : $q->size_no;
                 }else{
                     $q->size_no = $q->size_no;
@@ -695,11 +712,23 @@ class CutPlanController extends Controller
             $po_size_list = collect($po_size_list)->map(function($q) use ($po_id_wise,$pr_cutting_size,$size_sorting, $sizeCategory,$buyer_id){
 
                 $country = $po_id_wise[$q->po_id]->cnt_name;
+
+                $orderId = $po_id_wise[$q->po_id]->order_id;
+                $gender = isset($ordWiseGender[$orderId])?$this->getGender($ordWiseGender[$orderId]):null;
                 $q->size_category = $sizeCategory[$q->size_no]??'REG';
                 $q->actual_size = $q->size_no;
                 if(isset($pr_cutting_size[$country][$q->size_no]))
                 {
                     $cnt_size = collect($pr_cutting_size[$country][$q->size_no])->whereNotNull('digit_size')->values();
+                    // check gender
+                    if(collect($cnt_size)->whereNotNull('gender')->count() > 0){
+                        $genderSize = collect($cnt_size)->where('gender', $gender)->values();
+                        if(count($genderSize) > 0){
+                            $cnt_size = $genderSize;
+                        }else{
+                            $cnt_size = collect($cnt_size)->whereNull('gender')->values();
+                        }
+                    }
                     $q->size_no = isset($cnt_size[0]) ?$cnt_size[0]->digit_size : $q->size_no;
                 }else{
                     $q->size_no = $q->size_no;
@@ -737,7 +766,7 @@ class CutPlanController extends Controller
             })->sortBy('size_no');
             // dd($po_size_list);
         }
-        // dd($po_size_list);
+        
         $inseamPluck = collect($po_size_list)->pluck('inseam');
         $totalInseamCount = count($inseamPluck)??0;
         $inseamCount = collect($inseamPluck)->filter()->count()??0;
@@ -898,6 +927,20 @@ class CutPlanController extends Controller
         $data['size_colspan'] = $sizeColspan;
         $data['po_lists'] = $poCntList;
         return response()->json($data);
+    }
+
+    public function getGender($value)
+    {
+        if(in_array($value, ["Male", "Men's", "Boy"])){
+            $gender = "Men's";
+        }elseif(in_array($value, ["Female", "Ladies", "Girls"])){
+            $gender = "Women's";
+        }elseif(in_array($value, ["Boys/Girls", "Men's & Ladies", "Baby Boys/Girls"])){
+            $gender = "Men's & Women's";
+        }else{
+            $gender = $value;
+        }
+        return $gender;
     }
 
     public function fabric_supplier(Request $request)

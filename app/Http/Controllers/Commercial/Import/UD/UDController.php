@@ -1335,124 +1335,256 @@ class UDController extends Controller
 
     public function generateUdAmendmentCertificateDocx(Request $request)
     {
-        $input = $request->all();
+        $fields = json_decode($request->fields, true);
         $data = json_decode($request->data, true);
 
-        // Given date string (e.g., "2025-03-05")
-        $givenDateString = $data['sales_contracts'][0]['contract_issue_date'];
-
-        // Create a DateTime object from the string
-        $givenDate = new DateTime($givenDateString);
-
-        // Get the full year
-        $fullYear = $givenDate->format('Y');
-
-        // Get the last two digits of the year
-        $lastTwoDigits = substr($fullYear, -2);
-
-        $fileName = 'ud-amendment-certificate-' . $data['file']['file_no'] . '-' . $data['file']['unit']['hr_unit_short_name'] . '-' . (!empty($data['file']['bank']) ? $data['file']['bank']['short_code'] . '-' : '-') . $lastTwoDigits.'.docx';
+        // dd($fields, $data);
 
         // Create Word document
         $phpWord = new PhpWord();
         $section = $phpWord->addSection();
         $fontSize = 10;
 
-        // DOC GENERATION PART
-        $section->addTextBreak(2); // Equivalent to <br><br>
+        if ($fields['ud_report_type'] == 'erp_amend') {
+            // Given date string (e.g., "2025-03-05")
+            $givenDateString = $data['sales_contracts'][0]['contract_issue_date'];
 
-        // First line with File No., Unit Name, and Bank Code
-        $section->addText(
-            $data['file']['file_no'] . '/' . 
-            $data['file']['unit']['hr_unit_short_name'] . '/' . 
-            (!empty($data['file']['bank']) ? $data['file']['bank']['short_code'] . '/' : '/') . 
-            $lastTwoDigits,
-            ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1, 'lineHeight' => 1],
-            ['alignment' => Jc::LEFT]
-        );
+            // Create a DateTime object from the string
+            $givenDate = new DateTime($givenDateString);
 
-        $section->addTextBreak(); // Equivalent to <br>
+            // Get the full year
+            $fullYear = $givenDate->format('Y');
 
-        // Date
-        $section->addText(
-            date('F j, Y'),
-            ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
-            ['alignment' => Jc::LEFT]
-        );
+            // Get the last two digits of the year
+            $lastTwoDigits = substr($fullYear, -2);
 
-        $section->addTextBreak(2); // Equivalent to multiple <br>
+            $fileName = 'ud-amendment-certificate-' . $data['file']['file_no'] . '-' . $data['file']['unit']['hr_unit_short_name'] . '-' . (!empty($data['file']['bank']) ? $data['file']['bank']['short_code'] . '-' : '-') . $lastTwoDigits.'.docx';
 
-        $section->addText(
-            "To",
-            ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
-            ['alignment' => Jc::LEFT]
-        );// Address Block
-        $section->addText(
-            "The Chairman",
-            ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
-            ['alignment' => Jc::LEFT]
-        );// Address Block
-        $section->addText(
-            "Utilization Declaration Committee",
-            ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
-            ['alignment' => Jc::LEFT]
-        );// Address Block
-        $section->addText(
-            "BGMEA Complex, 7/7 A, Sector-17",
-            ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
-            ['alignment' => Jc::LEFT]
-        );// Address Block
-        $section->addText(
-            "Block-H1, Uttara",
-            ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
-            ['alignment' => Jc::LEFT]
-        );// Address Block
-        $section->addText(
-            "Dhaka.",
-            ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
-            ['alignment' => Jc::LEFT]
-        );
+            // DOC GENERATION PART
+            $section->addTextBreak(2); // Equivalent to <br><br>
 
-        $section->addTextBreak(2); // Equivalent to <br><br>
+            // First line with File No., Unit Name, and Bank Code
+            $section->addText(
+                $data['file']['file_no'] . '/' . 
+                $data['file']['unit']['hr_unit_short_name'] . '/' . 
+                (!empty($data['file']['bank']) ? $data['file']['bank']['short_code'] . '/' : '/') . 
+                $lastTwoDigits,
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1, 'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );
 
-        // Salutation
-        $section->addText(
-            "Dear Sir,",
-            ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
-            ['alignment' => Jc::LEFT]
-        );
+            $section->addTextBreak(); // Equivalent to <br>
 
-        $section->addTextBreak();
+            // Date
+            $section->addText(
+                date('F j, Y'),
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );
 
-        $textrun = $section->addTextRun(['spaceAfter' => 0, 'align' => 'left']);
+            $section->addTextBreak(2); // Equivalent to multiple <br>
 
-        // Add "Subject:" without underline
-        $textrun->addText('Subject: ', ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1]);
+            $section->addText(
+                "To",
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );// Address Block
+            $section->addText(
+                "The Chairman",
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );// Address Block
+            $section->addText(
+                "Utilization Declaration Committee",
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );// Address Block
+            $section->addText(
+                "BGMEA Complex, 7/7 A, Sector-17",
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );// Address Block
+            $section->addText(
+                "Block-H1, Uttara",
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );// Address Block
+            $section->addText(
+                "Dhaka.",
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );
 
-        $textrun->addText("Amendment of UD No. " . $data['ud_no'] . " dated " . $data['ud_date'] . " against Contract no. " . 
-        $this->_getSalesContractInfoForAmendment($data) . " Value " . $data['currency'] . " " . 
-        number_format($data['sales_contract_value'], 2, '.', ',') . " of " . 
-        $data['buyer']['b_name'] . ", " . $data['buyer']['country']['cnt_name'], ['size' => $fontSize, 'lineHeight' => 1, 'underline' => 'single']);
+            $section->addTextBreak(2); // Equivalent to <br><br>
 
-        $section->addTextBreak();
+            // Salutation
+            $section->addText(
+                "Dear Sir,",
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );
 
-        // Back-to-Back Info
-        $section->addText(
-            "Back-to-Back " . $data['btb_info_in_string'],
-            [],
-            ['alignment' => Jc::LEFT]
-        );
+            $section->addTextBreak();
 
-        $section->addTextBreak();
+            $textrun = $section->addTextRun(['spaceAfter' => 0, 'align' => 'left']);
 
-        // Request Paragraph
-        $section->addText(
-            "These L/C are against form contract No. " . $this->_getSalesContractInfoForAmendment($data) . 
-            " Value " . $data['currency'] . " " . number_format($data['sales_contract_value'], 2, '.', ',') . 
-            " of " . $data['buyer']['b_name'] . ", " . $data['buyer']['country']['cnt_name'] . 
-            ". We request you incorporate the aforesaid change in the subject UD.",
-            ['size' => $fontSize, 'lineHeight' => 1],
-            ['alignment' => Jc::LEFT]
-        );
+            // Add "Subject:" without underline
+            $textrun->addText('Subject: ', ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1]);
+
+            $textrun->addText("Amendment of UD No. " . $data['ud_no'] . " dated " . $data['ud_date'] . " against Contract no. " . 
+            $this->_getSalesContractInfoForAmendment($data) . " Value " . $data['currency'] . " " . 
+            number_format($data['sales_contract_value'], 2, '.', ',') . " of " . 
+            $data['buyer']['b_name'] . ", " . $data['buyer']['country']['cnt_name'], ['size' => $fontSize, 'lineHeight' => 1, 'underline' => 'single']);
+
+            $section->addTextBreak();
+
+            // Back-to-Back Info
+            $section->addText(
+                "Back-to-Back " . $data['btb_info_in_string'],
+                [],
+                ['alignment' => Jc::LEFT]
+            );
+
+            $section->addTextBreak();
+
+            // Request Paragraph
+            $section->addText(
+                "These L/C are against form contract No. " . $this->_getSalesContractInfoForAmendment($data) . 
+                " Value " . $data['currency'] . " " . number_format($data['sales_contract_value'], 2, '.', ',') . 
+                " of " . $data['buyer']['b_name'] . ", " . $data['buyer']['country']['cnt_name'] . 
+                ". We request you incorporate the aforesaid change in the subject UD.",
+                ['size' => $fontSize, 'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );
+
+            // $section->addTextBreak();
+
+            // // Closing Statement
+            // $section->addText(
+            //     "Thanking you,",
+            //     ['bold' => true, 'size' => $fontSize, 'lineHeight' => 1],
+            //     ['alignment' => Jc::LEFT]
+            // );
+
+            // $section->addText(
+            //     "Yours truly,",
+            //     ['bold' => true, 'size' => $fontSize, 'lineHeight' => 1],
+            //     ['alignment' => Jc::LEFT]
+            // );
+        }
+
+        if ($fields['ud_report_type'] == 'custom_amend') {
+            // Given date string (e.g., "2025-03-05")
+            $givenDateString = $data['sales_contracts'][0]['contract_date'];
+
+            // Create a DateTime object from the string
+            $givenDate = new DateTime($givenDateString);
+
+            // Get the full year
+            $fullYear = $givenDate->format('Y');
+
+            // Get the last two digits of the year
+            $lastTwoDigits = substr($fullYear, -2);
+
+            $fileName = 'ud-amendment-certificate-' . $data['sales_contracts'][0]['file_no'] . '-' . $data['sales_contracts'][0]['unit'] . '-' . $data['sales_contracts'][0]['short_code'] . '-' . $lastTwoDigits.'.docx';
+
+            // DOC GENERATION PART
+            $section->addTextBreak(2); // Equivalent to <br><br>
+
+            // First line with File No., Unit Name, and Bank Code
+            $section->addText(
+                $data['sales_contracts'][0]['file_no'] . '/' . 
+                $data['sales_contracts'][0]['unit'] . '/' . 
+                $data['sales_contracts'][0]['short_code']. '/' .
+                $lastTwoDigits,
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );
+
+            $section->addTextBreak(); // Equivalent to <br>
+
+            // Date
+            $section->addText(
+                date('F j, Y'),
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );
+
+            $section->addTextBreak(2); // Equivalent to multiple <br>
+
+            $section->addText(
+                "To",
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );// Address Block
+            $section->addText(
+                "The Chairman",
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );// Address Block
+            $section->addText(
+                "Utilization Declaration Committee",
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );// Address Block
+            $section->addText(
+                "BGMEA Complex, 7/7 A, Sector-17",
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );// Address Block
+            $section->addText(
+                "Block-H1, Uttara",
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );// Address Block
+            $section->addText(
+                "Dhaka.",
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );
+
+            $section->addTextBreak(2); // Equivalent to <br><br>
+
+            // Salutation
+            $section->addText(
+                "Dear Sir,",
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );
+
+            $section->addTextBreak();
+
+            $textrun = $section->addTextRun(['spaceAfter' => 0, 'align' => 'left']);
+
+            // Add "Subject:" without underline
+            $textrun->addText('Subject: ', ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1]);
+
+            $textrun->addText("Amendment of UD No. " . $fields['custom_ud_no'] . " dated " . $fields['custom_ud_date'] . " against " . 
+            $data['sales_contracts_in_string'] . " Value " . $data['currency_symbol'] . " " . 
+            number_format($data['total_sales_contract_value'], 2, '.', ',') . " of " . 
+            $data['sales_contracts'][0]['b_name'] . ", " . $data['sales_contracts'][0]['b_country'], ['size' => $fontSize, 'lineHeight' => 1, 'underline' => 'single']);
+
+            $section->addTextBreak();
+
+            // Back-to-Back Info
+            $section->addText(
+                "Back-to-Back " . $data['btb_info_in_string'],
+                [],
+                ['alignment' => Jc::LEFT]
+            );
+
+            $section->addTextBreak();
+
+            // Request Paragraph
+            $section->addText(
+                "These L/C are against form " . $data['sales_contracts_in_string'] . 
+                " Value " . $data['currency_symbol'] . " " . number_format($data['total_sales_contract_value'], 2, '.', ',') . 
+                " of " . $data['sales_contracts'][0]['b_name'] . ", " . $data['sales_contracts'][0]['b_country'] . 
+                ". We request you incorporate the aforesaid change in the subject UD.",
+                ['size' => $fontSize, 'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );
+        }
 
         $section->addTextBreak();
 

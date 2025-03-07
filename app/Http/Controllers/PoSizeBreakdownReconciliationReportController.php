@@ -29,8 +29,12 @@ class PoSizeBreakdownReconciliationReportController extends Controller
         ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
         ->join('mr_country as mc','po.po_delivery_country','mc.cnt_id')
         ->join('mr_buyer as b','o.mr_buyer_b_id','b.b_id')
-        ->where('po.po_no',"LIKE","%{$request->search_text}%")
-        ->selectRaw("po.po_id,po.po_no,o.prod_unit,CONCAT(c.clr_name,' (',c.clr_addt_name,')') as clr_name,o.order_code,s.stl_no,mc.cnt_name,b.b_name,po.po_ex_fty")
+        // ->where('po.po_no',"LIKE","%{$request->search_text}%")
+        ->selectRaw("po.po_id,po.po_no,o.prod_unit,o.mr_buyer_b_id,CASE
+    WHEN c.clr_addt_name IS NOT NULL
+    THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')')
+    ELSE c.clr_name
+END AS clr_name,o.order_code,s.stl_no,mc.cnt_name,b.b_name,po.po_ex_fty")
         ->where('po.po_id',$po_id)
         ->first();
 
@@ -94,9 +98,15 @@ class PoSizeBreakdownReconciliationReportController extends Controller
                     $q->size_no = $q->size_no;
                 }
 
-                // $q->size_no = isset($pr_cutting_size[$country][$q->size_no][0]) ? $pr_cutting_size[$country][$q->size_no][0]->digit_size : $q->size_no;
-                $size = preg_split("/(\/| \?|=|X|x|-)/", $q->size_no)[0];
-                // dd(preg_split("/(\/| \?|=|X|x|-)/", $q->size_no, -1, PREG_SPLIT_DELIM_CAPTURE));
+                if($po_data->mr_buyer_b_id == 51 && strpos($q->size_no, '/') !== false)
+                {
+                    $size = $q->size_no;
+                    $q->ins_group = null;
+                    return $q;
+                }else{
+                    $size = preg_split("/(\/| \?|=|X|x|-)/", $q->size_no)[0];
+                }
+
                 if(preg_match('/^\d+\s\d+$/', $q->size_no))
                 {
                     $check_size = explode(" ",$q->size_no);
@@ -222,8 +232,16 @@ class PoSizeBreakdownReconciliationReportController extends Controller
              ->orWhere('o.order_code',"LIKE","%{$request->search_text}%")
              ->orWhere('s.stl_no',"LIKE","%{$request->search_text}%");
         })
-        ->selectRaw("po.po_id,po.po_no,CONCAT(c.clr_name,' (',c.clr_addt_name,')') as clr_name,o.order_code,s.stl_no,mc.cnt_name,
-        CONCAT(po.po_no,' | Color: ',CONCAT(c.clr_name,' (',c.clr_addt_name,')'),' | Country: ',mc.cnt_name,' | Order: ',o.order_code,' | Style: ',s.stl_no) as label")
+        ->selectRaw("po.po_id,po.po_no,CASE
+    WHEN c.clr_addt_name IS NOT NULL
+    THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')')
+    ELSE c.clr_name
+END AS clr_name,o.order_code,s.stl_no,mc.cnt_name,
+        CONCAT(po.po_no,' | Color: ',(CASE
+    WHEN c.clr_addt_name IS NOT NULL
+    THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')')
+    ELSE c.clr_name
+END),' | Country: ',mc.cnt_name,' | Order: ',o.order_code,' | Style: ',s.stl_no) as label")
         ->get();
 
         return response()->json($po_list);

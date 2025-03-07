@@ -39,6 +39,24 @@
                         </div>
                         <div class="col-md-3 pb-0">
                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                <v-select v-model="options.filter.buyer_id" :options="attributes.get_buyers" label="name" :reduce="buyer=>buyer.id"></v-select>
+                                <label>Buyer</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3 pb-0">
+                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                <v-select v-model="options.filter.supplier_id" :options="attributes.suppliers" label="name"></v-select>
+                                <label>Supplier</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3 pb-0">
+                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                <v-select v-model="options.filter.season" :options="attributes.seasons" label="season"></v-select>
+                                <label>Season</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3 pb-0">
+                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                 <v-select v-model="options.filter.billStatus" :options="billStatus"
                                     label="label" :reduce="bs=>bs.value" :id="billStatus"></v-select>
                                 <label :for="'billStatus'">Status</label>
@@ -838,7 +856,10 @@ import BillCard from "./BillCard.vue";
                         to_date:'',
                         invoice_no:'',
                         billStatus:'',
-                        search_text:''
+                        search_text:'',
+                        buyer_id:'',
+                        season:'',
+                        supplier_id:''
                     },
                 },
                 checkAll: false,
@@ -857,6 +878,7 @@ import BillCard from "./BillCard.vue";
 
             this.billTypeViewList = this.attributes.billTypeView;
             this.transportNameViewList = this.attributes.transportNameView;
+            console.log(this.attributes.buyers);
         },
         mounted() {
             this.options.filter.search_text = this.attributes.search_text;
@@ -872,7 +894,7 @@ import BillCard from "./BillCard.vue";
             },
             "options.request.per_page": function () {
                 this.getListData();
-            },
+            },            
             "options.request.search": function () {
 
                 clearTimeout(this.delayTimeout);
@@ -918,7 +940,15 @@ import BillCard from "./BillCard.vue";
             "options.filter.billStatus": function () {
                 this.getListData();
             },
-
+            "options.filter.buyer_id": function () {
+                this.getListData();
+            },
+            "options.filter.season": function () {
+                this.getListData();
+            },
+            "options.filter.supplier_id": function () {
+                this.getListData();
+            },
             "options.filter.to_date": function () {
 
                 if (this.options.filter.from_date && this.options.filter.to_date) {

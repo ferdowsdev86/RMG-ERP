@@ -911,7 +911,6 @@ class SupplierPaymentService
                             }
                         }
 
-
                         if($bill_type == 'PO Bill')
                         {
                             $billingAdjustment = BillAdjustment::create([

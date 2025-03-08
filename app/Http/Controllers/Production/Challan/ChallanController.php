@@ -82,6 +82,7 @@ class ChallanController extends Controller
             ->leftJoin('mr_buyer as b','pcm.mr_buyer_b_id','b.b_id')
             ->leftJoin('users as user','pcm.dispatch_by','user.id')
             ->select('pcm.*','u.hr_unit_short_name as hr_unit_short_name','b.b_name as b_name','ssm.shipping_mode_name as shipping_mode_name','user.name as dispatch_by')
+            ->where('pcm.challan_type', '<>',5)
             ->when(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Commercial Admin') && !auth()->user()->canany(['Export Challan']),function($q) use ($includeUsers){
                 $q->whereIn('pcm.created_by',$includeUsers);
             })
@@ -300,7 +301,7 @@ class ChallanController extends Controller
                         $mr_order_entry_order_id = DB::table('mr_purchase_order')->where('po_id', $order['po_id'])->first();
                         $mr_order_entry_order_id = $mr_order_entry_order_id ? $mr_order_entry_order_id->mr_order_entry_order_id : '';
                     }
-                    
+
                     $childInsert = [
                         'pr_challan_master_id' => $pr_challan_master_id,
                         'po_id' => $order['po_id'] ?? null,
@@ -320,7 +321,7 @@ class ChallanController extends Controller
                         ->leftJoin('mr_order_bom_other_costing as c', 'p.mr_order_entry_order_id', 'c.mr_order_entry_order_id')
                         ->where('p.po_id', $order['po_id'])
                         ->pluck('c.agent_fob')->first()??0;*/
-                    
+
                     $washPrice = DB::table('mr_order_operation_n_cost')
                         ->where('mr_order_entry_order_id', $mr_order_entry_order_id)
                         ->where('mr_operation_opr_id', 9)

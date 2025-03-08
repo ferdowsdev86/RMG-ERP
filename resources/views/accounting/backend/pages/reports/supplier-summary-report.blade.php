@@ -41,16 +41,34 @@
             </div>
             <div class="card-body">
                 <div class="row">
-                    <div class="col-lg-6">
+                    <div class="col-lg-10">
                         <form action="{{ url('accounting/supplier-ledger-summary') }}">
                             <div class="row">
-                                <div class="col-lg-5">
-                                    <label class="custome-input-label">From Date</label>
+                                <div class="col-lg-2">
+                                    <label class="custom-input-label">From Date</label>
                                     <input type="date" name="fdt" class="form-control">                                    
                                 </div>
-                                <div class="col-lg-5">
-                                    <label class="custome-input-label">To Date</label>
+                                <div class="col-lg-2">
+                                    <label class="custom-input-label">To Date</label>
                                     <input type="date" name="tdt" class="form-control">                                    
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="custom-input-label">Unit</label>
+                                    <select class="form-control" name="unit">
+                                        <option value="">Select Unit</option>
+                                        @foreach($units as $unit)
+                                        <option value="{{ $unit->hr_unit_id }}">{{ $unit->hr_unit_short_name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="custom-input-label">Ledger</label>
+                                    <select class="form-control" name="coa">
+                                        <option value="">Select Ledger</option>
+                                        @foreach($coas as $coa)
+                                        <option value="{{ $coa->coa_id }}">{{ $coa->coa->name }}</option>
+                                        @endforeach
+                                    </select>
                                 </div>
                                 <div class="col-lg-2"><br>
                                     <button class="btn btn-primary">Search</button>
@@ -58,7 +76,7 @@
                             </div>
                         </form>
                     </div>
-                    <div class="col-lg-6 text-right">
+                    <div class="col-lg-2 text-right">
                         <a href="javascript:" onclick="html_table_to_excel('supplier-ledger-summary')">Download</a>
                     </div>
                 </div>

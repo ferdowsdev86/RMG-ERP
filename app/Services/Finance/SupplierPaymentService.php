@@ -286,7 +286,9 @@ class SupplierPaymentService
     public function store($request)
     {
         $request['supplier_id']     = $request->supplier_id['id'];
-        $request['bank_account_id'] = $request->bank_account_id['id'];
+        if(in_array($request->payment_type, ['Cheque', 'Cash & Cheque'])){
+            $request['bank_account_id'] = $request->bank_account_id['id'];
+        }
         //dd($request->all());
         $data['status'] = 'error';
         DB::beginTransaction();

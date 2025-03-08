@@ -77,10 +77,10 @@
                                                     value: 4,
                                                     label: [8,17].includes(parseInt($parent.attributes.user_unit_id)) ? 'Rewash Plant' : 'Rewash Factory',
                                                 },
-                                                {
-                                                    value: 5,
-                                                    label: 'Wash Factory (Outside Sewing)',
-                                                }
+                                                // {
+                                                //     value: 5,
+                                                //     label: 'Wash Factory (Outside Sewing)',
+                                                // }
                                             ]" label="label" :reduce="(label) => label.value"
                                             placeholder="Select Challan Type..."></v-select>
                                         <label for="challan_type">Challan Type</label>

@@ -97,6 +97,14 @@
                                                             <template v-else-if="column.key == 'id'">
                                                                 LS-{{ row.id }}
                                                             </template>
+                                                            <template v-else-if="column.key == 'laysheet_date'">
+                                                                <template v-if="parseInt(row.status) === 1 && attributes.can_approve === true && date_change === true && lay_index === options.responseData.indexOf(row)">
+                                                                    <input type="date" :max="currentDate" v-model="row.laysheet_date" :id="`laysheet_date_${row.id}`" class="form-control">
+                                                                    <button type="button" class="btn btn-sm btn-outline-primary mr-2 mt-2" @click="changeLaysheetDate(row)"><i class="fa fa-check-circle"></i></button>
+                                                                    <button type="button" class="btn btn-sm btn-outline-danger mt-2" @click="date_change = !date_change;lay_index = null;"><i class="fa fa-times-circle"></i></button>
+                                                                </template>
+                                                                <template v-else>{{ row.laysheet_date }}</template>
+                                                            </template>
                                                             <template v-else-if="column.key == 'status'">
                                                                 <template
                                                                     v-if="parseInt(row.status) === 1 && attributes.can_approve === true">
@@ -174,12 +182,19 @@
                                                                             class="ace-icon fa fa-file-archive-o bigger-120 text-success"></i>
                                                                         <span class="text-black">Bundle Generate</span>
                                                                     </a> -->
+                                                                    <a type="button" v-if="parseInt(row.status) === 1 && attributes.can_approve === true"
+                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="date_change = !date_change;lay_index = options.responseData.indexOf(row)"><i
+                                                                            class="ace-icon fa fa-calendar bigger-120 text-primary"></i>
+                                                                        <span class="text-black">Change Date</span>
+                                                                    </a>
                                                                     <a type="button"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="panelReplacementSheet(row)"><i
                                                                             class="ace-icon fa fa-columns bigger-120 text-success"></i>
                                                                         <span class="text-black">Panel Replacement Sheet</span>
                                                                     </a>
+
                                                                     <a type="button"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="partReplacement(row)"><i
@@ -798,7 +813,7 @@
         <ViewModal v-if="viewModal" :item="view_data" @hideModal="viewModal = false"  />
         <PanelReplacementModal v-if="panelModal" :item="view_data" @hideModal="panelModal = false"  />
         <PartReplacementModal v-if="partModal" :item="view_data" @hideModal="partModal = false"  />
-        <CutStatementEntryModal  v-if="statementModal" :item="view_data" @hideModal="statementModal = false" />
+        <BundleEntryModal  v-if="statementModal" :item="view_data" @hideModal="statementModal = false" />
         <BundleGenerateModal v-if="bundleGenerateModal" :item="view_data"  @hideModal="bundleGenerateModal = false" />
     </div>
 </template>
@@ -809,12 +824,11 @@ import ViewModal from './ViewModal.vue';
 import PanelReplacementModal from './PanelReplacementModal.vue';
 import PartReplacementModal from './PartReplacementModal.vue';
 import BundleGenerateModal from './BundleGenerateModal.vue';
-import CutStatementEntryModal from './BundleEntryModal.vue';
+import BundleEntryModal from './BundleEntryModal.vue';
 export default {
-
     name:'Laysheet',
     props: ['attributes'],
-    components: {ViewModal,PanelReplacementModal,PartReplacementModal,CutStatementEntryModal,BundleGenerateModal},
+    components: {ViewModal,PanelReplacementModal,PartReplacementModal,BundleEntryModal,BundleGenerateModal},
     data() {
         return {
             base_url:window.location.origin,
@@ -827,6 +841,7 @@ export default {
             viewModal: false,
             bundleGenerateModal: false,
             statementModal: false,
+            currentDate:null,
             modalType:'Add',
             modalTitle:'',
             order_consumption:'',
@@ -837,6 +852,8 @@ export default {
             order_list:[],
             markers:[],
             laysheet_id:null,
+            date_change:false,
+            lay_index:null,
             editIndex:'',
             top: "0px",
             left: "0px",
@@ -1054,6 +1071,7 @@ export default {
     mounted() {
 
         this.getListData();
+        this.currentDate = moment().format('YYYY-MM-DD');
 
     },
 
@@ -1074,7 +1092,21 @@ export default {
     },
 
     methods: {
-
+        changeLaysheetDate(row)
+        {
+            if(confirm(`Are you sure to change laysheet date Order ${JSON.parse(row.order_data).length > 0 ? JSON.parse(row.order_data).map(item => item.order_code).join(', ') : ''} Color ${JSON.parse(row.clr_data).length > 0 ? JSON.parse(row.clr_data).map(item => item.clr_name+' | '+item.clr_addt_name).join(', ') : ''} Color Qty: ${row.clr_qty} Cut No. ${row.cut_no}`))
+            {
+                axios.post(`/production/laysheet-date-change`,{id:row.id,laysheet_date:row.laysheet_date})
+                    .then((res) => {
+                        $.notify(res.data.message,res.data.status);
+                        if(res.data.status === 'success')
+                        {
+                            this.date_change = false;
+                            this.lay_index = null;
+                        }
+                    });
+            }
+        },
         //Start::DataTable
         async getListData(url) {
             this.options.loader = true;

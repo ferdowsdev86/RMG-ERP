@@ -95,17 +95,39 @@
                                     </tr>
                                 </thead>
                                 <tbody>
+                                    @php 
+                                    $total_ob = 0;
+                                    $total_dr = 0;
+                                    $total_cr = 0;
+                                    $total_cb = 0;
+                                    @endphp
                                     @foreach($qry as $ftc)
+                                    @php 
+                                    $total_ob += $ftc->ob;
+                                    $total_dr += $ftc->dr;
+                                    $total_cr += $ftc->cr;
+                                    $total_cb += $ftc->cb;
+                                    @endphp
                                     <tr>
                                         <td class="text-center">{{ $ftc->sl }}</td>
                                         <td>{{ $ftc->name }}</td>
-                                        <td class="text-right">{{ $ftc->ob < 0 ? '('.$ftc->ob.')' : $ftc->ob }}</td>
-                                        <td class="text-right">{{ $ftc->dr }}</td>
-                                        <td class="text-right">{{ $ftc->cr }}</td>
-                                        <td class="text-right">{{ $ftc->cb < 0 ? '('.-$ftc->cb.')' : $ftc->cb }}</td>
+                                        <td class="text-right">{{ $ftc->ob < 0 ? '('. (int) $ftc->ob.')' : (int) $ftc->ob }}</td>
+                                        <td class="text-right">{{ (int) $ftc->dr }}</td>
+                                        <td class="text-right">{{ (int) $ftc->cr }}</td>
+                                        <td class="text-right">{{ $ftc->cb < 0 ? '('. (int) -$ftc->cb.')' : (int) $ftc->cb }}</td>
                                     </tr>
                                     @endforeach
                                 </tbody>
+                                <tfoot>
+                                    <tr class="text-right">
+                                        <th class="py-0"></th>
+                                        <th class="py-0"></th>
+                                        <th class="py-0">{{ (int) $total_ob }}</th>
+                                        <th class="py-0">{{ (int) $total_dr }}</th>
+                                        <th class="py-0">{{ (int) $total_cr }}</th>
+                                        <th class="py-0">{{ $total_cb < 0 ? '('. (int) -$total_cb .')' : (int) $total_cb }}</th>
+                                    </tr>
+                                </tfoot>
                             </table>
                         </div>
                     </div>

@@ -10,7 +10,7 @@
                 </div>
             </div>
             <div class="panel-body px-0 pt-0">
-                <template v-if="loader1 || loader2 || loader3">
+                <template v-if="loader1 || loader3">
                     <div class="row">
                         <div class="col">
                             <div class="panel">
@@ -1034,8 +1034,7 @@ export default {
                     setTimeout(() => {
                         this.fabricUtilizedPieChart();
                         this.wastageSummaryPieChart();
-                    }, 500);
-
+                    }, 1000);
                 })
                 .catch(error => {
                     console.error('API error:', error);

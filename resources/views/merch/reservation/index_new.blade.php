@@ -14,7 +14,7 @@
                 <li>
                     <i class="ace-icon fa fa-home home-icon"></i>
                     <a href="#"> Merchandising </a>
-                </li> 
+                </li>
                 <li class="active">Reservation</li>
                 <li class="style-notice-main active text-center" style="flex-grow: 1; text-align: center;">
                     <strong class="style-notice text-danger">
@@ -29,9 +29,9 @@
                         :unit_list="{{ json_encode($unitList) }}"
                         :prdtyp_list="{{ json_encode($prdtypList) }}"
                         :buyer_list="{{ json_encode($buyerList) }}"
-                       
+
                       />
-       
+
     </div>
 </div>
 

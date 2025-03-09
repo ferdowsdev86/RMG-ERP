@@ -1230,8 +1230,9 @@
                        </div>
                       </div>
                       @endif
+                    @endif
 
-                      @if($user->canany(['Budget and Forcasting','Import Monitoring Report', 'Commercial Management Report']))
+                    @if($user->canany(['Budget and Forcasting','Import Monitoring Report', 'Commercial Management Report']))
                       <div class="col-lg-12">
                        <div class="iq-card m-0">
                           <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -1289,9 +1290,8 @@
                           </div>
                        </div>
                       </div>
-                      @endif
-
                     @endif
+
                     @if($user->canany(['Store Management Report', 'Order Allocation Dashboard']))
                       <div class="col-lg-12">
                        <div class="iq-card m-0">

@@ -1231,6 +1231,66 @@
                       </div>
                       @endif
 
+                      @if($user->canany(['Budget and Forcasting','Import Monitoring Report', 'Commercial Management Report']))
+                      <div class="col-lg-12">
+                       <div class="iq-card m-0">
+                          <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
+                             <div class="iq-header-title">
+                                <h4 class="card-title text-primary border-left-heading">Finance Shortcut Link </h4>
+                             </div>
+                          </div>
+                          <div class="iq-card-body p-0">
+                            <div class="hr-section">
+                              <section id="features">
+                                <div class="container-fluid p-0 text-center">
+                                    <div class="row">
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('accounting/profit-loss-report') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-info d-block mauto">
+                                                <i class="fa fa-line-chart" aria-hidden="true"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Profit & Loss Report</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('accounting/cash-point-employee-ledger') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-primary d-block mauto">
+                                                <i class="fa fa-usd" aria-hidden="true"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Cash Point Ledger Report</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('accounting/supplier-aging-report') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-warning d-block mauto">
+                                                <i class="fa fa-book"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Supplier Aging Report</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                    </div>
+                                  </div>
+                              </section>
+                            </div>
+                          </div>
+                       </div>
+                      </div>
+                      @endif
+
                     @endif
                     @if($user->canany(['Store Management Report', 'Order Allocation Dashboard']))
                       <div class="col-lg-12">

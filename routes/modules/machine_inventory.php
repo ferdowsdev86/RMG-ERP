@@ -13,6 +13,7 @@ Route::get('employee-qrcode-scan-data/{employee_id}', 'MachineInventory\SkillMat
 
 Route::get('skill-matrix-old', 'MachineInventory\SkillMatrixController@indexOld');// oldFirst loading list
 Route::get('skill-matrix-lists', 'MachineInventory\SkillMatrixController@indexList');// First loading list
+Route::get('skill-matrix-operation-list-get', 'MachineInventory\SkillMatrixController@skillMatrixOperationData');// First loading list
 Route::get('/operation-list-get/{master_id}', 'MachineInventory\SkillMatrixController@operationListGet'); // singel emplyee operationListGet
 // report builder summery
 Route::get('ie/reports/builder', 'Ie\Reports\ReportBuilderController@index');

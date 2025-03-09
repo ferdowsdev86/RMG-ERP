@@ -397,8 +397,11 @@ class FabricUsageDashboardController extends Controller
 
         // dd($summary);
         $data['summary'] = $summary;
-        $data['low_cut_percent'] = $closed_orders->where('cut_qty_with_pct','>',0)->where('cut_qty_with_pct','<',100)->sortBy('cut_qty_with_pct')->values();
-        $data['high_wastage'] = $closed_orders->where('wastage_pct','>',1)->sortByDesc('wastage_pct')->values();
+        $data['low_cut_percent'] = $closed_orders->where('cut_qty_with_pct','>',0)->filter(function ($q) {
+            return $q->clr_qty_with_pct > $q->cut_qty_with_pct;
+        })->sortBy(fn($q) => (float) $q->cut_qty_with_pct)->values();
+
+        $data['high_wastage'] = $closed_orders->sortByDesc('wastage_pct')->values();
         $data['high_marker_efficiency'] = $closed_orders->where('marker_efficiency','>',0)->sortByDesc('marker_efficiency')->take(10)->map(function($q){
             return [
                 'order_code' => $q->order_code,

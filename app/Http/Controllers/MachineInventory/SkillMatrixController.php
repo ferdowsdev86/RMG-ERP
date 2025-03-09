@@ -392,6 +392,9 @@ class SkillMatrixController extends Controller
             ->when($op_id, function ($q) use ($op_id) { // Use `$unit_id` inside closure
                 return $q->where('smd.operation_id', $op_id);
             })
+            ->when($line_id, function ($q) use ($line_id) { // Use `$unit_id` inside closure
+                return $q->where('sm.line_id', $line_id);
+            })
             ->select('sm.*', 'smd.operation_id','g.grade_name',
                 'd.hr_designation_name',)
             ->get()
@@ -437,6 +440,7 @@ class SkillMatrixController extends Controller
             ->pluck('associate_id')
             ->toArray();
             // dd($employeeIds);
+
         $hr_absent = DB::table('hr_absent')
             ->when($unit_id, function ($q) use ($unit_id) { // Use `$unit_id` inside closure
                 return $q->where('hr_unit', $unit_id);
@@ -444,20 +448,42 @@ class SkillMatrixController extends Controller
             ->whereIn('associate_id', $getEmployeeIds)
             ->where('date', $date)
             ->get()->keyBy('associate_id');
+
         $holiday = DB::table('holiday_roaster')
                         ->whereIn('as_id', $getEmployeeIds)
                         ->where('date', $date)
                         ->get()->keyBy('as_id');
 
 
-        $tb = get_att_table($unit_id);
-        $tableName =  $tb . ' AS a';
-        $attData = DB::table($tableName);
-        $attendData =  $attData->whereIn('as_id', $as_ids)->whereBetween('a.in_time', [date('Y-m-d', strtotime($date)) . " " . "00:00:00", date('Y-m-d', strtotime($date)) . " " . "23:59:59"])
-            ->get()->keyBy('as_id');
+        $attendData = [];
+        if(!empty($unit_id)){
+            $tb = get_att_table($unit_id);
+            $tableName =  $tb . ' AS a';
+            $attData = DB::table($tableName);
+            $attendData =  $attData->whereIn('as_id', $as_ids)->whereBetween('a.in_time', [date('Y-m-d', strtotime($date)) . " " . "00:00:00", date('Y-m-d', strtotime($date)) . " " . "23:59:59"])
+                ->get()->keyBy('as_id');
+        }else{
+            $unitList = unit_by_id();
+
+            foreach($unitList as $unit){
+                // dd($unit);
+                $tb = get_att_table($unit['hr_unit_id']);
+                $tableName =  $tb . ' AS a';
+                $attData = DB::table($tableName);
+                $attendData [] =  $attData->whereIn('as_id', $as_ids)->whereBetween('a.in_time', [date('Y-m-d', strtotime($date)) . " " . "00:00:00", date('Y-m-d', strtotime($date)) . " " . "23:59:59"])
+                    ->get()->keyBy('as_id');
+                    // dd($attendData);
+            }
+
+        }
 
 
         // dd($attendData);
+        $attendData = collect($attendData)
+        ->flatten(1)
+        ->keyBy('as_id') // Call keyBy before converting to an array
+        ->toArray(); // Convert to an array at the end
+
 
 
         collect($matrixData)->map(function ($q) use ($employeeQuery, $hr_absent, $attendData, $floorList, $holiday) {
@@ -501,6 +527,7 @@ class SkillMatrixController extends Controller
             $mDatas = isset($matrixData[$q->id]) ? $matrixData[$q->id] : [];
 
             $mData = collect($mDatas)->whereIn('employee_id', $employeeIds)->toArray();
+
             $q->number_of_employees = count($mData);
             $q->number_of_presents = collect($mData)->where('present', 1)->count('id');
             $q->number_of_absents = collect($mData)->where('absent', 1)->count('id');
@@ -509,7 +536,7 @@ class SkillMatrixController extends Controller
             return $q;
         });
 
-
+        // dd($data);
         return response()->json($data);
     }
 

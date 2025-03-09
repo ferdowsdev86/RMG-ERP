@@ -78,13 +78,13 @@
                                     <label for="contact_no">Contact No.</label>
                                 </div>
                             </div> -->
-                            <div class="col-sm-3 col-md-2 px-1" style="flex: 0 0 11.666667%">
+                            <!-- <div class="col-sm-3 col-md-2 px-1" style="flex: 0 0 11.666667%">
                                 <div class="form-group m-0 has-float-label select-search-group">
                                     <input class="form-control float-right" type="text"
                                     v-model="query.grade_id" />
                                     <label for="grade">Grade</label>
                                 </div>
-                            </div>
+                            </div> -->
                             <div class="col-sm-4 col-md-2 px-1" style="flex: 0 0 11.666667%">
                                 <div class="form-group m-0 has-float-label select-search-group">
                                     <v-select v-model="query.designation_id" :options="designations" label="hr_designation_name"
@@ -124,7 +124,7 @@
                                     <label for="to_date">To DOJ</label>
                                 </div>
                             </div> -->
-                            <div class="col-sm-3 col-md-2 px-1" style="flex: 0 0 11.666667%">
+                            <!-- <div class="col-sm-3 col-md-2 px-1" style="flex: 0 0 11.666667%">
                                 <div class="form-group m-0 has-float-label select-search-group">
                                     <v-select v-model="query.pg_id" :options="attributes.process_grade" label="name" :reduce="pg => pg.id" id="process_grade" placeholder="Type to search grade ...">
                                         <template slot="no-options">
@@ -133,7 +133,7 @@
                                     </v-select>
                                     <label for="process_grade">Process Grade</label>
                                 </div>
-                            </div>
+                            </div> -->
                             <div class="col-sm-3 col-md-2 px-1" style="flex: 0 0 11.666667%">
                                 <div class="form-group m-0 has-float-label select-search-group">
                                     <v-select v-model="query.op_id" :options="attributes.operationList" label="operation_name" :reduce="oper => oper.id" id="operation_name" placeholder="Type to search operation name ...">
@@ -309,7 +309,9 @@
                                             <th class="text-center bg-primary font-weight-bold" >Line No.</th>
                                             <th class="text-center bg-primary font-weight-bold" >Attendance</th>
                                         </tr>
-                                        <tr v-if="employeeDetelsData.employee_row.length > 0" v-for="(row,i) in employeeDetelsData.employee_row" :key="i">
+                                        <!-- {{ employeeDetelsData.employee_row }} -->
+                                        <!-- v-if="employeeDetelsData.employee_row.length > 0" -->
+                                        <tr  v-for="(row,i) in employeeDetelsData.employee_row" :key="i">
                                             <td class="text-center">
                                                 {{ i+1 }}
                                             </td>
@@ -340,14 +342,14 @@
 
                                         </tr>
 
-                                        <tr v-else>
+                                        <!-- <tr v-else>
                                             <td
                                                 colspan="9"
                                                 class="text-center"
                                             >
                                                 No Records
                                             </td>
-                                        </tr>
+                                        </tr> -->
                                     </tbody>
                                 </table>
                             </div>

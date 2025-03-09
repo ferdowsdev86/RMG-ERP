@@ -109,6 +109,11 @@ class Suppliers extends Model
         return $this->hasOne(\App\Models\PmsModels\Accounts\ChartOfAccount::class, 'id', 'payable_account_id');
     }
 
+    public function payableAccountProject()
+    {
+        return $this->hasOne(\App\Models\PmsModels\Accounts\ChartOfAccount::class, 'id', 'payable_account_id_project');
+    }
+
     public function payablePurchaseAccount()
     {
         return $this->hasOne(\App\Models\PmsModels\Accounts\ChartOfAccount::class, 'id', 'payable_purchase_id');
@@ -122,6 +127,10 @@ class Suppliers extends Model
     public function advanceAccount()
     {
         return $this->hasOne(\App\Models\PmsModels\Accounts\ChartOfAccount::class, 'id', 'advance_account_id');
+    }
+    public function advanceAccountProject()
+    {
+        return $this->hasOne(\App\Models\PmsModels\Accounts\ChartOfAccount::class, 'id', 'advance_account_id_project');
     }
 
     public function currencies()

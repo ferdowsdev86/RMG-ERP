@@ -10,348 +10,511 @@
                 </div>
             </div>
             <div class="panel-body px-0 pt-0">
-                <div class="d-flex flex-wrap justify-content-start">
-                    <div class="card border flex-grow-1 m-2" style="min-width: 300px;">
-                        <div class="card-header bg-primary">
-                            <div class="row">
-                                <div class="col-md-12 py-2">
-                                    <h6 class="m-0 font-weight-bold text-white">Fabric Stock Summary</h6>
+                <template v-if="loader">
+                    <div class="row">
+                        <div class="col">
+                            <div class="panel">
+                                <div class="panel-body pt-5">
+                                    <div class="pageload report-section-fixed">
+                                        <div class="animationLoading">
+                                            <div id="container-loader">
+                                                <div id="one"></div>
+                                                <div id="two"></div>
+                                                <div id="three"></div>
+                                            </div>
+                                            <div id="four"></div>
+                                            <div id="five"></div>
+                                            <div id="six"></div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                        <div class="card-body">
-                            <table class="table fabric-dashboard-table-responsive table-borderless table-sm" style="width: 100%;">
-                                <tbody>
+                    </div>
+                </template>
+                <template v-else>
+                    <div class="d-flex flex-wrap justify-content-start">
+                        <div class="card flex-grow-1 m-2" style="min-width: 300px;">
+                            <div class="card-header bg-white border-bottom" style="height:50px;">
+                                <div class="d-flex justify-content-between align-items-center p-0 m-0">
+                                    <div class="col-md-12 m-0 p-0">
+                                        <h4 class="m-0 font-weight-bold text-black">Fabric Stock Summary</h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body px-1">
+                                <div class="row px-3">
                                     <template v-if="storeStockLoader">
-                                        <tr><td colspan="3" class="text-center text-primary"><i class="fa fa-spinner fa-spin fa-2x"></i></td></tr>
+                                        <div class="col-md-12 text-center"><i class="fa fa-spinner fa-spin fa-2x text-primary"></i></div>
                                     </template>
                                     <template v-else>
-                                        <tr class="text-center">
-                                            <td  style="cursor: pointer;">
-                                                <a :href="`/store_inventory/gate-in-to-inventory?unit=${fields.unit_id}&category=1`" target="_blank" style="text-decoration: none;">
-                                                    <b class="text-success">
-                                                        <i class="fa fa-cube fa-2x" aria-hidden="true"></i>
-                                                        <br/>
-                                                        {{ numberFormat(stock_summary_data.inventory_qty) }}
-                                                    </b>
-                                                </a>
-                                            </td>
-                                            <td  style="cursor: pointer;">
-                                                <a :href="`/store_inventory/gate-in-to-inventory?unit=${fields.unit_id}&category=1`" target="_blank" style="text-decoration: none;">
-                                                    <b style="color: #ce8603;">
-                                                        <i class="fa fa-th-large fa-2x" aria-hidden="true"></i>
-                                                        <br/>
-                                                        {{ numberFormat(stock_summary_data.stock_qty) }}
-                                                    </b>
-                                                </a>
-                                            </td>
-                                            <td  style="cursor: pointer;">
-                                                <a :href="`/store_inventory/gate-in-to-inventory?unit=${fields.unit_id}&category=1`" target="_blank" style="text-decoration: none;">
-                                                    <b class="text-primary">
-                                                        <i class="fa fa-archive fa-2x" aria-hidden="true"></i>
-                                                        <br/>
-                                                        {{ numberFormat(stock_summary_data.leftover) }}
-                                                    </b>
-                                                </a>
-                                            </td>
-                                        </tr>
-                                        <tr class="text-center">
-                                            <td><b class="text-success">Total Inventory (Yds)</b></td>
-                                            <td><b style="color: #ce8603;">Total Stock (Yds)</b></td>
+                                        <div class="col-xl-4 col-md-4 col-sm-12 col-12">
+                                            <div class="card shadow border-0">
+                                                <div class="card-body">
+                                                    <div class="row">
+                                                        <div class="col-auto">
+                                                            <div class="icon icon-shape text-lg rounded-circle">
+                                                                <img :src="`${image_src}/assets/images/fabric-dashboard-icon/inventory.png`" alt="Po Close" style="width: 30px;">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col text-right">
+                                                            <span class="h6 font-semibold text-muted text-sm d-block mb-2">Inventory</span>
+                                                            <span class="h3 font-bold mb-0">
+                                                                <a class="h3 font-bold text-black" :href="`/store_inventory/gate-in-to-inventory?unit=${fields.unit_id}&category=1`" target="_blank" style="text-decoration: none;cursor: pointer;">
+                                                                {{ numberFormat(Math.round(stock_summary_data.inventory_qty)) }}
+                                                                </a>
+                                                            </span>
+                                                        </div>
 
-                                            <td><b class="text-primary">Total Leftover (Yds)</b></td>
-                                        </tr>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xl-4 col-md-4 col-sm-12 col-12">
+                                            <div class="card shadow border-0">
+                                                <div class="card-body">
+                                                    <div class="row">
+                                                        <div class="col-auto">
+                                                            <div class="icon icon-shape text-lg rounded-circle">
+                                                                <img :src="`${image_src}/assets/images/fabric-dashboard-icon/stock.png`" alt="Po Close" style="width: 30px;">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col text-right">
+                                                            <span class="h6 font-semibold text-muted text-sm d-block mb-2">Stock</span>
+                                                            <span class="h3 font-bold mb-0">
+                                                                <a class="h3 font-bold text-black" :href="`/store_inventory/gate-in-to-inventory?unit=${fields.unit_id}&category=1`" target="_blank" style="text-decoration: none;cursor: pointer;">
+                                                                {{ numberFormat(stock_summary_data.stock_qty) }}
+                                                                </a>
+                                                            </span>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xl-4 col-md-4 col-sm-12 col-12">
+                                            <div class="card shadow border-0">
+                                                <div class="card-body">
+                                                    <div class="row">
+                                                        <div class="col-auto">
+                                                            <div class="icon icon-shape text-lg rounded-circle">
+                                                                <img :src="`${image_src}/assets/images/fabric-dashboard-icon/leftover.png`" alt="Po Close" style="width: 30px;">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col text-right">
+                                                            <span class="h6 font-semibold text-muted text-sm d-block mb-2">Leftover</span>
+                                                            <span class="h3 font-bold mb-0">
+                                                                <a class="h3 font-bold text-black" :href="`/store_inventory/gate-in-to-inventory?unit=${fields.unit_id}&category=1`" target="_blank" style="text-decoration: none;cursor: pointer;">
+                                                                {{ numberFormat(stock_summary_data.leftover) }}
+                                                                </a>
+                                                            </span>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </template>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <div class="card border flex-grow-1 m-2" style="min-width: 300px;">
-                        <div class="card-header bg-primary">
-                            <div class="d-flex justify-content-between align-items-center p-0 m-0">
-                                <div class="col-md-6 m-0 p-0">
-                                    <h6 class="m-0 font-weight-bold text-white">Fabric Issue & Receive Summary</h6>
-                                </div>
-                                <div class="col-md-6 m-0 p-0">
-                                    <input type="month" class="form-control bg-white float-right" style="width: 150px;height: 25px;" id="cut_start_month" @change="storeSummaryData" v-model="fields.summary_month">
                                 </div>
                             </div>
                         </div>
-                        <div class="card-body">
-                            <table class="table fabric-dashboard-table-responsive table-borderless table-sm" style="width: 100%;">
-                                <tbody>
+
+                        <div class="card flex-grow-1 m-2" style="min-width: 300px;">
+                            <div class="card-header bg-white border-bottom"  style="height:50px;">
+                                <div class="d-flex justify-content-between align-items-center p-0 m-0">
+                                    <div class="col-md-6 m-0 p-0">
+                                        <h4 class="m-0 font-weight-bold text-black">Fabric Issue & Receive Summary</h4>
+                                    </div>
+                                    <div class="col-md-6 m-0 p-0">
+                                        <input type="month" class="form-control bg-white float-right" style="width: 150px;height: 25px;" id="cut_start_month" @change="storeSummaryData" v-model="fields.summary_month">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body px-1">
+                                <div class="row px-3">
                                     <template v-if="storeSummaryLoader">
-                                        <tr><td colspan="3" class="text-center text-primary"><i class="fa fa-spinner fa-spin fa-2x"></i></td></tr>
+                                        <div class="col-md-12 text-center"><i class="fa fa-spinner fa-spin fa-2x text-primary"></i></div>
                                     </template>
                                     <template v-else>
-                                        <tr class="text-center">
-                                            <td style="cursor: pointer;" @click="detailsModalData('store_summary_details','receive_data')">
-                                                <b class="text-success">
-                                                    <i class="fa fa-cubes fa-2x" aria-hidden="true"></i>
-                                                    <br/>
-                                                    {{ numberFormat(summary_data.total_receive_qty) }}
-                                                </b>
-                                            </td>
-                                            <td  style="cursor: pointer;" @click="detailsModalData('store_summary_details','issue_data')">
-                                                <b style="color: #ce8603;">
-                                                    <i class="fa fa-file-text-o fa-2x" aria-hidden="true"></i>
-                                                    <br/>
-                                                    {{ numberFormat(summary_data.total_issue_qty) }}
-                                                </b>
-                                            </td>
+                                        <div class="col-xl-4 col-md-4 col-sm-12 col-12">
+                                            <div class="card shadow border-0">
+                                                <div class="card-body">
+                                                    <div class="row">
+                                                        <div class="col-auto">
+                                                            <div class="icon icon-shape text-lg rounded-circle">
+                                                                <img :src="`${image_src}/assets/images/fabric-dashboard-icon/received.png`" alt="Po Close" style="width: 30px;">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col text-right">
+                                                            <span class="h6 font-semibold text-muted text-sm d-block mb-2">Received</span>
+                                                            <span class="h3 font-bold mb-0">
+                                                                <a href="#" class="h3 font-bold text-black" style="cursor: pointer;" @click.prevent="detailsModalData('store_summary_details','receive_data')">
+                                                                {{ numberFormat(summary_data.total_receive_qty) }}
+                                                                </a>
+                                                            </span>
+                                                        </div>
 
-                                            <td  style="cursor: pointer;" @click="detailsModalData('store_summary_details','return_data')">
-                                                <b class="text-primary">
-                                                    <i class="fa fa-retweet fa-2x" aria-hidden="true"></i>
-                                                    <br/>
-                                                    {{ numberFormat(summary_data.total_return_qty) }}
-                                                </b>
-                                            </td>
-                                        </tr>
-                                        <tr class="text-center">
-                                            <td><b class="text-success">Total Receive (Yds)</b></td>
-                                            <td><b style="color: #ce8603;">Total Issue (Yds)</b></td>
-                                            <td><b class="text-primary">Total Return (Yds)</b></td>
-                                        </tr>
-                                    </template>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <div class="card border flex-grow-1 m-2" style="min-width: 300px;">
-                        <div class="card-header bg-primary">
-                            <div class="d-flex justify-content-between align-items-center p-0 m-0">
-                                <div class="col-md-6 p-0 m-0">
-                                    <h6 class="m-0 font-weight-bold text-white">No Of Cutting Start</h6>
-                                </div>
-                                <div class="col-md-6 p-0 m-0">
-                                    <input type="month" class="form-control bg-white float-right" style="width: 150px;height: 25px;" id="cut_start_month" @change="cutStartData()" v-model="fields.cut_start_month">
-                                </div>
-                            </div>
-
-                        </div>
-                        <div class="card-body">
-                            <table class="table fabric-dashboard-table-responsive table-bordered table-sm" style="width: 100%;">
-                                <thead>
-                                    <tr class="text-center">
-                                        <th>Order</th>
-                                        <th>Qty</th>
-                                        <th>Fabric Required (Yds)</th>
-                                        <th>Fabric Requisition (Yds)</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <template v-if="cutStartLoader">
-                                        <tr><td colspan="4" class="text-center text-primary"><i class="fa fa-spinner fa-spin fa-2x"></i></td></tr>
-                                    </template>
-                                    <template v-else>
-                                        <tr class="text-center"  @click="detailsModalData('cut_start_details')" style="cursor: pointer;">
-                                            <td>{{ cut_start_data.total_order }}</td>
-                                            <td>{{ cut_start_data.total_order_qty }}</td>
-                                            <td>{{ cut_start_data.total_required_qty }}</td>
-                                            <td>{{ cut_start_data.total_issue_qty }}</td>
-                                        </tr>
-                                    </template>
-
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                    <div class="card border flex-grow-1 m-2" style="max-width: 465px;">
-
-                        <div class="card-header bg-primary">
-                            <div class="d-flex justify-content-between align-items-center p-0 m-0">
-                                <div class="col-md-6 p-0 m-0">
-                                    <h6 class="m-0 font-weight-bold text-white">No Of Cutting Complete</h6>
-                                </div>
-                                <div class="col-md-6 p-0 m-0">
-                                    <input type="month" class="form-control bg-white float-right" style="width: 150px;height: 25px;" id="cut_start_month" @change="cutCompleteData()" v-model="fields.cut_complete_month">
-                                </div>
-                            </div>
-                        </div>
-                        <div class="card-body">
-                            <table class="table fabric-dashboard-table-responsive table-bordered table-sm" style="width: 100%;">
-                                <thead>
-                                    <tr class="text-center">
-                                        <th>Order</th>
-                                        <th>Qty</th>
-                                        <th>Fabric Used (Yds)</th>
-                                        <th>Fabric Short (Yds)</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <template v-if="cutCompleteLoader">
-                                        <tr><td colspan="4" class="text-center text-primary"><i class="fa fa-spinner fa-spin fa-2x"></i></td></tr>
-                                    </template>
-                                    <template v-else>
-                                        <tr class="text-center"  @click="detailsModalData('cut_complete_details')" style="cursor: pointer;">
-                                            <td>{{ cut_complete_data.total_order }}</td>
-                                            <td>{{ cut_complete_data.total_order_qty }}</td>
-                                            <td>{{ cut_complete_data.total_used_qty }}</td>
-                                            <td>{{ cut_complete_data.total_short_qty }}</td>
-                                        </tr>
-                                    </template>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-12 px-0">
-                    <div class="card border flex-grow-1 m-2" style="min-width: 300px;">
-                        <div class="card-header bg-primary">
-                            <div class="d-flex justify-content-between align-items-center p-0 m-0">
-                                <div class="col-md-6 p-0 m-0">
-                                    <h6 class="m-0 font-weight-bold text-white">Cutting Summary</h6>
-                                </div>
-                                <div class="col-md-6 p-0 m-0">
-                                    <input type="month" class="form-control bg-white float-right" style="width: 150px;height: 25px;" id="cut_start_month" @change="cutSummaryData" v-model="fields.cut_summary_month">
-                                </div>
-                            </div>
-                        </div>
-                        <div class="card-body px-0">
-                            <div class="row px-3">
-                                <template v-if="cutSummaryLoader">
-                                    <div class="col-md-12 text-center"><i class="fa fa-spinner fa-spin fa-2x text-primary"></i></div>
-                                </template>
-                                <template v-else>
-                                    <div class="col-md-2 py-2">
-                                        <div class="card-counter info">
-                                            <i class="fa fa-scissors"></i>
-                                            <span class="count-numbers">{{ numberFormat(cut_summary_data?.total_cutting_plan,0) }} Pcs</span>
-                                            <span class="count-name">Cutting Plan</span>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-2 py-2">
-                                        <div class="card-counter success">
-                                            <i class="fa fa-arrow-circle-down"></i>
-                                            <span class="count-numbers">{{ numberFormat(cut_summary_data?.total_cutting_achieve,0) }} Pcs</span>
-                                            <span class="count-name">Cutting Achieve</span>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-2 py-2">
-                                        <div class="card-counter danger">
-                                            <i class="fa fa-arrow-circle-up"></i>
-                                            <span class="count-numbers">{{ numberFormat(cut_summary_data?.total_cutting_incomplete,0) }} Pcs</span>
-                                            <span class="count-name">Cutting Incomplete</span>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-2 py-2">
-                                        <div class="card-counter dark-blue">
-                                            <i class="fa fa-check-square-o"></i>
-                                            <span class="count-numbers">{{ numberFormat(cut_summary_data?.booking_required_qty,0) }} Yrd</span>
-                                            <span class="count-name">Fabric Required<br><small style="font-size: 11.5px !important;">As per bulk cons Cutting Achieve</small></span>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2 py-2">
-                                        <div class="card-counter orange">
-                                            <i class="fa fa-check-square-o"></i>
-                                            <span class="count-numbers">{{ numberFormat(cut_summary_data?.bulk_required_qty,0) }} Yrd</span>
-                                            <span class="count-name">Fabric Issue</span>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2 py-2">
-                                        <div class="card-counter deep-purple">
-                                            <i class="fa fa-check-square-o"></i>
-                                            <span class="count-numbers">{{ numberFormat(cut_summary_data?.total_issue_qty,0) }} Yrd</span>
-                                            <span class="count-name">ERP Issue</span>
-                                        </div>
-                                    </div>
-                                    <!-- <div class="col-md-2 py-2">
-                                        <div class="card-counter grey">
-                                            <i class="fa fa-arrow-circle-down"></i>
-                                            <span class="count-numbers">{{ numberFormat(cut_summary_data?.cutting_achieve,0) }} Pcs</span>
-                                            <span class="count-name">Total Cutting Achieve</span>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2 py-2">
-                                        <div class="card-counter chocolate">
-                                            <i class="fa fa-check-square-o"></i>
-                                            <span class="count-numbers">{{ numberFormat(cut_summary_data?.cutting_issue,0) }} Yrd</span>
-                                            <span class="count-name">Total Fabric Issue</span>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2 py-2">
-                                        <div class="card-counter lime">
-                                            <i class="fa fa-th-large"></i>
-                                            <span class="count-numbers">{{ numberFormat(cut_summary_data?.cutting_fabric_consumed,0) }} Yrd</span>
-                                            <span class="count-name">Total Fabric Consumed</span>
-                                        </div>
-                                    </div> -->
-                                    <div class="col-md-2 py-2">
-                                        <div class="card-counter dark-green">
-                                            <i class="fa fa-th-large"></i>
-                                            <span class="count-numbers">{{  numberFormat(cut_summary_data?.total_used_qty,0) }} Yrd</span>
-                                            <span class="count-name">Fabric Consumed</span>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2 py-2">
-                                        <div class="card-counter grey">
-                                            <i class="fa fa-th-large"></i>
-                                            <span class="count-numbers">{{  parseFloat(cut_summary_data.total_issue_qty||0) - parseFloat(cut_summary_data.total_used_qty||0) < 0 ? numberFormat(Math.abs(parseFloat(cut_summary_data.total_issue_qty||0) - parseFloat(cut_summary_data.total_used_qty||0)),0) : 0 }} Yrd</span>
-                                            <span class="count-name">Outside Consumed</span>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2 py-2">
-                                        <div class="card-counter chery">
-                                            <i class="fa fa-code-fork"></i>
-                                            <span class="count-numbers">{{  (parseFloat(cut_summary_data?.total_used_qty||0) - parseFloat(cut_summary_data?.bulk_required_qty||0)) > 0 ? numberFormat((parseFloat(cut_summary_data?.total_used_qty||0) - parseFloat(cut_summary_data?.bulk_required_qty||0)),0) : 0 }} Yrd</span>
-                                            <span class="count-name">Fabric Overuse</span>
-                                        </div>
-                                    </div>
-                                    <!-- <div class="col-md-2 py-2">
-                                        <div class="card-counter dark-yellow">
-                                            <i class="fa fa-percent"></i>
-                                            <span class="count-numbers">0%</span>
-                                            <span class="count-name">Marker Avg Effeciency</span>
-                                        </div>
-                                    </div> -->
-                                    <!-- <div class="col-md-2 py-2">
-                                        <div class="card-counter grey">
-                                            <i class="fa fa-percent"></i>
-                                            <span class="count-numbers">0%</span>
-                                            <span class="count-name">Cutting DHU</span>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2 py-2">
-                                        <div class="card-counter chocolate">
-                                            <i class="fa fa-percent"></i>
-                                            <span class="count-numbers">{{ cut_summary_data?.cutting_wastage_pct }}%</span>
-                                            <span class="count-name">Cutting Wastage</span>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2 py-2">
-                                        <div class="card-counter lime">
-                                            <i class="fa fa-percent"></i>
-                                            <span class="count-numbers">{{ cut_summary_data?.access_short_cutting_pct }}%</span>
-                                            <span class="count-name">Access/Short Cutting</span>
-                                        </div>
-                                    </div> -->
-                                    <div class="col-md-2 py-2"></div>
-                                    <div class="col-md-12">
-                                        <div class="row">
-                                            <div class="col-md-5 border mx-2">
-                                                <div ref="cuttingBarChart" style="width: 100%; height: 350px;"></div>
-                                            </div>
-                                            <div class="col-md-6 border mx-2">
-                                                <div ref="fabricBarChart" style="width: 100%; height: 350px;"></div>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
-                                        <!-- <div class="border mx-2">
-                                            <div ref="percentagePieChart" style="width: 100%; height: 350px;"></div>
-                                        </div> -->
-                                    </div>
-                                </template>
+                                        <div class="col-xl-4 col-md-4 col-sm-12 col-12">
+                                            <div class="card shadow border-0">
+                                                <div class="card-body">
+                                                    <div class="row">
+                                                        <div class="col-auto">
+                                                            <div class="icon icon-shape text-lg rounded-circle">
+                                                                <img :src="`${image_src}/assets/images/fabric-dashboard-icon/issue.png`" alt="Po Close" style="width: 30px;">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col text-right">
+                                                            <span class="h6 font-semibold text-muted text-sm d-block mb-2">Issue</span>
+                                                            <span class="h3 font-bold mb-0">
+                                                                <a href="#" class="h3 font-bold text-black" style="cursor: pointer;" @click.prevent="detailsModalData('store_summary_details','issue_data')">
+                                                                {{ numberFormat(summary_data.total_issue_qty) }}
+                                                                </a>
+                                                            </span>
+                                                        </div>
 
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xl-4 col-md-4 col-sm-12 col-12">
+                                            <div class="card shadow border-0">
+                                                <div class="card-body">
+                                                    <div class="row">
+                                                        <div class="col-auto">
+                                                            <div class="icon icon-shape text-lg rounded-circle">
+                                                                <img :src="`${image_src}/assets/images/fabric-dashboard-icon/return.png`" alt="Po Close" style="width: 30px;">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col text-right">
+                                                            <span class="h6 font-semibold text-muted text-sm d-block mb-2">Return</span>
+                                                            <span class="h3 font-bold mb-0">
+                                                                <a href="#" class="h3 font-bold text-black" style="cursor: pointer;" @click.prevent="detailsModalData('store_summary_details','return_data')">
+                                                                {{ numberFormat(summary_data.total_return_qty) }}
+                                                                </a>
+                                                            </span>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
                             </div>
                         </div>
                     </div>
+                    <div class="col-md-12 px-0">
+                        <div class="card flex-grow-1 m-2" style="min-width: 300px;">
+                            <div class="card-header bg-white border-bottom">
+                                <div class="d-flex justify-content-between align-items-center p-0 m-0">
+                                    <div class="col-md-6 p-0 m-0">
+                                        <h4 class="m-0 font-weight-bold text-black">Cutting Summary</h4>
+                                    </div>
+                                    <div class="col-md-6 p-0 m-0">
+                                        <input type="month" class="form-control bg-white float-right" style="width: 150px;height: 25px;" id="cut_start_month" @change="cutSummaryData" v-model="fields.cut_summary_month">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body px-1">
+                                <div class="row px-3">
+                                    <template v-if="cutSummaryLoader">
+                                        <div class="col-md-12 text-center"><i class="fa fa-spinner fa-spin fa-2x text-primary"></i></div>
+                                    </template>
+                                    <template v-else>
+                                        <div class="col-md-12">
+                                            <div class="row">
+                                                <!-- Start :: PO Close -->
+                                                <div class="col-xl-2 col-md-2 col-sm-6 col-12">
+                                                    <div class="card shadow border-0">
+                                                        <div class="card-body">
+                                                            <div class="row">
+                                                                <div class="col-auto">
+                                                                    <div class="icon icon-shape text-lg rounded-circle">
+                                                                        <img :src="`${image_src}/assets/images/fabric-dashboard-icon/po-closed.png`" alt="Po Close" style="width: 30px;">
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col text-right">
+                                                                    <span class="h6 font-semibold text-muted text-sm d-block mb-2">PO Close</span>
+                                                                    <span class="h3 font-bold mb-0">{{ cut_summary_data.closed_po }}</span>
+                                                                </div>
 
-                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <!-- End :: PO Close -->
+                                                <!-- Start :: PO Pending -->
+                                                <div class="col-xl-2 col-md-2 col-sm-6 col-12">
+                                                    <div class="card shadow border-0">
+                                                        <div class="card-body">
+                                                            <div class="row">
+                                                                <div class="col-auto">
+                                                                    <div class="icon icon-shape text-lg rounded-circle">
+                                                                        <img :src="`${image_src}/assets/images/fabric-dashboard-icon/pending-po.png`" alt="Po Close" style="width: 30px;">
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col text-right">
+                                                                    <span class="h6 font-semibold text-muted text-sm d-block mb-2">PO Pending</span>
+                                                                    <span class="h3 font-bold mb-0">{{ cut_summary_data.po_close_pending }}</span>
+                                                                </div>
+
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <!-- End :: PO Pending -->
+                                                <!-- Start :: Plan Cut Qty -->
+                                                <div class="col-xl-2 col-md-2 col-sm-6 col-12">
+                                                    <div class="card shadow border-0">
+                                                        <div class="card-body">
+                                                            <div class="row">
+                                                                <div class="col-auto">
+                                                                    <div class="icon icon-shape text-lg rounded-circle">
+                                                                        <img :src="`${image_src}/assets/images/fabric-dashboard-icon/cut-plan.png`" alt="Po Close" style="width: 30px;">
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col text-right">
+                                                                    <span class="h6 font-semibold text-muted text-sm d-block mb-2">Cut Plan Qty</span>
+                                                                    <span class="h3 font-bold mb-0">{{ numberFormat(cut_summary_data.total_plan_cut_qty) }}</span>
+                                                                </div>
+
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <!-- End :: Plan Cut Qty -->
+                                                <!-- Start :: Cut Complete -->
+                                                <div class="col-xl-2 col-md-2 col-sm-6 col-12">
+                                                    <div class="card shadow border-0">
+                                                        <div class="card-body">
+                                                            <div class="row">
+                                                                <div class="col-auto">
+                                                                    <div class="icon icon-shape text-lg rounded-circle">
+                                                                        <img :src="`${image_src}/assets/images/fabric-dashboard-icon/cut-complete.png`" alt="Po Close" style="width: 30px;">
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col text-right">
+                                                                    <span class="h6 font-semibold text-muted text-sm d-block mb-2">Cut Complete</span>
+                                                                    <span class="h3 font-bold mb-0" @click="showCuttingDetails('cut_complete')" style="cursor: pointer;">{{ numberFormat(cut_summary_data.total_cutting_qty) }}</span>
+                                                                </div>
+
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <!-- End :: Cut Complete -->
+                                                <!-- Start :: Wastage % -->
+                                                <div class="col-xl-2 col-md-2 col-sm-6 col-12">
+                                                    <div class="card shadow border-0">
+                                                        <div class="card-body">
+                                                            <div class="row">
+                                                                <div class="col-auto">
+                                                                    <div class="icon icon-shape text-lg rounded-circle">
+                                                                        <img :src="`${image_src}/assets/images/fabric-dashboard-icon/pct.png`" alt="Po Close" style="width: 30px;">
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col text-right">
+                                                                    <span class="h6 font-semibold text-muted text-sm d-block mb-2">Wastage %</span>
+                                                                    <span class="h3 font-bold mb-0">{{ cut_summary_data.wastage_pct }}</span>
+                                                                </div>
+
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <!-- End :: Wastage % -->
+
+                                                <!-- Start :: Cutting Effeciency -->
+                                                <div class="col-xl-2 col-md-2 col-sm-6 col-12">
+                                                    <div class="card shadow border-0">
+                                                        <div class="card-body">
+                                                            <div class="row">
+                                                                <div class="col-auto pr-0">
+                                                                    <div class="icon icon-shape text-lg rounded-circle">
+                                                                        <img :src="`${image_src}/assets/images/fabric-dashboard-icon/effeciency.png`" alt="Po Close" style="width: 30px;">
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col text-right pl-0">
+                                                                    <span class="h6 font-semibold text-muted text-sm d-block mb-2">Cutting Effeciency</span>
+                                                                    <span class="h3 font-bold mb-0">0</span>
+                                                                </div>
+
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <!-- End :: Cutting Effeciency -->
+                                                <!-- Start :: AVG Cutting % -->
+                                                <div class="col-xl-2 col-md-2 col-sm-6 col-12">
+                                                    <div class="card shadow border-0">
+                                                        <div class="card-body">
+                                                            <div class="row">
+                                                                <div class="col-auto">
+                                                                    <div class="icon icon-shape text-lg rounded-circle">
+                                                                        <img :src="`${image_src}/assets/images/fabric-dashboard-icon/pct.png`" alt="Po Close" style="width: 30px;">
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col text-right">
+                                                                    <span class="h6 font-semibold text-muted text-sm d-block mb-2">AVG Cutting %</span>
+                                                                    <span class="h3 font-bold mb-0">{{ cut_summary_data.avg_cut_pct }}</span>
+                                                                </div>
+
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <!-- End :: AVG Cutting % -->
+                                                <!-- Start :: Bulk Consumption -->
+                                                <div class="col-xl-2 col-md-2 col-sm-6 col-12">
+                                                    <div class="card shadow border-0">
+                                                        <div class="card-body">
+                                                            <div class="row">
+                                                                <div class="col-auto pr-0">
+                                                                    <div class="icon icon-shape text-lg rounded-circle">
+                                                                        <img :src="`${image_src}/assets/images/fabric-dashboard-icon/power.png`" alt="Po Close" style="width: 30px;">
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col text-right pl-0">
+                                                                    <span class="h6 font-semibold text-muted text-sm d-block mb-2">Bulk Consumption</span>
+                                                                    <span class="h3 font-bold mb-0">{{ cut_summary_data.avg_bulk_consumption }}</span>
+                                                                </div>
+
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <!-- End :: Bulk Consumption -->
+                                                <!-- Start :: Aceive Consumption -->
+                                                <div class="col-xl-2 col-md-2 col-sm-6 col-12">
+                                                    <div class="card shadow border-0">
+                                                        <div class="card-body">
+                                                            <div class="row">
+                                                                <div class="col-auto pr-0">
+                                                                    <div class="icon icon-shape text-lg rounded-circle">
+                                                                        <img :src="`${image_src}/assets/images/fabric-dashboard-icon/target.png`" alt="Po Close" style="width: 30px;">
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col text-right pl-0">
+                                                                    <span class="h6 font-semibold text-muted text-sm d-block mb-2">Aceive Consumption</span>
+                                                                    <span class="h3 font-bold mb-0">{{ cut_summary_data.avg_achieve_consumption }}</span>
+                                                                </div>
+
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <!-- End :: Aceive Consumption -->
+                                                <!-- Start :: Unutilize Fabric -->
+                                                <div class="col-xl-2 col-md-2 col-sm-6 col-12">
+                                                    <div class="card shadow border-0">
+                                                        <div class="card-body">
+                                                            <div class="row">
+                                                                <div class="col-auto">
+                                                                    <div class="icon icon-shape text-lg rounded-circle">
+                                                                        <img :src="`${image_src}/assets/images/fabric-dashboard-icon/unutilized.png`" alt="Po Close" style="width: 30px;">
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col text-right">
+                                                                    <span class="h6 font-semibold text-muted text-sm d-block mb-2">Unutilize Fabric</span>
+                                                                    <span class="h3 font-bold mb-0">{{ Math.round(cut_summary_data.unused_end_bits) }}</span>
+                                                                </div>
+
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <!-- End :: Unutilize Fabric -->
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12 d-flex justify-content-between">
+                                            <div class="card border" style="width: 24%;">
+                                                <div class="card-header bg-white text-center">
+                                                    <h5 class="font-weight-bold">Fabric Utilization Summary</h5>
+                                                </div>
+                                                <div class="card-body pt-0" style="align-items: center;display: flex;justify-content: center;position: relative;">
+                                                    <div ref="fabricUtilizedPieChart" style="width: 100%; height: 230px;"></div>
+                                                </div>
+                                            </div>
+                                            <div class="card border" style="width: 24%;">
+                                                <div class="card-header bg-white text-center">
+                                                    <h5 class="font-weight-bold">Wastage Summary</h5>
+                                                </div>
+                                                <div class="card-body pt-0" style="align-items: center;display: flex;justify-content: center;position: relative;">
+                                                    <div ref="wastageSummaryPieChart" style="width: 100%; height: 230px;"></div>
+                                                </div>
+                                            </div>
+                                            <div class="card border" style="width: 24%;">
+                                                <div class="card-header bg-white text-center" style="position: relative;">
+                                                    <h5 class="font-weight-bold">Low Cut Percent</h5>
+                                                    <button type="button" class="btn btn-sm btn-outline-success pull-right" style=" position: absolute;right: 20px;top: 10px;" @click="showCuttingDetails('low_cut_percent')"><i class="fa fa-list-ul"></i></button>
+                                                </div>
+                                                <div class="card-body" style="height: 230px;overflow-y: scroll;">
+                                                    <div class="row">
+                                                        <template v-for="(order,i) in low_cut_percent">
+                                                            <div class="col-xl-12 col-md-12 col-sm-12 col-12 py-0" :key="i">
+                                                                <div class="card rounded-0" :class="(low_cut_percent.length - 1) === i ? '' : 'border-bottom'">
+                                                                    <div class="card-body">
+                                                                        <div class="row" @click="showCuttingDetails('low_cut_percent',i)" style="cursor: pointer;">
+                                                                            <div class="col py-1">
+                                                                                <span class="h6 font-semibold  text-sm d-block mb-1" >{{ order.order_code }}</span>
+                                                                                <span class="font-bold mb-0 text-muted" style="font-size: 10px;">{{ order.clr_name }}, {{ order.clr_qty }} Pcs</span>
+                                                                            </div>
+                                                                            <div class="col-auto" style=" white-space: nowrap !important;">
+                                                                                <div class="icon icon-shape text-lg text-danger rounded-circle font-weight-bold" style="font-size: 15px;">
+                                                                                    {{ order.cut_qty_with_pct }}%
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </template>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="card border" style="width: 24%;">
+                                                <div class="card-header bg-white text-center" style="position: relative;">
+                                                    <h5 class="font-weight-bold">High Wastage</h5>
+                                                    <button type="button" class="btn btn-sm btn-outline-success pull-right" style=" position: absolute;right: 20px;top: 10px;" @click="showCuttingDetails('high_wastage')"><i class="fa fa-list-ul"></i></button>
+                                                </div>
+                                                <div class="card-body" style="height: 230px;overflow-y: scroll;">
+                                                    <div class="row">
+                                                        <template v-for="(order,i) in high_wastage">
+                                                            <div class="col-xl-12 col-md-12 col-sm-12 col-12 py-0" :key="i">
+                                                                <div class="card rounded-0" :class="(high_wastage.length - 1) === i ? '' : 'border-bottom'">
+                                                                    <div class="card-body">
+                                                                        <div class="row" @click="showCuttingDetails('high_wastage',i)" style="cursor: pointer;">
+                                                                            <div class="col py-1">
+                                                                                <span class="h6 font-semibold  text-sm d-block mb-1">{{ order.order_code }}</span>
+                                                                                <span class="font-bold mb-0 text-muted"  style="font-size: 10px;">{{ order.clr_name }}, {{ order.clr_qty }} Pcs</span>
+                                                                            </div>
+                                                                            <div class="col-auto" style=" white-space: nowrap !important;">
+                                                                                <div class="icon icon-shape text-lg text-danger rounded-circle font-weight-bold"  style="font-size: 15px;">
+                                                                                    {{ order.wastage_pct }}%
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </template>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </template>
+
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </template>
             </div>
         </div>
 
@@ -498,110 +661,161 @@
                                     </table>
                                 </template>
                             </template>
-                            <template v-else-if="modal_title === 'cut_start_details'">
-                                <table class="table fabric-dashboard-table-responsive table-striped table-sm table-bordered w-100 custom-modal-table mb-0 w-100" border="1">
+                            <template v-else-if="['low_cut_percent','high_wastage','cut_complete'].includes(modal_title)">
+                                <table class="table table-bordered table-hover table-sm custom-table"
+                                                    border="1" style="width:100%;">
                                     <thead>
-                                        <tr class="sticky-head">
-                                            <th class="text-center bg-primary text-white">SL</th>
-                                            <th class="text-center bg-primary text-white">Unit</th>
-                                            <th class="text-center bg-primary text-white">Buyer</th>
-                                            <th class="text-center bg-primary text-white">Style</th>
-                                            <th class="text-center bg-primary text-white">Order</th>
-                                            <th class="text-center bg-primary text-white">Order Qty</th>
-                                            <th class="text-center bg-primary text-white">Delivery Date</th>
-                                            <th class="text-center bg-primary text-white">Color</th>
-                                            <th class="text-center bg-primary text-white">Color Qty</th>
-                                            <th class="text-center bg-primary text-white">Bulk Cons.</th>
-                                            <th class="text-center bg-primary text-white">Required Qty (Yds)</th>
-                                            <th class="text-center bg-primary text-white">Issue Cons.</th>
-                                            <th class="text-center bg-primary text-white">Req. Qty (Yds)</th>
-                                            <th class="text-center bg-primary text-white">Issue Qty (Yds)</th>
-                                            <th class="text-center bg-primary text-white">Requisition Date</th>
+                                        <tr class="bg-primary sticky-head">
+                                            <th style="text-align: center;" rowspan="2">SL</th>
+                                            <th style="text-align: center;" rowspan="2">Unit</th>
+                                            <th style="text-align: center;" rowspan="2">Style</th>
+                                            <th style="text-align: center;" rowspan="2">Order</th>
+                                            <th style="text-align: center;" rowspan="2">Order Qty</th>
+                                            <th style="text-align: center;" rowspan="2">Color</th>
+                                            <th style="text-align: center;" rowspan="2">Color Qty (Pcs)
+                                            </th>
+                                            <th style="text-align: center;" rowspan="2">Cutting Qty (%)
+                                                (Pcs)</th>
+                                            <th style="text-align: center;" rowspan="2">Approve Cutting
+                                                (%)</th>
+                                            <th style="text-align: center;" rowspan="2">Bulk
+                                                <br>Consumption</th>
+                                            <th style="text-align: center;" rowspan="2">Required Qty
+                                                (Yds)</th>
+                                            <th style="text-align: center;" rowspan="2">Issued
+                                                <br>Fabric Qty (Yds)</th>
+
+                                            <th style="text-align: center;white-space: nowrap;"
+                                                colspan="3">Cutting Breakdown</th>
+                                            <th style="text-align: center;" rowspan="2">Actual
+                                                <br>Fabric Qty (Yds)</th>
+                                            <th style="text-align: center;white-space: nowrap;"
+                                                colspan="4">Fabric usage Breakdown including Westage
+                                                (Yds)</th>
+                                            <th style="text-align: center;" rowspan="2">Cutting Qty
+                                                (Pcs)</th>
+                                            <th style="text-align: center;" rowspan="2">Achieve Cutting
+                                                (%)</th>
+                                            <th style="text-align: center;" rowspan="2">Achieve
+                                                <br>Consumption</th>
+                                            <th style="text-align: center;white-space: nowrap;"
+                                                colspan="2">Return Fabric Qty (Yds)</th>
+                                            <th style="text-align: center;" rowspan="2">Start Date</th>
+                                            <th style="text-align: center;" rowspan="2">Close Date</th>
+                                        </tr>
+                                        <tr class="bg-primary sticky-head3">
+                                            <th class="text-white" style="text-align: center;">No of Panel</th>
+                                            <th class="text-white" style="text-align: center;">No of Defect</th>
+                                            <th class="text-white" style="text-align: center;">Defect (%)</th>
+                                            <th class="text-white" style="text-align: center;">Cutting</th>
+                                            <th class="text-white" style="text-align: center;">Part Replace</th>
+                                            <th class="text-white" style="text-align: center;">Unused Fabric</th>
+                                            <th class="text-white" style="text-align: center;">Total</th>
+                                            <th class="text-white" style="text-align: center;">End Bit > Bulk consumption</th>
+                                            <th class="text-white" style="text-align: center;">Roll Fabric <br>Access/Short</th>
                                         </tr>
                                     </thead>
-
                                     <tbody>
-                                        <tr class="sticky-head2 bg-white">
-                                            <td colspan="8" class="text-right"><b>Total:</b></td>
-                                            <td class="text-right"><b>{{ detailsData.total_order_qty }}</b></td>
-                                            <td></td>
-                                            <td class="text-right"><b>{{ detailsData.total_required_qty }}</b></td>
-                                            <td></td>
-                                            <td class="text-right"><b>{{ detailsData.total_requisition_qty }}</b></td>
-                                            <td class="text-right"><b>{{ detailsData.total_issue_qty }}</b></td>
-                                            <td></td>
-                                        </tr>
-                                        <tr v-for="(item, i) in detailsData.requisition_data" :key="i">
-                                            <td class="text-center">{{ i + 1 }}</td>
-                                            <td class="text-center">{{ attributes.units[item.unit_id] }}</td>
-                                            <td class="text-center">{{ attributes.buyers[item.b_id] }}</td>
-                                            <td class="text-center">{{ item.stl_no || '-' }}</td>
-                                            <td class="text-center">{{ item.order_code || '-'   }}</td>
-                                            <td class="text-center">{{ item.order_qty || '-'   }}</td>
-                                            <td class="text-center">{{ item.order_delivery_date || '-'   }}</td>
-                                            <td class="text-center">{{ item.clr_name || '-' }}</td>
-                                            <td class="text-right">{{ item.clr_qty }}</td>
-                                            <td class="text-center">{{ item.bulk_consumption }}</td>
-                                            <td class="text-right">{{ item.required_qty }}</td>
-                                            <td class="text-center">{{ item.req_consumption }}</td>
-                                            <td class="text-right">{{ item.qty }}</td>
-                                            <td class="text-right">{{ item.issue_qty }}</td>
-                                            <td class="text-center">{{ item.date }}</td>
-                                        </tr>
-
-                                    </tbody>
-                                </table>
-                            </template>
-                            <template v-else-if="modal_title === 'cut_complete_details'">
-                                <table class="table fabric-dashboard-table-responsive table-striped table-sm table-bordered w-100 custom-modal-table mb-0 w-100" border="1">
-                                    <thead>
-                                        <tr class="sticky-head">
-                                            <th class="text-center bg-primary text-white">SL</th>
-                                            <th class="text-center bg-primary text-white">Unit</th>
-                                            <th class="text-center bg-primary text-white">Buyer</th>
-                                            <th class="text-center bg-primary text-white">Style</th>
-                                            <th class="text-center bg-primary text-white">Order</th>
-                                            <th class="text-center bg-primary text-white">Order Qty</th>
-                                            <th class="text-center bg-primary text-white">Delivery Date</th>
-                                            <th class="text-center bg-primary text-white">Color</th>
-                                            <th class="text-center bg-primary text-white">Color Qty</th>
-                                            <th class="text-center bg-primary text-white">Issue Cons.</th>
-                                            <th class="text-center bg-primary text-white">Issue Qty (Yds)</th>
-                                            <th class="text-center bg-primary text-white">Ach. Cons.</th>
-                                            <th class="text-center bg-primary text-white">Used Qty (Yds)</th>
-                                            <th class="text-center bg-primary text-white">Short Qty (Yds)</th>
-                                            <th class="text-center bg-primary text-white">Complete Date</th>
-                                        </tr>
-                                    </thead>
-
-                                    <tbody>
-                                        <tr class="sticky-head2 bg-white">
-                                            <td colspan="8" class="text-right"><b>Total:</b></td>
-                                            <td class="text-right"><b>{{ detailsData.total_order_qty }}</b></td>
-                                            <td></td>
-                                            <td class="text-right"><b>{{ detailsData.total_issue_qty }}</b></td>
-                                            <td></td>
-                                            <td class="text-right"><b>{{ detailsData.total_used_qty }}</b></td>
-                                            <td class="text-right"><b>{{ detailsData.total_short_qty }}</b></td>
-                                            <td></td>
-                                        </tr>
-                                        <tr v-for="(item, i) in detailsData.cut_complete" :key="i">
-                                            <td class="text-center">{{ i + 1 }}</td>
-                                            <td class="text-center">{{ attributes.units[item.unit_id] }}</td>
-                                            <td class="text-center">{{ attributes.buyers[item.b_id] }}</td>
-                                            <td class="text-center">{{ item.stl_no || '-' }}</td>
-                                            <td class="text-center">{{ item.order_code || '-'   }}</td>
-                                            <td class="text-right">{{ item.order_qty || '-'   }}</td>
-                                            <td class="text-center">{{ item.order_delivery_date || '-'   }}</td>
-                                            <td class="text-center">{{ item.clr_name || '-' }}</td>
-                                            <td class="text-right">{{ item.clr_qty }}</td>
-                                            <td class="text-center">{{ item.consumption }}</td>
-                                            <td class="text-right">{{ item.issue_qty }}</td>
-                                            <td class="text-center">{{ item.achieve_consumption }}</td>
-                                            <td class="text-right">{{ item.fabric_req_qty }}</td>
-                                            <td class="text-right" :class="parseInt(item.short_qty) > 0 ? 'text-success' : 'text-danger'">{{ item.short_qty }}</td>
-                                            <td class="text-center">{{ item.complete_date }}</td>
-                                        </tr>
+                                        <template v-if="detailsData.length > 0">
+                                            <tr v-for="(oc,i) in detailsData" :key="i">
+                                                <td style="text-align: center;">{{ i+1 }}</td>
+                                                <td style="text-align: center;">
+                                                    {{ attributes.units[oc.unit_id] }}
+                                                </td>
+                                                <td style="text-align: left;white-space: nowrap;">
+                                                    {{ oc.stl_no }}</td>
+                                                <td style="text-align: center;white-space: nowrap;">
+                                                    {{ oc.order_code }}</td>
+                                                <td style="text-align: center;">{{ oc.order_qty }}</td>
+                                                <td style="text-align: left;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;"
+                                                    :title="oc.clr_name">{{ oc.clr_name }}</td>
+                                                <td style="text-align: center;">{{ oc.clr_qty }}</td>
+                                                <td style="text-align: center;">
+                                                    {{ oc.total_plan_cut_qty }}
+                                                </td>
+                                                <td style="text-align: center;">
+                                                    {{ oc.clr_qty_with_pct }}
+                                                </td>
+                                                <td style="text-align: center;">
+                                                    {{ oc.consumption }}
+                                                </td>
+                                                <td style="text-align: center;">
+                                                    {{
+                                                        parseFloat(oc.required_qty).toFixed(2)
+                                                    }}
+                                                </td>
+                                                <td style="text-align: center;">
+                                                    {{ parseFloat(oc.issue_qty).toFixed(2) }}
+                                                </td>
+                                                <td style="text-align: center;">
+                                                    {{ oc.total_panel }}
+                                                </td>
+                                                <td style="text-align: center;">
+                                                    {{ oc.defect_panel }}
+                                                </td>
+                                                <td style="text-align: center;">
+                                                    {{
+                                                        oc.defect_pct
+                                                    }}
+                                                </td>
+                                                <td class="text-primary"
+                                                    style="cursor: pointer;text-align:center;"
+                                                    @click="showActualQtyDetails(oc)">
+                                                    {{
+                                                        (oc.total_fabric_length).toFixed(2)
+                                                    }}
+                                                </td>
+                                                <td style="text-align: center;">
+                                                    {{ (oc.fabric_used_qty).toFixed(2) }}
+                                                </td>
+                                                <td style="text-align: center;">
+                                                    {{ (oc.replaced_qty).toFixed(2) }}
+                                                </td>
+                                                <td style="text-align: center;">
+                                                    {{( oc.unused_end_bits).toFixed(2) }}
+                                                </td>
+                                                <td style="text-align: center;">
+                                                    {{ (oc.total_fabric_used_qty).toFixed(2) }}
+                                                </td>
+                                                <td style="text-align: center;">
+                                                    {{ (oc.total_cutting_qty).toFixed(2) }}
+                                                </td>
+                                                <td style="text-align: center;">
+                                                    {{ oc.cut_qty_with_pct }}
+                                                </td>
+                                                <td style="text-align: center;">
+                                                    {{
+                                                        oc.achieve_consumption
+                                                    }}
+                                                </td>
+                                                <!-- <td style="text-align: center;color: red;">
+                                                    {{ (oc.unusable_end_bits).toFixed(2) }}
+                                                </td> -->
+                                                <td style="text-align: center;color:red;">
+                                                    {{ (oc.end_bit).toFixed(2) }}
+                                                </td>
+                                                <!-- <td style="text-align: center;">
+                                                    {{
+                                                        (parseFloat(oc.unusable_end_bits||0)+parseFloat(oc.end_bit||0)).toFixed(2)
+                                                    }}
+                                                </td> -->
+                                                <td style="text-align: center;white-space: nowrap;">
+                                                    {{
+                                                        (oc.access_short).toFixed(2)
+                                                    }}
+                                                </td>
+                                                <td style="text-align: center; white-space: nowrap;">
+                                                    {{ dateFormat(oc.start_date) }}</td>
+                                                <td style="text-align: center; white-space: nowrap;">
+                                                    {{ dateFormat(oc.close_date) }}</td>
+                                            </tr>
+                                        </template>
+                                        <template v-else>
+                                            <tr>
+                                                <td colspan="25" style="text-align: center;color: red;">
+                                                    No Data Available</td>
+                                            </tr>
+                                        </template>
 
                                     </tbody>
                                 </table>
@@ -612,7 +826,6 @@
             </div>
         </div>
         <!-- End:: Details Modal-->
-
     </div>
 </template>
 
@@ -643,6 +856,7 @@ export default {
     name:"FabricDashboard",
     data() {
         return {
+            image_src:null,
             fields:{
                 unit_id:null,
                 summary_month:null,
@@ -655,12 +869,13 @@ export default {
             cut_start_data:[],
             cut_complete_data:[],
             cut_summary_data:[],
+            low_cut_percent:[],
+            high_wastage:[],
             storeSummaryLoader:false,
-            cutStartLoader:false,
-            cutCompleteLoader:false,
             storeStockLoader:false,
             cutSummaryLoader:false,
             detailsModal:false,
+            loader:true,
             detailsData:[],
             modal_title:'',
             type:'',
@@ -669,19 +884,14 @@ export default {
                 { value: 0, name: 'Achieve',pct:0},
                 { value: 0, name: 'Incomplete',pct:0}
             ],
-            fabricBarChartData: [
-                { value: 0, name: 'Required'},
-                { value: 0, name: 'Issue'},
-                { value: 0, name: 'ERP Issue'},
-                { value: 0, name: 'Consumed'},
-                { value: 0, name: 'Outside'},
-                { value: 0, name: 'Overuse'}
+            fabricUtilizedPieChartData: [
+                { value: 0, name: 'Utilized'},
+                { value: 0, name: 'Wastage'}
             ],
-            percentagePieChartData: [
-                { value: 0, name: 'Marker Avg. Eff.'},
-                { value: 0, name: 'Cutting DHU'},
-                { value: 0, name: 'Cutting Wastage'},
-                { value: 0, name: 'Access/Short Cutting'}
+            wastageSummaryPieChartData: [
+                { value: 0, name: 'Unused'},
+                { value: 0, name: 'Replaced'},
+                { value: 0, name: 'Endloss'},
             ],
         }
     },
@@ -692,19 +902,19 @@ export default {
         this.fields.cut_start_month = this.attributes.current_month;
         this.fields.cut_complete_month = this.attributes.current_month;
         this.fields.cut_summary_month = this.attributes.current_month;
-
+        this.image_src = window.location.origin;
     },
     mounted() {
         this.fetchAll();
     },
 
     methods:{
-        fetchAll()
+        async fetchAll()
         {
+            this.loader = true;
+
             this.storeSummaryData();
             this.storeStockData();
-            this.cutStartData();
-            this.cutCompleteData();
             this.cutSummaryData();
         },
         storeSummaryData()
@@ -748,48 +958,48 @@ export default {
                 console.error('API error:', error);
             });
         },
-        cutStartData()
-        {
-            if(this.fields.cut_start_month)
-            {
-                this.cutStartLoader = true;
-                axios.get('/fabric-usage-dashboard-data', {
-                    params: {
-                        unit_id: this.fields.unit_id,
-                        cut_start_month: this.fields.cut_start_month,
-                        type: 'cut_start'
-                    }
-                })
-                .then(response => {
-                    this.cutStartLoader = false;
-                    this.cut_start_data = response.data;
-                })
-                .catch(error => {
-                    console.error('API error:', error);
-                });
-            }
-        },
-        cutCompleteData()
-        {
-            if(this.fields.cut_complete_month)
-            {
-                this.cutCompleteLoader = true;
-                axios.get('/fabric-usage-dashboard-data', {
-                    params: {
-                        unit_id: this.fields.unit_id,
-                        cut_complete_month: this.fields.cut_complete_month,
-                        type: 'cut_complete'
-                    }
-                })
-                .then(response => {
-                    this.cutCompleteLoader = false;
-                    this.cut_complete_data = response.data;
-                })
-                .catch(error => {
-                    console.error('API error:', error);
-                });
-            }
-        },
+        // cutStartData()
+        // {
+        //     if(this.fields.cut_start_month)
+        //     {
+        //         this.cutStartLoader = true;
+        //         axios.get('/fabric-usage-dashboard-data', {
+        //             params: {
+        //                 unit_id: this.fields.unit_id,
+        //                 cut_start_month: this.fields.cut_start_month,
+        //                 type: 'cut_start'
+        //             }
+        //         })
+        //         .then(response => {
+        //             this.cutStartLoader = false;
+        //             this.cut_start_data = response.data;
+        //         })
+        //         .catch(error => {
+        //             console.error('API error:', error);
+        //         });
+        //     }
+        // },
+        // cutCompleteData()
+        // {
+        //     if(this.fields.cut_complete_month)
+        //     {
+        //         this.cutCompleteLoader = true;
+        //         axios.get('/fabric-usage-dashboard-data', {
+        //             params: {
+        //                 unit_id: this.fields.unit_id,
+        //                 cut_complete_month: this.fields.cut_complete_month,
+        //                 type: 'cut_complete'
+        //             }
+        //         })
+        //         .then(response => {
+        //             this.cutCompleteLoader = false;
+        //             this.cut_complete_data = response.data;
+        //         })
+        //         .catch(error => {
+        //             console.error('API error:', error);
+        //         });
+        //     }
+        // },
         cutSummaryData()
         {
             if(this.fields.cut_start_month)
@@ -802,370 +1012,185 @@ export default {
                         type: 'cutting_summary'
                     }
                 })
-                .then(response => {
-                    this.cutSummaryLoader = false;
-                    this.cut_summary_data = response.data;
-                    //Cutting Bar Chart Data Assign
-                    this.cuttingBarChartData[0].value = response.data.total_cutting_plan || 0;
-                    this.cuttingBarChartData[1].value = response.data.total_cutting_achieve || 0;
-                    this.cuttingBarChartData[2].value = response.data.total_cutting_incomplete || 0;
-                    this.cuttingBarChartData[1].pct = parseFloat(response.data.total_cutting_achieve) > 0 && parseFloat(response.data.total_cutting_plan) > 0 ? Math.round((parseFloat(response.data.total_cutting_achieve) / parseFloat(response.data.total_cutting_plan))*100) : 0;
-                    this.cuttingBarChartData[2].pct = parseInt(this.cuttingBarChartData[0].pct) - parseInt(this.cuttingBarChartData[1].pct);
-                    //Fabric Bar Chart Data Assign
-                    this.fabricBarChartData[0].value = response.data.booking_required_qty || 0;
-                    this.fabricBarChartData[1].value = response.data?.bulk_required_qty || 0;
-                    this.fabricBarChartData[2].value = response.data?.total_issue_qty || 0;
-                    this.fabricBarChartData[3].value = response.data?.total_used_qty || 0;
-                    this.fabricBarChartData[4].value =  (parseFloat(response.data?.total_issue_qty||0) - parseFloat(response.data?.total_used_qty||0)) < 0 ? Math.abs(parseFloat(response.data?.total_issue_qty||0) - parseFloat(response.data?.total_used_qty||0)) : 0;
-                    this.fabricBarChartData[5].value =  (parseFloat(response.data?.total_used_qty||0) - parseFloat(response.data?.bulk_required_qty||0)) > 0 ? (parseFloat(response.data?.total_used_qty||0) - parseFloat(response.data?.bulk_required_qty||0)) : 0;
-                    // //Cutting Bar Chart Data Assign
-                    // this.percentagePieChartData[2].value = response.data.cutting_wastage_pct || 0;
-                    // this.percentagePieChartData[3].value = response.data.access_short_cutting_pct || 0;
-                    setTimeout(() => {
-                        this.cutBarChart();
-                        this.fabricBarChart();
-                        // this.pctPieChart();
-                    }, 500);
+                .then((response) => {
+                    console.log(response.data);
 
+                    this.cutSummaryLoader = false;
+                    this.cut_summary_data = response.data.summary;
+                    this.low_cut_percent = response.data.low_cut_percent;
+                    this.high_wastage = response.data.high_wastage;
+                    this.cut_complete_data = response.data.cut_complete;
+                    //Cutting Bar Chart Data Assign
+                    this.fabricUtilizedPieChartData[0].value = this.cut_summary_data.closed_order > 0 ?  (100 - parseFloat(this.cut_summary_data.wastage_pct || 0)) : 0;
+                    this.fabricUtilizedPieChartData[1].value = parseFloat(this.cut_summary_data.wastage_pct || 0);
+
+                    const wastageQty = parseFloat(this.cut_summary_data.wastage_fabric||0)+parseFloat(this.cut_summary_data.replaced_qty||0)+parseFloat(this.cut_summary_data.unused_end_bits||0);
+                    this.wastageSummaryPieChartData[0].value = parseFloat(this.cut_summary_data.unused_end_bits||0);
+                    this.wastageSummaryPieChartData[1].value = parseFloat(this.cut_summary_data.replaced_qty||0);
+                    this.wastageSummaryPieChartData[2].value = parseFloat(this.cut_summary_data.wastage_fabric||0);
+                    setTimeout(() => {
+                        this.fabricUtilizedPieChart();
+                        this.wastageSummaryPieChart();
+                    }, 500);
+                    if(Object.keys(this.summary_data).length && Object.keys(this.stock_summary_data).length && Object.keys(this.cut_summary_data).length)
+                    {
+                        this.loader = false;
+                    }
                 })
                 .catch(error => {
                     console.error('API error:', error);
                 });
             }
         },
-        cutBarChart() {
-            const barChartContainer = this.$refs.cuttingBarChart;
 
-            // Check if chart container and data are available
-            if (!barChartContainer || !this.cuttingBarChartData || this.cuttingBarChartData.length === 0) {
-                console.error("Bar chart container is not available or data is empty.");
+        fabricUtilizedPieChart() {
+            const pieChartContainer = this.$refs.fabricUtilizedPieChart;
+            if (!pieChartContainer) {
+                console.error("Pie chart container is not available.");
                 return;
             }
-
-            const chart = echarts.init(barChartContainer);
-
+            const chart = echarts.init(pieChartContainer);
             const options = {
-                title: {
-                    text: 'Cutting Status',
-                    left: 'center',
-                    top: '5%',
-                    padding: [
-                        5,  // up
-                        10, // right
-                        -15,  // down
-                        10, // left
-                    ],
-                    textStyle: {
-                        color: '#333',
-                        fontSize: 16,
-                        fontWeight: 'bold',
-                    },
-                },
-                grid: {
-                    top: '20%',
-                },
                 tooltip: {
-                    trigger: 'axis',
-                    formatter: params => {
-                        const data = params[0].data;
-                        return `${data.name} <br/>Value: ${data.value} <br/>Percentage: ${data.pct}%`;
-                    }
+                    trigger: 'item',
+                    formatter: '{a} <br/>{b}: {c} <br />({d}%)',
                 },
-                xAxis: {
-                    type: 'category',
-                    data: this.cuttingBarChartData.map(item => item.name),
-                    axisLabel: {
-                        fontSize: 12,
-                        fontWeight: 'bold',
-                        color: '#333',
-                    },
-                },
-                yAxis: {
-                    type: 'value',
-
-                    axisLabel: {
-                        formatter: value => `${value}`,
-                    },
-                    splitLine: {
-                        show: true,
-                        lineStyle: {
-                            color: '#ddd',
-                        }
-                    },
+                legend: {
+                    orient: 'horizontal',
+                    left: 'center',
+                    bottom: '10%', // Add some space between the chart and the legend
+                    itemGap: 20, // Adjust spacing between legend items
+                    data: this.fabricUtilizedPieChartData.map(item => item.name),
                 },
                 series: [
                     {
-                        name: 'Cutting Data',
-                        type: 'bar',
-                        data: this.cuttingBarChartData.map(item => ({
+                        name: 'Data',
+                        type: 'pie',
+                        radius: '70%', // Full pie chart (not donut)
+                        center: ['50%', '45%'], // Adjust position to create space for legend
+                        data: this.fabricUtilizedPieChartData.map(item => ({
                             value: item.value,
                             name: item.name,
-                            pct: item.pct,
+                            formattedValue: this.numberFormat(item.value),
                         })),
                         label: {
                             show: true,
-                            position: 'top',
-                            formatter: params => `${this.numberFormat(params.data.value,0)} Pcs \n(${params.data.pct}%)`,
+                            formatter: params => `${this.numberFormat(params.value)}%`,
+                            position: 'inside',
                             color: '#000',
-                            fontSize: 10,
                             fontWeight: 'bold',
+                            align: 'center',         // Align text properly outside the chart
+                            padding: [5,5],
+                            fontSize: 14,
+                            // overflow: 'truncate',  // Ensures the text is truncated if it's too long
+                            // width: 150,            // Sets a fixed width for the label
+                            // ellipsis: '...',       // Adds ellipsis if the text is truncated
+                            overflow: 'none', // Ensure the full label is displayed
+                            backgroundColor: 'rgba(255, 255, 255, 0.7)', // Semi-transparent white background
+                            borderRadius: 5, // Rounded corners for the background
+                            borderWidth: 0.2, // Border width
+                            borderColor: 'rgba(0, 0, 0, 0.5', // Border color
+                            distance: 10,
+                        },
+                        labelLine: {
+                            show: true,
+                            length: 20,   // Adjust the line length from the pie slice
+                            length2: 20,  // Adjust the horizontal line length to make more space for the label
                         },
                         itemStyle: {
-                            color: (params) => {
-                                switch (params.data.name) {
-                                    case 'Plan': return '#26c6da';
-                                    case 'Achieve': return '#66bb6a';
-                                    case 'Incomplete': return '#ef5350';
-                                    default: return '#66bb6a';
-                                }
+                            emphasis: {
+                                shadowBlur: 10,
+                                shadowOffsetX: 0,
+                                shadowColor: 'rgba(0, 0, 0, 0.5)',
                             },
                         },
-                         // Animation properties
-                        animation: true,               // Enable animation
-                        animationDuration: 1500,       // Duration for initial load animation
-                        animationEasing: 'elasticOut', // Easing function for the animation
-                        animationDelay: (idx) => idx * 100, // Delay each bar animation by index for a staggered effect
-                    }
-                ],
-                media: [
-                    {
-                        query: {
-                            maxWidth: 500, // Mobile screen size
-                        },
-
-                        option: {
-                            grid: {
-                                top: '30%',
-                                bottom: "20%",
-                                left: "30%",
-                                right: "5%",
-                            },
-                            xAxis: {
-                                axisLabel: {
-                                    fontSize: 9, // Adjust font size for smaller screens
-                                    rotate: 45,
-                                },
-                            },
-                            series: [
-                                {
-                                    label: {
-                                        fontSize: 10, // Adjust label font size
-                                        rotate: 45,
-                                        offset: [20, -7],
-                                    },
-                                    barWidth:30,
-                                },
-                            ],
-                        },
+                        color: ['#C0CA33', '#ef5350'],
+                         // Add animation properties
+                        animation: true, // Enable animation
+                        animationDuration: 1000, // Animation duration in milliseconds
+                        animationEasing: 'bounceOut', // Easing effect for the animation
+                        animationType: 'scale', // Animation type (scale, expansion)
+                        animationTypeUpdate: 'expansion', // Animation update type
                     },
                 ],
             };
 
             chart.setOption(options);
         },
-
-        fabricBarChart() {
-            const barChartContainer = this.$refs.fabricBarChart;
-
-            // Check if chart container and data are available
-            if (!barChartContainer || !this.fabricBarChartData || this.fabricBarChartData.length === 0) {
-                console.error("Bar chart container is not available or data is empty.");
+        wastageSummaryPieChart() {
+            const pieChartContainer = this.$refs.wastageSummaryPieChart;
+            if (!pieChartContainer) {
+                console.error("Pie chart container is not available.");
                 return;
             }
-
-            const chart = echarts.init(barChartContainer);
-
+            const chart = echarts.init(pieChartContainer);
             const options = {
-                title: {
-                    text: 'Fabric Status',
-                    left: 'center',
-                    top: '5%',
-                    padding: [
-                        5,  // up
-                        10, // right
-                        -15,  // down
-                        10, // left
-                    ],
-                    textStyle: {
-                        color: '#333',
-                        fontSize: 16,
-                        fontWeight: 'bold',
-                    },
-                },
-                grid: {
-                    top: '20%',
-                },
                 tooltip: {
-                    trigger: 'axis',
-                    formatter: params => {
-                        const data = params[0].data;
-                        return `${data.name} <br/>Value: ${data.value}`;
-                    }
+                    trigger: 'item',
+                    formatter: '{a} <br/>{b}: {c} <br />({d}%)',
                 },
-                xAxis: {
-                    type: 'category',
-                    data: this.fabricBarChartData.map(item => item.name),
-                    axisLabel: {
-                        fontSize: 12,
-                        fontWeight: 'bold',
-                        color: '#333',
-                    },
-                },
-                yAxis: {
-                    type: 'value',
-                    axisLabel: {
-                        formatter: value => `${value}`,
-                    },
-                    splitLine: {
-                        show: true,
-                        lineStyle: {
-                            color: '#ddd',
-                        }
-                    },
+                legend: {
+                    orient: 'horizontal',
+                    left: 'center',
+                    bottom: '10%', // Add some space between the chart and the legend
+                    itemGap: 20, // Adjust spacing between legend items
+                    data: this.wastageSummaryPieChartData.map(item => item.name),
                 },
                 series: [
                     {
-                        name: 'Cutting Data',
-                        type: 'bar',
-                        data: this.fabricBarChartData.map(item => ({
+                        name: 'Data',
+                        type: 'pie',
+                        radius: '70%', // Full pie chart (not donut)
+                        center: ['50%', '45%'], // Adjust position to create space for legend
+                        data: this.wastageSummaryPieChartData.map(item => ({
                             value: item.value,
-                            name: item.name
+                            name: item.name,
+                            formattedValue: this.numberFormat(item.value),
                         })),
                         label: {
                             show: true,
-                            position: 'top',
-                            formatter: params => `${this.numberFormat(params.data.value,0)} Yrd`,
+                            formatter: params => `${params.percent}%`,
+                            position: 'inside',
                             color: '#000',
-                            fontSize: 10,
                             fontWeight: 'bold',
+                            align: 'center',         // Align text properly outside the chart
+                            padding: [5,5],
+                            fontSize: 14,
+                            // overflow: 'truncate',  // Ensures the text is truncated if it's too long
+                            // width: 150,            // Sets a fixed width for the label
+                            // ellipsis: '...',       // Adds ellipsis if the text is truncated
+                            overflow: 'none', // Ensure the full label is displayed
+                            backgroundColor: 'rgba(255, 255, 255, 0.7)', // Semi-transparent white background
+                            borderRadius: 5, // Rounded corners for the background
+                            borderWidth: 0.2, // Border width
+                            borderColor: 'rgba(0, 0, 0, 0.5', // Border color
+                            distance: 10,
+                        },
+                        labelLine: {
+                            show: true,
+                            length: 20,   // Adjust the line length from the pie slice
+                            length2: 20,  // Adjust the horizontal line length to make more space for the label
                         },
                         itemStyle: {
-                            color: (params) => {
-                                switch (params.data.name) {
-                                    case 'Required': return '#4286f4';
-                                    case 'Issue': return '#ffba56';
-                                    case 'ERP Issue': return '#673AB7';
-                                    case 'Consumed': return '#00b2a2';
-                                    case 'Outside': return '#607D8B';
-                                    case 'Overuse': return '#c7368d';
-                                    default: return '#66bb6a';
-                                }
+                            emphasis: {
+                                shadowBlur: 10,
+                                shadowOffsetX: 0,
+                                shadowColor: 'rgba(0, 0, 0, 0.5)',
                             },
                         },
-                         // Animation properties
-                        animation: true,               // Enable animation
-                        animationDuration: 1500,       // Duration for initial load animation
-                        animationEasing: 'elasticOut', // Easing function for the animation
-                        animationDelay: (idx) => idx * 100, // Delay each bar animation by index for a staggered effect
-                    }
-                ],
-                media: [
-                    {
-                        query: {
-                            maxWidth: 500, // Mobile screen size
-                        },
-
-                        option: {
-                            grid: {
-                                top: '30%',
-                                bottom: "20%",
-                                left: "30%",
-                                right: "5%",
-                            },
-                            xAxis: {
-                                axisLabel: {
-                                    fontSize: 9, // Adjust font size for smaller screens
-                                    rotate: 45,
-                                },
-                            },
-                            series: [
-                                {
-                                    label: {
-                                        fontSize: 10, // Adjust label font size
-                                        rotate: 45,
-                                        offset: [30, -7],
-                                    },
-                                    barWidth:25,
-                                },
-                            ],
-                        },
+                        color: ['#ef5350', '#607D8B', '#C0CA33'],
+                         // Add animation properties
+                        animation: true, // Enable animation
+                        animationDuration: 1000, // Animation duration in milliseconds
+                        animationEasing: 'bounceOut', // Easing effect for the animation
+                        animationType: 'scale', // Animation type (scale, expansion)
+                        animationTypeUpdate: 'expansion', // Animation update type
                     },
                 ],
             };
 
             chart.setOption(options);
         },
-        // pctPieChart() {
-        //     const pieChartContainer = this.$refs.percentagePieChart;
-        //     if (!pieChartContainer) {
-        //         console.error("Pie chart container is not available.");
-        //         return;
-        //     }
-        //     const chart = echarts.init(pieChartContainer);
-        //     const options = {
-        //         title: {
-        //             text: 'Cutting Percentage Chart',  // Chart title text
-        //             left: 'center',                 // Center the title
-        //             top: 10,                        // Position from the top
-        //             textStyle: {
-        //                 color: '#333',              // Title text color
-        //                 fontSize: 16,
-        //                 fontWeight: 'bold',
-        //             },
-        //         },
-        //         tooltip: {
-        //             trigger: 'item',
-        //             formatter: '{a} <br/>{b}: {c} <br />({d}%)',
-        //         },
-        //         legend: {
-        //             orient: 'horizontal',
-        //             left: 'center',
-        //             top: 40,
-        //             data: this.percentagePieChartData.map(item => item.name),
-        //         },
-        //         series: [
-        //             {
-        //                 name: 'Data',
-        //                 type: 'pie',
-        //                 radius: ['35%', '55%'],
-        //                 center: ['50%', '65%'],
-        //                 data: this.percentagePieChartData.map(item => ({
-        //                     value: item.value,
-        //                     name: item.name,
-        //                     formattedValue: this.numberFormat(item.value),
-        //                 })),
-        //                 label: {
-        //                     show: true,
-        //                     formatter: params => `${this.numberFormat(params.value)} (${params.percent}%)`,
-        //                     position: 'outside',
-        //                     color: '#000',
-        //                     fontWeight: 'bold',
-        //                     overflow: 'break',       // Allow the label to wrap to a new line if necessary
-        //                     align: 'center',         // Align text properly outside the chart
-        //                     padding: [5,8],
-        //                     fontSize: 10,
-        //                 },
-
-        //                 itemStyle: {
-        //                     emphasis: {
-        //                         shadowBlur: 10,
-        //                         shadowOffsetX: 0,
-        //                         shadowColor: 'rgba(0, 0, 0, 0.5)',
-        //                     },
-        //                 },
-        //                 color: ['#ebd01f', '#607D8B','#8D6E63','#C0CA33'],
-        //                  // Add animation properties
-        //                 animation: true, // Enable animation
-        //                 animationDuration: 1000, // Animation duration in milliseconds
-        //                 animationEasing: 'bounceOut', // Easing effect for the animation
-        //                 animationType: 'scale', // Animation type (scale, expansion)
-        //                 animationTypeUpdate: 'expansion', // Animation update type
-        //             },
-        //         ],
-        //     };
-
-        //     chart.setOption(options);
-        // },
         detailsModalData(title,type=null)
         {
             this.modal_title = title;
@@ -1173,10 +1198,26 @@ export default {
             if(title === 'store_summary_details')
             {
                 this.detailsData = this.summary_data[type];
-            }else if(title === 'cut_start_details')
+            }
+            // else if(title === 'cut_start_details')
+            // {
+            //     this.detailsData = this.cut_start_data;
+            // }else if(title === 'cut_complete_details')
+            // {
+            //     this.detailsData = this.cut_complete_data;
+            // }
+            this.detailsModal = true;
+        },
+        showCuttingDetails(title,index =null)
+        {
+            this.modal_title = title;
+            if(title === 'low_cut_percent')
             {
-                this.detailsData = this.cut_start_data;
-            }else if(title === 'cut_complete_details')
+                this.detailsData = parseInt(index) >= 0 ? this.low_cut_percent.filter((item,idx) => idx === index) : this.low_cut_percent;
+            }else if(title === 'high_wastage')
+            {
+                this.detailsData = parseInt(index) >= 0 ? this.high_wastage.filter((item,idx) => idx === index) : this.high_wastage;
+            }else if(title === 'cut_complete')
             {
                 this.detailsData = this.cut_complete_data;
             }
@@ -1224,7 +1265,11 @@ export default {
             }, '');
 
             return result;
-        }
+        },
+        dateFormat(date)
+        {
+            return date ? moment(date).format('DD-MMM-YYYY') : null;
+        },
     },
 }
 </script>
@@ -1260,6 +1305,13 @@ export default {
     top: 28px;
     background: #fff;
     color: black;
+    z-index: 999;
+}
+.sticky-head3{
+    position: sticky;
+    top: 32px;
+    background: #089bab;
+    color: white;
     z-index: 999;
 }
 .erp-received th,
@@ -1372,6 +1424,12 @@ export default {
     {
         display: none !important;
     }
+}
+.icon-shape{
+    width: 25px;
+    height: 25px;
+    text-align: center;
+    font-size: 14px;
 }
 
 </style>

@@ -407,10 +407,10 @@ class FabricUsageDashboardController extends Controller
             ];
         })->values();
 
-        $data['increase_in_consumption'] = $closed_orders->filter(function ($q) {
+        $data['increase_in_consumption'] = $closed_orders->where('achieve_consumption','>',0)->filter(function ($q) {
             return $q->consumption < $q->achieve_consumption;
         })->sortByDesc(fn($q) => (float) $q->achieve_consumption)->values();
-        $data['decrease_in_consumption'] = $closed_orders->filter(function ($q) {
+        $data['decrease_in_consumption'] = $closed_orders->where('achieve_consumption','>',0)->filter(function ($q) {
             return $q->consumption > $q->achieve_consumption;
         })->sortBy(fn($q) => (float) $q->achieve_consumption)->values();
         $data['cut_complete'] = $closed_orders->values();

@@ -10,7 +10,7 @@
                 </div>
             </div>
             <div class="panel-body px-0 pt-0">
-                <template v-if="loader">
+                <template v-if="loader1 || loader2 || loader3">
                     <div class="row">
                         <div class="col">
                             <div class="panel">
@@ -893,6 +893,9 @@ export default {
                 { value: 0, name: 'Replaced'},
                 { value: 0, name: 'Endloss'},
             ],
+            loader1:false,
+            loader2:false,
+            loader3:false,
         }
     },
     props:['attributes'],
@@ -909,15 +912,12 @@ export default {
     },
 
     methods:{
-        async fetchAll()
+        fetchAll()
         {
-            this.loader = true;
+            this.loader1 = this.loader2 = this.loader3 = true;
             this.storeSummaryData();
             this.storeStockData();
             this.cutSummaryData();
-            setTimeout(() => {
-                this.loader = false;
-            }, 3000);
         },
         storeSummaryData()
         {
@@ -932,6 +932,7 @@ export default {
                     }
                 })
                 .then(response => {
+                    this.loader1 = false;
                     this.storeSummaryLoader = false;
                     this.summary_data = response.data;
                 })
@@ -953,6 +954,7 @@ export default {
                 }
             })
             .then(response => {
+                this.loader2 = false;
                 this.storeStockLoader = false;
                 this.stock_summary_data = response.data.summary;
             })
@@ -1015,8 +1017,7 @@ export default {
                     }
                 })
                 .then((response) => {
-                    console.log(response.data);
-
+                    this.loader3 = false;
                     this.cutSummaryLoader = false;
                     this.cut_summary_data = response.data.summary;
                     this.low_cut_percent = response.data.low_cut_percent;

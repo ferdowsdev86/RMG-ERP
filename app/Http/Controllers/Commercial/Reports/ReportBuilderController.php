@@ -8692,19 +8692,108 @@ class ReportBuilderController extends Controller
     private function _getUdAmendmentCertificate($input)
     {
         if ($input['ud_report_type'] == 'custom_amend') {
-            $btbs = collect($input['btb'])->map(function ($btb) {
-                return json_decode($btb, true);
-            });
 
-            $btbInfoInString = '';
-            $currencySymbol = ($btbs[0]['lc_currency'] == 'USD' ? 'US$' : $btbs[0]['lc_currency']);
-            $btbs->map(function ($btb) use (&$btbInfoInString) {
-                $btbInfoInString .= 'L/C#' . $btb['lc_number'] . ' Dt.' . $btb['lc_date'] . ' value ' . ($btb['lc_currency'] == 'USD' ? 'US$' : $btb['lc_currency']) . number_format($btb['total_amend_amount'], 2, '.', ',') . ' covering ' . ((int)$btb['mr_cat_id'] == 1 ? 'Fabric' : 'Accessories') . ' favouring ' . $btb['sup_name'] . ', ';
+            // $btbIds = $input['btb_id'];
 
-                return $btb;
-            });
+            // $btbs = DB::table('mbmcomm.btb_master as a')
+            //     ->leftJoin('mr_supplier as b', 'a.mr_supplier_id', '=', 'b.sup_id')
+            //     ->leftJoin('currencies as c', 'a.lc_currency', '=', 'c.id')
+            //         ->select('a.*', 'b.sup_name', DB::raw("CASE WHEN a.mr_cat_id = '2,3' THEN 'ACCESSORIES'
+            //     WHEN a.mr_cat_id = '1' THEN 'FABRIC'
+            //     WHEN a.mr_cat_id = '2' THEN 'ACCESSORIES'
+            //     WHEN a.mr_cat_id = '3' THEN 'ACCESSORIES'
+            //     WHEN a.mr_cat_id = '4' THEN 'MACHINE'
+            //     WHEN a.mr_cat_id = '5' THEN 'CHEMICAL'
+            //     ELSE 'FABRIC & ACCESSORIES' END AS btb_item_name"), 'c.currency_name as lc_currency', 'c.currency_symbol')
+            //         ->whereIn('a.id', $btbIds)
+            //         ->get();
+            // $btb_child = DB::table('mbmcomm.btb_child')->whereIn('btb_master_id', $btbs->pluck('id'))->get();
+            // collect($btbs)->map(function ($q) use ($btb_child) {
+            //     $ammend = $btb_child->where('btb_master_id', $q->id);
+            //     $ammend_last = $ammend->last();
+            //     $q->previous_value = 'NA';
+            //     if ($ammend_last && $ammend->count() != 1) {
+            //         if ($ammend_last->amend_reason == 'Decrease') {
+            //             $q->previous_value = (((float)$q->total_amend_amount) ?? 0) + (((float)$ammend_last->amount) ?? 0);
+            //             $q->previous_value = number_format($q->previous_value, 2, '.', '');
+            //         } else {
+            //             $q->previous_value = (((float)$q->total_amend_amount) ?? 0) - (((float)$ammend_last->amount) ?? 0);
+            //             $q->previous_value = number_format($q->previous_value, 2, '.', '');
+            //         }
+            //     }
+            //     return $q;
+            // });
+
+            // $btbs = collect($input['btb'])->map(function ($btb) {
+            //     return json_decode($btb, true);
+            // });
+
+            // $btbInfoInString = '';
+            // $currencySymbol = ($btbs[0]['lc_currency'] == 'USD' ? 'US$' : $btbs[0]['lc_currency']);
+            // $btbs->map(function ($btb) use (&$btbInfoInString) {
+            //     $btbInfoInString .= 'L/C#' . $btb['lc_number'] . ' Dt.' . $btb['lc_date'] . ' value ' . ($btb['lc_currency'] == 'USD' ? 'US$' : $btb['lc_currency']) . number_format($btb['total_amend_amount'], 2, '.', ',') . ' covering ' . ((int)$btb['mr_cat_id'] == 1 ? 'Fabric' : 'Accessories') . ' favouring ' . $btb['sup_name'] . ', ';
+
+            //     return $btb;
+            // });
             
-            $btbIds = null_clean_array($btbs->pluck('id')->unique()->toArray());
+            // $btbIds = null_clean_array($btbs->pluck('id')->unique()->toArray());
+
+            $btbIds = $input['btb_id'];
+
+            $btbs = DB::table('mbmcomm.btb_master as a')
+                ->leftJoin('mr_supplier as b', 'a.mr_supplier_id', '=', 'b.sup_id')
+                ->leftJoin('currencies as c', 'a.lc_currency', '=', 'c.id')
+                ->select(
+                    'a.*', 
+                    'b.sup_name', 
+                    DB::raw("
+                        CASE 
+                            WHEN FIND_IN_SET('2', a.mr_cat_id) OR FIND_IN_SET('3', a.mr_cat_id) THEN 'ACCESSORIES'
+                            WHEN a.mr_cat_id = '1' THEN 'FABRIC'
+                            WHEN a.mr_cat_id = '4' THEN 'MACHINE'
+                            WHEN a.mr_cat_id = '5' THEN 'CHEMICAL'
+                            ELSE 'FABRIC & ACCESSORIES' 
+                        END AS btb_item_name
+                    "), 
+                    'c.currency_name as lc_currency', 
+                    'c.currency_symbol'
+                )
+                ->whereIn('a.id', $btbIds)
+                ->get();
+
+            $btb_child = DB::table('mbmcomm.btb_child')
+                ->whereIn('btb_master_id', $btbs->pluck('id'))
+                ->get()
+                ->groupBy('btb_master_id');
+
+            $btbs->each(function ($btb) use ($btb_child) {
+                $ammend = $btb_child->get($btb->id, collect());
+                $ammend_last = $ammend->last();
+                
+                $btb->previous_value = 'NA';
+                
+                if ($ammend_last && $ammend->count() > 1) {
+                    $adjustment = (float) optional($ammend_last)->amount ?? 0;
+                    $total = (float) optional($btb)->total_amend_amount ?? 0;
+                    
+                    $btb->previous_value = number_format(
+                        $ammend_last->amend_reason === 'Decrease' ? ($total + $adjustment) : ($total - $adjustment),
+                        2, '.', ''
+                    );
+                }
+            });
+
+            $currencySymbol = $btbs->isNotEmpty() ? ($btbs[0]->lc_currency == 'USD' ? 'US$' : $btbs[0]->lc_currency) : '';
+
+            $btbInfoInString = $btbs->map(function ($btb) {
+                return "L/C#{$btb->lc_number} Dt.{$btb->lc_date} value " . 
+                    ($btb->lc_currency == 'USD' ? 'US$' : $btb->lc_currency) . 
+                    number_format($btb->total_amend_amount, 2, '.', ',') . 
+                    " covering " . ((int) $btb->mr_cat_id === 1 ? 'Fabric' : 'Accessories') . 
+                    " favouring {$btb->sup_name}";
+            })->implode(', ');
+
+
 
             $salesContract = DB::table("mbmcomm.btb_child_pi as bcp")
                 ->select(

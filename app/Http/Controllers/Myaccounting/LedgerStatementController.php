@@ -511,10 +511,10 @@ class LedgerStatementController extends Controller{
                     ->orWhereIn('sub_cost_center_id', $cost_centres);
                 }
             })
-            //->whereIn('unit_id', $hr_unit_id);
-            ->whereHas('items.costCentre.unit', function($query) use($hr_unit_id){
-                $query->whereIn('hr_unit_id', $hr_unit_id);
-            });
+            ->whereIn('unit_id', $hr_unit_id);
+            // ->whereHas('items.costCentre.unit', function($query) use($hr_unit_id){
+            //     $query->whereIn('hr_unit_id', $hr_unit_id);
+            // });
 
             $entries1 = $entries1->orderBy('date','asc')->get();
             //return $entries1;

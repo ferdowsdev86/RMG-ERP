@@ -679,9 +679,11 @@ class SupplierController extends Controller
                 'relQuotations',
                 'relPaymentTerms',
                 'payableAccount',
+                'payableAccountProject',
                 'payablePurchaseAccount',
                 'payableDiscountAccount',
                 'advanceAccount',
+                'advanceAccountProject',
                 'currencies',
                 'suppleierCurrencies'
             ])->findOrFail($id);
@@ -1068,7 +1070,9 @@ class SupplierController extends Controller
             DB::beginTransaction();
             try {
                 $supplier->payable_account_id = $request->payable_account_id;
+                $supplier->payable_account_id_project = $request->payable_account_id_project;
                 $supplier->advance_account_id = $request->advance_account_id;
+                $supplier->advance_account_id_project = $request->advance_account_id_project;
                 $supplier->save();
 
                 DB::commit();

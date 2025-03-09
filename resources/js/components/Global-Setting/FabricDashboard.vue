@@ -48,7 +48,29 @@
                                         <div class="col-md-12 text-center"><i class="fa fa-spinner fa-spin fa-2x text-primary"></i></div>
                                     </template>
                                     <template v-else>
-                                        <div class="col-xl-4 col-md-4 col-sm-12 col-12">
+                                        <div class="col-xl-3 col-md-3 col-sm-12 col-12">
+                                            <div class="card shadow border-0">
+                                                <div class="card-body">
+                                                    <div class="row">
+                                                        <div class="col-auto pr-0">
+                                                            <div class="icon icon-shape text-lg rounded-circle">
+                                                                <img :src="`${image_src}/assets/images/fabric-dashboard-icon/process.png`" alt="Po Close" style="width:100%;">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col text-right pl-0">
+                                                            <span class="h6 font-semibold text-muted text-sm d-block mb-2">In Process</span>
+                                                            <span class="h3 font-bold mb-0">
+                                                                <a class="h4 font-bold text-black" :href="`/store_inventory/gate-in-to-inventory?unit=${fields.unit_id}&category=1`" target="_blank" style="text-decoration: none;cursor: pointer;">
+                                                                {{ numberFormat(Math.round(stock_summary_data.incomplete_stock_qty)) }}
+                                                                </a>
+                                                            </span>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xl-3 col-md-3 col-sm-12 col-12">
                                             <div class="card shadow border-0">
                                                 <div class="card-body">
                                                     <div class="row">
@@ -70,7 +92,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="col-xl-4 col-md-4 col-sm-12 col-12">
+                                        <div class="col-xl-3 col-md-3 col-sm-12 col-12">
                                             <div class="card shadow border-0">
                                                 <div class="card-body">
                                                     <div class="row">
@@ -92,7 +114,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="col-xl-4 col-md-4 col-sm-12 col-12">
+                                        <div class="col-xl-3 col-md-3 col-sm-12 col-12">
                                             <div class="card shadow border-0">
                                                 <div class="card-body">
                                                     <div class="row">
@@ -389,7 +411,7 @@
                                             <!-- Start :: Low Cut Percentage -->
                                             <div class="card border" style="width: 24%;">
                                                 <div class="card-header bg-white text-center" style="position: relative;">
-                                                    <h5 class="font-weight-bold">Low Cut Percent</h5>
+                                                    <h5 class="font-weight-bold">Low Cut Percent <span class="badge badge-success">{{ low_cut_percent.length }}</span></h5>
                                                     <button type="button" class="btn btn-sm btn-outline-success pull-right" style=" position: absolute;right: 20px;top: 10px;" @click="showCuttingDetails('low_cut_percent')"><i class="fa fa-list-ul"></i></button>
                                                 </div>
                                                 <div class="card-body" style="height: 230px;overflow-y: scroll;">
@@ -420,7 +442,7 @@
                                             <!-- Start :: High Wastage -->
                                             <div class="card border" style="width: 24%;">
                                                 <div class="card-header bg-white text-center" style="position: relative;">
-                                                    <h5 class="font-weight-bold">High Wastage</h5>
+                                                    <h5 class="font-weight-bold">High Wastage <span class="badge badge-success">{{ high_wastage.length }}</span></h5>
                                                     <button type="button" class="btn btn-sm btn-outline-success pull-right" style=" position: absolute;right: 20px;top: 10px;" @click="showCuttingDetails('high_wastage')"><i class="fa fa-list-ul"></i></button>
                                                 </div>
                                                 <div class="card-body" style="height: 230px;overflow-y: scroll;">
@@ -462,7 +484,7 @@
                                              <!-- Start :: Increase in Consumption -->
                                              <div class="card border" style="width: 24%;">
                                                 <div class="card-header bg-white text-center" style="position: relative;">
-                                                    <h5 class="font-weight-bold">Increase in Consumption</h5>
+                                                    <h5 class="font-weight-bold">Increase in Consumption  <span class="badge badge-success">{{ increase_in_consumption.length }}</span></h5>
                                                     <button type="button" class="btn btn-sm btn-outline-success pull-right" style=" position: absolute;right: 20px;top: 10px;" @click="showCuttingDetails('increase_in_consumption')"><i class="fa fa-list-ul"></i></button>
                                                 </div>
                                                 <div class="card-body" style="height: 230px;overflow-y: scroll;">
@@ -473,7 +495,7 @@
                                                                     <div class="card-body">
                                                                         <div class="row" @click="showCuttingDetails('increase_in_consumption',i)" style="cursor: pointer;">
                                                                             <div class="col py-1">
-                                                                                <span class="h6 font-semibold  text-sm d-block mb-1">{{ order.order_code }}</span>
+                                                                                <span class="h6 font-semibold  text-sm d-block mb-1">{{ order.order_code }} - <strong class="h6 font-semibold  text-sm text-success">{{ parseFloat(order.consumption).toFixed(2) }}</strong></span>
                                                                                 <span class="font-bold mb-0 text-muted"  style="font-size: 10px;">{{ order.clr_name }}, {{ order.clr_qty }} Pcs</span>
                                                                             </div>
                                                                             <div class="col-auto" style=" white-space: nowrap !important;">
@@ -493,7 +515,7 @@
                                             <!-- Start :: Decrease in Consumption -->
                                             <div class="card border" style="width: 24%;">
                                                 <div class="card-header bg-white text-center" style="position: relative;">
-                                                    <h5 class="font-weight-bold">Decrease in Consumption</h5>
+                                                    <h5 class="font-weight-bold">Decrease in Consumption <span class="badge badge-success">{{ decrease_in_consumption.length }}</span></h5>
                                                     <button type="button" class="btn btn-sm btn-outline-success pull-right" style=" position: absolute;right: 20px;top: 10px;" @click="showCuttingDetails('decrease_in_consumption')"><i class="fa fa-list-ul"></i></button>
                                                 </div>
                                                 <div class="card-body" style="height: 230px;overflow-y: scroll;">
@@ -504,7 +526,7 @@
                                                                     <div class="card-body">
                                                                         <div class="row" @click="showCuttingDetails('decrease_in_consumption',i)" style="cursor: pointer;">
                                                                             <div class="col py-1">
-                                                                                <span class="h6 font-semibold  text-sm d-block mb-1">{{ order.order_code }}</span>
+                                                                                <span class="h6 font-semibold  text-sm d-block mb-1">{{ order.order_code }} - <strong class="h6 font-semibold  text-sm text-success">{{ parseFloat(order.consumption).toFixed(2) }}</strong></span>
                                                                                 <span class="font-bold mb-0 text-muted"  style="font-size: 10px;">{{ order.clr_name }}, {{ order.clr_qty }} Pcs</span>
                                                                             </div>
                                                                             <div class="col-auto" style=" white-space: nowrap !important;">
@@ -965,6 +987,7 @@ export default {
                     has_inventory: true,
                     has_stock: true,
                     has_leftover: true,
+                    has_incomplete:true
                 }
             })
             .then(response => {
@@ -1042,13 +1065,13 @@ export default {
                     //Cutting Bar Chart Data Assign
                     // this.fabricUtilizedPieChartData[0].value = this.cut_summary_data.closed_order > 0 ?  (100 - parseFloat(this.cut_summary_data.wastage_pct || 0)) : 0;
                     // this.fabricUtilizedPieChartData[1].value = parseFloat(this.cut_summary_data.wastage_pct || 0);
-                    this.fabricUtilizedPieChartData[0].value = parseFloat(this.cut_summary_data.total_fabric_used_qty || 0);
-                    this.fabricUtilizedPieChartData[1].value = parseFloat(this.cut_summary_data.totoal_wastage_fabric || 0);
+                    this.fabricUtilizedPieChartData[0].value = Math.round(parseFloat(this.cut_summary_data.total_fabric_used_qty || 0));
+                    this.fabricUtilizedPieChartData[1].value = Math.round(parseFloat(this.cut_summary_data.totoal_wastage_fabric || 0));
 
-                    const wastageQty = parseFloat(this.cut_summary_data.wastage_fabric||0)+parseFloat(this.cut_summary_data.replaced_qty||0)+parseFloat(this.cut_summary_data.unused_end_bits||0);
-                    this.wastageSummaryPieChartData[0].value = parseFloat(this.cut_summary_data.unused_end_bits||0);
-                    this.wastageSummaryPieChartData[1].value = parseFloat(this.cut_summary_data.replaced_qty||0);
-                    this.wastageSummaryPieChartData[2].value = parseFloat(this.cut_summary_data.wastage_fabric||0);
+                    // const wastageQty = parseFloat(this.cut_summary_data.wastage_fabric||0)+parseFloat(this.cut_summary_data.replaced_qty||0)+parseFloat(this.cut_summary_data.unused_end_bits||0);
+                    this.wastageSummaryPieChartData[0].value = Math.round(parseFloat(this.cut_summary_data.unused_end_bits||0));
+                    this.wastageSummaryPieChartData[1].value = Math.round(parseFloat(this.cut_summary_data.replaced_qty||0));
+                    this.wastageSummaryPieChartData[2].value = Math.round(parseFloat(this.cut_summary_data.wastage_fabric||0));
 
                     this.markerEfficiencyChartData = response.data.high_marker_efficiency;
                     this.loader = false;

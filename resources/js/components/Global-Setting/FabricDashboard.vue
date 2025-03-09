@@ -10,7 +10,7 @@
                 </div>
             </div>
             <div class="panel-body px-0 pt-0">
-                <template v-if="loader1 || loader3">
+                <template v-if="loader">
                     <div class="row">
                         <div class="col">
                             <div class="panel">
@@ -928,7 +928,7 @@ export default {
     methods:{
         fetchAll()
         {
-            this.loader1 = this.loader2 = this.loader3 = true;
+            this.loader = true;
             this.storeSummaryData();
             this.storeStockData();
             this.cutSummaryData();
@@ -1031,7 +1031,7 @@ export default {
                     }
                 })
                 .then((response) => {
-                    this.loader3 = false;
+
                     this.cutSummaryLoader = false;
                     this.cut_summary_data = response.data.summary;
                     this.low_cut_percent = response.data.low_cut_percent;
@@ -1051,7 +1051,9 @@ export default {
                     this.wastageSummaryPieChartData[2].value = parseFloat(this.cut_summary_data.wastage_fabric||0);
 
                     this.markerEfficiencyChartData = response.data.high_marker_efficiency;
+                    this.loader = false;
                     setTimeout(() => {
+
                         this.fabricUtilizedPieChart();
                         this.wastageSummaryPieChart();
                         this.markerEfficiencyBarChart();

@@ -299,7 +299,7 @@ class FabricUsageDashboardController extends Controller
         $laysheet_rolls = DB::table('mbm_production.laysheet_rolls as lr')
         ->join('mbm_production.laysheet as l', 'lr.ls_id', '=', 'l.id')
         ->selectRaw("
-            l.id AS laysheet_id,l.cpm_id,
+            l.id AS laysheet_id,l.cpm_id,l.marker_efficiency,
             IFNULL(SUM(lr.replaced_qty),0) AS replaced_qty,
             IFNULL(SUM(lr.defect_panel),0) AS defect_panel,
             SUM(CASE WHEN COALESCE(lr.stock_remaining_qty,lr.remaining_qty) >= 10 THEN COALESCE(lr.stock_remaining_qty,lr.remaining_qty) ELSE 0 END) AS usable_end_bit,
@@ -350,6 +350,11 @@ class FabricUsageDashboardController extends Controller
 
             $q->fabric_used_qty = $rolls->sum('total_fabric_used_qty');
             $q->replaced_qty = $rolls->sum('replaced_qty');
+
+            $q->marker_efficiency = (float) $rolls->groupBy('laysheet_id')->map(function($m){
+                return (float) number_format($m->first()->marker_efficiency,2,'.','') ?? null;
+            })->filter()->avg();
+
             // $q->end_bit = $rolls->sum('usable_end_bit') + $rolls->sum('extra_usable_end_bit');
             $q->cut_qty_with_pct = $q->total_plan_cut_qty > 0 && $q->total_cutting_qty > 0 ? (float) number_format(($q->total_cutting_qty/$q->clr_qty)*100,2,'.','') : 0;
             $q->unused_end_bits = ($enbBitrolls->where('remaining_qty','<',$q->consumption)->sum('remaining_qty') ?? 0) + ($enbBitExtrarolls->where('remaining_qty','<',$q->consumption)->sum('remaining_qty') ?? 0);
@@ -387,12 +392,27 @@ class FabricUsageDashboardController extends Controller
         $summary->unused_end_bits = $closed_orders->sum('unused_end_bits');
         $summary->total_fabric_used_qty = $closed_orders->sum('total_fabric_used_qty');
         $summary->wastage_fabric = number_format($summary->fabric_used_qty*0.01,2,'.','');
-        $summary->wastage_pct = $summary->total_fabric_used_qty > 0 ? (float) number_format((($summary->replaced_qty + $summary->unused_end_bits + ($summary->fabric_used_qty*0.01))/$summary->total_fabric_used_qty)*100,2,'.','') : 0;
+        $summary->totoal_wastage_fabric = number_format($summary->replaced_qty + $summary->unused_end_bits + $summary->wastage_fabric,2,'.','');
+        $summary->wastage_pct = $summary->total_fabric_used_qty > 0 ? (float) number_format(($summary->totoal_wastage_fabric/$summary->total_fabric_used_qty)*100,2,'.','') : 0;
 
         // dd($summary);
         $data['summary'] = $summary;
         $data['low_cut_percent'] = $closed_orders->where('cut_qty_with_pct','>',0)->where('cut_qty_with_pct','<',100)->sortBy('cut_qty_with_pct')->values();
         $data['high_wastage'] = $closed_orders->where('wastage_pct','>',1)->sortByDesc('wastage_pct')->values();
+        $data['high_marker_efficiency'] = $closed_orders->where('marker_efficiency','>',0)->sortByDesc('marker_efficiency')->take(10)->map(function($q){
+            return [
+                'order_code' => $q->order_code,
+                'clr_name' => $q->clr_name,
+                'marker_efficiency' => (float) number_format($q->marker_efficiency,2,'.',''),
+            ];
+        })->values();
+
+        $data['increase_in_consumption'] = $closed_orders->filter(function ($q) {
+            return $q->consumption < $q->achieve_consumption;
+        })->sortByDesc(fn($q) => (float) $q->achieve_consumption)->values();
+        $data['decrease_in_consumption'] = $closed_orders->filter(function ($q) {
+            return $q->consumption > $q->achieve_consumption;
+        })->sortBy(fn($q) => (float) $q->achieve_consumption)->values();
         $data['cut_complete'] = $closed_orders->values();
 
         return $data;

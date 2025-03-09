@@ -39,12 +39,13 @@ class DefaultSettingsController extends Controller
         'wash_acc_id' => 'Wash Account',
         'finishing_acc_id' => 'Finishing Account',
         'packing_acc_id' => 'Packing Account',
-        'tpl_acc_id' => 'Trade Payable Local',
+        'tpl_acc_id' => 'Trade Payable Local',        
         'cogs_mc_acc_id' => 'COGS Manual Charge Account',
         'expense_acc_id' => 'Expense Account',
         'expense_acc_id' => 'Expense Account',
         'clearing_expense_acc_id' => 'Clearing Expense Account',
         'cwip_plan_and_machinery_acc_id' => 'CWIP-Plant and Machinery Account',
+        'tpp_acc_id' => 'Trade Payable Project',
     ];
     public function index()
     {

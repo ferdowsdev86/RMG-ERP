@@ -912,10 +912,12 @@ export default {
         async fetchAll()
         {
             this.loader = true;
-
             this.storeSummaryData();
             this.storeStockData();
             this.cutSummaryData();
+            setTimeout(() => {
+                this.loader = false;
+            }, 3000);
         },
         storeSummaryData()
         {
@@ -1032,10 +1034,7 @@ export default {
                         this.fabricUtilizedPieChart();
                         this.wastageSummaryPieChart();
                     }, 500);
-                    if(Object.keys(this.summary_data).length && Object.keys(this.stock_summary_data).length && Object.keys(this.cut_summary_data).length)
-                    {
-                        this.loader = false;
-                    }
+
                 })
                 .catch(error => {
                     console.error('API error:', error);

@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
 use App\Exports\Merch\ReservationReportExport;
 use Yajra\DataTables\DataTables;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use Auth;
 
 class ReservationController extends Controller
 {
@@ -24,7 +25,7 @@ class ReservationController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function indexOld()
+    public function index()
     {
         $unitList = unit_by_id();
         $unitList = collect($unitList)->pluck('hr_unit_name', 'hr_unit_id');
@@ -36,7 +37,8 @@ class ReservationController extends Controller
             'title' => 'Reservation',
             'unitList' => $unitList,
             'buyerList' => $buyerList,
-            'prdtypList' => $prdtypLists
+            'prdtypList' => $prdtypLists,
+            'date' => date("Y-m"),
         ]);
     }
 
@@ -46,43 +48,38 @@ class ReservationController extends Controller
         //    dd($request->all());
 
         // $month_year = date('F', mktime(0, 0, 0, $data->res_month, 10)) . "-" . $data->res_year;
+        // $data = DB::table('mr_capacity_reservation as mcr')
+        $buyers = buyer_by_id();
 
         $data = DB::table('mr_capacity_reservation as mcr')
-        ->leftJoin('mr_buyer as mb', function ($join) use ($buyer_permissions) {
-            $join->on('mcr.b_id', '=', 'mb.b_id')
-                ->whereIn('mb.b_id', $buyer_permissions);
-        })
-        ->leftJoin('mr_order_entry as moe', 'mcr.id', '=', 'moe.res_id')
-        ->groupBy('res_id')
         ->leftJoin('hr_unit as hu', 'mcr.hr_unit_id', '=', 'hu.hr_unit_id')
         ->leftJoin('mr_product_type as mpt', 'mcr.prd_type_id', '=', 'mpt.prd_type_id')
         ->select(
+            'mcr.id',
             'mcr.res_sah as sah_name',
             'hu.hr_unit_name',
             'mcr.hr_unit_id as unit_id',
-            'mb.b_name',
             'mcr.b_id as mr_buyer_b_id',
             'mcr.prd_type_id',
             'mpt.prd_type_name',
             'mcr.res_month',
             'mcr.res_year',
+            'mcr.res_sewing_smv',
+            'mcr.res_quantity',
+            'mcr.res_sah',
             DB::raw("CONCAT(DATE_FORMAT(STR_TO_DATE(CONCAT(mcr.res_month, '-', mcr.res_year), '%m-%Y'), '%M'), '-', mcr.res_year) AS month_year"),
-            DB::raw("SUM(moe.order_qty) AS confirmed"),
-            DB::raw("(mcr.res_quantity - SUM(moe.order_qty)) AS balance"),
             'mcr.res_quantity AS projection',
         )
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('hu.hr_unit_name', 'like', "%{$request->search}%")
-                    ->orWhere('mb.b_name', 'like', "%{$request->search}%")
                     ->orWhere('mcr.hr_unit_id', 'like', "%{$request->search}%")
                     ->orWhere(DB::raw("CONCAT(DATE_FORMAT(STR_TO_DATE(CONCAT(mcr.res_month, '-', mcr.res_year), '%m-%Y'), '%M'), '-', mcr.res_year)"), 'like', "%{$request->search}%")
-                    ->orWhere('confirmed', 'like', "%{$request->search}%")
                     ->orWhere('mcr.res_quantity', 'like', "%{$request->search}%")
                     ->orWhere('mpt.prd_type_name', 'like', "%{$request->search}%");
             });
         })
-        ->when($request->filled('filter'), function ($q) use ($request) {
+        ->when($request->filled('filter'), function ($q) use ($request, $buyers) {
             $filter = json_decode($request->filter, true);
             if ($filter) {
                 foreach ($filter as $name => $value) {
@@ -93,19 +90,21 @@ class ReservationController extends Controller
                                 $q->where('mcr.hr_unit_id', $value);
                                 break;
                             case 'mr_buyer_b_id':
-                                $q->where('mb.b_name', $value);
+                                $buyer = collect($buyers)->filter(function ($item) use ($value) {
+                                    return stripos($item->b_shortname, $value) !== false || stripos($item->b_name, $value) !== false;
+                                })->first();
+                                $q->where('mcr.b_id', $buyer->b_id);
                                 break;
                             case 'month_year':
-                                // Filter using the same expression for 'month_year'
-                                $q->whereRaw("CONCAT(DATE_FORMAT(STR_TO_DATE(CONCAT(mcr.res_month, '-', mcr.res_year), '%m-%Y'), '%M'), '-', mcr.res_year) = ?", [$value]);
+                                $q->whereRaw("
+                                        CONCAT(DATE_FORMAT(STR_TO_DATE(CONCAT(mcr.res_month, '-', mcr.res_year), '%m-%Y'), '%M'), '-', mcr.res_year) LIKE ?",
+                                        ["%{$value}%"]
+                                    );
                                 break;
                             case 'prd_type_id':
                                 $q->where('mcr.prd_type_id', $value);
                                 break;
-                            case 'confirmed':
-                                // Use havingRaw for confirmed because it's an aggregate
-                                $q->havingRaw("SUM(moe.order_qty) = ?", [$value]);
-                                break;
+
                             case 'projection':
                                 $q->where('mcr.res_quantity', $value);
                                 break;
@@ -124,9 +123,6 @@ class ReservationController extends Controller
             $q->orderByDesc('mcr.id');
         });
 
-
-            // ->get();
-            // dd( $data);
         $perPage = $request->filled('per_page') ? $request->per_page : 20;
         if ($perPage === 'All' && $data->count() > 0) {
             $perPage = $data->count();
@@ -136,11 +132,27 @@ class ReservationController extends Controller
 
         $paginatedData =  $data->paginate($perPage);
 
+        $res_id = collect($paginatedData->items())->pluck('id')->filter()->values()->toArray();
+        $orderData = DB::table('mr_order_entry as moe')
+                    ->whereIn('moe.res_id', $res_id)
+                    ->select('moe.res_id', DB::raw("SUM(moe.order_qty) AS confirmed"))
+                    ->groupBy('moe.res_id')
+                    ->get()
+                    ->keyBy('res_id');
+
+        $paginatedData->getCollection()->transform(function ($q) use ($orderData) {
+            $q->confirmed =  isset($orderData[$q->id]) ? $orderData[$q->id]->confirmed : 0;
+            $q->balance =  ($q->res_quantity - $q->confirmed);
+
+            return $q;
+        });
+
+
         return new QueryBuilderBaseDataTableCollection($paginatedData);
     }
 
 
-    public function index()
+    public function indexOld()
     {
         $unitList = unit_by_id();
         $unitList = collect($unitList)->pluck('hr_unit_name', 'hr_unit_id');
@@ -314,6 +326,8 @@ class ReservationController extends Controller
     {
         $status = 'error';
         try {
+            $dateMonth = date("Y-m", strtotime($request->res_year_month));
+            $request->res_year_month = $dateMonth;
             if($request->id) { // Update the data in the database
                 $validatedData = $request->validate([
                     'hr_unit_id' => 'required',
@@ -324,6 +338,8 @@ class ReservationController extends Controller
                     'res_sewing_smv' => 'required',
                     'res_sah' => 'required',
                 ]);
+                $validatedData['res_year'] = date("Y", strtotime($request->res_year_month));
+                $validatedData['res_month'] = date("m", strtotime($request->res_year_month));
                 $data = Reservation::find($request->id);
                 $validatedData['updated_by'] = Auth::user()->id;
                 $validatedData['updated_at'] = date('Y-m-d H:i:s');
@@ -339,6 +355,9 @@ class ReservationController extends Controller
                     'res_sewing_smv' => 'required',
                     'res_sah' => 'required',
                 ]);
+
+
+
                 $data = Reservation::create([
                     'hr_unit_id' => $request->hr_unit_id,
                     'b_id' => $request->b_id,
@@ -348,7 +367,10 @@ class ReservationController extends Controller
                     'res_sewing_smv' => $request->res_sewing_smv,
                     'res_sah' => $request->res_sah,
                     'created_by' => Auth::user()->id,
+                    'res_year' => date("Y", strtotime($request->res_year_month)),
+                    'res_month' => date("m", strtotime($request->res_year_month)),
                     'created_at' => date('Y-m-d H:i:s'),
+                    'res_status' => 1,
                 ]);
                 $statusCode = 201;
             }

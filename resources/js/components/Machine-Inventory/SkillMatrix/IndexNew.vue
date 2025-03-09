@@ -22,6 +22,7 @@
                                     </button>
                                 </li>
                             </ul>
+
                         </div>
                     </div>
                 </div>
@@ -1037,7 +1038,7 @@ data() {
         operationData:[],
         operationDataGet:[],
         select_employee:[],
-        activeTab: 'skll-matrix',
+        activeTab: this.attributes.activeTab ?? 'skll-matrix',
         urldata:"",
         query: {
             employee_id: "",
@@ -1359,6 +1360,7 @@ created() {
     this.section = this.attributes.section;
     this.subSection = this.attributes.subSection;
     this.query.date =  this.attributes.date;
+    this.activeTab = this.attributes.activeTab ?? 'skll-matrix';
 },
 
 computed: {
@@ -1387,6 +1389,7 @@ methods: {
             this.$refs.inside.filter('', this.query);
         },
         getDataOperation(){
+
             console.log(this.query);
                 this.loader = true,
                 this.operationDataGet = [];

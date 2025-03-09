@@ -2,31 +2,34 @@
 
 namespace App\Http\Controllers\Commercial\Import\ChalanData;
 
-use App\Exports\Commercial\ConsignmentListExport;
-use App\Http\Controllers\Controller;
-use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use App\Http\Resources\Commercial\ConsignmentListDataTableCollectionEloquent;
-use App\Models\Commercial\Port;
-use App\Models\Commercial\Setup\Epz;
-use App\Models\Commercial\Setup\SetupShippingMode;
-use App\Models\Commercial\Setup\ShippingCompany;
-use App\Models\Commercial\Setup\Vessel;
-use App\Models\Currency;
-use App\Models\Merch\Country;
-use App\Models\Merch\Supplier;
 use Auth;
-use Barryvdh\DomPDF\Facade\Pdf;
-use DataTables;
-use DB;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File;
-use App\Models\Commercial\Import\ImportChild;
-use App\Models\Commercial\Import\ImportChildItemDetail;
-use App\Models\Commercial\BillOfEntry;
-use Maatwebsite\Excel\Facades\Excel;
-use App\Notifications\Merch\NotifyWithEmail;
 use App\User;
 use Validator;
+use DataTables;
+use App\Models\Currency;
+use Illuminate\Http\Request;
+use App\Models\Merch\Country;
+use App\Models\Merch\Supplier;
+use App\Models\Commercial\Port;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use App\Models\Commercial\Setup\Epz;
+use Illuminate\Support\Facades\File;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Models\Commercial\BillOfEntry;
+use App\Models\Commercial\Setup\Vessel;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use App\Notifications\Merch\NotifyWithEmail;
+use App\Models\Commercial\Import\ImportChild;
+use App\Models\Commercial\Setup\ShippingCompany;
+use App\Exports\Commercial\ConsignmentListExport;
+use App\Models\Commercial\Setup\SetupShippingMode;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Models\Commercial\Import\ImportChildItemDetail;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Http\Resources\Commercial\ConsignmentListDataTableCollectionEloquent;
 
 class ChalanController extends Controller
 {
@@ -36,6 +39,124 @@ class ChalanController extends Controller
         ini_set('zlib.output_compression', 1);
         ini_set('max_execution_time', 800);
     }
+
+    public function generateLocalChallanRegisterExcel(Request $request)
+    {
+        // Validate request
+        $request->validate([
+            'filename' => 'required|string',
+            'invoice_ids' => 'required|string', // JSON-encoded array
+        ]);
+
+        // Decode invoice IDs
+        $invoiceIds = json_decode($request->input('invoice_ids'), true);
+        if (!$invoiceIds) {
+            return response()->json(['error' => 'Invalid invoice data'], 400);
+        }
+
+        // Initialize Row Number Variable
+        DB::statement("SET @row := 0;");
+
+        // Fetch invoice details from the database
+        $invoices = DB::table("mbmcomm.import_master as im")
+            ->select(
+                // DB::raw("(@row := @row + 1) AS serial"),
+                "f.file_no",
+                "s.sup_name",
+                "im.fab_value",
+                "im.inv_no",
+                "im.inv_date",
+                "bm.lc_number",
+                DB::raw("CASE WHEN bm.mr_cat_id = 1 THEN 'FAB' ELSE 'ACC' END as item"),
+                DB::raw("COALESCE(GROUP_CONCAT(DISTINCT csc.lc_contract_no ORDER BY csc.lc_contract_no SEPARATOR ', '), '') as lc_contract_nos"),
+                // DB::raw("'' as sign")
+            )
+            ->leftJoin("mbmcomm.btb_master as bm", "bm.id", "im.btb_master_id")
+            ->leftJoin("cm_file as f", "f.id", "bm.file_id")
+            ->leftJoin("mr_supplier as s", "s.sup_id", "bm.mr_supplier_id")
+
+            ->leftJoinSub(
+                DB::table("mbmcomm.btb_child as bc1")
+                    ->select("bc1.*")
+                    ->whereRaw("bc1.amend_no = (SELECT MAX(bc2.amend_no) FROM mbmcomm.btb_child as bc2 WHERE bc2.btb_master_id = bc1.btb_master_id)")
+                    ->groupBy("bc1.btb_master_id"),
+                "bc",
+                "bc.btb_master_id",
+                "bm.id"
+            )
+
+            ->leftJoin("mbmcomm.btb_child_pi as bcp", "bcp.btb_child_id", "bc.id")
+            ->leftJoin("cm_pi_master as cpm", "cpm.id", "bcp.cm_pi_master_id")
+
+            ->leftJoin("cm_pi_details as cpd", "cpd.pi_id", "cpm.id")
+            ->leftJoin("cm_sales_contract as csc", "csc.id", "cpd.contract_id")
+
+            ->whereIn('im.id', $invoiceIds)
+            ->groupBy("im.id", "f.file_no", "s.sup_name", "im.fab_value", "bm.lc_number", "bm.mr_cat_id")
+            ->get();
+
+        // Create a new Spreadsheet
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+
+        // Set header row
+        $headers = ['SL NO.', 'FILE NO.', 'NAME OF SUPPLIER', 'VALUE', 'LC NO.', 'SC NO.', 'ITEM', 'SIGN SPACE'];
+        $sheet->fromArray($headers, NULL, 'A1');
+
+        // Set data rows with row merging
+        // Set data rows with row merging
+        $row = 2;
+        $serial = 1;
+        foreach ($invoices as $invoice) {
+            $nextRow = $row + 2; // Row span of 3
+
+            // Merge cells for row span (3 rows per entry)
+            $sheet->mergeCells("A$row:A$nextRow"); // SL NO.
+            $sheet->mergeCells("B$row:B$nextRow"); // FILE NO.
+            $sheet->mergeCells("C$row:C$nextRow"); // SUPPLIER
+            $sheet->mergeCells("D$row:D$nextRow"); // VALUE
+            $sheet->mergeCells("E$row:E$nextRow"); // LC NO.
+            $sheet->mergeCells("F$row:F$nextRow"); // SC NO.
+            $sheet->mergeCells("G$row:G$nextRow"); // ITEM
+            $sheet->mergeCells("H$row:H$nextRow"); // SIGN
+
+            // Set vertical alignment for the merged cells
+            $sheet->getStyle("A$row:H$nextRow")->getAlignment()->setVertical(\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER);
+
+            // Insert data
+            $sheet->fromArray([
+                $serial,
+                $invoice->file_no,
+                $invoice->sup_name . "\n" . $invoice->inv_no . "\n" . $invoice->inv_date, // Line breaks added
+                $invoice->fab_value,
+                $invoice->lc_number,
+                $invoice->lc_contract_nos,
+                $invoice->item,
+                '',
+            ], NULL, "A$row");
+            $serial++;
+            
+            // Enable text wrapping for column C (where line breaks are used)
+            $sheet->getStyle("C$row")->getAlignment()->setWrapText(true);
+
+            // Move to the next available row after merging (skip 3 rows)
+            $row += 3;
+        }
+
+
+        // Sanitize filename
+        $fileName = preg_replace('/[^A-Za-z0-9_\-\.]/', '_', $request->input('filename'));
+
+        // Return response as Excel download
+        return response()->streamDownload(function () use ($spreadsheet) {
+            $writer = new Xlsx($spreadsheet);
+            $writer->save('php://output');
+        }, $fileName, [
+            "Content-Type" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "Cache-Control" => "max-age=0",
+        ]);
+    }
+
 
     //Show Entry Form data
     public function showForm()

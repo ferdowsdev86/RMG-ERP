@@ -121,7 +121,7 @@
                             </div>
                             <!-- End :: File No. Select Box -->
                             <!-- Start :: BTB List -->
-                            <div class="row" v-if="fields.report_type === 'btb_certificate'||fields.report_type === 'Shipping_Guarantee_Submission'||fields.report_type === 'main_ud_forwarding'">
+                            <div class="row" v-if="fields.report_type === 'btb_certificate'||fields.report_type === 'Shipping_Guarantee_Submission'||fields.report_type === 'main_ud_forwarding'||(fields.report_type === 'ud_amendment_certificate' && fields.ud_report_type === 'custom_amend')">
                                 <div
                                     class="w-100 px-3 table-responsive"
                                     style="height: 200px; z-index: 0;"
@@ -1741,7 +1741,8 @@ export default {
             if (
                 this.fields.report_type === "btb_certificate" ||
                 this.fields.report_type === "Shipping_Guarantee_Submission" ||
-                this.fields.report_type === "main_ud_forwarding"
+                this.fields.report_type === "main_ud_forwarding" || 
+                (this.fields.report_type === "ud_amendment_certificate" && this.fields.ud_report_type === 'custom_amend')
             ) {
                 this.fields.btb = this.btb_certificate_btb;
                 if (this.fields.btb.length == 0) {

@@ -551,7 +551,7 @@
                                                         </a>
                                                     </div>
 
-                                                    <div class="col-sm-25 ml-4 mr-0">
+                                                    {{-- <div class="col-sm-25 ml-4 mr-0">
                                                         <a href="{{ url('accounting/monthly-financial-analysis') }}">
                                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                                             <div class="feature-i-small iq-bg-success d-block mauto custom-menu-item-mobile">
@@ -562,7 +562,7 @@
                                                             </div>
                                                             </div>
                                                         </a>
-                                                    </div>
+                                                    </div> --}}
 
 
                                                     <div class="col-sm-25 ml-4 mr-0">
@@ -844,7 +844,7 @@
                                         </a>
                                       </div>
                                       @endif
-                                      @if($user->can('Monthly Financial Analysis'))
+                                      {{-- @if($user->can('Monthly Financial Analysis'))
                                       <div class="col-md-4 col-sm-25 ml-4 mr-0">
                                         <a href="{{ url('accounting/monthly-financial-analysis') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
@@ -857,7 +857,7 @@
                                             </div>
                                         </a>
                                     </div>
-                                    @endif
+                                    @endif --}}
 
                                     </div>
                                   </div>

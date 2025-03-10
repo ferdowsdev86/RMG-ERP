@@ -9,14 +9,14 @@
                                 <li data-v-2edc8225="" role="presentation" class="nav-item">
                                     <button data-v-2edc8225="" id="pills-package-tab"
                                         data-toggle="pill" data-target="#pills-package" type="button" role="tab" aria-controls="pills-pi"
-                                        aria-selected="true" @click="activeTab = 'skll-matrix'" class="nav-link active">
+                                        aria-selected="true" @click="activeTabChenge('skll-matrix')" class="nav-link active">
                                         <i data-v-2edc8225="" class="fa fa-braille"></i>
                                         skill-matrix
                                     </button>
                                 </li>
                                 <li data-v-2edc8225="" role="presentation" class="nav-item">
                                     <button data-v-2edc8225="" id="pills-package-tab"
-                                        data-toggle="pill" data-target="#pills-head_cut" @click="activeTab = 'operation-skll-matrix'" type="button" role="tab" aria-controls="pills-pi"
+                                        data-toggle="pill" data-target="#pills-head_cut" @click="activeTabChenge('operation-skll-matrix')" type="button" role="tab" aria-controls="pills-pi"
                                         aria-selected="true" class="nav-link">
                                         <i data-v-2edc8225="" class="las la-users"></i> Operation Wise Manpower
                                     </button>
@@ -1388,6 +1388,17 @@ methods: {
         getData() {
             this.$refs.inside.filter('', this.query);
         },
+        activeTabChenge(row){
+            if(row === 'skll-matrix' ){
+                this.activeTab = row;
+            }else{
+                this.query.unit_id =this.attributes.auth_user_unit;
+                this.activeTab = row;
+                this.getDataOperation();
+            }
+
+        },
+
         getDataOperation(){
 
             console.log(this.query);

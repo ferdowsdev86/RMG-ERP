@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Myaccounting\GRN;
 use App\Models\Hr\Unit;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use App\Models\Merch\Supplier;
+use App\Models\PmsModels\Suppliers;
 use App\Services\Finance\FinanceService;
 use App\Models\PmsModels\Accounts\Entry;
 use App\Models\PmsModels\Accounts\CostCentre;
@@ -98,12 +100,21 @@ class GRNController extends Controller{
                 'source_point' => 'pms_grn_expense',
             ];
             
+            $cont = '';
+            $supplier = $grn->relPurchaseOrder->relQuotation;
+            $supplierLedgerHit = "";
+            if(isset($supplier->supplier_id) && $supplier->supplier_id != 12){
+                $sup = Suppliers::find($supplier->supplier_id);
+                $cont .= $sup ? 'Supplier: '. $sup->name.', ' : '';
+                $supplierLedgerHit = 1;
+            }
+
+            $cont .= 'PO/IJO: '.$grn->relPurchaseOrder->reference_no;
             $exc_rate   = $grn->relPurchaseOrder->relQuotation->exchange_rate_id;
             $company_id = getCostCentreCompany($grn->relPurchaseOrder->cost_centre_id);
-            $entry      = saveLedgerEntries(5, date('Y-m-d H:i:s', strtotime($grn->grn_date)), 1, '', 'GRN Expense', $items, $exc_rate, 0, 0, 0, $company_id, $json_data);
-
-            $supplier = $grn->relPurchaseOrder->relQuotation;
-            if(isset($supplier->supplier_id) && $supplier->supplier_id != 12){
+            $entry      = saveLedgerEntries(5, date('Y-m-d H:i:s', strtotime($grn->grn_date)), 1, '', 'GRN Expense :: '.$cont, $items, $exc_rate, 0, 0, 0, $company_id, $json_data);
+            
+            if($supplierLedgerHit){
                 $supplier_ledger = (object)[
                     'supplier_id' => $supplier->supplier_id,
                     'date' => date('Y-m-d', strtotime($grn->grn_date)),

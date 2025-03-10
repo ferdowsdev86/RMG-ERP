@@ -240,6 +240,14 @@
                                 class="btn btn-primary btn-sm rounded-pill mr-1">
                                 <i class="la la-refresh"></i> Refresh
                             </a>
+                            <a href="javascript:void(0)" @click.prevent="lcr_checkbox_enabled = !lcr_checkbox_enabled"
+                                class="btn btn-sm rounded-pill mr-1" :class="!lcr_checkbox_enabled ? 'btn-info' : 'btn-danger'">
+                                <i class="la la-refresh"></i> {{ !lcr_checkbox_enabled ? 'Enable LCR' : 'Disable LCR' }}
+                            </a>
+                            <a v-if="lcr_checkbox_enabled" href="javascript:void(0)" @click.prevent="downloadLCR"
+                                class="btn btn-success btn-sm rounded-pill mr-1">
+                                <i class="la la-refresh"></i> Download LCR
+                            </a>
                         </div>
                         <div class="col-sm-12 col-md-2">
                             <div class="form-group has-search">
@@ -257,6 +265,7 @@
                                     <table class="table table-striped table-hover table-bordered">
                                         <thead>
                                             <tr>
+                                                <th v-if="lcr_checkbox_enabled">&nbsp;</th>
                                                 <th class="text-center table-title"
                                                     v-for="(column, index) in options.columns" v-if="column.isVisible"
 
@@ -312,6 +321,10 @@
                                             <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index"
                                                 :class="row.delivery ? 'consignment-delivery-date' : ''"
                                                 @dblclick="goEdit(row)">
+
+                                                <td v-if="lcr_checkbox_enabled">
+                                                    <input type="checkbox" name="consignment[]" :id="`consignment_${row_index}`" v-model="row.checked">
+                                                </td>
 
                                                 <template v-for="(column, column_index) in options.columns">
                                                     <template v-if="column.type === 'action'">
@@ -1319,23 +1332,25 @@ export default {
                 },
             },
 
+            lcr_checkbox_enabled: false,
+
         }
     },
     created(){
         console.log('ok');
 
         this.supplier_list = this.suppliers.reduce((acc, item) => {
-    acc[item.sup_id] = item;
-    return acc;
-}, {});
+            acc[item.sup_id] = item;
+            return acc;
+        }, {});
         this.shiiping_mode_list = this.ship_modes.reduce((acc, item) => {
-    acc[item.id] = item;
-    return acc;
-}, {});
+            acc[item.id] = item;
+            return acc;
+        }, {});
         this.incoterm_list = this.incoterms.reduce((acc, item) => {
-    acc[item.id] = item;
-    return acc;
-}, {});
+            acc[item.id] = item;
+            return acc;
+        }, {});
 
     },
     mounted() {
@@ -1405,6 +1420,42 @@ export default {
         },
     },
     methods: {
+        async downloadLCR() {
+            let invoiceIds = this.options.responseData.filter(data => {
+                return data.checked;
+            }).map(data => data.id)
+
+            let filename = `local-challan-register.xlsx`;
+            
+            let formData = new FormData();
+            formData.append('filename', filename);
+            formData.append('invoice_ids', JSON.stringify(invoiceIds));
+
+            axios.post('/commercial/import/local_chalan/generate-local-challan-register-docx', formData, { responseType: 'blob' })
+            .then(response => {
+                // Create a download link
+                const url = window.URL.createObjectURL(new Blob([response.data]));
+                const link = document.createElement('a');
+                link.href = url;
+
+                // Extract filename if available
+                const contentDisposition = response.headers['content-disposition'];
+                if (contentDisposition) {
+                    const matches = contentDisposition.match(/filename="(.+)"/);
+                    if (matches && matches.length > 1) {
+                        filename = matches[1];
+                    }
+                }
+
+                link.setAttribute('download', filename);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            })
+            .catch(error => {
+                console.error('Error generating Word file:', error);
+            });
+        },
         async getListData(url) {
             this.options.loader = true
             this.options.responseData = [];
@@ -1413,6 +1464,13 @@ export default {
             await axios.get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter) })
                 .then(res => {
                     this.options.responseData = res.data.data
+
+                    this.options.responseData = this.options.responseData.map(data => {
+                        data.checked = false;
+
+                        return data;
+                    })
+
                     this.options.links = res.data.links
                     this.options.meta = res.data.meta
                     this.options.loader = false

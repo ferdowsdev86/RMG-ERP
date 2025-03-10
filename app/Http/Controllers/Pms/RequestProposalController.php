@@ -1091,7 +1091,7 @@ class RequestProposalController extends Controller
 
         DB::beginTransaction();
         try {
-            // dd($request->all());
+            // dd($request->requisition_item_id);
             //Check for Appropiete Suppliers
             $suppliers = Suppliers::with([
                 'products'
@@ -1108,8 +1108,7 @@ class RequestProposalController extends Controller
                     'product_id' => $q->product_id,
                     'product_type' => $q->requisition->type,
                 ];
-            })->pluck('product_type','product_id')->unique()->filter()->all();
-
+            })->pluck('product_type','product_id')->all();
 
 
             $error_count = 0;

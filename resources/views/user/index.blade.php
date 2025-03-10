@@ -208,7 +208,7 @@
                             </div>
                         </div>
                     </div>
-                    @if($user->hasRole(['Top Management']) || $user->id == 18 || $user->id == 190)
+                    @if($user->hasRole(['Top Management']) || $user->id == 190)
                       <div class="col-lg-12">
                        <div class="iq-card m-0">
                           <div class="iq-card-body p-0">
@@ -551,7 +551,7 @@
                                                         </a>
                                                     </div>
 
-                                                    <div class="col-sm-25 ml-4 mr-0">
+                                                    {{-- <div class="col-sm-25 ml-4 mr-0">
                                                         <a href="{{ url('accounting/monthly-financial-analysis') }}">
                                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                                             <div class="feature-i-small iq-bg-success d-block mauto custom-menu-item-mobile">
@@ -562,7 +562,7 @@
                                                             </div>
                                                             </div>
                                                         </a>
-                                                    </div>
+                                                    </div> --}}
 
 
                                                     <div class="col-sm-25 ml-4 mr-0">
@@ -844,7 +844,7 @@
                                         </a>
                                       </div>
                                       @endif
-                                      @if($user->can('Monthly Financial Analysis'))
+                                      {{-- @if($user->can('Monthly Financial Analysis'))
                                       <div class="col-md-4 col-sm-25 ml-4 mr-0">
                                         <a href="{{ url('accounting/monthly-financial-analysis') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
@@ -857,7 +857,7 @@
                                             </div>
                                         </a>
                                     </div>
-                                    @endif
+                                    @endif --}}
 
                                     </div>
                                   </div>
@@ -1230,8 +1230,68 @@
                        </div>
                       </div>
                       @endif
-
                     @endif
+
+                    @if($user->canany(['Budget and Forcasting','Import Monitoring Report', 'Commercial Management Report']))
+                      <div class="col-lg-12">
+                       <div class="iq-card m-0">
+                          <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
+                             <div class="iq-header-title">
+                                <h4 class="card-title text-primary border-left-heading">Finance Shortcut Link </h4>
+                             </div>
+                          </div>
+                          <div class="iq-card-body p-0">
+                            <div class="hr-section">
+                              <section id="features">
+                                <div class="container-fluid p-0 text-center">
+                                    <div class="row">
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('accounting/profit-loss-report') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-info d-block mauto">
+                                                <i class="fa fa-line-chart" aria-hidden="true"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Profit & Loss Report</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('accounting/cash-point-employee-ledger') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-primary d-block mauto">
+                                                <i class="fa fa-usd" aria-hidden="true"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Cash Point Ledger Report</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('accounting/supplier-aging-report') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-warning d-block mauto">
+                                                <i class="fa fa-book"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Supplier Aging Report</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                    </div>
+                                  </div>
+                              </section>
+                            </div>
+                          </div>
+                       </div>
+                      </div>
+                    @endif
+
                     @if($user->canany(['Store Management Report', 'Order Allocation Dashboard']))
                       <div class="col-lg-12">
                        <div class="iq-card m-0">
@@ -1624,6 +1684,53 @@
                      </div>
                     </div>
                     @endif
+                    {{-- @if($user->canany(['IOU Monitoring'])) --}}
+                        <div class="col-lg-12">
+                        <div class="iq-card m-0">
+                            <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
+                            <div class="iq-header-title">
+                                <h4 class="card-title text-primary border-left-heading">Industrial Engineering Shortcut Link</h4>
+                            </div>
+                            </div>
+                            <div class="iq-card-body p-0">
+                            <div class="hr-section">
+                                <section id="features">
+                                <div class="container-fluid p-0 text-center">
+                                    <div class="row">
+                                            {{-- @if ($user->can('IOU Monitoring')) --}}
+                                            <div class="col-md-3 pr-0">
+                                                <a href="{{ url('/ie/management-reports/builder?type=1') }}">
+                                                    <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                        <div class="feature-i-small iq-bg-primary d-block mauto">
+                                                            <i class="las la-industry"></i>
+                                                        </div>
+                                                        <div class="feature-icon-small">
+                                                            <h5>Skill Matrices Reports</h5>
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                            <div class="col-md-2 pr-0">
+                                                <a href="{{ url('/ie/management-reports/builder?type=2') }}">
+                                                    <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                        <div class="feature-i-small iq-bg-success d-block mauto">
+                                                            <i class="fa fa-line-chart"></i>
+                                                        </div>
+                                                        <div class="feature-icon-small">
+                                                            <h5>Efficiency Reports</h5>
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                            {{-- @endif --}}
+                                    </div>
+                                    </div>
+                                </section>
+                            </div>
+                            </div>
+                        </div>
+                        </div>
+                    {{-- @endif --}}
                </div>
             </div>
          </div>

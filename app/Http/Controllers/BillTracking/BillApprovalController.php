@@ -28,6 +28,21 @@ use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\PmsModels\Accounts\Entry;
 use App\Notifications\BillReceive\BillSubmissionNotification;
 
+use App\Models\Commercial\MrBuyer;
+use App\Models\PmsModels\Suppliers;
+use App\Models\Transport\TrVehicle;
+use App\Models\Inventory\MrSupplier;
+use App\Models\Transport\TrSupplier;
+use App\Models\Commercial\Setup\CnfAgent;
+use App\Models\PmsModels\SupplierLedgers;
+use App\Models\Commercial\InsuranceCompany;
+use App\Models\Commercial\Setup\ExportForwarder;
+use App\Models\Commercial\Setup\ShippingCompany;
+use App\Models\Merch\SubContractSupplier;
+use App\Models\PmsModels\FCLCustomer;
+use App\Models\PmsModels\Utilities;
+use App\Models\PmsModels\OfficeFactoryRentSupplier;
+use App\Models\PmsModels\LicenseRenewalSupplier;
 
 class BillApprovalController extends Controller
 {
@@ -39,16 +54,59 @@ class BillApprovalController extends Controller
         ini_set('zlib.output_compression', 1);
     }
 
+    protected const SUPPLIER_TYPE = [
+        0 => 'App\User',
+        1 => 'App\Models\Merch\Supplier',
+        2 => 'App\Models\PmsModels\Suppliers',
+        3 => 'App\Models\Transport\TrSupplier',
+        4 => 'App\Models\Commercial\Setup\ShippingCompany',
+        5 => 'App\Models\Commercial\Setup\ExportForwarder',
+        6 => 'App\Models\Commercial\Setup\InsuranceCompanyName',
+        7 => 'App\Models\Transport\TrVehicle',
+        8 => 'App\Models\Commercial\Setup\CnfAgent',
+        9 => 'App\Models\Commercial\MrBuyer',
+        10 => 'App\Models\Merch\SubContractSupplier',
+        11 => 'App\Models\PmsModels\FCLCustomer',
+        12 => 'App\Models\PmsModels\Utilities',
+        13 => 'App\Models\PmsModels\OfficeFactoryRentSupplier',
+        15 => 'App\Models\PmsModels\LicenseRenewalSupplier',
+    ];
+
     public function index(Request $request)
     {
-
         $data['billType'] = BillType::select('id', 'bill_type', 'supplier_type','coa_id','section_type')->get();
         $data['units'] = Unit::get();
         $data['departments'] = HrDepartment::get();
+        $data['seasons'] = BillReceive::whereNotNull('season')->where('season', '!=', '')->select('season')->groupBy('season')->get();
         $data['users'] = User::selectRaw("id,CONCAT(name,' | ',associate_id) as name")->get();
         $data['buyers'] = DB::table('mr_buyer')->selectRaw("b_id,b_name")->get()->keyBy('b_id');
+        $data['get_buyers'] = DB::table('mr_buyer')->selectRaw("b_id as id,b_name as name")->orderBy('b_name', 'asc')->get();
         $data['custom_column'] = auth()->user()->employee->as_department_id == 53 || auth()->user()->hasRole('Super Admin') ? true : false;
         $data['search_text'] = $request->search_text;
+
+        $sup1 = MrSupplier::where('status', 1)->select('sup_id as id', 'sup_name as name')->selectRaw("'1' AS type")->get()->toArray();
+        $sup2 = Suppliers::where('status', 'Active')->select('id', 'name')->selectRaw("'2' AS type")->get()->toArray();            
+        $sup3 = TrSupplier::where('status', 1)->select('id', 'name')->selectRaw("'3' AS type")->get()->toArray();
+        $sup4 = ShippingCompany::select('id', 'short_name as name')->selectRaw("'4' AS type")->get()->toArray();
+        $sup5 = ExportForwarder::select('id', 'name')->selectRaw("'5' AS type")->get()->toArray();
+        $sup6 = InsuranceCompany::select('id', 'company_name as name')->selectRaw("'6' AS type")->get()->toArray();
+        $sup7 = TrVehicle::select('id', 'vehicle_no as name')->selectRaw("'7' AS type")->get()->toArray();
+        $sup8 = CnfAgent::select('id', 'agent_name as name')->selectRaw("'8' AS type")->get()->toArray();
+        $sup9 = MrBuyer::select('b_id as id', 'b_name as name')->selectRaw("'9' AS type")->get()->toArray();
+        $sup10 = SubContractSupplier::select('id', 'sup_name as name')->selectRaw("'10' AS type")->get()->toArray();
+        $sup11 = FCLCustomer::select('id', 'name')->selectRaw("'11' AS type")->get()->toArray();
+        $sup12 = Utilities::select('id', 'name')->selectRaw("'12' AS type")->get()->toArray();
+        $sup13 = OfficeFactoryRentSupplier::select('id', 'name')->selectRaw("'13' AS type")->get()->toArray();
+        $sup15 = LicenseRenewalSupplier::select('id', 'name')->selectRaw("'15' AS type")->get()->toArray();
+        $sups = array_merge($sup1,$sup2,$sup3,$sup4,$sup5,$sup6,$sup7,$sup8+$sup9,$sup10,$sup11,$sup12,$sup13,$sup15);
+        $data['suppliers'] = [];
+        foreach($sups as $k => $f){
+            $data['suppliers'][] = [
+                'id' => $f['id'].'_'.$f['type'],
+                'name' => $f['name'],
+            ];
+        }
+
         return view('bill-tracking.bill_approval',compact('data'));
     }
 
@@ -95,6 +153,23 @@ class BillApprovalController extends Controller
         ->when(isset($request->unit_id) && !empty($request->unit_id),function($q) use ($request){
             $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
                 $u->where('unit_id',$request->unit_id);
+            });
+        })
+        ->when(isset($request->buyer_id) && !empty($request->buyer_id),function($q) use ($request){
+            $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
+                $u->where('buyer_id',$request->buyer_id);
+            });
+        })
+        ->when(isset($request->supplier_id) && !empty($request->supplier_id),function($q) use ($request){
+            $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
+                $supplier = json_decode($request->supplier_id);
+                $supplier = explode('_', $supplier->id);
+                $u->where('supplier_id',$supplier[0])->where('supplier_type', self::SUPPLIER_TYPE[$supplier[1]]);
+            });
+        })
+        ->when(isset($request->season) && !empty($request->season),function($q) use ($request){
+            $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
+                $u->where('season', $request->season);
             });
         })
         ->when(isset($request->department_id) && !empty($request->department_id),function($q) use ($request){

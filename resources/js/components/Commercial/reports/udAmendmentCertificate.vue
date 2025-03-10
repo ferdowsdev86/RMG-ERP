@@ -37,12 +37,12 @@
                                 </div>
                             </div>
                         </div>
-                        <h4 class="text-center">Main UD Forwarding Report</h4>
+                        <h4 class="text-center">Main UD Forwarding Report<span class="type-name">{{ fields.ud_report_type.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') }}</span></h4>
                         <hr />
                         <div class="report-gsp-fixed" id="printArea" :style="`background: url('https://erp.mbm.group/assets/letterheads/${data.file.unit.hr_unit_short_name.toLowerCase()}-letterhead.svg') repeat-y center top; width: 210mm; margin: 0 auto; border: 1px solid #efefef; padding-left: 5mm; padding-right: 5mm;`">
                             <div class="col" id="brac-bank-first-page" style="padding-top: 0px; padding-bottom: 0px;">
                                 <div class="row fixed-a4-height" id="firstPageOnly">
-                                    <div class="col">
+                                    <div class="col" v-if="fields.ud_report_type == 'erp_amend'">
                                         <br>
                                         <br>
                                         <p style="font-weight: 600; font-size: 12px; margin-top: 100px;">{{ data.file.file_no }}/{{ data.file.unit.hr_unit_short_name }}/{{ data.file.bank != null ? data.file.bank.short_code + '/' : '/' }}{{ getYearSuffixForRef }}</p>
@@ -78,8 +78,40 @@
                                             Thanking you, <br />
                                             Yours truly,
                                         </p>
+                                    </div>
 
-                                       
+                                    <div class="col" v-if="fields.ud_report_type == 'custom_amend'">
+                                        <br>
+                                        <br>
+                                        <p style="font-weight: 600; font-size: 12px; margin-top: 100px;">{{ data.sales_contracts[0].file_no }}/{{ data.sales_contracts[0].b_shortname }}/{{ data.sales_contracts[0].short_code }}/{{ data.sales_contracts[0].contract_yr }}</p>
+                                        <br>
+                                        <p style="font-weight: 600; font-size: 12px;">{{ month[date.getMonth()] }} {{ date.getDate() }}, {{ date.getFullYear() }}</p>
+                                        <br>
+                                        <br>
+                                        <p style="font-weight: 600 !important; font-size: 12px; text-align: left;">
+                                            To <br />
+                                            The Chairman <br />
+                                            Utilization Declaration Committee <br />
+                                            BGMEA Complex, 7/7 A, Sector-17 <br />
+                                            Block-H1, Uttara <br />
+                                            Dhaka.
+                                        </p>
+                                        <br>
+                                        <br>
+                                        <p style="font-weight: 600; font-size: 12px">
+                                            Dear Sir,
+                                        </p>
+                                        <br>
+                                        <p><b>Subject: </b><span style="text-decoration: underline;">Amendment of UD No. {{ fields.custom_ud_no }} dated {{ fields.custom_ud_date }} against {{ data.sales_contracts_in_string }} Value {{ data.currency_symbol }} {{ this.numberFormat(data.total_sales_contract_value, 2, '.', ',') }} of {{ data.sales_contracts[0].b_name }}, {{ data.sales_contracts[0].b_country }}</span></p>
+                                        <br/>
+                                        <p>Back-to-Back {{ data.btb_info_in_string }}</p>
+                                        <br />
+                                        <p>These L/C are against form {{ data.sales_contracts_in_string }} Value {{ data.currency_symbol }} {{ this.numberFormat(data.total_sales_contract_value, 2, '.', ',') }} of {{ data.sales_contracts[0].b_name }}, {{ data.sales_contracts[0].b_country }}. We request you incorporate the aforesaid change in the subject UD.</p>
+                                        <br />
+                                        <p style="font-weight: 600; font-size: 12px;">
+                                            Thanking you, <br />
+                                            Yours truly,
+                                        </p>
                                     </div>
                                 </div>
                             </div>
@@ -155,7 +187,13 @@ export default {
             const originalTitle = document.title;
 
             // Set new title for printing
-            document.title = `ud-amendment-certificate-${this.data.file.file_no}_${this.data.file.unit.hr_unit_short_name}_${this.data.file.bank != null ? this.data.file.bank.short_code + '_' : ''}${new Date().getFullYear()}`;
+            if (this.fields.ud_report_type == 'erp_amend') {
+                document.title = `ud-amendment-certificate-${this.data.file.file_no}_${this.data.file.unit.hr_unit_short_name}_${this.data.file.bank != null ? this.data.file.bank.short_code + '_' : ''}${new Date().getFullYear()}`;
+            }
+            
+            if (this.fields.ud_report_type == 'custom_amend') {
+                document.title = `ud-amendment-certificate-${this.data.sales_contracts[0].file_no}_${this.data.sales_contracts[0].unit}_${this.data.sales_contracts[0].short_code}_${this.data.sales_contracts[0].contract_yr}`;
+            }
 
             var print = new SimplePrint({
                 styles: [
@@ -171,12 +209,21 @@ export default {
                 document.title = originalTitle;
             }, 1000);
         },
-        downloadMainUdForwardingDoc(bank = 'others') {
-            let filename = `ud-amendment-certificate-${this.data.file.file_no}_${this.data.file.unit.hr_unit_short_name}_${this.data.file.bank != null ? this.data.file.bank.short_code + '_' : ''}${this.getYearSuffixForRef}.docx`;
+        downloadMainUdForwardingDoc() {
+            let filename = '';
+            if (this.fields.ud_report_type == 'erp_amend') {
+                filename = `ud-amendment-certificate-${this.data.file.file_no}_${this.data.file.unit.hr_unit_short_name}_${this.data.file.bank != null ? this.data.file.bank.short_code + '_' : ''}${this.getYearSuffixForRef}.docx`;
+            }
+            
+            if (this.fields.ud_report_type == 'custom_amend') {
+                filename = `ud-amendment-certificate-${this.data.sales_contracts[0].file_no}_${this.data.sales_contracts[0].unit}_${this.data.sales_contracts[0].short_code}_${this.data.sales_contracts[0].contract_yr}.docx`;;
+            }
+            
 
             let formData = new FormData();
             formData.append('filename', filename);
             formData.append('data', JSON.stringify(this.data)); // Convert object to JSON string
+            formData.append('fields', JSON.stringify(this.fields)); // Convert object to JSON string
 
             axios.post('/commercial/import/ud/generate-ud-amendment-certificate-docx', formData, { responseType: 'blob' })
             .then(response => {
@@ -258,5 +305,14 @@ span {
     min-height: 298mm; 
     max-height: 298mm;
     line-height: 15px;
+}
+
+.type-name {
+    color: #137400; 
+    font-size: 16px;
+}
+
+.type-name::before {
+    content: " | ";
 }
 </style>

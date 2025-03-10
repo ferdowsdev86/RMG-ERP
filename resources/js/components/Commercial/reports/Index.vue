@@ -5,7 +5,7 @@
                 <div class="row">
                     <!-- Left Side Start:: Search Input Fileds -->
                     <div class="col-sm-8 report-top-section" >
-                        <div class="row" v-if="fields.report_type === 'ud_amendment_certificate'">
+                        <div class="row" v-if="fields.report_type === 'ud_amendment_certificate' && fields.ud_report_type === 'erp_amend'">
 
                         </div>
 
@@ -74,7 +74,8 @@
                                             v-else-if="
                                                 fields.report_type === 'btb_certificate' ||
                                                 fields.report_type === 'Shipping_Guarantee_Submission' ||
-                                                fields.report_type === 'main_ud_forwarding'
+                                                fields.report_type === 'main_ud_forwarding' || 
+                                                (fields.report_type === 'ud_amendment_certificate' && fields.ud_report_type == 'custom_amend')
                                             "
                                             v-model="fields.file_no"
                                             :options="attributes.erp_files"
@@ -120,7 +121,7 @@
                             </div>
                             <!-- End :: File No. Select Box -->
                             <!-- Start :: BTB List -->
-                            <div class="row" v-if="fields.report_type === 'btb_certificate'||fields.report_type === 'Shipping_Guarantee_Submission'||fields.report_type === 'main_ud_forwarding'">
+                            <div class="row" v-if="fields.report_type === 'btb_certificate'||fields.report_type === 'Shipping_Guarantee_Submission'||fields.report_type === 'main_ud_forwarding'||(fields.report_type === 'ud_amendment_certificate' && fields.ud_report_type === 'custom_amend')">
                                 <div
                                     class="w-100 px-3 table-responsive"
                                     style="height: 200px; z-index: 0;"
@@ -341,6 +342,18 @@
 
                         <div v-if="fields.report_type === 'ud_amendment_certificate'" class="form-group has-float-label select-search-group capitalize">
                             <v-select
+                                id="ud_report_type"
+                                v-model="fields.ud_report_type"
+                                :options="[{'label': 'ERP Amend', 'value': 'erp_amend'}, {'label': 'Custom Amend', 'value': 'custom_amend'}]"
+                                label="label"
+                                :reduce="(item) => item.value"
+                                placeholder="Chose UD Report Type"
+                            ></v-select>
+                            <label for="ud_report_type">UD Report Type</label>
+                        </div>
+
+                        <div v-if="fields.report_type === 'ud_amendment_certificate' && fields.ud_report_type == 'erp_amend'" class="form-group has-float-label select-search-group capitalize">
+                            <v-select
                                 id="ud"
                                 v-model="fields.ud_id"
                                 :options="uds"
@@ -352,7 +365,7 @@
                             <label for="ud">UD</label>
                         </div>
 
-                        <div v-if="fields.report_type === 'ud_amendment_certificate'" class="form-group has-float-label select-search-group capitalize">
+                        <div v-if="fields.report_type === 'ud_amendment_certificate' && fields.ud_report_type == 'erp_amend'" class="form-group has-float-label select-search-group capitalize">
                             <v-select
                                 id="ud"
                                 v-model="fields.ud_amendment_id"
@@ -362,6 +375,16 @@
                                 placeholder="Chose an Amendment"
                             ></v-select>
                             <label for="ud">UD Amendment</label>
+                        </div>
+
+                        <div v-if="fields.report_type === 'ud_amendment_certificate' && fields.ud_report_type == 'custom_amend'" class="form-group has-float-label select-search-group capitalize">
+                            <input type="text" id="custom_ud_no" v-model="fields.custom_ud_no" class="form-control" placeholder="UD NO.">
+                            <label for="custom_ud_no">UD No.</label>
+                        </div>
+
+                        <div v-if="fields.report_type === 'ud_amendment_certificate' && fields.ud_report_type == 'custom_amend'" class="form-group has-float-label select-search-group capitalize">
+                            <input type="date" id="custom_ud_date" v-model="fields.custom_ud_date" class="form-control">
+                            <label for="custom_ud_date">UD Date</label>
                         </div>
 
                         <!-- Start :: Export Invoice Type Select Box -->
@@ -1365,6 +1388,9 @@ export default {
                 freight: "",
                 ud_id: "",
                 ud_amendment_id: "",
+                ud_report_type: "",
+                custom_ud_no: "",
+                custom_ud_date: "",
             },
             export_dates_checked:[],
             export_search_dates:[
@@ -1715,7 +1741,8 @@ export default {
             if (
                 this.fields.report_type === "btb_certificate" ||
                 this.fields.report_type === "Shipping_Guarantee_Submission" ||
-                this.fields.report_type === "main_ud_forwarding"
+                this.fields.report_type === "main_ud_forwarding" || 
+                (this.fields.report_type === "ud_amendment_certificate" && this.fields.ud_report_type === 'custom_amend')
             ) {
                 this.fields.btb = this.btb_certificate_btb;
                 if (this.fields.btb.length == 0) {

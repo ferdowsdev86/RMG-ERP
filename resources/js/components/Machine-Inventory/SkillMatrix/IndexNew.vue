@@ -4,649 +4,1012 @@
             <div class="panel panel-info">
                 <div class="panel-body pb-0">
                     <div class="row">
-                        <div class="col-sm-4 col-md-2 px-1">
-                            <div class="form-group m-0 has-float-label select-search-group">
-                                <v-select v-model="query.unit_id" :options="hr_units" label="hr_unit_short_name"
-                                                    :reduce="unit=>unit.hr_unit_id" id="unit_id" placeholder="Type to search unit ...">
-                                                <template slot="no-options">
-                                                Type to search unit ...
-                                                </template>
-                                                </v-select>
-                                <label for="unit_id">Unit</label>
-                            </div>
-                        </div>
-                        <div class="col-sm-4 col-md-2 px-1">
-                            <div class="form-group m-0 has-float-label select-search-group">
-                                <v-select v-model="query.employee_id" :filterable="false" :options="employees" label="employee_name"
-                                                    :reduce="employee=>employee.associate_id" @search="onSearch" id="employee_id" placeholder="Type to search employee ...">
-                                    <template slot="no-options">
-                                    Type to search employee ...
-                                    </template>
-                                </v-select>
-                                <label for="employee_id">Employee ID</label>
-                            </div>
-                        </div>
-                        <div class="col-sm-4 col-md-2 px-1">
-                            <div class="form-group m-0 has-float-label select-search-group">
-                                 <input class="form-control float-right" type="text"
-                                v-model="query.name" />
-                                <label for="name">Name</label>
-                            </div>
-                        </div>
-                        <div class="col-sm-4 col-md-2 px-1">
-                            <div class="form-group m-0 has-float-label select-search-group">
-                                <v-select v-model="query.line_id" :options="query.unit_id ? attributes.lines[hr_units.find(u => parseInt(u.hr_unit_id) === parseInt(query.unit_id)).hr_unit_short_name] : []" label="line_name" :reduce="line => line.line_id" id="attributes." placeholder="Type to line ...">
-                                    <template slot="no-options">
-                                        Type to line ...
-                                    </template>
-                                </v-select>
-                                <label for="attributes.">Line No</label>
-                            </div>
-                        </div>
-                        <div class="col-sm-4 col-md-2 px-1">
-                            <div class="form-group m-0 has-float-label select-search-group">
-                                 <input class="form-control float-right" type="text"
-                                v-model="query.contact_no" />
-                                <label for="contact_no">Contact No.</label>
-                            </div>
-                        </div>
-                        <div class="col-sm-4 col-md-2 px-1">
-                            <div class="form-group m-0 has-float-label select-search-group">
-                                 <input class="form-control float-right" type="text"
-                                v-model="query.grade_id" />
-                                <label for="grade">Grade</label>
-                            </div>
-                        </div>
-                        <div class="col-sm-4 col-md-2 px-1">
-                            <div class="form-group m-0 has-float-label select-search-group">
-                                <v-select v-model="query.designation_id" :options="designations" label="hr_designation_name"
-                                                    :reduce="designation=>designation.hr_designation_id" id="designation_id" placeholder="Type to search designation ...">
-                                                <template slot="no-options">
-                                                Type to search designation ...
-                                                </template>
-                                                </v-select>
-                                <label for="designation_id">Designation</label>
-                            </div>
-                        </div>
-
-                        <div class="col-sm-4 col-md-2 px-1">
-                            <div class="form-group m-0 has-float-label">
-                                <input
-                                    type="date"
-                                    v-model="query.from_date"
-                                    @change="setFromDate"
-                                    class="report_date datepicker form-control"
-                                    id="from_date"
-                                    placeholder="Y-m-d"
-                                    autocomplete="off"
-                                />
-                                <label for="from_date">From DOJ</label>
-                            </div>
-                        </div>
-                        <div class="col-sm-4 col-md-2 px-1">
-                            <div class="form-group m-0 has-float-label">
-                                <input
-                                    type="date"
-                                    v-model="query.to_date"
-                                    @change="setToDate"
-                                    class="report_date datepicker form-control"
-                                    id="to_date"
-                                    placeholder="Y-m-d"
-                                    autocomplete="off"
-                                />
-                                <label for="to_date">To DOJ</label>
-                            </div>
-                        </div>
-                        <div class="col-sm-4 col-md-2 px-1">
-                            <div class="form-group m-0 has-float-label select-search-group">
-                                <v-select v-model="query.pg_id" :options="attributes.process_grade" label="name" :reduce="pg => pg.id" id="process_grade" placeholder="Type to search grade ...">
-                                    <template slot="no-options">
-                                        Type to search Grade ...
-                                    </template>
-                                </v-select>
-                                <label for="process_grade">Process Grade</label>
-                            </div>
-                        </div>
-                        <div class="col-sm-4 col-md-2 px-1">
-                            <div class="form-group m-0 has-float-label select-search-group">
-                                <v-select v-model="query.op_id" :options="attributes.operationList" label="operation_name" :reduce="oper => oper.id" id="operation_name" placeholder="Type to search operation name ...">
-                                    <template slot="no-options">
-                                        Type to search Grade ...
-                                    </template>
-                                </v-select>
-                                <label for="operation_name">Operation Name</label>
-                            </div>
-                        </div>
-
-                        <div class="col-sm-5 col-md-2">
-                            <div class="form-group m-0 text-center" style="width: 50%;float: left;">
-                                <button
-                                    type="button"
-                                    class="btn btn-success btn-sm mr-3 text-white" title="Search"
-                                    @click="getData()"
-                                >
-                                    <i class="fa fa-search"></i>
-                                </button>
-                                <button
-                                    type="button"
-                                    class="btn btn-danger btn-sm  text-white" title="Reset"
-                                    @click="reload()"
-                                >
-                                    <i class="fa fa-refresh"></i>
-                                </button>
-                            </div>
-                            <div class="form-group m-0 text-right" v-if="!loader" style="width: 50%;float: left;">
-                                <button type="button" @click="addItem" class="btn btn-primary btn-sm text-white"><i class="las la-plus-circle"></i> Add New</button>
-                            </div>
+                        <div data-v-2edc8225="" class="col-9 py-0">
+                            <ul data-v-2edc8225="" id="pills-tab" role="tablist" class="nav nav-pills mb-1 pl-0">
+                                <li data-v-2edc8225="" role="presentation" class="nav-item">
+                                    <button data-v-2edc8225="" id="pills-package-tab"
+                                        data-toggle="pill" data-target="#pills-package" type="button" role="tab" aria-controls="pills-pi"
+                                        aria-selected="true" @click="activeTab = 'skll-matrix'" class="nav-link active">
+                                        <i data-v-2edc8225="" class="fa fa-braille"></i>
+                                        skill-matrix
+                                    </button>
+                                </li>
+                                <li data-v-2edc8225="" role="presentation" class="nav-item">
+                                    <button data-v-2edc8225="" id="pills-package-tab"
+                                        data-toggle="pill" data-target="#pills-head_cut" @click="activeTab = 'operation-skll-matrix'" type="button" role="tab" aria-controls="pills-pi"
+                                        aria-selected="true" class="nav-link">
+                                        <i data-v-2edc8225="" class="las la-users"></i> Operation Wise Manpower
+                                    </button>
+                                </li>
+                            </ul>
 
                         </div>
-
                     </div>
                 </div>
             </div>
         </div>
-        <div class="col-sm-12">
-            <div class="panel panel-info">
-                <div class="panel-body color-list">
-            <!-- <div class="panel panel-info"> -->
-                <!-- <div class="panel-body color-list" style="zoom: 95%;"> -->
-                    <DataTable
-                        :dataUrl="dataUrl"
-                        :columns="columns"
-                        ref="inside"
-                        :exports="exports"
-                        @clicked="operationModal"
-                    />
-                <!-- </div> -->
-            </div>
-            </div>
-        </div>
+        <div class="col-md-12" style="margin:0px; padding:0px;" v-if="activeTab === 'operation-skll-matrix'">
+            <div class="col-md-12">
+                <div class="panel panel-info">
+                    <div class="panel-body pb-0">
+                        <div class="row">
+                            <div class="col-sm-2 col-md-2 px-1" style="flex: 0 0 11.666667%">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <v-select v-model="query.unit_id" :options="hr_units" label="hr_unit_short_name"
+                                                        :reduce="unit=>unit.hr_unit_id" id="unit_id" placeholder="Type to search unit ...">
+                                                    <template slot="no-options">
+                                                    Type to search unit ...
+                                                    </template>
+                                                    </v-select>
+                                    <label for="unit_id">Unit</label>
+                                </div>
+                            </div>
+                            <!-- <div class="col-sm-4 col-md-2 px-1">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <v-select v-model="query.employee_id" :filterable="false" :options="employees" label="employee_name"
+                                                        :reduce="employee=>employee.associate_id" @search="onSearch" id="employee_id" placeholder="Type to search employee ...">
+                                        <template slot="no-options">
+                                        Type to search employee ...
+                                        </template>
+                                    </v-select>
+                                    <label for="employee_id">Employee ID</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-4 col-md-2 px-1">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <input class="form-control float-right" type="text"
+                                    v-model="query.name" />
+                                    <label for="name">Name</label>
+                                </div>
+                            </div> -->
+                            <div class="col-sm-3 col-md-2 px-1" style="flex: 0 0 11.666667%">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <v-select v-model="query.line_id" :options="query.unit_id ? attributes.lines[hr_units.find(u => parseInt(u.hr_unit_id) === parseInt(query.unit_id)).hr_unit_short_name] : []" label="line_name" :reduce="line => line.line_id" id="attributes." placeholder="Type to line ...">
+                                        <template slot="no-options">
+                                            Type to line ...
+                                        </template>
+                                    </v-select>
+                                    <label for="attributes.">Line No</label>
+                                </div>
+                            </div>
+                            <!-- <div class="col-sm-4 col-md-2 px-1">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <input class="form-control float-right" type="text"
+                                    v-model="query.contact_no" />
+                                    <label for="contact_no">Contact No.</label>
+                                </div>
+                            </div> -->
+                            <!-- <div class="col-sm-3 col-md-2 px-1" style="flex: 0 0 11.666667%">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <input class="form-control float-right" type="text"
+                                    v-model="query.grade_id" />
+                                    <label for="grade">Grade</label>
+                                </div>
+                            </div> -->
+                            <div class="col-sm-4 col-md-2 px-1" style="flex: 0 0 11.666667%">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <v-select v-model="query.designation_id" :options="designations" label="hr_designation_name"
+                                                        :reduce="designation=>designation.hr_designation_id" id="designation_id" placeholder="Type to search designation ...">
+                                                    <template slot="no-options">
+                                                    Type to search designation ...
+                                                    </template>
+                                                    </v-select>
+                                    <label for="designation_id">Designation</label>
+                                </div>
+                            </div>
 
-        <div id="right_modal_item" v-if="entryModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
-            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <a class="view prev_btn-job" @click="closeModal" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
-                            <i class="las la-chevron-left"></i>
-                        </a>
-                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> {{ modalType }} Skill Matrix</h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                        </button>
+                            <div class="col-sm-3 col-md-2 px-1" style="flex: 0 0 11.666667%">
+                                <div class="form-group m-0 has-float-label">
+                                    <input
+                                        type="date"
+                                        v-model="query.date"
+                                        class="report_date datepicker form-control"
+                                        id="from_date"
+                                        placeholder="Y-m-d"
+                                        autocomplete="off"
+                                    />
+                                    <label for="from_date">Date</label>
+                                </div>
+                            </div>
+                            <!-- <div class="col-sm-4 col-md-2 px-1">
+                                <div class="form-group m-0 has-float-label">
+                                    <input
+                                        type="date"
+                                        v-model="query.to_date"
+                                        @change="setToDate"
+                                        class="report_date datepicker form-control"
+                                        id="to_date"
+                                        placeholder="Y-m-d"
+                                        autocomplete="off"
+                                    />
+                                    <label for="to_date">To DOJ</label>
+                                </div>
+                            </div> -->
+                            <!-- <div class="col-sm-3 col-md-2 px-1" style="flex: 0 0 11.666667%">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <v-select v-model="query.pg_id" :options="attributes.process_grade" label="name" :reduce="pg => pg.id" id="process_grade" placeholder="Type to search grade ...">
+                                        <template slot="no-options">
+                                            Type to search Grade ...
+                                        </template>
+                                    </v-select>
+                                    <label for="process_grade">Process Grade</label>
+                                </div>
+                            </div> -->
+                            <div class="col-sm-3 col-md-2 px-1" style="flex: 0 0 11.666667%">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <v-select v-model="query.op_id" :options="attributes.operationList" label="operation_name" :reduce="oper => oper.id" id="operation_name" placeholder="Type to search operation name ...">
+                                        <template slot="no-options">
+                                            Type to search Operation ...
+                                        </template>
+                                    </v-select>
+                                    <label for="operation_name">Operation Name</label>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-5 col-md-2" >
+                                <div class="form-group m-0 text-center" style="width: 50%;float: left;">
+                                    <button
+                                        type="button"
+                                        class="btn btn-success btn-sm mr-3 text-white" title="Search"
+                                        @click="getDataOperation()"
+                                    >
+                                        <i class="fa fa-search"></i>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="btn btn-danger btn-sm  text-white" title="Reset"
+                                        @click="reload()"
+                                    >
+                                        <i class="fa fa-refresh"></i>
+                                    </button>
+                                </div>
+
+                            </div>
+
+                        </div>
                     </div>
-                    <div class="modal-body" style="padding-top: 0;">
-                        <form id="sampleModal">
-                            <div class="modal-body" style="padding: 10px 0 0 0;">
-                                <div class="container-fluid pt-3">
-                                    <div class="row"  v-if="modalType == 'Add'">
-                                        <label class="switch mr-2">
-                                            <input type="checkbox" @click="toggleCheckbox">
-                                            <div class="slider round"></div>
-                                        </label>
-                                        <b class="mr-2">Employee Type:</b> <span v-html="this.fields.employee_type ? 'NEW' : 'OLD'"></span>
-                                        &nbsp;&nbsp;&nbsp;<button type="button" v-if="this.fields.employee_type" class="btn btn-sm btn-outline-success" @click="recruitmentList()"><i class="fa fa-list"></i> Recruitment List</button>
+                </div>
+            </div>
+            <div class="row" v-if="loader">
+                <div class="col">
+                    <div class="panel">
+                        <div class="panel-body pt-5">
+                            <div class="pageload report-section-fixed">
+                                <div class="animationLoading">
+                                    <div id="container-loader">
+                                        <div id="one"></div>
+                                        <div id="two"></div>
+                                        <div id="three"></div>
                                     </div>
-
-                                    <div class="row mt-4">
-
-                                        <div class="col-md-2 p-1" v-if="modalType == 'Add'">
-                                            <div class="form-group has-required has-float-label">
-                                                <v-select v-model="fields.employee_id" :filterable="false" @input="setEmployeeData" :options="employees" label="employee_name"
-                                                    :reduce="employee=>employee.associate_id" @search="onSearch" id="employee_id" placeholder="Type to search employee ...">
-                                                <template slot="no-options">
-                                                Type to search employee ...
-                                                </template>
-                                                </v-select>
-                                                <label for="employee_id" >Employee</label>
-                                                <small v-if="errors.employee_id" class="text-danger">{{ errors.employee_id[0] }}</small>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-2 p-1" v-if="modalType == 'Edit' && fields.employee_id">
-                                            <div class="form-group has-required has-float-label">
-                                                <input type="text" v-model="fields.employee_id" class="form-control bg-white" id="employee_id" readonly>
-                                                <label for="employee_id" >Employee ID</label>
-                                                <small v-if="errors.employee_id" class="text-danger">{{ errors.employee_id[0] }}</small>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-2 p-1" v-if="modalType == 'Edit'">
-                                            <div class="form-group has-required has-float-label">
-                                                <input type="text" v-model="fields.as_name" class="form-control bg-white" id="as_name" readonly>
-                                                <label for="as_name" >Name</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-2 p-1" v-if="modalType == 'Edit'">
-                                            <div class="form-group has-required has-float-label">
-                                                <input type="text" v-model="fields.contact" class="form-control bg-white" id="contact" readonly>
-                                                <label for="contact" >Contact No.</label>
-                                            </div>
-                                        </div>
-
-                                        <div class="col-md-2 p-1">
-                                            <div class="form-group has-required has-float-label">
-                                                <input type="text" class="form-control bg-white" id="hr_unit_short_name" v-model="fields.hr_unit_short_name" readonly>
-                                                <label for="hr_unit_short_name">Unit</label>
-                                                <small v-if="errors.hr_unit_short_name" class="text-danger">{{ errors.hr_unit_short_name[0] }}</small>
-                                            </div>
-                                        </div>
-
-                                        <div class="col-md-2 p-1"  v-if="this.fields.employee_type">
-                                            <div class="form-group has-required has-float-label">
-                                                <input type="text" class="form-control bg-white" id="hr_section_name" v-model="fields.hr_section_name" readonly>
-                                                <label for="hr_section_name">Section</label>
-                                                <small v-if="errors.hr_section_name" class="text-danger">{{ errors.hr_section_name[0] }}</small>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-2 p-1"  v-if="this.fields.employee_type">
-                                            <div class="form-group has-required has-float-label">
-                                                <input type="text" class="form-control bg-white" id="hr_subsec_name" v-model="fields.hr_subsec_name" readonly>
-                                                <label for="hr_subsec_name">Sub Section</label>
-                                                <small v-if="errors.hr_subsec_name" class="text-danger">{{ errors.hr_subsec_name[0] }}</small>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-2 p-1" v-if="this.fields.employee_type">
-                                            <div class="form-group has-float-label">
-                                                <input type="text" class="form-control bg-white" id="hr_subsec_name" v-model="fields.grade" readonly>
-                                                <label for="grade" >Grade</label>
-                                                <small v-if="errors.grade" class="text-danger">{{ errors.grade[0] }}</small>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-2 p-1" v-else>
-                                            <div class="form-group has-float-label">
-                                                <input type="text" class="form-control bg-white" id="hr_subsec_name" v-model="fields.old_grade" readonly>
-                                                <label for="grade" >Present Grade</label>
-                                                <small v-if="errors.grade" class="text-danger">{{ errors.grade[0] }}</small>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-2 p-1" v-if="this.fields.employee_type">
-                                            <div class="form-group  has-required has-float-label">
-                                                <v-select v-model="fields.new_emp_designation_id" :options="proposedDesignations" @input="designationWiseGradeNew" label="hr_designation_name"
-                                                    :reduce="designation=>designation.hr_designation_id" id="new_emp_designation_id" placeholder="Type to search grade ...">
-                                                <template slot="no-options">
-                                                Type to search grade ...
-                                                </template>
-                                                </v-select>
-                                                <label for="new_emp_designation_id" >Proposed Designation</label>
-                                                <small v-if="errors.new_emp_designation_id" class="text-danger">{{ errors.new_emp_designation_id[0] }}</small>
-                                            </div>
-                                        </div>
-
-                                        <div class="col-md-2 p-1" v-if="!this.fields.employee_type">
-                                            <div class="form-group has-required has-float-label">
-                                                <input type="text" class="form-control bg-white" id="designation" v-model="fields.designation" readonly>
-                                                <label for="designation">Present Designation</label>
-                                                <small v-if="errors.designation" class="text-danger">{{ errors.designation[0] }}</small>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-2 p-1">
-                                            <div class="form-group has-required has-float-label">
-                                                <!-- <input type="text" class="form-control" id="line_no" v-model="fields.line_name"> -->
-                                                <v-select v-model="fields.line_id" :options="fields.hr_unit_short_name ? attributes.lines[fields.hr_unit_short_name] : []" label="line_name"
-                                                    :reduce="l=>l.line_id" id="hr_line_id" placeholder="Type to line ...">
-                                                <template slot="no-options">
-                                                Type to line ...
-                                                </template>
-                                                </v-select>
-                                                <label for="hr_line_id">Line No.</label>
-                                                <small v-if="errors.hr_line_id" class="text-danger">{{ errors.line_no[0] }}</small>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-2 p-1">
-                                            <div class="form-group has-float-label">
-                                                <input type="text" class="form-control bg-white" id="doj" v-model="fields.doj" readonly>
-                                                <label for="doj">Date Of Joining</label>
-                                                <small v-if="errors.doj" class="text-danger">{{ errors.doj[0] }}</small>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-2 p-1" v-if="!this.fields.employee_type">
-                                            <div class="form-group has-float-label">
-                                                <input type="text" class="form-control bg-white" id="total_experience" v-model="fields.total_experience" readonly>
-                                                <label for="total_experience">Total Year Of Experience</label>
-                                                <small v-if="errors.total_experience" class="text-danger">{{ errors.total_experience[0] }}</small>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-2 p-1">
-                                            <div class="form-group has-required has-float-label">
-                                                <input type="date" class="form-control" id="last_update_date" v-model="fields.last_update_date" >
-                                                <label for="last_update_date">Last Update</label>
-                                                <small v-if="errors.last_update_date" class="text-danger">{{ errors.last_update_date[0] }}</small>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-2 p-1">
-                                            <div class="form-group has-required has-float-label">
-                                                <input type="text" class="form-control bg-white" id="noom" v-model="fields.noom" readonly>
-                                                <label for="noom">No Of Operating M/C</label>
-                                                <small v-if="errors.noom" class="text-danger">{{ errors.noom[0] }}</small>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-2 p-1">
-                                            <div class="form-group has-required has-float-label">
-                                                <input type="text" class="form-control bg-white" id="noop" v-model="fields.noop" readonly>
-                                                <label for="noop">No Of Operation</label>
-                                                <small v-if="errors.noop" class="text-danger">{{ errors.noop[0] }}</small>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-2 p-1" v-if="!this.fields.employee_type">
-                                            <div class="form-group has-float-label">
-                                                <input type="text" class="form-control bg-white" id="present_salary" v-model="fields.present_salary" readonly>
-                                                <label for="present_salary">Present Salary</label>
-                                                <small v-if="errors.present_salary" class="text-danger">{{ errors.present_salary[0] }}</small>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-2 p-1" v-if="this.fields.employee_type">
-                                            <div class="form-group has-float-label">
-                                                <input type="text" class="form-control" id="new_employee_salary" v-model="fields.new_employee_salary" >
-                                                <label for="present_salary">Salary</label>
-                                                <small v-if="errors.new_employee_salary" class="text-danger">{{ errors.new_employee_salary[0] }}</small>
-                                            </div>
-                                        </div>
-
-                                        <div class="col-md-2 p-1" v-if="!this.fields.employee_type">
-                                            <div class="form-group has-float-label">
-                                                <input type="text" id="proposed_increment" v-model="fields.proposed_increment" @keyup="calculateGrossSalary" :class="fields.proposed_increment < 0?'form-control bg-warning':'form-control'">
-                                                <label for="proposed_increment">Proposed Increment</label>
-                                                <small v-if="errors.proposed_increment" class="text-danger">{{ errors.proposed_increment[0] }}</small>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-2 p-1" v-if="!this.fields.employee_type">
-                                            <div class="form-group has-float-label">
-                                                <input type="text" class="form-control bg-white" id="hr_subsec_name" v-model="fields.grade" readonly>
-                                                <label for="grade" >Proposed Grade</label>
-                                                <small v-if="errors.grade" class="text-danger">{{ errors.grade[0] }}</small>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-2 p-1" v-if="!this.fields.employee_type">
-                                             <div class="form-group has-float-label">
-                                                <v-select v-model="fields.proposed_grade_id" :options="proposedDesignations" label="hr_designation_name"  @input="designationWiseGradeOld"
-                                                    :reduce="designation=>designation.hr_designation_id" id="hr_designation_id" placeholder="Type to search grade ...">
-                                                <template slot="no-options">
-                                                Type to search grade ...
-                                                </template>
-                                                </v-select>
-                                                <label for="hr_designation_id" >Proposed Designation</label>
-                                                <small v-if="errors.hr_designation_id" class="text-danger">{{ errors.hr_designation_id[0] }}</small>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-2 p-1" v-if="!this.fields.employee_type">
-                                            <div class="form-group has-float-label">
-                                                <input type="text" class="form-control " id="proposed_gross_salary" v-model="fields.proposed_gross_salary" readonly>
-                                                <label for="proposed_gross_salary">Proposed Gross Salary</label>
-                                                <small v-if="errors.proposed_gross_salary" class="text-danger">{{ errors.proposed_gross_salary[0] }}</small>
-                                            </div>
-                                        </div>
-                                        <!-- <div class="col-md-2 p-1">
-                                            <div class="form-group has-float-label">
-                                                <input type="text" class="form-control " id="process_grade" v-model="fields.process_grade">
-                                                <label for="process_grade">Process Grade</label>
-                                                <small v-if="errors.process_grade" class="text-danger">{{ errors.process_grade[0] }}</small>
-                                            </div>
-                                        </div> -->
-                                    </div>
-                                    <div class="row" v-if="loader2">
-                    <div class="col">
-                        <div class="panel">
-                            <div class="panel-body pt-5">
-                                <div class="pageload report-section-fixed">
-                                    <div class="animationLoading">
-                                        <div id="container-loader">
-                                            <div id="one"></div>
-                                            <div id="two"></div>
-                                            <div id="three"></div>
-                                        </div>
-                                        <div id="four"></div>
-                                        <div id="five"></div>
-                                        <div id="six"></div>
-                                    </div>
+                                    <div id="four"></div>
+                                    <div id="five"></div>
+                                    <div id="six"></div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div v-else class="row" >
+            </div>
+            <div v-else class="row">
 
-                                        <table class="table table-bordered">
-                                            <tbody>
-                                                <tr class="bg-primary">
-                                                    <td class="text-center bg-primary font-weight-bold" rowspan="2" style="widtd:150px;">M/C</td>
-                                                    <td class="text-center bg-primary font-weight-bold" rowspan="2" style="widtd:150px;">Operation</td>
-                                                    <td class="text-center bg-primary font-weight-bold" rowspan="2">SMV</td>
-                                                    <td class="text-center font-weight-bold" colspan="5">Avg. Cycle Time</td>
 
-                                                    <td class="text-center bg-primary font-weight-bold" rowspan="2">Avg. Cycle Time</td>
-                                                    <td class="text-center bg-primary font-weight-bold" rowspan="2">Effeciency Level (%)</td>
-                                                    <td class="text-center bg-primary font-weight-bold" rowspan="2">Earned Point</td>
-                                                    <td class="text-center bg-primary font-weight-bold" rowspan="2">Process Grade</td>
-                                                    <td class="text-center bg-primary font-weight-bold" rowspan="2">Remarks</td>
-                                                    <td class="text-center bg-primary font-weight-bold" rowspan="2">Action</td>
-                                                </tr>
-                                                <tr class="bg-primary">
-                                                    <td class="text-center font-weight-bold">1</td>
-                                                    <td class="text-center font-weight-bold">2</td>
-                                                    <td class="text-center font-weight-bold">3</td>
-                                                    <td class="text-center font-weight-bold">4</td>
-                                                    <td class="text-center font-weight-bold">5</td>
-                                                </tr>
-                                                <tr v-show="fields.skills.length" v-for="(skill,i) in fields.skills" :key="i">
-                                                    <td class="text-center">
-                                                         <v-select id="machine_id" style="width:150px;" @input="total_machine()" class="select-data" v-model="skill.machine_id"
-                                                            :options="machines"
-                                                            label="machine_short_name" :reduce="(machine) => machine.id"
-                                                            placeholder="Choose machine ..."
-                                                        ></v-select>
-                                                    </td>
-                                                    <td class="text-center">
-                                                         <v-select id="operation_id"  style="width:150px;" @input="total_operation(skill)" class="select-data" v-model="skill.operation_id"
-                                                            :options="operations"
-                                                            label="operation_name" :reduce="(operation) => operation.id"
-                                                            placeholder="Choose operation ..."
-                                                        ></v-select>
-                                                    </td>
-                                                    <td class="text-center">
-                                                        <input type="text" :id="`smv_${i}`" class="form-control" v-model="skill.assemble" @input="calculateEfficiencyLevel(skill)" />
-                                                    </td>
-                                                    <td class="text-center">
-                                                        <input type="text" :id="`cycle1_${i}`" class="form-control" v-model="skill.cycle1" @input="calculateAvgCycleTime(skill)" />
-                                                    </td>
-                                                    <td class="text-center">
-                                                        <input type="text" :id="`cycle2_${i}`" class="form-control" v-model="skill.cycle2" @input="calculateAvgCycleTime(skill)" />
-                                                    </td>
-                                                    <td class="text-center">
-                                                        <input type="text" :id="`cycle3_${i}`" class="form-control" v-model="skill.cycle3" @input="calculateAvgCycleTime(skill)" />
-                                                    </td>
-                                                    <td class="text-center">
-                                                        <input type="text" :id="`cycle4_${i}`" class="form-control" v-model="skill.cycle4" @input="calculateAvgCycleTime(skill)" />
-                                                    </td>
-                                                    <td class="text-center">
-                                                        <input type="text" :id="`cycle5_${i}`" class="form-control" v-model="skill.cycle5" @input="calculateAvgCycleTime(skill)" />
-                                                    </td>
-                                                    <td class="text-center">{{ skill.average_cycle }}</td>
-                                                    <td class="text-center">{{ skill.efficiency_level }}%</td>
-                                                    <td class="text-center">
-                                                        <input type="text" :id="`earn_point_${i}`" class="form-control text-center" v-model="skill.earn_point" readonly>
-                                                    </td>
-                                                    <td class="text-center">
-                                                        <template v-if="fields.skills.filter(item => parseFloat(item.efficiency_level) > 0).reduce((maxIdx, item, idx, arr) => parseFloat(item.efficiency_level) > parseFloat(arr[maxIdx].efficiency_level) ? idx : maxIdx, 0) === i">
-                                                            <v-select :id="`pg_id_${i}`" style="width:120px;" class="select-data" v-model="skill.pg_id"
-                                                            :options="attributes.process_grade"
-                                                            label="name" :reduce="(gd) => gd.id"
-                                                            placeholder="Select Please ..."
-                                                        ></v-select>
-                                                        </template>
-                                                    </td>
+                <div class="col-sm-12">
+                    <div class="panel panel-info">
+                        <div class="panel-body color-list">
+                            <div class="row" >
+                                    <div class="col-sm-3" style="width: 25%; float: left">
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-primary hidden-print"
+                                            @click="printFunction()"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title=""
+                                            data-original-title="Print Report"
+                                            style="font-size: 14px"
+                                        >
+                                            <i class="las la-print"></i>
+                                        </button>
 
-                                                    <td class="text-center">
-                                                        <input type="text" :id="`remarks_${i}`" class="form-control" v-model="skill.remarks">
-                                                    </td>
-                                                    <td class="text-center">
-                                                        <button v-if="parseInt(i) !== 0" type="button" data-toggle="tooltip"
-                                                            data-placement="top" title="Remove"
-                                                            data-original-title="Remove"
-                                                            class="btn btn-xs btn-danger text-white" @click="
-                                                                removeRow(
-                                                                    i
-                                                                )
-                                                            ">
-                                                            <i class="ace-icon fa fa-trash">
-                                                            </i>
-                                                        </button>
-                                                    </td>
-                                                </tr>
-                                                <tr v-show="fields.skills.length">
-                                                    <td colspan="2">
-                                                        <button type="button" data-toggle="tooltip"
-                                                            data-placement="top" title="Add More"
-                                                            data-original-title="Add More"
-                                                            class="btn btn-xs btn-success text-white" @click="
-                                                                addRow()
-                                                            ">
-                                                            <i class="ace-icon fa fa-plus-circle">
-                                                            </i>
-                                                        </button>
-                                                    </td>
-                                                    <td colspan="7" class="text-right">Average</td>
-                                                    <td class="text-center">{{ fields.average_efficiency }}%</td>
-                                                    <td class="text-center">{{ fields.total_earn_point }}</td>
-                                                    <td colspan="3"></td>
-                                                </tr>
-                                                <tr v-show="!fields.skills.length">
-                                                    <td
-                                                        colspan="14"
-                                                        class="text-center"
-                                                    >
-                                                        No Records
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
+                                        <button type="button" class="btn btn-sm btn-success hidden-print"
+                                            @click="excelDownload()" data-toggle="tooltip" data-placement="top"
+                                            title="Download Details" data-original-title="Excel Download"
+                                            style="font-size: 14px">
+                                            <i class="fa fa-file-excel-o"></i>
+                                        </button>
                                     </div>
+                                    <h4 class="text-center font-weight-bold">
+                                        <!-- Style Reconciliation Report -->
+                                        <br>
+                                    </h4>
                                 </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="closeModal"><i class="las la-times"></i> Close</button>
-                                <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="modalType === 'Add' ? save() : update()">
-                                <i class="las la-check"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}
+                                <br>
+                                <div id="printarea">
+                                    <table data-v-4b997e69="" id="app-table" class="table table-striped table-bordered table-sm datatable-custom-grid">
+                                        <thead data-v-4b997e69="">
+                                            <tr data-v-4b997e69="">
+                                                <th data-v-4b997e69="" class="text-center table-title pr-4" style="width: 40px;">
+                                                    SL
+                                                </th>
+                                                <th data-v-4b997e69="" class="text-center table-title pr-4" style="width: 200px;">
+                                                    Operation Name
+                                                </th>
+                                                <th data-v-4b997e69="" class="text-center table-title pr-4" style="width: 50px;">
+                                                    Number of Employees
+                                                </th>
+                                                <th data-v-4b997e69="" class="text-center table-title pr-4" style="width: 50px;">
+                                                    Number of Presents
+                                                </th>
+                                                <th data-v-4b997e69="" class="text-center table-title pr-4" style="width: 50px;">
+                                                    Number of Absents
+                                                </th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody data-v-4b997e69="">
+                                            <tr data-v-4b997e69="" class="hover:bg-blue-100 transition duration-200" id="id_4146" v-for="(row, index) in operationDataGet" @click="employeeDetels(row)">
+                                                <td data-v-4b997e69="" style="text-align: center;"> {{ index+1 }} </td>
+                                                <td data-v-4b997e69="" style="text-align: left;" > {{ row.operation_name }} </td>
+                                                <td data-v-4b997e69="" style="text-align: center;">{{ row.number_of_employees }}</td>
+                                                <td data-v-4b997e69="" style="text-align: center;">{{ row.number_of_presents }}</td>
+                                                <td data-v-4b997e69="" style="text-align: center;">{{ row.number_of_absents }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="right_modal_item" v-if="employeeDetelsModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+                <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:70% !important;">
+                    <div class="modal-content">
+                        <div class="modal-header" data-v-4b997e69 style="background-color: rgb(8, 155, 171);">
+                            <a class="view prev_btn-job"style="color: #fff;" @click="employeeDetelsModal = false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
+                                <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right" style="color: #fff;"> Operation-wise Employee List</h5>
+                            <button type="button" class="close" @click="employeeDetelsModal = false" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
                             </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-         <!-- show po modal -->
-         <div class="modal fade apps-modal" id="poModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
-            <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content" style="height:auto; width: 75%; left: 8%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 400px;">
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
-                    <div class="content-area p-4">
-                        <h4 class="font-weight-bold text-center">New Employees List</h4>
-                        <hr>
-                       <div class="item_section quick-bom-table">
-                            <div v-if="po_loading" class="animationLoading">
-                                <div id="container-loader">
-                                    <div id="one"></div>
-                                    <div id="two"></div>
-                                    <div id="three"></div>
-                                </div>
-                                <div id="four"></div>
-                                <div id="five"></div>
-                                <div id="six"></div>
-                                <div id="seven"></div>
-                            </div>
-                            <div v-else>
-                                <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList" style= "width:100%;">
-                                    <thead>
-                                        <tr class="text-center active">
-                                            <th width="100" class="vertical-align bg-primary text-white">Name</th>
-                                            <th width="100" class="vertical-align bg-primary text-white">Unit</th>
-                                            <th width="100" class="vertical-align bg-primary text-white">Designation</th>
-                                            <th width="100" class="vertical-align bg-primary text-white">Section</th>
-                                            <th width="100" class="vertical-align bg-primary text-white">Sub Section</th>
-                                            <th width="100" class="vertical-align bg-primary text-white">DOJ</th>
-                                            <th width="100" class="vertical-align bg-primary text-white">Contract No</th>
-                                            <th style="width:2% !important; z-index: 2;" class="vertical-align bg-primary">
-                                          </th>
-                                        </tr>
-                                    </thead>
-
-                                    <tbody class="xyz-body">
-                                        <tr class="text-center" v-for="employee in employees" :class="employee.revision_status == '1'?'table-success':''">
-                                            <td>{{employee.as_name}}</td>
-                                            <td>{{employee.hr_unit_short_name}}</td>
-                                            <td>{{employee.hr_designation_name}}</td>
-                                            <td>{{employee.hr_section_name}}</td>
-                                            <td>{{employee.hr_subsec_name}}</td>
-                                            <td>{{employee.as_doj}}</td>
-                                            <td>{{employee.as_contact}}</td>
-                                            <td>
-                                                <div class="custom-control custom-radio custom-control-inline move-radio" v-if="employee.revision_status != '1'">
-                                                    <input type="radio" class="custom-control-input" :id="'item-'+employee.associate_id" :value="employee" v-model="select_employee" @change="itemOnChange(employee, $event)">
-                                                    <label class="custom-control-label control-labelbox" :for="'item-'+employee.associate_id"></label>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-
-                            </div>
                         </div>
+                        <div class="modal-body" style="padding-top: 0;">
+                            <div class="col-sm-12" style="width: 100%; float: left">
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-primary hidden-print"
+                                    @click="printFunctionDteles()"
+                                    data-toggle="tooltip"
+                                    data-placement="top"
+                                    title=""
+                                    data-original-title="Print Report"
+                                    style="font-size: 14px"
+                                >
+                                    <i class="las la-print"></i>
+                                </button>
 
-                        <div class="row" style="margin-top: 20px !important;">
-                            <div class="col-sm-8"></div>
-                            <div class="col-sm-2">
-
+                                <button type="button" class="btn btn-sm btn-success hidden-print"
+                                    @click="excelDownloadDteles()" data-toggle="tooltip" data-placement="top"
+                                    title="Download Details" data-original-title="Excel Download"
+                                    style="font-size: 14px">
+                                    <i class="fa fa-file-excel-o"></i>
+                                </button>
                             </div>
-                            <div class="col-sm-2" >
-                                <div class="submit-invoice invoice-save-btn pull-right">
-                                    <button type="button" class="btn btn-outline-success" @click="setEmployeeData()"> <i class="fa fa-check"></i> OK &nbsp; </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-          <!-- start :: modal -->
-          <div id="splTrack-modal"  v-if="operation" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
-            class="modal fade show" style="display: block;padding-left: 0px;background: rgba(0, 0, 0, 0.5);overflow: scroll;" aria-modal="true">
-            <div class="modal-dialog modal-dialog-centered right-modal-width" role="document" >
-                <div class="modal-content">
-                    <div class="modal-header bg-primary text-white">
-                        <h5 class="modal-title right-modal-title text-center capitalize text-white" id="modal-title-right"><i></i> Operation Name List   </h5>
-                        <button type="button" class="close  text-white"  @click="operation = false" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-                    <div class="modal-body" style="padding-top: 0;">
-                            <div class="modal-body" style="padding: 10px 0 0 0;">
-                                <table class="table table-bordered table-sm">
-                                    <thead>
-                                        <tr>
-                                            <th class="text-center" scope="col text-center">Sl.No</th>
-                                            <th class="text-center" scope="col text-center">Name</th>
-                                        </tr>
-                                    </thead>
+                            <div class="col-sm-12" style="padding: 0px; margin: 0px;" id="printareaDteles">
+                                <h3 class="pt-2 pb-2"> {{ employeeDetelsData.operation_name  }}</h3>
+                                <table class="table table-bordered">
                                     <tbody>
-                                        <tr v-for="(data,i) in operationData" :key="i">
-                                            <td class="text-center">{{ i+1 }}</td>
-                                            <td class="text-left">{{ data.operation_name }}</td>
+                                        <tr class="bg-primary">
+                                            <th class="text-center bg-primary font-weight-bold" style="widtd:10px;">SL.</th>
+                                            <th class="text-center bg-primary font-weight-bold"  style="widtd:100px;">Employee ID</th>
+                                            <th class="text-center bg-primary font-weight-bold" >Name</th>
+                                            <th class="text-center font-weight-bold">Contact No.</th>
+                                            <th class="text-center bg-primary font-weight-bold" >Grade</th>
+                                            <th class="text-center bg-primary font-weight-bold" >Designation</th>
+                                            <th class="text-center bg-primary font-weight-bold" >No. Of Machine</th>
+                                            <th class="text-center bg-primary font-weight-bold" >Line No.</th>
+                                            <th class="text-center bg-primary font-weight-bold" >Attendance</th>
                                         </tr>
+                                        <!-- {{ employeeDetelsData.employee_row }} -->
+                                        <!-- v-if="employeeDetelsData.employee_row.length > 0" -->
+                                        <tr  v-for="(row,i) in employeeDetelsData.employee_row" :key="i">
+                                            <td class="text-center">
+                                                {{ i+1 }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ row.employee_id }}
+                                            </td>
+                                            <td class="text-left">
+                                                {{ row.name }}
+                                            </td>
+                                            <td class="text-left">
+                                                {{ row.contract_no }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ row.grade }}
+                                            </td>
+                                            <td class="text-left">
+                                                {{ row.designation }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ row.machine }}
+                                            </td>
+                                            <td class="text-left">
+                                                {{ row.line }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ row.attendance }}
+                                            </td>
+
+                                        </tr>
+
+                                        <!-- <tr v-else>
+                                            <td
+                                                colspan="9"
+                                                class="text-center"
+                                            >
+                                                No Records
+                                            </td>
+                                        </tr> -->
                                     </tbody>
                                 </table>
                             </div>
-                            <div class="row">
-                                <div class="col-md-12 text-right pt-3">
-                                    <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="operation = false"><i class="las la-times"></i> Close</button>
-                                </div>
-                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-        <!-- end :: modal -->
+
+        <div class="col-md-12" style="margin:0px; padding:0px;" v-if="activeTab === 'skll-matrix'">
+            <div class="col-md-12">
+                <div class="panel panel-info">
+                    <div class="panel-body pb-0">
+                        <div class="row">
+                            <div class="col-sm-4 col-md-2 px-1">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <v-select v-model="query.unit_id" :options="hr_units" label="hr_unit_short_name"
+                                                        :reduce="unit=>unit.hr_unit_id" id="unit_id" placeholder="Type to search unit ...">
+                                                    <template slot="no-options">
+                                                    Type to search unit ...
+                                                    </template>
+                                                    </v-select>
+                                    <label for="unit_id">Unit</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-4 col-md-2 px-1">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <v-select v-model="query.employee_id" :filterable="false" :options="employees" label="employee_name"
+                                                        :reduce="employee=>employee.associate_id" @search="onSearch" id="employee_id" placeholder="Type to search employee ...">
+                                        <template slot="no-options">
+                                        Type to search employee ...
+                                        </template>
+                                    </v-select>
+                                    <label for="employee_id">Employee ID</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-4 col-md-2 px-1">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <input class="form-control float-right" type="text"
+                                    v-model="query.name" />
+                                    <label for="name">Name</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-4 col-md-2 px-1">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <v-select v-model="query.line_id" :options="query.unit_id ? attributes.lines[hr_units.find(u => parseInt(u.hr_unit_id) === parseInt(query.unit_id)).hr_unit_short_name] : []" label="line_name" :reduce="line => line.line_id" id="attributes." placeholder="Type to line ...">
+                                        <template slot="no-options">
+                                            Type to line ...
+                                        </template>
+                                    </v-select>
+                                    <label for="attributes.">Line No</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-4 col-md-2 px-1">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <input class="form-control float-right" type="text"
+                                    v-model="query.contact_no" />
+                                    <label for="contact_no">Contact No.</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-4 col-md-2 px-1">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <input class="form-control float-right" type="text"
+                                    v-model="query.grade_id" />
+                                    <label for="grade">Grade</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-4 col-md-2 px-1">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <v-select v-model="query.designation_id" :options="designations" label="hr_designation_name"
+                                                        :reduce="designation=>designation.hr_designation_id" id="designation_id" placeholder="Type to search designation ...">
+                                                    <template slot="no-options">
+                                                    Type to search designation ...
+                                                    </template>
+                                                    </v-select>
+                                    <label for="designation_id">Designation</label>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-4 col-md-2 px-1">
+                                <div class="form-group m-0 has-float-label">
+                                    <input
+                                        type="date"
+                                        v-model="query.from_date"
+                                        @change="setFromDate"
+                                        class="report_date datepicker form-control"
+                                        id="from_date"
+                                        placeholder="Y-m-d"
+                                        autocomplete="off"
+                                    />
+                                    <label for="from_date">From DOJ</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-4 col-md-2 px-1">
+                                <div class="form-group m-0 has-float-label">
+                                    <input
+                                        type="date"
+                                        v-model="query.to_date"
+                                        @change="setToDate"
+                                        class="report_date datepicker form-control"
+                                        id="to_date"
+                                        placeholder="Y-m-d"
+                                        autocomplete="off"
+                                    />
+                                    <label for="to_date">To DOJ</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-4 col-md-2 px-1">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <v-select v-model="query.pg_id" :options="attributes.process_grade" label="name" :reduce="pg => pg.id" id="process_grade" placeholder="Type to search grade ...">
+                                        <template slot="no-options">
+                                            Type to search Grade ...
+                                        </template>
+                                    </v-select>
+                                    <label for="process_grade">Process Grade</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-4 col-md-2 px-1">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <v-select v-model="query.op_id" :options="attributes.operationList" label="operation_name" :reduce="oper => oper.id" id="operation_name" placeholder="Type to search operation name ...">
+                                        <template slot="no-options">
+                                            Type to search Grade ...
+                                        </template>
+                                    </v-select>
+                                    <label for="operation_name">Operation Name</label>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-5 col-md-2">
+                                <div class="form-group m-0 text-center" style="width: 50%;float: left;">
+                                    <button
+                                        type="button"
+                                        class="btn btn-success btn-sm mr-3 text-white" title="Search"
+                                        @click="getData()"
+                                    >
+                                        <i class="fa fa-search"></i>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="btn btn-danger btn-sm  text-white" title="Reset"
+                                        @click="reload()"
+                                    >
+                                        <i class="fa fa-refresh"></i>
+                                    </button>
+                                </div>
+                                <div class="form-group m-0 text-right" v-if="!loader" style="width: 50%;float: left;">
+                                    <button type="button" @click="addItem" class="btn btn-primary btn-sm text-white"><i class="las la-plus-circle"></i> Add New</button>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-12">
+                <div class="panel panel-info">
+                    <div class="panel-body color-list">
+                <!-- <div class="panel panel-info"> -->
+                    <!-- <div class="panel-body color-list" style="zoom: 95%;"> -->
+                        <DataTable
+                            :dataUrl="dataUrl"
+                            :columns="columns"
+                            ref="inside"
+                            :exports="exports"
+                            @clicked="operationModal"
+                        />
+                    <!-- </div> -->
+                </div>
+                </div>
+            </div>
+
+            <div id="right_modal_item" v-if="entryModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+                <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <a class="view prev_btn-job" @click="closeModal" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
+                                <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> {{ modalType }} Skill Matrix</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body" style="padding-top: 0;">
+                            <form id="sampleModal">
+                                <div class="modal-body" style="padding: 10px 0 0 0;">
+                                    <div class="container-fluid pt-3">
+                                        <div class="row"  v-if="modalType == 'Add'">
+                                            <label class="switch mr-2">
+                                                <input type="checkbox" @click="toggleCheckbox">
+                                                <div class="slider round"></div>
+                                            </label>
+                                            <b class="mr-2">Employee Type:</b> <span v-html="this.fields.employee_type ? 'NEW' : 'OLD'"></span>
+                                            &nbsp;&nbsp;&nbsp;<button type="button" v-if="this.fields.employee_type" class="btn btn-sm btn-outline-success" @click="recruitmentList()"><i class="fa fa-list"></i> Recruitment List</button>
+                                        </div>
+
+                                        <div class="row mt-4">
+
+                                            <div class="col-md-2 p-1" v-if="modalType == 'Add'">
+                                                <div class="form-group has-required has-float-label">
+                                                    <v-select v-model="fields.employee_id" :filterable="false" @input="setEmployeeData" :options="employees" label="employee_name"
+                                                        :reduce="employee=>employee.associate_id" @search="onSearch" id="employee_id" placeholder="Type to search employee ...">
+                                                    <template slot="no-options">
+                                                    Type to search employee ...
+                                                    </template>
+                                                    </v-select>
+                                                    <label for="employee_id" >Employee</label>
+                                                    <small v-if="errors.employee_id" class="text-danger">{{ errors.employee_id[0] }}</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 p-1" v-if="modalType == 'Edit' && fields.employee_id">
+                                                <div class="form-group has-required has-float-label">
+                                                    <input type="text" v-model="fields.employee_id" class="form-control bg-white" id="employee_id" readonly>
+                                                    <label for="employee_id" >Employee ID</label>
+                                                    <small v-if="errors.employee_id" class="text-danger">{{ errors.employee_id[0] }}</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 p-1" v-if="modalType == 'Edit'">
+                                                <div class="form-group has-required has-float-label">
+                                                    <input type="text" v-model="fields.as_name" class="form-control bg-white" id="as_name" readonly>
+                                                    <label for="as_name" >Name</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 p-1" v-if="modalType == 'Edit'">
+                                                <div class="form-group has-required has-float-label">
+                                                    <input type="text" v-model="fields.contact" class="form-control bg-white" id="contact" readonly>
+                                                    <label for="contact" >Contact No.</label>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-2 p-1">
+                                                <div class="form-group has-required has-float-label">
+                                                    <input type="text" class="form-control bg-white" id="hr_unit_short_name" v-model="fields.hr_unit_short_name" readonly>
+                                                    <label for="hr_unit_short_name">Unit</label>
+                                                    <small v-if="errors.hr_unit_short_name" class="text-danger">{{ errors.hr_unit_short_name[0] }}</small>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-2 p-1"  v-if="this.fields.employee_type">
+                                                <div class="form-group has-required has-float-label">
+                                                    <input type="text" class="form-control bg-white" id="hr_section_name" v-model="fields.hr_section_name" readonly>
+                                                    <label for="hr_section_name">Section</label>
+                                                    <small v-if="errors.hr_section_name" class="text-danger">{{ errors.hr_section_name[0] }}</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 p-1"  v-if="this.fields.employee_type">
+                                                <div class="form-group has-required has-float-label">
+                                                    <input type="text" class="form-control bg-white" id="hr_subsec_name" v-model="fields.hr_subsec_name" readonly>
+                                                    <label for="hr_subsec_name">Sub Section</label>
+                                                    <small v-if="errors.hr_subsec_name" class="text-danger">{{ errors.hr_subsec_name[0] }}</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 p-1" v-if="this.fields.employee_type">
+                                                <div class="form-group has-float-label">
+                                                    <input type="text" class="form-control bg-white" id="hr_subsec_name" v-model="fields.grade" readonly>
+                                                    <label for="grade" >Grade</label>
+                                                    <small v-if="errors.grade" class="text-danger">{{ errors.grade[0] }}</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 p-1" v-else>
+                                                <div class="form-group has-float-label">
+                                                    <input type="text" class="form-control bg-white" id="hr_subsec_name" v-model="fields.old_grade" readonly>
+                                                    <label for="grade" >Present Grade</label>
+                                                    <small v-if="errors.grade" class="text-danger">{{ errors.grade[0] }}</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 p-1" v-if="this.fields.employee_type">
+                                                <div class="form-group  has-required has-float-label">
+                                                    <v-select v-model="fields.new_emp_designation_id" :options="proposedDesignations" @input="designationWiseGradeNew" label="hr_designation_name"
+                                                        :reduce="designation=>designation.hr_designation_id" id="new_emp_designation_id" placeholder="Type to search grade ...">
+                                                    <template slot="no-options">
+                                                    Type to search grade ...
+                                                    </template>
+                                                    </v-select>
+                                                    <label for="new_emp_designation_id" >Proposed Designation</label>
+                                                    <small v-if="errors.new_emp_designation_id" class="text-danger">{{ errors.new_emp_designation_id[0] }}</small>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-2 p-1" v-if="!this.fields.employee_type">
+                                                <div class="form-group has-required has-float-label">
+                                                    <input type="text" class="form-control bg-white" id="designation" v-model="fields.designation" readonly>
+                                                    <label for="designation">Present Designation</label>
+                                                    <small v-if="errors.designation" class="text-danger">{{ errors.designation[0] }}</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 p-1">
+                                                <div class="form-group has-required has-float-label">
+                                                    <!-- <input type="text" class="form-control" id="line_no" v-model="fields.line_name"> -->
+                                                    <v-select v-model="fields.line_id" :options="fields.hr_unit_short_name ? attributes.lines[fields.hr_unit_short_name] : []" label="line_name"
+                                                        :reduce="l=>l.line_id" id="hr_line_id" placeholder="Type to line ...">
+                                                    <template slot="no-options">
+                                                    Type to line ...
+                                                    </template>
+                                                    </v-select>
+                                                    <label for="hr_line_id">Line No.</label>
+                                                    <small v-if="errors.hr_line_id" class="text-danger">{{ errors.line_no[0] }}</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 p-1">
+                                                <div class="form-group has-float-label">
+                                                    <input type="text" class="form-control bg-white" id="doj" v-model="fields.doj" readonly>
+                                                    <label for="doj">Date Of Joining</label>
+                                                    <small v-if="errors.doj" class="text-danger">{{ errors.doj[0] }}</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 p-1" v-if="!this.fields.employee_type">
+                                                <div class="form-group has-float-label">
+                                                    <input type="text" class="form-control bg-white" id="total_experience" v-model="fields.total_experience" readonly>
+                                                    <label for="total_experience">Total Year Of Experience</label>
+                                                    <small v-if="errors.total_experience" class="text-danger">{{ errors.total_experience[0] }}</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 p-1">
+                                                <div class="form-group has-required has-float-label">
+                                                    <input type="date" class="form-control" id="last_update_date" v-model="fields.last_update_date" >
+                                                    <label for="last_update_date">Last Update</label>
+                                                    <small v-if="errors.last_update_date" class="text-danger">{{ errors.last_update_date[0] }}</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 p-1">
+                                                <div class="form-group has-required has-float-label">
+                                                    <input type="text" class="form-control bg-white" id="noom" v-model="fields.noom" readonly>
+                                                    <label for="noom">No Of Operating M/C</label>
+                                                    <small v-if="errors.noom" class="text-danger">{{ errors.noom[0] }}</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 p-1">
+                                                <div class="form-group has-required has-float-label">
+                                                    <input type="text" class="form-control bg-white" id="noop" v-model="fields.noop" readonly>
+                                                    <label for="noop">No Of Operation</label>
+                                                    <small v-if="errors.noop" class="text-danger">{{ errors.noop[0] }}</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 p-1" v-if="!this.fields.employee_type">
+                                                <div class="form-group has-float-label">
+                                                    <input type="text" class="form-control bg-white" id="present_salary" v-model="fields.present_salary" readonly>
+                                                    <label for="present_salary">Present Salary</label>
+                                                    <small v-if="errors.present_salary" class="text-danger">{{ errors.present_salary[0] }}</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 p-1" v-if="this.fields.employee_type">
+                                                <div class="form-group has-float-label">
+                                                    <input type="text" class="form-control" id="new_employee_salary" v-model="fields.new_employee_salary" >
+                                                    <label for="present_salary">Salary</label>
+                                                    <small v-if="errors.new_employee_salary" class="text-danger">{{ errors.new_employee_salary[0] }}</small>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-2 p-1" v-if="!this.fields.employee_type">
+                                                <div class="form-group has-float-label">
+                                                    <input type="text" id="proposed_increment" v-model="fields.proposed_increment" @keyup="calculateGrossSalary" :class="fields.proposed_increment < 0?'form-control bg-warning':'form-control'">
+                                                    <label for="proposed_increment">Proposed Increment</label>
+                                                    <small v-if="errors.proposed_increment" class="text-danger">{{ errors.proposed_increment[0] }}</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 p-1" v-if="!this.fields.employee_type">
+                                                <div class="form-group has-float-label">
+                                                    <input type="text" class="form-control bg-white" id="hr_subsec_name" v-model="fields.grade" readonly>
+                                                    <label for="grade" >Proposed Grade</label>
+                                                    <small v-if="errors.grade" class="text-danger">{{ errors.grade[0] }}</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 p-1" v-if="!this.fields.employee_type">
+                                                <div class="form-group has-float-label">
+                                                    <v-select v-model="fields.proposed_grade_id" :options="proposedDesignations" label="hr_designation_name"  @input="designationWiseGradeOld"
+                                                        :reduce="designation=>designation.hr_designation_id" id="hr_designation_id" placeholder="Type to search grade ...">
+                                                    <template slot="no-options">
+                                                    Type to search grade ...
+                                                    </template>
+                                                    </v-select>
+                                                    <label for="hr_designation_id" >Proposed Designation</label>
+                                                    <small v-if="errors.hr_designation_id" class="text-danger">{{ errors.hr_designation_id[0] }}</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 p-1" v-if="!this.fields.employee_type">
+                                                <div class="form-group has-float-label">
+                                                    <input type="text" class="form-control " id="proposed_gross_salary" v-model="fields.proposed_gross_salary" readonly>
+                                                    <label for="proposed_gross_salary">Proposed Gross Salary</label>
+                                                    <small v-if="errors.proposed_gross_salary" class="text-danger">{{ errors.proposed_gross_salary[0] }}</small>
+                                                </div>
+                                            </div>
+                                            <!-- <div class="col-md-2 p-1">
+                                                <div class="form-group has-float-label">
+                                                    <input type="text" class="form-control " id="process_grade" v-model="fields.process_grade">
+                                                    <label for="process_grade">Process Grade</label>
+                                                    <small v-if="errors.process_grade" class="text-danger">{{ errors.process_grade[0] }}</small>
+                                                </div>
+                                            </div> -->
+                                        </div>
+                                        <div class="row" v-if="loader2">
+                        <div class="col">
+                            <div class="panel">
+                                <div class="panel-body pt-5">
+                                    <div class="pageload report-section-fixed">
+                                        <div class="animationLoading">
+                                            <div id="container-loader">
+                                                <div id="one"></div>
+                                                <div id="two"></div>
+                                                <div id="three"></div>
+                                            </div>
+                                            <div id="four"></div>
+                                            <div id="five"></div>
+                                            <div id="six"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div v-else class="row" >
+
+                                            <table class="table table-bordered">
+                                                <tbody>
+                                                    <tr class="bg-primary">
+                                                        <td class="text-center bg-primary font-weight-bold" rowspan="2" style="widtd:150px;">M/C</td>
+                                                        <td class="text-center bg-primary font-weight-bold" rowspan="2" style="widtd:150px;">Operation</td>
+                                                        <td class="text-center bg-primary font-weight-bold" rowspan="2">SMV</td>
+                                                        <td class="text-center font-weight-bold" colspan="5">Avg. Cycle Time</td>
+
+                                                        <td class="text-center bg-primary font-weight-bold" rowspan="2">Avg. Cycle Time</td>
+                                                        <td class="text-center bg-primary font-weight-bold" rowspan="2">Effeciency Level (%)</td>
+                                                        <td class="text-center bg-primary font-weight-bold" rowspan="2">Earned Point</td>
+                                                        <td class="text-center bg-primary font-weight-bold" rowspan="2">Process Grade</td>
+                                                        <td class="text-center bg-primary font-weight-bold" rowspan="2">Remarks</td>
+                                                        <td class="text-center bg-primary font-weight-bold" rowspan="2">Action</td>
+                                                    </tr>
+                                                    <tr class="bg-primary">
+                                                        <td class="text-center font-weight-bold">1</td>
+                                                        <td class="text-center font-weight-bold">2</td>
+                                                        <td class="text-center font-weight-bold">3</td>
+                                                        <td class="text-center font-weight-bold">4</td>
+                                                        <td class="text-center font-weight-bold">5</td>
+                                                    </tr>
+                                                    <tr v-show="fields.skills.length" v-for="(skill,i) in fields.skills" :key="i">
+                                                        <td class="text-center">
+                                                            <v-select id="machine_id" style="width:150px;" @input="total_machine()" class="select-data" v-model="skill.machine_id"
+                                                                :options="machines"
+                                                                label="machine_short_name" :reduce="(machine) => machine.id"
+                                                                placeholder="Choose machine ..."
+                                                            ></v-select>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <v-select id="operation_id"  style="width:150px;" @input="total_operation(skill)" class="select-data" v-model="skill.operation_id"
+                                                                :options="operations"
+                                                                label="operation_name" :reduce="(operation) => operation.id"
+                                                                placeholder="Choose operation ..."
+                                                            ></v-select>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <input type="text" :id="`smv_${i}`" class="form-control" v-model="skill.assemble" @input="calculateEfficiencyLevel(skill)" />
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <input type="text" :id="`cycle1_${i}`" class="form-control" v-model="skill.cycle1" @input="calculateAvgCycleTime(skill)" />
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <input type="text" :id="`cycle2_${i}`" class="form-control" v-model="skill.cycle2" @input="calculateAvgCycleTime(skill)" />
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <input type="text" :id="`cycle3_${i}`" class="form-control" v-model="skill.cycle3" @input="calculateAvgCycleTime(skill)" />
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <input type="text" :id="`cycle4_${i}`" class="form-control" v-model="skill.cycle4" @input="calculateAvgCycleTime(skill)" />
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <input type="text" :id="`cycle5_${i}`" class="form-control" v-model="skill.cycle5" @input="calculateAvgCycleTime(skill)" />
+                                                        </td>
+                                                        <td class="text-center">{{ skill.average_cycle }}</td>
+                                                        <td class="text-center">{{ skill.efficiency_level }}%</td>
+                                                        <td class="text-center">
+                                                            <input type="text" :id="`earn_point_${i}`" class="form-control text-center" v-model="skill.earn_point" readonly>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <template v-if="fields.skills.filter(item => parseFloat(item.efficiency_level) > 0).reduce((maxIdx, item, idx, arr) => parseFloat(item.efficiency_level) > parseFloat(arr[maxIdx].efficiency_level) ? idx : maxIdx, 0) === i">
+                                                                <v-select :id="`pg_id_${i}`" style="width:120px;" class="select-data" v-model="skill.pg_id"
+                                                                :options="attributes.process_grade"
+                                                                label="name" :reduce="(gd) => gd.id"
+                                                                placeholder="Select Please ..."
+                                                            ></v-select>
+                                                            </template>
+                                                        </td>
+
+                                                        <td class="text-center">
+                                                            <input type="text" :id="`remarks_${i}`" class="form-control" v-model="skill.remarks">
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <button v-if="parseInt(i) !== 0" type="button" data-toggle="tooltip"
+                                                                data-placement="top" title="Remove"
+                                                                data-original-title="Remove"
+                                                                class="btn btn-xs btn-danger text-white" @click="
+                                                                    removeRow(
+                                                                        i
+                                                                    )
+                                                                ">
+                                                                <i class="ace-icon fa fa-trash">
+                                                                </i>
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                    <tr v-show="fields.skills.length">
+                                                        <td colspan="2">
+                                                            <button type="button" data-toggle="tooltip"
+                                                                data-placement="top" title="Add More"
+                                                                data-original-title="Add More"
+                                                                class="btn btn-xs btn-success text-white" @click="
+                                                                    addRow()
+                                                                ">
+                                                                <i class="ace-icon fa fa-plus-circle">
+                                                                </i>
+                                                            </button>
+                                                        </td>
+                                                        <td colspan="7" class="text-right">Average</td>
+                                                        <td class="text-center">{{ fields.average_efficiency }}%</td>
+                                                        <td class="text-center">{{ fields.total_earn_point }}</td>
+                                                        <td colspan="3"></td>
+                                                    </tr>
+                                                    <tr v-show="!fields.skills.length">
+                                                        <td
+                                                            colspan="14"
+                                                            class="text-center"
+                                                        >
+                                                            No Records
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="closeModal"><i class="las la-times"></i> Close</button>
+                                    <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="modalType === 'Add' ? save() : update()">
+                                    <i class="las la-check"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}
+                                </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- show po modal -->
+            <div class="modal fade apps-modal" id="poModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+                <div class="modal-dialog modal-dialog-centered" role="document">
+                    <div class="modal-content" style="height:auto; width: 75%; left: 8%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 400px;">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                        <div class="content-area p-4">
+                            <h4 class="font-weight-bold text-center">New Employees List</h4>
+                            <hr>
+                        <div class="item_section quick-bom-table">
+                                <div v-if="po_loading" class="animationLoading">
+                                    <div id="container-loader">
+                                        <div id="one"></div>
+                                        <div id="two"></div>
+                                        <div id="three"></div>
+                                    </div>
+                                    <div id="four"></div>
+                                    <div id="five"></div>
+                                    <div id="six"></div>
+                                    <div id="seven"></div>
+                                </div>
+                                <div v-else>
+                                    <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList" style= "width:100%;">
+                                        <thead>
+                                            <tr class="text-center active">
+                                                <th width="100" class="vertical-align bg-primary text-white">Name</th>
+                                                <th width="100" class="vertical-align bg-primary text-white">Unit</th>
+                                                <th width="100" class="vertical-align bg-primary text-white">Designation</th>
+                                                <th width="100" class="vertical-align bg-primary text-white">Section</th>
+                                                <th width="100" class="vertical-align bg-primary text-white">Sub Section</th>
+                                                <th width="100" class="vertical-align bg-primary text-white">DOJ</th>
+                                                <th width="100" class="vertical-align bg-primary text-white">Contract No</th>
+                                                <th style="width:2% !important; z-index: 2;" class="vertical-align bg-primary">
+                                            </th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody class="xyz-body">
+                                            <tr class="text-center" v-for="employee in employees" :class="employee.revision_status == '1'?'table-success':''">
+                                                <td>{{employee.as_name}}</td>
+                                                <td>{{employee.hr_unit_short_name}}</td>
+                                                <td>{{employee.hr_designation_name}}</td>
+                                                <td>{{employee.hr_section_name}}</td>
+                                                <td>{{employee.hr_subsec_name}}</td>
+                                                <td>{{employee.as_doj}}</td>
+                                                <td>{{employee.as_contact}}</td>
+                                                <td>
+                                                    <div class="custom-control custom-radio custom-control-inline move-radio" v-if="employee.revision_status != '1'">
+                                                        <input type="radio" class="custom-control-input" :id="'item-'+employee.associate_id" :value="employee" v-model="select_employee" @change="itemOnChange(employee, $event)">
+                                                        <label class="custom-control-label control-labelbox" :for="'item-'+employee.associate_id"></label>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+
+                                </div>
+                            </div>
+
+                            <div class="row" style="margin-top: 20px !important;">
+                                <div class="col-sm-8"></div>
+                                <div class="col-sm-2">
+
+                                </div>
+                                <div class="col-sm-2" >
+                                    <div class="submit-invoice invoice-save-btn pull-right">
+                                        <button type="button" class="btn btn-outline-success" @click="setEmployeeData()"> <i class="fa fa-check"></i> OK &nbsp; </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- start :: modal -->
+            <div id="splTrack-modal"  v-if="operation" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+                class="modal fade show" style="display: block;padding-left: 0px;background: rgba(0, 0, 0, 0.5);overflow: scroll;" aria-modal="true">
+                <div class="modal-dialog modal-dialog-centered right-modal-width" role="document" >
+                    <div class="modal-content">
+                        <div class="modal-header bg-primary text-white">
+                            <h5 class="modal-title right-modal-title text-center capitalize text-white" id="modal-title-right"><i></i> Operation Name List   </h5>
+                            <button type="button" class="close  text-white"  @click="operation = false" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body" style="padding-top: 0;">
+                                <div class="modal-body" style="padding: 10px 0 0 0;">
+                                    <table class="table table-bordered table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center" scope="col text-center">Sl.No</th>
+                                                <th class="text-center" scope="col text-center">Name</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(data,i) in operationData" :key="i">
+                                                <td class="text-center">{{ i+1 }}</td>
+                                                <td class="text-left">{{ data.operation_name }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12 text-right pt-3">
+                                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="operation = false"><i class="las la-times"></i> Close</button>
+                                    </div>
+                                </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- end :: modal -->
 
 
-        <ViewModal v-if="viewModal" :item="viewData" @hideModal="viewModal = false" />
+            <ViewModal v-if="viewModal" :item="viewData" @hideModal="viewModal = false" />
+        </div>
+
     </div><!-- /.page-content -->
 </template>
 
@@ -664,14 +1027,18 @@ data() {
         loading: true,
         viewModal: false,
         entryModal: false,
+        employeeDetelsModal: false,
         operation: false,
         po_loading: false,
         isModalVisible: false,
         modalType:'Add',
         modalTitle:'',
         tableData:[],
+        employeeDetelsData:[],
         operationData:[],
+        operationDataGet:[],
         select_employee:[],
+        activeTab: this.attributes.activeTab ?? 'skll-matrix',
         urldata:"",
         query: {
             employee_id: "",
@@ -705,6 +1072,7 @@ data() {
         viewData:{},
         loader:false,
         loader2:false,
+        // loader1: true,
         fields:{
             employee_id:'',
             hr_unit_short_name:'',
@@ -950,6 +1318,7 @@ data() {
         ],
 
 
+
         exports: {
                 csv: "",
                 excel: false,
@@ -990,7 +1359,8 @@ created() {
     this.operationList = this.attributes.operationList;
     this.section = this.attributes.section;
     this.subSection = this.attributes.subSection;
-    // this.getData();
+    this.query.date =  this.attributes.date;
+    this.activeTab = this.attributes.activeTab ?? 'skll-matrix';
 },
 
 computed: {
@@ -1018,6 +1388,28 @@ methods: {
         getData() {
             this.$refs.inside.filter('', this.query);
         },
+        getDataOperation(){
+
+            console.log(this.query);
+                this.loader = true,
+                this.operationDataGet = [];
+                axios
+                    .get("/skill-matrix-operation-list-get/",{params: Object.assign(this.query)})
+                    .then((res) => {
+                    this.operationDataGet = res.data;
+                    this.loader = false;
+                    // console.log( this.operationDataGet);
+
+                    // this.operation = true;
+                })
+                .catch(err=>{
+                    console.log(err);
+                    this.loader = false;
+                    // this.$refs.inside.filter('', this.query);
+                    // this.operation = true;
+                });
+                // this.$refs.inside.filter('', this.query);
+        },
         renderSentCommercial(row) {
                 return `<a class="text-success" data-type="Order View"
                      data-toggle="tooltip" data-placement="top" title="Operation Details">
@@ -1042,6 +1434,135 @@ methods: {
             console.log(row.operation_name)
             // this.buttonType = 'Edit';
         },
+
+        employeeDetels(row){
+            this.employeeDetelsData = row;
+            this.employeeDetelsModal = true;
+            this.modalTitle = '';
+            console.log(row);
+        },
+        printFunction(type=null) {
+            let printWindow = window.open("", "PRINT", "height=600,width=800");
+
+            var base_url = window.location.origin;
+            if(type !== null){
+                var css = "@page { size: portrait; }";
+            }else{
+                var css = "";
+            }
+            var bootstrap = base_url + "/assets/css/bootstrap-5-2-0.css";
+
+            var myStylesLocation =
+                base_url + "/assets/css/print/merch/reports.css";
+
+            $.ajax({
+                url: bootstrap,
+                type: "POST",
+                async: false,
+            }).done(function (data) {
+                css += data;
+            });
+
+            $.ajax({
+                url: myStylesLocation,
+                type: "POST",
+                async: false,
+            }).done(function (data) {
+                css += data;
+            });
+
+            printWindow.document.write(
+                "<html><head><title>" + document.title + "</title>"
+            );
+            printWindow.document.write(
+                '<style type="text/css">' + css + "</style>"
+            );
+
+            printWindow.document.write("</head><body >");
+            //   printWindow.document.write("<h1 style='text-align:center;'>" + document.title + "</h1>");
+            // printWindow.document.write("<style>.row{border: 1px solid #dee2e6!important;}</style>");
+            printWindow.document.write(
+                document.getElementById("printarea").innerHTML
+            );
+            printWindow.document.write("</body></html>");
+
+            printWindow.document.close(); // IE >= 10
+            printWindow.focus(); //  IE >= 10*/
+
+            printWindow.print();
+            printWindow.close();
+
+            return true;
+        },
+        excelDownload() {
+            var url =
+                "data:application/vnd.ms-excel," +
+                encodeURIComponent($("#printarea").html());
+            location.href = url;
+            return false;
+        },
+        printFunctionDteles(type=null) {
+            let printWindow = window.open("", "PRINT", "height=600,width=800");
+
+            var base_url = window.location.origin;
+            if(type !== null){
+                var css = "@page { size: portrait; }";
+            }else{
+                var css = "";
+            }
+            var bootstrap = base_url + "/assets/css/bootstrap-5-2-0.css";
+
+            var myStylesLocation =
+                base_url + "/assets/css/print/merch/reports.css";
+
+            $.ajax({
+                url: bootstrap,
+                type: "POST",
+                async: false,
+            }).done(function (data) {
+                css += data;
+            });
+
+            $.ajax({
+                url: myStylesLocation,
+                type: "POST",
+                async: false,
+            }).done(function (data) {
+                css += data;
+            });
+
+            printWindow.document.write(
+                "<html><head><title>" + document.title + "</title>"
+            );
+            printWindow.document.write(
+                '<style type="text/css">' + css + "</style>"
+            );
+
+            printWindow.document.write("</head><body >");
+            //   printWindow.document.write("<h1 style='text-align:center;'>" + document.title + "</h1>");
+            // printWindow.document.write("<style>.row{border: 1px solid #dee2e6!important;}</style>");
+            printWindow.document.write(
+                document.getElementById("printareaDteles").innerHTML
+            );
+            printWindow.document.write("</body></html>");
+
+            printWindow.document.close(); // IE >= 10
+            printWindow.focus(); //  IE >= 10*/
+
+            printWindow.print();
+            printWindow.close();
+
+            return true;
+        },
+        excelDownloadDteles() {
+            var url =
+                "data:application/vnd.ms-excel," +
+                encodeURIComponent($("#printareaDteles").html());
+            location.href = url;
+            return false;
+        },
+
+
 
 
         reload() {
@@ -1797,6 +2318,9 @@ input:checked + .slider:before {
 .slider.round:before {
   border-radius: 50%;
 }
-
+tr:hover td {
+  background-color: #e0f2fe; /* Light blue */
+  transition: background 0.2s ease-in-out;
+}
 
 </style>

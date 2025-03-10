@@ -41,16 +41,34 @@
             </div>
             <div class="card-body">
                 <div class="row">
-                    <div class="col-lg-6">
+                    <div class="col-lg-10">
                         <form action="{{ url('accounting/supplier-ledger-summary') }}">
                             <div class="row">
-                                <div class="col-lg-5">
-                                    <label class="custome-input-label">From Date</label>
+                                <div class="col-lg-2">
+                                    <label class="custom-input-label">From Date</label>
                                     <input type="date" name="fdt" class="form-control">                                    
                                 </div>
-                                <div class="col-lg-5">
-                                    <label class="custome-input-label">To Date</label>
+                                <div class="col-lg-2">
+                                    <label class="custom-input-label">To Date</label>
                                     <input type="date" name="tdt" class="form-control">                                    
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="custom-input-label">Unit</label>
+                                    <select class="form-control" name="unit">
+                                        <option value="">Select Unit</option>
+                                        @foreach($units as $unit)
+                                        <option value="{{ $unit->hr_unit_id }}">{{ $unit->hr_unit_short_name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="custom-input-label">Ledger</label>
+                                    <select class="form-control" name="coa">
+                                        <option value="">Select Ledger</option>
+                                        @foreach($coas as $coa)
+                                        <option value="{{ $coa->coa_id }}">{{ $coa->coa->name }}</option>
+                                        @endforeach
+                                    </select>
                                 </div>
                                 <div class="col-lg-2"><br>
                                     <button class="btn btn-primary">Search</button>
@@ -58,7 +76,7 @@
                             </div>
                         </form>
                     </div>
-                    <div class="col-lg-6 text-right">
+                    <div class="col-lg-2 text-right">
                         <a href="javascript:" onclick="html_table_to_excel('supplier-ledger-summary')">Download</a>
                     </div>
                 </div>
@@ -77,17 +95,39 @@
                                     </tr>
                                 </thead>
                                 <tbody>
+                                    @php 
+                                    $total_ob = 0;
+                                    $total_dr = 0;
+                                    $total_cr = 0;
+                                    $total_cb = 0;
+                                    @endphp
                                     @foreach($qry as $ftc)
+                                    @php 
+                                    $total_ob += $ftc->ob;
+                                    $total_dr += $ftc->dr;
+                                    $total_cr += $ftc->cr;
+                                    $total_cb += $ftc->cb;
+                                    @endphp
                                     <tr>
                                         <td class="text-center">{{ $ftc->sl }}</td>
                                         <td>{{ $ftc->name }}</td>
-                                        <td class="text-right">{{ $ftc->ob < 0 ? '('.$ftc->ob.')' : $ftc->ob }}</td>
-                                        <td class="text-right">{{ $ftc->dr }}</td>
-                                        <td class="text-right">{{ $ftc->cr }}</td>
-                                        <td class="text-right">{{ $ftc->cb < 0 ? '('.-$ftc->cb.')' : $ftc->cb }}</td>
+                                        <td class="text-right">{{ $ftc->ob < 0 ? '('. (int) $ftc->ob.')' : (int) $ftc->ob }}</td>
+                                        <td class="text-right">{{ (int) $ftc->dr }}</td>
+                                        <td class="text-right">{{ (int) $ftc->cr }}</td>
+                                        <td class="text-right">{{ $ftc->cb < 0 ? '('. (int) -$ftc->cb.')' : (int) $ftc->cb }}</td>
                                     </tr>
                                     @endforeach
                                 </tbody>
+                                <tfoot>
+                                    <tr class="text-right">
+                                        <th class="py-0"></th>
+                                        <th class="py-0"></th>
+                                        <th class="py-0">{{ (int) $total_ob }}</th>
+                                        <th class="py-0">{{ (int) $total_dr }}</th>
+                                        <th class="py-0">{{ (int) $total_cr }}</th>
+                                        <th class="py-0">{{ $total_cb < 0 ? '('. (int) -$total_cb .')' : (int) $total_cb }}</th>
+                                    </tr>
+                                </tfoot>
                             </table>
                         </div>
                     </div>

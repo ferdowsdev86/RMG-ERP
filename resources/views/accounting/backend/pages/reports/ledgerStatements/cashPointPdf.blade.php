@@ -261,16 +261,22 @@
         @endif
         @endif
         @endforeach
+        @php
+        $grand_closing = $grand_debit - $grand_credit;
+        @endphp
         <tr>
             <td colspan="5" class="text-right"><strong>Grand Total</strong></td>
             <td class="text-right"><strong>{{ $grand_debit > 0 ? systemMoneyFormat($grand_debit) : '' }}</strong></td>
             <td class="text-right"><strong>{{ $grand_credit > 0 ? systemMoneyFormat($grand_credit) : '' }}</strong></td>
-            <td></td>
+            <td class="text-right"><strong>{{ systemMoneyFormat($grand_closing) }}</strong></td>
         </tr>
-        <!-- <tr>
-            <td colspan="4" class="text-right"><strong>Closing Balance</strong></td>
-            <td class="text-right"><strong>{{ $global_balance > 0 ? systemMoneyFormat($global_balance) : '' }}</strong></td>
-            <td class="text-right"><strong>{{ $global_balance < 0 ? systemMoneyFormat(-$global_balance) : '' }}</strong></td>
+        <!-- @php
+        $grand_closing = $grand_debit - $grand_credit;
+        @endphp
+        <tr>
+            <td colspan="5" class="text-right"><strong>Grand Closing Balance</strong></td>
+            <td class="text-right"><strong>{{ $grand_closing > 0 ? systemMoneyFormat($grand_closing) : '' }}</strong></td>
+            <td class="text-right"><strong>{{ $grand_closing < 0 ? systemMoneyFormat(-$grand_closing) : '' }}</strong></td>
             <td></td>
         </tr> -->
     </table>

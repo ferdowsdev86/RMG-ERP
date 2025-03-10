@@ -45,6 +45,92 @@ class ReportBuilderController extends Controller
 
         return view('machine_inventory.reports.skill_max.index', compact('data'));
     }
+    public function managementReports(Request $request){
+
+        $data['input'] = $request->all();
+        $data['unitList'] =  $data['units'] = collect(unit_authorization_by_id())->where('hr_unit_id','<>',5)->pluck('hr_unit_short_name', 'hr_unit_id');
+        $data['locationList']  = collect(location_by_id())->whereIn('hr_location_id', auth()->user()->location_permissions())->pluck('hr_location_short_name', 'hr_location_id');
+        $data['areaList']  = collect(area_by_id())->pluck('hr_area_name', 'hr_area_id');
+        $data['empType']  = collect(emp_type_by_id())->pluck('hr_emp_type_name', 'emp_type_id');
+        $data['department']  = collect(department_by_id())->values();
+        $data['designation']  = collect(designation_by_id())->whereIn('hr_designation_id', [298,374,398,414])->values();
+        $data['operation'] = DB::table('mbm_ie.operation_list')->select('id','operation_name')->get();
+        $data['section']  = collect(section_by_id())->values();
+        $data['empStatus']  = ['1'=>'Active', '6'=>'Maternity', '2'=>'Resign', '5'=>'Left'];
+        $data['reportType'] = ['employee'=>'Employees'];
+        $data['unit_wise_floors'] = DB::table('hr_floor')->select('hr_floor_id','hr_floor_unit_id','hr_floor_name')->where([['hr_floor_status',1],['hr_floor_unit_id','<>',5]])->orderBy('hr_floor_id','asc')->get()->groupBy('hr_floor_unit_id');
+        $data['units'] = unit_by_id();
+        $data['auth_user_unit'] = auth()->user()->employee->as_unit_id ?? null;
+        if($request->type == 1){
+            $data['reportType'] = 'skillMatrix';
+            $data['activeTab'] = 'skll-matrix';
+            $data['operationList'] = DB::table('mbm_ie.operation_list')->select('id', 'operation_name')->distinct()->orderBy('operation_name','ASC')->get();
+            $data['process_grade'] = DB::table('process_grades')->select('id', 'grade_name as name')->get();
+
+            $data['employees'] = DB::table('hr_worker_recruitment as h')
+                ->leftJoin('hr_section as s', 'h.worker_section_id', 's.hr_section_id')
+                ->leftJoin('hr_subsection as b', 'h.worker_subsection_id', 'b.hr_subsec_id')
+                ->leftJoin('hr_designation as d', 'h.worker_designation_id', 'd.hr_designation_id')
+                ->leftJoin('hr_unit as u', 'h.worker_unit_id', 'u.hr_unit_id')
+                ->select(
+                    'h.revision_status',
+                    'h.worker_id as associate_id',
+                    'h.worker_name as as_name',
+                    'h.worker_contact',
+                    DB::raw('CONCAT(h.worker_name," - ",h.worker_contact) as employee_name'),
+                    'h.worker_nid',
+                    'd.hr_designation_name',
+                    's.hr_section_name',
+                    'b.hr_subsec_name',
+                    'u.hr_unit_short_name',
+                    'h.worker_doj AS as_doj',
+                    DB::raw('null as emp_adv_info_work_exp'),
+                    DB::raw('null as ben_current_salary'),
+                    DB::raw('null as hr_line_name'),
+                    'h.worker_unit_id as as_unit_id',
+                    'h.worker_designation_id as as_designation_id',
+                    'h.worker_contact as as_contact'
+                )
+                // ->where('h.worker_doctor_acceptance',1)
+                ->whereIn('u.hr_unit_id', auth()->user()->unit_permissions())
+                // ->whereNotIn('h.worker_id', $employeesMinus)
+                ->get();
+
+            $data['machines'] = DB::table('mbm_ie.machine_library')->select('id', 'machine_short_name')->get();
+            $data['operations'] = DB::table('mbm_ie.operation_list')->select('id', 'operation_name')->get();
+            $data['hr_designation'] = DB::table('hr_designation')->select('hr_designation_id', 'hr_designation_name')->whereIn('hr_designation_id', [298, 374, 398, 414])->get();
+            $data['designation'] = DB::table('hr_designation')->select('hr_designation_id', 'hr_designation_name')->whereIn('hr_designation_id', [298, 374, 398, 414])->pluck('hr_designation_name', 'hr_designation_id');
+            $data['hr_section'] = DB::table('hr_section')->select('hr_section_id', 'hr_section_name')->get();
+            $data['hr_subsection'] = DB::table('hr_subsection')->select('hr_subsec_id', 'hr_subsec_name')->get();
+            $data['hr_units'] = DB::table('hr_unit')->select('hr_unit_id', 'hr_unit_short_name')->whereIn('hr_unit_id', auth()->user()->unit_permissions())->whereNotIn('hr_unit_id', [4, 5, 8, 9, 16])->get();
+            $data['current_date'] = date('Y-m-d');
+            $data['point'] = DB::table('mbm_ie.operation_list as op')
+                ->select('op.*', 'pep.*', 'op.id as op_id', 'pep.id as pep_id')
+                ->leftJoin('mbm_ie.process_efficiency_point as pep', 'op.operation_type', 'pep.operation_type')
+                ->get();
+            $data['lines'] = DB::table('hr_line as l')
+                ->join('hr_floor as f', 'l.hr_line_floor_id', 'f.hr_floor_id')
+                ->join('hr_unit as u', 'l.hr_line_unit_id', 'u.hr_unit_id')
+                ->selectRaw("l.hr_line_id as line_id,CONCAT(CONCAT(l.hr_line_name,' (',f.hr_floor_name),')')as line_name,u.hr_unit_short_name as unit")
+                ->where('l.hr_line_unit_id', '<>', 5)
+                ->where('l.opr_id', 2)
+                ->orderBy('l.hr_line_floor_id')
+                ->orderBy('l.hr_line_id')
+                ->get()
+                ->groupBy('unit');
+            $data['section'] = collect($data['hr_section'])->pluck('hr_section_name', 'hr_section_id');
+            //  section_by_id();
+            $data['subSection'] = collect($data['hr_subsection'])->pluck('hr_subsec_name', 'hr_subsec_id');
+            // subSection_by_id();
+            $data['date'] = date('Y-m-d');
+        } else if($request->type == 2){
+            $data['reportType'] = 'dayEfficiency';
+        }
+        $data['current_date'] = date('Y-m-d');
+
+        return view('machine_inventory.reports.management_report', compact('data'));
+    }
+
 
     public function reports(Request $request)
     {
@@ -178,6 +264,7 @@ class ReportBuilderController extends Controller
                 // }
                 return response()->json($result);
             }elseif ($input['report_type'] == 'pg-skill-matrix'){
+
                 $data = $this->pg_skill_matrix_report($input);
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');

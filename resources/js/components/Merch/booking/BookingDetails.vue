@@ -247,7 +247,7 @@
                                                         <td class="text-right"> {{ item.booking_max_qty }}</td>
                                                         <td class="text-right"> - </td>
                                                         <td class="text-center" v-if="['Main Fabric', 'Shell Fabric'].includes(orderDeta.orderBom.item_sub_category_name)" :class="item.adjustment_stock != null?'table-success':''">
-                                                            <a v-if="item.adjustment_stock != null" @click="onClickStockDetails(item, k, orderDeta)" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Stock" class="number fwb">{{ item.adjustment_qty }}</a>
+                                                            <a v-if="item.adjustment_stock != null" @click="onClickStockDetails(item, k, orderDeta)" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Stock" class="number fwb">{{ item.adjustment_yds }} / {{ item.adjustment_qty }}</a>
                                                             <p v-else> - </p>
                                                         </td>
                                                         <td class="table-warning" :class="item.qty_status">

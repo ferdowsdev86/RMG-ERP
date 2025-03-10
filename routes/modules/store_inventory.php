@@ -404,6 +404,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('transfer-to-bin-without-stock', 'GateIn2InventoryController@transferToBinWithoutStock');
 
     // roll wise
+    Route::get('ord-clr-wise-roll-info', 'GateIn2InventoryController@ordClrRoll');
     Route::get('order-wise-roll-info', 'GateIn2InventoryController@ordRoll');
     Route::post('order-wise-roll-update', 'GateIn2InventoryController@ordRollUpdate');
     Route::patch('sync-total', 'GateIn2InventoryController@syncTotal');

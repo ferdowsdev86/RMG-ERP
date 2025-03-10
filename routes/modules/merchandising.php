@@ -264,7 +264,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::post('/reservation-store','ReservationController@storeNew');
 
 
-    Route::get('reservationreservation-old', 'ReservationController@indexOld');
+    Route::get('reservation-old', 'ReservationController@indexOld');
     Route::get('reservation_list_data', 'ReservationController@getData');
     Route::get('reservation/order-entry/{resid}', 'ReservationController@orderEntry');
     // Route::post('reservation/order-entry-store', 'ReservationController@orderStore');
@@ -1075,6 +1075,10 @@ Route::get('merch/reports/builder/bom_monitoring_booking_data/{order_id}/{bm_cos
 Route::get('merch/reports/builder/order-bom-details/{order_id}', 'Merch\Reports\ReportBuilderController@orderBomDetailReport');
 Route::post('merch/reports/builder/order-item-details', 'Merch\Reports\ReportBuilderController@orderItemDetailReport');
 Route::get('merch/reports/builder/style-reconciliation', 'Merch\Reports\ReportBuilderController@styleReconciliation');
+
+
+
+
 
 //Query
 Route::group(['prefix' => 'merch/query/', 'namespace' => 'Merch\Query'], function () {

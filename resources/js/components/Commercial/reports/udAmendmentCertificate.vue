@@ -37,7 +37,7 @@
                                 </div>
                             </div>
                         </div>
-                        <h4 class="text-center">Main UD Forwarding Report | {{ fields.ud_report_type }}</h4>
+                        <h4 class="text-center">Main UD Forwarding Report<span class="type-name">{{ fields.ud_report_type.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') }}</span></h4>
                         <hr />
                         <div class="report-gsp-fixed" id="printArea" :style="`background: url('https://erp.mbm.group/assets/letterheads/${data.file.unit.hr_unit_short_name.toLowerCase()}-letterhead.svg') repeat-y center top; width: 210mm; margin: 0 auto; border: 1px solid #efefef; padding-left: 5mm; padding-right: 5mm;`">
                             <div class="col" id="brac-bank-first-page" style="padding-top: 0px; padding-bottom: 0px;">
@@ -305,5 +305,14 @@ span {
     min-height: 298mm; 
     max-height: 298mm;
     line-height: 15px;
+}
+
+.type-name {
+    color: #137400; 
+    font-size: 16px;
+}
+
+.type-name::before {
+    content: " | ";
 }
 </style>

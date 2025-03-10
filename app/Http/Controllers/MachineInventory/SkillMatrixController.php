@@ -88,6 +88,7 @@ class SkillMatrixController extends Controller
 
     public function indexList(Request $request)
     {
+
         $section = collect(section_by_id())->pluck('hr_section_name', 'hr_section_id');
         $subSection = collect(subSection_by_id())->pluck('hr_subsec_name', 'hr_subsec_id');
 
@@ -132,10 +133,8 @@ class SkillMatrixController extends Controller
             ->when($request->filled('filter'), function ($q) use ($request, $section) {
                 $filter = json_decode($request->filter, true);
                 if ($filter) {
-                    // dd($filter);
                     foreach ($filter as $name => $value) {
                         $value = trim($value);
-                        // dd($value);
                         // 16081
                         if (!empty($value)) {
                             switch ($name) {
@@ -275,8 +274,14 @@ class SkillMatrixController extends Controller
                                     }
                                     break;
                                 default:
+                                   if($name == 'date'){
+                                    break;
+                                   }else{
                                     $q->where($name, 'like', "%{$value}%");
                                     break;
+                                   }
+                                   break;
+
                             }
                         }
                     }
@@ -294,7 +299,6 @@ class SkillMatrixController extends Controller
                 $q->orderBy('sm.id', 'desc');
             });
 
-
         if ($request->filled('per_page') && $request->per_page === 'All') {
             $results = $query->get(); // Get all results when 'All' is specified
         } else {
@@ -310,12 +314,14 @@ class SkillMatrixController extends Controller
         if (count($getEmpWorkerIds) > 0) {
             $employeeQuery->orWhereIn('worker_id', $getEmpWorkerIds);
         }
+
         $getEmployee = $employeeQuery->get();
         $employeeData = collect($getEmployee)->keyBy('associate_id');
         $employeeWorkerData = collect($getEmployee)->keyBy('worker_id');
         $floorList = DB::table('hr_floor')
             ->pluck('hr_floor_name', 'hr_floor_id');
         // requirement worker
+
         if (count($getEmpWorkerIds) > 0) {
             $reqWorker = DB::table('hr_worker_recruitment')
                 ->select('worker_id', 'worker_section_id', 'worker_subsection_id')

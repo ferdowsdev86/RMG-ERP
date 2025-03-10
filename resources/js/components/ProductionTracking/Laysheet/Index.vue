@@ -45,24 +45,73 @@
                                                     <th class="text-center table-title"
                                                         v-for="(column, index) in options.columns"
                                                         v-if="column.isVisible" :key="index">
-                                                        {{ column.title }}
-
-                                                        <template v-if="column.orderable">
-                                                            <span class="pull-right cursor-pointer"
-                                                                v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
-                                                                @click.prevent="orderable(column)">
-                                                                &#8595;
-                                                            </span>
-                                                            <span class="pull-right cursor-pointer"
-                                                                v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
-                                                                @click.prevent="orderable(column)">
-                                                                &#8593;
-                                                            </span>
-                                                            <span class="pull-right cursor-pointer" v-else
-                                                                @click.prevent="orderable(column)">
-                                                                &#8593; &#8595;
-                                                            </span>
+                                                        <template v-if="index == 1">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.ls_code" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;width:80px;" />
                                                         </template>
+                                                        <template v-else-if="index == 2">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.hr_unit_short_name" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;width:80px;" />
+                                                        </template>
+                                                        <template v-else-if="index == 3">
+                                                            <v-select v-model="options.filter.mr_buyer_b_id"
+                                                                :options="Object.values(attributes.buyers)"
+                                                                label="b_shortname"
+                                                                :reduce="(b) => b.b_id" id="b_shortname"
+                                                                placeholder="Buyer"
+                                                                style="font-weight: normal;color: #758489;width: 100px;height: 39px;padding: 0;">
+                                                            </v-select>
+
+                                                        </template>
+                                                        <template v-else-if="index == 4">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.stl_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                        </template>
+                                                        <template v-else-if="index == 5">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.order_code" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;width:100px;" />
+                                                        </template>
+                                                        <template v-else-if="index == 6">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.order_qty" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;width:85px;" />
+                                                        </template>
+                                                        <template v-else-if="index == 7">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.clr_name" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;width:200px;" />
+                                                        </template>
+                                                        <template v-else-if="index == 8">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.clr_qty" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;width:85px;" />
+                                                        </template>
+                                                        <template v-else-if="index == 9">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.marker_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;width:85px;" />
+                                                        </template>
+                                                        <template v-else-if="index == 10">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.cut_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;width:85px;" />
+                                                        </template>
+
+                                                        <template v-else-if="index == 14">
+                                                            <v-select v-model="options.filter.status"
+                                                                :options="laysheet_status"
+                                                                label="key"
+                                                                :reduce="(ct) => ct.value" id="laysheet_status"
+                                                                placeholder="Status"
+                                                                style="font-weight: normal;color: #758489;width: 150px;height: 39px;padding: 0;">
+                                                            </v-select>
+                                                        </template>
+                                                        <template v-else>
+                                                            {{ column.title }}
+                                                                <template v-if="column.orderable">
+                                                                    <span class="pull-right cursor-pointer"
+                                                                        v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
+                                                                        @click.prevent="orderable(column)">
+                                                                        &#8595;
+                                                                    </span>
+                                                                    <span class="pull-right cursor-pointer"
+                                                                        v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
+                                                                        @click.prevent="orderable(column)">
+                                                                        &#8593;
+                                                                    </span>
+                                                                    <span class="pull-right cursor-pointer" v-else
+                                                                        @click.prevent="orderable(column)">
+                                                                        &#8593; &#8595;
+                                                                    </span>
+                                                                </template>
+                                                        </template>
+
                                                     </th>
                                                 </tr>
                                             </thead>
@@ -881,7 +930,7 @@ export default {
                         title: "SL",
                         type: "sl",
                         isVisible: true,
-                        orderable: true,
+                        orderable: false,
                         textAlign:'center'
                     },
                     {
@@ -914,7 +963,7 @@ export default {
                         key: "stl_no",
                         isVisible: true,
                         orderable: true,
-                        textAlign:'center'
+                        textAlign:'left'
                     },
 
                     {
@@ -939,7 +988,7 @@ export default {
                         key: "clr_name",
                         isVisible: true,
                         orderable: true,
-                        textAlign:'center'
+                        textAlign:'left'
                     },
                     {
                         title: "Color Qty",
@@ -970,7 +1019,7 @@ export default {
                         type: "text",
                         key: "total_fabric_cutting_qty",
                         isVisible: true,
-                        orderable: true,
+                        orderable: false,
                         textAlign:'center'
                     },
                     {
@@ -978,7 +1027,7 @@ export default {
                         type: "text",
                         key: "total_lay",
                         isVisible: true,
-                        orderable: true,
+                        orderable: false,
                         textAlign:'center'
                     },
                     {
@@ -986,7 +1035,7 @@ export default {
                         type: "text",
                         key: "laysheet_date",
                         isVisible: true,
-                        orderable: true,
+                        orderable: false,
                         textAlign:'center'
                     },
                     {
@@ -994,7 +1043,7 @@ export default {
                         type: "text",
                         key: "status",
                         isVisible: true,
-                        orderable: true,
+                        orderable: false,
                         textAlign:'center'
                     },
                     {
@@ -1002,7 +1051,7 @@ export default {
                         type: "text",
                         key: "creator",
                         isVisible: true,
-                        orderable: true,
+                        orderable: false,
                         textAlign:'center'
                     },
 
@@ -1030,7 +1079,19 @@ export default {
                     pdf: "",
                     print: "",
                 },
-                filter: {},
+                filter: {
+                    ls_code:null,
+                    hr_unit_short_name:null,
+                    mr_buyer_b_id:null,
+                    stl_no:null,
+                    order_code:null,
+                    order_qty:null,
+                    clr_name:null,
+                    clr_qty:null,
+                    marker_no:null,
+                    cut_no:null,
+                    status:null
+                },
             },
             rolls:"",
             roll_loader:false,
@@ -1049,7 +1110,8 @@ export default {
                 shade:null,
                 shrinkage_group:null
             },
-            poSizeData:[]
+            poSizeData:[],
+            laysheet_status:[{key:'Sent For Approval',value:1},{key:'Approved',value:2},{key:'Reject',value:3},{key:'Pending',value:4}]
         };
     },
     created(){
@@ -1077,7 +1139,8 @@ export default {
                 return rollData;
             }
             return [];
-        }
+        },
+
     },
     mounted() {
 
@@ -1100,6 +1163,39 @@ export default {
                 this.getListData();
             }, 1000);
         },
+        "options.filter.ls_code": function () {
+                this.getListData();
+            },
+        "options.filter.hr_unit_short_name": function () {
+                this.getListData();
+            },
+        "options.filter.mr_buyer_b_id": function () {
+                this.getListData();
+            },
+        "options.filter.stl_no": function () {
+                this.getListData();
+            },
+        "options.filter.order_code": function () {
+                this.getListData();
+            },
+        "options.filter.order_qty": function () {
+                this.getListData();
+            },
+        "options.filter.clr_name": function () {
+                this.getListData();
+            },
+        "options.filter.clr_qty": function () {
+                this.getListData();
+            },
+        "options.filter.marker_no": function () {
+                this.getListData();
+            },
+        "options.filter.cut_no": function () {
+                this.getListData();
+            },
+        "options.filter.status": function () {
+                this.getListData();
+            },
     },
 
     methods: {

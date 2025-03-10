@@ -108,9 +108,9 @@
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="statementList(row)"><i class="text-primary fa fa-eye bigger-120"></i> <span class="text-black">Statement View</span>
                                                                     </a>
-                                                                    <!-- <a v-if="data.achive_consumption" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    <a v-if="data.achive_consumption" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="achieveConsumption(row)"><i class="text-primary fa fa-plus-square bigger-120"></i> <span class="text-black">Achieve Consumption</span>
-                                                                    </a> -->
+                                                                    </a>
                                                                 </div>
                                                             </div>
                                                             <!-- </center> -->
@@ -176,8 +176,8 @@
                             data-placement="top" title="" data-original-title="Back to BTB List">
                             <i class="las la-chevron-left"></i>
                         </a>
-                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> 
-                            {{ modalTitle }} 
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
+                            {{ modalTitle }}
 
                         </h5>
                         <a v-if="modalType !== 'Add'" class="btn btn-sm btn-outline-primary" @click="onClickRollDetails" style="margin-left: 25%;"><i class="fa fa-search"></i> End Bit Details</a>
@@ -1035,7 +1035,7 @@
                             </a>
                             <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common">
                                 Roll Info
-                                
+
                             </h5>
                         </div>
                         <div class="col-4 p-0 text-center">

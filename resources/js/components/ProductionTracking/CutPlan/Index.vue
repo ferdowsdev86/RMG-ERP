@@ -180,7 +180,7 @@
                             {{ modalTitle }} 
 
                         </h5>
-                        <a v-if="modalType !== 'Add'" class="btn btn-sm btn-outline-primary" @click="onClickRollDetails" style="margin-left: 25%;"><i class="fa fa-search"></i> Roll Details</a>
+                        <a v-if="modalType !== 'Add'" class="btn btn-sm btn-outline-primary" @click="onClickRollDetails" style="margin-left: 25%;"><i class="fa fa-search"></i> End Bit Details</a>
                         <button type="button" class="close  text-white" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                         </button>
@@ -4153,5 +4153,9 @@ input:checked + .slider:before {
     background:#ffed4a;
     color: #fff;
     border-color: #ffed4a;
+}
+.cost_making{
+    height: calc(100vh - 125px);
+    overflow: auto;
 }
 </style>

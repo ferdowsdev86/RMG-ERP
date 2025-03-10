@@ -223,8 +223,10 @@ class IOUController extends BaseController
         try{
             $iou_data = IOU::with(['po','receiver','unit','employee'])->find($id);
             if($iou_data->iou_category == 1){
+                $coa_code = 1020612;
                 $cost_center = CostCentre::find($iou_data->cost_center_id);
             }else{
+                $coa_code = 1020608;
                 $cost_center = CostCentre::find(collect($iou_data->po)->first()->cost_centre_id);
             }
             if($iou_data != null && $iou_data['iou_category'] == '1'){
@@ -238,6 +240,7 @@ class IOUController extends BaseController
             //dd(collect($iou_data->po)->first()->cost_centre_id);
             $company = Company::where('id', $cost_center->company_id)->first();
             $accountDefaultSettings = accountDefaultSettings();
+            //return $coa_code;
             $data = [
                 'title' => 'IOU Payment Entry',
                 'accountDefaultSettings' => $accountDefaultSettings,
@@ -250,7 +253,7 @@ class IOUController extends BaseController
                 'chartOfAccountsOptions' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers()),
                 'iou_data' => $iou_data,
                 'advanceCategories' => AdvanceCategory::all(),
-                'receving_coa' => ChartOfAccount::where('code',1020608)->selectRaw("id,name,code")->first(),
+                'receving_coa' => ChartOfAccount::where('code', $coa_code)->selectRaw("id,name,code")->first(),
                 'payment_type' => self::payment_types,
                 'cash_ledgers' => get_cash_ledgers()
             ];
@@ -265,10 +268,11 @@ class IOUController extends BaseController
     public function update(Request $request)
     {
         $data['status'] = 'error';
-        // dd($request->all());
+        //dd($request->all());
         DB::beginTransaction();
         try {
             $iou_data = IOU::with('employee')->findOrFail($request->update_id);
+            //return $iou_data;
             if($iou_data && $iou_data->paid_status != 2)
             {
                 $paid_amount = ($iou_data->paid_amount ?? 0) + $request->payable_amount;
@@ -293,6 +297,7 @@ class IOUController extends BaseController
                 $iou_data->update(collect($request->all())
                 ->except(['update_id', 'employee_id', 'total_amount','payable_amount','due_amount','paid_amount', 'cash_ledger'])->merge(['paid_by'=>auth()->user()->id,'paid_date'=>date('Y-m-d H:i:s'),'paid_amount'=>$paid_amount,'paid_status'=>$paid_status])->all());
                 $iou = IOU::with(['employee','po','fiscalYear','cost_center','currency','debit_coa','credit_coa'])->findOrFail($request->update_id);
+                //return $iou;
                 PurchaseOrder::whereIn('id',collect($iou->po)->pluck('id')->all())->update([
                     'cash_status' => "approved",
                 ]);

@@ -180,7 +180,7 @@
                             {{ modalTitle }}
 
                         </h5>
-                        <a v-if="modalType !== 'Add'" class="btn btn-sm btn-outline-primary" @click="onClickRollDetails" style="margin-left: 25%;"><i class="fa fa-search"></i> End Bit Details</a>
+                        <a v-if="modalType !== 'Add'" class="btn btn-sm btn-outline-primary pull-right" @click="onClickRollDetails" style="margin-left: 25%;"><i class="fa fa-search"></i> End Bit Details</a>
                         <button type="button" class="close  text-white" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                         </button>
@@ -668,7 +668,7 @@
                                                                 <tr :key="i+'_mark'" v-if="parseInt(item.old_plies) > 0" style="background:rgb(255, 186, 186);">
 
                                                                     <td class="text-center p-0"  @click="fields.id ? markerEntryModal(item) : ''">
-                                                                        {{item.cut_no}}{{ marker_no[item.cut_index] }}
+                                                                        {{item.cut_no}}{{ getMarkerNo(item.statements.length) }}
                                                                     </td>
                                                                     <td v-for="(size,j) in item.sizes" :key="i+'mark_'+j" class="text-center p-0" :style="parseInt(size.cut_qty) >= 0 ? 'background:#fff;' : ''">
                                                                         {{size.cut_qty}}
@@ -1811,6 +1811,15 @@ export default {
                 });
             }, 800);
         },
+        getMarkerNo(index) {
+            if (index < this.marker_no.length) {
+                return this.marker_no[index]; // Directly return within bounds
+            }
+            const level = Math.floor((index - 1) / 26) + 1;
+            const pos = (index - 1) % 26;
+            const lastChar = this.marker_no[pos + 1];
+            return 'A'.repeat(level - 1) + lastChar;
+        },
         markerEntryModal(marker)
         {
             this.markerData = JSON.parse(JSON.stringify(marker));
@@ -1823,7 +1832,7 @@ export default {
                     cpm_id: this.markerData.cpm_id,
                     cp_marker_id: this.markerData.id,
                     // st_marker_no: this.markerData.statements.length == 0?cutNo:(this.markerData.statements.length > 0 ? this.marker_no[marker.statements.length-1] : this.marker_no[0]),
-                    st_marker_no: this.markerData.statements.length > 0 ? this.marker_no[marker.cut_index] : this.marker_no[0],
+                    st_marker_no: this.markerData.statements.length > 0 ? this.getMarkerNo(this.markerData.statements.length) : this.marker_no[0],
                     st_total_cut_qty: this.markerData.total_cut_qty,
                     st_max_cut_qty: this.markerData.max_cut_qty,
                     st_total_plies: '',
@@ -2039,6 +2048,7 @@ export default {
             delete this.fields.actions;
             delete this.fields.order_id;
             delete this.fields.clr_id;
+
             this.sendToCadBtnDisable = this.sendToCadBtnLoader = false;
             if(typeof this.fields.percentage_category !== 'undefined' && (this.fields.percentage_category == '1' || this.fields.percentage_category == true)){
                 this.fields.percentage_category = true;

@@ -401,7 +401,9 @@ class SkillMatrixController extends Controller
 
         $lines = Line::select('hr_line_id', 'hr_line_name as name')
         ->where('opr_id', 2)
-        ->where('hr_line_unit_id', $unit_id)
+        ->when($unit_id, function ($q) use ($unit_id) {
+            return $q->where('hr_line_unit_id', $unit_id);
+        })
         ->orderBy('hr_line_id', 'asc')
         ->get()
         ->keyBy('hr_line_id') // keyBy should be used before toArray()

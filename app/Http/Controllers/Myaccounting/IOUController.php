@@ -18,7 +18,8 @@ use App\Models\PmsModels\Accounts\CurrencyType;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\PmsModels\Accounts\AdvanceCategory;
-
+use App\Models\PmsModels\Accounts\ChequeRegister;
+use App\Models\PmsModels\Accounts\ChequeBookPage;
 class IOUController extends BaseController
 {
     protected $model;
@@ -240,7 +241,11 @@ class IOUController extends BaseController
             //dd(collect($iou_data->po)->first()->cost_centre_id);
             $company = Company::where('id', $cost_center->company_id)->first();
             $accountDefaultSettings = accountDefaultSettings();
-            //return $coa_code;
+            $banks = DB::table('pms.bank_accounts as b')
+                ->leftJoin('hr_unit as u','b.unit_id','u.hr_unit_id')
+                ->selectRaw("b.*,CONCAT(CONCAT(CONCAT(b.bank_name,' (',b.number),') [', u.hr_unit_short_name),']') as bank")
+                ->get();
+            // return $banks;
             $data = [
                 'title' => 'IOU Payment Entry',
                 'accountDefaultSettings' => $accountDefaultSettings,
@@ -255,7 +260,8 @@ class IOUController extends BaseController
                 'advanceCategories' => AdvanceCategory::all(),
                 'receving_coa' => ChartOfAccount::where('code', $coa_code)->selectRaw("id,name,code")->first(),
                 'payment_type' => self::payment_types,
-                'cash_ledgers' => get_cash_ledgers()
+                'cash_ledgers' => get_cash_ledgers(),
+                'banks' => $banks
             ];
 
             return view('accounting.backend.pages.iou.create', $data);
@@ -295,7 +301,7 @@ class IOUController extends BaseController
                 $paid_status = $paid_amount >= $iou_data->total_amount ? 2 : 1;
                 $request['cr_coa_id'] = $request->cash_ledger;
                 $iou_data->update(collect($request->all())
-                ->except(['update_id', 'employee_id', 'total_amount','payable_amount','due_amount','paid_amount', 'cash_ledger'])->merge(['paid_by'=>auth()->user()->id,'paid_date'=>date('Y-m-d H:i:s'),'paid_amount'=>$paid_amount,'paid_status'=>$paid_status])->all());
+                ->except(['update_id', 'employee_id', 'total_amount','payable_amount','due_amount','paid_amount', 'cash_ledger','bank_id','payment_type','cheque_type','cheque_number'])->merge(['paid_by'=>auth()->user()->id,'paid_date'=>date('Y-m-d H:i:s'),'paid_amount'=>$paid_amount,'paid_status'=>$paid_status])->all());
                 $iou = IOU::with(['employee','po','fiscalYear','cost_center','currency','debit_coa','credit_coa'])->findOrFail($request->update_id);
                 //return $iou;
                 PurchaseOrder::whereIn('id',collect($iou->po)->pluck('id')->all())->update([
@@ -343,21 +349,30 @@ class IOUController extends BaseController
                     'source' => $iou->id,
                     'unit_id' => $iou->hr_unit_id
                 ]);
+
+                $credit_acc = $iou->cr_coa_id;
+                $cont = 'Cash';
+                $bank_info = "";
+                if($request->payment_type == 'cheque'){
+                    $bank_info = BankAccount::find($request->bank_id);
+                    $credit_acc = $bank_info->chart_of_account_id;
+                    $cont = 'CQ#'.$request->cheque_number;
+                }
+
                 array_push($item_data, [
                     'cost_centre_id' => $iou->cost_center_id,
-                    'chart_of_account_id' => $iou->cr_coa_id,
+                    'chart_of_account_id' => $credit_acc,
                     'debit' => 0,
                     'credit' => $request->payable_amount,
-                    'narration' => $narrationTitle." :: $iou->iou_code cash credit ",
+                    'narration' => $narrationTitle." :: $iou->iou_code paid through ".$cont,
                     'type' => strtolower($narrationTitle),
                     'source' => $iou->id,
                     'unit_id' => $iou->hr_unit_id
                 ]);
                 //dd($item_data);
 
-                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $narrationTitle, $item_data,$exchangeRateId, 0, 0, 0, $iou->cost_center_id, $json_data);
+                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $narrationTitle.', '.$narrationHead, $item_data,$exchangeRateId, 0, 0, 0, $iou->cost_center_id, $json_data);
                 if($journal['success'] == true){
-                    $bank_account = BankAccount::where('chart_of_account_id',$iou->cr_coa_id)->first();
                     if(!EmployeeLedger::where([['subject_id',$iou->id],['employee_id',$iou->employee_id], ['debit','>',0]])->exists())
                     {
                         EmployeeLedger::create([
@@ -368,13 +383,72 @@ class IOUController extends BaseController
                             'payment_type' => $iou->payment_type,
                             'payment_details' => $paymentDetails,
                             'notes' => $notes,
-                            'bank_account_id' => $bank_account ? $bank_account->id : 0,
+                            'bank_account_id' => $bank_info ? $bank_info->id : 0,
                             'exchange_rate_id' => $exchangeRateId,
                             'subject_type' => 'App\Models\PmsModels\IOU',
                             'subject_id'   => $iou->id,
                             'entry_id' => $journal['entry']->id
                         ]);
                     }
+
+                    $journal_ids[] = [
+                        "entry_id" => $journal['entry']->id,
+                        "code" => $journal['entry']->code
+                    ];
+
+                    $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
+                    ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+                    ->leftJoin('pms.cheque_registers as cr','cbp.id','cr.cheque_book_page_id')
+                    ->where('cb.bank_account_id', $request->bank_id)
+                    ->where('cbp.is_damaged','<>',1)
+                    ->whereNull('cr.id')
+                    ->select('cbp.*')
+                    ->orderBy('cbp.id','asc')
+                    ->first();
+
+                    if($cheque_book_page){
+                        $cheque_type = $request->cheque_type;
+                        $beneficiary = User::find($iou->employee_id);                        
+                        $cq_data = [
+                            'bank_account_id' => $request->bank_id,
+                            'entry_id' => $journal['entry']->id,
+                            'supplier_ledger_id' => NULL,
+                            'cheque_number' => $cheque_book_page->page_number,
+                            'cheque_date' => date('Y-m-d', strtotime($iou->approved_date)),
+                            'source' => 'bank-payment',
+                            'type' => $request->cheque_type,
+                            'debit_credit' => 'C',
+                            'amount' => $request->payable_amount,
+                            'narration' => $narrationTitle." :: $iou->iou_code paid",
+                            'cheque_book_page_id' => $cheque_book_page->id,
+                            'subject_type' => 'App\User',
+                            'subject_id' => $iou->employee_id,
+                            'beneficiary' => $cheque_type == 'cash' ? 'CASH' : ($beneficiary ? $beneficiary->name : NULL),
+                            'tax' => 0,
+                            'vat' => 0,
+                            'json_journal' => json_encode($journal_ids)
+                        ];
+
+                        $register = ChequeRegister::create($cq_data);
+
+                        if($register){
+                            ChequeBookPage::find($cheque_book_page->id)->update([
+                                'entry_id' => $journal['entry']->id,
+                                'json_journal' => json_encode($journal_ids)
+                            ]);
+                        }else{
+                            DB::rollback();
+                            $data['status'] = 'error';
+                            $data['message'] = 'Cheque book register failed';
+                            return $data;
+                        }
+                    }else{
+                        DB::rollback();
+                        $data['status'] = 'error';
+                        $data['message'] = 'No cheque book page available';
+                        return $data;
+                    }
+
                     $data['status'] = 'success';
                     $data['message'] = 'Data has been saved';
                 }else{

@@ -176,7 +176,11 @@
                             data-placement="top" title="" data-original-title="Back to BTB List">
                             <i class="las la-chevron-left"></i>
                         </a>
-                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> {{ modalTitle }} </h5>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> 
+                            {{ modalTitle }} 
+
+                        </h5>
+                        <a v-if="modalType !== 'Add'" class="btn btn-sm btn-outline-primary" @click="onClickRollDetails" style="margin-left: 25%;"><i class="fa fa-search"></i> Roll Details</a>
                         <button type="button" class="close  text-white" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                         </button>
@@ -1019,6 +1023,108 @@
         @hideModal="bundleGenerateModal = false" />
         <StatementViewModal v-if="statementViewModal" :item="viewData"
         @hideModal="statementViewModal = false" />
+        <!-- roll details -->
+        <div class="modal right fade" id="right_modal_common" tabindex="-1" role="dialog" aria-labelledby="right_modal_common" data-backdrop="false"  aria-hidden="true">
+          <div class="modal-dialog modal-lg right-modal-width" role="document" >
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="row w-100">
+                        <div class="col-md-4 d-flex">
+                            <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report" >
+                            <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common">
+                                Roll Info
+                                
+                            </h5>
+                        </div>
+                        <div class="col-4 p-0 text-center">
+
+                        </div>
+                        <div class="col-md-4 d-flex justify-content-end">
+                            <div>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close" >
+                                <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-body" style="padding-top: 0;">
+                    <div class="h-min-400">
+                      <div class="modal-content-result" id="content-result-common">
+                        <div v-if="roll_info.loading" class="animationLoading">
+                            <div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div>
+                        </div>
+                        <div v-else class="item_section">
+                            <div class="panel">
+                                <div class="panel-body pl-0 pr-0">
+                                    <div class="table-responsive cost_making">
+                                        <table class="table table-bordered table-hover table-fixed table-head item-table-head" border="1">
+                                            <thead>
+                                                <tr>
+                                                    <th class="bg-primary text-white" style="vertical-align: middle;" width="2%"> SL </th>
+                                                    <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Factory Roll</th>
+                                                    <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Sup Roll</th>
+                                                    <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Package</th>
+                                                    <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Lot</th>
+                                                    <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Width</th>
+                                                    <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Shrinkage</th>
+                                                    <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Shade</th>
+                                                    <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Roll Yds</th>
+                                                    <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Remaining Yds</th>
+                                                </tr>
+                                            </thead>
+
+                                            <tbody>
+                                                <tr v-for="(roll, k) in roll_info.data" style="height: 41.62px;">
+                                                    <td>{{ ++k }}</td>
+                                                    <td>{{ roll.roll }}</td>
+                                                    <td>{{ roll.sup_roll_no }}</td>
+                                                    <td>{{ roll.package }}</td>
+                                                    <td>{{ roll.lot_no }}</td>
+                                                    <td>{{ roll.width }}</td>
+                                                    <td>{{ roll.shrinkage_group }}</td>
+                                                    <td>{{ roll.shade }}</td>
+                                                    <td>{{ roll.qty }}</td>
+                                                    <td>{{ parseInt(roll.remaining_qty) > 0?roll.remaining_qty:0 }}</td>
+                                                </tr>
+                                                <tr v-if="typeof roll_info.data != 'undefined' && roll_info.data.length === 0">
+                                                    <td :colspan="9" class="text-center">
+                                                        <h4>No roll found!</h4>
+                                                    </td>
+                                                </tr>
+                                                <tr v-if="typeof roll_info.summary != 'undefined' && roll_info.data.summary !== null">
+                                                    <td :colspan="8" class="text-center">
+                                                        <h4>Total</h4>
+                                                    </td>
+                                                    <td>
+                                                        <h4>{{ roll_info.summary.total_qty }}</h4>
+                                                    </td>
+                                                    <td>
+                                                        <h4>{{ roll_info.summary.total_remaining_qty }}</h4>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                      </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                  <div class="inner_buttons">
+                    <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal" ref="rightModalClose"><i class="las la-times"></i> Close </a>
+
+                  </div>
+                </div>
+            </div>
+          </div>
+        </div>
     </div>
 </template>
 
@@ -1064,6 +1170,11 @@ export default {
             modalType:'Add',
             modalTitle:'',
             order_consumption:'',
+            roll_info:{
+                loading: false,
+                data:[],
+                summary:{},
+            },
             fields:{
                 remove_marker:[],
             },
@@ -3474,6 +3585,28 @@ export default {
                         this.errors = true;
                     });
             }
+        },
+        async onClickRollDetails(){
+            $("#right_modal_common").modal('show');
+            this.roll_info.loading = true;
+            this.roll_info.data = [];
+            this.roll_info.summary = {
+                total_qty: 0,
+                total_remaining_qty: 0,
+            };
+            let data = {
+                'ord_ids': this.fields.order_id,
+                'clr_ids': this.fields.clr_id,
+            }
+            await axios.get("/store_inventory/ord-clr-wise-roll-info", { params: data }).then(res => {
+                if(res.data.type === 'success'){
+                    this.roll_info.data = res.data.values;
+                    this.roll_info.summary = res.data.summary;
+                    this.roll_info.loading = false;
+                }else{
+                    $.notify(res.data.message, res.data.type)
+                }
+            });
         }
     }
 }

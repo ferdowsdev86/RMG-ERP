@@ -492,7 +492,7 @@ class PoService
                         if(strpos($sellerCode, '3249') !== false) {
                             $seller = 'MBM';
                         }else if(strpos($sellerCode, '5373') !== false) {
-                            $seller = 'CEIL';
+                            $seller = 'CUTTING';
                         }else if(strpos($sellerCode, '270088') !== false) {
                             $seller = 'APPAREL';
                         }
@@ -546,7 +546,7 @@ class PoService
                         if(strpos($sellerCode, 'MBM') !== false) {
                             $seller = 'MBM';
                         }else if(strpos($sellerCode, 'CUTTING') !== false) {
-                            $seller = 'CEIL';
+                            $seller = 'CUTTING';
                         }else if(strpos($sellerCode, 'APPAREL') !== false) {
                             $seller = 'APPAREL';
                         }
@@ -616,7 +616,7 @@ class PoService
                         if(strpos($sellerCode, '3249') !== false) {
                             $seller = 'MBM';
                         }else if(strpos($sellerCode, '5373') !== false) {
-                            $seller = 'CEIL';
+                            $seller = 'CUTTING';
                         }else if(strpos($sellerCode, '270088') !== false) {
                             $seller = 'APPAREL';
                         }

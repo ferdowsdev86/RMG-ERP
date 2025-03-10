@@ -884,9 +884,14 @@ class BillingMasterController extends BaseController
                         ];
                     }else{
                         $products = $bill->purchase_order->relPurchaseOrderItems;
-                        if(collect($products)->whereNull('service_account_id')->count() > 0)
+                        $products = collect($products);
+                        $null_acc = $products->whereNull('service_account_id');
+                        $zero_acc = $products->where('service_account_id', 0);
+                        $t_err = count($null_acc) + count($zero_acc);
+                        if($t_err > 0)
                         {
                             DB::rollback();
+                            $data['status'] = 'error';
                             $data['message'] = 'Some products ledger account head is missing!';
                             return response()->json($data);
                         }else{
@@ -925,7 +930,7 @@ class BillingMasterController extends BaseController
                     }else{
                         DB::rollBack();
                         $data['status'] = 'error';
-                        $data['message'] = 'Failed to create journal';
+                        $data['message'] = $entry['message'];
                         return response()->json($data);
                     }
                 }

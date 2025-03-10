@@ -227,6 +227,20 @@
                                 <div id="printarea">
                                     <table data-v-4b997e69="" id="app-table" class="table table-striped table-bordered table-sm datatable-custom-grid">
                                         <thead data-v-4b997e69="">
+                                            <tr style="background: #089bab24;">
+                                                <th colspan="2" class="text-center table-title pr-4" >
+                                                    Total
+                                                </th>
+                                                <th  class="text-center table-title pr-4" >
+                                                    {{ totalEmployees(operationDataGet) }}
+                                                </th>
+                                                <th  class="text-center table-title pr-4" >
+                                                    {{ totalPresents(operationDataGet) }}
+                                                </th>
+                                                <th class="text-center table-title pr-4" >
+                                                    {{ totalAbsents(operationDataGet) }}
+                                                </th>
+                                            </tr>
                                             <tr data-v-4b997e69="">
                                                 <th data-v-4b997e69="" class="text-center table-title pr-4" style="width: 40px;">
                                                     SL
@@ -1342,6 +1356,7 @@ data() {
 },
 
 mounted() {
+
     // console.log('hi');
         // console.log(this.approvedlist);
 
@@ -1397,6 +1412,22 @@ methods: {
                 this.getDataOperation();
             }
 
+        },
+
+        totalEmployees: function (data) {
+            return data.reduce((i, val) => {
+                return i + parseInt(val.number_of_employees);
+            }, 0);
+        },
+        totalPresents: function (data) {
+            return data.reduce((i, val) => {
+                return i + parseInt(val.number_of_presents);
+            }, 0);
+        },
+        totalAbsents: function (data) {
+            return data.reduce((i, val) => {
+                return i + parseInt(val.number_of_absents);
+            }, 0);
         },
 
         getDataOperation(){

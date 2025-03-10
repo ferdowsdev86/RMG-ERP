@@ -91,6 +91,41 @@ class LaysheetController extends Controller
                 ->orWhere('cpm.clr_data', 'like', "%{$request->search}%");
             });
         })
+        ->when(isset($request->ls_code) && !empty($request->ls_code), function ($q) use ($request) {
+            $q->where('l.id', 'like', "%".str_replace(['ls-', 'LS-'], '', $request->ls_code)."%");
+        })
+
+        ->when(isset($request->hr_unit_short_name) && !empty($request->hr_unit_short_name), function ($q) use ($request) {
+            $q->where('u.hr_unit_short_name', 'like', "%{$request->hr_unit_short_name}%");
+        })
+        ->when(isset($request->mr_buyer_b_id) && !empty($request->mr_buyer_b_id), function ($q) use ($request) {
+            $q->where('ms.mr_buyer_b_id',$request->mr_buyer_b_id);
+        })
+        ->when(isset($request->stl_no) && !empty($request->stl_no), function ($q) use ($request) {
+            $q->where('ms.stl_no', 'like', "%{$request->stl_no}%");
+        })
+        ->when(isset($request->order_code) && !empty($request->order_code), function ($q) use ($request) {
+            $q->where('cpm.order_data', 'like', "%{$request->order_code}%");
+        })
+
+        ->when(isset($request->order_qty) && !empty($request->order_qty), function ($q) use ($request) {
+            $q->where('cpm.order_data', 'like', "%{$request->order_qty}%");
+        })
+        ->when(isset($request->clr_name) && !empty($request->clr_name), function ($q) use ($request) {
+            $q->where('cpm.clr_data', 'like', "%{$request->clr_name}%");
+        })
+        ->when(isset($request->clr_qty) && !empty($request->clr_qty), function ($q) use ($request) {
+            $q->where('cpm.clr_qty', 'like', "%{$request->clr_qty}%");
+        })
+        ->when(isset($request->marker_no) && !empty($request->marker_no), function ($q) use ($request) {
+            $q->where('cpmr.marker_no', 'like', "%{$request->marker_no}%");
+        })
+        ->when(isset($request->cut_no) && !empty($request->cut_no), function ($q) use ($request) {
+            $q->whereRaw("CONCAT_WS('', cpmr.cut_no, cpms.st_marker_no) LIKE ?", ["%{$request->cut_no}%"]);
+        })
+        ->when(isset($request->status) && !empty($request->status), function ($q) use ($request) {
+            $q->where('l.status', ($request->status == 4 ? 0 : $request->status));
+        })
         ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
             $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
         })

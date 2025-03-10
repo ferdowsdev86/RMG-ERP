@@ -115,7 +115,7 @@ class LaysheetController extends Controller
             $q->where('cpm.clr_data', 'like', "%{$request->clr_name}%");
         })
         ->when(isset($request->clr_qty) && !empty($request->clr_qty), function ($q) use ($request) {
-            $q->where('cpm.clr_data', 'like', "%{$request->clr_qty}%");
+            $q->where('cpm.clr_qty', 'like', "%{$request->clr_qty}%");
         })
         ->when(isset($request->marker_no) && !empty($request->marker_no), function ($q) use ($request) {
             $q->where('cpmr.marker_no', 'like', "%{$request->marker_no}%");

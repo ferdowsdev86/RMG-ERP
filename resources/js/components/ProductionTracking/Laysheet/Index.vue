@@ -173,6 +173,13 @@
                                                                             class="ace-icon fa fa-eye bigger-120 text-warning"></i>
                                                                         <span class="text-black">View</span>
                                                                     </a>
+                                                                    <a v-if="!([1,2]).includes(parseInt(row.status))"
+                                                                        type="button"
+                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="sendForApproval(row,options.responseData.indexOf(row))"><i
+                                                                            class="ace-icon fa fa-paper-plane-o bigger-120 text-success"></i>
+                                                                        <span class="text-black">Send To Approve</span>
+                                                                    </a>
                                                                     <!-- <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="StatementEntry(row)"><i class="ace-icon fa fa-calendar-plus-o bigger-120 text-success"></i> <span class="text-black">Bundle Entry</span>
                                                                     </a>
@@ -201,13 +208,13 @@
                                                                             class="ace-icon fa fa-th bigger-120 text-info"></i>
                                                                         <span class="text-black">Part Replacement</span>
                                                                     </a>
-                                                                    <a v-if="!([1,2]).includes(parseInt(row.status))"
-                                                                        type="button"
+                                                                    <a type="button"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="sendForApproval(row,options.responseData.indexOf(row))"><i
-                                                                            class="ace-icon fa fa-paper-plane-o bigger-120 text-success"></i>
-                                                                        <span class="text-black">Send To Approve</span>
+                                                                        @click="poSizeBreakdown(row)"><i
+                                                                            class="ace-icon fa fa-scissors bigger-120 text-black"></i>
+                                                                        <span class="text-black">PO Size Cutting Breakdown</span>
                                                                     </a>
+
                                                                 </div>
                                                             </div>
                                                             <!-- </center> -->
@@ -815,6 +822,7 @@
         <PartReplacementModal v-if="partModal" :item="view_data" @hideModal="partModal = false"  />
         <BundleEntryModal  v-if="statementModal" :item="view_data" @hideModal="statementModal = false" />
         <BundleGenerateModal v-if="bundleGenerateModal" :item="view_data"  @hideModal="bundleGenerateModal = false" />
+        <PoSizeBreakdownReconciliation v-if="poSizeBreakdownModal" :item="view_data" @hideModal="poSizeBreakdownModal = false" />
     </div>
 </template>
 
@@ -825,10 +833,11 @@ import PanelReplacementModal from './PanelReplacementModal.vue';
 import PartReplacementModal from './PartReplacementModal.vue';
 import BundleGenerateModal from './BundleGenerateModal.vue';
 import BundleEntryModal from './BundleEntryModal.vue';
+import PoSizeBreakdownReconciliation from './PoSizeBreakdownReconciliation.vue';
 export default {
     name:'Laysheet',
     props: ['attributes'],
-    components: {ViewModal,PanelReplacementModal,PartReplacementModal,BundleEntryModal,BundleGenerateModal},
+    components: {ViewModal,PanelReplacementModal,PartReplacementModal,BundleEntryModal,BundleGenerateModal,PoSizeBreakdownReconciliation},
     data() {
         return {
             base_url:window.location.origin,
@@ -841,6 +850,7 @@ export default {
             viewModal: false,
             bundleGenerateModal: false,
             statementModal: false,
+            poSizeBreakdownModal: false,
             currentDate:null,
             modalType:'Add',
             modalTitle:'',
@@ -1038,7 +1048,8 @@ export default {
                 roll_no:null,
                 shade:null,
                 shrinkage_group:null
-            }
+            },
+            poSizeData:[]
         };
     },
     created(){
@@ -1106,6 +1117,11 @@ export default {
                         }
                     });
             }
+        },
+        poSizeBreakdown(row)
+        {
+            this.view_data = row;
+            this.poSizeBreakdownModal = true;
         },
         //Start::DataTable
         async getListData(url) {

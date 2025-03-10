@@ -64,7 +64,7 @@
                             </div>
                             <div class="panel-body" style="border-radius:0 !important;">
                                 <div class="row" style="margin-left:-20px !important;margin-right:-20px !important;">
-                                
+
                                     <div class="col-md-12">
                                         <div class="row">
                                             <div class="p-2" style="width:10%;display:flex;flex-direction:column;">
@@ -165,7 +165,7 @@
                                                                 <div><b>Deviation: </b> Person</div>
                                                             </div>
                                                         </div>
-                                                        
+
                                                     </div>
                                                 </div>
                                             </div>
@@ -542,7 +542,7 @@ export default {
         },
         totalDayPlanSah(data, isNumFormat = true) {
             let total = Object.values(data).reduce((total, value) => parseFloat(total) + parseFloat(!isNaN(value.plan_day_sah) && value.plan_day_sah != null && value.plan_day_sah != "" ? value.plan_day_sah : 0), 0);
-            
+
             if (isNumFormat) {
                 return this.numberFormat(total, 2, '.', ',');
             }
@@ -637,7 +637,7 @@ export default {
         },
 
         async getListData() {
-            
+
             this.input_field.unit_name = null;
             this.input_field.production_date = null;
             this.input_field.data = [];
@@ -674,7 +674,7 @@ export default {
                             self.barChart(response.data.bar_chart);
                         // }
                         self.pieChart();
-                        
+
                     });
 
             }

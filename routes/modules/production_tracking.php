@@ -235,6 +235,7 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::get('laysheet-part-replacement/{id}','LaysheetController@partReplacement');
     Route::post('update-laysheet-part-replacement-data','LaysheetController@updatePartReplacementData');
     Route::post('laysheet-date-change','LaysheetController@laysheetDateChange');
+    Route::get('laysheet-po-size-breakdown/{cpm_id}/{cpms_id}','LaysheetController@po_size_wise_cutting');
 
     Route::get('cut-cad-marker-requisition','CutCadMarkerRequisitionController@index');
     Route::get('cut-cad-marker-requisition-data','CutCadMarkerRequisitionController@dataTable');

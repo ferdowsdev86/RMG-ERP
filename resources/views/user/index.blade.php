@@ -1404,6 +1404,20 @@
                                           </a>
                                         </div>
                                         @endif
+                                        @if($user->can('Daily Production Report'))
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('production-tracking/hourly-production-status-real-time') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-success d-block mauto">
+                                                <i class="las la-calendar-day"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Real Time Production</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        @endif
                                         @if($user->can('Fabric Dashboard'))
                                         <div class="col-sm-25  ml-4 mr-0">
                                             <a href="{{ url('/fabric-usage-dashboard') }}">

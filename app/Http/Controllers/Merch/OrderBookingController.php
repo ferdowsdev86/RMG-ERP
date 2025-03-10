@@ -2390,6 +2390,11 @@ class OrderBookingController extends Controller
                                     $cs->adjustment_stock = $ordStockQty[$cs->clr_id.'-'.$cs->mr_article_id]??null;
                                     // $cs->adjustment_stock = $ordStockQty['5024-'.$cs->mr_article_id]??null;
                                 }
+                                if(isset($cs->adjustment_stock)){
+                                    $cs->adjustment_yds = collect($cs->adjustment_stock)->sum('total_yds')??0;
+                                }else{
+                                    $cs->adjustment_yds = 0;
+                                }
                                 $cs->adjustment_qty = 0;
                                 // $cs->req_qty = round($cs->qty * $bd->unit_consumption);
                                 $cs->req_value = number_format((float)$cs->req_qty * $bd->precost_unit_price, 2, '.', '');

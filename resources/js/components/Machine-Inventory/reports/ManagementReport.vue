@@ -81,7 +81,7 @@
     import topSheets from './../top-sheet/index.vue';
     import lineWiseEfficiencys from './../line-wise-efficiency/index.vue';
     import skillMatrixs from './../SkillMatrix/IndexNew.vue';
-    import pgSkillMatrixs from './../reports/Index.vue';
+    import pgSkillMatrixs from './../reports/PgSkillMatrix.vue';
 
     // import lineEfficiencyAnalysiss from './../line-efficiency-analysis/index.vue';
     import { data } from 'jquery';
@@ -105,8 +105,35 @@
                     auth_user_unit:[],
                     units:[],
                 },
+
                 fields: {
                     reportType:this.attributes.reportType,
+                    report_type:'skill-matrix',
+                    unit: [],
+                    location: [],
+                    otnonot:['1'],
+                    emp_type:['3'],
+                    emp_status:['1'],
+                    report_format: 0,
+                    report_group:'as_unit_id',
+                    year_month: '',
+                    to_date: '',
+                    from_date: '',
+                    date_type: 'month',
+                    columns:[{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':8,'name':'designation'},{'sl':12,'name':'doj'},{'sl':17,'name':'line'},{'sl':18,'name':'salary'},{'sl':19,'name':'basic'},{'sl':34,'name':'last_increment'},{'sl':35,'name':'last_update'}],
+                    department:[],
+                    designation:[],
+                    to_designation:'',
+                    section:[],
+                    min_sal: 0,
+                    max_sal: 0,
+                    min_len: 0,
+                    max_len: null,
+                    designation_condition: '=',
+                    operation:[],
+                    floor_ids:[],
+                    order_id:null,
+                    stl_id:null
                 },
             }
         },
@@ -138,13 +165,19 @@
                 this.attributes.activeTab = 'operation-skll-matrix';
                 this.$refs.operationWiseManpower.getDataOperation(this.query);
             } else if(type === 'pgSkillMatrix'){
-                // axios.get(`/ie/reports/builder-data?report_type=pg-skill-matrix&unit=${this.attributes.auth_user_unit}`)
-                //     .then((response) => {
-                //         this.resultData = response.data.data;
-                //     })
-                //     .catch((error) => {
-                //         console.log(error);
-                //     });
+                this.fields.report_type = 'pg-skill-matrix';
+                this.fields.unit.push (this.attributes.auth_user_unit);
+                this.fields.otnonot.push (1);
+                this.fields.emp_type.push (3);
+                this.fields.emp_status.push (1);
+                axios.get("/ie/reports/builder-data",{params: this.fields,})
+                    .then((response) => {
+                        this.resultData = response.data.data;
+                        console.log(this.resultData);
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                    });
 
             }
 

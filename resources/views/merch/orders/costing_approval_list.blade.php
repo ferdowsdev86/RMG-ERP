@@ -44,6 +44,16 @@ table.table-head th{
     background: #fff;
     border-bottom: 1px solid #ccc;
   }
+@media (max-width: 767px) {
+.hide-mobile
+{
+    display: none;
+}
+.breadcrumbs a{
+    margin: 10px;
+    padding: 10px;
+} 
+}
 </style>
 @endpush
 @section('main-content')
@@ -127,6 +137,106 @@ table.table-head th{
 <script type="text/javascript">
 $('body').addClass('sidebar-main-menu');
 
+// Function to make card like elements from the table
+function customMobileTable(response) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(response, 'text/html');
+
+    const text = doc.body.textContent.trim();
+    if (text.toLowerCase().includes('no data found')) {
+        const noDataNode = document.createElement('div');
+        noDataNode.className = 'text-center';
+        noDataNode.textContent = 'No data found';
+        return noDataNode;
+    }
+
+    const tables = doc.querySelectorAll('.results-data-table');
+    const tableContainer = doc.createElement('div');
+    tableContainer.className = 'table-container';
+
+    tables.forEach(table => {
+        table.classList.add('table-responsive');
+        const rows = table.querySelectorAll('tr');
+        const headers = rows[0].querySelectorAll('th');
+        const headings = Array.from(headers).map(th => th.textContent.trim());
+        rows[0].style.display = 'none'; // Hide the header row from the original table
+
+        rows.forEach(row => {
+            console.log(row);
+            if (row.style.display !== 'none' && !row.classList.contains('hide-mobile')) {
+                const cells = row.querySelectorAll('td');
+
+                // Create a layout container for each row
+                const layoutContainer = doc.createElement('div');
+                layoutContainer.className = 'row-container iq-card iq-card-body mb-3';
+                layoutContainer.style.boxShadow = '0px 0px 5px rgba(0, 0, 0, 0.4)';
+
+
+                // Dynamically create card elements based on headings
+                for (let index = 0; index < headings.length; index += 2) {
+                    if (cells[index]) {
+                        // Create a new row div
+                        const rowDiv = doc.createElement('div');
+                        rowDiv.className = 'row';
+
+                        // Create the left cell div
+                        const leftCellDiv = createCellDiv(headings[index], cells[index].innerHTML.trim(), 'left');
+                        rowDiv.appendChild(leftCellDiv);
+
+                        // If there is a next heading and cell, create the right cell div
+                        if (headings[index + 1] && cells[index + 1]) {
+                            const rightCellDiv = createCellDiv(headings[index + 1], cells[index + 1].innerHTML.trim(), 'right');
+                            rowDiv.appendChild(rightCellDiv);
+                        }
+
+                        layoutContainer.appendChild(rowDiv);
+                    }
+                }
+
+                // Action Buttons (if present)
+                if (cells.length > headings.length) {
+                    const actionRow = doc.createElement('div');
+                    actionRow.className = 'text-center d-flex p-0 m-0';
+                    const actionButtons = cells[headings.length]?.innerHTML.trim();
+                    if (actionButtons) {
+                        const actionDiv = createFullWidthDiv(actionButtons);
+                        actionRow.appendChild(actionDiv);
+
+                        // Style buttons
+                        const buttons = actionRow.querySelectorAll('.custom-btn-mobile');
+                        buttons.forEach(button => {
+                            button.classList.replace('btn-sm', 'btn-lg');
+                            button.classList.add('m-2');
+                            button.style.justifySelf = 'stretch';
+                            button.style.padding = '10px';
+                            button.style.width = `calc(90% / ${buttons.length})`;
+                        });
+                    }
+                    layoutContainer.appendChild(actionRow);
+                }
+
+                tableContainer.appendChild(layoutContainer);
+            }
+        });
+    });
+
+    return tableContainer;
+
+    function createCellDiv(label, value, align) {
+        const div = doc.createElement('div');
+        div.className = `col text-${align}`;
+        div.innerHTML = `<strong>${label}:</strong> ${value || ''}`;
+        return div;
+    }
+
+    function createFullWidthDiv(content) {
+        const div = doc.createElement('div');
+        div.className = 'col-12';
+        div.innerHTML = content || '';
+        return div;
+    }
+}
+
 advFilter();
 function advFilter()
 {
@@ -136,16 +246,28 @@ function advFilter()
         type: "POST",
         data: data,
         success: function(response){
-            
-            $("#result-data").empty().html(response);
-            $('#right_modal_navbar').modal('hide');
-            
+            // For mobile responsiveneness
             if (window.innerWidth <= 768)
             {
-                const tables = doc.querySelectorAll('.results-data-table');
-                tables.classList.add('table-responsive');
-                tables.classList.add('table-sm');
+
+                const iqCardBody = document.querySelectorAll(".iq-card-body")
+                iqCardBody.forEach(item => {
+                  item.classList.remove('iq-card-body');
+                })
+                
+                const iqCard = document.querySelectorAll(".iq-card")
+                iqCard.forEach(item => {
+                  item.classList.remove('iq-card');
+                })
+
+                const cardContainer = customMobileTable(response);
+                $("#result-data").empty().html(cardContainer.innerHTML);
             }
+            else
+            {
+                $("#result-data").empty().html(response);
+            }
+            $('#right_modal_navbar').modal('hide');
         }
     });
 }
@@ -344,113 +466,25 @@ $(document).mouseup(function(e)
     }
 });
 
-// Function to make card-like elements from any table
-function customMobileTable(response) {
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(response, 'text/html');
-
-    const text = doc.body.textContent.trim();
-    if (text.toLowerCase().includes('no data found')) {
-        const noDataNode = document.createElement('div');
-        noDataNode.className = 'text-center';
-        noDataNode.textContent = 'No data found';
-        return noDataNode;
-    }
-
-    const tables = doc.querySelectorAll('.results-data-table');
-    const tableContainer = doc.createElement('div');
-    tableContainer.className = 'table-container';
-
-    tables.forEach(table => {
-        table.classList.add('table-responsive');
-        const rows = table.querySelectorAll('tr');
-        const headers = rows[0].querySelectorAll('th');
-        const headings = Array.from(headers).map(th => th.textContent.trim());
-        rows[0].style.display = 'none'; // Hide the header row from the original table
-
-        rows.forEach(row => {
-            if (row.style.display !== 'none' && !row.classList.contains('hide-mobile')) {
-                const cells = row.querySelectorAll('td');
-
-                // Create a layout container for each row
-                const layoutContainer = doc.createElement('div');
-                layoutContainer.className = 'row-container iq-card iq-card-body mb-3';
-                layoutContainer.style.boxShadow = '0px 0px 5px rgba(0, 0, 0, 0.4)';
-
-
-                // Dynamically create card elements based on headings
-                for (let index = 0; index < headings.length; index += 2) {
-                    if (cells[index]) {
-                        // Create a new row div
-                        const rowDiv = doc.createElement('div');
-                        rowDiv.className = 'row';
-
-                        // Create the left cell div
-                        const leftCellDiv = createCellDiv(headings[index], cells[index].innerHTML.trim(), 'left');
-                        rowDiv.appendChild(leftCellDiv);
-
-                        // If there is a next heading and cell, create the right cell div
-                        if (headings[index + 1] && cells[index + 1]) {
-                            const rightCellDiv = createCellDiv(headings[index + 1], cells[index + 1].innerHTML.trim(), 'right');
-                            rowDiv.appendChild(rightCellDiv);
-                        }
-
-                        layoutContainer.appendChild(rowDiv);
-                    }
-                }
-
-                // Action Buttons (if present)
-                if (cells.length > headings.length) {
-                    const actionRow = doc.createElement('div');
-                    actionRow.className = 'text-center d-flex p-0 m-0';
-                    const actionButtons = cells[headings.length]?.innerHTML.trim();
-                    if (actionButtons) {
-                        const actionDiv = createFullWidthDiv(actionButtons);
-                        actionRow.appendChild(actionDiv);
-
-                        // Style buttons
-                        const buttons = actionRow.querySelectorAll('.custom-btn-mobile');
-                        buttons.forEach(button => {
-                            button.classList.replace('btn-sm', 'btn-lg');
-                            button.classList.add('m-2');
-                            button.style.justifySelf = 'stretch';
-                            button.style.padding = '10px';
-                            button.style.width = `calc(90% / ${buttons.length})`;
-                        });
-                    }
-                    layoutContainer.appendChild(actionRow);
-                }
-
-                tableContainer.appendChild(layoutContainer);
-            }
-        });
-    });
-
-    return tableContainer;
-
-    function createCellDiv(label, value, align) {
-        const div = doc.createElement('div');
-        div.className = `col text-${align}`;
-        div.innerHTML = `<strong>${label}:</strong> ${value || ''}`;
-        return div;
-    }
-
-    function createFullWidthDiv(content) {
-        const div = doc.createElement('div');
-        div.className = 'col-12';
-        div.innerHTML = content || '';
-        return div;
-    }
-}
-
 $(document).ready(function(){
     // Custom functions for mobile
-    if (window.innerWidth <= 768){
+    if (window.innerWidth <= 768)
 
-        const topBar = document.getElementById('breadcrumbs');
-        topBar.style.marginTop = '-40px';
+    {
+        console.log('ready-mobile');
+        // Add a loading text
+        $("#result-data").empty().html("<h4 class='text-center'>Loading...</h4>");
 
+        // Make modal width large and close button larger
+        const actionSection = document.querySelectorAll('.right-modal-width');
+        actionSection.forEach(item => {
+            item.classList.remove('right-modal-width');
+            item.style.width = '90%';
+            item.querySelector('span').style.fontSize = '30px';
+            console.log(item.querySelector('span'));
+        });
     }
+
 });
 
 </script>

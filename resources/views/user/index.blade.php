@@ -1327,6 +1327,55 @@
                        </div>
                       </div>
                     @endif
+                    @if($user->canany(['Cut Plan', 'Laysheet']))
+                      <div class="col-lg-12">
+                       <div class="iq-card m-0">
+                          <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
+                             <div class="iq-header-title">
+                                <h4 class="card-title text-primary border-left-heading">Cutting Shortcut Link </h4>
+                             </div>
+                          </div>
+                          <div class="iq-card-body p-0">
+                            <div class="hr-section">
+                              <section id="features">
+                                <div class="container-fluid p-0 text-center">
+                                    <div class="row">
+                                        @if($user->can('Cut Plan'))
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('production/cut-plan') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-success d-block mauto">
+                                                <i class="lab la-cuttlefish"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Cut Plan</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        @endif
+                                        @if($user->can('Laysheet'))
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('production/laysheet') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-info d-block mauto">
+                                                <i class="las la-file"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Laysheet</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        @endif
+                                    </div>
+                                  </div>
+                              </section>
+                            </div>
+                          </div>
+                       </div>
+                      </div>
+                    @endif
 
                     @if($user->canany(['Sewing WIP Report','Cutting Production Report', 'Fabric Dashboard','Daily Production List', 'Wash Production Report', 'Finishing Production Report','Production Management Report','Import & Export Weight Report','Export Challan & Invoice Tracking Report']))
                       <div class="col-lg-12">
@@ -1411,6 +1460,7 @@
                                             </a>
                                           </div>
                                           @endif
+
                                           @if($user->can('Export Challan & Invoice Tracking Report'))
                                           <div class="col-sm-25  ml-4 mr-0">
                                             <a href="{{ url('/export-challan-invoice-tracking-report') }}">

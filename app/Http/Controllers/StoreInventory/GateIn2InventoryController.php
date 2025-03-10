@@ -3991,6 +3991,60 @@ class GateIn2InventoryController extends Controller
         return response()->json($data);
     }
 
+    public function ordClrRoll(Request $request)
+    {
+        // dd($request->all());
+        $data['type'] = 'error';
+        try {
+            $inventoryQuery = DB::table('mbm_store_inventory.st_inventory as inv')
+                ->select('g.package', 'inv.id', 'fab.id as fab_id', 'inv.roll', 'inv.order_id', 'inv.art_id', 'inv.item_id', 'inv.clr_id', 'inv.qty', 'inv.laysheet_remaining_qty as remaining_qty', 'fab.sup_roll_no', 'fab.lot_no', 'fab.shrinkage_group', 'inv.roll_stage', 'fab.shade', DB::raw('CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END as width'))
+                ->leftJoin('mbm_store_inventory.fabric_color_rolls as fab', 'inv.roll', 'fab.roll_no')
+                ->leftJoin('mbm_store_inventory.gate_in as g', 'g.id', 'inv.gate_in_id')
+                // ->where('inv.roll_stage', $request->roll_stage)
+                ->whereIn('inv.order_id', $request->ord_ids)
+                ->where('inv.inspection_type', 'Fabric');
+            if ($request->clr_ids > 0) {
+                $inventoryQuery->where('inv.clr_id', $request->clr_ids);
+            }
+            $getInventory = $inventoryQuery->orderBy('roll')->get();
+
+            if (count($getInventory) > 0) {
+                $items = item_by_id();
+                $colors = material_color_by_id();
+                $articles = article_by_id();
+                $getInventory = collect($getInventory)->map(function ($q) use ($items, $colors, $articles) {
+                    $clr_name = '';
+                    if ($q->clr_id != null && $q->clr_id != '') {
+                        $clr = $colors[$q->clr_id]->clr_name ?? '';
+                        $clrAdd = ' | ' . $colors[$q->clr_id]->clr_addt_name ?? '';
+                        $clr_name =  rtrim($clr . $clrAdd, ' | ');
+                    }
+                    $q->clr_name = $clr_name;
+                    $q->art_name = $q->art_id != null ? $articles[$q->art_id]->art_name : '';
+                    $q->item_name = $items[$q->item_id]->item_name ?? 'Fabric';
+                    if ($q->roll_stage == 1) {
+                        $q->stage_name = 'inventory';
+                    } elseif ($q->roll_stage == 2) {
+                        $q->stage_name = 'stock';
+                    } else {
+                        $q->stage_name = 'leftover';
+                    }
+                    return $q;
+                })->all();
+            }
+            $getSummary = [
+                'total_qty' => collect($getInventory)->sum('qty') ?? 0,
+                'total_remaining_qty' => collect($getInventory)->sum('remaining_qty') ?? 0,
+            ];
+            $data['summary'] = $getSummary;
+            $data['values'] = $getInventory;
+            $data['type'] = 'success';
+        } catch (Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
     /**
      * Get style id by order_id
      * @param int $orderId

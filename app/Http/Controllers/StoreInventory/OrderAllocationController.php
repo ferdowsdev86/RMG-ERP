@@ -285,6 +285,7 @@ class OrderAllocationController extends Controller
             // $contractIds = $pi_dtl->pluck('contract_id')->unique()->toArray();
             // $pi_details = $pi_dtl->groupBy('bom_cost_bk_id');
             $piOrdClrData = $pi_dtl->groupBy('ord_clr', true);
+            $piOrdData = $pi_dtl->groupBy('order_id', true);
 
             // Fetching consignment data
             $consignment = DB::table('mbmcomm.import_child as ic')
@@ -363,7 +364,7 @@ class OrderAllocationController extends Controller
             }
             // dd($stockAvailFabric);
             $maxDays = date('Y-m-d', strtotime('+1 days'));
-            $stockAvailFabric = collect($stockAvailFabric)->map(function($q)use($fabricColors, $getOrd, $getArticle, $getClr, $ordPoClr, $units, $bomData, $maxDays, $piOrdClrData, $consignment){
+            $stockAvailFabric = collect($stockAvailFabric)->map(function($q)use($fabricColors, $getOrd, $getArticle, $getClr, $ordPoClr, $units, $bomData, $maxDays, $piOrdClrData, $piOrdData, $consignment){
                 $q->fixed = true;
                 if(isset($q->available)){
                     $q->fixed = false;
@@ -416,8 +417,8 @@ class OrderAllocationController extends Controller
                 $q->pi_qty = '';
                 $q->etd_date = '';
                 $q->eta_date = '';
-                if($q->qty == 0 && $q->clr_id != null && isset($piOrdClrData[$q->order_id.'-'.$q->clr_id])){
-                    $piInfo = collect($piOrdClrData[$q->order_id.'-'.$q->clr_id]);
+                if($q->qty == 0 && $q->clr_id != null && isset($piOrdData[$q->order_id])){
+                    $piInfo = collect($piOrdData[$q->order_id]);
                     $q->pi_no = implode(', ', array_unique(array_column($piInfo->toArray(), 'pi_no')));
                     $pi_id = $piInfo->first()->pi_id;
                     $q->pi_consumption = $piInfo->avg('pi_consumption')??0;

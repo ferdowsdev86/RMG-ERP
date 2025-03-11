@@ -202,7 +202,7 @@
                                                                 <td>{{ ord.line }}</td>   
                                                                 <td>{{ ord.allocated_qty }}</td>   
                                                                 <td>{{ ord.sew_start }}</td>   
-                                                                <td>{{ ord.sew_end }}</td>   
+                                                                <td>{{ ord.sew_end }}</td>  
                                                             </tr>
                                                             <tr v-if="typeof base_result.pcd_failed === 'undefined' || base_result.pcd_failed.length === 0">
                                                                 <td :colspan="11" class="text-center">No Data Found!</td>
@@ -350,6 +350,9 @@
                                                                 <th>Allocated Qty</th>
                                                                 <th>Sewing Start</th>
                                                                 <th>Sewing End</th>
+                                                                <th>PI</th>
+                                                                <th>EDT</th>
+                                                                <th>ETA</th>
                                                             </tr>
                                                         </thead> 
                                                         <template v-for="(data, k) in Object.values(base_result.stock_plan_data)">
@@ -405,12 +408,15 @@
                                                               <td>{{ item.allocated_qty }}</td>   
                                                               <td nowrap>{{ item.sew_start }}</td>   
                                                               <td nowrap>{{ item.sew_end }}</td>
+                                                              <td nowrap>{{ item.pi_no }}</td>
+                                                              <td nowrap>{{ item.etd_date }}</td>
+                                                              <td nowrap>{{ item.eta_date }}</td>
                                                             </tr>
                                                           </draggable>
                                                         </template>
 
                                                         <tr v-if="typeof base_result.stock_plan_data === 'undefined' || base_result.stock_plan_data.length === 0">
-                                                            <td :colspan="16" class="text-center">No Data Found!</td>
+                                                            <td :colspan="19" class="text-center">No Data Found!</td>
                                                         </tr>
                                                     </table>
                                                 </div>

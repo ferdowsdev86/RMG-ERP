@@ -69,10 +69,10 @@
                                         key: 4,
                                         label: 'Rewash',
                                     },
-                                    // {
-                                    //     key: 5,
-                                    //     label: 'Wash (Outside Sewing)',
-                                    // },
+                                    {
+                                        key: 5,
+                                        label: 'GSL production',
+                                    },
                                 ]" label="label" :reduce="(label) => label.key" @input="resetData()" placeholder="Select Challan Type...">
                             </v-select>
                             <label for="challan_type">Challan Type</label>

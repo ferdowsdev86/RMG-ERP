@@ -18,114 +18,117 @@
                 </div>
             </div>
         </div>
-        
-        <!-- id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" -->
-        <!-- aria-modal="true" style="display: block" -->
-        <div id="splTrack-modal"  v-if="dialog" tabindex="-1" role="dialog" aria-labelledby="sizeLabel">
-        <div class="modal-dialog modal-sm right-modal-width" style="max-width: 30%;" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal"
-                        data-placement="top" title="" data-original-title="Back to Foc List">
-                        <i class="las la-chevron-right"></i>
-                    </a>
-                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"></h5>
-                    <button type="button" class="close" @click="$emit('hideModal')" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <div class="modal-content-result content-result" id="body_result_section">
-                        <div class="panel">
-                            <div class="panel-body">
-                                <div class="row" v-if="loader">
-                                    <div class="col">
-                                        <div class="panel">
-                                            <div class="panel-body pt-5">
-                                                <div class="pageload report-section-fixed">
-                                                    <div class="animationLoading">
-                                                        <div id="container-loader">
-                                                            <div id="one"></div>
-                                                            <div id="two"></div>
-                                                            <div id="three"></div>
+
+        <div id="right_modal_item" v-if="dialog" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:30% !important;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <a class="view prev_btn-job" @click="dialog = false" data-toggle="tooltip" data-dismiss="modal"
+                            data-placement="top" title="" data-original-title="Back to Foc List">
+                            <i class="las la-chevron-right"></i>
+                        </a>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"></h5>
+                        <button type="button" class="close" @click="dialog = false" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="modal-content-result content-result" id="body_result_section">
+                            <div class="panel">
+                                <div class="panel-body">
+                                    <div class="row" v-if="loader">
+                                        <div class="col">
+                                            <div class="panel">
+                                                <div class="panel-body pt-5">
+                                                    <div class="pageload report-section-fixed">
+                                                        <div class="animationLoading">
+                                                            <div id="container-loader">
+                                                                <div id="one"></div>
+                                                                <div id="two"></div>
+                                                                <div id="three"></div>
+                                                            </div>
+                                                            <div id="four"></div>
+                                                            <div id="five"></div>
+                                                            <div id="six"></div>
                                                         </div>
-                                                        <div id="four"></div>
-                                                        <div id="five"></div>
-                                                        <div id="six"></div>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
-                                <div v-else>
-                                    <div class="row">
-                                        <div class="col-12">
-                                            <div class="form-group has-required has-float-label mb-4">
-                                                <v-select class="select-data" id="unit" v-model="fields.hr_unit_id"
-                                                    @input="onChangeUnit" :options="unit" label="hr_unit_name"
-                                                    :reduce="(unit) => unit.hr_unit_id" placeholder="Select Unit Name">
-                                                </v-select>
-                                               
-                                           
-                                                <label for="unit">Unit Name</label>
+                                    <div v-else>
+                                        <div class="row">
+                                            <div class="col-12">
+                                                <div class="form-group has-required has-float-label mb-4">
+                                                    <v-select class="select-data" id="unit" v-model="fields.hr_unit_id"
+                                                        @input="onChangeUnit" :options="units" label="label"
+                                                        :reduce="(unit) => unit.value" placeholder="Select Unit Name">
+                                                    </v-select>
+
+
+                                                    <label for="unit">Unit Name</label>
+                                                </div>
+                                                <div class="form-group has-required has-float-label mb-4">
+                                                    <v-select class="select-data" id="buyer" v-model="fields.b_id"
+                                                        :options="buyerList" label="label" :reduce="(buyer) => buyer.value"
+                                                        placeholder="Select Buyer Name" @input="onChangeBuyer">
+                                                    </v-select>
+                                                    <label for="buyer">Buyer Name</label>
+                                                </div>
+
+                                                <div class="form-group has-required has-float-label mb-4">
+                                                    <v-select class="select-data" id="ProductType" v-model="fields.prd_type_id"
+                                                        :options="prdtypList" label="label" :reduce="(prd) => prd.value"
+                                                        placeholder="Select Product Type Name" @input="onChangeProductType">
+                                                    </v-select>
+                                                    <label for="ProductType">Product Type Name</label>
+                                                </div>
+                                                <div class="form-group has-required has-float-label mb-4">
+                                                    <input type="month" class="form-control" id="res-year-month" v-model="fields.res_year_month" name="res_year_month" placeholder=" Month-Year"required="required" autocomplete="off" />
+                                                    <label for="res-year-month" >Reservation Year-Month </label>
+                                                </div>
+                                                <div class="form-group has-required has-float-label mb-4">
+                                                    <input type="number" v-model="fields.res_quantity" @keyup="sahcalculator()"  class="form-control"
+                                                        id="resQuantity" placeholder="0" />
+                                                    <label for="resQuantity">Quantity</label>
+                                                </div>
+
+                                                <div class="form-group has-required has-float-label mb-4">
+                                                    <input type="number" v-model="fields.res_sewing_smv" @keyup="sahcalculator()" class="form-control"
+                                                        id="resSewingSmv" placeholder="0" />
+                                                    <label for="resSewingSmv">Sewing SMV</label>
+                                                </div>
+                                                <div class="form-group has-required has-float-label mb-4">
+                                                    <input type="hidden" v-model="fields.res_sah" required readonly class="form-control"
+                                                        id="resSah" placeholder="0" />
+                                                    <input type="text" v-model="res_sah" required readonly class="form-control"
+                                                        id="resSah" placeholder="0" />
+                                                    <label for="resSah">SAH</label>
+                                                </div>
+
                                             </div>
-                                            <div class="form-group has-required has-float-label mb-4">
-                                                <v-select class="select-data" id="buyer" v-model="fields.b_id"
-                                                    :options="buyerList" label="b_name" :reduce="(buyer) => buyer.b_id"
-                                                    placeholder="Select Buyer Name" @input="onChangeBuyer">
-                                                </v-select>
-                                                <label for="buyer">Buyer Name</label>
-                                            </div>
-                                            <div class="form-group has-required has-float-label mb-4">
-                                                <v-select class="select-data" id="ProductType" v-model="fields.prd_type_id"
-                                                    :options="prdtypList" label="prd_type_name" :reduce="(prd) => prd.prd_type_id"
-                                                    placeholder="Select Product Type Name" @input="onChangeProductType">
-                                                </v-select>
-                                                <label for="ProductType">Product Type Name</label>
-                                            </div>
-                                            <div class="form-group has-required has-float-label mb-4">
-                                                <input type="month" class="form-control" id="res-year-month" v-model="fields.res_year_month" name="res_year_month" placeholder=" Month-Year"required="required" autocomplete="off" />
-				                                <label for="res-year-month" >Reservation Year-Month </label>
-                                            </div>
-                                            <div class="form-group has-required has-float-label mb-4">
-                                                <input type="number" v-model="fields.res_quantity" @keyup="sahcalculator()"  class="form-control"
-                                                    id="resQuantity" placeholder="0" />
-                                                <label for="resQuantity">Quantity</label>
-                                            </div>
-                                           
-                                            <div class="form-group has-required has-float-label mb-4">
-                                                <input type="number" v-model="fields.res_sewing_smv" @keyup="sahcalculator()" class="form-control"
-                                                    id="resSewingSmv" placeholder="0" />
-                                                <label for="resSewingSmv">Sewing SMV</label>
-                                            </div>
-                                            <div class="form-group has-required has-float-label mb-4">
-                                                <input type="text" v-model="fields.res_sah" required readonly class="form-control"
-                                                    id="resSah" placeholder="0" />
-                                                <label for="resSah">SAH</label>
-                                            </div>
-                                           
+
+
+
                                         </div>
-                                        
-                                        
-                                       
                                     </div>
                                 </div>
                             </div>
                         </div>
+
                     </div>
-                 
-                </div>
-                <div class="modal-footer">
-                    <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialog = false"><i class="las la-times"></i> Close</button>
-                    <button type="button" id="splTrackDone" :disabled="btnDisable" class="btn btn-primary btn-sm text-white" @click="save()"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
+                    <div class="modal-footer">
+                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialog = false"><i class="las la-times"></i> Close</button>
+                        <button class="btn btn-outline-success" type="button" @click="save()">
+                            <i v-if="btnLoader" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-save"></i> {{ buttonType === 'Add' ? 'Save' : 'Update' }}
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
         <!-- <CreateModal v-if="createModal" @hideModal="createModal = false" /> -->
     </div>
-    
+
 </template>
 <script>
 import CreateModal from "@/components/Merch/Reservation/Create.vue";
@@ -140,19 +143,42 @@ export default {
         // EditModal,
         DataTable
     },
-   
+
     props: {
         unit_list: Object,
         buyer_list: Object,
         prdtyp_list: Object,
+        dates:String,
     },
-   
+
+
     data() {
         return {
             createModal: false,
             editModal: false,
             editData: null,
             search: null,
+            btnDisable:false,
+            btnLoader:false,
+            loader:false,
+            dialogDelete: false,
+            dialog: false,
+            buyerList:[],
+            prdtypList:[],
+            units:[],
+            buttonType:'Add',
+            res_sah:0,
+            fields: {
+                id: null,
+                res_sewing_smv: 0,
+                res_quantity: 0,
+                res_sah: 0,
+                hr_unit_id:'',
+                b_id: '',
+                prd_type_id:'',
+                res_year_month:'',
+
+            },
             dataUrl: "/merch/reservation-data-lists",
             exports: {
                 csv: "",
@@ -160,14 +186,14 @@ export default {
                 // pdf: "",
                 // print: true,
             },
-            
+
             columns:[
                 {
                     title: "SL",
                     type: "sl",
                     key: "sl",
                     isVisible: true,
-                    orderable: true,
+                    orderable: false,
                     textAlign: 'center'
                 },
                 {
@@ -182,10 +208,11 @@ export default {
                     // width: "100px",
                     render: row => this.unit_list[row.unit_id]
                 },
-               
+
                 {
                     title: "Buyer",
                     type: "text",
+                    options: [],
                     key: "mr_buyer_b_id",
                     isVisible: true,
                     isFilter: true,
@@ -214,7 +241,7 @@ export default {
                     orderable: true,
                     textAlign: 'left',
                     render: row => this.prdtyp_list[row.prd_type_id]
-                   
+
                 },
                 {
                     title: "SAH",
@@ -240,8 +267,8 @@ export default {
                     type: "text",
                     key: "confirmed",
                     isVisible: true,
-                    isFilter: true,
-                    orderable: true,
+                    isFilter: false,
+                    orderable: false,
                     textAlign: 'left',
                     width: "100px",
                 },
@@ -253,25 +280,18 @@ export default {
                     orderable: true,
                     textAlign: 'left',
                 },
-               
+
                 {
                     title: "Action",
-                    type: "action",
+                    type: "custom-link",
                     key: "actions",
                     isVisible: true,
+                    isFilter: false,
                     orderable: false,
-                    componentName: "action-button",
                     textAlign: 'center',
-                    actions: [
-                        { 
-                            label: "Edit",
-                            icon: "fa-edit",
-                            url: row => `/merch/foc-tracking-data-lists/${row.id}/edit`,
-                            disabled: row => !this.bom_generate
-                        },
-                        
-                        
-                    ],
+                    render: row => '<button type="button" class="btn btn-primary btn-sm"><i class="ace-icon fa fa-pencil bigger-120 text-white"></i></button>',
+                    icon: row => 'ace-icon fa fa-pencil bigger-120',
+                    action: row => this.edit(row),
                 },
 
             ],
@@ -283,22 +303,26 @@ export default {
 
     mounted() { },
     created() {
+
         this.tableData = this.data;
+        this.fields.res_year_month = this.dates;
         const unitOptions = Object.keys(this.unit_list).map(key => ({ value: key, label: this.unit_list[key] }));
-        
+        this.units = unitOptions;
         const unitColumn = this.columns.find(column => column.key === 'unit_id');
         if (unitColumn) {
             unitColumn.options = unitOptions;
         }
-
         const prdtypListOptions = Object.keys(this.prdtyp_list).map(key => ({ value: key, label: this.prdtyp_list[key] }));
-        console.log(prdtypListOptions);
-   
-        const prdtypListColumn = this.columns.find(column => column.key === 'prd_type_id');
+        this.prdtypList = prdtypListOptions;
 
+        const prdtypListColumn = this.columns.find(column => column.key === 'prd_type_id');
         if (prdtypListColumn) {
             prdtypListColumn.options = prdtypListOptions;
         }
+        const buyerListColumn = Object.keys(this.buyer_list).map(key => ({
+            value: key, label:this.buyer_list[key]
+         }));
+        this.buyerList = buyerListColumn;
     },
     computed: {
         filteredData() {
@@ -315,22 +339,22 @@ export default {
         },
     },
     methods: {
-        edit(item) {
-            if (item.status) {
-                $.notify("Already Foc Created on the commercial end!", "error");
-            } else if (item.tt_approval_status == '1') {
-                $.notify("Already Management Approved!", "error");
-            } else {
-                this.editModal = true;
-                this.editData = item;
-                // let index = this.tableData.indexOf(item);
-            }
-        },
+        // edit(item) {
+        //     if (item.status) {
+        //         $.notify("Already Foc Created on the commercial end!", "error");
+        //     } else if (item.tt_approval_status == '1') {
+        //         $.notify("Already Management Approved!", "error");
+        //     } else {
+        //         this.editModal = true;
+        //         this.editData = item;
+        //         // let index = this.tableData.indexOf(item);
+        //     }
+        // },
         renderOrderNo(row) {
             let bgClr = row.master_flag === 1 ? 'text-warning' : '';
             let masterText = row.master_flag === 1 ? `<br> M>${row.master_order}` : '';
-            return `<a href="#" class="add-new ${bgClr}" id="order-view-${row.order_id}" 
-                     data-orderid="${row.order_id}" data-type="Order View" 
+            return `<a href="#" class="add-new ${bgClr}" id="order-view-${row.order_id}"
+                     data-orderid="${row.order_id}" data-type="Order View"
                      data-toggle="tooltip" data-placement="top" title="Order View">
                          ${row.order_code}${masterText}
                     </a>`;
@@ -340,26 +364,109 @@ export default {
             this.fields = {
                 id:"",
             };
+            this.units = this.units;
             this.dialog = true;
             this.modalType = 'Add';
             this.modalTitle = `Reservation Add`;
             this.editIndex = '';
+            this.fields.res_year_month = this.dates;
+            this.buttonType = "Add";
         },
-        
+        save(){
+            if(this.btnDisable) return;
+            let flag = false;
+            if(!this.fields.hr_unit_id)
+            {
+                $.notify('Unit Name is required','error');
+                flag = true;
+            }
+            if(!this.fields.b_id)
+            {
+                $.notify('Buyer Name is required','error');
+                flag = true;
+            }
+            if(!this.fields.prd_type_id)
+            {
+                $.notify('Product Type Name is required','error');
+                flag = true;
+            }
+            if(!this.fields.res_year_month)
+            {
+                $.notify('Reservation Year-Month is required','error');
+                flag = true;
+            }
+            if(!this.fields.res_sewing_smv)
+            {
+                $.notify('Sewing SMV is required','error');
+                flag = true;
+            }
+            if(!this.fields.res_quantity)
+            {
+                $.notify('Quantity is required','error');
+                flag = true;
+            }
+            if(!flag){
+                this.btnDisable = this.btnLoader = true;
+                axios.post('reservation-store',this.fields)
+                .then(res => {
+                    this.btnDisable = this.btnLoader = false;
+                    $.notify(res.data.message,res.data.status);
+                    this.dialog=false;
+                    this.$refs.inside.getListData();
+                    this.clearForm();
+                })
+                .catch(err=>{
+                    console.log(err);
+                });
+            }
+        },
+        edit(data)
+        {
+            console.log(data);
+            this.res_sah = data.res_sah;
+            this.fields = {
+                id:data.id,
+                res_sewing_smv:data.res_sewing_smv,
+                res_quantity:parseInt(data.res_quantity),
+                res_sah:data.res_sah,
+                hr_unit_id:data.unit_id,
+                b_id:data.mr_buyer_b_id,
+                prd_type_id:data.prd_type_id,
+                res_year_month:data.res_year+'-'+data.res_month,
+            };
+            this.dialog = true;
+            this.modalType = 'Edit';
+            this.buttonType = 'Edit';
+        },
+        clearForm(){
+            this.fields = {
+                id: null,
+                res_sewing_smv: 0,
+                res_quantity: 0,
+                res_sah: 0,
+                hr_unit_id:'',
+                b_id: '',
+                prd_type_id:'',
+                res_year_month:'',
+            };
+        },
+        onChangeProductType(){
+            //
+        },
+        onChangeBuyer(){
+            //
+        },
+        onChangeUnit(){
+            //
+        },
+        sahcalculator(){
 
-        // addData(){
-        //     this.ledgerList();
-        //     this.unitList();
-        //     this.fields = {
-        //         id:"",
-        //         name:"",
-        //         payable_ledger_id:"",
-        //     };
-        //     this.dialog = true;
-        //     this.modalType = 'Add';
-        //     this.modalTitle = `Utilitie Add`;
-        //     this.editIndex = '';
-        // },
+            var res_sewing_smv = parseFloat(this.fields.res_sewing_smv) || 0;
+            var res_quantity = parseFloat(this.fields.res_quantity) || 0;
+           this.res_sah = this.fields.res_sah = ((res_sewing_smv * res_quantity) / 60).toFixed(2);
+            console.log(this.fields.res_sah);
+        }
+
 
 
     },

@@ -233,7 +233,7 @@ export default {
                 po_loading: false,
                 fields: {
                     unit_id: null,
-                    floor_id: null,
+                    floor_id: 'all',
                     opr_id: null,
                     production_date: "",
                     columns:[
@@ -242,7 +242,7 @@ export default {
                     new: true
                 },
                 uriParams: ['unit_id', 'floor_id', 'opr_id'],
-                floors: [],
+                floors: [{'hr_floor_id': 'all', 'hr_floor_name': 'All'}],
                 tableData: [],
                 largestNthHour: 0,
                 totalProd: 0,
@@ -560,7 +560,7 @@ export default {
             },
             params: function () {
                 let fields = {
-                    unit_id: this.fields.unit_id,
+                    unit_id: this.fields.unit_id??'',
                     floor_id: this.fields.floor_id,
                     opr_id: this.fields.opr_id
                 }
@@ -617,8 +617,17 @@ export default {
             }
 
             if (this.paramFromUri != null) {
+                // console.log(this.paramFromUri)
                 this.paramFromUri.columns = this.fields.columns;
                 this.fields = this.paramFromUri;
+
+                if (isNaN(this.fields.floor_id)) {
+                    this.fields.floor_id = 'all';
+                }
+                
+                if (isNaN(this.fields.opr_id)) {
+                    this.fields.opr_id = '2';
+                }
 
                 this.getFloors();
             }
@@ -1151,7 +1160,7 @@ export default {
             getFloors() {
                 this.floors = [];
                 if (this.paramFromUri == null) {
-                    this.fields.floor_id = null;
+                    this.fields.floor_id = 'all';
                 }
                 
                 let unit_id = this.fields.unit_id;

@@ -61,7 +61,7 @@
                 </div>
             </div>
             <div class='row'>
-                <div class="col-md-12">
+                <div class="col-md-12 table-responsive">
                     <table class="table table-bordered table-fixed table-head table-quick" :id="`itemList-${singleBom.id}-${index}`">
 
                         <tbody class="xyz-body" v-for="(orderDeta, k) in singleBom.orderDetails" style="position:relative;">
@@ -316,7 +316,7 @@
                                                     </div>
                                                 </div>
                                                 <a class="d-block"
-                                                @click="showTexModal(d,s,t,index,k,dIndx,sIndx,tIndx)">{{ t.req_qty }}</a>
+                                                @click="showTexModal(d,s,t,index,k,dIndx,sIndx,tIndx)">{{ t.req_qty }} <span v-if="parseInt(t.stock_booking_qty) > 0" class="text-success" title="Stock Booking Qty">({{t.stock_booking_qty}})</span></a>
                                             </td>
                                         </template>
                                         <!-- <td v-if="mIndx == 0" :rowspan="texCountArray.length" class="text-right">

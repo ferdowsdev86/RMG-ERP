@@ -39,9 +39,8 @@
                                         <div class="form-group has-float-label has-required">
                                             <label for="iou_date">Unit</label>
                                             <input type="text" value="{{$iou_data->unit->hr_unit_name}}" class="form-control bg-white" readonly>
-                                            <input type="hidden" value="cash" name="payment_type" id="payment_type" class="form-control">
-                                            <input type="hidden" value="{{accountDefaultSettings()['cash_in_hand_account']}}" name="cr_coa_id" id="cr_coa_id" class="form-control">
-                                            {{-- <input type="hidden" name="total_rcvd_amount" value="{{$iou_data->total_amount}}"> --}}
+                                            {{-- <input type="hidden" value="{{accountDefaultSettings()['cash_in_hand_account']}}" name="cr_coa_id" id="cr_coa_id" class="form-control">
+                                            <input type="hidden" name="total_rcvd_amount" value="{{$iou_data->total_amount}}"> --}}
                                         </div>
                                     </div>
                                     <div class="col-md-5">
@@ -94,25 +93,47 @@
                                     </div>
                                 </div>
                                 <div class="form-group row mb-2">
-                                    <div class="col-md-7">
-                                        <div class="form-group has-float-label has-required select-search-group">
-                                            <select name="cash_ledger" id="cash_ledger" class="form-control">
-                                                <option value="">Select</option>
-                                                @foreach($cash_ledgers as $cash_ledger)
-                                                <optgroup label="[{{ $cash_ledger->code }}] {{ $cash_ledger->name }}">
-                                                    @php
-                                                    $coas = json_decode($cash_ledger->coas);
-                                                    @endphp
-                                                    @foreach($coas as $coa)
-                                                    <option value="{{ $coa->id }}" @if($iou_data->unit->hr_unit_id == $coa->unit_id) selected @endif>[{{ $coa->code }}] {{ $coa->name }}</option>
-                                                    @endforeach
-                                                </optgroup>
-                                                @endforeach
+                                    <div class="col-md-3">
+                                        <div class="form-group has-float-label select-search-group">
+                                            <select name="payment_type" id="payment_type" class="form-control">
+                                                <option value="cash">Cash</option>
+                                                <option value="cheque">Cheque</option>
                                             </select>
-                                            <label for="cash_ledger">Cash Ledger</label>
+                                            <label for="payment_type">Payment Type</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-5"></div>
+                                    <div class="col-md-4 bank-cheque-selection d-none">
+                                        @foreach($cash_ledgers as $cash_ledger)
+                                            @php
+                                            $coas = json_decode($cash_ledger->coas);
+                                            @endphp
+                                            @foreach($coas as $coa)
+                                                @if($iou_data->unit->hr_unit_id == $coa->unit_id)
+                                                    <input type="hidden" value="{{ $coa->id }}" name="cash_ledger" id="cash_ledger">
+                                                @endif
+                                            @endforeach
+                                        @endforeach
+                                        <div class="form-group has-float-label select-search-group">
+                                            <select name="bank_id" id="bank_id" class="form-control">
+                                                <option value="">Select</option>
+                                                @foreach($banks as $bank)
+                                                <option value="{{ $bank->id }}">{{ $bank->bank }}</option>
+                                                @endforeach
+                                            </select>
+                                            <label for="bank_id">Select Bank</label>
+                                        </div>
+                                        <strong class="cheque_number"></strong>
+                                        <input type="hidden" name="cheque_number" id="cheque_number">
+                                    </div>
+                                    <div class="col-md-5 bank-cheque-selection d-none">
+                                        <div class="form-group has-float-label select-search-group">
+                                            <select name="cheque_type" id="cheque_type" class="form-control">
+                                                <option value="cash">Cash</option>
+                                                <option value="cheque">A/C Payee</option>
+                                            </select>
+                                            <label for="cheque_type">Cheque Type</label>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                             <div class="col-md-4">
@@ -276,11 +297,11 @@ function store_data(){
         $.notify("Debit Ledger is required!","error");
         flag = false;
     }
-    if(!$('#cr_coa_id').val())
-    {
-        $.notify("Credit Ledger is required!","error");
-        flag = false;
-    }
+    // if(!$('#cr_coa_id').val())
+    // {
+    //     $.notify("Credit Ledger is required!","error");
+    //     flag = false;
+    // }
     if(flag){
         let form = document.getElementById('store_or_update_form');
         let formData = new FormData(form);
@@ -335,6 +356,36 @@ function calculateDue()
     due_amount = parseFloat(total_amount) - (parseFloat(paid_amount) + parseFloat(payable_amount))
     $('#due_amount').val(due_amount);
 }
+
+$(document).on("change", "#payment_type", function(){
+    var val = $(":selected", this).val();
+    if(val == 'cheque'){
+        $(".bank-cheque-selection").removeClass("d-none");
+    } else {
+        $(".bank-cheque-selection").addClass("d-none");
+    }
+});
+
+$(document).on("change", "#bank_id", function(){
+    var val = $(":selected", this).val();
+    console.log(val);
+    if(val){
+        $.ajax({
+            url: "{{ url('accounting/get-cheque-number') }}/"+val,
+            method: "GET",
+            beforeSend: function(){
+                $(".cheque_number").html("<i class='fa fa-spin fa-spinner'></i>");
+            },
+            success: function(rsp){
+                $(".cheque_number").html(rsp ? 'CQ No: '+ rsp : 'No Cheque Available');
+                $("#cheque_number").val(rsp ? rsp : "");
+            },
+            error: function(err){
+                console.log(err);
+            }
+        });
+    }
+});
 </script>
 @endsection
 

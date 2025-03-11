@@ -62,7 +62,81 @@
             <skillMatrixs :attributes="attributes" ref="operationWiseManpower" />
         </template>
         <template v-if="fields.reportType === 'pgSkillMatrix'">
+            <div class="col-md-12">
+                <div class="panel panel-info">
+                    <div class="panel-body pb-0">
+                        <div class="row">
+                            <div class="col-sm-2 col-md-2 px-1" style="flex: 0 0 11.666667%">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <!-- {{ hr_units }} -->
+                                    <v-select v-model="fields.unit" :options="hr_units" label="hr_unit_short_name"
+                                                        :reduce="unit=>unit.hr_unit_id" id="unit_id" @input="onChangeUnit" placeholder="Type to search unit ...">
+                                                    <template slot="no-options">
+                                                    Type to search unit ...
+                                                    </template>
+                                                    </v-select>
+                                    <label for="unit_id">Unit</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-3 col-md-2 px-1" style="flex: 0 0 11.666667%">
+                                <div class="form-group m-0 has-float-label">
+                                    <input
+                                        type="date"
+                                        v-model="fields.from_date"
+                                        class="report_date datepicker form-control"
+                                        id="from_date"
+                                        placeholder="Y-m-d"
+                                        autocomplete="off"
+                                    />
+                                    <label for="from_date">Date</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-5 col-md-2" >
+                                <div class="form-group m-0 text-center" style="width: 50%;float: left;">
+                                    <button
+                                        type="button"
+                                        class="btn btn-success btn-sm mr-3 text-white" title="Search"
+                                        @click="getDataOperation()"
+                                    >
+                                        <i class="fa fa-search"></i>
+                                    </button>
+                                    <!-- <button
+                                        type="button"
+                                        class="btn btn-danger btn-sm  text-white" title="Reset"
+                                        @click="reload()"
+                                    >
+                                        <i class="fa fa-refresh"></i>
+                                    </button> -->
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row" v-if="loader">
+                <div class="col">
+                    <div class="panel">
+                        <div class="panel-body pt-5">
+                            <div class="pageload report-section-fixed">
+                                <div class="animationLoading">
+                                    <div id="container-loader">
+                                        <div id="one"></div>
+                                        <div id="two"></div>
+                                        <div id="three"></div>
+                                    </div>
+                                    <div id="four"></div>
+                                    <div id="five"></div>
+                                    <div id="six"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div v-else class="row">
             <pgSkillMatrixs :item="resultData" ref="pgSkillMatrix" />
+            </div>
         </template>
 
 
@@ -94,6 +168,7 @@
                 base_url: window.location.origin,
                 errors:[],
                 reportShow:false,
+                loader:false,
                 resultData: [],
                 monthSection:false,
                 columnSection:true,
@@ -110,6 +185,7 @@
                     reportType:this.attributes.reportType,
                     report_type:'skill-matrix',
                     unit: [],
+                    from_date:'',
                     location: [],
                     otnonot:['1'],
                     emp_type:['3'],
@@ -165,32 +241,52 @@
                 this.attributes.activeTab = 'operation-skll-matrix';
                 this.$refs.operationWiseManpower.getDataOperation(this.query);
             } else if(type === 'pgSkillMatrix'){
-                this.fields.report_type = 'pg-skill-matrix';
-                this.fields.unit.push (this.attributes.auth_user_unit);
-                this.fields.otnonot.push (1);
-                this.fields.emp_type.push (3);
-                this.fields.emp_status.push (1);
-                axios.get("/ie/reports/builder-data",{params: this.fields,})
-                    .then((response) => {
-                        this.resultData = response.data.data;
-                        console.log(this.resultData);
-                    })
-                    .catch((error) => {
-                        console.log(error);
-                    });
 
+                this.fields.report_type = 'pg-skill-matrix';
+                this.getDataOperation();
             }
 
 
 
             this.dataRow.auth_user_unit = this.attributes.auth_user_unit;
             this.dataRow.units = this.attributes.units;
+        },
+        onChangeUnit(selectedUnit) {
+            this.fields.unit = [];
+            this.fields.unit.push (selectedUnit);
+        },
+
+        getDataOperation(){
+            this.loader = true;
+            // if(this.fields.unit){
+            //     this.fields.unit
+            //     this.fields.unit = this.fields.unit;
+            // }else{
+            //     this.fields.unit.push (this.attributes.auth_user_unit);
+            // }
+            this.fields.otnonot.push (1);
+            this.fields.emp_type.push (3);
+            this.fields.emp_status.push (1);
+            this.fields.to_date = this.fields.from_date;
+            axios.get("/ie/reports/builder-data",{params: this.fields,})
+                .then((response) => {
+                    this.resultData = response.data.data;
+                    console.log(this.resultData);
+                    this.loader = false;
+                })
+                .catch((error) => {
+                    console.log(error);
+                });
         }
+
 
         },
         mounted(){
             this.query.unit_id = this.attributes.auth_user_unit;
-            // this.getSection = this.attributes.section;
+            this.fields.from_date = this.attributes.date;
+            this.hr_units = this.attributes.hr_units;
+            // this.fields.unit =  this.attributes.auth_user_unit;
+            this.fields.unit.push (this.attributes.auth_user_unit)
             // this.getOperation = this.attributes.operation;
             // this.getDesignation = this.attributes.designation;
             // this.fields.min_sal = this.attributes.salaryMin;

@@ -245,16 +245,56 @@ class OrderAllocationController extends Controller
                 $fabricColors = collect($fabricColors)->keyBy('ord_clr');
                 // dd($fabricColors);
             }
-            // dd($fabricColors, collect($pcdFailed));
+            // dd(collect($pcdFailed));
             $pcdFailedIds = collect($pcdFailed)->pluck('order_id')->unique();
             $bomData = DB::table('mr_order_bom_costing_booking as bom')
-                ->select('bom.order_id', 'bom.mr_article_id')
+                ->select('bom.order_id', 'bom.mr_article_id as art_id', 'bom.id as bom_cost_bk_id')
                 ->leftJoin('mr_material_sub_cat as msc', 'bom.mr_material_category_mcat_id', 'msc.mcat_id')
                 ->whereIn('bom.order_id', $pcdFailedIds)
                 ->whereNotNull('bom.mr_article_id')
                 ->whereIn('msc.msubcat_name', ['Shell Fabric', 'Main Fabric'])
-                // ->get();
-                ->pluck('bom.mr_article_id', 'bom.order_id');
+                ->get()
+                ->keyBy('order_id');
+            // dd($bomData);
+            $bomIds = collect($bomData)->pluck('bom_cost_bk_id')->unique();
+            // Fetching booking_details data
+            // $booking_details = DB::table('mr_booking')
+            //     ->select('mr_order_bom_costing_booking_id as bom_cost_bk_id', 'booking_consumption', 'mr_booking_id', 'booking_qty')
+            //     ->whereIn('order_id', $pcdFailedIds)
+            //     ->whereIn('mr_order_bom_costing_booking_id', $bomIds)
+            //     ->get()
+            //     ->groupBy('bom_cost_bk_id');
+
+            // Fetching pi_details and related data
+            $pi_dtl = collect(DB::table('cm_pi_details as cd')
+                ->leftJoin('cm_pi_size_details as psd', 'cd.id', '=', 'psd.cm_pi_details_id')
+                ->leftJoin('cm_pi_master as cm', 'cd.pi_id', 'cm.id')
+                ->select('cd.pi_id', 'cd.mr_order_bom_costing_booking_id as bom_cost_bk_id','cd.order_id', 'cd.pi_value', 'cm.btb_status', 'cd.pi_unit_price', 'cd.id as pi_details_id', 'cm.contract_id', 'cm.mr_supplier_sup_id', 'cm.pi_no', 'cm.pi_date',
+                    // 'cd.consumption as pi_consumption', 
+                    // 'cd.pi_qty',
+                    DB::raw('COALESCE(psd.pi_unit_consumption, cd.consumption) as pi_consumption'), 
+                    DB::raw('COALESCE(psd.clr_id, cd.clr_id) as clr_id'),
+                    DB::raw('COALESCE(psd.pi_qty, cd.pi_qty) as pi_qty'),
+                    DB::raw('CONCAT_WS("-", cd.order_id, COALESCE(psd.clr_id, cd.clr_id)) as ord_clr')
+                    )
+                ->whereIn('cd.order_id', $pcdFailedIds)
+                ->whereIn('cd.mr_order_bom_costing_booking_id', $bomIds)
+                ->get());
+            // Extracting relevant IDs for subsequent queries
+            $piIds = $pi_dtl->pluck('pi_id')->toArray();
+            // $contractIds = $pi_dtl->pluck('contract_id')->unique()->toArray();
+            // $pi_details = $pi_dtl->groupBy('bom_cost_bk_id');
+            $piOrdClrData = $pi_dtl->groupBy('ord_clr', true);
+            $piOrdData = $pi_dtl->groupBy('order_id', true);
+
+            // Fetching consignment data
+            $consignment = DB::table('mbmcomm.import_child as ic')
+                ->select('ic.cm_pi_master_id', 'bm.lc_number', 'bm.lc_date', 'bm.total_amend_amount', 'im.transp_doc_no1 as bl_no', 'im.transp_doc_date as etd_date', 'im.eta_ctg as eta_date')
+                ->leftJoin('mbmcomm.import_master as im', 'ic.import_id', 'im.id')
+                ->leftJoin('mbmcomm.btb_master as bm', 'im.btb_master_id', 'bm.id')
+                ->whereIn('ic.cm_pi_master_id', $piIds)
+                ->get()
+                ->keyBy('cm_pi_master_id');
 
             $clrIds = DB::table('mr_purchase_order')
                 ->whereIn('mr_order_entry_order_id', $pcdFailedIds)
@@ -324,7 +364,7 @@ class OrderAllocationController extends Controller
             }
             // dd($stockAvailFabric);
             $maxDays = date('Y-m-d', strtotime('+1 days'));
-            $stockAvailFabric = collect($stockAvailFabric)->map(function($q)use($fabricColors, $getOrd, $getArticle, $getClr, $ordPoClr, $units, $bomData, $maxDays){
+            $stockAvailFabric = collect($stockAvailFabric)->map(function($q)use($fabricColors, $getOrd, $getArticle, $getClr, $ordPoClr, $units, $bomData, $maxDays, $piOrdClrData, $piOrdData, $consignment){
                 $q->fixed = true;
                 if(isset($q->available)){
                     $q->fixed = false;
@@ -356,7 +396,7 @@ class OrderAllocationController extends Controller
                     }
                     $q->art_id = !isset($q->art_id)?'':$q->art_id;
                     if($q->art_id == ''){
-                        $q->art_id = $bomData[$q->order_id]??'';
+                        $q->art_id = isset($bomData[$q->order_id])?($bomData[$q->order_id]->art_id??''):'';
                     }
                     $q->qty = isset($fabricColors[$q->order_id.'-'.$q->clr_id])?($fabricColors[$q->order_id.'-'.$q->clr_id]->qty??0):0;
                     $q->addt_color_name = $getClr[$q->clr_id]->clr_addt_name??'';
@@ -372,6 +412,20 @@ class OrderAllocationController extends Controller
                 }
                 
                 $q->label_name = $q->color_name.'(Qty: '.($q->po_qty??($q->clr_qty??0)).')';
+                $q->pi_no = '';
+                $q->pi_consumption  = '';
+                $q->pi_qty = '';
+                $q->etd_date = '';
+                $q->eta_date = '';
+                if($q->qty == 0 && $q->clr_id != null && isset($piOrdData[$q->order_id])){
+                    $piInfo = collect($piOrdData[$q->order_id]);
+                    $q->pi_no = implode(', ', array_unique(array_column($piInfo->toArray(), 'pi_no')));
+                    $pi_id = $piInfo->first()->pi_id;
+                    $q->pi_consumption = $piInfo->avg('pi_consumption')??0;
+                    $q->pi_qty = $piInfo->sum('pi_qty')??0;
+                    $q->eta_date = $consignment[$pi_id]->eta_date??null;
+                    $q->etd_date = $consignment[$pi_id]->etd_date??null;
+                }
                 return $q;
             })->sortBy(function ($item) {
                 return [$item->pcd ?? INF, $item->clr_art ?? INF];
@@ -395,9 +449,13 @@ class OrderAllocationController extends Controller
                     $p->provisional_status = collect($q)->whereNotNull('input_date')->where('input_date', '!=', '-')->whereNull('clr_id')->count() > 0?1:0;
                     $p->provisional_failed_status = collect($q)->whereNotNull('input_date')->where('input_date', '!=', '-')->whereNull('clr_id')->where('red_zone', 1)->count() > 0?1:0;
                     $p->provisional_can_failed_status = collect($q)->whereNotNull('input_date')->where('input_date', '!=', '-')->whereNull('clr_id')->where('red_zone', 0)->count() > 0?1:0;
+                    // if($p->plan_status > 0 || $p->archive_status > 0 || $p->failed_status > 0 || $p->can_failed_status > 0 || $p->provisional_status > 0 || $p->provisional_failed_status > 0 || $p->provisional_can_failed_status > 0){
+                    //     return $p;
+                    // }
                     return $p;
                 });
-            
+                // ->filter()->values();
+            // dd($getData);
             $orderClrData = collect($stockAvailFabric)->groupBy('order_id', true)->map(function ($order)use($getClr) {
                 $ord = collect($order)->first();
                 $p = (object)[];

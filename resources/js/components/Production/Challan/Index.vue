@@ -359,7 +359,7 @@ import moment from "moment-timezone";
                 checkPerPage: "",
                 oldRowIndex: "",
                 challan_types:[{key:'Export', value:0},{key:'General',value:1},{key:'Wash',value:2},{key:'Rewash',value:4}
-                // ,{key:'Wash (Outside Sewing)',value:5}
+                ,{key:'GSL production',value:5}
             ],
                 showPerPage: [10, 20, 30, 50, 100, "All"],
                 dataUrl: window.location.origin + "/production/challan/challan_list",

@@ -1257,7 +1257,7 @@
                                             </div>
                                           </a>
                                         </div>
-                                        
+
                                         <div class="col-sm-25 ml-4 mr-0">
                                           <a href="{{ url('accounting/cash-point-employee-ledger') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
@@ -1270,7 +1270,7 @@
                                             </div>
                                           </a>
                                         </div>
-                                        
+
                                         <div class="col-sm-25 ml-4 mr-0">
                                           <a href="{{ url('accounting/supplier-aging-report') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
@@ -1327,13 +1327,12 @@
                        </div>
                       </div>
                     @endif
-
-                    @if($user->canany(['Sewing WIP Report','Cutting Production Report', 'Fabric Dashboard','Daily Production List', 'Wash Production Report', 'Finishing Production Report','Production Management Report','Import & Export Weight Report','Export Challan & Invoice Tracking Report']))
+                    @if($user->canany(['Cut Plan', 'Laysheet', 'Fabric Dashboard','Cutting Reconciliation Report']))
                       <div class="col-lg-12">
                        <div class="iq-card m-0">
                           <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
                              <div class="iq-header-title">
-                                <h4 class="card-title text-primary border-left-heading">Production Shortcut Link </h4>
+                                <h4 class="card-title text-primary border-left-heading">Cutting Shortcut Link </h4>
                              </div>
                           </div>
                           <div class="iq-card-body p-0">
@@ -1341,15 +1340,29 @@
                               <section id="features">
                                 <div class="container-fluid p-0 text-center">
                                     <div class="row">
-                                        @if($user->can('Production Management Report'))
+                                        @if($user->can('Cut Plan'))
                                         <div class="col-sm-25 ml-4 mr-0">
-                                          <a href="{{ url('production/management-reports/builder') }}">
+                                          <a href="{{ url('production/cut-plan') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                              <div class="feature-i-small iq-bg-primary d-block mauto">
-                                                <i class="las la-file-invoice"></i>
+                                              <div class="feature-i-small iq-bg-success d-block mauto">
+                                                <i class="lab la-cuttlefish"></i>
                                               </div>
                                               <div class="feature-icon-small">
-                                                  <h5>Production Management Report</h5>
+                                                  <h5>Cut Plan</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        @endif
+                                        @if($user->can('Laysheet'))
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('production/laysheet') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-info d-block mauto">
+                                                <i class="las la-file"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Laysheet</h5>
                                               </div>
                                             </div>
                                           </a>
@@ -1383,6 +1396,57 @@
                                             </a>
                                           </div>
                                           @endif
+                                    </div>
+                                  </div>
+                              </section>
+                            </div>
+                          </div>
+                       </div>
+                      </div>
+                    @endif
+
+                    @if($user->canany(['Sewing WIP Report','Cutting Production Report','Daily Production List', 'Wash Production Report', 'Finishing Production Report','Production Management Report','Import & Export Weight Report','Export Challan & Invoice Tracking Report']))
+                      <div class="col-lg-12">
+                       <div class="iq-card m-0">
+                          <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
+                             <div class="iq-header-title">
+                                <h4 class="card-title text-primary border-left-heading">Production Shortcut Link </h4>
+                             </div>
+                          </div>
+                          <div class="iq-card-body p-0">
+                            <div class="hr-section">
+                              <section id="features">
+                                <div class="container-fluid p-0 text-center">
+                                    <div class="row">
+                                        @if($user->can('Production Management Report'))
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('production/management-reports/builder') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-primary d-block mauto">
+                                                <i class="las la-file-invoice"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Production Management Report</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        @endif
+                                        @if($user->can('Daily Production Report'))
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('production-tracking/hourly-production-status-real-time') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-success d-block mauto">
+                                                <i class="las la-calendar-day"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Real Time Production</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        @endif
+
                                           @if($user->can('Po Size Breakdown Reconciliation Report'))
                                           <div class="col-sm-25  ml-4 mr-0">
                                             <a href="{{ url('/po-size-breakdown-reconciliation-report') }}">
@@ -1411,6 +1475,7 @@
                                             </a>
                                           </div>
                                           @endif
+
                                           @if($user->can('Export Challan & Invoice Tracking Report'))
                                           <div class="col-sm-25  ml-4 mr-0">
                                             <a href="{{ url('/export-challan-invoice-tracking-report') }}">

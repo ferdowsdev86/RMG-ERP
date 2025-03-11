@@ -77,10 +77,10 @@
                                                     value: 4,
                                                     label: [8,17].includes(parseInt($parent.attributes.user_unit_id)) ? 'Rewash Plant' : 'Rewash Factory',
                                                 },
-                                                // {
-                                                //     value: 5,
-                                                //     label: 'Wash Factory (Outside Sewing)',
-                                                // }
+                                                {
+                                                    value: 5,
+                                                    label: 'GSL production',
+                                                }
                                             ]" label="label" :reduce="(label) => label.value"
                                             placeholder="Select Challan Type..."></v-select>
                                         <label for="challan_type">Challan Type</label>
@@ -879,7 +879,13 @@ export default {
                     .catch(err => console.error(err))
 
                 const d = new Date();
-                this.inputField.challan_date = moment(d).format('YYYY-MM-DD');
+                if(parseInt(this.inputField.challan_type) === 0)
+                {
+                    const currentTime = moment().tz('Asia/Dhaka');
+                    this.inputField.challan_date = currentTime.format('HH:mm:ss') <= '07:59:59' ? currentTime.subtract(1, 'day').format('YYYY-MM-DD') : currentTime.format('YYYY-MM-DD');
+                }else{
+                    this.inputField.challan_date = moment().tz('Asia/Dhaka').format('YYYY-MM-DD');
+                }
                 this.inputField.challan_date_time = new Date().toLocaleString();
 
                 axios.get(`/production/challan/getTransport/${this.inputField.unit}/${this.inputField.challan_date}`)

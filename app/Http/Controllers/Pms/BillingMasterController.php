@@ -855,6 +855,11 @@ class BillingMasterController extends BaseController
                         ]
                     );
 
+                    $payable_account_id = (isset($bill->supplier->payable_account_id) && $bill->supplier->payable_account_id > 0 ? $bill->supplier->payable_account_id : accountDefaultSettings()['supplier_payable_account']);                    
+                    if($po['project_id'] > 0){
+                        $payable_account_id = (isset($bill->supplier->payable_account_id_project) && $bill->supplier->payable_account_id_project > 0 ? $bill->supplier->payable_account_id_project : accountDefaultSettings()['tpp_acc_id']);
+                    }
+
                     $json_data = (object)[
                         'source_point' => 'SUPPLIER BILL',
                         'show_json_data' => 1,
@@ -884,9 +889,14 @@ class BillingMasterController extends BaseController
                         ];
                     }else{
                         $products = $bill->purchase_order->relPurchaseOrderItems;
-                        if(collect($products)->whereNull('service_account_id')->count() > 0)
+                        $products = collect($products);
+                        $null_acc = $products->whereNull('service_account_id');
+                        $zero_acc = $products->where('service_account_id', 0);
+                        $t_err = count($null_acc) + count($zero_acc);
+                        if($t_err > 0)
                         {
                             DB::rollback();
+                            $data['status'] = 'error';
                             $data['message'] = 'Some products ledger account head is missing!';
                             return response()->json($data);
                         }else{
@@ -903,9 +913,10 @@ class BillingMasterController extends BaseController
                             }
                         }
                     }
+
                     $entry_data[] = [
                         'cost_centre_id' => $po->cost_centre_id,
-                        'chart_of_account_id' => (isset($bill->supplier->payable_account_id) && $bill->supplier->payable_account_id > 0 ? $bill->supplier->payable_account_id : accountDefaultSettings()['supplier_payable_account']),
+                        'chart_of_account_id' => $payable_account_id,
                         'debit' => 0,
                         'credit' => $bill->bill_amount,
                         'narration' => 'Bill Approval :: Supplier Payable Credit',
@@ -925,7 +936,7 @@ class BillingMasterController extends BaseController
                     }else{
                         DB::rollBack();
                         $data['status'] = 'error';
-                        $data['message'] = 'Failed to create journal';
+                        $data['message'] = $entry['message'];
                         return response()->json($data);
                     }
                 }

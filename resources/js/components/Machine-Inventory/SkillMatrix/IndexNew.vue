@@ -9,14 +9,14 @@
                                 <li data-v-2edc8225="" role="presentation" class="nav-item">
                                     <button data-v-2edc8225="" id="pills-package-tab"
                                         data-toggle="pill" data-target="#pills-package" type="button" role="tab" aria-controls="pills-pi"
-                                        aria-selected="true" @click="activeTab = 'skll-matrix'" class="nav-link active">
+                                        aria-selected="true" @click="activeTabChenge('skll-matrix')" class="nav-link active">
                                         <i data-v-2edc8225="" class="fa fa-braille"></i>
                                         skill-matrix
                                     </button>
                                 </li>
                                 <li data-v-2edc8225="" role="presentation" class="nav-item">
                                     <button data-v-2edc8225="" id="pills-package-tab"
-                                        data-toggle="pill" data-target="#pills-head_cut" @click="activeTab = 'operation-skll-matrix'" type="button" role="tab" aria-controls="pills-pi"
+                                        data-toggle="pill" data-target="#pills-head_cut" @click="activeTabChenge('operation-skll-matrix')" type="button" role="tab" aria-controls="pills-pi"
                                         aria-selected="true" class="nav-link">
                                         <i data-v-2edc8225="" class="las la-users"></i> Operation Wise Manpower
                                     </button>
@@ -227,6 +227,20 @@
                                 <div id="printarea">
                                     <table data-v-4b997e69="" id="app-table" class="table table-striped table-bordered table-sm datatable-custom-grid">
                                         <thead data-v-4b997e69="">
+                                            <tr style="background: #089bab24;">
+                                                <th colspan="2" class="text-center table-title pr-4" >
+                                                    Total
+                                                </th>
+                                                <th  class="text-center table-title pr-4" >
+                                                    {{ totalEmployees(operationDataGet) }}
+                                                </th>
+                                                <th  class="text-center table-title pr-4" >
+                                                    {{ totalPresents(operationDataGet) }}
+                                                </th>
+                                                <th class="text-center table-title pr-4" >
+                                                    {{ totalAbsents(operationDataGet) }}
+                                                </th>
+                                            </tr>
                                             <tr data-v-4b997e69="">
                                                 <th data-v-4b997e69="" class="text-center table-title pr-4" style="width: 40px;">
                                                     SL
@@ -1342,6 +1356,7 @@ data() {
 },
 
 mounted() {
+
     // console.log('hi');
         // console.log(this.approvedlist);
 
@@ -1388,6 +1403,33 @@ methods: {
         getData() {
             this.$refs.inside.filter('', this.query);
         },
+        activeTabChenge(row){
+            if(row === 'skll-matrix' ){
+                this.activeTab = row;
+            }else{
+                this.query.unit_id =this.attributes.auth_user_unit;
+                this.activeTab = row;
+                this.getDataOperation();
+            }
+
+        },
+
+        totalEmployees: function (data) {
+            return data.reduce((i, val) => {
+                return i + parseInt(val.number_of_employees);
+            }, 0);
+        },
+        totalPresents: function (data) {
+            return data.reduce((i, val) => {
+                return i + parseInt(val.number_of_presents);
+            }, 0);
+        },
+        totalAbsents: function (data) {
+            return data.reduce((i, val) => {
+                return i + parseInt(val.number_of_absents);
+            }, 0);
+        },
+
         getDataOperation(){
 
             console.log(this.query);

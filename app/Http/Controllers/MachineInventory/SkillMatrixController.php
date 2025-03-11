@@ -12,6 +12,7 @@ use App\Http\Resources\MachineInventory\SkillMatrixResource;
 use App\Models\Hr\ProcessGrade;
 use Rap2hpoutre\FastExcel\FastExcel;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\Hr\Line;
 
 
 class SkillMatrixController extends Controller
@@ -88,8 +89,16 @@ class SkillMatrixController extends Controller
 
     public function indexList(Request $request)
     {
+
         $section = collect(section_by_id())->pluck('hr_section_name', 'hr_section_id');
         $subSection = collect(subSection_by_id())->pluck('hr_subsec_name', 'hr_subsec_id');
+        $lines = Line::select('hr_line_id', 'hr_line_name as name')
+        ->where('opr_id', 2)
+        ->whereIn('hr_line_unit_id', auth()->user()->unit_permissions())
+        ->orderBy('hr_line_id', 'asc')
+        ->get()
+        ->keyBy('hr_line_id') // keyBy should be used before toArray()
+        ->toArray();
 
         $query = DB::table('mbm_ie.skill_matrix_master as sm')
             ->select(
@@ -132,10 +141,8 @@ class SkillMatrixController extends Controller
             ->when($request->filled('filter'), function ($q) use ($request, $section) {
                 $filter = json_decode($request->filter, true);
                 if ($filter) {
-                    // dd($filter);
                     foreach ($filter as $name => $value) {
                         $value = trim($value);
-                        // dd($value);
                         // 16081
                         if (!empty($value)) {
                             switch ($name) {
@@ -275,8 +282,14 @@ class SkillMatrixController extends Controller
                                     }
                                     break;
                                 default:
+                                   if($name == 'date'){
+                                    break;
+                                   }else{
                                     $q->where($name, 'like', "%{$value}%");
                                     break;
+                                   }
+                                   break;
+
                             }
                         }
                     }
@@ -294,7 +307,6 @@ class SkillMatrixController extends Controller
                 $q->orderBy('sm.id', 'desc');
             });
 
-
         if ($request->filled('per_page') && $request->per_page === 'All') {
             $results = $query->get(); // Get all results when 'All' is specified
         } else {
@@ -305,17 +317,19 @@ class SkillMatrixController extends Controller
         $getEmployeeIds = collect($results->items())->pluck('employee_id')->filter()->values()->toArray();
         $getEmpWorkerIds = collect($results->items())->pluck('temp_id')->filter()->values()->toArray();
         $employeeQuery = DB::table('hr_as_basic_info')
-            ->select('associate_id', 'worker_id', 'as_section_id', 'as_subsection_id', 'as_floor_id')
+            ->select('associate_id', 'worker_id', 'as_section_id', 'as_subsection_id','as_line_id', 'as_floor_id')
             ->whereIn('associate_id', $getEmployeeIds);
         if (count($getEmpWorkerIds) > 0) {
             $employeeQuery->orWhereIn('worker_id', $getEmpWorkerIds);
         }
+
         $getEmployee = $employeeQuery->get();
         $employeeData = collect($getEmployee)->keyBy('associate_id');
         $employeeWorkerData = collect($getEmployee)->keyBy('worker_id');
         $floorList = DB::table('hr_floor')
             ->pluck('hr_floor_name', 'hr_floor_id');
         // requirement worker
+
         if (count($getEmpWorkerIds) > 0) {
             $reqWorker = DB::table('hr_worker_recruitment')
                 ->select('worker_id', 'worker_section_id', 'worker_subsection_id')
@@ -326,7 +340,7 @@ class SkillMatrixController extends Controller
             $reqWorker = [];
         }
         // hr_floor
-        $results->getCollection()->transform(function ($q) use ($employeeData, $employeeWorkerData, $reqWorker, $section, $subSection, $floorList) {
+        $results->getCollection()->transform(function ($q) use ($employeeData, $employeeWorkerData, $reqWorker, $section, $subSection, $floorList, $lines) {
             $emp = (object)[];
             if (isset($employeeData[$q->employee_id])) {
                 $emp = $employeeData[$q->employee_id];
@@ -335,23 +349,29 @@ class SkillMatrixController extends Controller
             } elseif (isset($reqWorker[$q->temp_id])) {
                 $emp = $reqWorker[$q->temp_id];
             }
+            // dd($employeeData);
             if ($emp != null) {
                 $q->employee_id = $emp->associate_id ?? $emp->worker_id ?? 'N/A';
                 $q->section_id = $emp->as_section_id ?? $emp->worker_section_id ?? 'N/A';
                 $q->sub_section_id = $emp->as_subsection_id ?? $emp->worker_subsection_id ?? 'N/A';
                 $q->hr_floor_id = $emp->as_floor_id ?? $emp->as_floor_id ?? 'N/A';
+                $q->lineNo = $emp->as_line_id ?? $emp->as_line_id ?? null;
+
             } else {
                 $q->section_id = null;
                 $q->sub_section_id = null;
                 $q->hr_floor_id = null;
+                $q->lineNo = null;
             }
+
             $q->section = $section[$q->section_id] ?? null;
             $q->sub_section = $subSection[$q->sub_section_id] ?? null;
             $floor = $floorList[$q->hr_floor_id] ?? null;
+            $q->lineNos = $lines[$q->lineNo]['name'] ?? null;
             if (!empty($floor)) {
-                $q->line_no = $q->hr_floor_id . '(' .  $floor . ')';
+                $q->line_no = $q->lineNos . '(' .  $floor . ')';
             } else {
-                $q->line_no = $q->hr_floor_id;
+                $q->line_no = $q->lineNos;
             }
 
             return $q;
@@ -379,6 +399,17 @@ class SkillMatrixController extends Controller
             ->orderBy('op.operation_name', 'ASC')
             ->get();
 
+        $lines = Line::select('hr_line_id', 'hr_line_name as name')
+        ->where('opr_id', 2)
+        ->when($unit_id, function ($q) use ($unit_id) {
+            return $q->where('hr_line_unit_id', $unit_id);
+        })
+        ->orderBy('hr_line_id', 'asc')
+        ->get()
+        ->keyBy('hr_line_id') // keyBy should be used before toArray()
+        ->toArray();
+
+        // dd($lines);
 
         $matrixData = DB::table('mbm_ie.skill_matrix_master as sm')
             ->leftJoin('mbm_ie.skill_matrix_details as smd', 'smd.master_id', '=', 'sm.id')
@@ -415,7 +446,7 @@ class SkillMatrixController extends Controller
             ->pluck('hr_floor_name', 'hr_floor_id');
 
         $employeeQuery = DB::table('hr_as_basic_info')
-            ->select('associate_id', 'as_id', 'worker_id', 'as_section_id', 'as_subsection_id', 'as_floor_id')
+            ->select('associate_id', 'as_id', 'worker_id', 'as_section_id', 'as_subsection_id','as_line_id', 'as_floor_id')
             ->where('as_status',1)
             ->whereIn('associate_id', $getEmployeeIds)
             ->when($unit_id, function ($q) use ($unit_id) { // Use `$unit_id` inside closure
@@ -486,8 +517,8 @@ class SkillMatrixController extends Controller
 
 
 
-        collect($matrixData)->map(function ($q) use ($employeeQuery, $hr_absent, $attendData, $floorList, $holiday) {
-            collect($q)->map(function ($a) use ($employeeQuery, $hr_absent, $attendData, $floorList, $holiday) {
+        collect($matrixData)->map(function ($q) use ($employeeQuery, $hr_absent, $attendData, $floorList, $holiday, $lines) {
+            collect($q)->map(function ($a) use ($employeeQuery, $hr_absent, $attendData, $floorList, $holiday, $lines) {
                 $emplyInfo = isset($employeeQuery[$a->employee_id]) ? $employeeQuery[$a->employee_id] : [];
                 $a->absent_text = isset($hr_absent[$a->employee_id]) ? 'A' : '';
                 $a->absent = isset($hr_absent[$a->employee_id]) ? 1 : 0;
@@ -498,10 +529,12 @@ class SkillMatrixController extends Controller
                     $a->present_text = isset($attendData[$emplyInfo->as_id]) ? 'P' : '';
                     $a->attendance = isset($attendData[$emplyInfo->as_id]) ? 'P' : 'A';
                     $floor = $floorList[$emplyInfo->as_floor_id] ?? null;
+                    $a->lineNo = $lines[$emplyInfo->as_line_id]['name'] ?? null;
                 }else{
                     $a->present = 2;
                     $a->present_text = '';
                     $a->attendance = 1;
+                    $a->lineNo = '';
                 }
                 if( $a->present == 0){
                     $a->absent = 1;
@@ -512,7 +545,7 @@ class SkillMatrixController extends Controller
                 $a->machine = $a->noom;
 
                 if (!empty($floor)) {
-                    $a->line = $emplyInfo->as_floor_id . '(' .  $floor . ')';
+                    $a->line = $a->lineNo . '(' .  $floor . ')';
                 } else {
                     $a->line = '';
                 }

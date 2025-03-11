@@ -332,7 +332,7 @@ class FabricUsageDashboardController extends Controller
         $generated_at   = date('d F, Y h:i: A');
         $generated_by   = auth()->user()->name;
 
-        $order_colors = collect($order_colors)->where('order_id',15912)->where('clr_id',4918)->map(function($q) use ($order_color_issue,$cutting_laysheets,
+        $order_colors = collect($order_colors)->map(function($q) use ($order_color_issue,$cutting_laysheets,
         $laysheet_rolls,$laysheet_roll_end_bits,$laysheet_extra_unused_end_bits,$group_po_data){
             $laysheetIds = $cutting_laysheets[$q->order_color] ?? [];
             $rolls = count($laysheetIds) > 0 ? $laysheet_rolls->whereIn('laysheet_id',$laysheetIds) : collect([]);
@@ -371,6 +371,7 @@ class FabricUsageDashboardController extends Controller
 
         $summary = (Object)[];
         $closed_orders = collect($order_colors)->whereNotNull('close_date');
+
         $summary->total_style = $order_colors->pluck('stl_id')->unique()->filter()->count();
         $summary->total_order = $order_colors->pluck('order_id')->unique()->filter()->count();
         $summary->closed_order = $closed_orders->count();

@@ -2999,6 +2999,11 @@ class BillTrackingService
                         $journal_vat_tax_entries[] = $vat_tax_journal['entry'];
                         $entry_ids[] = $vat_tax_journal['entry']->id;
 
+                        $journal_ids[] = [
+                            'entry_id' => $vat_tax_journal['entry']->id,
+                            'code' => $vat_tax_journal['entry']->code
+                        ];
+
                         $supplier_explode = explode('_',$request->supplier_id);
                         $supplier_ledger = (object)[
                             'supplier_id' => $supplier_explode[0],

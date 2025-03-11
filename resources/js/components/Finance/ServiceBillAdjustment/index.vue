@@ -570,7 +570,7 @@
                                                 <label :for="'payment_method'">Payment Method</label>
                                             </div> -->
                                         </div>
-                                        <div class="col-12 pb-0" v-if="selected_bill_type == 47 || selected_bill_type == 118">
+                                        <div class="col-12 pb-0" v-if="selected_bill_type == 47 || selected_bill_type == 118 || selected_bill_type == 137">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <div class="form-group has-float-label">
                                                     <div class="form-group has-float-label has-required select-search-group">

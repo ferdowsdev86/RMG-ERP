@@ -11,10 +11,12 @@
 @endif
 
 <div class="iq-search-bar">
+	@if(auth()->user()->can('Employee List'))
     <form action="{{ url('/search') }}" method="get" class="searchbox" id="form-seach">
-       <input type="text" name="search" placeholder="Search Employee..." class="text search-input typeahead seach-employee" placeholder="Type here to search..." value="{{ $value }}" id="nav-search-input1" autocomplete="off" required data-type="employee">
+       <input type="text" name="search" placeholder="Search Employee..." class="text search-input typeahead seach-employee" value="{{ $value }}" id="nav-search-input1" autocomplete="off" required data-type="employee">
        <a class="search-link" href="#"><i class="las la-user-circle"></i></a>
     </form>
+   @endif
     <div id="search-suggestion" style="position: relative">
     	
     </div>

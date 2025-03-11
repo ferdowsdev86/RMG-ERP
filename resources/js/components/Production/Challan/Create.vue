@@ -79,7 +79,7 @@
                                                 },
                                                 {
                                                     value: 5,
-                                                    label: 'Wash Factory (Outside Sewing)',
+                                                    label: 'GSL production',
                                                 }
                                             ]" label="label" :reduce="(label) => label.value"
                                             placeholder="Select Challan Type..."></v-select>

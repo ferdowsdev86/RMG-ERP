@@ -82,7 +82,6 @@ class ChallanController extends Controller
             ->leftJoin('mr_buyer as b','pcm.mr_buyer_b_id','b.b_id')
             ->leftJoin('users as user','pcm.dispatch_by','user.id')
             ->select('pcm.*','u.hr_unit_short_name as hr_unit_short_name','b.b_name as b_name','ssm.shipping_mode_name as shipping_mode_name','user.name as dispatch_by')
-            ->where('pcm.challan_type', '<>',5)
             ->when(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Commercial Admin') && !auth()->user()->canany(['Export Challan']),function($q) use ($includeUsers){
                 $q->whereIn('pcm.created_by',$includeUsers);
             })
@@ -144,7 +143,7 @@ class ChallanController extends Controller
             } elseif ($q->challan_type == "5") {
                 $q->total_shift_qty = $pr_challan_child_general[$q->id]->total_shift_qty ?? null;
                 $q->total_carton_qty = 0;
-                $q->challan_type_name = 'Wash (Outside Sewing)';
+                $q->challan_type_name = 'GSL production';
             }
             return $q;
         });

@@ -393,7 +393,7 @@ export default {
     name: "Report",
     data() {
         return {
-            challanTypes:['Export','General','Wash','','Rewash','Wash (Outside Sewing)'],
+            challanTypes:['Export','General','Wash','','Rewash','GSL production'],
             base_url: window.location.origin,
         };
     },

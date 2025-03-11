@@ -530,7 +530,7 @@
                                                                                 <span class="font-bold mb-0 text-muted"  style="font-size: 10px;">{{ order.clr_name }}, {{ order.clr_qty }} Pcs</span>
                                                                             </div>
                                                                             <div class="col-auto" style=" white-space: nowrap !important;">
-                                                                                <div class="icon icon-shape text-lg text-danger rounded-circle font-weight-bold"  style="font-size: 15px;">
+                                                                                <div class="icon icon-shape text-lg text-success rounded-circle font-weight-bold"  style="font-size: 15px;">
                                                                                     {{ order.achieve_consumption }}
                                                                                 </div>
                                                                             </div>

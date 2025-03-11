@@ -1058,7 +1058,7 @@ class BillTrackingService
                                         $cheque_type = 'cash';
                                     }
 
-                                    $get_supplier_name = "";
+                                    $get_supplier_name = $supplier_type = "";
                                     if($get_employee_id){
                                         $emp_info = Employee::find($get_employee_id['id']);
                                         $get_supplier_name = $emp_info->as_name;

@@ -46,6 +46,7 @@ class DefaultSettingsController extends Controller
         'clearing_expense_acc_id' => 'Clearing Expense Account',
         'cwip_plan_and_machinery_acc_id' => 'CWIP-Plant and Machinery Account',
         'tpp_acc_id' => 'Trade Payable Project',
+        'supplier_advance_account_project' => 'Supplier Advance Account Project',
     ];
     public function index()
     {

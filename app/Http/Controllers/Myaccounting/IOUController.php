@@ -391,62 +391,63 @@ class IOUController extends BaseController
                         ]);
                     }
 
-                    $journal_ids[] = [
-                        "entry_id" => $journal['entry']->id,
-                        "code" => $journal['entry']->code
-                    ];
-
-                    $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
-                    ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
-                    ->leftJoin('pms.cheque_registers as cr','cbp.id','cr.cheque_book_page_id')
-                    ->where('cb.bank_account_id', $request->bank_id)
-                    ->where('cbp.is_damaged','<>',1)
-                    ->whereNull('cr.id')
-                    ->select('cbp.*')
-                    ->orderBy('cbp.id','asc')
-                    ->first();
-
-                    if($cheque_book_page){
-                        $cheque_type = $request->cheque_type;
-                        $beneficiary = User::find($iou->employee_id);                        
-                        $cq_data = [
-                            'bank_account_id' => $request->bank_id,
-                            'entry_id' => $journal['entry']->id,
-                            'supplier_ledger_id' => NULL,
-                            'cheque_number' => $cheque_book_page->page_number,
-                            'cheque_date' => date('Y-m-d', strtotime($iou->approved_date)),
-                            'source' => 'bank-payment',
-                            'type' => $request->cheque_type,
-                            'debit_credit' => 'C',
-                            'amount' => $request->payable_amount,
-                            'narration' => $narrationTitle." :: $iou->iou_code paid",
-                            'cheque_book_page_id' => $cheque_book_page->id,
-                            'subject_type' => 'App\User',
-                            'subject_id' => $iou->employee_id,
-                            'beneficiary' => $cheque_type == 'cash' ? 'CASH' : ($beneficiary ? $beneficiary->name : NULL),
-                            'tax' => 0,
-                            'vat' => 0,
-                            'json_journal' => json_encode($journal_ids)
+                    if($request->payment_type == 'cheque'){
+                        $journal_ids[] = [
+                            "entry_id" => $journal['entry']->id,
+                            "code" => $journal['entry']->code
                         ];
+                        $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
+                        ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+                        ->leftJoin('pms.cheque_registers as cr','cbp.id','cr.cheque_book_page_id')
+                        ->where('cb.bank_account_id', $request->bank_id)
+                        ->where('cbp.is_damaged','<>',1)
+                        ->whereNull('cr.id')
+                        ->select('cbp.*')
+                        ->orderBy('cbp.id','asc')
+                        ->first();
 
-                        $register = ChequeRegister::create($cq_data);
-
-                        if($register){
-                            ChequeBookPage::find($cheque_book_page->id)->update([
+                        if($cheque_book_page){
+                            $cheque_type = $request->cheque_type;
+                            $beneficiary = User::find($iou->employee_id);                        
+                            $cq_data = [
+                                'bank_account_id' => $request->bank_id,
                                 'entry_id' => $journal['entry']->id,
+                                'supplier_ledger_id' => NULL,
+                                'cheque_number' => $cheque_book_page->page_number,
+                                'cheque_date' => date('Y-m-d', strtotime($iou->approved_date)),
+                                'source' => 'bank-payment',
+                                'type' => $request->cheque_type,
+                                'debit_credit' => 'C',
+                                'amount' => $request->payable_amount,
+                                'narration' => $narrationTitle." :: $iou->iou_code paid",
+                                'cheque_book_page_id' => $cheque_book_page->id,
+                                'subject_type' => 'App\User',
+                                'subject_id' => $iou->employee_id,
+                                'beneficiary' => $cheque_type == 'cash' ? 'CASH' : ($beneficiary ? $beneficiary->name : NULL),
+                                'tax' => 0,
+                                'vat' => 0,
                                 'json_journal' => json_encode($journal_ids)
-                            ]);
+                            ];
+
+                            $register = ChequeRegister::create($cq_data);
+
+                            if($register){
+                                ChequeBookPage::find($cheque_book_page->id)->update([
+                                    'entry_id' => $journal['entry']->id,
+                                    'json_journal' => json_encode($journal_ids)
+                                ]);
+                            }else{
+                                DB::rollback();
+                                $data['status'] = 'error';
+                                $data['message'] = 'Cheque book register failed';
+                                return $data;
+                            }
                         }else{
                             DB::rollback();
                             $data['status'] = 'error';
-                            $data['message'] = 'Cheque book register failed';
+                            $data['message'] = 'No cheque book page available';
                             return $data;
                         }
-                    }else{
-                        DB::rollback();
-                        $data['status'] = 'error';
-                        $data['message'] = 'No cheque book page available';
-                        return $data;
                     }
 
                     $data['status'] = 'success';

@@ -69,6 +69,7 @@
                                                 <tr class="sticky-head2 bg-white">
                                                     <td style="text-align: center;" colspan="13"><b>Grand Total
                                                         ({{ laysheet_data.laysheet.flatMap(l => l.rolls).reduce((total,{used_qty}) => parseFloat(total)+parseFloat(used_qty||0),0) +
+                                                        laysheet_data.laysheet.flatMap(l => l.rolls).reduce((total,{replaced_qty}) => parseFloat(total)+parseFloat(replaced_qty||0),0) +
                                                         Object.values(laysheet_data.rolls).reduce((total,{roll_final_end_bit}) => parseFloat(total)+parseFloat(roll_final_end_bit||0),0) }}
                                                         Yds)</b>
                                                     </td>
@@ -92,7 +93,7 @@
                                                         <b>{{ laysheet_data.laysheet.flatMap(l => l.rolls).reduce((total,{replaced_qty}) => parseFloat(total)+parseFloat(replaced_qty||0),0) }}</b>
                                                     </td>
                                                     <td style="text-align: center;" class="table-success">
-                                                        <b>{{ Object.values(laysheet_data.rolls).reduce((total,{roll_final_end_bit}) => parseFloat(total)+parseFloat(roll_final_end_bit||0),0) }}</b>
+                                                        <b>{{ Object.values(laysheet_data.rolls).reduce((total,{roll_final_end_bit}) => parseFloat(total)+(parseFloat(roll_final_end_bit||0)+parseFloat(extra_roll_final_end_bit||0)),0) }}</b>
                                                     </td>
                                                 </tr>
                                                 <template v-for="(laysheet,i) in laysheet_data.laysheet">

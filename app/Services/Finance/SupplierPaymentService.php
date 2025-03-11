@@ -19,6 +19,8 @@ use App\Models\Commercial\Setup\ShippingCompany;
 use App\Models\Merch\SubContractSupplier;
 use App\Models\PmsModels\OfficeFactoryRentSupplier;
 use App\Models\Hr\Unit;
+use App\Models\Merch\PurchaseOrder;
+
 class SupplierPaymentService
 {
     public function index()
@@ -289,7 +291,10 @@ class SupplierPaymentService
         if(in_array($request->payment_type, ['Cheque', 'Cash & Cheque'])){
             $request['bank_account_id'] = $request->bank_account_id['id'];
         }
-        //dd($request->all());
+        
+        $po_ids = collect($request->bills)->pluck('po_id')->unique();
+        $cq_project = DB::table('pms.purchase_orders')->whereIn('id', $po_ids)->where('project_id', '>', 0)->get();
+
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
@@ -504,6 +509,11 @@ class SupplierPaymentService
                 if($bill_type == 'PO Bill' || $bill_type == 'Oracle Reference')
                 {
                     $debit_account = (isset($supplier->payable_account_id) && $supplier->payable_account_id > 0 ? $supplier->payable_account_id : $accountDefaultSettings['supplier_payable_account']);
+
+                    if($cq_project->count() > 0){
+                        $debit_account = (isset($supplier->payable_account_id_project) && $supplier->payable_account_id_project > 0 ? $supplier->payable_account_id_project : $accountDefaultSettings()['tpp_acc_id']);
+                    }
+
                     $items[] = [
                         'cost_centre_id' => $cost_center_id,
                         'chart_of_account_id' => $debit_account,

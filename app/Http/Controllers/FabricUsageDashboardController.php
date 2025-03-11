@@ -371,6 +371,7 @@ class FabricUsageDashboardController extends Controller
 
         $summary = (Object)[];
         $closed_orders = collect($order_colors)->whereNotNull('close_date');
+
         $summary->total_style = $order_colors->pluck('stl_id')->unique()->filter()->count();
         $summary->total_order = $order_colors->pluck('order_id')->unique()->filter()->count();
         $summary->closed_order = $closed_orders->count();

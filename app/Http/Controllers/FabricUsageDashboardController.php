@@ -232,7 +232,7 @@ class FabricUsageDashboardController extends Controller
                          FROM mbm_production.bundle_cut_master bcm2
                          WHERE bcm2.cpm_id = bcm1.cpm_id)) as bcm"),
             'cpps.cpm_id', '=', 'bcm.cpm_id')
-        ->selectRaw("o.order_id,o.order_code,o.order_qty,cpm.unit_id,s.stl_id,CONCAT_WS(' ',s.stl_no,ms.se_name) as stl_no,cpps.cpm_id,cc.created_at as close_date,
+        ->selectRaw("o.order_id,o.order_code,o.order_qty,cpm.unit_id,s.stl_id,CONCAT_WS(' ',s.stl_no,ms.se_name) as stl_no,cpps.cpm_id,DATE_FORMAT(cc.created_at,'%Y-%m-%d') as close_date,
             cpm.clr_qty,cpm.total_plan_cut_qty,c.clr_id,CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name,' (',c.clr_addt_name,')') ELSE c.clr_name END as clr_name,
             CONCAT_WS('_',o.order_id,c.clr_id) as order_color,
             CONCAT_WS('_',o.order_id,c.clr_id,cpm.id) as gkey,
@@ -370,7 +370,7 @@ class FabricUsageDashboardController extends Controller
         });
 
         $summary = (Object)[];
-        $closed_orders = collect($order_colors)->whereNotNull('close_date');
+        $closed_orders = collect($order_colors)->whereNotNull('close_date')->whereBetween('close_date',[$from_date,$to_date]);
 
         $summary->total_style = $order_colors->pluck('stl_id')->unique()->filter()->count();
         $summary->total_order = $order_colors->pluck('order_id')->unique()->filter()->count();

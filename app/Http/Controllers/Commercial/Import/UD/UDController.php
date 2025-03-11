@@ -1338,8 +1338,6 @@ class UDController extends Controller
         $fields = json_decode($request->fields, true);
         $data = json_decode($request->data, true);
 
-        // dd($fields, $data);
-
         // Create Word document
         $phpWord = new PhpWord();
         $section = $phpWord->addSection();
@@ -1493,9 +1491,9 @@ class UDController extends Controller
 
             // First line with File No., Unit Name, and Bank Code
             $section->addText(
-                $data['sales_contracts'][0]['file_no'] . '/' . 
-                $data['sales_contracts'][0]['unit'] . '/' . 
-                $data['sales_contracts'][0]['short_code']. '/' .
+                htmlspecialchars($data['sales_contracts'][0]['file_no']) . '/' . 
+                htmlspecialchars($data['sales_contracts'][0]['unit']) . '/' . 
+                htmlspecialchars($data['sales_contracts'][0]['short_code']) . '/' .
                 $lastTwoDigits,
                 ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
                 ['alignment' => Jc::LEFT]
@@ -1559,16 +1557,16 @@ class UDController extends Controller
             // Add "Subject:" without underline
             $textrun->addText('Subject: ', ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1]);
 
-            $textrun->addText("Amendment of UD No. " . $fields['custom_ud_no'] . " dated " . $fields['custom_ud_date'] . " against " . 
-            $data['sales_contracts_in_string'] . " Value " . $data['currency_symbol'] . " " . 
+            $textrun->addText("Amendment of UD No. " . htmlspecialchars($fields['custom_ud_no']) . " dated " . htmlspecialchars($fields['custom_ud_date']) . " against " . 
+            htmlspecialchars($data['sales_contracts_in_string']) . " Value " . htmlspecialchars($data['currency_symbol']) . " " . 
             number_format($data['total_sales_contract_value'], 2, '.', ',') . " of " . 
-            $data['sales_contracts'][0]['b_name'] . ", " . $data['sales_contracts'][0]['b_country'], ['size' => $fontSize, 'lineHeight' => 1, 'underline' => 'single']);
+            htmlspecialchars($data['sales_contracts'][0]['b_name']) . ", " . htmlspecialchars($data['sales_contracts'][0]['b_country']), ['size' => $fontSize, 'lineHeight' => 1, 'underline' => 'single']);
 
             $section->addTextBreak();
 
             // Back-to-Back Info
             $section->addText(
-                "Back-to-Back " . $data['btb_info_in_string'],
+                "Back-to-Back " . htmlspecialchars($data['btb_info_in_string']),
                 [],
                 ['alignment' => Jc::LEFT]
             );
@@ -1577,9 +1575,9 @@ class UDController extends Controller
 
             // Request Paragraph
             $section->addText(
-                "These L/C are against form " . $data['sales_contracts_in_string'] . 
-                " Value " . $data['currency_symbol'] . " " . number_format($data['total_sales_contract_value'], 2, '.', ',') . 
-                " of " . $data['sales_contracts'][0]['b_name'] . ", " . $data['sales_contracts'][0]['b_country'] . 
+                "These L/C are against form " . htmlspecialchars($data['sales_contracts_in_string']) . 
+                " Value " . htmlspecialchars($data['currency_symbol']) . " " . number_format($data['total_sales_contract_value'], 2, '.', ',') . 
+                " of " . htmlspecialchars($data['sales_contracts'][0]['b_name']) . ", " . htmlspecialchars($data['sales_contracts'][0]['b_country']) . 
                 ". We request you incorporate the aforesaid change in the subject UD.",
                 ['size' => $fontSize, 'lineHeight' => 1],
                 ['alignment' => Jc::LEFT]

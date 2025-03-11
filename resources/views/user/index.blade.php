@@ -1257,7 +1257,7 @@
                                             </div>
                                           </a>
                                         </div>
-                                        
+
                                         <div class="col-sm-25 ml-4 mr-0">
                                           <a href="{{ url('accounting/cash-point-employee-ledger') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
@@ -1270,7 +1270,7 @@
                                             </div>
                                           </a>
                                         </div>
-                                        
+
                                         <div class="col-sm-25 ml-4 mr-0">
                                           <a href="{{ url('accounting/supplier-aging-report') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
@@ -1327,7 +1327,7 @@
                        </div>
                       </div>
                     @endif
-                    @if($user->canany(['Cut Plan', 'Laysheet']))
+                    @if($user->canany(['Cut Plan', 'Laysheet', 'Fabric Dashboard','Cutting Reconciliation Report']))
                       <div class="col-lg-12">
                        <div class="iq-card m-0">
                           <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -1368,6 +1368,34 @@
                                           </a>
                                         </div>
                                         @endif
+                                        @if($user->can('Fabric Dashboard'))
+                                        <div class="col-sm-25  ml-4 mr-0">
+                                            <a href="{{ url('/fabric-usage-dashboard') }}">
+                                              <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                <div class="feature-i-small iq-bg-info d-block mauto">
+                                                  <i class="las la-file-invoice"></i>
+                                                </div>
+                                                  <div class="feature-icon-small">
+                                                      <h5>Fabric Dashboard</h5>
+                                                  </div>
+                                              </div>
+                                            </a>
+                                          </div>
+                                          @endif
+                                          @if($user->can('Cutting Reconciliation Report'))
+                                          <div class="col-sm-25  ml-4 mr-0">
+                                            <a href="{{ url('/cutting-reconciliation-report') }}">
+                                              <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
+                                                  <i class="las la-file-invoice"></i>
+                                                </div>
+                                                  <div class="feature-icon-small">
+                                                      <h5>Cutting Reconciliation Report</h5>
+                                                  </div>
+                                              </div>
+                                            </a>
+                                          </div>
+                                          @endif
                                     </div>
                                   </div>
                               </section>
@@ -1377,7 +1405,7 @@
                       </div>
                     @endif
 
-                    @if($user->canany(['Sewing WIP Report','Cutting Production Report', 'Fabric Dashboard','Daily Production List', 'Wash Production Report', 'Finishing Production Report','Production Management Report','Import & Export Weight Report','Export Challan & Invoice Tracking Report']))
+                    @if($user->canany(['Sewing WIP Report','Cutting Production Report','Daily Production List', 'Wash Production Report', 'Finishing Production Report','Production Management Report','Import & Export Weight Report','Export Challan & Invoice Tracking Report']))
                       <div class="col-lg-12">
                        <div class="iq-card m-0">
                           <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -1418,34 +1446,7 @@
                                           </a>
                                         </div>
                                         @endif
-                                        @if($user->can('Fabric Dashboard'))
-                                        <div class="col-sm-25  ml-4 mr-0">
-                                            <a href="{{ url('/fabric-usage-dashboard') }}">
-                                              <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                                <div class="feature-i-small iq-bg-info d-block mauto">
-                                                  <i class="las la-file-invoice"></i>
-                                                </div>
-                                                  <div class="feature-icon-small">
-                                                      <h5>Fabric Dashboard</h5>
-                                                  </div>
-                                              </div>
-                                            </a>
-                                          </div>
-                                          @endif
-                                          @if($user->can('Cutting Reconciliation Report'))
-                                          <div class="col-sm-25  ml-4 mr-0">
-                                            <a href="{{ url('/cutting-reconciliation-report') }}">
-                                              <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                                <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
-                                                  <i class="las la-file-invoice"></i>
-                                                </div>
-                                                  <div class="feature-icon-small">
-                                                      <h5>Cutting Reconciliation Report</h5>
-                                                  </div>
-                                              </div>
-                                            </a>
-                                          </div>
-                                          @endif
+
                                           @if($user->can('Po Size Breakdown Reconciliation Report'))
                                           <div class="col-sm-25  ml-4 mr-0">
                                             <a href="{{ url('/po-size-breakdown-reconciliation-report') }}">

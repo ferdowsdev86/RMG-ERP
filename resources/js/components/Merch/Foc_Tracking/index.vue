@@ -7,7 +7,7 @@
                 </a>
             </div>
             <div class="row">
-                <div class="col-sm-12 pi-list"> 
+                <div class="col-sm-12 pi-list">
                     <DataTable
                         :dataUrl="dataUrl"
                         :columns="columns"
@@ -16,7 +16,7 @@
                     />
                 </div>
             </div>
-          
+
         </div>
         <CreateModal v-if="createModal" @hideModal="createModal = false" />
         <EditModal v-if="editModal" :data="editData" @hideModal="editModal = false" />
@@ -196,7 +196,7 @@ export default {
                                 },
                             ],
                     },
-                
+
                 // {
                 //     title: "Action",
                 //     type: "action",
@@ -206,19 +206,19 @@ export default {
                 //     componentName: "action-button",
                 //     textAlign: 'center',
                 //     actions: [
-                //         { 
+                //         {
                 //             label: "Edit",
                 //             icon: "fa-edit",
                 //             url: row => `/merch/foc-tracking/${row.id}/edit`,
                 //             disabled: row => !this.bom_generate
                 //         },
-                        
-                        
+
+
                 //     ],
                 // },
 
             ],
-           
+
         };
     },
 
@@ -257,4 +257,8 @@ export default {
     },
 };
 </script>
-<style ></style>
+<style >
+    .autosuggest__results {
+    width: 150% !important;
+}
+</style>

@@ -501,7 +501,7 @@ class SupplierPaymentService
                             'credit' => $advance_adj_amount,
                             'closing_balance' => 0,
                             'payment_type' => strtolower(str_replace(' & ','-',$request->payment_type)),
-                            'payment_details' => 'Supplier Payment',
+                            'payment_details' => 'Advance Adjustment',
                             'notes' => $request->notes,
                             'bank_account_id' => $request->bank_account_id ?? 0,
                             'supplier_type' => 2,

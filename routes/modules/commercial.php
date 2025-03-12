@@ -53,7 +53,7 @@ Route::group(['prefix' => 'commercial'], function () {
     Route::post('import/pi/return_to_merch/', 'Commercial\Import\PI\PiForwardingController@returnToMerch');
 
     // BTB Entry
-    
+
     Route::post('/generate-btb-certificate-docx', 'Commercial\Import\BTB\BTBCertificateExportController@generateDocx');
     Route::get('import/btb_list', 'Commercial\Import\BTB\BTBController@index');
     Route::get('import/btb_list/amendment_letter/{btb_id}', 'Commercial\Import\BTB\BTBController@amendment_letter');
@@ -497,6 +497,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('/bill-of-lading/{id}', 'ExportDocumentController@billOfLading');
         Route::post('/update-booking-no', 'ExportDocumentController@updateBookingNo');
         Route::get('/bill-of-lading-dsv/{id}', 'ExportDocumentController@billOfLadingDsv');
+        Route::get('/bill-of-lading-hellmann/{id}', 'ExportDocumentController@billOfLadingHellmann');
         Route::get('/vgm-download/{id}', 'ExportDocumentController@verifiedGrossMassDownload');
         Route::post('/forwarding-data-store', 'ExportDocumentController@forwarding_data_store');
 

@@ -226,7 +226,21 @@ class StoreService extends BaseService
                         "file_no" => (isset($pi_details[0]) && isset($pi_details[0]->file_id) && $file[$pi_details[0]->file_id])?$file[$pi_details[0]->file_id]:null,
                         "item_name" => isset($pi_details[0]) && $pi_details[0]->item_id?$items[$pi_details[0]->item_id]->item_name:'',
                         'description' => null,
-                        "color" => $colors[$q->gi_clr_id]->clr_name ?? '',
+                        "color" => isset($colors[$q->gi_clr_id])
+                                    ? trim($colors[$q->gi_clr_id]->clr_name .
+                                        (!empty($colors[$q->gi_clr_id]->clr_addt_name)
+                                            ? " ({$colors[$q->gi_clr_id]->clr_addt_name})"
+                                            : ''
+                                        )
+                                    )
+                                    : '',
+
+
+                        // $colors[$q->gi_clr_id]->clr_name ?? '',
+                        //         $q->clr_name = isset($getColor[$q->clr_id]) ?
+                        // trim($getColor[$q->clr_id]->clr_name .
+                        // (!empty($getColor[$q->clr_id]->clr_addt_name) ?
+                        // " ({$getColor[$q->clr_id]->clr_addt_name})" : '')) : '';
                         // "art_id" => $q->art_id,
                         "art_name" => $articles[$q->art_id]->art_name ?? '',
                         "roll" => $q->roll,

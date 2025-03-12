@@ -35,7 +35,7 @@ class LineWiseEfficiencyController extends Controller
     {
         $fields = json_decode($request->fields);
         $data = $this->line_target_data($fields);
-        
+
         return $data;
     }
 
@@ -85,6 +85,7 @@ class LineWiseEfficiencyController extends Controller
                     ->where('a.hr_unit_id', $fields->unit_id)
                     ->where('a.production_date', $fields->production_date)
                     ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
+                    ->orderBy('b.serial', 'ASC')
                     ->orderBy('c.serial', 'ASC')
                     // ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
                     ->get();
@@ -142,7 +143,7 @@ class LineWiseEfficiencyController extends Controller
                         $smv = is_null($_item->production_smv) ? 0 : (float)$_item->production_smv;
                         $sah = ($output * $smv) / 60;
                         $actualSah += $sah;
-                        
+
                         $totalManHrs = $_item->total_man_hrs;
 
                         $efficiency = 0;
@@ -153,7 +154,7 @@ class LineWiseEfficiencyController extends Controller
                         // dump("LINE: $_item->hr_line_name PO: $_item->po_no MAN HR: $totalManHrs SMV: $smv OUTPUT: $output SAH: $sah EFFI: $efficiency");
                     });
                 }
-                
+
                 $d['actual_sah'] = $actualSah;
                 $d['efficiency_percentage'] = number_format($lineEfficiency, 2, '.', ',');
 // die;
@@ -167,13 +168,13 @@ class LineWiseEfficiencyController extends Controller
                     //     $sah = $smv * $s_item[0]->d_p_prod_qty / 60;
                     //     $d['efficiency_percentage'] += number_format(($sah / $totalManHrs) * 100, 2, '.', ',');
                     // }
-                    
+
                     // dd(number_format(($sah / $totalManHrs) * 100, 2, '.', ','));
                     $production_smv += $s_item[0]->production_smv;
                 }
                 // dd($lineWiseEfficiency);
                 $d['production_smv'] = $production_smv / $style_wise_item->count() ?? 0;
-                
+
                 $status_wise_out_qty = $a->groupBy('d_p_status');
                 $d['output_qty'] = isset($status_wise_out_qty['Out']) ? $status_wise_out_qty['Out']->sum('d_p_prod_qty') : null;
 
@@ -202,9 +203,9 @@ class LineWiseEfficiencyController extends Controller
                 if (!is_null($d['man_hrs'])) {
                     $d['man_hrs'] = unserialize($d['man_hrs']);
                 }
-                   
+
                 // if ($calcResMin == 0 && $d['total_man_hrs'] > 0) {
-                    
+
                 //     $d['efficiency_percentage'] = (((float)$d['output_qty'] * (float)$d['production_smv'] / 60) / (float)$d['total_man_hrs']) * 100?? 0;
                 // } else {
                 //     $d['efficiency_percentage'] = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((($d['output_qty'] * $d['production_smv']) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;
@@ -232,7 +233,7 @@ class LineWiseEfficiencyController extends Controller
         $data = $this->line_target_data($fields);
         $filename = 'Line_Wise_Efficiency' . $data['unit_name'] . $production_date;
         $filename .= '.xlsx';
-        
+
         return Excel::download(new ExportLineWiseEfficiency($data), $filename);
     }
 }

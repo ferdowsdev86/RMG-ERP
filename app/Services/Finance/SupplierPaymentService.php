@@ -338,6 +338,7 @@ class SupplierPaymentService
                 }
 
                 $adv_adj_acc = "";
+                $tp_acc_id = 181;
                 if($bill_type == 'PO Advance' || $bill_type == 'PO Bill' || $bill_type == 'Oracle Reference'){
                     $bill_no = implode(', ',collect($request->bills)->pluck('bill_no')->unique()->filter()->all());
                     $po_no = implode(', ',collect($request->bills)->pluck('po_no')->unique()->filter()->all());
@@ -348,6 +349,7 @@ class SupplierPaymentService
 
                     if($cq_project->count() > 0){
                         $adv_adj_acc = (isset($supplier->advance_account_id_project) && $supplier->advance_account_id_project > 0 ? $supplier->advance_account_id_project : $accountDefaultSettings['supplier_advance_account_project']);
+                        $tp_acc_id = 182;
                     }
 
                 } else {
@@ -379,7 +381,7 @@ class SupplierPaymentService
 
                     $items[] = [
                         'cost_centre_id' => $cost_center_id,
-                        'chart_of_account_id' => 181,
+                        'chart_of_account_id' => $tp_acc_id,
                         'debit' => $request->sub_total_amount,
                         'credit' => 0,
                         'narration' => 'SUPPLIER ADV ADJ :: '. $supplier_name,
@@ -429,7 +431,7 @@ class SupplierPaymentService
                             $supplier_bill->paid_amount = $paid_amount;
                         }
 
-                        $supplier_bill->payment_status = ($paid_amount+$bill_advance_amount) >= ($bill['sub_total_amount'] - ($supplier_bill->tax_paid ?? 0)) ? 2 : 1;
+                        // $supplier_bill->payment_status = ($paid_amount+$bill_advance_amount) >= ($bill['sub_total_amount'] - ($supplier_bill->tax_paid ?? 0)) ? 2 : 1;
                         $supplier_bill->advance_adjustment = $supplier_bill->advance_adjustment + $advance_adj_amount;
                         $supplier_bill->update();
 
@@ -481,6 +483,39 @@ class SupplierPaymentService
                             'entry_id' => $journal['entry']->id,
                             'code' => $journal['entry']->code
                         ];
+
+                        $items = EntryItem::whereEntryId($journal['entry']->id)->where('debit_credit', 'D');
+                        $items = $items->first();
+                        $coa_id = $items ? $items->chart_of_account_id : '';
+
+                        $supplier_ledger = SupplierLedgers::updateOrCreate([
+                            'supplier_id' => $request->supplier_id,
+                            'entry_id' => $journal['entry']->id,
+                        ],[
+                            'supplier_id' => $request->supplier_id,
+                            'supplier_payment_id' => 0,
+                            'date' => date('Y-m-d',strtotime($request->date_time)),
+                            'exchange_rate_id' => $exchangeRateId,
+                            'opening_balance' => 0,
+                            'debit' => $advance_adj_amount,
+                            'credit' => $advance_adj_amount,
+                            'closing_balance' => 0,
+                            'payment_type' => strtolower(str_replace(' & ','-',$request->payment_type)),
+                            'payment_details' => 'Advance Adjustment',
+                            'notes' => $request->notes,
+                            'bank_account_id' => $request->bank_account_id ?? 0,
+                            'supplier_type' => 2,
+                            'entry_id' => $journal['entry']->id,
+                            'created_by' => auth()->user()->id,
+                            'created_at' => date('Y-m-d H:i:s'),
+                            'coa_id' => $coa_id
+                        ]);
+
+                        if(!$supplier_ledger){
+                            DB::rollback();
+                            $data['message'] = 'Failed to create supplier ledger';
+                            return $data;
+                        }
                     }else{
                         DB::rollback();
                         $data['message'] = 'Failed to create journal';                        

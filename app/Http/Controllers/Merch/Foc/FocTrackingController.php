@@ -36,7 +36,7 @@ class FocTrackingController extends Controller
         return view('merch.foc_booking.index_new', compact('data'));
     }
 
-    public function index_old()
+    public function index_old(Request $request)
     {
         $buyer = buyer_by_id();
         $unit = DB::table('hr_unit')->get()->keyBy('hr_unit_id');
@@ -139,22 +139,22 @@ class FocTrackingController extends Controller
                 return $q;
             });
 
-            if ($request->filled('search')) {
-                $results->getCollection()->transform(function ($q) use ($request) {
-                    if (
-                        stripos($q->buyer_name, $request->search) !== false ||
-                        stripos($q->unit_name, $request->search) !== false ||
-                        stripos($q->supplier_name, $request->search) !== false ||
-                        stripos($q->mr_foc, $request->search) !== false ||
-                        stripos($q->delivery_date, $request->search) !== false ||
-                        stripos($q->approximate_delivery_date, $request->search) !== false ||
-                        stripos($q->challan_no, $request->search) !== false ||
-                        stripos($q->status, $request->search) !== false
-                    ) {
-                        return $q;
-                    }
-                });
-            }
+            // if ($request->filled('search')) {
+            //     $results->getCollection()->transform(function ($q) use ($request) {
+            //         if (
+            //             stripos($q->buyer_name, $request->search) !== false ||
+            //             stripos($q->unit_name, $request->search) !== false ||
+            //             stripos($q->supplier_name, $request->search) !== false ||
+            //             stripos($q->mr_foc, $request->search) !== false ||
+            //             stripos($q->delivery_date, $request->search) !== false ||
+            //             stripos($q->approximate_delivery_date, $request->search) !== false ||
+            //             stripos($q->challan_no, $request->search) !== false ||
+            //             stripos($q->status, $request->search) !== false
+            //         ) {
+            //             return $q;
+            //         }
+            //     });
+            // }
 
 
             // Export to Excel
@@ -208,7 +208,6 @@ class FocTrackingController extends Controller
      */
     public function create()
     {
-
         try {
             $data['buyer'] = buyer_by_id();
             $data['unit'] = unit_by_id();
@@ -1245,7 +1244,11 @@ class FocTrackingController extends Controller
     public function get_style(Request $request)
     {
         try {
-            $data['style'] = Style::where('mr_buyer_b_id', $request->buyer_id)->get();
+            $data['style'] = Style::
+            leftJoin('mr_season as s','mr_style.mr_season_se_id','s.se_id')
+            ->select('mr_style.*',DB::raw("CONCAT_WS('-', stl_no, s.se_name, stl_year) as stl_no"))
+            ->where('mr_buyer_b_id', $request->buyer_id)->get();
+
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {

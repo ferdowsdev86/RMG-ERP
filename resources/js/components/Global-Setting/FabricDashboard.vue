@@ -1105,10 +1105,12 @@ export default {
                 tooltip: {
                     trigger: "axis",
                     axisPointer: { type: "shadow" },
+                    position: function (point, params, dom, rect, size) {
+                        return [size.viewSize[0] - size.contentSize[0] - 10, point[1]];
+                    },
                     formatter: (params) => {
                         let data = params[0].data; // Get the current data point
                         let item = this.markerHighEfficiencyChartData[params[0].dataIndex]; // Get full item details
-
                         return `
                             <b>Order Code:</b> ${item.order_code} <br/>
                             <b>Efficiency:</b> ${item.marker_efficiency}% <br/>

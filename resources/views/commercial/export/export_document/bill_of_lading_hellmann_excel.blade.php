@@ -1,3 +1,6 @@
+@php
+    $stl_no = $export['export']->b_id == 68 ?  implode(', ',collect($export['export']->po_info)->pluck('remarks')->unique()->filter()->all()) : $export['export']->style_no;
+@endphp
 <table>
     <tr>
         <td colspan='10' style="height: 30px;font-size:14px;border:1px solid black;">
@@ -17,7 +20,7 @@
             {{$export['export']->hr_unit_address??null}}
         </td>
         <td style="height: 20px;border:1px solid black;border-top:1px solid white;"></td>
-        <td colspan="5"  style="height: 20px;border:1px solid black;border-top:1px solid white;"></td>
+        <td colspan="5"  style="height: 20px;border:1px solid black;border-top:1px solid white;color:blue;font-size:12px;text-align:center;"><b style="font-size:12px;">CGPHAM 00000</b></td>
     </tr>
 
     <tr>
@@ -115,12 +118,13 @@
         <td style="border:1px solid white;border-right:1px solid black;" colspan="2"></td>
         <td style="border:1px solid white;border-right:1px solid black;" colspan="2"></td>
     </tr>
+
     <tr>
         <td colspan="2" rowspan="10" style="vertical-align:top;border-right:1px solid black;border-left:1px solid black;">
             @if($export['export']->country_id == 230)
             MARKS &amp; NUMBER<br>
             MAIN MARK<br>
-            STYLE NO. {{ $export['export']->style_no}}<br>
+            STYLE NO. {{$stl_no }}<br>
             TO: 5002-UK DC<br>
             CARTON NO:<br>
             MADE IN BANGLADESH<br>
@@ -132,13 +136,13 @@
             @elseif($export['export']->country_id == 174)
             MARKS &amp; NUMBER<br>
             DESTINATION: PH<br>
-            STYLE NO. {{ $export['export']->style_no}}<br>
+            STYLE NO. {{ $stl_no }}<br>
             C/NO:<br>
             MADE IN BANGLADESH
             @elseif($export['export']->country_id == 80)
             MARKS &amp; NUMBER<br>
             MAIN MARK<br>
-            STYLE NO. {{ $export['export']->style_no}}<br>
+            STYLE NO. {{ $stl_no }}<br>
             TO: 5045-LS GERMANY<br>
             CARTON NO:<br>
             MADE IN BANGLADESH<br>
@@ -150,7 +154,7 @@
             @elseif($export['export']->country_id == 55)
             MARKS &amp; NUMBER<br>
             MAIN MARK<br>
-            STYLE NO. {{ $export['export']->style_no}}<br>
+            STYLE NO. {{ $stl_no }}<br>
             TO: 5003-CZECH REPUBLIC<br>
             CARTON NO:<br>
             MADE IN BANGLADESH<br>
@@ -162,7 +166,7 @@
             @elseif($export['export']->country_id == 223)
             MARKS &amp; NUMBER<br>
             MAIN MARK<br>
-            STYLE NO. {{ $export['export']->style_no}}<br>
+            STYLE NO. {{ $stl_no }}<br>
             TO: 1018-LS ISTANBUL<br>
             CARTON NO:<br>
             MADE IN BANGLADESH<br>
@@ -178,7 +182,7 @@
         <td style="border:1px solid white;border-right:1px solid black;" colspan="2"></td>
     </tr>
     <tr>
-        <td style="border:1px solid white;border-right:1px solid black;" colspan="4">STYLE NO. {{ $export['export']->style_no}}</td>
+        <td style="border:1px solid white;border-right:1px solid black;" colspan="4">STYLE NO. {{ $stl_no }}</td>
         <td style="border:1px solid white;border-right:1px solid black;" colspan="2"></td>
         <td style="border:1px solid white;border-right:1px solid black;" colspan="2"></td>
     </tr>

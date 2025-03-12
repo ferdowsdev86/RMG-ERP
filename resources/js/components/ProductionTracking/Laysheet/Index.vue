@@ -120,9 +120,11 @@
                                                 <tr v-else v-for="(row, row_index) in options.responseData"
                                                     :key="row_index"
                                                     :style="parseInt(row.lc_type_id) == 4 ? 'background:#ffe3b0;' : ''">
-                                                    <td :style="`text-align:${column.textAlign}`"
+                                                    <td :style="column_index === 7
+    ? `text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;`
+    : `text-align: ${column.textAlign};`" :title="column_index === 7 ? (JSON.parse(row.clr_data).length > 0 ? JSON.parse(row.clr_data).map(item => item.clr_name+' | '+item.clr_addt_name).join(', ') : '') : ''"
                                                         v-for="(column, column_index) in options.columns"
-                                                        :key="column_index">
+                                                        :key="column_index" >
                                                         <template v-if="column.type === 'sl'">
                                                             {{ (parseInt(row_index) + parseInt(1)) }}
                                                         </template>
@@ -229,10 +231,10 @@
                                                                             class="ace-icon fa fa-paper-plane-o bigger-120 text-success"></i>
                                                                         <span class="text-black">Send To Approve</span>
                                                                     </a>
-                                                                    <!-- <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="StatementEntry(row)"><i class="ace-icon fa fa-calendar-plus-o bigger-120 text-success"></i> <span class="text-black">Bundle Entry</span>
                                                                     </a>
-                                                                    <a type="button"
+                                                                    <!-- <a type="button"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="bundleGenerate(row)"><i
                                                                             class="ace-icon fa fa-file-archive-o bigger-120 text-success"></i>
@@ -550,7 +552,19 @@
                                                     <input type="radio" id="shade_type_2" class="ml-3"
                                                     v-model="fields.shade_type" autocomplete="off" value="2" /> Cot
                                                 </div>
-                                                <label for="parimeter">Type</label>
+                                                <label for="parimeter">Lay Type</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2 col-lg-1 pr-0 pt-0">
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <v-select v-model="fields.marker_type"
+                                                                :options="Object.values(marker_types)"
+                                                                label="key"
+                                                                :reduce="(b) => b.value" id="marker_type"
+                                                                placeholder="Marker Type"
+                                                                style="font-weight: normal;color: #758489;">
+                                                            </v-select>
+                                                <label for="parimeter">Marker Type</label>
                                             </div>
                                         </div>
 
@@ -869,7 +883,7 @@
         <ViewModal v-if="viewModal" :item="view_data" @hideModal="viewModal = false"  />
         <PanelReplacementModal v-if="panelModal" :item="view_data" @hideModal="panelModal = false"  />
         <PartReplacementModal v-if="partModal" :item="view_data" @hideModal="partModal = false"  />
-        <BundleEntryModal  v-if="statementModal" :item="view_data" @hideModal="statementModal = false" />
+        <BundleEntryModal  v-if="statementModal" :item="statementData" @hideModal="statementModal = false" />
         <BundleGenerateModal v-if="bundleGenerateModal" :item="view_data"  @hideModal="bundleGenerateModal = false" />
         <PoSizeBreakdownReconciliation v-if="poSizeBreakdownModal" :item="view_data" @hideModal="poSizeBreakdownModal = false" />
     </div>
@@ -899,6 +913,7 @@ export default {
             viewModal: false,
             bundleGenerateModal: false,
             statementModal: false,
+            statementData: {},
             poSizeBreakdownModal: false,
             currentDate:null,
             modalType:'Add',
@@ -1111,7 +1126,8 @@ export default {
                 shrinkage_group:null
             },
             poSizeData:[],
-            laysheet_status:[{key:'Sent For Approval',value:1},{key:'Approved',value:2},{key:'Reject',value:3},{key:'Pending',value:4}]
+            laysheet_status:[{key:'Sent For Approval',value:1},{key:'Approved',value:2},{key:'Reject',value:3},{key:'Pending',value:4}],
+            marker_types:[{key:'Regular',value:1},{key:'Salvage',value:2},{key:'Block',value:3}]
         };
     },
     created(){
@@ -1406,6 +1422,7 @@ export default {
                 marker_total_plies:'',
                 shade_type:1,
                 remarks:null,
+                marker_type:null,
                 rolls:[]
             };
             this.fields.start_time = moment().tz("Asia/Dhaka").format("hh:mm:ss A");
@@ -1724,6 +1741,11 @@ export default {
                 flag = true;
                 $.notify("Please enter marker length",'error');
             }
+            if(!this.fields.marker_type)
+            {
+                flag = true;
+                $.notify("Please select marker type",'error');
+            }
             // if(!this.fields.pattern_group)
             // {
             //     flag = true;
@@ -1876,6 +1898,7 @@ export default {
                 total_fabric_cutting_qty:row.total_fabric_cutting_qty,
                 st_total_plies:row.st_total_plies,
                 shade_type:row.shade_type,
+                marker_type:row.marker_type ? parseInt(row.marker_type) : null,
                 rolls:[]
             };
 
@@ -1976,6 +1999,11 @@ export default {
                 flag = true;
                 $.notify("Please enter pattern group",'error');
             }
+            if(!this.fields.marker_type)
+            {
+                flag = true;
+                $.notify("Please select marker type",'error');
+            }
             // if(this.fields.sg_group.length === 0)
             // {
             //     flag = true;
@@ -2051,8 +2079,8 @@ export default {
 
         StatementEntry(data)
         {
-            this.viewData = data;
-            delete this.viewData.actions;
+            this.statementData = data;
+            delete this.statementData.actions;
             this.statementModal = true;
         },
         bundleGenerate(data)

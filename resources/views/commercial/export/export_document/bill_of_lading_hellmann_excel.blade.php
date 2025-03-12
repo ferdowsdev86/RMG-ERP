@@ -117,6 +117,7 @@
     </tr>
     <tr>
         <td colspan="2" rowspan="10" style="vertical-align:top;border-right:1px solid black;border-left:1px solid black;">
+            @if($export['export']->country_id == 230)
             MARKS &amp; NUMBER<br>
             MAIN MARK<br>
             STYLE NO. {{ $export['export']->style_no}}<br>
@@ -128,6 +129,49 @@
             NET WEIGHT<br>
             C.M<br>
             MEASUREMENT
+            @elseif($export['export']->country_id == 174)
+            MARKS &amp; NUMBER<br>
+            DESTINATION: PH<br>
+            STYLE NO. {{ $export['export']->style_no}}<br>
+            C/NO:<br>
+            MADE IN BANGLADESH
+            @elseif($export['export']->country_id == 80)
+            MARKS &amp; NUMBER<br>
+            MAIN MARK<br>
+            STYLE NO. {{ $export['export']->style_no}}<br>
+            TO: 5045-LS GERMANY<br>
+            CARTON NO:<br>
+            MADE IN BANGLADESH<br>
+            SIDE MARK<br>
+            GROSS WEIGHT<br>
+            NET WEIGHT<br>
+            C.M<br>
+            MEASUREMENT
+            @elseif($export['export']->country_id == 55)
+            MARKS &amp; NUMBER<br>
+            MAIN MARK<br>
+            STYLE NO. {{ $export['export']->style_no}}<br>
+            TO: 5003-CZECH REPUBLIC<br>
+            CARTON NO:<br>
+            MADE IN BANGLADESH<br>
+            SIDE MARK<br>
+            GROSS WEIGHT<br>
+            NET WEIGHT<br>
+            C.M<br>
+            MEASUREMENT
+            @elseif($export['export']->country_id == 223)
+            MARKS &amp; NUMBER<br>
+            MAIN MARK<br>
+            STYLE NO. {{ $export['export']->style_no}}<br>
+            TO: 1018-LS ISTANBUL<br>
+            CARTON NO:<br>
+            MADE IN BANGLADESH<br>
+            SIDE MARK<br>
+            GROSS WEIGHT<br>
+            NET WEIGHT<br>
+            C.M<br>
+            MEASUREMENT
+            @endif
         </td>
         <td style="border:1px solid white;border-right:1px solid black;" colspan="4">PO NO. {{ $export['export']->po_no}}</td>
         <td style="border:1px solid white;border-right:1px solid black;" colspan="2"></td>

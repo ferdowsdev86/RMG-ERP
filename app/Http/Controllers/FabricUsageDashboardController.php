@@ -216,7 +216,7 @@ class FabricUsageDashboardController extends Controller
             ->where('llp.unit_id', $unit_id)
             ->whereBetween('llt.plan_date', [$from_date,$to_date])
             ->get();
-
+        $garment_types = garment_type_by_id();
         $order_colors = DB::table("mbm_production.cut_plan_po_size as cpps")
         ->join('mbm_production.cut_plan_master as cpm','cpps.cpm_id','cpm.id')
         ->join('mr_purchase_order as po','cpps.po_id','po.po_id')
@@ -232,7 +232,7 @@ class FabricUsageDashboardController extends Controller
                          FROM mbm_production.bundle_cut_master bcm2
                          WHERE bcm2.cpm_id = bcm1.cpm_id)) as bcm"),
             'cpps.cpm_id', '=', 'bcm.cpm_id')
-        ->selectRaw("o.order_id,o.order_code,o.order_qty,cpm.unit_id,s.stl_id,CONCAT_WS(' ',s.stl_no,ms.se_name) as stl_no,cpps.cpm_id,DATE_FORMAT(cc.created_at,'%Y-%m-%d') as close_date,
+        ->selectRaw("o.order_id,o.order_code,o.order_qty,cpm.unit_id,s.stl_id,CONCAT_WS(' ',s.stl_no,ms.se_name) as stl_no,s.gmt_id,cpps.cpm_id,DATE_FORMAT(cc.created_at,'%Y-%m-%d') as close_date,
             cpm.clr_qty,cpm.total_plan_cut_qty,c.clr_id,CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name,' (',c.clr_addt_name,')') ELSE c.clr_name END as clr_name,
             CONCAT_WS('_',o.order_id,c.clr_id) as order_color,
             CONCAT_WS('_',o.order_id,c.clr_id,cpm.id) as gkey,
@@ -333,7 +333,7 @@ class FabricUsageDashboardController extends Controller
         $generated_by   = auth()->user()->name;
 
         $order_colors = collect($order_colors)->map(function($q) use ($order_color_issue,$cutting_laysheets,
-        $laysheet_rolls,$laysheet_roll_end_bits,$laysheet_extra_unused_end_bits,$group_po_data){
+        $laysheet_rolls,$laysheet_roll_end_bits,$laysheet_extra_unused_end_bits,$group_po_data,$garment_types){
             $laysheetIds = $cutting_laysheets[$q->order_color] ?? [];
             $rolls = count($laysheetIds) > 0 ? $laysheet_rolls->whereIn('laysheet_id',$laysheetIds) : collect([]);
             $enbBitrolls = count($laysheetIds) > 0 ? $laysheet_roll_end_bits->whereIn('laysheet_id',$laysheetIds) : collect([]);
@@ -366,6 +366,7 @@ class FabricUsageDashboardController extends Controller
             $q->wastage_pct = $q->total_fabric_used_qty > 0 ? (float) number_format((($q->replaced_qty + $q->unused_end_bits + ($q->fabric_used_qty*0.01))/$q->total_fabric_used_qty)*100,2,'.','') : 0;
             $q->po_list = $group_po_data[$q->cpm_id.'_'.$q->order_id.'_'.$q->clr_id] ?? [];
             $q->total_po = count($q->po_list);
+            $q->garment_type = $garment_types[$q->gmt_id]->gmt_name ?? null;
             return $q;
         });
 
@@ -403,10 +404,23 @@ class FabricUsageDashboardController extends Controller
         })->sortBy(fn($q) => (float) $q->cut_qty_with_pct)->values();
 
         $data['high_wastage'] = $closed_orders->sortByDesc('wastage_pct')->values();
-        $data['high_marker_efficiency'] = $closed_orders->where('marker_efficiency','>',0)->sortByDesc('marker_efficiency')->take(10)->map(function($q){
+        $data['high_marker_efficiency'] = $closed_orders->where('marker_efficiency','>',0)->sortByDesc('marker_efficiency')->take(5)->map(function($q){
             return [
+                'gkey' => $q->gkey,
                 'order_code' => $q->order_code,
                 'clr_name' => $q->clr_name,
+                'stl_no' => $q->stl_no,
+                'garment_type' => $q->garment_type,
+                'marker_efficiency' => (float) number_format($q->marker_efficiency,2,'.',''),
+            ];
+        })->values();
+        $data['low_marker_efficiency'] = $closed_orders->where('marker_efficiency','>',0)->whereNotIn('gkey',collect($data['high_marker_efficiency'])->pluck('gkey')->all())->sortBy('marker_efficiency')->take(5)->map(function($q){
+            return [
+                'gkey' => $q->gkey,
+                'order_code' => $q->order_code,
+                'clr_name' => $q->clr_name,
+                'stl_no' => $q->stl_no,
+                'garment_type' => $q->garment_type,
                 'marker_efficiency' => (float) number_format($q->marker_efficiency,2,'.',''),
             ];
         })->values();

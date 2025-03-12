@@ -106,6 +106,7 @@ class DayEfficiencyController extends Controller
             ->where('a.production_date', $fields->production_date)
             ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
             // ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
+            ->orderBy('b.serial', 'ASC')
             ->orderBy('c.serial', 'ASC')
             // ->where('e.stl_id', 1890)
             ->get();

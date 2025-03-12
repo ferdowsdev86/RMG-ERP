@@ -483,6 +483,39 @@ class SupplierPaymentService
                             'entry_id' => $journal['entry']->id,
                             'code' => $journal['entry']->code
                         ];
+
+                        $items = EntryItem::whereEntryId($journal['entry']->id)->where('debit_credit', 'D');
+                        $items = $items->first();
+                        $coa_id = $items ? $items->chart_of_account_id : '';
+
+                        $supplier_ledger = SupplierLedgers::updateOrCreate([
+                            'supplier_id' => $request->supplier_id,
+                            'entry_id' => $journal['entry']->id,
+                        ],[
+                            'supplier_id' => $request->supplier_id,
+                            'supplier_payment_id' => 0,
+                            'date' => date('Y-m-d',strtotime($request->date_time)),
+                            'exchange_rate_id' => $exchangeRateId,
+                            'opening_balance' => 0,
+                            'debit' => $advance_adj_amount,
+                            'credit' => $advance_adj_amount,
+                            'closing_balance' => 0,
+                            'payment_type' => strtolower(str_replace(' & ','-',$request->payment_type)),
+                            'payment_details' => 'Supplier Payment',
+                            'notes' => $request->notes,
+                            'bank_account_id' => $request->bank_account_id ?? 0,
+                            'supplier_type' => 2,
+                            'entry_id' => $journal['entry']->id,
+                            'created_by' => auth()->user()->id,
+                            'created_at' => date('Y-m-d H:i:s'),
+                            'coa_id' => $coa_id
+                        ]);
+
+                        if(!$supplier_ledger){
+                            DB::rollback();
+                            $data['message'] = 'Failed to create supplier ledger';
+                            return $data;
+                        }
                     }else{
                         DB::rollback();
                         $data['message'] = 'Failed to create journal';                        

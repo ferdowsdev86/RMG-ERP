@@ -31,9 +31,10 @@
 
                         </div>
                         <!-- Start :: Buyer Select Box -->
+
                         <div
                             class="row pt-4"
-                            v-if="['erp_issue','erp_received','direct_issue','direct_received'].includes(fields.report_type)" >
+                            v-if="['erp_issue','erp_received','erp_return','direct_issue','direct_received'].includes(fields.report_type)" >
                             <div class="col-sm-3">
                                 <button
                                     class="btn btn-sm w-100p btn-outline-primary"
@@ -112,7 +113,8 @@
                                 <label for="category">Category</label>
                             </div>
                             <!-- <template v-if="fields.searchBy == 'challan'"> -->
-                                <div  v-if="!['erp_issue','erp_received','order_status','direct_issue','direct_received','updated_roll_details','erp_stock'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize " :class="(fields.report_type != 'initial_inventory' && fields.report_type != 'challan_received')?'has-required':''">
+
+                                <div  v-if="!['erp_issue','erp_return','erp_received','order_status','direct_issue','direct_received','updated_roll_details','erp_stock'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize " :class="(fields.report_type != 'initial_inventory' && fields.report_type != 'challan_received')?'has-required':''">
                                     <v-select v-model="fields.challans"
                                         :options="challans"
                                         :filterable="false"
@@ -165,8 +167,9 @@
 
                             <div
                                 class="form-group has-float-label select-search-group"
-                                v-if="['erp_issue','erp_received','direct_issue','direct_received','updated_roll_details'].includes(fields.report_type)"
+                                v-if="['erp_issue','erp_received','erp_return','direct_issue','direct_received','updated_roll_details'].includes(fields.report_type)"
                             >
+
                                 <v-select
                                     v-model="fields.styles"
                                     multiple
@@ -182,8 +185,9 @@
                             <!-- Start :: Multiple Order Select Box -->
                             <div
                                 class="form-group has-float-label select-search-group"
-                                v-if="['erp_issue','erp_received','direct_issue','direct_received','updated_roll_details','erp_stock'].includes(fields.report_type)"
+                                v-if="['erp_issue','erp_received','erp_return','direct_issue','direct_received','updated_roll_details','erp_stock'].includes(fields.report_type)"
                             >
+
                                 <v-select
                                     v-model="fields.orders"
                                     :options="orders"
@@ -195,7 +199,7 @@
                             </div>
                             <div
                                 class="form-group has-float-label select-search-group"
-                                v-if="this.fields.report_type == 'erp_stock' || this.fields.report_type == 'erp_received' || this.fields.report_type == 'erp_issue'"
+                                v-if="this.fields.report_type == 'erp_stock' || this.fields.report_type == 'erp_received' || this.fields.report_type == 'erp_return'|| this.fields.report_type == 'erp_issue'"
                             >
                                 <v-select
                                     v-model="fields.category"
@@ -542,6 +546,7 @@ export default {
                 { key: "Challan Monitoring Report", value: "challan_monitoring" },
                 { key: "Updated Roll Details", value: "updated_roll_details" },
                 { key: "ERP Stock", value: "erp_stock" },
+                { key: "ERP Return", value: "erp_return" },
             ],
             items:[],
             category:[
@@ -697,7 +702,7 @@ export default {
             // console.log(this.fields.report_type == 'challan_monitoring' && this.fields.unit.length == 0)
             // console.log(this.fields.report_type == 'challan_monitoring' && this.fields.unit.length == 0);
             // alert(this.fields.category);
-            if((this.fields.report_type == 'erp_received' || this.fields.report_type == 'erp_issue') && this.fields.category == undefined){
+            if((this.fields.report_type == 'erp_received' || this.fields.report_type == 'erp_issue' || this.fields.report_type == 'erp_return') && this.fields.category == undefined){
                 flag = false;
                 message = 'Please select at least one Category.';
             }
@@ -706,7 +711,7 @@ export default {
                 message = 'Please select at least one Unit.';
                 // console.log(message);
             }
-            if(!['erp_issue','erp_received','order_status','direct_issue','direct_received','challan_received', 'initial_inventory','updated_roll_details','erp_stock', 'challan_monitoring'].includes(this.fields.report_type) && !this.fields.challans){
+            if(!['erp_issue','erp_received','erp_return','order_status','direct_issue','direct_received','challan_received', 'initial_inventory','updated_roll_details','erp_stock', 'challan_monitoring'].includes(this.fields.report_type) && !this.fields.challans){
                 flag = false;
                 message = "Challan No required!";
             }

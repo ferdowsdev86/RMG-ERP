@@ -609,6 +609,45 @@
                 </div>
             </div>
 
+            <div v-else-if="fields.report_type === 'erp_return'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-else class="row">
+                    <!-- {{ getData.data }} -->
+                    <div class="col-sm-12">
+                        <!-- <ERPReturnReport
+                        :data="getData.data"
+                        :fields="fields"
+                        :attributes="attributes"
+                    ></ERPReturnReport> -->
+                    <ERPReturnReport
+                        :data="getData.data"
+                        :fields="fields"
+                    ></ERPReturnReport>
+                        <!-- <ERPReturnReport :resultData="resultData"/> -->
+                    </div>
+                </div>
+            </div>
+
             <!-- Start :: Dynamic Report Builder (Arman)-->
             <div v-else>
                 <div class="row" v-if="loader">
@@ -862,6 +901,7 @@ import InitialInventoryReport from "./InitialInventoryReport";
 import ChallanReceivedReport from "./ChallanReceivedReport";
 import UpdatedRollDetailsReport from "./UpdatedRollDetailsReport";
 import ERPStock from "./ERPStock";
+import ERPReturnReport from "./ERPReturnReport";
 
 export default {
     name: "filterReport",
@@ -878,6 +918,7 @@ export default {
         ChallanReceivedReport,
         UpdatedRollDetailsReport,
         ERPStock,
+        ERPReturnReport,
     },
     data() {
         return {

@@ -526,6 +526,41 @@ class EntryController extends Controller
         return view('accounting.backend.pages.entries.edit', $data);
     }
 
+    public function getPurchaseOrders(Request $e){
+        // $accountDefaultSettings = accountDefaultSettings();
+        // $qry = PurchaseOrder::where('is_closed', 0)->where('reference_no', 'like', '%'.$e->terms.'%')->take(10)->get();
+        // $arr = [];
+        // foreach($qry as $ftc){
+        //     $supplier = $ftc->relQuotation->relSuppliers;
+        //     $advance_account = (isset($supplier->advance_account_id) && $supplier->advance_account_id > 0 ? $supplier->advance_account_id : $accountDefaultSettings['supplier_advance_account']);
+        //     $payable_account = (isset($supplier->payable_account_id) && $supplier->payable_account_id > 0 ? $supplier->payable_account_id : $accountDefaultSettings['tpl_acc_id']);
+
+        //     if($ftc->project_id > 0){
+        //         $advance_account = (isset($supplier->advance_account_id_project) && $supplier->advance_account_id_project > 0 ? $supplier->advance_account_id_project : $accountDefaultSettings['supplier_advance_account_project']);
+        //         $payable_account = (isset($supplier->payable_account_id_project) && $supplier->payable_account_id_project > 0 ? $supplier->payable_account_id_project : $accountDefaultSettings['tpp_acc_id']);
+        //     }
+
+        //     $credit_account = $accountDefaultSettings['bank_account'];
+        //     $getPODueAmount = getPODueAmount($ftc);
+        //     if($getPODueAmount > 0){
+        //         $arr[] = [
+        //             'id' => $ftc->id,
+        //             'advance_account' => $advance_account,
+        //             'payable_account' => $payable_account,
+        //             'credit_account' => $credit_account,
+        //             'getPODueAmount' => $getPODueAmount,
+        //             'supplier_id' => $ftc->relQuotation->supplier_id,
+        //             'currency_id' => $ftc->relQuotation->exchangeRate->currency_id,
+        //             'symbol' => $ftc->relQuotation->exchangeRate->currency->symbol,
+        //             'reference_no' => $ftc->reference_no,
+        //             'po_date' => $ftc->po_date,
+        //         ];
+        //     }            
+        // }
+
+        // return $arr;
+    }
+
     public function create($id = null)
     {
         $hr_unit_id     = request()->get('unit');

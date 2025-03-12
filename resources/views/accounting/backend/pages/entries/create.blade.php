@@ -32,6 +32,24 @@ tr td{
 .l-12{
     left: 12px;
 }
+.get-po-lists{
+    position: absolute;
+    top: 35px;
+    background: #FFF !important;
+    z-index: 99;
+    width: 100%;
+    border: 1px solid #CCC;
+}
+.get-po-lists ul{
+    list-style: none;
+    padding: 10px 15px;
+    margin-bottom: 0;
+}
+.get-po-lists ul li{
+    padding: 3px 0;
+    cursor: pointer;
+    border-bottom: 1px solid #CCC;
+}
 </style>
 @endsection
 @section('main-content')
@@ -61,19 +79,6 @@ tr td{
                     </div>
                 </div>
                 <div class="card-boby p-3">
-                    {{-- 
-                    <div class="row">
-                        <div class="col-lg-3">
-                            <div class="custom-file mb-3">
-                                <form data-url="{{ url('accounting/entries/bank-statement-preview') }}" id="excel-upload-form" data-method="post" enctype="multipart/form-data">@csrf
-                                    <input type="file" name="bank_statement_upload" accept="application/xl.csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" class="custom-file-input" id="bank_statement_upload">
-                                    <label class="custom-file-label" for="file">Choose File</label>
-                                    <div class="invalid-feedback">Upload Bank Statement (.xlsx)</div>
-                                </form>
-                            </div>
-                        </div>
-                    </div> --}}
-
                     <form action="{{ route('accounting.entries.store') }}?type={{ request()->get('type') }}&unit={{ request()->get('unit') }}&company={{ request()->get('company') }}" method="post" accept-charset="utf-8" id="entry-form" class="entry-form">
                     @csrf
                     <input type="hidden" name="random_code" id="random_code" value="{{ auth()->user()->id . '-'. date('ymdHis') . '-'. rand(1000, 9999) . '-'. uniqid() }}">
@@ -89,23 +94,14 @@ tr td{
                                         <option value="with_po">With PO Reference</option>
                                     </select>
                                 </div>
-                            </div>
-                            <div class="col-md-2 with-po">
-                                <label for="supplier_id"><strong>Choose Supplier:<span class="text-danger">&nbsp;*</span></strong></label>
-                                <div class="input-group input-group-md mb-3 d-">
-                                    <select name="supplier_id" id="supplier_id" class="form-control rounded" onchange="getPurchaseOrders()">
-                                        <option value="0">Choose Supplier</option>
-                                        @if(isset($suppliers[0]))
-                                        @foreach($suppliers as $key => $supplier)
-                                        <option value="{{ $supplier->id }}">{{ $supplier->name }} ({{ $supplier->phone }})</option>
-                                        @endforeach
-                                        @endif
-                                    </select>
-                                </div>
-                            </div>
+                            </div>                            
                             <div class="col-md-3 with-po">
-                                <label for="purchase_order_id"><strong>Choose Purchase Order:<span class="text-danger">&nbsp;*</span></strong></label>
+                                <label for="purchase_order_id"><strong>Purchase Order:<span class="text-danger">&nbsp;*</span></strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
+                                    <!-- <input type="text" class="form-control rounded" id="p_order_id" placeholder="Input Purchase Order Number">
+                                    <div class="get-po-lists d-none">
+                                        <ul></ul>
+                                    </div> -->
                                     <select name="purchase_order_id" id="purchase_order_id" class="form-control rounded" onchange="printAmount()">
                                         <option value="0" data-advance-account="{{ $accountDefaultSettings['supplier_advance_account'] }}" data-payable-account="{{ $accountDefaultSettings['supplier_payable_account'] }}" data-credit-account="{{ $accountDefaultSettings['bank_account'] }}" data-due-amount="{{ systemDoubleValue(0, 2) }}" data-supplier-id="{{ null }}" data-currency="{{ $systemCurrency->id }}" data-currency-text="{{ $systemCurrency->symbol }}">Choose Purchase order</option>
                                         @if(isset($purchaseOrders[0]))
@@ -121,6 +117,19 @@ tr td{
                                         @if($getPODueAmount > 0)
                                         <option value="{{ $purchaseOrder->id }}" data-advance-account="{{ $advance_account }}" data-payable-account="{{ $payable_account }}" data-credit-account="{{ $credit_account }}" data-due-amount="{{ $getPODueAmount }}" data-supplier-id="{{ $purchaseOrder->relQuotation->supplier_id }}" data-currency="{{ $purchaseOrder->relQuotation->exchangeRate->currency_id }}" data-currency-text="{{ $purchaseOrder->relQuotation->exchangeRate->currency->symbol }}">{{ $purchaseOrder->reference_no }}&nbsp;|&nbsp;{{ date('Y-m-d', strtotime($purchaseOrder->po_date))}}</option>
                                         @endif
+                                        @endforeach
+                                        @endif
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-2 with-po">
+                                <label for="supplier_id"><strong>Choose Supplier:<span class="text-danger">&nbsp;*</span></strong></label>
+                                <div class="input-group input-group-md mb-3 d-">
+                                    <select name="supplier_id" id="supplier_id" class="form-control rounded" onchange="getPurchaseOrders()">
+                                        <option value="0">Choose Supplier</option>
+                                        @if(isset($suppliers[0]))
+                                        @foreach($suppliers as $key => $supplier)
+                                        <option value="{{ $supplier->id }}">{{ $supplier->name }} ({{ $supplier->phone }})</option>
                                         @endforeach
                                         @endif
                                     </select>
@@ -448,6 +457,40 @@ tr td{
         $(".calcTr:last .cost_centre_id").change();
         $(".select2").select2();
     }
+
+    // var p_order_ids = [];
+    // $(document).on('keyup', '#p_order_id', function(){
+    //     var val = $(this).val();
+    //     $.ajax({
+    //         url: "{{ url('accounting/get-purchase-orders') }}",
+    //         data: {
+    //             terms: val
+    //         },
+    //         method: "GET",
+    //         beforeSend: function(){
+    //             $(".get-po-lists").removeClass("d-none");
+    //             $(".get-po-lists ul").html('<li>Loading...</li>');
+    //         },
+    //         success: function(rsp){
+    //             console.log(rsp);
+    //             var cont = "";
+    //             if(rsp.length > 0){
+    //                 $(rsp).each(function(){
+    //                     cont += '<li data-value="'+this.id+'" data-advance-account="'+this.advance_account+'" data-payable-account="'+this.payable_account+'" data-credit-account="'+this.credit_account+'" data-due-amount="'+this.getPODueAmount+'" data-supplier-id="'+this.supplier_id+'" data-currency="'+this.currency_id+'" data-currency-text="'+this.symbol+'">'+this.reference_no+' | '+this.po_date+'</li>';
+    //                 });
+
+    //                 $(".get-po-lists ul").html(cont);
+    //                 console.log(cont);
+    //             } else {
+    //                 $(".get-po-lists ul").html('<li>No record found!</li>');
+    //             }
+    //         },
+    //         error: function(err){
+    //             $(".get-po-lists").addClass("d-none");
+    //             console.log(err);
+    //         }
+    //     });
+    // });
 
     function remove(element) {
         element.parent().parent().remove();

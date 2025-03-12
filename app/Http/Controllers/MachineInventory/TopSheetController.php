@@ -15,7 +15,7 @@ class TopSheetController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response | \Illuminate\Contracts\View\Factory|\Illuminate\View\View 
+     * @return \Illuminate\Http\Response | \Illuminate\Contracts\View\Factory|\Illuminate\View\View
      */
     public function index()
     {
@@ -119,7 +119,9 @@ class TopSheetController extends Controller
                     ->where('a.production_date', $fields->production_date)
                     ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
                     // ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
+                    ->orderBy('b.serial', 'ASC')
                     ->orderBy('c.serial', 'ASC')
+
                     ->get();
 
         $monthly_query = DB::table('pt_sewing_daily_line_targets as a')
@@ -297,10 +299,10 @@ class TopSheetController extends Controller
             // $d['day_achieve_sah'] = ($production_smv / $style_wise_item->count()) * $d['output_qty'] / 60;
             // $d['day_achieve_sah'] = number_format((float) ($d['day_achieve_sah']), 2, '.', '');
 
-            
+
 
             $d['eff_day'] = $d['without_minute_day_man_hrs'] > 0 ? number_format($totalSahInFloorForEff / $d['without_minute_day_man_hrs'] * 100,2,'.','') : 0;
-            
+
             //monthly calculation
             $monthly_data = $monthly_line_target_data[$q[0]->hr_floor_name];
 
@@ -406,7 +408,6 @@ class TopSheetController extends Controller
                 'achieved'=>$q['output_qty'],
             ];
         })->values()->all();
-
         return $data;
     }
 
@@ -442,7 +443,7 @@ class TopSheetController extends Controller
         $data = $this->line_target_data($fields);
         $filename = 'Top_Sheet' . $data['unit_name'] . $production_date;
         $filename .= '.xlsx';
-        
+
         return Excel::download(new ExportTopSheet($data), $filename);
     }
 }

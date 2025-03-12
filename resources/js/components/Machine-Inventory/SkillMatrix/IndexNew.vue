@@ -1376,6 +1376,8 @@ created() {
     this.subSection = this.attributes.subSection;
     this.query.date =  this.attributes.date;
     this.activeTab = this.attributes.activeTab ?? 'skll-matrix';
+    this.query.unit_id = this.attributes.auth_user_unit ?? 1;
+
 },
 
 computed: {

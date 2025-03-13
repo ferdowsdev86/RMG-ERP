@@ -2,7 +2,6 @@
 namespace App\Services\Finance;
 
 use App\Models\BillTracking\BillReceive;
-use App\Models\Merch\Supplier;
 use Illuminate\Support\Facades\DB;
 use App\Models\PmsModels\Suppliers;
 use App\Models\PmsModels\BillingMaster;
@@ -19,7 +18,6 @@ use App\Models\Commercial\Setup\ShippingCompany;
 use App\Models\Merch\SubContractSupplier;
 use App\Models\PmsModels\OfficeFactoryRentSupplier;
 use App\Models\Hr\Unit;
-use App\Models\Merch\PurchaseOrder;
 
 class SupplierPaymentService
 {
@@ -34,7 +32,7 @@ class SupplierPaymentService
         $data['sub_contract_suppliers'] = SubContractSupplier::select('id', 'sup_name as name')->get()->toArray();
         $data['OfficeFactoryRentSupplier'] = OfficeFactoryRentSupplier::all();
         $data['suppliers'] = $suppliers; //array_merge($suppliers, $shipping_supplier, $SubContractSuppliers);
-        $data['bill_types'] = ['PO Advance','PO Bill','Sub Contract'];//,'Oracle Reference';
+        $data['bill_types'] = ['PO Advance','PO Bill','Sub Contract'];
         $data['cheque_types'] = ['A/C Payee','Cash'];
         $data['payments_types'] = ['Cash','Cheque','Cash & Cheque'];
         $data['adv_payments_types'] = ['Advance Adjustment'];
@@ -79,8 +77,6 @@ class SupplierPaymentService
             $bill_type = 'po';
         }elseif ($request->bill_type == 'Sub Contract') {
             $bill_type = 'sub-contract';
-        }elseif($request->bill_type == 'Oracle Reference'){
-            $bill_type = 'oracle-reference';
         }
 
         $data = [];
@@ -104,62 +100,7 @@ class SupplierPaymentService
 
             $payment_list = $payment_list->orderBy('id','asc')->get();
             //return $payment_list;
-        } 
-        // else if($bill_type == 'oracle-reference'){
-        //     $payment_list = BillReceive::where('bill_receive_type', 129)
-        //     ->where('status', 9)
-        //     ->where('supplier_id', $request->supplier_id);
-        //     if(count($request->invoice_no) > 0){
-        //         $payment_list = $payment_list->whereIn('invoice_no', $request->invoice_no);
-        //     }
-
-        //     if(count($request->unit_id) > 0){
-        //         $payment_list = $payment_list->whereIn('unit_id', $request->unit_id);
-        //     }
-
-        //     $payment_list = $payment_list->get();
-            
-        //     if(!$payment_list->isEmpty()){
-        //         foreach ($payment_list as $key => $item) {
-        //             $order_codes = "";
-        //             if(count($item->subContractInv) > 0){
-        //                 foreach($item->subContractInv as $orderCode){
-        //                     $order_codes .= $orderCode->sc_order->order->order_code.', ';
-        //                 }
-        //             }
-
-        //             $bill = (Object)[];
-        //             $bill->id =  $item->id;
-        //             $bill->unit =  $item->unit->hr_unit_name;
-        //             $bill->bill_type = 'Oracle Reference';
-        //             $bill->cost_center_id =  $item->costcenter->id;
-        //             $bill->invoice_no =  $item->invoice_no;
-        //             $bill->amount = $item->amount;
-        //             $bill->vat_amount = $item->vat_amount ?? 0;
-        //             $bill->tax_amount = $item->tax_amount ?? 0;
-        //             $bill->tax_pct = $item->tax_pct ?? 0;
-        //             $bill->po_amount =  $item->amount;
-        //             $bill->payable_amount = $item->amount;
-        //             $bill->bill_amount = $item->amount;
-        //             $bill->status = $item->status;
-        //             $bill->bill_date =  $item->bill_of_date;
-        //             $bill->order_codes = rtrim($order_codes, ', ');
-        //             $bill->sub_contract_code = @$item->subContractInv[0]->sc_order->sub_contract->contract_no;
-        //             $bill->checked = false;
-        //             $bill->sub_total_amount = $item->amount;
-        //             $bill->paid_amount = $item->total_paid ?? 0;
-        //             $bill->adjustment = 0;
-
-        //             $bill->due_amount = $item->amount - ($item->total_paid + $bill->vat_amount + $bill->tax_amount);
-        //             $bill->payable_amount = $item->amount - $item->vat_amount - $item->tax_amount - $item->total_paid;
-
-        //             $data[] = $bill;
-        //         }
-        //     }
-
-        //     return $data;
-        // } 
-        else if($bill_type = 'sub-contract'){
+        } else if($bill_type = 'sub-contract'){
             $adjustment = SubContractInvoice::selectRaw('sum(value - received_value) as amount')
                 ->where('supplier_id', $request->supplier_id)->whereNotNull('reversed_journal_id');
 
@@ -250,7 +191,7 @@ class SupplierPaymentService
                 $bill->bill_date =  $item->bill_type == 'po-advance' ? date('d-M-Y',strtotime($item->pay_date)) : (isset($item->bill) ? date('d-M-Y',strtotime($item->bill->bill_date)) : null);
                 $bill->sub_total_amount = $item->sub_total_amount;
                 $bill->vat = $item->vat_amount ?? 0;
-                $bill->vat_amount = $item->bill_type == 'po-advance' ? $item->vat_paid : ($item->vat_amount ?? 0) - ($item->vat_paid ?? 0);
+                $bill->vat_amount = $item->bill_type == 'po-advance' ? $item->vat_amount : ($item->vat_amount ?? 0) - ($item->vat_paid ?? 0);
                 $bill->vat_paid = $item->vat_paid ?? 0;
                 $bill->tax_pct = null;
                 $bill->tax = $item->tax_amount ?? 0;
@@ -263,21 +204,21 @@ class SupplierPaymentService
                 {
                     $bill->amount = $item->sub_total_amount;
                     $bill->advance_amount = 0;
-                    $bill->due_amount = $item->total_amount - ($item->paid_amount+$bill->vat_paid+$bill->tax_paid);
-                    $bill->payable_amount = $item->sub_total_amount - $item->vat_paid - $item->tax_amount - $item->paid_amount;
+                    $bill->due_amount = $item->total_amount - ($item->paid_amount+$bill->vat_amount+$bill->tax_amount);
+                    $bill->payable_amount = $item->sub_total_amount - $item->vat_amount - $item->tax_amount - $item->paid_amount;
                 }else{
                     if(isset($po_advance[$item->purchase_order_id]))
                     {
-                        $bill->amount = $item->sub_total_amount - ($bill->paid_amount+$po_advance[$item->purchase_order_id]['balance'] + $bill->tax_paid);
+                        $bill->amount = $item->sub_total_amount - ($bill->paid_amount+$po_advance[$item->purchase_order_id]['balance'] + $bill->tax_amount);
                         $bill->advance_amount = $po_advance[$item->purchase_order_id]['paid_amount'];
-                        $bill->due_amount = $item->total_amount - ($item->paid_amount + $bill->vat_paid+$bill->tax_paid + $po_advance[$item->purchase_order_id]['balance']);
-                        $bill->payable_amount = $bill->sub_total_amount - ($bill->tax_paid+$po_advance[$item->purchase_order_id]['balance']+$bill->paid_amount);
+                        $bill->due_amount = $item->total_amount - ($item->paid_amount + $bill->vat_amount+$bill->tax_amount + $po_advance[$item->purchase_order_id]['balance']);
+                        $bill->payable_amount = $bill->sub_total_amount - ($bill->tax_amount+$po_advance[$item->purchase_order_id]['balance']+$bill->paid_amount);
                         $po_advance[$item->purchase_order_id]['balance'] = 0;
                     }else{
-                        $bill->amount = $item->sub_total_amount - ($bill->paid_amount + $bill->tax_paid);
+                        $bill->amount = $item->sub_total_amount - ($bill->paid_amount + $bill->tax_amount);
                         $bill->advance_amount = 0;
-                        $bill->due_amount = $item->total_amount - ($item->paid_amount+$bill->vat_paid+$bill->tax_paid);
-                        $bill->payable_amount = $bill->sub_total_amount - ($bill->tax_paid+$bill->paid_amount);
+                        $bill->due_amount = $item->total_amount - ($item->paid_amount+$bill->vat_amount+$bill->tax_amount);
+                        $bill->payable_amount = $bill->sub_total_amount - ($bill->tax_amount+$bill->paid_amount);
                     }
                 }
                 $bill->advance_adjustment = $item->advance_adjustment;
@@ -352,7 +293,7 @@ class SupplierPaymentService
 
                 $adv_adj_acc = "";
                 $tp_acc_id = 181;
-                if($bill_type == 'PO Advance' || $bill_type == 'PO Bill' || $bill_type == 'Oracle Reference'){
+                if($bill_type == 'PO Advance' || $bill_type == 'PO Bill'){
                     $bill_no = implode(', ',collect($request->bills)->pluck('bill_no')->unique()->filter()->all());
                     $po_no = implode(', ',collect($request->bills)->pluck('po_no')->unique()->filter()->all());
                     $supplier = Suppliers::find($request->supplier_id);
@@ -423,28 +364,12 @@ class SupplierPaymentService
                             ->whereIn('payment_status',[1,2])->sum('paid_amount');
                         }
 
-                        if($bill['vat_amount']){
-                            $supplier_bill->vat_paid = $bill['vat_amount'];
-                            $advance_adj_amount += $bill['vat_amount'];
-                        }
-
-                        if($bill['tax_pct'] > 0){
-                            $supplier_bill->tax_pct = $bill['tax_pct'];
-                        }
-
-                        if($bill['tax_amount'] > 0){
-                            $supplier_bill->tax_amount = $bill['tax_amount'];
-                            $supplier_bill->tax_paid = $bill['tax_amount'];
-                            $advance_adj_amount += $bill['tax_amount'];
-                        }
-
                         $advance_adj_amount += $bill['payable_amount'];
                         $paid_amount = ($supplier_bill->paid_amount ?? 0) +  $bill['payable_amount'];
                         if($request->payment_type != 'Advance Adjustment'){
                             $supplier_bill->paid_amount = $paid_amount;
                         }
-
-                        // $supplier_bill->payment_status = ($paid_amount+$bill_advance_amount) >= ($bill['sub_total_amount'] - ($supplier_bill->tax_paid ?? 0)) ? 2 : 1;
+                        
                         $supplier_bill->advance_adjustment = $supplier_bill->advance_adjustment + $advance_adj_amount;
                         $supplier_bill->update();
 
@@ -497,20 +422,36 @@ class SupplierPaymentService
                             'code' => $journal['entry']->code
                         ];
 
-                        $items = EntryItem::whereEntryId($journal['entry']->id)->where('debit_credit', 'D');
+                        $items = EntryItem::whereEntryId($journal['entry']->id);
                         $items = $items->first();
-                        $coa_id = $items ? $items->chart_of_account_id : '';
 
-                        $supplier_ledger = SupplierLedgers::updateOrCreate([
-                            'supplier_id' => $request->supplier_id,
-                            'entry_id' => $journal['entry']->id,
-                        ],[
+                        $supplier_ledger = SupplierLedgers::create([
                             'supplier_id' => $request->supplier_id,
                             'supplier_payment_id' => 0,
                             'date' => date('Y-m-d',strtotime($request->date_time)),
                             'exchange_rate_id' => $exchangeRateId,
                             'opening_balance' => 0,
                             'debit' => $advance_adj_amount,
+                            'credit' => 0,
+                            'closing_balance' => 0,
+                            'payment_type' => strtolower(str_replace(' & ','-',$request->payment_type)),
+                            'payment_details' => 'Advance Adjustment',
+                            'notes' => $request->notes,
+                            'bank_account_id' => $request->bank_account_id ?? 0,
+                            'supplier_type' => 2,
+                            'entry_id' => $journal['entry']->id,
+                            'created_by' => auth()->user()->id,
+                            'created_at' => date('Y-m-d H:i:s'),
+                            'coa_id' => $items && $items->debit_credit == 'D' ? $items->chart_of_account_id : NULL
+                        ]);
+
+                        $supplier_ledger = SupplierLedgers::create([
+                            'supplier_id' => $request->supplier_id,
+                            'supplier_payment_id' => 0,
+                            'date' => date('Y-m-d',strtotime($request->date_time)),
+                            'exchange_rate_id' => $exchangeRateId,
+                            'opening_balance' => 0,
+                            'debit' => 0,
                             'credit' => $advance_adj_amount,
                             'closing_balance' => 0,
                             'payment_type' => strtolower(str_replace(' & ','-',$request->payment_type)),
@@ -521,7 +462,7 @@ class SupplierPaymentService
                             'entry_id' => $journal['entry']->id,
                             'created_by' => auth()->user()->id,
                             'created_at' => date('Y-m-d H:i:s'),
-                            'coa_id' => $coa_id
+                            'coa_id' => $items && $items->debit_credit == 'C' ? $items->chart_of_account_id : NULL
                         ]);
 
                         if(!$supplier_ledger){
@@ -571,7 +512,7 @@ class SupplierPaymentService
                     ];
                     // dd($items);
                 }
-                if($bill_type == 'PO Bill' || $bill_type == 'Oracle Reference')
+                if($bill_type == 'PO Bill')
                 {
                     $debit_account = (isset($supplier->payable_account_id) && $supplier->payable_account_id > 0 ? $supplier->payable_account_id : $accountDefaultSettings['supplier_payable_account']);
 
@@ -825,25 +766,23 @@ class SupplierPaymentService
                             if($bill_type == 'PO Advance' || $bill_type == 'PO Bill'){
                                 $supplier_bill = SupplierPayment::find($bill['id']);
                                 $bill_advance_amount = 0;
-                                if($supplier_bill->bill_type == 'po')
-                                {
+                                if($supplier_bill->bill_type == 'po'){
                                     $bill_advance_amount = SupplierPayment::where([['bill_type','po-advance'],['purchase_order_id',$supplier_bill->purchase_order_id]])
                                     ->whereIn('payment_status',[1,2])->sum('paid_amount');
                                 }
-                                if($bill['vat_amount'])
-                                {
-                                    $supplier_bill->vat_paid = $bill['vat_amount'];
+
+                                if($bill['vat_amount']){
+                                    $supplier_bill->vat_amount = $bill['vat_amount'];
                                 }
 
-                                if($bill['tax_pct'] > 0)
-                                {
+                                if($bill['tax_pct'] > 0){
                                     $supplier_bill->tax_pct = $bill['tax_pct'];
                                 }
-                                if($bill['tax_amount'] > 0)
-                                {
+
+                                if($bill['tax_amount'] > 0){
                                     $supplier_bill->tax_amount = $bill['tax_amount'];
-                                    $supplier_bill->tax_paid = $bill['tax_amount'];
                                 }
+
                                 $paid_amount = ($supplier_bill->paid_amount ?? 0) +  $bill['payable_amount'];
                                 $supplier_bill->paid_amount = $paid_amount;
                                 $supplier_bill->payment_status = ($paid_amount+$bill_advance_amount) >= ($bill['sub_total_amount'] - ($supplier_bill->tax_paid ?? 0)) ? 2 : 1;
@@ -889,7 +828,7 @@ class SupplierPaymentService
                                 }
                             }
 
-                            if($bill_type == 'Sub Contract' || $bill_type == 'Oracle Reference'){
+                            if($bill_type == 'Sub Contract'){
                                 $qry = BillReceive::find($bill['id']);
                                 $qry->status = 16;
                                 $qry->tax_amount = $bill['tax_amount'];
@@ -911,21 +850,11 @@ class SupplierPaymentService
                             $coa_id = '';
                             $j_amount = 0;
 
-                            $debit = $request->sub_total_amount;
-                            $credit = $adjusted_amount;
                             // dd($journal_ids);
                             foreach($journal_ids as $journal_id){
                                 $entry_id = $journal_id['entry_id'];
                                 if($entry_id){
                                     $items = EntryItem::whereEntryId($entry_id)->where('debit_credit', 'D');
-                                    // if($debit > 0){
-                                    //     $items = $items->where('amount', $debit)->where('debit_credit', 'D');
-                                    // }
-
-                                    // if($credit > 0){
-                                    //     $items = $items->where('amount', $credit)->where('debit_credit', 'C');
-                                    // }
-
                                     $items = $items->first();
                                     $coa_id = $items ? $items->chart_of_account_id : '';
                                     $j_amount = $items ? $items->amount : 0;
@@ -965,7 +894,7 @@ class SupplierPaymentService
                                     }
                                 }
 
-                                if($bill_type == 'Sub Contract' || $bill_type == 'Oracle Reference'){
+                                if($bill_type == 'Sub Contract'){
                                     $supplier_ledger = SupplierLedgers::updateOrCreate([
                                         'supplier_id' => $request->supplier_id,
                                         'supplier_payment_id' => 0,
@@ -984,7 +913,7 @@ class SupplierPaymentService
                                         'payment_details' => 'Supplier Payment',
                                         'notes' => $request->notes,
                                         'bank_account_id' => $request->bank_account_id ?? 0,
-                                        'supplier_type' => $bill_type == 'Oracle Reference' ? 2 : 10,
+                                        'supplier_type' => 10,
                                         'entry_id' => $entry_id,
                                         'created_by' => auth()->user()->id,
                                         'created_at' => date('Y-m-d H:i:s'),
@@ -1025,11 +954,9 @@ class SupplierPaymentService
                                 "created_by" => auth()->user()->id,
                             ]);
                             Entry::whereIn('id',$data['entry'])->update(['subject_id' => $billingAdjustment->id]);
-
                         }
 
                         DB::commit();
-
                         $data['status'] = 'success';
                         $data['message'] = 'Data has been saved successfully';
                     }else{

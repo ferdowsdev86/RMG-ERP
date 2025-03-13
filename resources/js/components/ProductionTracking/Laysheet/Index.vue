@@ -231,15 +231,15 @@
                                                                             class="ace-icon fa fa-paper-plane-o bigger-120 text-success"></i>
                                                                         <span class="text-black">Send To Approve</span>
                                                                     </a>
-                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="StatementEntry(row)"><i class="ace-icon fa fa-calendar-plus-o bigger-120 text-success"></i> <span class="text-black">Bundle Entry</span>
+                                                                    <a type="button" v-if="parseInt(row.status) === 1 && attributes.can_approve === true" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="StatementEntry(row)"><i class="ace-icon fa fa-calendar-plus-o bigger-120 text-danger"></i> <span class="text-black">Bundle Entry</span>
                                                                     </a>
-                                                                    <!-- <a type="button"
+                                                                    <a type="button" v-if="parseInt(row.status) === 1 && attributes.can_approve === true"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="bundleGenerate(row)"><i
-                                                                            class="ace-icon fa fa-file-archive-o bigger-120 text-success"></i>
+                                                                            class="ace-icon fa fa-file-archive-o bigger-120 text-chery"></i>
                                                                         <span class="text-black">Bundle Generate</span>
-                                                                    </a> -->
+                                                                    </a>
                                                                     <a type="button" v-if="parseInt(row.status) === 1 && attributes.can_approve === true"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="date_change = !date_change;lay_index = options.responseData.indexOf(row)"><i
@@ -249,7 +249,7 @@
                                                                     <a type="button"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="panelReplacementSheet(row)"><i
-                                                                            class="ace-icon fa fa-columns bigger-120 text-success"></i>
+                                                                            class="ace-icon fa fa-columns bigger-120 text-chocolate"></i>
                                                                         <span class="text-black">Panel Replacement Sheet</span>
                                                                     </a>
 
@@ -259,7 +259,7 @@
                                                                             class="ace-icon fa fa-th bigger-120 text-info"></i>
                                                                         <span class="text-black">Part Replacement</span>
                                                                     </a>
-                                                                    <a type="button"
+                                                                    <a type="button" v-if="parseInt(row.status) === 1 && attributes.can_approve === true"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="poSizeBreakdown(row)"><i
                                                                             class="ace-icon fa fa-scissors bigger-120 text-black"></i>
@@ -884,7 +884,7 @@
         <PanelReplacementModal v-if="panelModal" :item="view_data" @hideModal="panelModal = false"  />
         <PartReplacementModal v-if="partModal" :item="view_data" @hideModal="partModal = false"  />
         <BundleEntryModal  v-if="statementModal" :item="statementData" @hideModal="statementModal = false" />
-        <BundleGenerateModal v-if="bundleGenerateModal" :item="view_data"  @hideModal="bundleGenerateModal = false" />
+        <BundleGenerateModal v-if="bundleGenerateModal" :item="statementData"  @hideModal="bundleGenerateModal = false" />
         <PoSizeBreakdownReconciliation v-if="poSizeBreakdownModal" :item="view_data" @hideModal="poSizeBreakdownModal = false" />
     </div>
 </template>
@@ -2085,8 +2085,8 @@ export default {
         },
         bundleGenerate(data)
         {
-            this.viewData = data;
-            delete this.viewData.actions;
+            this.statementData = data;
+            delete this.statementData.actions;
             this.bundleGenerateModal = true;
         },
 
@@ -2578,4 +2578,11 @@ tr.sticky-1 td,tr.sticky-2 td,tr.sticky-3 td,tr.sticky-4 td,tr.sticky-1 th,tr.st
     background: #dee2e6;
     border-radius: 50%;
 }
+
+.text-chery{
+    color: #c7368d;
+  }
+.text-chocolate{
+    color: #8D6E63;
+  }
 </style>

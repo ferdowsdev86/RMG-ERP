@@ -114,7 +114,7 @@ class BillTrackingService
         DB::beginTransaction();
         try {
             $cqn = "";
-            if(in_array($request->payment_method, [2,4,5,6])){
+            if(in_array($request->payment_method, [2,4])){
                 $cqn = ', CQ No :: '.$request->cheque_number;
             }
 

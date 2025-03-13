@@ -1170,14 +1170,14 @@ class SalesContractController extends Controller
                     if($sales_contract->mr_buyer_b_id == 44)
                     {
                         $contract_current_value = $q->contract_value - ($q->contract_value * 0.06);
-                        $contract_prev_value    = $sales_contract_prev_amend->contract_value - ($sales_contract_prev_amend->contract_value * 0.06);
+                        $contract_prev_value    = ($sales_contract_prev_amend->contract_value??0) - (($sales_contract_prev_amend->contract_value??0) * 0.06);
                         $q->amend_value = number_format(abs($contract_current_value - $contract_prev_value),2,'.','');
                         $diff_value = ($contract_current_value - $contract_prev_value);
                         $q->inc_dec =  $diff_value == 0 ? 'Description' : ($diff_value > 0 ? 'Increase Value' : 'Decrease Value');
                         $q->contract_value = $contract_current_value;
                     }else{
-                        $q->amend_value = number_format(abs($q->contract_value - $sales_contract_prev_amend->contract_value),2,'.','');
-                        $diff_value = ($q->contract_value - $sales_contract_prev_amend->contract_value);
+                        $q->amend_value = number_format(abs($q->contract_value - ($sales_contract_prev_amend->contract_value??0)),2,'.','');
+                        $diff_value = ($q->contract_value - ($sales_contract_prev_amend->contract_value??0));
                         $q->inc_dec =  $diff_value == 0 ? 'Description' : ($diff_value > 0 ? 'Increase Value' : 'Decrease Value');
                     }
                     $q->main_amend = false;
@@ -1236,6 +1236,7 @@ class SalesContractController extends Controller
         ->orderBy('sca.amend_no', 'desc')
         ->orderBy('sc.contract_issue_date','asc')
         ->get())->sortBy('amend_no')->map(function($q){
+
             if($q->mr_buyer_b_id == 44)
             {
                 $q->contract_value = number_format(($q->contract_value - ($q->contract_value * 0.06)),2,'.','');
@@ -1245,6 +1246,7 @@ class SalesContractController extends Controller
 
             if($q->amend_no != '0')
             {
+
                 $previousAmendNo = $q->amend_no - 1;
                 $sales_contract_prev_amend = DB::table('cm_sales_contract_amend')
                     ->selectRaw("amend_no,CASE WHEN lsa_value IS NOT NULL AND lsa_value != 0 THEN lsa_value ELSE contract_value END as contract_value")
@@ -1255,13 +1257,13 @@ class SalesContractController extends Controller
                 if($q->mr_buyer_b_id == 44)
                 {
                     $contract_current_value = $q->contract_value - ($q->contract_value * 0.06);
-                    $contract_prev_value    = $sales_contract_prev_amend->contract_value - ($sales_contract_prev_amend->contract_value * 0.06);
+                    $contract_prev_value    = ($sales_contract_prev_amend->contract_value??0) - (($sales_contract_prev_amend->contract_value??0) * 0.06);
                     $q->amend_value = number_format(abs($contract_current_value - $contract_prev_value),2,'.','');
                     $diff_value = ($contract_current_value - $contract_prev_value);
                     $q->inc_dec =  $diff_value == 0 ? 'Description' : ($diff_value > 0 ? 'Increase Value' : 'Decrease Value');
                 }else{
-                    $q->amend_value = number_format(abs($q->contract_value - $sales_contract_prev_amend->contract_value),2,'.','');
-                    $diff_value = ($q->contract_value - $sales_contract_prev_amend->contract_value);
+                    $q->amend_value = number_format(abs($q->contract_value - ($sales_contract_prev_amend->contract_value??0)),2,'.','');
+                    $diff_value = ($q->contract_value - ($sales_contract_prev_amend->contract_value??0));
                     $q->inc_dec =  $diff_value == 0 ? 'Description' : ($diff_value > 0 ? 'Increase Value' : 'Decrease Value');
                 }
                 $q->amend_no =  sprintf("%02d", $q->amend_no);

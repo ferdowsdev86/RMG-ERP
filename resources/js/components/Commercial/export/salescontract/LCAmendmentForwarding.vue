@@ -253,7 +253,7 @@
                                                             </tr>
                                                             <tr v-for="(amend,i) in report_data.sales_contract_amend" :key="i">
                                                                 <td style="text-align:center;">{{ report_data.lc_contract_no }}</td>
-                                                                <td style="text-align:center;">{{ amend.amend_no === '0' ? 'Main Amend' : (amend.amend_no.toString().length === 1 ? '0'+amend.amend_no : amend.amend_no) }}</td>
+                                                                <td style="text-align:center;">{{ amend.amend_no === '0' ? 'MAIN' : (amend.amend_no.toString().length === 1 ? '0'+amend.amend_no : amend.amend_no) }}</td>
                                                                 <td style="text-align:center;">{{ report_data.b_name }}</td>
                                                                 <td style="text-align:center;" v-if="report_data.amend_no !== '0'">
                                                                 <template v-if="fields.reason === 'lsd'">
@@ -411,6 +411,7 @@ export default {
     props: ["item"],
     created() {
         this.fields.sc_id = this.item.id;
+
         this.fields.lc_contract_no = this.item.lc_contract_no;
         this.amendListData();
 
@@ -423,6 +424,7 @@ export default {
         amendListData(){
             this.loader = true;
             this.amendList = [];
+            this.fields.amend_list = [];
             try {
                 axios
                     .get("/commercial/export/sales_contract/amend_list/" + this.item.id)
@@ -431,7 +433,7 @@ export default {
                         this.loader = false;
                         if(this.amendList.length === 1)
                         {
-                            this.fields.amend_list =  this.amendList[0].amend_no;
+                            this.fields.amend_list.push(this.amendList[0].amend_no);
                             this.generateReport();
                         }
                     });

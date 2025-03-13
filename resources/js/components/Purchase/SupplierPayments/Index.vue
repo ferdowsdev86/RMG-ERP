@@ -17,7 +17,7 @@
                             </div>
                         </div>
                         <div class="col-md-2 col-sm-3">
-                            <div class="form-group has-float-label select-search-group has-required">
+                            <div class="form-group has-float-label select-search-group has-required mb-0">
                                 <v-select
                                     v-model="fields.bill_type"
                                     :options="attributes.bill_types"
@@ -25,6 +25,9 @@
                                 ></v-select>
                                 <label for="bill_type">Bill Type</label>
                             </div>
+                            <label v-if="fields.bill_type == 'PO Bill'" class="mb-0">
+                                <input type="checkbox" v-model="fields.adv_adj" @click="adv_adj"> Advance Adjustment
+                            </label>
                         </div>
                         <div class="col-md-2 col-sm-6">
                             <div class="form-group has-float-label select-search-group has-required">
@@ -200,7 +203,7 @@
                                                         </thead>
                                                         <tbody>
                                                             <tr v-for="(payment,i) in reportData" :key="i">
-                                                                <td><input type="checkbox" :id="`bill_id_${payment.id}`" :name="`bill_id_${payment.id}`" v-model="checked_bill" :value="payment.id" @change="checkBill()" v-if="(parseFloat(payment.due_amount) > 0) || (fields.bill_type == 'PO Bill' && fields.payment_type.includes('Advance Adjustment'))"></td>
+                                                                <td><input type="checkbox" :id="`bill_id_${payment.id}`" :name="`bill_id_${payment.id}`" v-model="checked_bill" :value="payment.id" @change="checkBill()" v-if="(parseFloat(payment.due_amount) > 0) || (fields.bill_type == 'PO Bill' && fields.adv_adj == true)"></td>
                                                                 <td style="text-align: center;">{{(i+1)}}</td>
                                                                 <td style="text-align: center;white-space: nowrap;vertical-align: top;">
                                                                     <table class="table table-borderless table-sm">
@@ -344,9 +347,9 @@
                                                                     <input type="number" @input="setTaxAmount(payment)" v-model="payment.tax_amount" class="form-control text-right" :disabled="payment.due_amount == 0">
                                                                 </td>
                                                                 <td style="text-align: right;white-space: nowrap;">
-                                                                    <input type="number" v-model="payment.payable_amount" @input="calculateAll(payment)" class="form-control text-right" :disabled="payment.due_amount == 0">
+                                                                    <input v-if="(fields.bill_type == 'PO Bill' && fields.adv_adj == true)" type="number" v-model="payment.payable_amount" @input="calculateAll(payment)" class="form-control text-right" :disabled="payment.payable_amount == 0">
+                                                                    <input v-else type="number" v-model="payment.payable_amount" @input="calculateAll(payment)" class="form-control text-right" :disabled="payment.due_amount == 0">
                                                                 </td>
-
                                                             </tr>
                                                         </tbody>
                                                         <tfoot class="sticky-head2 bg-white">
@@ -391,7 +394,13 @@
                                 <div class="row">
                                     <div class="col-md-2 pr-0">
                                         <div class="form-group has-float-label select-search-group has-required">
-                                            <v-select
+                                            <v-select v-if="(fields.bill_type == 'PO Bill' && fields.adv_adj == true)"
+                                                v-model="fields.payment_type"
+                                                :options="attributes.adv_payments_types"
+                                                placeholder="Select Please..."
+                                                @input="setNarration">
+                                            </v-select>
+                                            <v-select v-else
                                                 v-model="fields.payment_type"
                                                 :options="attributes.payments_types"
                                                 placeholder="Select Please..."
@@ -508,8 +517,9 @@ export default {
                 cash_amount:'',
                 cheque_amount:'',   
                 beneficiary:'', 
-                unit_id: [],            
-                bills:[]
+                unit_id: [],
+                bills:[],
+                adv_adj: false,
             },
         };
     },
@@ -525,6 +535,9 @@ export default {
         }
     },
     methods: {
+        adv_adj(){
+            this.fields.payment_type = '';
+        },
         setNarration(){
             let narration = "";
             let billType = "";
@@ -616,7 +629,8 @@ export default {
                         supplier_id: this.fields.supplier_id,
                         bill_type: this.fields.bill_type,
                         invoice_no: this.fields.invoice_no,
-                        unit_id: this.fields.unit_id
+                        unit_id: this.fields.unit_id,
+                        adv_adj: this.fields.adv_adj
                     })
                     .then((res) => {
                         console.log(res.data);

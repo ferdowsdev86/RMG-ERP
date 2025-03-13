@@ -65,7 +65,7 @@ class LaysheetController extends Controller
         ->leftJoin('hr_unit as u','l.unit_id','u.hr_unit_id')
         ->leftJoin('users as c','l.created_by','c.id')
         ->leftJoin('users as cc','l.causer_id','cc.id')
-        ->selectRaw("cpm.order_data,cpm.clr_data,ms.stl_no,mse.se_name,cpm.clr_qty,cpmr.marker_no,
+        ->selectRaw("cpm.order_data,cpm.clr_data,cpm.stl_id,ms.stl_no,mse.se_name,cpm.clr_qty,cpmr.marker_no,
         CONCAT_WS('',cpmr.cut_no,cpms.st_marker_no) as cut_no,u.hr_unit_short_name,u.hr_unit_name,u.hr_unit_logo,
         ms.mr_buyer_b_id,cpm.stl_description,cpm.cp_table_id,l.marker_type,
         l.id, l.unit_id, l.cpm_id,l.cp_marker_id, l.cpms_id, l.laysheet_date, l.start_time, l.end_time,
@@ -1351,11 +1351,12 @@ class LaysheetController extends Controller
         ->where('ms.id',$id)
         ->first();
 
-
+        $max_bundle = DB::table('mbm_production.bundle_cut_master')->where('cpm_id',$marker_statements->cpm_id)->orderByDesc('id')->first();
         $data = (Object)[];
         if($marker_statements){
             $data = (Object)[
                 'id'=>$marker_statements->id,
+                'max_bundle_id'=>$max_bundle->id,
                 'max_bundle_size' => $marker_statements->max_bundle_size,
                 'st_marker_no' => $marker_statements->st_marker_no,
                 'st_total_plies' => (int) $marker_statements->st_total_plies,

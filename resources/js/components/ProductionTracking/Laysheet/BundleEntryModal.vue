@@ -20,7 +20,7 @@
                     </div>
                 </div>
                 <div class="modal-body">
-                    <div v-if="loading" class="animationLoading row">
+                    <div v-if="sizeLoader || statementLoader" class="animationLoading row">
                         <div id="container-loader">
                             <div id="one"></div>
                             <div id="two"></div>
@@ -108,7 +108,7 @@
                                     </tbody>
                                 </table>
                                 <br>
-                                <div class="col-md-12 table-responsive">
+                                <div class="col-md-12 table-responsive" v-if="Object.keys(markerData).length !== 0">
                                     <table class="table table-bordered table-sm" id="cut-table" style="width: 100%;">
                                         <tbody>
                                             <tr
@@ -188,19 +188,10 @@
                                         </tbody>
                                     </table>
                                 </div>
-                                <div class="col-md-12 table-responsive mt-0">
-                                    <div class="row">
-                                        <div class="col-md-3">
-                                            <div class="form-group has-required has-float-label">
-                                                <input type="text" class="form-control" id="max_bundle_size" v-model="marker_statements.max_bundle_size" autocomplete="off" />
-                                                <label>Max Bundle Size</label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-12 table-responsive mt-0">
-                                    <table class="table table-sm table-bordered" style="width:auto;">
+                                <div class="col-md-12 table-responsive mt-0" v-if="Object.keys(marker_statements).length !== 0">
+                                    <table class="table table-sm table-bordered" style="width:auto;margin: 0 auto;">
                                         <thead>
+
                                             <tr>
                                                 <th class="text-center" style="width:100px;">Shrinkage</th>
                                                 <th class="text-center">Shade</th>
@@ -255,12 +246,24 @@
                                                         <input type="qty" min="0" :id="`shade_remarks_${k}`" :disabled="marker_statements.lock_status === 1" v-model="shade.shade_remarks" class="text-center form-control bg-white" style="width:100%;">
                                                     </td>
                                                     <td style="width:100px;" class="va-top">
-                                                        <input type="qty" min="0" @input="summedMarkerPlies" :id="`shade_qty_${k}`" disabled v-model="shade.shade_qty" class="text-center form-control bg-white" style="width:100%;">
+                                                        <input type="qty" min="0" :id="`shade_qty_${k}`" disabled v-model="shade.shade_qty" class="text-center form-control bg-white" style="width:100%;">
                                                     </td>
                                                     <td v-if="k===0" :rowspan="marker_statements.shades.length" class="text-center va-top" style="width:100px;">{{ marker_statements.st_total_plies }}</td>
 
                                                 </tr>
                                         </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <th colspan="7">
+                                                    <div class="col-md-3 pb-0 pull-right">
+                                                        <div class="form-group has-required has-float-label">
+                                                            <input type="text" class="form-control" id="max_bundle_size" v-model="marker_statements.max_bundle_size" autocomplete="off" />
+                                                            <label>Max Bundle Size</label>
+                                                        </div>
+                                                    </div>
+                                                </th>
+                                            </tr>
+                                        </tfoot>
                                     </table>
                                 </div>
                             </div>
@@ -288,6 +291,8 @@ export default {
             marker_statements:{},
             countries:[],
             shades:['A','B','C','D','E','F','G','H','I','J','K','L','M', 'N', 'O', 'P', 'Q','R','S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'],
+            sizeLoader:false,
+            statementLoader:false
         }
     },
     created(){
@@ -304,8 +309,10 @@ export default {
         },
         markerSizeData()
         {
+            this.sizeLoader = true;
             axios.get(`/production/laysheet-cut-plan-marker-size-ratio/${this.item.cpm_id}/${this.item.cp_marker_id}`)
                 .then((response) => {
+                    this.sizeLoader = false;
                     this.markerData = response.data;
                     this.po_expand = false;
                     let country = [];
@@ -321,10 +328,11 @@ export default {
         },
         async getMarkerStatement()
         {
+            this.statementLoader = true;
             await axios.get(`/production/laysheet-marker-statement/${this.item.cpms_id}`)
             .then(res => {
+                this.statementLoader = false;
                 this.marker_statements = res.data;
-                this.loading = false;
             })
             .catch(err => console.log(err));
         },

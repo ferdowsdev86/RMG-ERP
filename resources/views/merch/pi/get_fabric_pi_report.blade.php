@@ -61,7 +61,7 @@
                                         {{ $article[$final_parse_pi->first()->art_id]->construction }} <br>
                                     @endif
                                 </td>
-                                <td>{{ $final_parse_pi->first()->desc ?? '' }}</td>
+                                <td>{{ $final_parse_pi->first()->desc2 ?? $final_parse_pi->first()->desc }}</td>
                                 <td>{{ $final_parse_pi->first()->pi_clr_name ?? '' }}</td>
                                 <td>{{ $final_parse_pi->first()->price ?? '' }}</td>
                                 <td>{{ $final_parse_pi->sum('qty') ?? '' }}</td>
@@ -160,7 +160,7 @@
                         @endif
                     </td>
 
-                    <td>{{ $pi->desc ?? '' }}</td>
+                    <td>{{ $pi->desc2 ?? $pi->desc }}</td>
 
 
                     <td>

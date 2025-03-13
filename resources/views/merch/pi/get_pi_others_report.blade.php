@@ -27,7 +27,7 @@
                         @endif
                     </td>
                     <td>
-                        {{ $pi->desc ?? '' }}
+                        {{ $pi->desc2 ?? $pi->desc }}
                         @if (isset($pi->carton_type_id) && $pi->carton_type_id != '' && $pi->carton_type_id != 0)
                             <br>
                             {{ $carton_type[$pi->carton_type_id]->type ?? '' }}
@@ -129,7 +129,7 @@
                         @endif
                     </td>
                     <td>
-                        {{ $pi->desc ?? '' }}
+                        {{ $pi->desc2 ?? $pi->desc }}
                         @if (isset($pi->carton_type_id) && $pi->carton_type_id != '' && $pi->carton_type_id != 0)
                             <br>
                             {{ $carton_type[$pi->carton_type_id]->type ?? '' }}

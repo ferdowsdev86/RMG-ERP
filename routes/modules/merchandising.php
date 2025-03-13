@@ -181,7 +181,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::get('/orders-list-data-new', 'OrderController@listNew');
     Route::get('unit-wise-style', 'Orders\OrderController@unitWiseStyle');
     Route::get('/orders-activity', 'OrderController@activityIndex');
-    Route::get('/orders-activity-list', 'OrderController@activityList');
+    Route::get('orders-activity-list', 'OrderController@activityList');
     Route::get('orders/approval-history/{order_id}/{type}', 'OrderController@approvalHistory');
     // Route::get('orders/costing-approval-history/{order_id}', 'OrderController@approvalHistory');
     Route::get('order_copy_search', 'OrderController@orderCopySearchForm');
@@ -610,6 +610,8 @@ Route::group(['prefix' => 'merch/setup', 'namespace' => 'Merch\Setup'], function
 
     //Supplier Shade
     Route::resource('supplier_shade', 'SupplierShadeController');
+    Route::get('supplier_shade-attributes', 'SupplierShadeController@attributes');
+    Route::get('/supplier_shade-index-data', 'SupplierShadeController@indexList');
 
     //Size Measurement
     Route::resource('size_measurement', 'SizeMeasurementController');

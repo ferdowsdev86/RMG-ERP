@@ -116,7 +116,8 @@
                                     <td>{{ $details->qty??0 }}</td>
                                     <td>{{ $details->stock_booking_qty??0 }}</td>
                                     @if ($loop->parent->index == 0 && $loop->index == 0)
-                                        <td rowspan="{{$colorWise->colorRowSpan}}">{{ $booking->uom??'' }}</td>
+                                        <td rowspan="{{$colorWise->colorRowSpan}}">CONE</td>
+                                        {{-- <td rowspan="{{$colorWise->colorRowSpan}}">{{ $booking->uom??'' }}</td> --}}
                                     @endif
                                     {{-- @if ($buyer_id == 68) --}}
                                         <td>{{ $details->garment_qty??0 }}</td>

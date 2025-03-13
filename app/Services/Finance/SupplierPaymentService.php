@@ -298,12 +298,14 @@ class SupplierPaymentService
 
     public function store($request)
     {
+        // dd($request->all());
         $request['supplier_id']     = $request->supplier_id['id'];
         if(in_array($request->payment_type, ['Cheque', 'Cash & Cheque'])){
             $request['bank_account_id'] = $request->bank_account_id['id'];
         }
         
         $po_ids = collect($request->bills)->pluck('po_id')->unique();
+        // dd($po_ids);
         $cq_project = DB::table('pms.purchase_orders')->whereIn('id', $po_ids)->where('project_id', '>', 0)->get();
         // dd($cq_project->count());
 
@@ -549,7 +551,7 @@ class SupplierPaymentService
                     'subject_id' => null,
                     'subject_type' => 'supplier-payment'
                 ];
-
+                // dd($bill_type);
                 if($bill_type == 'PO Advance')
                 {
                     $debit_account = (isset($supplier->advance_account_id) && $supplier->advance_account_id > 0 ? $supplier->advance_account_id : $accountDefaultSettings['supplier_advance_account']);
@@ -567,6 +569,7 @@ class SupplierPaymentService
                         'type' => 'advance-payment',
                         'source' => null
                     ];
+                    // dd($items);
                 }
                 if($bill_type == 'PO Bill' || $bill_type == 'Oracle Reference')
                 {
@@ -666,13 +669,14 @@ class SupplierPaymentService
                         'source' => null
                     ];
                 }
-
+                // dd($items);
                 $json_data->details[] = ['key'=> 'PAID AMOUNT','value'=> ($request->sub_total_amount + $request->vat_amount + $request->tax_amount)];
                 $json_data->details[] = ['key'=> 'DATE','value'=> date('d-M-Y',strtotime($request->date_time))];
                 //dd(collect($items)->sum('debit') .' - '. collect($items)->sum('credit'));
                 if(collect($items)->sum('debit') == collect($items)->sum('credit'))
                 {
                     $journal = saveLedgerEntries(4, date('Y-m-d',strtotime($request->date_time)), 1, '', 'Supplier Payment :: '.$request->notes, $items,  $exchangeRateId, 0, 0, 0, getCostCentreCompany($cost_center_id),$json_data);
+                    // dd($journal);
                     // dd($journal['entry']->id);
                     if($journal['success'] == true)
                     {

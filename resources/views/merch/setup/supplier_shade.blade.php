@@ -20,7 +20,8 @@
             </ul><!-- /.breadcrumb -->
         </div>
         @include('inc/message')
-        <supplier-shade :attributes="{{ json_encode($data) }}" />
+        {{-- :attributes="{{ json_encode($data) }}" --}}
+        <supplier-shade  />
     </div>
 </div>
 @endsection

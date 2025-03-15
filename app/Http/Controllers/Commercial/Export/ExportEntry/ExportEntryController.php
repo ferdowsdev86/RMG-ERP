@@ -2772,8 +2772,12 @@ class ExportEntryController extends Controller
                     'po.net_weight', 'po.net_net_weight', 'c.cnt_name','st.stl_id','st.stl_no','m.clr_name',
                     'e.buyer_id as mr_buyer_b_id','po.material_group','po.po_type',
                     DB::raw("(CASE WHEN po.po_type= 'regular' THEN m.clr_code ELSE po.remarks END) as clr_code"),
-                    'po.re_cycle_flag','po.lot_no','o.lsa_status'
+                    'po.re_cycle_flag','po.lot_no'
                 )
+                ->selectRaw("(CASE
+                WHEN o.mr_season_se_id >= 178 AND o.mr_buyer_b_id = 68 AND po.po_delivery_country NOT IN (80,230,55,110,384,44,99,167) THEN 'LSA'
+                WHEN o.mr_season_se_id < 178 AND o.mr_buyer_b_id = 68 THEN o.lsa_status
+                ELSE 'NON LSA' END) as lsa_status")
                 ->orderBy('po.po_id')
                 ->get();
 
@@ -2793,8 +2797,12 @@ class ExportEntryController extends Controller
                 'sc.mr_buyer_b_id', 'ord.order_id', 'ord.order_code','po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight',
                 'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','o.stl_id','st.stl_no','m.clr_name',
                 'o.cm_sales_contract_amend_id','po.material_group','po.po_type', DB::raw("(CASE WHEN po.po_type= 'regular' THEN m.clr_code ELSE po.remarks END) as clr_code"),
-                'po.re_cycle_flag','po.lot_no','ord.lsa_status'
+                'po.re_cycle_flag','po.lot_no'
             )
+            ->selectRaw("(CASE
+            WHEN ord.mr_season_se_id >= 178 AND ord.mr_buyer_b_id = 68 AND po.po_delivery_country NOT IN (80,230,55,110,384,44,99,167) THEN 'LSA'
+            WHEN ord.mr_season_se_id < 178 AND ord.mr_buyer_b_id = 68 THEN ord.lsa_status
+            ELSE 'NON LSA' END) as lsa_status")
             ->when($type == 3,function($q){
                 $q->where('ord.order_type',5);//5=SMS
             })

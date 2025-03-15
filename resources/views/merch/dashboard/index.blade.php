@@ -19,7 +19,7 @@
                 <div class="panel panel-success h-min-400">
                     <div class="panel-body">
                         <div class="">
-                            <merch-dashboard :attributes="{{ json_encode($data) }}" />
+                            <merch-dashboard />
                         </div>
                     </div>
                 </div>

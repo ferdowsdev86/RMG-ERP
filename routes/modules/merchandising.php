@@ -7,6 +7,7 @@
 */
 Route::group(['prefix' => 'merchandising', 'namespace' => 'Merch'], function () {
     Route::get('/', 'DashboardController@index')->middleware(['permission:Manage Dashboard']);
+    Route::get('/attributes', 'DashboardController@attributes')->middleware(['permission:Manage Dashboard']);
     // Route::get('/', 'DashboardController@barChart');
 });
 Route::get('dashboard/po-shipment-date-failed','Merch\DashboardController@poShipmentDateFailedList');
@@ -58,7 +59,11 @@ Route::group(['prefix' => 'merch/style', 'namespace' => 'Merch\Style'], function
     Route::get('remove_image/', 'StyleController@removeGalleryImage');
     Route::post('style_store', 'StyleController@store');
     Route::get('style_list_new', 'StyleController@showList')->middleware(['permission:Manage Style|Style List']);
-    Route::get('style_list', 'StyleController@showListNew')->middleware(['permission:Manage Style|Style List']);
+    Route::get('style_list_attributes', 'StyleController@attributes')->middleware(['permission:Manage Style|Style List']);
+    // Route::get('style_list', 'StyleController@showListNew')->middleware(['permission:Manage Style|Style List']);
+    Route::get('style_list', function () {
+        return view('merch.index');
+    })->middleware(['permission:Manage Style|Style List']);
     Route::get('/unlock-style/{style_id}', 'StyleController@unlockStyle');
     Route::get('style-costing-history/{stl_id}', 'StyleController@costingHistory');
     Route::get("delete/{id}", "StyleController@styleDelete");
@@ -161,7 +166,8 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch', 'middleware' => ['per
 */
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('orders', 'OrderController');
-    Route::get('orders-create-attributes', 'OrderController@attributes');
+    Route::get('orders-list-attributes', 'OrderController@listAttributes');
+    Route::get('orders-create-attributes', 'OrderController@createAttributes');
     Route::get('orders-create', 'OrderController@create_old');
     Route::post('orders-store', 'OrderController@ordStore');
     Route::get('orders-modify-info', 'OrderController@modify');
@@ -260,6 +266,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
 
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('reservation', 'ReservationController');
+    Route::get('/reservation-attributes','ReservationController@attributes');
     Route::get('/reservation-data-lists','ReservationController@dataTable');
     Route::get('/reservation-create','ReservationController@createNew');
     Route::post('/reservation-store','ReservationController@storeNew');
@@ -283,6 +290,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('po', 'POController');
     // Route::get('po/transfer_to_commercial/{id}', 'POController@transfer_to_commercial');
+    Route::get('po-list-attributes', 'POController@listAttributes');
     Route::get('po-list', 'POController@list');
     Route::get('po-new', 'POController@newIndex');
     Route::get('po-new-data', 'POController@newData');
@@ -815,6 +823,9 @@ Route::post('merch/time_action/tna_generate_store', 'Merch\TimeAction\TnaOrderCo
 Route::get('merch/proforma_invoice_new/', 'Merch\ProformaInvoice\ProformaInvoiceController@showList');
 Route::get('merch/proforma_invoice-attributes', 'Merch\ProformaInvoice\ProformaInvoiceController@attributes');
 Route::get('merch/proforma_invoice/', 'Merch\ProformaInvoice\ProformaInvoiceController@showListNew');
+// Route::get('merch/proforma_invoice', function () {
+//     return view('merch.index');
+// });
 Route::get('merch/proforma_invoice/getPIListDataNew', 'Merch\ProformaInvoice\ProformaInvoiceController@getPIListDataNew');
 Route::get('merch/proforma_invoice/pi-review-data', 'Merch\ProformaInvoice\ProformaInvoiceController@getPIListReveiwData');
 Route::get('merch/proforma_invoice/lc_amend_file/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@downloadAmendLcFiles');
@@ -911,6 +922,7 @@ Route::post('merch/costing/list-data', 'Merch\Costing\CostingController@listData
 */
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('order-booking', 'OrderBookingController');
+    Route::get('order-booking-create-attributes', 'OrderBookingController@createAttributes');
     Route::get('order-booking-get-item', 'OrderBookingController@getItem');
     Route::post('thread-stock-data', 'OrderBookingController@threadStockData');
     Route::post('thread-all-stock-data', 'OrderBookingController@threadAllStockData');
@@ -996,7 +1008,11 @@ Route::get("merch/order_booking/{id}/edit", "Merch\OrderBooking\OrderBookingCont
 
 #-------------------------------------------------------------#
 Route::get("merch/order_po_booking_new", "Merch\OrderBooking\OrderPoBookingController@showList");
-Route::get("merch/order_po_booking", "Merch\OrderBooking\OrderPoBookingController@showListNew");
+// Route::get("merch/order_po_booking", "Merch\OrderBooking\OrderPoBookingController@showListNew");
+Route::get('merch/order_po_booking', function () {
+    return view('merch.index');
+});
+Route::get("merch/order-po-booking-list-attributes", "Merch\OrderBooking\OrderPoBookingController@listAttributes");
 Route::get("merch/order_po_booking/getPoOrderListDataNew", "Merch\OrderBooking\OrderPoBookingController@getPoOrderListDataNew");
 Route::get("merch/order_sample_tracking", "Merch\OrderBooking\OrderPoBookingController@showTrackingList");
 
@@ -1067,7 +1083,12 @@ Route::get('merch/report/buyerwisereservation', "Merch\Report\ReservationSummary
 
 //Reports
 Route::get('merch/reports/item-wise-issue', 'Merch\Reports\ReportBuilderController@itemIssue');
+// Route::get('merch/reports/builder', 'Merch\Reports\ReportBuilderController@index');
+// Route::get('merch/reports/builder', function () {
+//     return view('store_inventory.index');
+// });
 Route::get('merch/reports/builder', 'Merch\Reports\ReportBuilderController@index');
+Route::get('merch/reports/builder-attributes', 'Merch\Reports\ReportBuilderController@attributes');
 Route::get('merch/reports/builder/data', 'Merch\Reports\ReportBuilderController@report_data');
 Route::get('merch/reports/builder/tna_style_order_templates_data', 'Merch\Reports\ReportBuilderController@tna_style_order_templates_data');
 Route::get('merch/reports/builder/style_wise_order_list', 'Merch\Reports\ReportBuilderController@style_wise_order_list');
@@ -1215,7 +1236,11 @@ Route::group(['prefix' => 'merch/sample', 'namespace' => 'Merch\Sample'], functi
 });
 
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch\TransferShipmentSchedule'], function () {
-    Route::get('/transfer-shipment-schedule', 'TransferShipmentScheduleController@index');
+    // Route::get('/transfer-shipment-schedule', 'TransferShipmentScheduleController@index');
+    Route::get('/transfer-shipment-schedule', function () {
+        return view('merch.index');
+    });
+    Route::get('/transfer-shipment-schedule-attributes', 'TransferShipmentScheduleController@attributes');
     Route::post('/transfer-shipment-schedule/report-data', 'TransferShipmentScheduleController@report_data');
     Route::post('/transfer-shipment-schedule/populate-date', 'TransferShipmentScheduleController@populate_date');
     Route::post('/transfer-shipment-schedule/update-status', 'TransferShipmentScheduleController@update_status');

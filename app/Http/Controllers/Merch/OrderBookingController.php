@@ -47,21 +47,34 @@ class OrderBookingController extends Controller
      */
     public function create()
     {
-        $unit = unit_by_id();
-        unset($unit[4], $unit[5]);
-        $data['unit'] = $unit->values();
-        $data['uom'] = DB::table('uom')->select('id', 'measurement_short_name')->get();
-        $data['buyer'] = collect(buyer_by_id())->values();
-        $data['supplier'] = collect(supplier_by_id())->values();
-        $data['booking_supplier'] = collect(supplier_by_id())->where('status', 1)->values();
-        $supItems = DB::table('mr_supplier_item_type')->get();
-        $data['supplier_items'] = collect($supItems)->groupBy('mr_supplier_sup_id', true)->map(function ($q) {
-            return $q->pluck('mcat_id');
-        });
-        $data['carton_types'] = collect(carton_by_id())->values();
-        $data['date'] = date('Y-m-d');
+        // return view('merch.order_booking.create');
+        return view('merch.index');
+    }
 
-        return view('merch.order_booking.create', compact('data'));
+    public function createAttributes()
+    {
+        $result['type'] = 'error';
+        try {
+            $unit = unit_by_id();
+            unset($unit[4], $unit[5]);
+            $data['unit'] = $unit->values();
+            $data['uom'] = DB::table('uom')->select('id', 'measurement_short_name')->get();
+            $data['buyer'] = collect(buyer_by_id())->values();
+            $suppliers = supplier_by_id();
+            $data['supplier'] = collect($suppliers)->values();
+            $data['booking_supplier'] = collect($suppliers)->where('status', 1)->values();
+            // $supItems = DB::table('mr_supplier_item_type')->get();
+            // $data['supplier_items'] = collect($supItems)->groupBy('mr_supplier_sup_id', true)->map(function ($q) {
+            //     return $q->pluck('mcat_id');
+            // });
+            $data['carton_types'] = collect(carton_by_id())->values();
+            $data['date'] = date('Y-m-d');
+            $result['values'] = $data;
+            $result['type'] = 'success';
+        } catch (\Exception $e) {
+            $result['message'] = $e->getMessage();
+        }
+        return response()->json($result);
     }
 
     public function store(Request $request)

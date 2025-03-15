@@ -118,9 +118,10 @@
                         </a>
                     </li>
                     <li v-if="canAny(['PO List'])" :class="{ active: isActive('po', '') }">
-                        <a class="iq-waves-effect" :href="`${url}/merch/po`">
+                       <!--  <a class="iq-waves-effect" :href="`${url}/merch/po`">
                             <i class="las la-list-ol"></i> PO List
-                        </a>
+                        </a> -->
+                        <router-link :to="{ name: 'poList' }" class="iq-waves-effect"><i class="las la-list-ol"></i> PO List </router-link>
                     </li>
                 </ul>
             </li>

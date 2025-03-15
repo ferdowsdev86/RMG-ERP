@@ -259,7 +259,7 @@
                                                                             class="ace-icon fa fa-th bigger-120 text-info"></i>
                                                                         <span class="text-black">Part Replacement</span>
                                                                     </a>
-                                                                    <a type="button" v-if="parseInt(row.status) === 1 && attributes.can_approve === true"
+                                                                    <a type="button" v-if="parseInt(row.status) === 2 && attributes.can_approve === true"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="poSizeBreakdown(row)"><i
                                                                             class="ace-icon fa fa-scissors bigger-120 text-black"></i>

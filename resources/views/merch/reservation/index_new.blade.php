@@ -1,5 +1,5 @@
 @extends('merch.layout')
-@section('title', 'Style BOM')
+@section('title', 'Reservation')
 
 @section('main-content')
 @push('css')
@@ -25,13 +25,7 @@
             </ul><!-- /.breadcrumb -->
         </div>
 
-        <reservation-list
-                        :unit_list="{{ json_encode($unitList) }}"
-                        :prdtyp_list="{{ json_encode($prdtypList) }}"
-                        :buyer_list="{{ json_encode($buyerList) }}"
-                        :dates= "{{ json_encode($date) }}"
-
-                      />
+        <reservation-list />
 
     </div>
 </div>

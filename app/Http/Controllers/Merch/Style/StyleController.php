@@ -1039,44 +1039,37 @@ class StyleController extends Controller
 
     public function showListNew()
     {
-        $seasonList = Season::pluck("se_name", "se_id");
-        $productList = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
-        $seasonList = collect(season_by_id())->pluck('se_name', 'se_id');
-        $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
-        $brandList = collect(brand_by_id())->pluck('br_name', 'br_id');
-        $styleFob = DB::table("mr_stl_bom_other_costing")->pluck("agent_fob", "mr_style_stl_id");
-        $agents = collect(agents_by_id())->pluck('agent_name','id');
+        return view("merch.style.style_list_new");
+    }
 
-        $edit_style = auth()->user()->can("Edit Style");
-        $place_to_order = auth()->user()->can("Place To Order");
-        $style_costing = auth()->user()->can("Style Costing");
-        $bom_generate = auth()->user()->can("BOM Generate");
-        $style_view = auth()->user()->can("Style View");
-        $style_unlock = auth()->user()->can("Style Unlock");
-        $style_copy = auth()->user()->can("Style Copy");
-        $style_bom_view = auth()->user()->can("Style BOM View");
-        $style_profile = auth()->user()->can("Style Profile");
-        $order_list = auth()->user()->can("Order List");
+    public function attributes()
+    {
+        $result['type'] = 'error';
+        try {
+            $data['seasonList'] = Season::pluck("se_name", "se_id");
+            $data['product_list'] = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
+            $data['season_list'] = collect(season_by_id())->pluck('se_name', 'se_id');
+            $data['buyer_list'] = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+            $data['brand_list'] = collect(brand_by_id())->pluck('br_name', 'br_id');
+            $data['style_fob'] = DB::table("mr_stl_bom_other_costing")->pluck("agent_fob", "mr_style_stl_id");
+            $data['agents'] = collect(agents_by_id())->pluck('agent_name','id');
 
-        return view(
-            "merch.style.style_list_new",
-            compact("buyerList",
-            "seasonList",
-            "productList",
-            "brandList",
-            "styleFob",
-            "agents",
-            "edit_style",
-            "place_to_order",
-            "style_costing",
-            "bom_generate",
-            "style_view",
-            "style_unlock",
-            "style_copy",
-            "style_bom_view",
-            "style_profile",
-            "order_list")
-        );
+            $data['edit_style'] = auth()->user()->can("Edit Style");
+            $data['place_to_order'] = auth()->user()->can("Place To Order");
+            $data['style_costing'] = auth()->user()->can("Style Costing");
+            $data['bom_generate'] = auth()->user()->can("BOM Generate");
+            $data['style_view'] = auth()->user()->can("Style View");
+            $data['style_unlock'] = auth()->user()->can("Style Unlock");
+            $data['style_copy'] = auth()->user()->can("Style Copy");
+            $data['style_bom_view'] = auth()->user()->can("Style BOM View");
+            $data['style_profile'] = auth()->user()->can("Style Profile");
+            $data['order_list'] = auth()->user()->can("Order List");
+            $result['values'] = $data;
+            $result['type'] = 'success';
+        } catch (\Exception $e) {
+            $result['message'] = $e->getMessage();
+        }
+        return response()->json($result);
     }
 
     # get data

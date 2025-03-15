@@ -37,7 +37,8 @@ class ReportBuilderController extends Controller
 
     public function index(Request $request)
     {
-        $data['lastSegment'] = request()->segment(count(request()->segments()));
+        /*$data['lastSegment'] = request()->segment(count(request()->segments()));
+        // dd($data);
         $year = $request->year ?? date('Y');
         $yearMonth = $request->year_month ?? date('Y-m');
         $data['input'] = $request->all();
@@ -56,11 +57,6 @@ class ReportBuilderController extends Controller
         $data['product_types'] = DB::table('mr_product_type')->select('prd_type_id', 'prd_type_name')->orderBy('status', 'desc')->get();
         $data['garment_types'] = DB::table('mr_garment_type')->select('gmt_id', 'gmt_name')->get();
         $data['styles'] = [];
-        // $data['styles'] = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
-        /*$data['orders'] = DB::table('mr_order_entry')
-            ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
-            ->select('order_id', 'order_code')
-            ->get();*/
         $data['orders'] = [];
         $data['reqMonth'] = [date('M-Y'), date('M-Y', strtotime('+1 month'))];
         $data['role'] = auth()->user()->hasRole('Super Admin') || auth()->user()->canany(['File Search']) ? true : false;
@@ -73,8 +69,52 @@ class ReportBuilderController extends Controller
         $data['erp_files'] = DB::table('cm_file')->select('id','file_no')->orderBy('file_no','asc')->get();
         $data['items'] = DB::table('mr_cat_item')
             ->select('id', 'item_name')
-            ->get();
-        return view('merch.reports.index', compact('data'));
+            ->get();*/
+        return view('merch.reports.index');
+    }
+
+    public function attributes(Request $request)
+    {
+        $result['type'] = 'error';
+        try {
+            // $data['lastSegment'] = request()->segment(count(request()->segments()));
+            $year = $request->year ?? date('Y');
+            $yearMonth = $request->year_month ?? date('Y-m');
+            $data['input'] = $request->all();
+            // $data['reportType'] = ['Style Details' => 'style_details'];
+            $data['year'] = $year;
+            $data['yearMonth'] = $yearMonth;
+            $data['fromMonYear'] = date('Y-m');
+            $data['toMonYear'] = date('Y-m', strtotime('+5 months'));
+            $data['date'] = date('Y-m-d', strtotime('-1 day'));
+            $data['unitList'] = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+            $data['buyers'] = collect(buyer_by_id())->map(function ($buyer) {
+                return collect($buyer)->only(['b_id', 'b_name']);
+            })->values();
+            $data['brands'] = Brand::select('br_id', 'br_name')->get();
+            // dd( $data['brands'] );
+            $data['product_types'] = DB::table('mr_product_type')->select('prd_type_id', 'prd_type_name')->orderBy('status', 'desc')->get();
+            $data['garment_types'] = DB::table('mr_garment_type')->select('gmt_id', 'gmt_name')->get();
+            $data['styles'] = [];
+            // $data['styles'] = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
+            /*$data['orders'] = DB::table('mr_order_entry')
+                ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
+                ->select('order_id', 'order_code')
+                ->get();*/
+            $data['orders'] = [];
+            $data['reqMonth'] = [date('M-Y'), date('M-Y', strtotime('+1 month'))];
+            $data['role'] = auth()->user()->hasRole('Super Admin') || auth()->user()->canany(['File Search']) ? true : false;
+            $data['oracle_files'] = [];
+            $data['erp_files'] = DB::table('cm_file')->select('id','file_no')->orderBy('file_no','asc')->get();
+            $data['items'] = DB::table('mr_cat_item')
+                ->select('id', 'item_name')
+                ->get();
+            $result['values'] = $data;
+            $result['type'] = 'success';
+        } catch (\Exception $e) {
+            $result['message'] = $e->getMessage();
+        }
+        return response()->json($result);
     }
 
     public function tna_style_order_templates_data(Request $request)

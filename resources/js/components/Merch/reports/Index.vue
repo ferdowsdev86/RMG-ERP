@@ -1,6 +1,13 @@
 <template>
     <div>
-        <div class="panel">
+        <div v-if="pageLoader" class="panel">
+            <div class="panel-body pb-0">
+                <div class="pageload report-section-fixed">
+                    <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                </div>
+            </div>
+        </div>
+        <div v-else class="panel">
             <div class="panel-body pb-0">
                 <div class="row">
                     <!-- Left Side Start:: Search Input Fileds -->
@@ -1010,6 +1017,8 @@ export default {
         return {
             base_url: window.location.origin,
             errors: [],
+            attributes:[],
+            pageLoader: true,
             reportShow: true,
             monthSection: false,
             yearSection: true,
@@ -1141,14 +1150,63 @@ export default {
             ],
         };
     },
-    props: ["attributes"],
+    // props: ["attributes"],
     router,
     computed: {
         columnSequence() {
             return _.orderBy(this.fields.columns, "sl", "asc");
         },
     },
+    created() {
+        this.loadAttributes();
+    },
     methods: {
+        loadAttributes() {
+            this.pageLoader = true;
+            axios.get(`/merch/reports/builder-attributes`)
+            .then((response) => {
+                if(response.data.type == 'success'){
+                    this.attributes = response.data.values;
+                    const pathSegments = this.$route.path.split('/');
+                    this.attributes.lastSegment = pathSegments[pathSegments.length - 1];
+                    this.brands = this.attributes.brands;
+                    this.product_types = this.attributes.product_types;
+                    this.garment_types = this.attributes.garment_types;
+                    this.styles = this.attributes.styles;
+                    this.orders = this.attributes.orders;
+                    if (this.attributes.input.order !== undefined && this.attributes.input.order !== "") {
+                        this.fields.order = this.attributes.input.order;
+                    }
+                    this.pageLoader = false;
+
+                    if (this.$route.query.report_type != undefined) {
+                        this.fields.report_type = this.$route.query.report_type;
+                    }
+                    if (this.fields.report_type !== undefined && this.fields.report_type !== "") {
+                        this.reportChange();
+                        if(this.fields.report_type === 'capacity_utilization' || this.fields.report_type === 'capacity_utilization_prod_unit_base' ||  this.fields.report_type === 'order_consumption_monitoring'){
+                            if(this.fields.report_type === 'order_consumption_monitoring')
+                            {
+                                this.fields.from_date = this.$route.query.from_date;
+                                this.fields.to_date = this.$route.query.to_date;
+                                this.fields.range_type = this.$route.query.range_type;
+                                this.fields.order_id = this.$route.query.order_id;
+                            }
+                            this.filter();
+                        }
+
+                    } else {
+                        this.fields.report_type = this.getType[0]["value"];
+                        this.reportChange();
+                    }
+                }else{
+                    $.notify(response.data.message, response.data.type);
+                }
+            })
+            .catch((error) => {
+                console.log(error);
+            })
+        },
         setExportSearchDates(){
             this.fields.export_search_dates = [];
             Object.values(this.export_dates_checked).forEach((item) => {
@@ -2358,17 +2416,17 @@ export default {
     mounted() {
         // this.fields.year = this.attributes.year;
         // this.fields.year_month    = this.attributes.yearMonth;
-        this.brands               = this.attributes.brands;
-        this.product_types = this.attributes.product_types;
-        this.garment_types = this.attributes.garment_types;
-        this.styles = this.attributes.styles;
-        this.orders = this.attributes.orders;
+        // this.brands = this.attributes.brands;
+        // this.product_types = this.attributes.product_types;
+        // this.garment_types = this.attributes.garment_types;
+        // this.styles = this.attributes.styles;
+        // this.orders = this.attributes.orders;
         // this.fields.ex_factory_date = this.attributes.date;
 
-        if (this.attributes.input.order !== undefined && this.attributes.input.order !== "") {
-            this.fields.order = this.attributes.input.order;
-        }
-        if (
+        // if (this.attributes.input.order !== undefined && this.attributes.input.order !== "") {
+        //     this.fields.order = this.attributes.input.order;
+        // }
+        /*if (
             this.attributes.input.report_type !== undefined &&
             this.attributes.input.report_type !== ""
         ) {
@@ -2388,7 +2446,7 @@ export default {
         } else {
             this.fields.report_type = this.getType[0]["value"];
             this.reportChange();
-        }
+        }*/
     },
 };
 </script>

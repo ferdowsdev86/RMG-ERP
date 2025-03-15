@@ -1,46 +1,55 @@
 <template>
     <div>
-        <div class="row">
-            <div class="col-sm-12 pi-list"> 
-                <DataTable
-                    :dataUrl="dataUrl"
-                    :columns="columns"
-                    ref="inside"
-                    :exports="exports"
-                />
-            </div>
-        </div>
-        <div class="modal right fade" id="right_modal_navbar" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="right_modal_navbar">
-            <div class="modal-dialog modal-lg navbar-modal" role="document" >
-                <div class="modal-content">
-                    <div class="modal-header fixed-head">
-                        <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
-                            <i class="las la-chevron-left"></i>
-                        </a>
-                        <h5 class="modal-title right-modal-title text-center" id="navbar-title-right"> &nbsp; </h5>
-                    </div>
-                    <div class="modal-body">
-                        <div class="modal-content-result row px-2" id="content-result"></div>
-                    </div>
+        <div v-if="pageLoader" class="panel">
+            <div class="panel-body">
+                <div class="pageload report-section-fixed">
+                    <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
                 </div>
             </div>
         </div>
-        <div class="modal right fade" id="right_modal_item" tabindex="-1" role="dialog"
-            aria-labelledby="right_modal_item">
-            <div class="modal-dialog modal-lg right-modal-width" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top"
-                            title="" data-original-title="Back to Report">
-                            <i class="las la-chevron-left"></i>
-                        </a>
-                        <h5 class="modal-title right-modal-title text-center" id="modal-title-right">{{ modalTitle }}</h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
+        <div v-else>
+            <div class="panel">
+                <div class="panel-body"> 
+                    <DataTable
+                        :dataUrl="dataUrl"
+                        :columns="columns"
+                        ref="inside"
+                        :exports="exports"
+                    />
+                </div>
+            </div>
+            <div class="modal right fade" id="right_modal_navbar" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="right_modal_navbar">
+                <div class="modal-dialog modal-lg navbar-modal" role="document" >
+                    <div class="modal-content">
+                        <div class="modal-header fixed-head">
+                            <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
+                                <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center" id="navbar-title-right"> &nbsp; </h5>
+                        </div>
+                        <div class="modal-body">
+                            <div class="modal-content-result row px-2" id="content-result"></div>
+                        </div>
                     </div>
-                    <div class="modal-body">
-                        <div class="modal-content-result" id="content-result"></div>
+                </div>
+            </div>
+            <div class="modal right fade" id="right_modal_item" tabindex="-1" role="dialog"
+                aria-labelledby="right_modal_item">
+                <div class="modal-dialog modal-lg right-modal-width" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top"
+                                title="" data-original-title="Back to Report">
+                                <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center" id="modal-title-right">{{ modalTitle }}</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="modal-content-result" id="content-result"></div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -54,26 +63,28 @@ export default {
     components: {
         DataTable
     },
-    props: [
-        'product_list',
-        'season_list',
-        'buyer_list',
-        'brand_list',
-        'style_fob',
-        'agents',
-        'edit_style',
-        'place_to_order',
-        'style_costing',
-        'bom_generate',
-        'style_view',
-        'style_unlock',
-        'style_copy',
-        'style_bom_view',
-        'style_profile',
-        'order_list'
-    ],
+    // props: [
+    //     'product_list',
+    //     'season_list',
+    //     'buyer_list',
+    //     'brand_list',
+    //     'style_fob',
+    //     'agents',
+    //     'edit_style',
+    //     'place_to_order',
+    //     'style_costing',
+    //     'bom_generate',
+    //     'style_view',
+    //     'style_unlock',
+    //     'style_copy',
+    //     'style_bom_view',
+    //     'style_profile',
+    //     'order_list'
+    // ],
     data() {
         return {
+            attributes:[],
+            pageLoader: false,
             dialogDelete: false,
             dialog: false,
             modalType:'Add',
@@ -111,7 +122,7 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     width: '70px',
-                    render: row => this.product_list[row.prd_type_id]
+                    render: row => this.attributes.product_list[row.prd_type_id]
                 },
                 {
                     title: "Style Ref 1",
@@ -131,7 +142,7 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     width: '70px',
-                    render: row => this.season_list[row.mr_season_se_id]
+                    render: row => this.attributes.season_list[row.mr_season_se_id]
                 },
                 {
                     title: "Buyer",
@@ -142,7 +153,7 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     width: '60px',
-                    render: row => this.buyer_list[row.mr_buyer_b_id]
+                    render: row => this.attributes.buyer_list[row.mr_buyer_b_id]
                 },
                 {
                     title: "Brand",
@@ -153,7 +164,7 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     width: '60px',
-                    render: row => this.brand_list[row.mr_brand_br_id]
+                    render: row => this.attributes.brand_list[row.mr_brand_br_id]
                 },
                 {
                     title: "Style Ref 2",
@@ -181,7 +192,7 @@ export default {
                     isFilter: false,
                     orderable: true,
                     textAlign: 'center',
-                    render: row => this.style_fob[row.stl_id]
+                    render: row => this.attributes.style_fob[row.stl_id]
                 },
                 {
                     title: "Agent",
@@ -192,7 +203,7 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     width: "70px",
-                    render: row => this.agents[row.local_agent]
+                    render: row => this.attributes.agents[row.local_agent]
                 },
                 {
                     title: "Style Status",
@@ -220,49 +231,49 @@ export default {
                             label: "Style Edit",
                             icon: "fa-edit",
                             url: row => `merch/style/edit/${row.stl_id}`,
-                            disabled: row => !this.edit_style
+                            disabled: row => !this.attributes.edit_style
                         },
                         { 
                             label: "Style Copy",
                             icon: "fa-copy",
                             url: row => `merch/style/style_copy_search?style_no=${row.stl_id}`,
-                            disabled: row => !this.style_copy
+                            disabled: row => !this.attributes.style_copy
                         },
                         { 
                             label: "Place To Order",
                             icon: "fa-cart-plus",
                             url: row => `merch/orders/create?stl_id=${row.stl_id}`,
-                            disabled: row => !this.place_to_order
+                            disabled: row => !this.attributes.place_to_order
                         },
                         { 
                             label: "Style Costing",
                             icon: "fa-dollar",
                             url: row => `merch/style-costing/${row.stl_id}`,
-                            disabled: row => !this.style_costing
+                            disabled: row => !this.attributes.style_costing
                         },
                         { 
                             label: "Style BOM View",
                             icon: "fa-file",
                             url: row => `merch/style/bom-single-view/${row.stl_id}`,
-                            disabled: row => !this.style_bom_view
+                            disabled: row => !this.attributes.style_bom_view
                         },
                         { 
                             label: "Style Profile",
                             icon: "fa-eye",
                             url: row => `merch/style/style_profile/${row.stl_id}`,
-                            disabled: row => !this.style_profile
+                            disabled: row => !this.attributes.style_profile
                         },
                         {
                             label: "Order List",
                             icon: "fa-list",
                             action: this.orderList,
-                            disabled: row => !this.order_list
+                            disabled: row => !this.attributes.order_list
                         },
                         {
                             label: "Style Unlock",
                             icon: "fa-lock",
                             action: this.showUnlockStyleModal,
-                            disabled: row => !this.style_unlock
+                            disabled: row => !this.attributes.style_unlock
                         },
                     ],
                 },
@@ -281,20 +292,39 @@ export default {
         };
     },
     created() {
-        const costingStatusColumn = this.columns.find(column => column.key === 'costing_status');
-        if (costingStatusColumn) {
-            costingStatusColumn.options = [
-                {"value" : "Pending", "label" : "Pending"},
-                {"value" : "IE Incomplete", "label" : "IE Incomplete"},
-                {"value" : "Approval Process", "label" : "Approval Process"},
-                {"value" : "Costing Approved", "label" : "Costing Approved"},
-                {"value" : "Costing Rejected", "label" : "Costing Rejected"},
-                {"value" : "Incomplete", "label" : "Incomplete"},
-            ];
-        }
+        this.loadAttributes();
      },
     computed: { },
     methods: {
+        loadAttributes() {
+            this.pageLoader = true;
+            axios.get(`/merch/style/style_list_attributes`)
+            .then((response) => {
+                if(response.data.type == 'success'){
+                    this.attributes = response.data.values;
+                    this.loadHeaderItem();
+                    this.pageLoader = false;
+                }else{
+                    $.notify(response.data.message, response.data.type);
+                }
+            })
+            .catch((error) => {
+                console.log(error);
+            })
+        },
+        loadHeaderItem(){
+            const costingStatusColumn = this.columns.find(column => column.key === 'costing_status');
+            if (costingStatusColumn) {
+                costingStatusColumn.options = [
+                    {"value" : "Pending", "label" : "Pending"},
+                    {"value" : "IE Incomplete", "label" : "IE Incomplete"},
+                    {"value" : "Approval Process", "label" : "Approval Process"},
+                    {"value" : "Costing Approved", "label" : "Costing Approved"},
+                    {"value" : "Costing Rejected", "label" : "Costing Rejected"},
+                    {"value" : "Incomplete", "label" : "Incomplete"},
+                ];
+            }
+        },
         async orderList(row) {
             const url = `/merch/style/style-wise-order-list/${row.stl_id}`;
             if(url !== ''){

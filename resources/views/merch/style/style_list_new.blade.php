@@ -92,24 +92,7 @@
                   <div class="style_section">
 
                     <div class="worker-list">
-                      <style-list
-                        :product_list="{{ json_encode($productList) }}"
-                        :season_list="{{ json_encode($seasonList) }}"
-                        :buyer_list="{{ json_encode($buyerList) }}"
-                        :brand_list="{{ json_encode($brandList) }}"
-                        :style_fob="{{ json_encode($styleFob) }}"
-                        :agents="{{ json_encode($agents) }}"
-                        :edit_style="{{ json_encode($edit_style) }}"
-                        :place_to_order="{{ json_encode($place_to_order) }}"
-                        :style_costing="{{ json_encode($style_costing) }}"
-                        :bom_generate="{{ json_encode($bom_generate) }}"
-                        :style_view="{{ json_encode($style_view) }}"
-                        :style_unlock="{{ json_encode($style_unlock) }}"
-                        :style_copy="{{ json_encode($style_copy) }}"
-                        :style_bom_view="{{ json_encode($style_bom_view) }}"
-                        :style_profile="{{ json_encode($style_profile) }}"
-                        :order_list="{{ json_encode($order_list) }}"
-                      />
+                      <style-list />
                     </div>
                   </div>
                 </div>
@@ -186,7 +169,7 @@
 
 <script type="text/javascript">
 
-var dt;
+/*var dt;
 $(document).ready(function(){
     var searchable = [2,3,4,5,6,7,8];
     var selectable = [11];
@@ -194,11 +177,6 @@ $(document).ready(function(){
       '11':['pending', 'IE Incomplete', 'Approval Process', 'Costing Approved', 'Costing Rejected', 'Incomplete']
     };
     var exportColName = ['Sl','Image','Product Type','Style Reference 1', 'Season', 'Buyer','Brand','Style Reference 2','Sewing SMV','FOB','Local Agent'];
-    // var dropdownList = {
-
-    //     '5' :[@foreach($buyerList as $e) <?php echo "\"$e\"," ?> @endforeach],
-    //     //'5' :[@foreach($seasonList as $e) <?php echo "\"$e\"," ?> @endforeach]
-    // };
     var exportCol = [0,1,2,3,4,5,6,7,8,9,10];
     dt = $('#example').DataTable({
         responsive: true,
@@ -366,7 +344,7 @@ $(document).ready(function(){
         })
       }
     });
-});
+});*/
 
 function showCostingApprovalHistory(stl_id) //
 {
@@ -381,16 +359,16 @@ function showCostingApprovalHistory(stl_id) //
         }
     });
 }
-function showUnlockStyleModal(style_id)
-{
-  $('#styleID').text(style_id);
-  $('#unlock_style_id').val(style_id);
-  $('.unlock-modal').modal({
-    keyboard: false,
-        backdrop: 'static',
-  });
+// function showUnlockStyleModal(style_id)
+// {
+//   $('#styleID').text(style_id);
+//   $('#unlock_style_id').val(style_id);
+//   $('.unlock-modal').modal({
+//     keyboard: false,
+//         backdrop: 'static',
+//   });
   
-}
+// }
 
 function unlockStyle()
 {
@@ -405,7 +383,7 @@ function unlockStyle()
               $('#styleID').text('');
               $('#unlock_style_id').val('');
               $('.unlock-modal').modal('hide');
-              dt.ajax.reload(null, false);
+              // dt.ajax.reload(null, false);
             }
             $.notify(response.message,response.status);
         }
@@ -413,7 +391,7 @@ function unlockStyle()
   }
 }
 
-$(document).on('click', '.add-new', function() {
+/*$(document).on('click', '.add-new', function() {
     type = $(this).data('type');
     var url = '';
     var id = $(this).data('stlid');
@@ -476,7 +454,7 @@ $(document).on('click', '.add-new-child', function() {
           }
       });
     }
-});
+});*/
 </script>
 
 @endpush

@@ -92,7 +92,7 @@
         <div class="page-content" id="app">
             <div class="row">
                 <div class="col-12">
-                    <merch-report :attributes="{{ json_encode($data) }}"></merch-report>
+                    <merch-report></merch-report>
                 </div>
             </div>
         </div><!-- /.page-content -->

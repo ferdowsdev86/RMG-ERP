@@ -232,6 +232,18 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
+            } elseif ($input['report_type'] == 'erp_return') {
+                $data = $this->erpReturn($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $urldata = http_build_query($input) . "\n";
+                $result['url_data'] = url("/store_inventory/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
             } elseif ($input['report_type'] == 'direct_issue') {
                 $data = $this->direct_issue_report($input);
                 $result['data']     = $data;
@@ -347,6 +359,7 @@ class ReportBuilderController extends Controller
                 "s.issued_stock",
                 's.order_id',
                 's.item_id',
+                's.clr_id as gi_clr_id',
                 DB::raw('SUM(receive_qty) as receive_qty'),
                 DB::raw('SUM(receive_stock) as receive_stock'),
                 DB::raw('SUM(qty) as inventory_qty'),
@@ -363,7 +376,7 @@ class ReportBuilderController extends Controller
             ->leftJoin("uom as u", "u.id", "s.uom_id")
             ->join("hr_unit as hu", "hu.hr_unit_id", "s.unit_id")
             ->when(isset($input['unit']) && count($input['unit']) > 0, function ($q) use ($input) {
-                $q->whereIn('hu.hr_unit_short_name', $input['unit']);
+                $q->whereIn('s.unit_id', $input['unit']);
             })
             ->when(isset($input['buyer']) && count($input['buyer']) > 0, function ($q) use ($input) {
                 $q->whereIn('o.mr_buyer_b_id', $input['buyer']);
@@ -383,9 +396,19 @@ class ReportBuilderController extends Controller
             })
             ->groupBy('s.order_id', 's.item_id')
             ->get();
-        $query->transform(function ($item) use ($styles) {
+        $colors = material_color_by_id();
+        $query->transform(function ($item) use ($styles, $colors) {
             $styleId = $item->mr_style_stl_id;
             $item->style = isset($styles[$styleId]) ? $styles[$styleId]['stl_no'] : null;
+            $item->color = isset($colors[$item->gi_clr_id])
+                        ? trim($colors[$item->gi_clr_id]->clr_name .
+                            (!empty($colors[$item->gi_clr_id]->clr_addt_name)
+                                ? " ({$colors[$item->gi_clr_id]->clr_addt_name})"
+                                : ''
+                            )
+                        )
+                        : '';
+
             return $item;
         });
         return $query;
@@ -642,6 +665,86 @@ class ReportBuilderController extends Controller
                 'report_name' => $report_name,
                 'total_qty' => collect($data)->sum('qty') ?? 0,
             ];
+
+    }
+
+    public function erpReturn($input){
+        $from_date = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date'] : date('Y-m-d');
+        $to_date = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] : date('Y-m-d');
+        $unit = $input['unit'] ?? '';
+        $orders = $input['orders'] ?? '';
+        $getColor = material_color_by_id();
+        $getUnit = unit_by_id();
+        $getUom = uom_by_id();
+        $getItem = item_by_id();
+        $getBuyer = buyer_by_id();
+
+        $query = DB::table('mbm_store_inventory.st_return_details as srd')
+            ->leftJoin('mbm_store_inventory.st_return as sr', 'sr.id', 'srd.issue_id')
+            ->whereBetween('srd.created_at', [$from_date, $to_date])
+            ->when(isset($input['category']), function ($q) use ($input) {
+                if ($input['category'] == 1) {
+                    $q->where('sr.type', 1); // FABRIC
+                } else {
+                    $q->where('sr.type', '!=', 1); // ACCESSORIES
+                }
+            })
+            ->when($unit, fn($q) => $q->whereIn('sr.unit_id', $unit))
+            ->when($orders, fn($q) => $q->where('srd.order_id', $orders))
+            ->select(
+                "srd.id", "sr.issue_no", "sr.id as sr_id", "sr.unit_id", "sr.issue_date",
+                "sr.order_no", "sr.style_no as stl_no", "srd.order_id", "srd.clr_id",
+                "sr.buyer_id", "sr.created_by", "srd.uom_id", "srd.item_id",
+                DB::raw("SUM(srd.stock_qty + srd.leftover_qty + srd.inventory_qty) as qty"),
+                DB::raw("CONCAT_WS('-', srd.order_id, srd.clr_id, sr.unit_id) as ocu_key")
+            )
+            ->groupBy('ocu_key')
+            ->get();
+
+        // 🔹 Fetch Related Data in Bulk (Better Performance)
+        $getUserId = $query->pluck('created_by')->unique()->toArray();
+        $users = DB::table('users')
+            ->select('id', 'name', 'associate_id')
+            ->whereIn('id', $getUserId)
+            ->get()
+            ->keyBy('id');
+
+        $orderIds = $query->pluck('order_id')->unique()->toArray();
+        $orderData = DB::table('mr_order_entry')
+            ->select('order_id', 'order_code', 'order_qty')
+            ->whereIn('order_id', $orderIds)
+            ->get()
+            ->keyBy('order_id');
+
+        // 🔹 Optimize Data Processing
+        $query->map(function ($q) use ($getColor, $users, $getUnit, $getUom, $getItem, $getBuyer, $orderData) {
+            $q->issue_by = $users[$q->created_by]->name ?? '';
+            $q->associate_id = $users[$q->created_by]->associate_id ?? '';
+            $q->order_qty = $orderData[$q->order_id]->order_qty ?? 0;
+            $q->order_code = $orderData[$q->order_id]->order_code ?? '';
+            $q->unit_name = $getUnit[$q->unit_id]['hr_unit_short_name'] ?? '';
+            $q->b_name = $getBuyer[$q->buyer_id]->b_name ?? '';
+            $q->uom = $getUom[$q->uom_id]->measurement_short_name ?? '';
+            $q->item_name = $getItem[$q->item_id]->item_name ?? '';
+            $q->clr_name = isset($getColor[$q->clr_id]) ?
+                trim($getColor[$q->clr_id]->clr_name .
+                (!empty($getColor[$q->clr_id]->clr_addt_name) ?
+                " ({$getColor[$q->clr_id]->clr_addt_name})" : '')) : '';
+            return $q;
+        });
+
+        // 🔹 Set Report Name
+        $report_name = $input['category'] == 1 ? 'FABRIC ITEMS' : 'ACCESSORIES ITEMS';
+
+        // 🔹 Return Optimized Response
+        return [
+            'values' => $query,
+            'category' => $input['category'],
+            'report_name' => $report_name,
+            'total_qty' => $query->sum('qty') ?? 0,
+        ];
+
+
 
     }
 

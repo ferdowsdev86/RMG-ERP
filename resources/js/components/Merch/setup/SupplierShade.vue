@@ -5,60 +5,16 @@
                 <div class="col-md-12 text-right">
                     <button class="btn btn-primary btn-sm" @click="addSupplierShade"><i class="las la-plus-circle"></i> Add New</button>
                 </div>
-                <v-app>
-                    <v-main>
-                        <!-- <v-container> -->
-                        <v-row>
-                            <v-col>
-                                <!-- <v-card> -->
-                                <div class="panel-heading">
-                                    <v-card-title class="custom-header">
-                                      Supplier Shade List
-                                        <v-spacer></v-spacer>
-                                        <v-text-field class="search-modify"
-                                            v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details
-                                        ></v-text-field>
-                                    </v-card-title>
-                                </div>
-                                <div class="panel-body ">
-
-                                    <v-data-table
-                                    :headers="headers"
-                                    :items="filteredData"
-                                    :items-per-page="15"
-                                    :search="search"
-                                    class="elevation-2"
-                                    >
-                                    <template #item.index="{ item }">
-                                        {{ tableData.indexOf(item) +1 }}
-                                    </template>
-                                    <template v-slot:item.actions="{ item }">
-                                    <a  class='btn btn-xs btn-info text-white' @click="editSupplierShade(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                    <!-- <a class='btn btn-xs btn-danger text-white' @click="deleteSupplierShade(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a> -->
-
-                                    </template>
-
-                                    </v-data-table>
-                                </div>
-                                <!-- </v-card> -->
-                            </v-col>
-                        </v-row>
-                        <!-- </v-container> -->
-                    </v-main>
-                     <!-- delete modal -->
-                <v-dialog v-model="dialogDelete" max-width="500px">
-                    <v-card>
-                        <v-card-title class="font-weight-bold text-center">Are you sure you want to delete {{fields.shade_name}}?</v-card-title>
-                        <v-card-actions>
-                        <v-spacer></v-spacer>
-                        <v-btn color="blue darken-1" text @click="dialogDelete = false">Cancel</v-btn>
-                        <v-btn color="blue darken-1" text @click="deleteConfirm">OK</v-btn>
-                        <v-spacer></v-spacer>
-                        </v-card-actions>
-                    </v-card>
-                </v-dialog>
-                <!-- delete modal -->
-                </v-app>
+                <div class="panel panel-info">
+                    <div class="panel-body color-list">
+                        <DataTable
+                            :dataUrl="dataUrl"
+                            :columns="columns"
+                            ref="inside"
+                            :exports="exports"
+                        />
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -88,7 +44,7 @@
 									  <div class="col-12 ">
                                         <div class="form-group has-float-label has-required"
                                             style="margin-bottom: 0px">
-                                                <v-select v-model="fields.supplier_id" :options="supplierList" label="sup_name" :reduce="supplier=>supplier.sup_id" id="supplier">
+                                                <v-select v-model="fields.supplier_id" :options="supplierLists" label="label" :reduce="supplier=>supplier.value" id="supplier">
                                                     </v-select>
                                                         <label for="supplier">Supplier</label>
                                                 </div>
@@ -150,8 +106,12 @@
     </div>
 </template>
 <script>
+import DataTable from '../../DataTable.vue';
 export default {
     name: "supplierShade",
+    components: {
+        DataTable
+    },
     data() {
         return {
             filterNameInput: "",
@@ -160,9 +120,11 @@ export default {
             filterEmailInput: "",
             filterTypeInput: "",
             dialogDelete: false,
+            supplierLists:[],
             dialog: false,
             modalType:'Add',
             modalTitle:'',
+            attributes:[],
             key:'',
             fields: {
                 supplier_id:"",
@@ -174,93 +136,80 @@ export default {
 
             },
             search: "",
-            headers: [
-                {
-                    text: "SL",
-                    align: "center",
-                    sortable: false,
-                    value: "index",
-                //   width: "7%",
-                    divider: true,
-                    class: "custom-header",
-                },
-                {
-                    text: "Supplier",
-                    value: "supplier.sup_name",
-                    align: "center",
-                //   width: "20%",
-                    filterable: true,
-                    divider: true,
-                },
-
-                {
-                    text: "Shade Name",
-                    value: "shade_name",
-                    align: "center",
-                //   width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-
-                {
-                    text: "Actions",
-                    value: "actions",
-                //   width: "25%",
-                    align: "center",
-                    sortable: false,
-                    divider: true,
-                },
-            ],
             tableData: [],
             supplierList: [],
-            errors:{}
+            errors:{},
+            dataUrl: "/merch/setup/supplier_shade-index-data",
+            columns: [
+                {
+                    title: "SL",
+                    type: "sl",
+                    key: "index",
+                    isVisible: true,
+                    orderable: false,
+                    textAlign: 'center'
+                },
+                {
+                    title: "Supplier",
+                    type: "text",
+                    key: "supplier_id",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'left',
+                    render: row => this.supplierList[row.supplier_id]
+                },
+                {
+                    title: "Shade Name",
+                    type: "text",
+                    key: "shade_name",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'left',
+                },
+
+                {
+                    title: "Action",
+                    type: "custom-link",
+                    key: "actions",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: false,
+                    textAlign: 'center',
+                    render: row => '<button type="button" class="btn btn-primary btn-sm"><i class="ace-icon fa fa-pencil bigger-120 text-white"></i></button>',
+                    icon: row => 'ace-icon fa fa-pencil bigger-120',
+                    action: row => this.editSupplierShade(row),
+                },
+            ],
+            exports: {
+                csv: "",
+                excel: false,
+                pdf: "",
+                print: false,
+            },
         };
     },
-    props: ["attributes"],
     created() {
-        this.tableData = this.attributes.supplierShade;
-        this.supplierList= this.attributes.supplier;
+        this.attributesList();
     },
-    computed: {
-        filteredData() {
 
-            let conditions = [];
-
-            if (this.filterNameInput) {
-                conditions.push(this.filterName);
-            }
-            if (this.filterPhoneInput) {
-                conditions.push(this.filterPhone);
-            }
-            if (this.filterShortCodeInput) {
-                conditions.push(this.filterShortCode);
-            }
-            if (this.filterEmailInput) {
-                conditions.push(this.filterEmail);
-            }
-            if (this.filterTypeInput) {
-                conditions.push(this.filterType);
-            }
-            if (conditions.length > 0) {
-                return this.tableData.filter((data) => {
-                    return conditions.every((condition) => {
-                        return condition(data);
-                    })
-                })
-            }
-            return this.tableData;
-        }
-    },
     methods: {
-        filterName(item) {
-            return item.bank_name?.toLowerCase().includes(this.filterNameInput.toLowerCase());
+
+        async attributesList()
+        {
+            await axios
+                    .get('/merch/setup/supplier_shade-attributes')
+                    .then((res) => {
+                        this.supplierList = res.data.supplier_list;
+                        this.supplierLists  = Object.keys(res.data.supplier_list).map(key => ({ value: key, label: this.supplierList[key] }));
+                    })
+                    .catch((err) => {
+                        console.log(err);
+                    });
         },
-        filterShortCode(item) {
-            return item.short_code?.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
-        },
-        filterType(item) {
-            return item.type?.toLowerCase().includes(this.filterTypeInput.toLowerCase());
-        },
+
+
         addSupplierShade()
         {
            this.fields= {
@@ -301,6 +250,8 @@ export default {
                             var k = this.fields.index;
                             this.filteredData.splice(k, 1);
                              this.dialogDelete = false;
+                             this.dialog = false;
+                            this.$refs.inside.getListData();
                         }
 
                         $.notify(response.data.message, response.data.type);
@@ -311,7 +262,7 @@ export default {
 
         },
         editSupplierShade(data, k){
-            this.fields.supplier_id = parseInt(data.supplier_id);
+            this.fields.supplier_id = data.supplier_id;
             this.fields.id = data.id;
             this.fields.shade_name = data.shade_name;
             this.fields.index = k;
@@ -330,6 +281,8 @@ export default {
                             console.log(response.data.value);
                             if(response.data.status === true)
                         {
+                            this.dialog = false;
+                            this.$refs.inside.getListData();
                             this.filteredData[k].id = response.data.value.id;
                             this.filteredData[k].shade_name = response.data.value.shade_name;
                             this.filteredData[k].supplier = response.data.value.supplier;
@@ -359,6 +312,7 @@ export default {
                               this.filteredData.unshift(response.data.value[i]);
                            }
                             this.dialog = false;
+                            this.$refs.inside.getListData();
                         }
                         this.fields= {
                         supplier_id:"",

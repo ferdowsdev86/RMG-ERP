@@ -81,6 +81,7 @@ class SkillMatrixController extends Controller
         $data['subSection'] = collect($data['hr_subsection'])->pluck('hr_subsec_name', 'hr_subsec_id');
         // subSection_by_id();
         $data['date'] = date('Y-m-d');
+        $data['auth_user_unit'] = auth()->user()->employee->as_unit_id ?? null;
 
 
         return view('machine_inventory.skill-matrix.index-new', compact('data'));
@@ -92,6 +93,7 @@ class SkillMatrixController extends Controller
 
         $section = collect(section_by_id())->pluck('hr_section_name', 'hr_section_id');
         $subSection = collect(subSection_by_id())->pluck('hr_subsec_name', 'hr_subsec_id');
+        $filterData = json_decode($request->filter);
         $lines = Line::select('hr_line_id', 'hr_line_name as name')
         ->where('opr_id', 2)
         ->whereIn('hr_line_unit_id', auth()->user()->unit_permissions())
@@ -99,6 +101,17 @@ class SkillMatrixController extends Controller
         ->get()
         ->keyBy('hr_line_id') // keyBy should be used before toArray()
         ->toArray();
+
+        $employeeIds = DB::table('hr_as_basic_info')
+                    ->where('as_status', '!=',1)
+                    ->when(!empty($filterData->unit_id), function ($q) use ($filterData) {
+                        $q->where('as_unit_id', $filterData->unit_id);
+                    })
+                    ->pluck('associate_id') // Fetch only 'associate_id'
+                    ->toArray();
+
+
+
 
         $query = DB::table('mbm_ie.skill_matrix_master as sm')
             ->select(
@@ -295,6 +308,14 @@ class SkillMatrixController extends Controller
                     }
                 }
             })
+            ->where(function ($q) use ($employeeIds) {
+                $q->whereNotIn('sm.employee_id', $employeeIds)
+                  ->orWhereNull('sm.employee_id')  // Use orWhereNull for NULL values
+                  ->orWhere('sm.employee_id', ''); // Explicitly check for empty string
+            })
+            // ->whereNotIn('sm.employee_id',$employeeIds)
+            // ->Orwhere('sm.employee_id','')
+            // ->WhereIn('sm.temp_id',$tempIds)
             ->groupBy(DB::raw("
                 CASE
                     WHEN sm.employee_id IS NOT NULL THEN sm.employee_id
@@ -307,12 +328,17 @@ class SkillMatrixController extends Controller
                 $q->orderBy('sm.id', 'desc');
             });
 
+
+
         if ($request->filled('per_page') && $request->per_page === 'All') {
             $results = $query->get(); // Get all results when 'All' is specified
         } else {
             $perPage = $request->per_page ?? 15; // Default to 15 items per page if not specified
             $results = $query->paginate($perPage);
         }
+
+
+
 
         $getEmployeeIds = collect($results->items())->pluck('employee_id')->filter()->values()->toArray();
         $getEmpWorkerIds = collect($results->items())->pluck('temp_id')->filter()->values()->toArray();
@@ -559,7 +585,9 @@ class SkillMatrixController extends Controller
         collect($data)->map(function ($q) use ($matrixData, $employeeIds) {
             $mDatas = isset($matrixData[$q->id]) ? $matrixData[$q->id] : [];
 
-            $mData = collect($mDatas)->whereIn('employee_id', $employeeIds)->toArray();
+            // $mData = collect($mDatas)->whereIn('employee_id', $employeeIds)->toArray();
+            $mData = collect($mDatas)->whereIn('employee_id', $employeeIds)->unique('employee_id')->values()->toArray();
+
 
             $q->number_of_employees = count($mData);
             $q->number_of_presents = collect($mData)->where('present', 1)->count('id');

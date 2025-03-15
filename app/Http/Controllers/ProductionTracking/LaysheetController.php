@@ -19,6 +19,7 @@ use App\Models\ProductionTracking\CutPlanMarkerStatement;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\ProductionTracking\CutPlanMarkerStatementSize;
 use App\Models\ProductionTracking\Sewing\DailyProductionSize;
+use Error;
 
 class LaysheetController extends Controller
 {
@@ -64,9 +65,9 @@ class LaysheetController extends Controller
         ->leftJoin('hr_unit as u','l.unit_id','u.hr_unit_id')
         ->leftJoin('users as c','l.created_by','c.id')
         ->leftJoin('users as cc','l.causer_id','cc.id')
-        ->selectRaw("cpm.order_data,cpm.clr_data,ms.stl_no,mse.se_name,cpm.clr_qty,cpmr.marker_no,
+        ->selectRaw("cpm.order_data,cpm.clr_data,cpm.stl_id,ms.stl_no,mse.se_name,cpm.clr_qty,cpmr.marker_no,
         CONCAT_WS('',cpmr.cut_no,cpms.st_marker_no) as cut_no,u.hr_unit_short_name,u.hr_unit_name,u.hr_unit_logo,
-        ms.mr_buyer_b_id,cpm.stl_description,cpm.cp_table_id,
+        ms.mr_buyer_b_id,cpm.stl_description,cpm.cp_table_id,l.marker_type,
         l.id, l.unit_id, l.cpm_id,l.cp_marker_id, l.cpms_id, l.laysheet_date, l.start_time, l.end_time,
         l.marker_width, l.marker_efficiency, l.marker_length_yds, l.marker_length_inch,
         l.marker_length, l.lay_length_yds, l.lay_length_inch, l.lay_length, l.consumption,
@@ -1338,6 +1339,72 @@ class LaysheetController extends Controller
         }
 
         return response()->json(compact('po_data','inseams','sizes','po_size_data','inseam_data'));
+    }
+
+    public function marker_statement(int $id)
+    {
+        $marker_statements = DB::table('mbm_production.cut_plan_marker_statement as ms')
+        ->join('mbm_production.cut_plan_marker as m','ms.cp_marker_id','m.id')
+        ->join('mbm_production.cut_plan_master as cpm','ms.cpm_id','cpm.id')
+        ->leftJoin('mbm_production.bundle_cut_master as bcm','ms.id','bcm.st_marker_id')
+        ->selectRaw("ms.*,m.total_plies,m.bg_lock_status,cpm.max_bundle_size, m.cut_no, bcm.id as bundle_id, bcm.code")
+        ->where('ms.id',$id)
+        ->first();
+
+        $max_bundle = DB::table('mbm_production.bundle_cut_master')->where('cpm_id',$marker_statements->cpm_id)->orderByDesc('id')->first();
+        $data = (Object)[];
+        if($marker_statements){
+            $data = (Object)[
+                'id'=>$marker_statements->id,
+                'max_bundle_id'=>$max_bundle->id,
+                'max_bundle_size' => $marker_statements->max_bundle_size,
+                'st_marker_no' => $marker_statements->st_marker_no,
+                'st_total_plies' => (int) $marker_statements->st_total_plies,
+                'lock_status' => (int) $marker_statements->lock_status,
+                'st_pattern' => $marker_statements->st_pattern,
+                'shrinkage' => $marker_statements->shrinkage,
+                'cut_no' => $marker_statements->cut_no,
+                'cp_marker_id' => $marker_statements->cp_marker_id,
+                'bundle_id' => $marker_statements->bundle_id,
+                'code' => $marker_statements->code,
+                'shades' => json_decode($marker_statements->shades) ?? [
+                    [
+                        "shade_no" => '',
+                        "shade_qty" => '',
+                        "shade_remarks" => '',
+                        "initial_status" => 0,
+                        "initial_sizes" => []
+                    ]
+                ]
+            ];
+        }
+        return response()->json($data);
+    }
+
+    public function marker_statement_update(Request $request)
+    {
+        $data['status'] = 'error';
+        try {
+            $statement = CutPlanMarkerStatement::findOrFail($request->id);
+            if($statement)
+            {
+                $statement->shrinkage = $request->shrinkage;
+                $statement->shades = json_encode($request->shades);
+                $statement->st_date = date('Y-m-d');
+                if($statement->update())
+                {
+                    $data['status'] = 'success';
+                    $data['message'] = 'Statement data saved successfully';
+                }else{
+                    $data['message'] = 'Failed to save!';
+                }
+            }else{
+                $data['message'] = 'No data found!';
+            }
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
     }
 
 }

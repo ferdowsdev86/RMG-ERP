@@ -86,6 +86,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::post('entries/missing-journal-entry','Myaccounting\EntryController@missing_journal_entries');
     Route::resource('entries','Myaccounting\EntryController');//->middleware('permission:entries|entry-create|entry-view|entry-edit|entry-delete');
     Route::get('unit-2-entries', 'Myaccounting\EntryController@unit2entries');
+    Route::get('get-purchase-orders', 'Myaccounting\EntryController@getPurchaseOrders');
     //--------Entries End-------//
 
     //--------Cheque Register Start-------//

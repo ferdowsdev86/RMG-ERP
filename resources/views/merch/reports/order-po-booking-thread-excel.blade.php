@@ -154,7 +154,8 @@
                             <td style="font-size: 11px; border: 1px solid black;">{{ isset($booking->art_id)? $article[$booking->art_id]->art_name: ''}}</td>
                             <td style="font-size: 11px; border: 1px solid black;">{{ $details->description??'' }}</td>
                             <td style="font-size: 11px; border: 1px solid black;">{{ $booking->construction??'' }}</td>
-                            <td style="font-size: 11px; border: 1px solid black;">{{ $booking->uom??'' }}</td>
+                            <td style="font-size: 11px; border: 1px solid black;">Cone</td>
+                            {{-- <td style="font-size: 11px; border: 1px solid black;">{{ $booking->uom??'' }}</td> --}}
                             @if ($loop->parent->index == 0 && $loop->index == 0)
                                 <td style="font-size: 11px; border: 1px solid black;"
                                     rowspan="{{$colorWise->colorRowSpan}}">

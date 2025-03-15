@@ -473,12 +473,20 @@
 
                                         </div>
                                         <div class="col-md-12 d-flex justify-content-between pt-3">
-                                            <div class="card border" style="width: 49%;">
+                                            <div class="card border" style="width: 24%;">
                                                 <div class="card-header bg-white text-center">
                                                     <h5 class="font-weight-bold">High Marker Efficiency</h5>
                                                 </div>
                                                 <div class="card-body pt-0" style="align-items: center;display: flex;justify-content: center;position: relative;">
-                                                    <div ref="markerEfficiencyBarChart" style="width: 100%; height: 230px;"></div>
+                                                    <div ref="markerHighEfficiencyBarChart" style="width: 100%; height: 230px;"></div>
+                                                </div>
+                                            </div>
+                                            <div class="card border" style="width: 24%;">
+                                                <div class="card-header bg-white text-center">
+                                                    <h5 class="font-weight-bold">Low Marker Efficiency</h5>
+                                                </div>
+                                                <div class="card-body pt-0" style="align-items: center;display: flex;justify-content: center;position: relative;">
+                                                    <div ref="markerLowEfficiencyBarChart" style="width: 100%; height: 230px;"></div>
                                                 </div>
                                             </div>
                                              <!-- Start :: Increase in Consumption -->
@@ -530,7 +538,7 @@
                                                                                 <span class="font-bold mb-0 text-muted"  style="font-size: 10px;">{{ order.clr_name }}, {{ order.clr_qty }} Pcs</span>
                                                                             </div>
                                                                             <div class="col-auto" style=" white-space: nowrap !important;">
-                                                                                <div class="icon icon-shape text-lg text-danger rounded-circle font-weight-bold"  style="font-size: 15px;">
+                                                                                <div class="icon icon-shape text-lg text-success rounded-circle font-weight-bold"  style="font-size: 15px;">
                                                                                     {{ order.achieve_consumption }}
                                                                                 </div>
                                                                             </div>
@@ -919,7 +927,8 @@ export default {
             detailsData:[],
             modal_title:'',
             type:'',
-            markerEfficiencyChartData: [],
+            markerHighEfficiencyChartData: [],
+            markerLowEfficiencyChartData: [],
             fabricUtilizedPieChartData: [
                 { value: 0, name: 'Utilized'},
                 { value: 0, name: 'Wastage'}
@@ -1073,13 +1082,15 @@ export default {
                     this.wastageSummaryPieChartData[1].value = Math.round(parseFloat(this.cut_summary_data.replaced_qty||0));
                     this.wastageSummaryPieChartData[2].value = Math.round(parseFloat(this.cut_summary_data.wastage_fabric||0));
 
-                    this.markerEfficiencyChartData = response.data.high_marker_efficiency;
+                    this.markerHighEfficiencyChartData = response.data.high_marker_efficiency;
+                    this.markerLowEfficiencyChartData = response.data.low_marker_efficiency;
                     this.loader = false;
                     setTimeout(() => {
 
                         this.fabricUtilizedPieChart();
                         this.wastageSummaryPieChart();
-                        this.markerEfficiencyBarChart();
+                        this.markerHighEfficiencyBarChart();
+                        this.markerLowEfficiencyBarChart();
                     }, 1000);
                 })
                 .catch(error => {
@@ -1087,42 +1098,122 @@ export default {
                 });
             }
         },
-        markerEfficiencyBarChart() {
-            this.chart = echarts.init(this.$refs.markerEfficiencyBarChart);
+        markerHighEfficiencyBarChart() {
+            this.chart = echarts.init(this.$refs.markerHighEfficiencyBarChart);
 
             const option = {
                 tooltip: {
-                trigger: "axis",
-                axisPointer: { type: "shadow" }
+                    trigger: "axis",
+                    axisPointer: { type: "shadow" },
+                    position: function (point, params, dom, rect, size) {
+                        return [size.viewSize[0] - size.contentSize[0] - 10, point[1]];
+                    },
+                    formatter: (params) => {
+                        let data = params[0].data; // Get the current data point
+                        let item = this.markerHighEfficiencyChartData[params[0].dataIndex]; // Get full item details
+                        return `
+                            <b>Order Code:</b> ${item.order_code} <br/>
+                            <b>Efficiency:</b> ${item.marker_efficiency}% <br/>
+                            <b>Style No:</b> ${item.stl_no} <br/>
+                            <b>Garment Type:</b> ${item.garment_type}
+                        `;
+                    }
+                },
+                grid: {
+                    left: "3%",
+                    right: "3%",
+                    bottom: "10%",
+                    containLabel: true
                 },
                 xAxis: {
-                type: "category",
-                data: this.markerEfficiencyChartData.map(item => item.order_code),
-                axisLabel: {
-                    rotate: 45, // Rotates labels for better visibility
-                    interval: 0 // Shows all labels
-                }
+                    type: "category",
+                    data: this.markerHighEfficiencyChartData.map(item => item.order_code),
+                    axisLabel: {
+                        rotate: 45, // Rotates labels for better visibility
+                        interval: 0 // Shows all labels
+                    }
                 },
                 yAxis: {
-                type: "value",
-                name: "Efficiency (%)",
-                min: 80, // Adjusted scale for better readability
-                max: 100
+                    type: "value",
+                    name: "Efficiency (%)",
+                    min: 0, // Adjusted scale for better readability
+                    max: 100
                 },
                 series: [
-                {
-                    name: "Marker Efficiency",
-                    type: "bar",
-                    data: this.markerEfficiencyChartData.map(item => item.marker_efficiency),
-                    itemStyle: {
-                    color: "#C0CA33" // Green color
-                    },
-                    label: {
-                    show: true,
-                    position: "top",
-                    formatter: "{c}%" // Shows efficiency percentage
+                    {
+                        name: "Marker Efficiency",
+                        type: "bar",
+                        data: this.markerHighEfficiencyChartData.map(item => item.marker_efficiency),
+                        itemStyle: {
+                            color: "#C0CA33"
+                        },
+                        barWidth: "50%", // Adjust bar width for better visibility
+                        label: {
+                            show: true,
+                            position: "top",
+                            formatter: "{c}%" // Show efficiency percentage
+                        }
                     }
-                }
+                ]
+            };
+
+            this.chart.setOption(option);
+
+        },
+        markerLowEfficiencyBarChart() {
+            this.chart = echarts.init(this.$refs.markerLowEfficiencyBarChart);
+
+            const option = {
+                tooltip: {
+                    trigger: "axis",
+                    axisPointer: { type: "shadow" },
+                    formatter: (params) => {
+                        let data = params[0].data; // Get the current data point
+                        let item = this.markerLowEfficiencyChartData[params[0].dataIndex]; // Get full item details
+
+                        return `
+                            <b>Order Code:</b> ${item.order_code} <br/>
+                            <b>Efficiency:</b> ${item.marker_efficiency}% <br/>
+                            <b>Style No:</b> ${item.stl_no} <br/>
+                            <b>Garment Type:</b> ${item.garment_type}
+                        `;
+                    }
+                },
+                grid: {
+                    left: "3%",
+                    right: "3%",
+                    bottom: "10%",
+                    containLabel: true
+                },
+                xAxis: {
+                    type: "category",
+                    data: this.markerLowEfficiencyChartData.map(item => item.order_code),
+                    axisLabel: {
+                        rotate: 45, // Rotates labels for better visibility
+                        interval: 0 // Shows all labels
+                    }
+                },
+                yAxis: {
+                    type: "value",
+                    name: "Efficiency (%)",
+                    min: 0, // Adjusted scale for better readability
+                    max: 100
+                },
+                series: [
+                    {
+                        name: "Marker Efficiency",
+                        type: "bar",
+                        data: this.markerLowEfficiencyChartData.map(item => item.marker_efficiency),
+                        itemStyle: {
+                            color: "#ef5350" // Red color
+                        },
+                        barWidth: "50%", // Adjust bar width for better visibility
+                        label: {
+                            show: true,
+                            position: "top",
+                            formatter: "{c}%" // Show efficiency percentage
+                        }
+                    }
                 ]
             };
 

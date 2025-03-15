@@ -114,7 +114,7 @@ class BillTrackingService
         DB::beginTransaction();
         try {
             $cqn = "";
-            if(in_array($request->payment_method, [2,4,5,6])){
+            if(in_array($request->payment_method, [2,4])){
                 $cqn = ', CQ No :: '.$request->cheque_number;
             }
 
@@ -1058,7 +1058,7 @@ class BillTrackingService
                                         $cheque_type = 'cash';
                                     }
 
-                                    $get_supplier_name = "";
+                                    $get_supplier_name = $supplier_type = "";
                                     if($get_employee_id){
                                         $emp_info = Employee::find($get_employee_id['id']);
                                         $get_supplier_name = $emp_info->as_name;
@@ -2998,6 +2998,11 @@ class BillTrackingService
                     if($vat_tax_journal['success'] == true){
                         $journal_vat_tax_entries[] = $vat_tax_journal['entry'];
                         $entry_ids[] = $vat_tax_journal['entry']->id;
+
+                        $journal_ids[] = [
+                            'entry_id' => $vat_tax_journal['entry']->id,
+                            'code' => $vat_tax_journal['entry']->code
+                        ];
 
                         $supplier_explode = explode('_',$request->supplier_id);
                         $supplier_ledger = (object)[

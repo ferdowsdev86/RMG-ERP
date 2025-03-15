@@ -358,7 +358,7 @@ $getUnitName = getUnitCode($purchaseOrder->id);
                         {{isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:''}}
                     </td>
                     <td style="text-align: center;">{{number_format($item->qty, 2)}}</td>
-                    <td class="text-right">{{number_format($item->unit_price, 2)}}</td>
+                    <td class="text-right">{{ $item->unit_price }}</td>
                     @if($products->sum('discount') > 0 || $products->sum('vat') > 0)
                     <td class="text-right">{{number_format($item->sub_total_price, 2)}}</td>
                     @endif

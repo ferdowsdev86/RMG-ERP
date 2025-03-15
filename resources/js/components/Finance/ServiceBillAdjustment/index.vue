@@ -190,7 +190,12 @@
                                                             {{ row.subject.invoice_no }}
                                                         </template>
                                                         <template v-else-if="column.key === 'amount'">
-                                                            {{ row.subject.currency_data.currency_symbol+' '+new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.subject.amount) }}
+                                                            <span v-if="parseInt(row.status) === 0">
+                                                                {{ row.subject.currency_data.currency_symbol+' '+new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.subject.amount - row.subject.total_paid) }}
+                                                            </span>
+                                                            <span v-else>
+                                                                {{ row.subject.currency_data.currency_symbol+' '+new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.subject.amount) }}
+                                                            </span>
                                                         </template>
                                                         <template v-else-if="column.key === 'sent_by'">
                                                             <span v-html="`${row.subject.author?.name}<br>(${row.subject.author?.associate_id})`"></span>
@@ -570,7 +575,7 @@
                                                 <label :for="'payment_method'">Payment Method</label>
                                             </div> -->
                                         </div>
-                                        <div class="col-12 pb-0" v-if="selected_bill_type == 47 || selected_bill_type == 118">
+                                        <div class="col-12 pb-0" v-if="selected_bill_type == 47 || selected_bill_type == 118 || selected_bill_type == 137">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <div class="form-group has-float-label">
                                                     <div class="form-group has-float-label has-required select-search-group">
@@ -1954,17 +1959,19 @@ import Journal from "./../../Bill-Booking/Journal.vue";
             },
 
             getChequeNumber(val = null){
-                this.cheque_number = "<i class='fa fa-spin fa-spinner'></i>";
-                axios.get('/accounting/get-cheque-number/'+ (val ? val : this.fieldsConfirm.bank_id))
-                    .then((res) => {
-                        this.cheque_number = 'Cheque Number: '+ (res.data ? res.data : 'Not Found');
-                        console.log(this.cheque_number);
-                        this.fieldsConfirm.cheque_number = this.inputFields.cheque_number = res.data;
-                        console.log(this.fieldsConfirm.cheque_number);
-                    })
-                    .catch((err) => {
-                        console.log(err);
-                    });
+                if(parseFloat(this.fieldsConfirm.payment_method) == 2 || parseFloat(this.fieldsConfirm.payment_method) == 4){
+                    this.cheque_number = "<i class='fa fa-spin fa-spinner'></i>";
+                    axios.get('/accounting/get-cheque-number/'+ (val ? val : this.fieldsConfirm.bank_id))
+                        .then((res) => {
+                            this.cheque_number = 'Cheque Number: '+ (res.data ? res.data : 'Not Found');
+                            console.log(this.cheque_number);
+                            this.fieldsConfirm.cheque_number = this.inputFields.cheque_number = res.data;
+                            console.log(this.fieldsConfirm.cheque_number);
+                        })
+                        .catch((err) => {
+                            console.log(err);
+                        });    
+                }
             },
 
             //Start::DataTable
@@ -2137,7 +2144,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 this.fieldsConfirm.id = data.id;
                 this.fieldsConfirm.bill_receive_type = data.subject.bill_receive_type;
                 this.fieldsConfirm.unit_id = data.subject.unit_id;
-                this.fieldsConfirm.amount = data.subject.amount;
+                this.fieldsConfirm.amount = data.subject.amount - data.subject.total_paid;
                 this.fieldsConfirm.currency = data.subject.currency_data;
                 this.fieldsConfirm.created_by = data.subject.author_id;
                 this.fieldsConfirm.receivable_amount = '';

@@ -77,7 +77,7 @@
                                                     class="select-data"
                                                     id="lc_bank_branch_id"
                                                     v-model="fields.amend_list"
-                                                    :options="amendList"
+                                                    :options="amendList" multiple
                                                     label="amend_no"
                                                     :reduce="(amend) => amend.amend_no" placeholder="Select Amend No. ..."
                                                 ></v-select>
@@ -173,8 +173,8 @@
                                                             <td width="60px;padding:0;vertical-align: top;"><b>Subject: </b></td>
                                                             <td style="vertical-align: top;text-decoration:underline;">
                                                                 <template v-if="report_data.lc_contract_type === 'Contract'">
-                                                                    <b v-if="report_data.amend_no === '0'">Submission of Original Export Sales Contract.</b>
-                                                                    <b v-else>Submission of Original Export Sales Contract (AM-{{ report_data.amend_no.toString().length === 1 ? '0'+report_data.amend_no : report_data.amend_no }})          </b>
+                                                                    <b v-if="report_data.main_amend">Submission of Original Export Sales Contract.</b>
+                                                                    <b v-else>Submission of Original Export Sales Contract (AM-{{ report_data.amend_list.length > 1 ? (report_data.sales_contract_amend.map(amend => amend.amend_no.toString().length === 1 ? '0'+amend.amend_no : amend.amend_no).join(', ')) : (report_data.amend_no.toString().length === 1 ? '0'+report_data.amend_no : report_data.amend_no) }})          </b>
                                                                 </template>
                                                                 <template v-else>
                                                                     <b>Submission of Original Export LC.</b>
@@ -202,40 +202,77 @@
 
                                                <table class="table table-bordered border-black amend" style="width:100%;">
                                                     <tbody>
-                                                        <tr>
-                                                            <td style="text-align:center;font-weight: bold;">{{ report_data.lc_contract_type === 'ELC' ? 'Export LC No.' : 'Sales Contract No' }}</td>
-                                                            <td style="text-align:center;font-weight: bold;" v-if="report_data.amend_no === '0'">Date</td>
-                                                            <td style="text-align:center;font-weight: bold;" v-if="report_data.amend_no !== '0'">AM No</td>
-                                                            <td style="text-align:center;font-weight: bold;">Buyer Name</td>
-                                                            <td style="text-align:center;font-weight: bold;" v-if="report_data.amend_no !== '0'">
-                                                            <template v-if="fields.reason === 'lsd'">Last Shipment Date</template>
-                                                            <template v-else-if="fields.reason === 'expiry_date'">Expiry Date</template>
-                                                            <template v-else-if="fields.reason === 'remarks'">Description</template>
-                                                            <template v-else>{{ report_data.inc_dec }}</template>
-                                                            </td>
-                                                            <td style="text-align:center;font-weight: bold;">{{ report_data.lc_contract_type === 'ELC' ? 'LC Value' : 'Total Amount' }}</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td style="text-align:center;">{{ report_data.lc_contract_no }}</td>
-                                                            <td style="text-align:center;" v-if="report_data.amend_no === '0'">{{ report_data.contract_date }}</td>
-                                                            <td style="text-align:center;" v-if="report_data.amend_no !== '0'">{{ report_data.amend_no.toString().length === 1 ? '0'+report_data.amend_no : report_data.amend_no }}                     </td>
-                                                            <td style="text-align:center;">{{ report_data.b_name }}</td>
-                                                            <td style="text-align:center;" v-if="report_data.amend_no !== '0'">
-                                                            <template v-if="fields.reason === 'lsd'">
-                                                                {{report_data.lsd}}
-                                                            </template>
-                                                            <template v-else-if="fields.reason === 'expiry_date'">
-                                                                {{report_data.expiry_date}}
-                                                            </template>
-                                                            <template v-else-if="fields.reason === 'remarks'">
-                                                                {{fields.remarks}}
-                                                            </template>
-                                                            <template v-else>
-                                                                USD {{numberFormat(report_data.amend_value)}}
-                                                            </template>
-                                                            </td>
-                                                            <td style="text-align:center;">USD {{numberFormat(report_data.contract_value)}}</td>
-                                                        </tr>
+                                                        <template v-if="report_data.amend_list.length === 1">
+                                                            <tr>
+                                                                <td style="text-align:center;font-weight: bold;">{{ report_data.lc_contract_type === 'ELC' ? 'Export LC No.' : 'Sales Contract No' }}</td>
+                                                                <td style="text-align:center;font-weight: bold;" v-if="report_data.main_amend">Date</td>
+                                                                <td style="text-align:center;font-weight: bold;" v-if="!report_data.main_amend">AM No</td>
+                                                                <td style="text-align:center;font-weight: bold;">Buyer Name</td>
+                                                                <td style="text-align:center;font-weight: bold;" v-if="!report_data.main_amend">
+                                                                <template v-if="fields.reason === 'lsd'">Last Shipment Date</template>
+                                                                <template v-else-if="fields.reason === 'expiry_date'">Expiry Date</template>
+                                                                <template v-else-if="fields.reason === 'remarks'">Description</template>
+                                                                <template v-else>{{ report_data.inc_dec }}</template>
+                                                                </td>
+                                                                <td style="text-align:center;font-weight: bold;">{{ report_data.lc_contract_type === 'ELC' ? 'LC Value' : 'Total Amount' }}</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td style="text-align:center;">{{ report_data.lc_contract_no }}</td>
+                                                                <td style="text-align:center;" v-if="report_data.main_amend">{{ report_data.contract_date }}</td>
+                                                                <td style="text-align:center;" v-if="!report_data.main_amend">{{  report_data.amend_no.toString().length === 1 ? '0'+report_data.amend_no : report_data.amend_no }}                     </td>
+                                                                <td style="text-align:center;">{{ report_data.b_name }}</td>
+                                                                <td style="text-align:center;" v-if="!report_data.main_amend">
+                                                                <template v-if="fields.reason === 'lsd'">
+                                                                    {{report_data.lsd}}
+                                                                </template>
+                                                                <template v-else-if="fields.reason === 'expiry_date'">
+                                                                    {{report_data.expiry_date}}
+                                                                </template>
+                                                                <template v-else-if="fields.reason === 'remarks'">
+                                                                    {{fields.remarks}}
+                                                                </template>
+                                                                <template v-else>
+                                                                    USD {{numberFormat(report_data.amend_value)}}
+                                                                </template>
+                                                                </td>
+                                                                <td style="text-align:center;">USD {{numberFormat(report_data.contract_value)}}</td>
+                                                            </tr>
+                                                        </template>
+                                                        <template v-else>
+                                                            <tr>
+                                                                <td style="text-align:center;font-weight: bold;">{{ report_data.lc_contract_type === 'ELC' ? 'Export LC No.' : 'Sales Contract No' }}</td>
+                                                                <td style="text-align:center;font-weight: bold;">AM No</td>
+                                                                <td style="text-align:center;font-weight: bold;">Buyer Name</td>
+                                                                <td style="text-align:center;font-weight: bold;" v-if="report_data.amend_no !== '0'">
+                                                                <template v-if="fields.reason === 'lsd'">Last Shipment Date</template>
+                                                                <template v-else-if="fields.reason === 'expiry_date'">Expiry Date</template>
+                                                                <template v-else-if="fields.reason === 'remarks'">Description</template>
+                                                                <template v-else>Increase/Decrease</template>
+                                                                </td>
+                                                                <td style="text-align:center;font-weight: bold;">{{ report_data.lc_contract_type === 'ELC' ? 'LC Value' : 'Total Amount' }}</td>
+                                                            </tr>
+                                                            <tr v-for="(amend,i) in report_data.sales_contract_amend" :key="i">
+                                                                <td style="text-align:center;">{{ report_data.lc_contract_no }}</td>
+                                                                <td style="text-align:center;">{{ amend.amend_no === '0' ? 'MAIN' : (amend.amend_no.toString().length === 1 ? '0'+amend.amend_no : amend.amend_no) }}</td>
+                                                                <td style="text-align:center;">{{ report_data.b_name }}</td>
+                                                                <td style="text-align:center;" v-if="report_data.amend_no !== '0'">
+                                                                <template v-if="fields.reason === 'lsd'">
+                                                                    {{report_data.lsd}}
+                                                                </template>
+                                                                <template v-else-if="fields.reason === 'expiry_date'">
+                                                                    {{report_data.expiry_date}}
+                                                                </template>
+                                                                <template v-else-if="fields.reason === 'remarks'">
+                                                                    {{fields.remarks}}
+                                                                </template>
+                                                                <template v-else-if="amend.amend_no !== '0'">
+                                                                        USD {{numberFormat(amend.amend_value)}}
+                                                                </template>
+                                                                </td>
+                                                                <td style="text-align:center;">USD {{numberFormat(amend.contract_value)}}</td>
+                                                            </tr>
+                                                        </template>
+
                                                     </tbody>
                                                </table>
                                                <p>Kindly acknowledge receipt & update the same to BBOEMS Portal. </p>
@@ -360,7 +397,7 @@ export default {
             fields:{
                 sc_id:'',
                 lc_contract_no:'',
-                amend_list:'',
+                amend_list:[],
                 reason:'',
                 remarks:'',
             },
@@ -374,6 +411,7 @@ export default {
     props: ["item"],
     created() {
         this.fields.sc_id = this.item.id;
+
         this.fields.lc_contract_no = this.item.lc_contract_no;
         this.amendListData();
 
@@ -386,6 +424,7 @@ export default {
         amendListData(){
             this.loader = true;
             this.amendList = [];
+            this.fields.amend_list = [];
             try {
                 axios
                     .get("/commercial/export/sales_contract/amend_list/" + this.item.id)
@@ -394,7 +433,7 @@ export default {
                         this.loader = false;
                         if(this.amendList.length === 1)
                         {
-                            this.fields.amend_list =  this.amendList[0].amend_no;
+                            this.fields.amend_list.push(this.amendList[0].amend_no);
                             this.generateReport();
                         }
                     });
@@ -403,7 +442,7 @@ export default {
             }
         },
         generateReport() {
-            if(this.fields.amend_list != '')
+            if(this.fields.amend_list.length)
             {
                 this.report_loader = true;
                 this.report_data = {};

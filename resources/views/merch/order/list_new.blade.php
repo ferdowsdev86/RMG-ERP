@@ -81,36 +81,7 @@
       </div>
 
         <div class="page-content">
-            <div class="">
-                <div class="panel panel-info">
-                    <div class="panel-body">
-                      <order-list
-                        :unit_select_list="{{ json_encode($unitSelectList) }}"
-                        :unit_list="{{ json_encode($unitList) }}"
-                        :prod_unit_list="{{ json_encode($prodUnitList) }}"
-                        :buyer_list="{{ json_encode($buyerList) }}"
-                        :brand_list="{{ json_encode($brandList) }}"
-                        :season_list="{{ json_encode($seasonList) }}"
-                        :product_list="{{ json_encode($productList) }}"
-                        :edit_order="{{ json_encode($edit_order) }}"
-                        :order_to_po="{{ json_encode($order_to_po) }}"
-                        :bom_generate="{{ json_encode($bom_generate) }}"
-                        :order_view="{{ json_encode($order_view) }}"
-                        :costing_view="{{ json_encode($costing_view) }}"
-                        :order_copy="{{ json_encode($order_copy) }}"
-                        :unlock_order="{{ json_encode($unlock_order) }}"
-                        :order_quick_view="{{ json_encode($order_quick_view) }}"
-                        :order_costing="{{ json_encode($order_costing) }}"
-                        :place_to_po="{{ json_encode($place_to_po) }}"
-                        :order_bom_view="{{ json_encode($order_bom_view) }}"
-                        :po_list="{{ json_encode($po_list) }}"
-                        :booking_report="{{ json_encode($booking_report) }}"
-                        :buyer_permission="{{ json_encode($buyerPermission) }}"
-                        :lc_contract_no="{{ json_encode($lc_contract_no) }}"
-                      />
-                    </div>
-                </div>
-            </div>
+            <order-list />
         </div><!-- /.page-content -->
     </div>
 </div>
@@ -372,17 +343,13 @@ $(document).on('change','#unit-name, #year-month, #reference-no,#order_qty, #del
   }
 });
 // data table
-var dt;
+/*var dt;
 $(document).ready(function(){ 
     var searchable = [1,3,4,5,6,7,8,9,10,11];
     var selectable = [2];
     var exportColName = ['Sl','Order No','Unit','Buyer', 'Brand', 'Season', 'Product Type','Style No','Order Qty.', 'Order Year Month', 'Delivery Date', 'PCD', 'FOB'];
     var dropdownList = {
-        '2' :[@foreach($unitList as $e) <?php echo "'$e'," ?> @endforeach]
-        // '4' :[@foreach($buyerList as $e) <?php echo "'$e'," ?> @endforeach],
-        // {{-- '5' :[@foreach($brandList as $e) <?php echo "'$e'," ?> @endforeach], --}}
-        // {{-- '5' :[@foreach($seasonList as $e) <?php echo "'$e'," ?> @endforeach], --}}
-        
+        //
     };
 
     var exportCol = [0,1,2,3,4,5,6,7,8,9,10,11,12];
@@ -560,7 +527,7 @@ $(document).ready(function(){
       })
     }
   });
-}); 
+});*/
 $(document).on('click', '#itemBtn', function(event) {
   $("#app-loader").show();
   var curStep = jQuery(this).closest("#itemForm"),
@@ -690,7 +657,7 @@ function unlockOrder()
               $('#orderID').text('');
               $('#unlock_order_id').val('');
               $('.unlock-modal').modal('hide');
-              dt.ajax.reload(null, false);
+              // dt.ajax.reload(null, false);
             }
             $.notify(response.message,response.status);
         }

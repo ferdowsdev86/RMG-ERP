@@ -21,36 +21,47 @@ class TransferShipmentScheduleController extends Controller
         ini_set('max_execution_time', 800);
     }
     public function index()
+    {   
+        return view('merch.transfer-shipment-schedule.index');
+    }
+
+    public function attributes()
     {
-        $data['unitList']       = collect(unit_authorization_by_id())->whereNotIn('hr_unit_id', [4,5,9])->pluck('hr_unit_short_name', 'hr_unit_id');
-        $data['buyers']         = collect(buyer_by_id())->map(function ($buyer) {
-                                    return collect($buyer)->only(['b_id', 'b_name']);
-                                })->values();
-        // $data['brands']         = DB::table('mr_brand')->select('br_id', 'br_name')->get();
-        // //$data['styles']         = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
+        $result['type'] = 'error';
+        try {
+            $data['unitList']       = collect(unit_authorization_by_id())->whereNotIn('hr_unit_id', [4,5,9])->pluck('hr_unit_short_name', 'hr_unit_id');
+            $data['buyers']         = collect(buyer_by_id())->map(function ($buyer) {
+                                        return collect($buyer)->only(['b_id', 'b_name']);
+                                    })->values();
+            // $data['brands']         = DB::table('mr_brand')->select('br_id', 'br_name')->get();
+            // //$data['styles']         = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
 
-        // $data['styles']  = DB::table('mr_style as s')
-        // ->select([
-        //     "s.stl_id",
-        //     "s.stl_no",
-        //     DB::raw('CONCAT(s.stl_no,"-",se.se_name,"-",s.stl_year) AS full_name'),
-        // ])
-        // ->join('mr_season as se', 'mr_season_se_id', '=', 'se.se_id')
-        // ->orderBy('s.stl_id', 'desc')
-        // ->get();
+            // $data['styles']  = DB::table('mr_style as s')
+            // ->select([
+            //     "s.stl_id",
+            //     "s.stl_no",
+            //     DB::raw('CONCAT(s.stl_no,"-",se.se_name,"-",s.stl_year) AS full_name'),
+            // ])
+            // ->join('mr_season as se', 'mr_season_se_id', '=', 'se.se_id')
+            // ->orderBy('s.stl_id', 'desc')
+            // ->get();
 
-        // $data['orders']         = DB::table('mr_order_entry')
-        //                             ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
-        //                             ->select('order_id','order_code')
-        //                             ->get();
-        // $data['po_list'] = DB::table('mr_purchase_order')->select('po_id','po_no')->whereNotNull('po_no')->whereNotNull('po_qty')->get();
-       
-        $data['brands']= [];
-        $data['styles']  =[];
-        $data['orders']  =[];
-        $data['po_list'] =[];
-        
-        return view('merch.transfer-shipment-schedule.index', compact('data'));
+            // $data['orders']         = DB::table('mr_order_entry')
+            //                             ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
+            //                             ->select('order_id','order_code')
+            //                             ->get();
+            // $data['po_list'] = DB::table('mr_purchase_order')->select('po_id','po_no')->whereNotNull('po_no')->whereNotNull('po_qty')->get();
+           
+            $data['brands']= [];
+            $data['styles']  =[];
+            $data['orders']  =[];
+            $data['po_list'] =[];
+            $result['values'] = $data;
+            $result['type'] = 'success';
+        } catch (\Exception $e) {
+            $result['message'] = $e->getMessage();
+        }
+        return response()->json($result);
     }
 
     public function report_data(Request $request)

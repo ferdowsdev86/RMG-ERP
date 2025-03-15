@@ -48,30 +48,51 @@ class POController extends Controller
         // $d = $this->poService->poOrcStoreUpdate(11940);
         // $d = $this->poService->poOrcMultiStoreUpd();
         // return $d;
-        $orderPoQty = PurchaseOrder::orderWisePoQty();
-        $poFiles = DB::table('mr_po_file')
-            ->select('po_id', 'file')
-            ->latest('po_id')
-            ->distinct()
-            ->get()
-            ->keyBy('po_id');
-        $super_admin = auth()->user()->hasRole("Super Admin");
-        $view_po_action = auth()->user()->can("View Po Action");
-        $order_wise_po_list = auth()->user()->can("Order wise PO List");
-        $edit_po = auth()->user()->can("Edit Po");
-        $view_po = auth()->user()->can("View Po");
-        $po_costing = auth()->user()->can("PO Costing");
-        $po_details_costing = auth()->user()->can("PO Details Costing");
-        $po_syn = auth()->user()->can("PO Data Syn");
-        $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
-        $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
-        $buyerPermission = auth()->user()->buyer_permissions();
-        $countries = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
-        $colors = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
-        $ports = collect(port_by_id())->pluck('port_name', 'id');
-        // return $ports;
-        return view('merch.po.new-list', compact('orderPoQty', 'poFiles', 'ports', 'countries', 'colors', 'super_admin', 'view_po_action', 'order_wise_po_list', 'edit_po', 'view_po', 'po_costing', 'po_details_costing', 'po_syn', 'unitList', 'buyerList', 'buyerPermission'));
-        return view("merch.po.list");
+        
+        // $super_admin = auth()->user()->hasRole("Super Admin");
+        // $view_po_action = auth()->user()->can("View Po Action");
+        // $order_wise_po_list = auth()->user()->can("Order wise PO List");
+        // $edit_po = auth()->user()->can("Edit Po");
+        // $view_po = auth()->user()->can("View Po");
+        // $po_costing = auth()->user()->can("PO Costing");
+        // $po_details_costing = auth()->user()->can("PO Details Costing");
+        // $po_syn = auth()->user()->can("PO Data Syn");
+        // $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+        // $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+        // $buyerPermission = auth()->user()->buyer_permissions();
+        // $countries = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
+        // $colors = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
+        // $ports = collect(port_by_id())->pluck('port_name', 'id');
+        // // return $ports;
+        // return view('merch.po.new-list', compact('ports', 'countries', 'colors', 'super_admin', 'view_po_action', 'order_wise_po_list', 'edit_po', 'view_po', 'po_costing', 'po_details_costing', 'po_syn', 'unitList', 'buyerList', 'buyerPermission'));
+        // return view("merch.po.new-list");
+        return view("merch.index");
+    }
+
+    public function listAttributes()
+    {
+        $result['type'] = 'error';
+        try {
+            $data['super_admin'] = auth()->user()->hasRole("Super Admin");
+            $data['view_po_action'] = auth()->user()->can("View Po Action");
+            $data['order_wise_po_list'] = auth()->user()->can("Order wise PO List");
+            $data['edit_po'] = auth()->user()->can("Edit Po");
+            $data['view_po'] = auth()->user()->can("View Po");
+            $data['po_costing'] = auth()->user()->can("PO Costing");
+            $data['po_details_costing'] = auth()->user()->can("PO Details Costing");
+            $data['po_syn'] = auth()->user()->can("PO Data Syn");
+            $data['unit_list'] = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+            $data['buyer_list'] = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+            $data['buyer_permission'] = auth()->user()->buyer_permissions();
+            $data['countries'] = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
+            $data['colors'] = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
+            $data['ports'] = collect(port_by_id())->pluck('port_name', 'id');
+            $result['values'] = $data;
+            $result['type'] = 'success';
+        } catch (\Exception $e) {
+            $result['message'] = $e->getMessage();
+        }
+        return response()->json($result);
     }
 
     public function newIndex()
@@ -295,9 +316,29 @@ class POController extends Controller
         } else if ($perPage === 'All' && $query->count() == 0) {
             $perPage = 1;
         }
-
         $results = $query->paginate($perPage);
+        $poIds = collect($results->items())->pluck('po_id')->toArray();
+        $ordIds = collect($results->items())->pluck('order_id')->toArray();
+        if(count($poIds) > 0){
+            $ordPoQty = DB::table('mr_purchase_order')
+                ->select('mr_order_entry_order_id as order_id', DB::raw('SUM(po_qty) as qty'))
+                ->whereIn('mr_order_entry_order_id', $ordIds)
+                ->groupBy('mr_order_entry_order_id')
+                ->pluck('qty', 'order_id');
 
+            $poFiles = DB::table('mr_po_file')
+                ->select('po_id', 'file')
+                ->whereIn('po_id', $poIds)
+                ->latest('po_id')
+                ->distinct()
+                ->pluck('file', 'po_id');
+
+            $results->getCollection()->transform(function ($q) use ($poFiles, $ordPoQty) {
+                $q->po_file = $poFiles[$q->po_id]??null;
+                $q->total_po_qty = $ordPoQty[$q->order_id]??0;
+                return $q;
+            });
+        }
         return new QueryBuilderBaseDataTableCollection($results);
     }
 

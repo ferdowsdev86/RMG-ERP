@@ -133,6 +133,14 @@ class AppServiceProvider extends ServiceProvider
             PermissionComposer::class
         );
         View::composer(
+            ['merch.index'],
+            RoleComposer::class
+        );
+        View::composer(
+            ['merch.index'],
+            PermissionComposer::class
+        );
+        View::composer(
             ['commercial.import.pi.pi_forwarding_list'],
             RoleComposer::class
         );

@@ -73,64 +73,44 @@ class OrderController extends Controller
     
     public function index()
     {
-        $unitSelectList = DB::table('hr_unit')->select('hr_unit_name', 'hr_unit_short_name', 'hr_unit_id')->get();
-        $unitList = collect($unitSelectList)->pluck('hr_unit_short_name', 'hr_unit_id');
-        $prodUnitList = collect($unitSelectList)->whereIn('hr_unit_id', [1,2,3,8,16,17])->values();
-        // dd($prodUnitList);
-        $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
-        $brandList = collect(brand_by_id())->pluck('br_name', 'br_id');
-        $seasonList = collect(season_by_id())->pluck('se_name', 'se_id');
-        $productList = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
-        // $orderFob = DB::table("mr_order_bom_other_costing")->pluck("agent_fob", "mr_order_entry_order_id");
-        // $orderPoQty = PurchaseOrder::orderWisePoQty();
-        // $booking = DB::table('mr_booking')
-        //                 ->select('order_id')
-        //                 ->get()
-        //                 ->keyBy('order_id');
+        // return view("merch.order.list_new");
+        return view('merch.index');
+    }
 
-        $edit_order = auth()->user()->can("Edit Order");
-        $order_to_po = auth()->user()->can("Order to PO");
-        $bom_generate = auth()->user()->can("BOM Generate");
-        $order_view = auth()->user()->can("Order View");
-        $costing_view = auth()->user()->can("Costing View");
-        $order_copy = auth()->user()->can("Order Copy");
-        $unlock_order = auth()->user()->can("Unlock Order");
-        $order_quick_view = auth()->user()->can("Order Quick View");
-        $order_costing = auth()->user()->can("Order Costing");
-        $place_to_po = auth()->user()->can("Place To PO");
-        $order_bom_view = auth()->user()->can("Order BOM View");
-        $po_list = auth()->user()->can("PO List");
-        $buyerPermission = auth()->user()->buyer_permissions();
-        $booking_report = auth()->user()->can("Booking Report");
-        $lc_contract_no = DB::table('cm_sales_contract')->pluck('lc_contract_no','id');
+    public function listAttributes()
+    {
+        $result['type'] = 'error';
+        try {
+            $data['unit_select_list'] = DB::table('hr_unit')->select('hr_unit_name', 'hr_unit_short_name', 'hr_unit_id')->get();
+            $data['unit_list'] = collect($data['unit_select_list'])->pluck('hr_unit_short_name', 'hr_unit_id');
+            $data['prod_unit_list'] = collect($data['unit_select_list'])->whereIn('hr_unit_id', [1,2,3,8,16,17])->values();
+            // dd($prod_unit_list);
+            $data['buyer_list'] = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+            $data['brand_list'] = collect(brand_by_id())->pluck('br_name', 'br_id');
+            $data['season_list'] = collect(season_by_id())->pluck('se_name', 'se_id');
+            $data['product_list'] = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
 
-        return view("merch.order.list_new", compact(
-            "unitSelectList",
-            "unitList",
-            "prodUnitList",
-            "buyerList",
-            "brandList",
-            "seasonList",
-            "productList",
-            // "orderFob",
-            // "orderPoQty",
-            // "booking",
-            "edit_order",
-            "order_to_po",
-            "bom_generate",
-            "order_view",
-            "costing_view",
-            "order_copy",
-            "unlock_order",
-            "order_quick_view",
-            "order_costing",
-            "place_to_po",
-            "order_bom_view",
-            "po_list",
-            "booking_report",
-            "buyerPermission",
-            "lc_contract_no"
-        ));
+            $data['edit_order'] = auth()->user()->can("Edit Order");
+            $data['order_to_po'] = auth()->user()->can("Order to PO");
+            $data['bom_generate'] = auth()->user()->can("BOM Generate");
+            $data['order_view'] = auth()->user()->can("Order View");
+            $data['costing_view'] = auth()->user()->can("Costing View");
+            $data['order_copy'] = auth()->user()->can("Order Copy");
+            $data['unlock_order'] = auth()->user()->can("Unlock Order");
+            $data['order_quick_view'] = auth()->user()->can("Order Quick View");
+            $data['order_costing'] = auth()->user()->can("Order Costing");
+            $data['place_to_po'] = auth()->user()->can("Place To PO");
+            $data['order_bom_view'] = auth()->user()->can("Order BOM View");
+            $data['po_list'] = auth()->user()->can("PO List");
+            $data['buyer_permission'] = auth()->user()->buyer_permissions();
+            $data['booking_report'] = auth()->user()->can("Booking Report");
+            $data['lc_contract_no'] = DB::table('cm_sales_contract')->pluck('lc_contract_no','id');
+            $result['values'] = $data;
+            $result['type'] = 'success';
+        } catch (\Exception $e) {
+            $result['message'] = $e->getMessage();
+        }
+        return response()->json($result);
     }
 
     /**
@@ -143,7 +123,7 @@ class OrderController extends Controller
         return view("merch.order.create");
     }
 
-    public function attributes()
+    public function createAttributes()
     {
         $result['type'] = 'error';
         try {

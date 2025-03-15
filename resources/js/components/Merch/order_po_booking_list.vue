@@ -1,66 +1,81 @@
 <template>
     <div>
-        <div class="row">
-            <div class="col-sm-12 pi-list"> 
-                <DataTable
-                    :dataUrl="dataUrl"
-                    :columns="columns"
-                    ref="inside"
-                    :exports="exports"
-                />
-            </div>
-        </div>
-        <div class="modal right fade" id="right_modal_navbar" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="right_modal_navbar">
-            <div class="modal-dialog modal-lg navbar-modal" role="document" >
-                <div class="modal-content">
-                    <div class="modal-header fixed-head">
-                        <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
-                            <i class="las la-chevron-left"></i>
-                        </a>
-                        <h5 class="modal-title right-modal-title text-center" id="navbar-title-right"> &nbsp; </h5>
-                    </div>
-                    <div class="modal-body">
-                        <div class="modal-content-result row px-2" id="content-result"></div>
-                    </div>
+        <div v-if="pageLoader" class="panel">
+            <div class="panel-body">
+                <div class="pageload report-section-fixed">
+                    <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
                 </div>
             </div>
         </div>
-        <div class="modal right fade" id="right_modal_item" tabindex="-1" role="dialog"
-            aria-labelledby="right_modal_item">
-            <div class="modal-dialog modal-lg right-modal-width" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top"
-                            title="" data-original-title="Back to Report">
-                            <i class="las la-chevron-left"></i>
-                        </a>
-                        <h5 class="modal-title right-modal-title text-center" id="modal-title-right">{{ modalTitle }}</h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="modal-content-result" id="content-result"></div>
+        <div v-else>
+            <div class="panel">
+                <div class="panel-headline">
+                    <router-link :to="{ name: 'bookingCreate' }" style="position: absolute; right: 30px; top: 78px;">
+                        <a type="button" class="btn btn-primary las la-plus" data-toggle="tooltip" data-placement="bottom" title="Create Booking" style="font-size: 17px;"></a>
+                    </router-link>
+                    
+                </div>
+                <div class="panel-body pi-list"> 
+                    <DataTable
+                        :dataUrl="dataUrl"
+                        :columns="columns"
+                        ref="inside"
+                        :exports="exports"
+                    />
+                </div>
+            </div>
+            <div class="modal right fade" id="right_modal_navbar" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="right_modal_navbar">
+                <div class="modal-dialog modal-lg navbar-modal" role="document" >
+                    <div class="modal-content">
+                        <div class="modal-header fixed-head">
+                            <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
+                                <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center" id="navbar-title-right"> &nbsp; </h5>
+                        </div>
+                        <div class="modal-body">
+                            <div class="modal-content-result row px-2" id="content-result"></div>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-        <div class="modal fade apps-modal delete-booking-modal" id="operationModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false">
-            <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content" style="height: auto; width: 45%; left: 15%; background: #fff; box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 100px;">
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
-                    <div class="content-area p-4">
-                        <form id="multi-file-upload-ajax" method="POST" action="javascript:void(0)" accept-charset="utf-8" enctype="multipart/form-data">
-                            <div class="col-md-12 text-center">
-                                <h5 class="font-weight-bold">Are you sure you to delete contract <span id="booking_ref_no"></span>?</h5>
-                                <input type="hidden" id="delete_booking_id" name="mr_booking_id" />
-                            </div>
-                            <hr />
-                            <div class="submit-invoice invoice-save-btn text-center">
-                                <button type="button" onclick="$('.delete-booking-modal').modal('hide');" class="btn btn-outline-danger mr-3"><i class="lar la-times-circle"></i> Cancel</button>
-                                <button type="button" @click="deleteBooking()" class="btn btn-outline-success"><i class="las la-check-circle"></i> Yes</button>
-                            </div>
-                        </form>
+            <div class="modal right fade" id="right_modal_item" tabindex="-1" role="dialog"
+                aria-labelledby="right_modal_item">
+                <div class="modal-dialog modal-lg right-modal-width" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top"
+                                title="" data-original-title="Back to Report">
+                                <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center" id="modal-title-right">{{ modalTitle }}</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="modal-content-result" id="content-result"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal fade apps-modal delete-booking-modal" id="operationModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false">
+                <div class="modal-dialog modal-dialog-centered" role="document">
+                    <div class="modal-content" style="height: auto; width: 45%; left: 15%; background: #fff; box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 100px;">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                        <div class="content-area p-4">
+                            <form id="multi-file-upload-ajax" method="POST" action="javascript:void(0)" accept-charset="utf-8" enctype="multipart/form-data">
+                                <div class="col-md-12 text-center">
+                                    <h5 class="font-weight-bold">Are you sure you to delete contract <span id="booking_ref_no"></span>?</h5>
+                                    <input type="hidden" id="delete_booking_id" name="mr_booking_id" />
+                                </div>
+                                <hr />
+                                <div class="submit-invoice invoice-save-btn text-center">
+                                    <button type="button" onclick="$('.delete-booking-modal').modal('hide');" class="btn btn-outline-danger mr-3"><i class="lar la-times-circle"></i> Cancel</button>
+                                    <button type="button" @click="deleteBooking()" class="btn btn-outline-success"><i class="las la-check-circle"></i> Yes</button>
+                                </div>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -71,13 +86,15 @@
 import moment from 'moment';
 import DataTable from '../DataTable.vue';
 export default {
-    name: "styleList",
+    name: "BookingList",
     components: {
         DataTable
     },
-    props: [ 'attr' ],
+    // props: [ 'attributes' ],
     data() {
         return {
+            attributes:[],
+            pageLoader: false,
             dialogDelete: false,
             dialog: false,
             modalType:'Add',
@@ -222,13 +239,13 @@ export default {
                             label: "New Booking",
                             icon: "fa-plus",
                             url: row => `merch/order-booking/create`,
-                            disabled: row => !this.attr.new_booking_po
+                            disabled: row => !this.attributes.new_booking_po
                         },
                         { 
                             label: "Booking View",
                             icon: "fa-eye",
                             url: row => `merch/order_po_booking/booking_report/${row.mr_booking_id}`,
-                            disabled: row => !this.attr.view_booking
+                            disabled: row => !this.attributes.view_booking
                         },
                         { 
                             label: "Booking Edit",
@@ -236,10 +253,10 @@ export default {
                             url: row => `merch/order-booking/${row.mr_booking_id}/edit`,
                             disabled: row => {
                                 if(row.status == '0'){
-                                    if(this.attr.edit_booking){
+                                    if(this.attributes.edit_booking){
                                         return false;
                                     }
-                                    if(this.attr.user_id == row.created_by){
+                                    if(this.attributes.user_id == row.created_by){
                                         return false;
                                     }
                                     return true;
@@ -254,7 +271,7 @@ export default {
                             url: row => `merch/pi/create?booking_no=${row.mr_booking_id}`,
                             disabled: row => {
                                 if(row.status == '0' && row.category != "Greige"){
-                                    if(this.attr.create_pi){
+                                    if(this.attributes.create_pi){
                                         return false;
                                     }else{
                                         return true;
@@ -270,10 +287,10 @@ export default {
                             action: this.rollBackBooking,
                             disabled: row => {
                                 if(row.status == '0'){
-                                    if(this.attr.delete_booking){
+                                    if(this.attributes.delete_booking){
                                         return false;
                                     }
-                                    if(this.attr.user_id == row.created_by){
+                                    if(this.attributes.user_id == row.created_by){
                                         return false;
                                     }
                                     return true;
@@ -299,9 +316,27 @@ export default {
             loaderContent: '<div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>'
         };
     },
-    created() { },
+    created() {
+        this.loadAttributes();
+    },
     computed: { },
     methods: {
+        loadAttributes() {
+            this.pageLoader = true;
+            axios.get(`/merch/order-po-booking-list-attributes`)
+            .then((response) => {
+                // console.log(response.data)
+                if(response.data.type == 'success'){
+                    this.pageLoader = false;
+                    this.attributes = response.data.values;
+                }else{
+                    $.notify(response.data.message, response.data.type);
+                }
+            })
+            .catch((error) => {
+                console.log(error);
+            })
+        },
         async deleteBooking()
         {   
             const delete_booking_id = $('#delete_booking_id').val();

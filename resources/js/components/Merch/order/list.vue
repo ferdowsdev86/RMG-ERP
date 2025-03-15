@@ -552,6 +552,7 @@
     </div>
 </template>
 <script>
+import moment from 'moment'
 import DataTable from '../../DataTable.vue';
 export default {
     name: "orderList",
@@ -1297,7 +1298,8 @@ export default {
 
             // Get current and previous month-year
             const currentMonthYear = moment(cd).format("YYYY-MM");
-            const previousMonthYear = moment(subtractMonths(cd, 1)).format("YYYY-MM");
+            // const previousMonthYear = moment(subtractMonths(cd, 1)).format("YYYY-MM");
+            const previousMonthYear = moment(cd).subtract(1, 'months').format("YYYY-MM");
 
             // Calculate max and min PCD month
             const maxPcdForMonth = day > 10 ? currentMonthYear : previousMonthYear;
@@ -1305,7 +1307,8 @@ export default {
 
             // Adjust minPcdForMonth if the date is greater than or equal to 25
             if (exMinDate.getDate() >= 25) {
-                minPcdForMonth = moment(addMonths(exMinDate, 1)).format("YYYY-MM");
+                // minPcdForMonth = moment(addMonths(exMinDate, 1)).format("YYYY-MM");
+                minPcdForMonth = moment(exMinDate).add(1, 'months').format("YYYY-MM");
             }
 
             // Set order info and message
@@ -1337,7 +1340,8 @@ export default {
 
             // Format month-year values
             const currentMonthYear = moment(cd).format("YYYY-MM");
-            const previousMonthYear = moment(subtractMonths(cd, 1)).format("YYYY-MM");
+            // const previousMonthYear = moment(subtractMonths(cd, 1)).format("YYYY-MM");
+            const previousMonthYear = moment(cd).subtract(1, 'months').format("YYYY-MM");
 
             // Calculate max and min PCD month based on the day
             const maxPcdForMonth = day > 10 ? currentMonthYear : previousMonthYear;
@@ -1345,7 +1349,8 @@ export default {
 
             // Adjust minPcdForMonth if needed
             if (minPcdDate.getDate() >= 25) {
-                minPcdForMonth = moment(addMonths(minPcdDate, 1)).format("YYYY-MM");
+                // minPcdForMonth = moment(addMonths(minPcdDate, 1)).format("YYYY-MM");
+                minPcdForMonth = moment(minPcdDate).add(1, 'months').format("YYYY-MM");
             }
             // Update order info and message
             order.yr_mon = maxPcdForMonth;

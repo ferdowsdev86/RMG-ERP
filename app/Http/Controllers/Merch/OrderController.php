@@ -73,8 +73,8 @@ class OrderController extends Controller
     
     public function index()
     {
-        // return view("merch.order.list_new");
-        return view('merch.index');
+        return view("merch.order.list_new");
+        // return view('merch.index');
     }
 
     public function listAttributes()

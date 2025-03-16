@@ -41,7 +41,7 @@ class LaysheetController extends Controller
         // ->get();
         // $rolls = DB::select("SELECT si.id,x.roll_no,si.qty,SUM(x.used_qty),SUM(x.remaining_qty),SUM(x.short_qty),GREATEST(0,si.qty-SUM(x.used_qty)-SUM(x.short_qty))as end_bit,si.laysheet_remaining_qty,si.laysheet_status  FROM mbm_production.laysheet_rolls x
         // INNER JOIN mbm_store_inventory.st_inventory si ON x.roll_no  = si.roll
-        // GROUP BY x.roll_no HAVING (si.qty-SUM(x.used_qty)-SUM(x.short_qty)) <> si.laysheet_remaining_qty");
+        // GROUP BY x.roll_no HAVING si.laysheet_remaining_qty IS NULL AND si.laysheet_status = 0");
 
         // foreach ($rolls as $key => $roll) {
         //     StInventory::findOrFail($roll->id)->update(['laysheet_remaining_qty' => fmod($roll->end_bit, 1) == 0 ? (int) $roll->end_bit : number_format($roll->end_bit, 2)]);

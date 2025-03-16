@@ -70,12 +70,12 @@
                   <a href="#">Order</a>
               </li>
               <li class="active">Order List</li>
-              <li class="top-nav-btn">
+              {{-- <li class="top-nav-btn">
                 @if(auth()->user()->hasRole('Developer') || auth()->user()->hasRole('Super Admin'))
                 <a class="btn btn-sm btn-success text-white" href="{{ url('merch/orders-activity') }}"><i class="las la-eye"></i> Order Activity</a>
                 @endif
                 <a class="btn btn-sm btn-primary text-white" href="{{ url('merch/orders/create') }}"><i class="las la-plus"></i> Create Order</a>
-              </li>
+              </li> --}}
           </ul><!-- /.breadcrumb -->
 
       </div>
@@ -343,13 +343,17 @@ $(document).on('change','#unit-name, #year-month, #reference-no,#order_qty, #del
   }
 });
 // data table
-/*var dt;
+var dt;
 $(document).ready(function(){
     var searchable = [1,3,4,5,6,7,8,9,10,11];
     var selectable = [2];
     var exportColName = ['Sl','Order No','Unit','Buyer', 'Brand', 'Season', 'Product Type','Style No','Order Qty.', 'Order Year Month', 'Delivery Date', 'PCD', 'FOB'];
     var dropdownList = {
-        //
+        '2' :[@foreach($unitList as $e) <?php echo "'$e'," ?> @endforeach]
+        // '4' :[@foreach($buyerList as $e) <?php echo "'$e'," ?> @endforeach],
+        // {{-- '5' :[@foreach($brandList as $e) <?php echo "'$e'," ?> @endforeach], --}}
+        // {{-- '5' :[@foreach($seasonList as $e) <?php echo "'$e'," ?> @endforeach], --}}
+
     };
 
     var exportCol = [0,1,2,3,4,5,6,7,8,9,10,11,12];
@@ -527,7 +531,7 @@ $(document).ready(function(){
       })
     }
   });
-});*/
+});
 $(document).on('click', '#itemBtn', function(event) {
   $("#app-loader").show();
   var curStep = jQuery(this).closest("#itemForm"),

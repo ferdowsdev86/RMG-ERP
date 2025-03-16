@@ -30,6 +30,7 @@ Vue.component('pi-copy', require('./../components/Merch/pi/Copy.vue').default);
 
 Vue.component('pi-partial-booking', require('./../components/Merch/pi/partial/PartialPIBooking.vue').default);
 
+
 Vue.component('transfer-shipment-schedule', require('./../components/Merch/transfer-shipment-schedule/Index.vue').default);
 
 // booking

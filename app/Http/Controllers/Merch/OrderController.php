@@ -135,7 +135,6 @@ class OrderController extends Controller
             $data['season_list'] = collect(season_by_id())->pluck('se_name', 'se_id');
             $data['unit_select_list'] = collect($unitList)->whereIn('hr_unit_id', [1,2,3,16])->values();
             $data['prod_unit_list'] = collect($unitList)->whereIn('hr_unit_id', [1,2,3,16,18,19])->values();
-
             $result['values'] = $data;
             $result['type'] = 'success';
         } catch (\Exception $e) {
@@ -2792,7 +2791,178 @@ class OrderController extends Controller
         return view("merch.order.activity-list", compact("unitList"));
     }
 
-    function activityList()
+    public function activityList(Request $request){
+        $unitList = unit_by_id();
+        $buyerList = buyer_by_id();
+        $styles = style_by_id();
+        $data = DB::table('activity_log as a')
+                ->select(
+                    'a.log_name',
+                    'a.description as status',
+                    'a.subject_id as order_id',
+                    'a.causer_id',
+                    'a.properties',
+                    DB::raw("DATE_FORMAT(a.created_at, '%d %M, %Y %h:%i:%s %p') as created_at")
+                )
+                ->where('a.log_name', 'order')
+                ->whereRaw("JSON_LENGTH(a.properties) > 0") // Optimized JSON filtering
+                ->orderBy('a.id', 'desc')
+
+                ->when($request->filled('filter'), function ($q) use ($request) {
+                    $filter = json_decode($request->filter, true);
+                    if ($filter) {
+                        foreach ($filter as $name => $value) {
+                            $value = trim($value);
+                            if (!empty($value)) {
+                                switch ($name) {
+                                    case 'order_code':
+                                        $orderInfo = DB::table('mr_order_entry')
+                                                    ->where('order_code', 'like', "%{$value}%")
+                                                    ->first();
+                                        if(!empty($orderInfo)){
+                                            $q->where('a.subject_id', $orderInfo->order_id);
+                                        }
+                                        break;
+
+                                    case 'user_name':
+                                        $userInfo = DB::table('users')
+                                                    ->where('name', 'like', "%{$value}%")
+                                                    ->first();
+                                        if(!empty($userInfo)){
+                                            $q->where('a.causer_id', $userInfo->id);
+                                        }
+                                        break;
+                                    default:
+                                        $q->where($name, 'like', "%{$value}%");
+                                        break;
+                                }
+                            }
+                        }
+                    }
+                });
+
+
+            if ($request->filled('per_page') && $request->per_page === 'All') {
+                $results = $data->get();
+            } else {
+                $perPage = $request->per_page ?? 20;
+                $results = $data->paginate($perPage);
+            }
+            $orderIds = collect($results->items())->pluck('order_id')->filter()->values()->toArray();
+            $orderData = DB::table('mr_order_entry as o')
+                        ->whereIn('o.order_id',$orderIds)
+                        ->select('o.order_code','o.order_id','o.mr_buyer_b_id', 'o.mr_style_stl_id','o.unit_id')
+                        ->get()
+                        ->keyBy('order_id');
+            $userIds = collect($results->items())->pluck('causer_id')->filter()->values()->toArray();
+            $users = DB::table("users")
+                    ->wherein('id',$userIds)
+                    ->select("id", "name")
+                    ->get()
+                    ->keyBy("id");
+
+            $results->getCollection()->transform(function ($q) use ($orderData, $unitList, $buyerList, $styles, $users) {
+                $q->order_code = isset($orderData[$q->order_id]) ? $orderData[$q->order_id]->order_code : '';
+                $q->mr_buyer_b_id = isset($orderData[$q->order_id]) ? $orderData[$q->order_id]->mr_buyer_b_id : 'null';
+                $q->buyer = isset($buyerList[$q->mr_buyer_b_id]) ? $buyerList[$q->mr_buyer_b_id]->b_name : 'N/A';
+                $q->mr_style_stl_id = isset($orderData[$q->order_id]) ? $orderData[$q->order_id]->mr_style_stl_id : 'null';
+                $q->unit_id = isset($orderData[$q->order_id]) ? $orderData[$q->order_id]->unit_id : 'null';
+                $q->unit_name = isset($unitList[$q->unit_id]) ? $unitList[$q->unit_id]['hr_unit_short_name'] : 'N/A';
+                $q->style_name = isset($styles[$q->mr_style_stl_id]) ? $styles[$q->mr_style_stl_id]['stl_no'] : 'N/A';
+                $q->user_name = isset($users[$q->causer_id]) ? $users[$q->causer_id]->name : 'N/A';
+
+                $filteredAttributes = [];
+                if($q->status === 'created'){
+                    $attributes = json_decode($q->properties, true);
+                    $filteredAttributes = [array_intersect_key($attributes['attributes'], array_flip(['order_qty', 'unit_id', 'prod_unit','order_month','pcd','unit_change_status','costing_status','res_id','order_type','order_year']))];
+                }else{
+                    $filteredAttributes = json_decode($q->properties, true);
+                }
+
+                $q->properties = collect($filteredAttributes)->map(function($e) use ($unitList, $buyerList, $styles, $users) {
+                    if(!empty($e['costing_status'])){
+                        $costing_status_name = ($e['costing_status'] == 0) ? 'Costing Not Available' : (($e['costing_status'] == 1) ? 'Costing Approval Completed' : (($e['costing_status'] == 2) ? 'Costing On Process' : (($e['costing_status'] == 3) ? 'Costing Rejected' : 'Unknown')));
+                        $e['costing_status'] = $costing_status_name;
+                     }
+                     if(!empty($e['order_month'])){
+                        $order_month_name = date('F', mktime(0, 0, 0, $e['order_month'], 1));
+                        $e['order_month'] = $order_month_name;
+
+                     }
+                     if(!empty($e['changed_unit_id'])){
+                        $changed_unit_name = isset($unitList[$e['changed_unit_id']]) ? $unitList[$e['changed_unit_id']]['hr_unit_short_name'] : 'N/A';
+                        $e['changed_unit_id'] = $changed_unit_name;
+                     }
+
+                     if(!empty($e['unit_id'])){
+                        $unit_name = isset($unitList[$e['unit_id']]) ? $unitList[$e['unit_id']]['hr_unit_short_name'] : 'N/A';
+                        $e['unit_id'] = $unit_name;
+                     }
+                     if(!empty($e['unit_id'])){
+                        $prod_unit_name = isset($unitList[$e['prod_unit']]) ? $unitList[$e['prod_unit']]['hr_unit_short_name'] : 'N/A';
+                        $e['prod_unit'] = $prod_unit_name;
+                     }
+                     if(!empty($e['unit_change_status'])){
+                        $unit_change_status_name = ($e['unit_change_status'] == 0) ? 'No Change' : (($e['unit_change_status'] == 1) ? 'Send for Approval' : (($e['unit_change_status'] == 2) ? 'Approved' : (($e['unit_change_status'] == 3) ? 'Rejected' : 'Unknown')));
+                        $e['unit_change_status'] = $unit_change_status_name;
+                     }
+
+                     if(!empty($e['order_type'])){
+                        $order_type_name = ($e['order_type'] == 1) ? 'Bulk' : (($e['order_type'] == 2) ? 'Sample' : (($e['order_type'] == 3) ? 'Combine' : (($e['order_type'] == 4) ? 'Chemical' :  (($e['order_type'] == 5) ? 'SMS':  (($e['order_type'] == 6) ? 'Sample Courier':  (($e['order_type'] == 7) ? '2nd quality':  (($e['order_type'] == 8) ? 'Liability':  (($e['order_type'] == 9) ? 'Excess Quantity':'Replenishment'))))))));
+                        $e['order_type'] = $order_type_name;
+                     }
+
+
+
+                    return $e;
+                });
+
+                $attr = $q->properties;
+                $a = "";
+                if(isset($attr['old'])){
+                    $a .= '<table class="table"><tr><th></th>';
+
+                    foreach ($attr['old'] as $key => $value) {
+                        $a .= "<th>" . $key . "</th>";
+                    }
+                    $a .= "</tr><tr><td>Before</td>";
+                    foreach ($attr['old'] as $key => $value) {
+                        $a .= "<td>" . $value . "</td>";
+                    }
+
+                    $a .= "</tr><tr><td>After</td>";
+                    foreach ($attr['attributes'] as $key => $value) {
+                        $a .= "<td>" . $value . "</td>";
+                    }
+
+                    $a .= "</tr></table>";
+                }else if($q->status === 'created'){
+
+                    $a .= '<table class="table"><tr><th></th>';
+
+                    $attrs = collect($attr)->first();
+                    foreach ($attrs as $key => $value) {
+                        $a .= "<th>" . $key . "</th>";
+                    }
+                    $a .= "</tr><tr><td>Created</td>";
+                    foreach ($attrs as $key => $value) {
+                        $a .= "<td>" . $value . "</td>";
+                    }
+
+                    $a .= "</tr></table>";
+
+                }
+
+                $q->properties_tabel = $a;
+
+                return $q;
+            });
+
+        return new QueryBuilderBaseDataTableCollection($results);
+
+    }
+
+    function activityList1()
     {
         $getBuyer = buyer_by_id();
 
@@ -4177,5 +4347,7 @@ class OrderController extends Controller
             }
         }
         return $info;
+
+
     }
 }

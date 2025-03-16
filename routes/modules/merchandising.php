@@ -1339,6 +1339,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
 });
 //courier document module end
 
+
 /*Start :: Sample Shipment Note*/
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('/sample-shipment', 'SampleShipmentController');

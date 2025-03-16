@@ -121,6 +121,7 @@
                         <div class="col-md-2">
                             <div class="form-group has-float-label select-search-group">
                                 <select id="iou_category" name="iou_category" class="form-control">
+                                    <option value="">All</option>
                                     <option value="0">IOU</option>
                                     <option value="1">LOAN</option>
                                 </select>

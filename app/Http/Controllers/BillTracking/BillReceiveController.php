@@ -171,8 +171,14 @@ class BillReceiveController extends Controller
                     $q->where('author_id', $userId)->orWhere('created_by', $userId);
                 });
             }
-
         }
+
+        if(auth()->user()->canany(['Unit Bill List'])){
+            $query->where(function($q){
+                $q->where('department_id', auth()->user()->employee->as_department_id);
+            });
+        }
+
         $query->when(isset($request->invoice_no) && !empty($request->invoice_no),function($q) use ($request){
             $q->where('invoice_no','LIKE',"%".$request->invoice_no."%");
         })
@@ -214,6 +220,9 @@ class BillReceiveController extends Controller
         })
         ->when(isset($request->user_id) && !empty($request->user_id),function($q) use ($request){
             $q->where('author_id',$request->user_id);
+        })
+        ->when(isset($request->billStatus) && !empty($request->billStatus),function($q) use ($request){
+            $q->where('status',$request->billStatus);
         })
 
         ->when(isset($request->reference_no) && !empty($request->reference_no),function($q) use ($request){

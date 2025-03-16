@@ -1,7 +1,7 @@
 <template>
   <div>
-    <div class="row">
-        <div class="col-sm-12 pi-list">
+    <div class="panel">
+        <div class="panel-body">
             <DataTable
                 :dataUrl="dataUrl"
                 :columns="columns"
@@ -10,6 +10,7 @@
             />
         </div>
     </div>
+
   </div>
 </template>
 <script>

@@ -61,24 +61,20 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     width: '100px',
-                    // render: this.renderOrderNo,
                 },
                 {
                     title: "Buyer",
                     type: "text",
-                    // options: [],
                     key: "buyer",
                     isVisible: true,
                     isFilter: false,
                     orderable: true,
                     textAlign: 'center',
                     width: '100px',
-                    // render: row => this.unit_list[row.unit_id]
                 },
                 {
                     title: "Attribute",
                     type: "custom-html",
-                    // options: [],
                     key: "properties_tabel",
                     isVisible: true,
                     isFilter: false,
@@ -96,7 +92,6 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     width: '100px',
-                    // render: row => this.buyer_list[row.mr_buyer_b_id]
                 },
                 {
                     title: "Action Date",

@@ -140,6 +140,7 @@ class BillReceiveController extends Controller
         $data['currencies'] = DB::table('currencies')->get();
         $data['current_date'] = date('Y-m-d');
         $data['super_admin'] = auth()->user()->hasRole('Super Admin') ? true : false;
+        $data['unit_bill_viewer'] = auth()->user()->canany(['Unit Bill List']) ? true : false;
         $data['finance_user'] = auth()->user()->canany(['Bill Approval Settlement',
         'Bill Approval Finance Reviewer']) ? true : false;
         $data['user_id'] = auth()->user()->id;
@@ -150,6 +151,7 @@ class BillReceiveController extends Controller
 
     public function list(Request $request)
     {
+        // dd(auth()->user()->canany(['Unit Bill List']));
         // dd($request->bill_type_id == 1);
         // dd($request->all());
         $query = BillReceive::with(['subject','truck_no','vehicle_no','supplier']);
@@ -161,22 +163,21 @@ class BillReceiveController extends Controller
                 $q->whereIn('author_id', BillReceive::$grp_user)->orWhere('created_by', BillReceive::$grp_user);
             });
         } else if (!auth()->user()->hasRole('Super Admin') && !auth()->user()->canany(['Bill Approval Settlement','Bill Approval Finance Reviewer'])) {
-            if(auth()->user()->canany(['Bill Draft']))
-            {
+            if(auth()->user()->canany(['Bill Draft'])){
                 $query->where(function($q) use ($userId){
                     $q->where('author_id', $userId)->orWhere('is_draft', 1);
                 });
-            }else{
+            } else if (auth()->user()->canany(['Unit Bill List'])){
+                // dd(auth()->user()->employee->as_department_id);
+                $query->where(function($q){
+                    $q->where('department_id', (int) auth()->user()->employee->as_department_id);
+                });
+                // dd($query->get());
+            } else {
                 $query->where(function($q) use ($userId){
                     $q->where('author_id', $userId)->orWhere('created_by', $userId);
                 });
             }
-        }
-
-        if(auth()->user()->canany(['Unit Bill List'])){
-            $query->where(function($q){
-                $q->where('department_id', auth()->user()->employee->as_department_id);
-            });
         }
 
         $query->when(isset($request->invoice_no) && !empty($request->invoice_no),function($q) use ($request){
@@ -221,8 +222,8 @@ class BillReceiveController extends Controller
         ->when(isset($request->user_id) && !empty($request->user_id),function($q) use ($request){
             $q->where('author_id',$request->user_id);
         })
-        ->when(isset($request->billStatus) && !empty($request->billStatus),function($q) use ($request){
-            $q->where('status',$request->billStatus);
+        ->when(isset($request->billStatus),function($q) use ($request){            
+            $q->where('status', $request->billStatus);
         })
 
         ->when(isset($request->reference_no) && !empty($request->reference_no),function($q) use ($request){

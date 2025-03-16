@@ -53,6 +53,11 @@ class Quotations extends Model
         return $this->belongsTo(SupplierPaymentTerm::class, 'supplier_payment_terms_id', 'id');
     }
 
+    public function paymentTerms()
+    {
+        return $this->hasMany(SupplierPaymentTerm::class, 'supplier_id', 'supplier_id');
+    }
+
     public function relRequestProposal()
     {
         return $this->belongsTo(RequestProposal::class, 'request_proposal_id', 'id');

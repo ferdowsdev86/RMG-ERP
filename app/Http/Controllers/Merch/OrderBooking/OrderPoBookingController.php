@@ -68,17 +68,29 @@ class OrderPoBookingController extends Controller
 
     public function showListNew()
     {
-        $data['edit_booking'] = auth()->user()->can("Edit Booking");
-        $data['create_assort_booking'] = auth()->user()->can("Create Assort Booking");
-        $data['view_booking'] = auth()->user()->can("View Booking");
-        $data['delete_sales_contract'] = auth()->user()->can("Delete Sales Contract");
-        $data['delete_booking'] = auth()->user()->can("Delete Booking");
-        $data['new_booking_po'] = auth()->user()->can("New Booking");
-        $data['create_pi'] = auth()->user()->can("Create PI Booking");
-        $data['userId'] = auth()->user()->id;
-        $data['superAdmin'] = auth()->user()->hasRole("Super Admin");
-        $data['user_id'] = auth()->user()->id;
-        return view("merch.order_booking.order_po_booking.order_po_booking_list_new", compact('data'));
+        return view("merch.order_booking.order_po_booking.order_po_booking_list_new");
+    }
+
+    public function listAttributes()
+    {
+        $result['type'] = 'error';
+        try {
+            $data['edit_booking'] = auth()->user()->can("Edit Booking");
+            $data['create_assort_booking'] = auth()->user()->can("Create Assort Booking");
+            $data['view_booking'] = auth()->user()->can("View Booking");
+            $data['delete_sales_contract'] = auth()->user()->can("Delete Sales Contract");
+            $data['delete_booking'] = auth()->user()->can("Delete Booking");
+            $data['new_booking_po'] = auth()->user()->can("New Booking");
+            $data['create_pi'] = auth()->user()->can("Create PI Booking");
+            $data['userId'] = auth()->user()->id;
+            $data['superAdmin'] = auth()->user()->hasRole("Super Admin");
+            $data['user_id'] = auth()->user()->id;
+            $result['values'] = $data;
+            $result['type'] = 'success';
+        } catch (\Exception $e) {
+            $result['message'] = $e->getMessage();
+        }
+        return response()->json($result);
     }
 
     public function showTrackingList()
@@ -890,8 +902,7 @@ class OrderPoBookingController extends Controller
     {
         $data = $this->bookingReportData($booking_id);
         $view_type = $request["view_type"];
-
-
+        
         $booking_info = $data["booking_info"];
         // $booking_items_id = $booking_info->mr_cat_item_id;
        // $booking_order_id = $booking_info->order_id;
@@ -1583,6 +1594,7 @@ class OrderPoBookingController extends Controller
                     "mpo.vendor_code",
                     "mpo.po_delivery_country as country_id",
                     "mpo.remarks as pc_nine",
+                    "mbd.stock_booking_qty",
                     "mbd.carton_type_id"
                 );
         }
@@ -1593,7 +1605,7 @@ class OrderPoBookingController extends Controller
         // }
 
         $bookingDetails = $query->get();
-    //    dd($bookingDetails);
+        // dd($bookingDetails);
 
         //  $garment_exfactory_date = $bookingDetails->first()->order_delivery_date;
 

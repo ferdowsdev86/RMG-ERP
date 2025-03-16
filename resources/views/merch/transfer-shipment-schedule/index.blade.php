@@ -16,7 +16,7 @@
                 </li> -->
             </ul>
         </div>
-        <transfer-shipment-schedule :attributes="{{ json_encode($data) }}" />
+        <transfer-shipment-schedule />
     </div>
 </div>
 @endsection

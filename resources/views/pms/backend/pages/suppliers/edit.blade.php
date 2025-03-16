@@ -564,6 +564,24 @@ width:  100% !important;
                                         </div>
                                     </div>
                                 </div>
+                                <div class="form-row">
+                                    <div class="col-md-6">
+                                        <label for="payable_account_id">{{ __('Payable Account Project') }}:</label>
+                                        <div class="input-group input-group-md mb-3 d-">
+                                            <select name="payable_account_id_project" id="payable_account_id_project" class="form-control rounded">
+                                                {!! chartOfAccountsOptions([], (isset($supplier->payableAccountProject->id) ? $supplier->payableAccountProject->id : $accountDefaultSettings['supplier_payable_account']), 0, $getAllGroupAndLedgers) !!}
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="advance_account_id">{{ __('Advance Account Project') }}:</label>
+                                        <div class="input-group input-group-md mb-3 d-">
+                                            <select name="advance_account_id_project" id="advance_account_id_project" class="form-control rounded">
+                                                {!! chartOfAccountsOptions([], (isset($supplier->advanceAccountProject->id) ? $supplier->advanceAccountProject->id : $accountDefaultSettings['supplier_advance_account']), 0, $getAllGroupAndLedgers) !!}
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
                                 <button type="submit" class="btn btn-primary rounded mt-4" >{{ __('Update Supplier Ledger Accounts') }}</button>
                             </form>
                                     </div>

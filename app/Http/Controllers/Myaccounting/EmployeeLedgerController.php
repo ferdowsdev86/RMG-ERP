@@ -125,6 +125,7 @@ class EmployeeLedgerController extends BaseController
             $from_date = $request->from_date;
             $to_date = $request->to_date;
             $unit_id = $request->unit_id;
+            $iou_category = $request->iou_category;
             $opening_balance = 0;
             $previous_data = DB::table('pms.employee_ledgers as el')
                 ->selectRaw('SUM(el.debit) - SUM(el.credit) as balance')
@@ -157,6 +158,9 @@ class EmployeeLedgerController extends BaseController
             //         }
             //     });
             // })
+            ->when(isset($iou_category), function($q) use ($iou_category){
+                $q->where('iou_category', $iou_category);
+            })
             ->where('employee_id', $employee_id)
             ->whereBetween('date', [$from_date, $to_date])
             ->orderBy('date','asc')

@@ -526,6 +526,41 @@ class EntryController extends Controller
         return view('accounting.backend.pages.entries.edit', $data);
     }
 
+    public function getPurchaseOrders(Request $e){
+        // $accountDefaultSettings = accountDefaultSettings();
+        // $qry = PurchaseOrder::where('is_closed', 0)->where('reference_no', 'like', '%'.$e->terms.'%')->take(10)->get();
+        // $arr = [];
+        // foreach($qry as $ftc){
+        //     $supplier = $ftc->relQuotation->relSuppliers;
+        //     $advance_account = (isset($supplier->advance_account_id) && $supplier->advance_account_id > 0 ? $supplier->advance_account_id : $accountDefaultSettings['supplier_advance_account']);
+        //     $payable_account = (isset($supplier->payable_account_id) && $supplier->payable_account_id > 0 ? $supplier->payable_account_id : $accountDefaultSettings['tpl_acc_id']);
+
+        //     if($ftc->project_id > 0){
+        //         $advance_account = (isset($supplier->advance_account_id_project) && $supplier->advance_account_id_project > 0 ? $supplier->advance_account_id_project : $accountDefaultSettings['supplier_advance_account_project']);
+        //         $payable_account = (isset($supplier->payable_account_id_project) && $supplier->payable_account_id_project > 0 ? $supplier->payable_account_id_project : $accountDefaultSettings['tpp_acc_id']);
+        //     }
+
+        //     $credit_account = $accountDefaultSettings['bank_account'];
+        //     $getPODueAmount = getPODueAmount($ftc);
+        //     if($getPODueAmount > 0){
+        //         $arr[] = [
+        //             'id' => $ftc->id,
+        //             'advance_account' => $advance_account,
+        //             'payable_account' => $payable_account,
+        //             'credit_account' => $credit_account,
+        //             'getPODueAmount' => $getPODueAmount,
+        //             'supplier_id' => $ftc->relQuotation->supplier_id,
+        //             'currency_id' => $ftc->relQuotation->exchangeRate->currency_id,
+        //             'symbol' => $ftc->relQuotation->exchangeRate->currency->symbol,
+        //             'reference_no' => $ftc->reference_no,
+        //             'po_date' => $ftc->po_date,
+        //         ];
+        //     }            
+        // }
+
+        // return $arr;
+    }
+
     public function create($id = null)
     {
         $hr_unit_id     = request()->get('unit');
@@ -827,8 +862,16 @@ class EntryController extends Controller
                     for($empp = 0; $empp < count($request->employee_id); $empp++) {
                         if($request->employee_id[$empp]){
                             if($request->credit[$empp] && $request->credit[$empp] > 0){
+                                //cash amount receive against LOAN
+                                $iou_category = 0;
+                                $iou_txt = 'IOU';
+                                if($request->journal_type == 'receipt'){
+                                    $iou_category = 1;
+                                    $iou_txt = 'LOAN';
+                                }
+
                                 $iou_list = IOUAdjustment::with('debit_coa','employee')
-                                //->where('iou_category', 0)
+                                ->where('iou_category', $iou_category)
                                 ->where([['employee_id', $request->employee_id[$empp]],['aj_status','<>',2]])
                                 ->whereNotNull('paid_by')
                                 ->orderBy('id','asc')
@@ -858,18 +901,18 @@ class EntryController extends Controller
                                             }
                                         }
                                     }else{
-                                        $data['message'] = "IOU amount $iouAmount not enough to adjust bill!";
+                                        $data['message'] = $iou_txt." amount $iouAmount not enough to adjust bill!";
                                         return $data;
                                     }
                                 } else {
-                                    $data['message'] = 'No IOU Data Found to Adjust!';
+                                    $data['message'] = 'No '.$iou_txt.' Data Found to Adjust!';
                                     return $data;
                                 }
                             }
 
                             if($iouData){
                                 $d = Entry::find($entry['entry']->id);
-                                $d->notes = $d->notes ? $d->notes.", IOU :: $iouData Adjustment" : $d->notes;
+                                $d->notes = $d->notes ? $d->notes.", ".$iou_txt." :: $iouData Adjustment" : $d->notes;
                                 $d->save();
                             }
 
@@ -877,10 +920,10 @@ class EntryController extends Controller
                                 'employee_id' => $request->employee_id[$empp],
                                 'date' => date('Y-m-d', strtotime($request->datetime)),
                                 'debit' => $request->debit[$empp] ?? 0,
-                                'credit' => $request->credit[$empp] ?? 0, //$adj_amount->credit,
+                                'credit' => $request->credit[$empp] ?? 0,
                                 'payment_type' => 'cash',
-                                'payment_details' => 'IOU Adjustment',
-                                'notes' => "IOU :: $iouData Adjustment",
+                                'payment_details' => $iou_txt.' Adjustment',
+                                'notes' => $iou_txt." :: $iouData Adjustment",
                                 'bank_account_id' => 0,
                                 'exchange_rate_id' => 194,
                                 'subject_type' => 'App\Models\PmsModels\Accounts\Entry',
@@ -1019,72 +1062,72 @@ class EntryController extends Controller
                             $qry->save();
 
                             $ocl_invs = "";
-                            if(count($ocl_ref_inv_no) > 0){
-                                for($ocl_i = 0; $ocl_i < count($ocl_ref_inv_no); $ocl_i++){
-                                    if($ocl_ref_inv_no[$ocl_i]){
-                                        $ocl_invs .= $ocl_ref_inv_no[$ocl_i].', ';
-                                        $billData = [
-                                            'code'              => 'BL'.date('ymdHis'),
-                                            'invoice_no'        => $ocl_ref_inv_no[$ocl_i],
-                                            'bill_receive_type' => 129,
-                                            'department_id'     => auth()->user()->employee->as_department_id,
-                                            'amount'            => $ocl_ref_inv_val[$ocl_i],
-                                            'status'            => 9,
-                                            'remarks'           => 'Oracle Ref',
-                                            'currency'          => 2,
-                                            'cost_center'       => $request->cost_centre_id[$gsi],
-                                            'unit_id'           => $request->unit_id,
-                                            'supplier_id'       => $qry->supplier_id,
-                                            'supplier_type'     => self::SUPPLIER_TYPE[$request->supplier_type[$gsi]], //$request->supplier_type[$gsi],
-                                            'bill_of_date'      => date('Y-m-d'),
-                                            'created_by'        => auth()->user()->id,
-                                            'author_id'         => auth()->user()->id,
-                                            'subject_type'      => 'App\Models\PmsModels\Suppliers',
-                                            'json_data'         => ''
-                                        ];
+                            if(isset($request->journal_type) && $request->journal_type == 'journal'){
+                                if(count($ocl_ref_inv_no) > 0){
+                                    for($ocl_i = 0; $ocl_i < count($ocl_ref_inv_no); $ocl_i++){
+                                        if(isset($ocl_ref_inv_no[$ocl_i]) && $qry->credit > 0){
+                                            $ocl_invs .= $ocl_ref_inv_no[$ocl_i].', ';
+                                            $billData = [
+                                                'code'              => 'BL'.date('ymdHis'),
+                                                'invoice_no'        => $ocl_ref_inv_no[$ocl_i],
+                                                'bill_receive_type' => 129,
+                                                'department_id'     => auth()->user()->employee->as_department_id,
+                                                'amount'            => $ocl_ref_inv_val[$ocl_i],
+                                                'status'            => 9,
+                                                'remarks'           => 'Oracle Ref',
+                                                'currency'          => 2,
+                                                'cost_center'       => $request->cost_centre_id[$gsi],
+                                                'unit_id'           => $request->unit_id,
+                                                'supplier_id'       => $qry->supplier_id,
+                                                'supplier_type'     => self::SUPPLIER_TYPE[$request->supplier_type[$gsi]],
+                                                'bill_of_date'      => date('Y-m-d'),
+                                                'created_by'        => auth()->user()->id,
+                                                'author_id'         => auth()->user()->id,
+                                                'subject_type'      => 'App\Models\PmsModels\Suppliers',
+                                                'json_data'         => ''
+                                            ];
 
-                                        $brid = BillReceive::create($billData);
+                                            $brid = BillReceive::create($billData);
 
-                                        $approval = [
-                                            'process_id'    => 24,
-                                            'approval_name' => 'bill_approval',
-                                            'description'   => 'Oracel Ref',
-                                            'subject_type'  => 'App\Models\BillTracking\BillReceive',
-                                            'subject_id'    => $brid->id,
-                                            'causer_type'   => 'App\User',
-                                            'position'      => 1,
-                                            'stage_status'  => 1,
-                                            'status'        => 0,
-                                            'notified_id'   => $notify_to,
-                                            'permission'    => 'Bill Approval Settlement',
-                                            'comment'       => 'Oracel Ref',
-                                            'created_by'    => auth()->user()->id,
-                                            'created_at'    => date('Y-m-d H:i:s')
-                                        ];
+                                            $approval = [
+                                                'process_id'    => 24,
+                                                'approval_name' => 'bill_approval',
+                                                'description'   => 'Oracel Ref',
+                                                'subject_type'  => 'App\Models\BillTracking\BillReceive',
+                                                'subject_id'    => $brid->id,
+                                                'causer_type'   => 'App\User',
+                                                'position'      => 1,
+                                                'stage_status'  => 1,
+                                                'status'        => 0,
+                                                'notified_id'   => $notify_to,
+                                                'permission'    => 'Bill Approval Settlement',
+                                                'comment'       => 'Oracel Ref',
+                                                'created_by'    => auth()->user()->id,
+                                                'created_at'    => date('Y-m-d H:i:s')
+                                            ];
 
-                                        MrCommonApproval::create($approval);
+                                            MrCommonApproval::create($approval);
+                                        }
                                     }
-                                }
 
-                                $ocl_invs = rtrim($ocl_invs, ', ');
-                                SupplierLedgers::where('id', $qry->id)->update([
-                                    'notes' => $qry->notes ? 'Inv No: '.$ocl_invs.', '.$qry->notes : $ocl_invs
-                                ]);
+                                    $ocl_invs = rtrim($ocl_invs, ', ');
+                                    SupplierLedgers::where('id', $qry->id)->update([
+                                        'notes' => $qry->notes ? 'Inv No: '.$ocl_invs.', '.$qry->notes : $ocl_invs
+                                    ]);
+                                }    
                             }
                         }
                     }
                 }
 
-                if(count($request->electric_meter_id) > 0){
-                    for($utid = 0; $utid < count($request->electric_meter_id); $utid++) {
-                        if($request->electric_meter_id[$utid]){
-                            $opening_balance = supplierOpeningBalance((int) $request->electric_meter_id[$utid], 12);
+                if(isset($request->utilities_supplier_id) && count($request->utilities_supplier_id) > 0){
+                    for($utid = 0; $utid < count($request->utilities_supplier_id); $utid++) {
+                        if($request->utilities_supplier_id[$utid]){
                             $v_debit = $request->debit[$utid] ?? 0;
                             $v_credit = $request->credit[$utid] ?? 0;
-                            $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
 
                             $qry = new SupplierLedgers;
-                            $qry->supplier_id = (int) $request->electric_meter_id[$utid];
+                            $qry->supplier_id = (int) $request->utilities_supplier_id[$utid];
                             $qry->supplier_payment_id = 0;
                             $qry->date = date('Y-m-d', strtotime($request->datetime));
                             $qry->exchange_rate_id = 3;
@@ -1093,68 +1136,8 @@ class EntryController extends Controller
                             $qry->bank_account_id = 0;
                             $qry->supplier_type = 12;
                             $qry->entry_id = $entry['entry']->id;
-                            $qry->opening_balance = $opening_balance['balance'];
                             $qry->debit = $v_debit;
                             $qry->credit = $v_credit;
-                            $qry->closing_balance = $closing_balance;
-                            $qry->notes = $request->notes;
-                            $qry->coa_id = $request->chart_of_account_id[$utid];
-                            $qry->save();
-                        }
-                    }
-                }
-
-                if(count($request->wasa_meter_id) > 0){
-                    for($utid = 0; $utid < count($request->wasa_meter_id); $utid++) {
-                        if($request->wasa_meter_id[$utid]){
-                            $opening_balance = supplierOpeningBalance((int) $request->wasa_meter_id[$utid], 12);
-                            $v_debit = $request->debit[$utid] ?? 0;
-                            $v_credit = $request->credit[$utid] ?? 0;
-                            $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
-
-                            $qry = new SupplierLedgers;
-                            $qry->supplier_id = (int) $request->wasa_meter_id[$utid];
-                            $qry->supplier_payment_id = 0;
-                            $qry->date = date('Y-m-d', strtotime($request->datetime));
-                            $qry->exchange_rate_id = 3;
-                            $qry->payment_type = 'cash';
-                            $qry->payment_details = '';
-                            $qry->bank_account_id = 0;
-                            $qry->supplier_type = 12;
-                            $qry->entry_id = $entry['entry']->id;
-                            $qry->opening_balance = $opening_balance['balance'];
-                            $qry->debit = $v_debit;
-                            $qry->credit = $v_credit;
-                            $qry->closing_balance = $closing_balance;
-                            $qry->notes = $request->notes;
-                            $qry->coa_id = $request->chart_of_account_id[$utid];
-                            $qry->save();
-                        }
-                    }
-                }
-
-                if(count($request->gas_meter_id) > 0){
-                    for($utid = 0; $utid < count($request->gas_meter_id); $utid++) {
-                        if($request->gas_meter_id[$utid]){
-                            $opening_balance = supplierOpeningBalance((int) $request->gas_meter_id[$utid], 12);
-                            $v_debit = $request->debit[$utid] ?? 0;
-                            $v_credit = $request->credit[$utid] ?? 0;
-                            $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
-
-                            $qry = new SupplierLedgers;
-                            $qry->supplier_id = (int) $request->gas_meter_id[$utid];
-                            $qry->supplier_payment_id = 0;
-                            $qry->date = date('Y-m-d', strtotime($request->datetime));
-                            $qry->exchange_rate_id = 3;
-                            $qry->payment_type = 'cash';
-                            $qry->payment_details = '';
-                            $qry->bank_account_id = 0;
-                            $qry->supplier_type = 12;
-                            $qry->entry_id = $entry['entry']->id;
-                            $qry->opening_balance = $opening_balance['balance'];
-                            $qry->debit = $v_debit;
-                            $qry->credit = $v_credit;
-                            $qry->closing_balance = $closing_balance;
                             $qry->notes = $request->notes;
                             $qry->coa_id = $request->chart_of_account_id[$utid];
                             $qry->save();

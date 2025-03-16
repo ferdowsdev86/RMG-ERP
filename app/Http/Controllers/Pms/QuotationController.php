@@ -13,6 +13,7 @@ use App\Models\PmsModels\Product;
 use App\Models\PmsModels\Category;
 use App\Models\PmsModels\Suppliers;
 use App\Http\Controllers\Controller;
+use App\Models\Inventory\MrCatItem;
 use App\Models\PmsModels\Quotations;
 use Illuminate\Support\Facades\Auth;
 use App\Models\PmsModels\Requisition;
@@ -199,6 +200,7 @@ class QuotationController extends Controller
             'relQuotationItems.relProduct.productUnit',
             'relQuotationItems.relProduct.category.category',
             'relQuotationItems.relProduct.attributes.attributeOption.attribute',
+            'relQuotationItems.relMaterial',
         ])->where('id',$id)->first();
 
         if($quotation && in_array($quotation->is_approved,["pre-processing","pending","halt"]))
@@ -619,6 +621,7 @@ class QuotationController extends Controller
             'relQuotationItems.relProduct.productUnit',
             'relQuotationItems.relProduct.category.category',
             'relQuotationItems.relProduct.attributes.attributeOption.attribute',
+            'relQuotationItems.relMaterial',
         ])->where('id',$quotation_id)->where('status','active')->first();
         $systemCurrency = systemCurrency();
         $exchangeRate = exchangeRate($quotations->exchangeRate, $systemCurrency->id);
@@ -648,6 +651,7 @@ class QuotationController extends Controller
             'requestProposalDetails.product.category.category',
             'requestProposalDetails.product.productUnit',
             'requestProposalDetails.product.attributes.attributeOption.attribute',
+            'requestProposalDetails.material',
         ])
         ->first();
         $replacements = [
@@ -770,7 +774,8 @@ class QuotationController extends Controller
                     'vat_percentage'=>$request->product_vat[$product_id],
                     'vat'=>$request->sub_total_vat_price[$product_id],
                     'total_price'=>($request->sub_total_price[$product_id]-$request->item_discount_amount[$product_id])+$request->sub_total_vat_price[$product_id],
-                    'created_at'=>date('Y-m-d h:i'),
+                    'created_at'=>date('Y-m-d h:i:s'),
+                    'product_type' => $request->product_type[$product_id] ?? 1,
                 ];
             }
 
@@ -847,6 +852,7 @@ class QuotationController extends Controller
                 'relQuotationItems.relProduct.productUnit',
                 'relQuotationItems.relProduct.category.category',
                 'relQuotationItems.relProduct.attributes.attributeOption.attribute',
+                'relQuotationItems.relMaterial',
             ])
             ->whereIn('is_approved', (auth()->user()->hasRole('Purchase-Department') ? ['pending', 'pre-processing','halt'] : ['pending', 'pre-processing','halt']))
             ->where('request_proposal_id',$request_proposal_id)
@@ -1589,6 +1595,7 @@ class QuotationController extends Controller
                 'relQuotationItems.relProduct.category.category',
                 'relQuotationItems.relProduct.productUnit',
                 'relQuotationItems.relProduct.attributes.attributeOption.attribute',
+                'relQuotationItems.relMaterial',
                 'project_manager'
             ])
             ->where([
@@ -2136,7 +2143,7 @@ class QuotationController extends Controller
             ['delivery_date', 'delivery_date', 'text-center'],
             ['request_proposal', 'request_proposal', 'text-center'],
             ['requisitions', 'requisitions', 'text-center'],
-            ['products', 'products', 'text-center'],
+            // ['products', 'products', 'text-center'],
             ['reference_no', 'reference_no'],
             ['supplier', 'supplier', 'text-left'],
             ['actions', 'actions', 'text-center action']
@@ -2237,43 +2244,43 @@ class QuotationController extends Controller
                     );
                 })
 
-                ->addColumn('products', function($quotation){
-                    $products = '';
-                    if($quotation->relRequestProposal->requestProposalDetails->count() > 0){
-                        foreach($quotation->relRequestProposal->requestProposalDetails as $key => $product){
-                            $products .= ($key > 0 ? ', ' : '').$product->product->name.' '.getProductAttributesFaster($product->product);
-                        }
-                    }
+                // ->addColumn('products', function($quotation){
+                //     $products = '';
+                //     if($quotation->relRequestProposal->requestProposalDetails->count() > 0){
+                //         foreach($quotation->relRequestProposal->requestProposalDetails as $key => $product){
+                //             $products .= ($key > 0 ? ', ' : '').$product->product->name.' '.getProductAttributesFaster($product->product);
+                //         }
+                //     }
 
-                    return $products;
-                })
-                ->filterColumn('products', function ($query, $keyword) {
-                    return $query->where(function($query) use($keyword){
-                        return $query->where(function($query) use($keyword){
-                            return  $query->whereHas('relRequestProposal.requestProposalDetails.product', function($query) use($keyword){
-                                return $query->where('name', 'LIKE', '%'.$keyword.'%');
-                            });
-                        })
-                         ->orWhere(function($query) use($keyword){
-                            return $query->whereHas('relRequestProposal.requestProposalDetails.product.attributes.attributeOption', function ($query) use($keyword) {
-                                $query->where('name', 'LIKE', '%'.$keyword.'%');
-                            })
-                            ->orWhereHas('relRequestProposal.requestProposalDetails.product.attributes.attributeOption.attribute', function ($query) use($keyword) {
-                                $query->where('name', 'LIKE', '%'.$keyword.'%');
-                            });
-                         });
-                    });
+                //     return $products;
+                // })
+                // ->filterColumn('products', function ($query, $keyword) {
+                //     return $query->where(function($query) use($keyword){
+                //         return $query->where(function($query) use($keyword){
+                //             return  $query->whereHas('relRequestProposal.requestProposalDetails.product', function($query) use($keyword){
+                //                 return $query->where('name', 'LIKE', '%'.$keyword.'%');
+                //             });
+                //         })
+                //          ->orWhere(function($query) use($keyword){
+                //             return $query->whereHas('relRequestProposal.requestProposalDetails.product.attributes.attributeOption', function ($query) use($keyword) {
+                //                 $query->where('name', 'LIKE', '%'.$keyword.'%');
+                //             })
+                //             ->orWhereHas('relRequestProposal.requestProposalDetails.product.attributes.attributeOption.attribute', function ($query) use($keyword) {
+                //                 $query->where('name', 'LIKE', '%'.$keyword.'%');
+                //             });
+                //          });
+                //     });
 
-                })
-                ->orderColumn('products', function ($query, $order) {
-                    return pleaseSortMe($query, $order, RequestProposal::select('products.name')
-                        ->join('products', 'products.id', '=', 'request_proposal_details.product_id')
-                        ->join('request_proposal_details', 'request_proposal_details.request_proposal_id', '=', 'request_proposals.id')
-                        ->join('request_proposal_requisitions', 'request_proposal_requisitions.request_proposal_id', '=', 'request_proposals.id')
-                        ->whereColumn('request_proposals.id', 'quotations.request_proposal_id')
-                        ->take(1)
-                    );
-                })
+                // })
+                // ->orderColumn('products', function ($query, $order) {
+                //     return pleaseSortMe($query, $order, RequestProposal::select('products.name')
+                //         ->join('products', 'products.id', '=', 'request_proposal_details.product_id')
+                //         ->join('request_proposal_details', 'request_proposal_details.request_proposal_id', '=', 'request_proposals.id')
+                //         ->join('request_proposal_requisitions', 'request_proposal_requisitions.request_proposal_id', '=', 'request_proposals.id')
+                //         ->whereColumn('request_proposals.id', 'quotations.request_proposal_id')
+                //         ->take(1)
+                //     );
+                // })
 
                 ->addColumn('reference_no', function($values){
                     return '<a href="javascript:void(0)" onclick="openModal('.$values->id.')"  class="btn btn-link">'.$values->reference_no.'</a>';
@@ -2468,7 +2475,8 @@ class QuotationController extends Controller
 
         try {
             $quotationList = Quotations::with([
-                'relQuotationItems',
+                'relQuotationItems.relProduct',
+                'relQuotationItems.relMaterial',
                 'relRequestProposal',
                 'relSuppliers',
                 'exchangeRate.currency',
@@ -2587,7 +2595,8 @@ class QuotationController extends Controller
     {
         $title = 'Generate Purchase Order';
         $quotation = Quotations::with([
-            'relQuotationItems',
+            'relQuotationItems.relProduct',
+            'relQuotationItems.relMaterial',
             'relRequestProposal.requestProposalRequisition.relRequisition'
         ])->where(['status'=>'active', 'is_approved'=>'approved',
          'is_po_generate'=>'no'])->findOrFail($id);
@@ -2632,8 +2641,18 @@ class QuotationController extends Controller
             $fund_references = FundReference::get();
             $countProductDoesntHaveCoa = 0;
             foreach ($quotation->relQuotationItems as $key => $item) {
-                $account_id = $item->relProduct->inventory_account_id > 0  ? $item->relProduct->inventory_account_id : ($item->relProduct->cwip_asset_account_id > 0 ? $item->relProduct->cwip_asset_account_id : ($item->relProduct->expense_account_id > 0 ? $item->relProduct->expense_account_id : null));
-                $coa_type = $item->relProduct->inventory_account_id > 0 || $item->relProduct->expense_account_id > 0  ? 1 : ($item->relProduct->cwip_asset_account_id > 0 ? 2 : 1);
+                if($item->product_type == 1)
+                {
+                    $account_id = $item->relProduct->inventory_account_id > 0  ? $item->relProduct->inventory_account_id : ($item->relProduct->cwip_asset_account_id > 0 ? $item->relProduct->cwip_asset_account_id : ($item->relProduct->expense_account_id > 0 ? $item->relProduct->expense_account_id : null));
+                    $coa_type = $item->relProduct->inventory_account_id > 0 || $item->relProduct->expense_account_id > 0  ? 1 : ($item->relProduct->cwip_asset_account_id > 0 ? 2 : 1);
+                    $item['expense_account_id'] = $item->relProduct->expense_account_id;
+                }else{
+                    $account_id = $item->relMaterial->inventory_account_id > 0  ? $item->relMaterial->inventory_account_id : null;
+                    $coa_type = 1;
+                    $item['expense_account_id'] = $item->relMaterial->expense_account_id;
+                }
+
+
                 $item['account_id'] = $account_id;
                 $item['coa_type'] = $coa_type;
                 $item['bg_color'] = '#fff';
@@ -2883,6 +2902,13 @@ class QuotationController extends Controller
             {
                 $modal->update(['is_po_generate' => 'yes']);
                 $items = QuotationsItems::where('quotation_id', $modal->id)->whereIn('product_id',$collectProductId)->where('is_approved', 'approved')->get();
+                $product_types = $items->pluck('product_type')->unique()->toArray();
+                if(in_array(1, $product_types)){
+                    $productData = Product::whereIn('id',$items->pluck('product_id')->unique()->toArray())->pluck('expense_account_id','id')->toArray();
+                }else{
+                    $productData = MrCatItem::whereIn('id',$items->pluck('product_id')->unique()->toArray())->pluck('expense_account_id','id')->toArray();
+                }
+
                 foreach($items as $key => $values){
 
                     $discounted = ($values->discount > 0 ? ($values->unit_price*($values->discount/100)) : 0);
@@ -2913,7 +2939,19 @@ class QuotationController extends Controller
                         $po_items->coa_type = isset($request->coa_type[$values->product_id]) ? $request->coa_type[$values->product_id] : 1;
                         $po_items->inventory_account_id = $po_items->coa_type ==  1 ? $request->account_id[$values->product_id] : '';
                         $po_items->cwip_asset_account_id = $po_items->coa_type ==  2 ? $request->account_id[$values->product_id] : '';
-                        $po_items->service_account_id = $po_items->coa_type ==  3 ? $request->account_id[$values->product_id] : '';
+                        if($po_items->coa_type == 3){
+                            if(isset($productData[$values->product_id]) && !empty($productData[$values->product_id])){
+                                $po_items->service_account_id = $productData[$values->product_id];
+                            }else{
+                                DB::rollback();
+                                return $this->backWithError('Please kindly set expense ledger account head!');
+                            }
+                            $po_items->service_account_id = $productData[$values->product_id];
+                        }else{
+                            $po_items->service_account_id = '';
+                        }
+
+                        // $po_items->service_account_id = $po_items->coa_type ==  3 ? $productData[$values->product_id] : '';
                         $po_items->save();
                     }else{
                         return $this->backWithError('Please kindly set ledger account head!');

@@ -69,7 +69,7 @@
                                             <thead class="top_fixed_area">
 
                                                 <tr class="text-center active ">
-                                                    <th class="vertical-align" v-if="details.depends_on !== '0' && details.depends_on !== ''">
+                                                    <th class="vertical-align" v-if="details.depends_on !== '0' && details.depends_on !== ''" style="width:150px;">
                                                         <p v-if="details.depends_on === '1' || details.depends_on === '3' || details.depends_on === '5'">Color</p>
                                                         <p v-if="details.depends_on === '2' || details.depends_on === '3' || details.depends_on === '5' || details.depends_on === '6'">Size</p>
                                                         <p v-if="details.depends_on === '4'">Country</p>
@@ -85,7 +85,11 @@
                                                     <th class="vertical-align" width="120">Total Price ({{ details.uom }})</th>
                                                     <th class="vertical-align" width="80">Price Variation</th>
                                                     <th class="vertical-align" width="100">Required Qty ({{ details.uom }})</th>
-                                                    <th class="vertical-align" width="100">Booked Qty ({{ details.uom }})</th>
+                                                    <th class="vertical-align" width="100">
+                                                        <!-- Booked Qty ({{ details.uom }}) -->
+                                                        Max Qty ({{ details.uom }})
+                                                    </th>
+                                                    <th v-if="['Main Fabric', 'Shell Fabric'].includes(details.item_sub_category_name)" class="vertical-align" width="100">Adjustment Stock</th>
                                                     <th class="vertical-align" width="140">Booking Qty ({{ details.uom }})</th>
                                                     <th class="vertical-align" width="120">Required Value</th>
                                                     <th v-if="details.item_name === 'Carton' && details.depends_on === '4'" class="vertical-align" width="120">Carton Type</th>
@@ -111,7 +115,7 @@
                                                         <td :colspan="3" class="text-right">
                                                             <span v-if="['Main Fabric', 'Shell Fabric'].includes(orderDeta.orderBom.item_sub_category_name) && parseInt(orderDeta.orderBom.liability_qty) > 0"><b>Liability Qty: </b><b class='text-red'>{{ orderDeta.orderBom.liability_qty }}</b>, Now Book Garment Qty: {{ orderDeta.orderBom.depends_on === '0'?orderDeta.orderBom.gmt_qty - orderDeta.orderBom.liability_qty:orderDeta.orderBom.garments_qty - orderDeta.orderBom.liability_qty }}</span>
                                                         </td>
-                                                        <td :colspan="9" class="text-right">
+                                                        <td :colspan="['Main Fabric', 'Shell Fabric'].includes(orderDeta.orderBom.item_sub_category_name) ? '10' : '9'" class="text-right">
                                                             <span><b>Required Value: </b>{{ orderDeta.orderBom.precost_value }}</span>
                                                             <span class="mx-3"><b>Prev. Booking Value: </b>{{ orderDeta.orderBom.previous_booking_value }}</span>
                                                             <span><b>Remaining Booking Value: </b>{{ orderDeta.orderBom.remaining_value }}</span>
@@ -158,6 +162,7 @@
                                                         </a>
                                                     </td>
                                                     <td></td>
+                                                    <td v-if="['Main Fabric', 'Shell Fabric'].includes(orderDeta.orderBom.item_sub_category_name)"></td>
                                                     <td class="table-success">
                                                         <input type="number" step="any" v-model="orderDeta.orderBom.global_qty" class="form-control cursor-pointer" @input="globalChange(orderDeta, orderDeta.orderBom.global_qty, 'booking_qty')">
                                                     </td>
@@ -222,10 +227,7 @@
                                                             </p>
                                                         </td>
                                                         <td class="text-right">
-                                                            <v-select v-model="item.mr_article_id" :options="Object.values(articles)" label="art_name"
-                                                                        :reduce="(art) => art.id"
-                                                                        placeholder="Choose Article..."
-                                                                        style="width:180px;background:white;">
+                                                            <v-select v-model="item.mr_article_id" :options="Object.values(articles)" label="art_name" :reduce="(art) => art.id" placeholder="Choose Article..." @input="onChangeArticle(item, orderDeta.orderBom.item_sub_category_name, orderDeta.orderBom.mr_cat_item_id)" style="width:180px;background:white;">
                                                             </v-select>
                                                         </td>
                                                         <!-- <td class="text-right" v-if="orderDeta.po_status === 'yes'"> {{ item.qty }}</td> -->
@@ -243,7 +245,11 @@
                                                         <td>{{ item.variation_unit_price }}</td>
 
                                                         <td class="text-right"> {{ item.booking_max_qty }}</td>
-                                                        <td class="text-right"> {{ item.booking_max_qty }}</td>
+                                                        <td class="text-right"> - </td>
+                                                        <td class="text-center" v-if="['Main Fabric', 'Shell Fabric'].includes(orderDeta.orderBom.item_sub_category_name)" :class="item.adjustment_stock != null?'table-success':''">
+                                                            <a v-if="item.adjustment_stock != null" @click="onClickStockDetails(item, k, orderDeta)" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Stock" class="number fwb">{{ item.adjustment_yds }} / {{ item.adjustment_qty }}</a>
+                                                            <p v-else> - </p>
+                                                        </td>
                                                         <td class="table-warning" :class="item.qty_status">
                                                             <input type="number" step="any" v-model="item.booking_qty" class="form-control cursor-pointer price-amount" @input="changeQty(k,orderDeta.orderPo, orderDeta.orderBom.total_booking_price, orderDeta)" :readonly="item.qty > 0?false:true">
                                                         </td>
@@ -431,9 +437,10 @@
                                                         <p v-else>{{ orderDeta.total_book_max_req_qty }}</p>
                                                     </td>
                                                     <td class="text-right fwb tsticky-bottom">
-                                                        <p v-if="orderDeta.total_book_max_req_qty > Math.round(orderDeta.orderBom.precost_req_qty)" class="text-red">{{ orderDeta.total_book_max_req_qty }}</p>
-                                                        <p v-else>{{ orderDeta.total_book_max_req_qty }}</p>
+                                                        <!-- <p v-if="orderDeta.total_book_max_req_qty > Math.round(orderDeta.orderBom.precost_req_qty)" class="text-red">{{ orderDeta.total_book_max_req_qty }}</p>
+                                                        <p v-else>{{ orderDeta.total_book_max_req_qty }}</p> -->
                                                     </td>
+                                                    <td v-if="['Main Fabric', 'Shell Fabric'].includes(orderDeta.orderBom.item_sub_category_name)"></td>
                                                     <td class="fwb tsticky-bottom">
                                                         <p v-if="orderDeta.total_book_req_qty > orderDeta.total_book_max_req_qty" class="text-red">{{ orderDeta.total_book_req_qty }}</p>
                                                         <p v-else>{{ orderDeta.total_book_req_qty }}</p>
@@ -553,6 +560,127 @@
                 </div>
             </div>
         </div>
+        <!-- stock details -->
+        <div class="modal right fade" id="right_modal_stock" tabindex="-1" role="dialog" aria-labelledby="right_modal_stock" data-backdrop="false">
+          <div class="modal-dialog modal-lg right-modal-width" role="document" style="height: 91%; margin-top: 4%; padding-bottom: 3%;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="row w-100">
+                        <div class="col d-flex">
+                            <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
+                            <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Choose Stock </h5>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-body" style="padding-top: 0;">
+                    <div class="h-min-400">
+                        <div class="modal-content-result" id="content-result-common">
+                            <div class="item_section quick-bom-table">
+                                <table  class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList">
+                                    <thead>
+                                        <tr class="text-center active">
+                                            <th width="80" class="vertical-align">Unit</th>
+                                            <th width="80" class="vertical-align">Order No</th>
+                                            <th width="250" class="vertical-align">Color</th>
+                                            <th width="150" class="vertical-align">Article</th>
+                                            <th width="50" class="vertical-align">Total Yds</th>
+                                            <th width="40" class="vertical-align">&nbsp; </th>
+                                            <th width="50" class="vertical-align">Yds</th>
+                                        </tr>
+
+                                    </thead>
+
+                                    <tbody class="xyz-body">
+                                        <tr v-for="(item,ik) in stock_details.adjustment_stock">
+                                            <td>{{ item.unit_name }}</td>
+                                            <td>{{ item.order_code }}</td>
+                                            <td>{{ item.clr_name }}</td>
+                                            <td>{{ item.article_name }}</td>
+                                            <td>{{ item.total_yds }}</td>
+                                            <td>
+                                                <input type="checkbox" v-model="item.checked" style="width:20px; height: 20px;" @click="updateCheckedStatus($event, item)">
+                                            </td>
+                                            <td>
+                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Roll Info" @click="onClickRollDetails(item, ik)" class="number fwb">{{ item.qty_yds }}</a>
+                                            </td>
+                                        </tr>        
+                                    </tbody>
+                                </table>
+                            </div>    
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer" style="bottom:4%;">
+                    <div class="inner_buttons">
+                        <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="button" tabindex="0" @click="onClickAdjustmentModal">
+                        <i class="las la-check"></i> Done
+                        </button>
+                        <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"><i class="las la-times"></i> Cancel </a>
+
+                    </div>
+                </div>
+            </div>
+          </div>
+        </div>
+        <!-- roll details -->
+        <div class="modal fade apps-modal apps-data-modal" id="sizeQtyModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" data-keyboard="false">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="height:auto;left:5%;width: 55%; border-radius: 10px;min-height: 300px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                    <div class="content-area p-4">
+                        <h4 class="font-weight-bold text-center"> Roll Info</h4>
+                        <hr>
+                        <div class="item_section row">
+                            <div class='col quick-bom-table table-custom-scrollbar' id="po-list-section">
+                                <template>
+                                    <table class="table table-bordered table-hover table-fixed modal-table" id="itemList">
+                                        <thead>
+                                            <tr>
+                                                <th>
+                                                    <!-- <input type="checkbox" v-model="roll_info.checked" style="width:20px; height: 20px;" @change="onChangeCheckAll()"> -->
+                                                </th>
+                                                <th>Roll</th>
+                                                <th>Color</th>
+                                                <th>Article</th>
+                                                <th>Qty</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="roll in roll_info.data">
+                                                <td>
+                                                    <input type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll" style="width:20px; height: 20px;" @change="onChangeCheckRoll()">
+                                                </td>
+                                                <td>{{ roll.roll }}</td>
+                                                <td>{{ roll_info.clr_name }}</td>
+                                                <td>{{ roll_info.article_name }}</td>
+                                                <td>{{ roll.qty }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </template>
+                                
+                            </div>
+                        </div> 
+                        <hr>
+                        <div class="row">
+                            <div class="col">
+                                <div class="info-box1 has-float-text">
+                                    <a class="number">{{ roll_info.total_yds }}</a>
+                                    <p>Total Yds</p>
+                                </div>
+                            </div>
+                            <div class="col pl-0">
+                                <div class="submit-invoice invoice-save-btn pull-right">
+                                    <button type="button" class="btn btn-outline-success" @click="okModalRoll"> <i class="fa fa-check"></i> OK &nbsp; </button> 
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 <script>
@@ -576,6 +704,19 @@
                 select_item: '',
                 select_article: '',
                 search_flag: false,
+                stock_details:{},
+                order_details:{
+                    key:'',
+                    data:[]
+                },
+                roll_info:{
+                    key: '',
+                    checked: false,
+                    clr_name: '',
+                    article_name: '',
+                    data:[],
+                    total_yds: 0,
+                },
                 getStock: {
                     data: [],
                     total_qty: 0,
@@ -1282,14 +1423,110 @@
                     }else{
                         $.notify(response.data.message, response.data.type);
                     }
-
-
                 })
                 .catch(error => {
                     console.log(error)
                     this.errors = true;
                 })
-                console.log(item_id, item_name, art_id, art_name)
+                // console.log(item_id, item_name, art_id, art_name)
+            },
+            onClickStockDetails(item, k, orderDeta){
+                this.stock_details = item;
+                this.order_details = {
+                    'key': k,
+                    'data': orderDeta
+                };
+                $("#right_modal_stock").modal('show');
+            },
+            onClickRollDetails(itemData, ik){
+                // console.log(ik)
+                let checkedAll = false;
+                if(itemData.total_yds == itemData.qty_yds){
+                    checkedAll = true;
+                }
+                this.roll_info = {
+                    'key': ik,
+                    'checked': checkedAll,
+                    'data': itemData.rolls,
+                    'clr_name': itemData.clr_name,
+                    'article_name': itemData.article_name,
+                    'total_yds': itemData.qty_yds,
+                };
+                $('#sizeQtyModal').modal('show');
+            },
+            updateCheckedStatus(event, data) {
+                // console.log(data)
+                let total = 0;
+                $.each(data.rolls, function(dKey, item){
+                    item.checked = event.target.checked;
+                    if (item.checked) {
+                        total += parseFloat(item.qty);
+                    }
+                });
+                data.qty_yds = total;
+                data.checked = event.target.checked;
+            },
+            onChangeCheckRoll(){
+                let total = 0;
+                let count = 0;
+                $.each(this.roll_info.data, function(index, val){
+                    if(val.checked){
+                        count += 1;
+                        total += parseFloat(val.qty);
+                    }
+                });
+                this.stock_details.adjustment_stock[this.roll_info.key].qty_yds = total;
+                this.roll_info.total_yds = total;
+                if(this.stock_details.adjustment_stock[this.roll_info.key].rolls.length == count){
+                    this.stock_details.adjustment_stock[this.roll_info.key].checked = true;
+                }else{
+                    this.stock_details.adjustment_stock[this.roll_info.key].checked = false;
+                }
+            },
+            okModalRoll(){
+                $('#sizeQtyModal').modal('hide');
+            },
+            onClickAdjustmentModal(){
+                // console.log(this.stock_details)
+                let total = 0;
+                $.each(this.stock_details.adjustment_stock, function(index, val){
+                    if(parseFloat(val.qty_yds) > 0){
+                        total += parseFloat(val.qty_yds);
+                    }
+                });
+                this.stock_details.adjustment_qty = total;
+                this.stock_details.booking_qty = this.stock_details.booking_max_qty - total;
+                this.stock_details.booking_value = parseFloat(this.stock_details.booking_unit_price*this.stock_details.booking_qty).toFixed(2);
+                this.changeQty(this.order_details.key, this.order_details.data.orderPo, this.order_details.data.orderBom.total_booking_price, this.order_details.data)
+                $('#right_modal_stock').modal('hide');
+            },
+            onChangeArticle(item, item_category, item_id){
+                if(['Main Fabric', 'Shell Fabric'].includes(item_category)){
+                    $('.app-loader').show();
+                    axios.get(this.url+'/merch/buyer-article-wise-stock', {
+                        params: {
+                            item_id: item_id,
+                            art_id: item.mr_article_id,
+                            clr_id: item.clr_id,
+                            buyer_id: this.fields.buyer_id,
+                        },
+                    })
+                    .then(response => {
+                        $('.app-loader').hide();
+                        // console.log(response.data)
+                        if(response.data.type === 'success'){
+                            item.adjustment_stock = response.data.value.adjustment_stock;
+                            item.adjustment_qty = response.data.value.adjustment_qty;
+                        }else{
+                            $.notify(response.data.message, response.data.type);
+                        }
+                    })
+                    .catch(error => {
+                        console.log(error)
+                    })
+                }
+                console.log(item)
+                console.log(item_category)
             }
         },
         mounted(){

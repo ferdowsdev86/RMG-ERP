@@ -614,6 +614,7 @@
                 }, 2000);
             }, 400);
             this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
+            this.fields.pi_category = this.summary.pi_category;
             setTimeout(() => this.summaryChangeData(), 500);
 
             axios.get("/merch/get_block_pi/", {
@@ -1214,11 +1215,11 @@
                     Object.values(details.orderDetails).forEach(orderDeta => {
                         if(parseInt(orderDeta.orderBom.mr_material_category_mcat_id) === 1 && (orderDeta.orderBom.depends_on !== '' && parseInt(orderDeta.orderBom.depends_on) === 1))
                         {
-                            if(parseFloat(orderDeta.total_book_value) > parseFloat(orderDeta.orderBom.remaining_value))
-                            {
-                                over_booking_value++;
-                                $.notify(`The order ${orderDeta.orderBom.order_code} booking value ${parseFloat(orderDeta.total_book_value)} can't be greater then remaining value ${parseFloat(orderDeta.orderBom.remaining_value)}!`, 'error');
-                            }
+                            // if(parseFloat(orderDeta.total_book_value) > parseFloat(orderDeta.orderBom.remaining_value))
+                            // {
+                            //     over_booking_value++;
+                            //     $.notify(`The order ${orderDeta.orderBom.order_code} booking value ${parseFloat(orderDeta.total_book_value)} can't be greater then remaining value ${parseFloat(orderDeta.orderBom.remaining_value)}!`, 'error');
+                            // }
                             Object.values(orderDeta.orderPo).forEach(item => {
                                 if(!item.mr_article_id)
                                 {
@@ -1232,11 +1233,11 @@
                                 $.notify(`The order ${orderDeta.orderBom.order_code} booking consumption ${parseFloat(orderDeta.total_book_consum)} can't be greater then costing consumption ${parseFloat(orderDeta.orderBom.unit_consumption)}!`, 'error');
                             }
                         }else if (parseInt(orderDeta.orderBom.mr_material_category_mcat_id) === 1 && (orderDeta.orderBom.depends_on === '' || parseInt(orderDeta.orderBom.depends_on) === 0)){
-                            if(parseFloat(orderDeta.orderBom.total_booking_value) > parseFloat(orderDeta.orderBom.remaining_value))
-                            {
-                                over_booking_value++;
-                                $.notify(`The order ${orderDeta.orderBom.order_code} booking value ${parseFloat(orderDeta.orderBom.total_booking_value)} can't be greater then remaining value ${parseFloat(orderDeta.orderBom.remaining_value)}!`, 'error');
-                            }
+                            // if(parseFloat(orderDeta.orderBom.total_booking_value) > parseFloat(orderDeta.orderBom.remaining_value))
+                            // {
+                            //     over_booking_value++;
+                            //     $.notify(`The order ${orderDeta.orderBom.order_code} booking value ${parseFloat(orderDeta.orderBom.total_booking_value)} can't be greater then remaining value ${parseFloat(orderDeta.orderBom.remaining_value)}!`, 'error');
+                            // }
                             if(!orderDeta.orderBom.mr_article_id)
                             {
                                 article_missing++;

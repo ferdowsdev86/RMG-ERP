@@ -8,7 +8,9 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Models\Merch\OrderEntry;
+use App\Models\Commercial\MrBuyer;
 use Illuminate\Support\Facades\DB;
+use App\Models\Commercial\UdMaster;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\Setup\Epz;
 use Rap2hpoutre\FastExcel\FastExcel;
@@ -23,9 +25,9 @@ use App\Exports\Commercial\BFOrderDetailsExport;
 use App\Exports\Commercial\CanadaCustomsInvoice;
 use App\Models\Commercial\BudgetForcastingDetail;
 use App\Models\Commercial\Setup\SetupShippingMode;
+use App\Models\Commercial\Bank\BankAcceptanceImport;
 use Maatwebsite\Excel\Facades\Excel as FacadesExcel;
 use App\Exports\Commercial\ConsignmentMonitoringFocReport;
-use App\Models\Commercial\Bank\BankAcceptanceImport;
 use Excel, DateTime, DatePeriod, DateInterval, stdClass, PDF;
 
 // use Box\Spout\Writer\Style\Style as DesignStyle;
@@ -68,6 +70,9 @@ class ReportBuilderController extends Controller
         $data['export_prc_from_date'] = date('Y-01-01');
         $data['export_prc_to_date'] = date('Y-m-d');
         $data['user'] = auth()->user()->name;
+        $data['shipping_companies'] = DB::table('mbmcomm.setup_shipping_company_name')->select('id','ship_company_name as name')->get();
+        $data['uds'] = DB::table('mbmcomm.ud_master')->select('id as value', 'ud_no as label')->get()->toArray();
+
         return view('commercial.reports.index', compact('data'));
     }
 
@@ -673,6 +678,16 @@ class ReportBuilderController extends Controller
                 return response()->json($result);
             } elseif ($input['report_type'] == 'btb_certificate') {
                 $data = $this->getBtbCertificateReport($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                return response()->json($result);
+            } elseif ($input['report_type'] == 'main_ud_forwarding') {
+                $data = $this->_getMainUDForwardingReport($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                return response()->json($result);
+            } elseif ($input['report_type'] == 'ud_amendment_certificate') {
+                $data = $this->_getUdAmendmentCertificate($input);
                 $result['data']     = $data;
                 $result['input']    = $input;
                 return response()->json($result);
@@ -1393,6 +1408,7 @@ class ReportBuilderController extends Controller
                             ->leftJoin('mbmcomm.setup_vessel_name as fvn','imfc.feeder_vessel','fvn.id')
                             ->leftJoin('mbmcomm.setup_vessel_name as mvn','imfc.mother_vessel','mvn.id')
                             ->leftJoin('mr_port as port','imfc.loading_port','port.id')
+                            ->leftJoin('mbmcomm.setup_shipping_company_name as ssc','imfc.ship_co_id','ssc.id')
                             ->select('imfc.id',
                             'f.file_no',
                             'b.b_shortname as buyer',
@@ -1434,7 +1450,7 @@ class ReportBuilderController extends Controller
                             'imfc.fcl','imfc.epz_id','imfc.ship_mode_id','imfc.fac_arrive_date','imfc.berth_date as vsl_berth',
                             'port.port_name as loading_port',
                             'cur.currency_name as currency',
-                            'sm.shipping_mode_name','imfc.unit_id');
+                            'sm.shipping_mode_name','imfc.unit_id','ssc.ship_company_name as shipping_company');
                                     // ->orderBy('b.b_shortname', 'ASC');
 
         // Ship mode
@@ -1469,6 +1485,9 @@ class ReportBuilderController extends Controller
         // freight
         if (isset($input['freight']) && $input['freight'] != '') {
             $foc_lists = $foc_lists->where('freight', $input['freight']);
+        }
+        if (isset($input['shipping_company_id']) && count($input['shipping_company_id']) > 0) {
+            $foc_lists = $foc_lists->whereIn('imfc.ship_co_id', $input['shipping_company_id']);
         }
 
         // bill date
@@ -1548,6 +1567,7 @@ class ReportBuilderController extends Controller
                     'import_container',
                     'import_child.cm_pi_master_for_buyer',
                     'import_child_manual_pi.cm_pi_master_for_buyer',
+                    'shipping_company'
                 ])
                 ->whereHas('btb_master')
                 ->where('ship_mode_id', '=', 4)
@@ -1564,6 +1584,11 @@ class ReportBuilderController extends Controller
                             ->orWhere('delivery', '=', null);
                         });
                     }
+                })
+                ->when(isset($input['shipping_company_id']) && count($input['shipping_company_id']) > 0, function (Builder $builder) use ($input) {
+                    $builder->whereHas('shipping_company', function ($q) use ($input) {
+                        $q->whereIn('id', $input['shipping_company_id']);
+                    });
                 })
                 ->when(isset($input['lc_type']) && $input['lc_type'] != '', function (Builder $builder) use ($input) {
                     $builder->whereHas('btb_master', function ($q) use ($input) {
@@ -1603,6 +1628,7 @@ class ReportBuilderController extends Controller
                     'import_container',
                     'import_child.cm_pi_master_for_buyer',
                     'import_child_manual_pi.cm_pi_master_for_buyer',
+                    'shipping_company'
                 ])
                 ->whereHas('btb_master')
                 ->where('ship_mode_id', '=', 2)
@@ -1619,6 +1645,11 @@ class ReportBuilderController extends Controller
                             ->orWhere('delivery', '=', null);
                         });
                     }
+                })
+                ->when(isset($input['shipping_company_id']) && count($input['shipping_company_id']) > 0, function (Builder $builder) use ($input) {
+                    $builder->whereHas('shipping_company', function ($q) use ($input) {
+                        $q->whereIn('id', $input['shipping_company_id']);
+                    });
                 })
                 ->when(isset($input['lc_type']) && $input['lc_type'] != '', function (Builder $builder) use ($input) {
                     $builder->whereHas('btb_master', function ($q) use ($input) {
@@ -1659,6 +1690,7 @@ class ReportBuilderController extends Controller
                     'import_container',
                     'import_child.cm_pi_master_for_buyer',
                     'import_child_manual_pi.cm_pi_master_for_buyer',
+                    'shipping_company'
                 ])
                 ->whereHas('btb_master')
                 ->where('ship_mode_id', 1)
@@ -1675,6 +1707,11 @@ class ReportBuilderController extends Controller
                             ->orWhere('delivery', '=', null);
                         });
                     }
+                })
+                ->when(isset($input['shipping_company_id']) && count($input['shipping_company_id']) > 0, function (Builder $builder) use ($input) {
+                    $builder->whereHas('shipping_company', function ($q) use ($input) {
+                        $q->whereIn('id', $input['shipping_company_id']);
+                    });
                 })
                 ->when(isset($input['lc_type']) && $input['lc_type'] != '', function (Builder $builder) use ($input) {
                     $builder->whereHas('btb_master', function ($q) use ($input) {
@@ -1716,6 +1753,7 @@ class ReportBuilderController extends Controller
                     'import_container',
                     'import_child.cm_pi_master_for_buyer',
                     'import_child_manual_pi.cm_pi_master_for_buyer',
+                    'shipping_company'
                 ])
                 ->whereHas('btb_master')
                 ->where('ship_mode_id', '=', 5)
@@ -1734,6 +1772,11 @@ class ReportBuilderController extends Controller
                     }
                 })
                 ->orderByDesc('epz_id')
+                ->when(isset($input['shipping_company_id']) && count($input['shipping_company_id']) > 0, function (Builder $builder) use ($input) {
+                    $builder->whereHas('shipping_company', function ($q) use ($input) {
+                        $q->whereIn('id', $input['shipping_company_id']);
+                    });
+                })
                 ->when(isset($input['lc_type']) && $input['lc_type'] != '', function (Builder $builder) use ($input) {
                     $builder->whereHas('btb_master', function ($q) use ($input) {
                         $q->where('lc_status', $input['lc_type']);
@@ -1774,6 +1817,7 @@ class ReportBuilderController extends Controller
                     'import_container',
                     'import_child.cm_pi_master_for_buyer',
                     'import_child_manual_pi.cm_pi_master_for_buyer',
+                    'shipping_company'
                 ])
                 ->whereHas('btb_master')
                 ->when($input['delivery_date'] != '', function (Builder $builder) use ($input) {
@@ -1785,6 +1829,11 @@ class ReportBuilderController extends Controller
                             ->orWhere('delivery', '=', null);
                         });
                     }
+                })
+                ->when(isset($input['shipping_company_id']) && count($input['shipping_company_id']) > 0, function (Builder $builder) use ($input) {
+                    $builder->whereHas('shipping_company', function ($q) use ($input) {
+                        $q->whereIn('id', $input['shipping_company_id']);
+                    });
                 })
                 ->when(isset($input['lc_type']) && $input['lc_type'] != '', function (Builder $builder) use ($input) {
                     $builder->whereHas('btb_master', function ($q) use ($input) {
@@ -1867,6 +1916,7 @@ class ReportBuilderController extends Controller
                     'country' => $item->country_id ? get_country_name_by_id($item->country_id) : '',
                     'loading_port' => $item->port_id ? (isset($ports[$item->port_id]) ? $ports[$item->port_id] : "") : '',
                     'epz' => optional($item->epz)->name,
+                    'shipping_company' => optional($item->shipping_company)->ship_company_name,
                     'currency' => get_currency_name_by_id($item->pkg_currency_id),
                     'item' => isset($item->btb_master) && isset($item->btb_master->mr_cat_id) ? $this->item_name($item->btb_master->mr_cat_id) : '',
                     // 'file_no' => isset($item->btb_master) && isset($item->btb_master->file) && isset($item->btb_master->file->file_no) ?$item->btb_master->file->file_no : '',
@@ -1967,7 +2017,8 @@ class ReportBuilderController extends Controller
                 'cbm' => $import_data->cubic_measurement,
                 'weight' => $import_data->weight,
                 'document_dispatch' => $import_data->document_dsp,
-                'delivery_date' => $import_data->delivery
+                'delivery_date' => $import_data->delivery,
+                'shipping_company' => optional($import_data->shipping_company)->ship_company_name,
             ];
             array_push($buyers, $buyer);
         }
@@ -2045,6 +2096,7 @@ class ReportBuilderController extends Controller
                     'loading_port' => $import_data->port_id ? (isset($ports[$import_data->port_id]) ? $ports[$import_data->port_id] : "") : '',
                     'epz' => optional($import_data->epz)->name,
                     'currency' => get_currency_name_by_id($import_data->pkg_currency_id),
+                    'shipping_company' => optional($import_data->shipping_company)->ship_company_name,
                     'item' => isset($import_data->btb_master) && isset($import_data->btb_master->mr_cat_id) ? $this->item_name($import_data->btb_master->mr_cat_id) : '',
                 ];
             }
@@ -2127,6 +2179,7 @@ class ReportBuilderController extends Controller
                     'loading_port' => $import_data->port_id ? (isset($ports[$import_data->port_id]) ? $ports[$import_data->port_id] : "") : '',
                     'epz' => optional($import_data->epz)->name,
                     'currency' => get_currency_name_by_id($import_data->pkg_currency_id),
+                    'shipping_company' => optional($import_data->shipping_company)->ship_company_name,
                     'item' => isset($import_data->btb_master) && isset($import_data->btb_master->mr_cat_id) ? $this->item_name($import_data->btb_master->mr_cat_id) : '',
                 ];
             }
@@ -2833,7 +2886,7 @@ class ReportBuilderController extends Controller
             DB::raw("DATE_FORMAT(e.ex_factory_date,'%d-%b-%y') as ex_fty"),
             DB::raw("DATE_FORMAT(d.po_ex_fty,'%d-%b-%y') as actual_ex_fty"),
             DB::raw("DATE_FORMAT(e.vessel_sail,'%d-%b-%y') as bl_date"),'e.item','st.stl_no as style','a.garment_description',
-            'o.order_code as order_no','d.po_no','a.inv_qty as ship_qty','a.value as ship_value','d.po_qty',
+            'o.order_code as order_no', 'o.mr_season_se_id','d.po_no','a.inv_qty as ship_qty','a.value as ship_value','d.po_qty',
             DB::raw("REPLACE(FORMAT((d.po_qty * a.unit_price),2),',','') as po_value"),
             DB::raw("IFNULL((a.inv_qty - d.po_qty),0) as excess_short"),
             DB::raw("REPLACE(FORMAT(d.po_qty * a.unit_price,2),',','') as excess_short_value"),
@@ -2879,8 +2932,8 @@ class ReportBuilderController extends Controller
                 return $g->first()->gender;
             })->values();
         })->all();
-
-        $po_list = collect($po_list)->map(function($q) use ($hs_codes,$packing_info){
+        $getSeason = season_by_id();
+        $po_list = collect($po_list)->map(function($q) use ($hs_codes,$packing_info, $getSeason){
             if($q->buyer_id == 51)
             {
                 $q->garment_description = isset($packing_info[$q->po_id]) ? implode(', ',collect($packing_info[$q->po_id])->map(function($g) use ($q){
@@ -2904,6 +2957,7 @@ class ReportBuilderController extends Controller
                 $q->hs_code = '';
             }
             $q->excess_short_value = number_format($q->ship_value - $q->excess_short_value,2,'.','');
+            $q->season = $getSeason[$q->mr_season_se_id]->se_name??null;
             return $q;
         });
         return $po_list;
@@ -8562,6 +8616,373 @@ class ReportBuilderController extends Controller
         return $data;
     }
 
+    private function _getMainUDForwardingReport($input)
+    {
+        $data['sales_contract'] = DB::table('cm_sales_contract as a')
+            ->leftJoin('currencies as b', 'a.currency_id', '=', 'b.id')
+            ->leftJoin('bank_branch as c', 'a.lc_bank_branch_id', '=', 'c.id')
+            ->leftJoin('bank as d', 'a.lc_open_bank_id', '=', 'd.id')
+            ->leftJoin('mr_buyer as e', 'a.mr_buyer_b_id', '=', 'e.b_id')
+            ->leftJoin(DB::raw('(SELECT file_id, 
+                                SUM(total_invoice_qty) AS total_invoice_sum, 
+                                GROUP_CONCAT(DISTINCT item ORDER BY item ASC SEPARATOR ", ") AS unique_items 
+                                FROM mbmcomm.export_master 
+                                GROUP BY file_id) AS em'), 
+                        'a.file_no_id', '=', 'em.file_id')
+            ->where('a.file_no_id', $input['file_no'])
+            ->select(
+                'a.*', 
+                'b.currency_name', 
+                'b.currency_symbol', 
+                'c.address as bank_address', 
+                'd.bank_name', 
+                'd.short_code', 
+                'e.b_shortname', 
+                'e.b_country',
+                'em.total_invoice_sum', 
+                'em.unique_items'
+            )
+            ->get();
+
+        // dd($data['sales_contract']);
+        $sales_contract_amend = DB::table('cm_sales_contract_amend')->whereIn('cm_sales_contract_id', $data['sales_contract']->pluck('id'))->where('lock_status', 1)->get();
+        $sales_contract_amend = $sales_contract_amend->groupBy('cm_sales_contract_id');
+
+        $data['sales_contract'] = collect($data['sales_contract'])->map(function ($q) use ($sales_contract_amend) {
+            $q->contract_value = isset($sales_contract_amend[$q->id]) ? $sales_contract_amend[$q->id]->last()->contract_value : null;
+            return $q;
+        });
+
+        $data['file'] = DB::table('cm_file')->where('id', $input['file_no'])->first();
+        $data['unit'] = unit_by_id()[$data['sales_contract']->first()->hr_unit_id ?? null] ?? null;
+
+        $btb = DB::table('mbmcomm.btb_master as a')
+        ->leftJoin('mr_supplier as b', 'a.mr_supplier_id', '=', 'b.sup_id')
+        ->leftJoin('currencies as c', 'a.lc_currency', '=', 'c.id')
+            ->select('a.*', 'b.sup_name', DB::raw("CASE WHEN a.mr_cat_id = '2,3' THEN 'ACCESSORIES'
+        WHEN a.mr_cat_id = '1' THEN 'FABRIC'
+        WHEN a.mr_cat_id = '2' THEN 'ACCESSORIES'
+        WHEN a.mr_cat_id = '3' THEN 'ACCESSORIES'
+        WHEN a.mr_cat_id = '4' THEN 'MACHINE'
+        WHEN a.mr_cat_id = '5' THEN 'CHEMICAL'
+        ELSE 'FABRIC & ACCESSORIES' END AS btb_item_name"), 'c.currency_name as lc_currency', 'c.currency_symbol')
+            ->whereIn('a.id', $input['btb_id'])
+            ->get();
+        $btb_child = DB::table('mbmcomm.btb_child')->whereIn('btb_master_id', $btb->pluck('id'))->get();
+        collect($btb)->map(function ($q) use ($btb_child) {
+            $ammend = $btb_child->where('btb_master_id', $q->id);
+            $ammend_last = $ammend->last();
+            $q->previous_value = 'NA';
+            if ($ammend_last && $ammend->count() != 1) {
+                if ($ammend_last->amend_reason == 'Decrease') {
+                    $q->previous_value = (((float)$q->total_amend_amount) ?? 0) + (((float)$ammend_last->amount) ?? 0);
+                    $q->previous_value = number_format($q->previous_value, 2, '.', '');
+                } else {
+                    $q->previous_value = (((float)$q->total_amend_amount) ?? 0) - (((float)$ammend_last->amount) ?? 0);
+                    $q->previous_value = number_format($q->previous_value, 2, '.', '');
+                }
+            }
+            return $q;
+        });
+        $data['btb'] = $btb;
+
+        return $data;
+    }
+
+    private function _getUdAmendmentCertificate($input)
+    {
+        if ($input['ud_report_type'] == 'custom_amend') {
+
+            // $btbIds = $input['btb_id'];
+
+            // $btbs = DB::table('mbmcomm.btb_master as a')
+            //     ->leftJoin('mr_supplier as b', 'a.mr_supplier_id', '=', 'b.sup_id')
+            //     ->leftJoin('currencies as c', 'a.lc_currency', '=', 'c.id')
+            //         ->select('a.*', 'b.sup_name', DB::raw("CASE WHEN a.mr_cat_id = '2,3' THEN 'ACCESSORIES'
+            //     WHEN a.mr_cat_id = '1' THEN 'FABRIC'
+            //     WHEN a.mr_cat_id = '2' THEN 'ACCESSORIES'
+            //     WHEN a.mr_cat_id = '3' THEN 'ACCESSORIES'
+            //     WHEN a.mr_cat_id = '4' THEN 'MACHINE'
+            //     WHEN a.mr_cat_id = '5' THEN 'CHEMICAL'
+            //     ELSE 'FABRIC & ACCESSORIES' END AS btb_item_name"), 'c.currency_name as lc_currency', 'c.currency_symbol')
+            //         ->whereIn('a.id', $btbIds)
+            //         ->get();
+            // $btb_child = DB::table('mbmcomm.btb_child')->whereIn('btb_master_id', $btbs->pluck('id'))->get();
+            // collect($btbs)->map(function ($q) use ($btb_child) {
+            //     $ammend = $btb_child->where('btb_master_id', $q->id);
+            //     $ammend_last = $ammend->last();
+            //     $q->previous_value = 'NA';
+            //     if ($ammend_last && $ammend->count() != 1) {
+            //         if ($ammend_last->amend_reason == 'Decrease') {
+            //             $q->previous_value = (((float)$q->total_amend_amount) ?? 0) + (((float)$ammend_last->amount) ?? 0);
+            //             $q->previous_value = number_format($q->previous_value, 2, '.', '');
+            //         } else {
+            //             $q->previous_value = (((float)$q->total_amend_amount) ?? 0) - (((float)$ammend_last->amount) ?? 0);
+            //             $q->previous_value = number_format($q->previous_value, 2, '.', '');
+            //         }
+            //     }
+            //     return $q;
+            // });
+
+            // $btbs = collect($input['btb'])->map(function ($btb) {
+            //     return json_decode($btb, true);
+            // });
+
+            // $btbInfoInString = '';
+            // $currencySymbol = ($btbs[0]['lc_currency'] == 'USD' ? 'US$' : $btbs[0]['lc_currency']);
+            // $btbs->map(function ($btb) use (&$btbInfoInString) {
+            //     $btbInfoInString .= 'L/C#' . $btb['lc_number'] . ' Dt.' . $btb['lc_date'] . ' value ' . ($btb['lc_currency'] == 'USD' ? 'US$' : $btb['lc_currency']) . number_format($btb['total_amend_amount'], 2, '.', ',') . ' covering ' . ((int)$btb['mr_cat_id'] == 1 ? 'Fabric' : 'Accessories') . ' favouring ' . $btb['sup_name'] . ', ';
+
+            //     return $btb;
+            // });
+            
+            // $btbIds = null_clean_array($btbs->pluck('id')->unique()->toArray());
+
+            $btbIds = $input['btb_id'];
+
+            $btbs = DB::table('mbmcomm.btb_master as a')
+                ->leftJoin('mr_supplier as b', 'a.mr_supplier_id', '=', 'b.sup_id')
+                ->leftJoin('currencies as c', 'a.lc_currency', '=', 'c.id')
+                ->select(
+                    'a.*', 
+                    'b.sup_name', 
+                    DB::raw("
+                        CASE 
+                            WHEN FIND_IN_SET('2', a.mr_cat_id) OR FIND_IN_SET('3', a.mr_cat_id) THEN 'ACCESSORIES'
+                            WHEN a.mr_cat_id = '1' THEN 'FABRIC'
+                            WHEN a.mr_cat_id = '4' THEN 'MACHINE'
+                            WHEN a.mr_cat_id = '5' THEN 'CHEMICAL'
+                            ELSE 'FABRIC & ACCESSORIES' 
+                        END AS btb_item_name
+                    "), 
+                    'c.currency_name as lc_currency', 
+                    'c.currency_symbol'
+                )
+                ->whereIn('a.id', $btbIds)
+                ->get();
+
+            $btb_child = DB::table('mbmcomm.btb_child')
+                ->whereIn('btb_master_id', $btbs->pluck('id'))
+                ->get()
+                ->groupBy('btb_master_id');
+
+            $btbs->each(function ($btb) use ($btb_child) {
+                $ammend = $btb_child->get($btb->id, collect());
+                $ammend_last = $ammend->last();
+                
+                $btb->previous_value = 'NA';
+                
+                if ($ammend_last && $ammend->count() > 1) {
+                    $adjustment = (float) optional($ammend_last)->amount ?? 0;
+                    $total = (float) optional($btb)->total_amend_amount ?? 0;
+                    
+                    $btb->previous_value = number_format(
+                        $ammend_last->amend_reason === 'Decrease' ? ($total + $adjustment) : ($total - $adjustment),
+                        2, '.', ''
+                    );
+                }
+            });
+
+            $currencySymbol = $btbs->isNotEmpty() ? ($btbs[0]->lc_currency == 'USD' ? 'US$' : $btbs[0]->lc_currency) : '';
+
+            $btbInfoInString = $btbs->map(function ($btb) {
+                return "L/C#{$btb->lc_number} Dt.{$btb->lc_date} value " . 
+                    ($btb->lc_currency == 'USD' ? 'US$' : $btb->lc_currency) . 
+                    number_format($btb->total_amend_amount, 2, '.', ',') . 
+                    " covering " . ((int) $btb->mr_cat_id === 1 ? 'Fabric' : 'Accessories') . 
+                    " favouring {$btb->sup_name}";
+            })->implode(', ');
+
+
+
+            $salesContract = DB::table("mbmcomm.btb_child_pi as bcp")
+                ->select(
+                    'csc.lc_contract_no', 
+                    DB::raw('DATE_FORMAT(csc.contract_issue_date,"%d-%m-%Y") as contract_date'), 
+                    DB::raw('DATE_FORMAT(csc.contract_issue_date,"%y") as contract_yr'), 
+                    'sca.contract_value', 
+                    'b.b_name',
+                    'b.b_shortname',
+                    DB::raw("CASE WHEN b.b_country IS NULL THEN c.cnt_name ELSE b.b_country END as b_country"),
+                    'f.file_no',
+                    'bn.short_code',
+                    DB::raw("CASE WHEN f.hr_unit = 1 THEN 'MBM' WHEN f.hr_unit = 2 THEN 'CEIL' WHEN f.hr_unit = 3 THEN 'AQL' END as unit")
+                    )
+                ->distinct()
+                ->leftJoin('cm_pi_master as cpm', 'bcp.cm_pi_master_id', 'cpm.id')
+                ->leftJoin('cm_sales_contract as csc', 'csc.id', 'cpm.contract_id')
+                ->leftJoin('bank as bn', 'bn.id', 'csc.lc_open_bank_id')
+                ->leftJoin('cm_file as f', 'f.id', 'csc.file_no_id')
+                ->leftJoin('mr_buyer as b', 'csc.mr_buyer_b_id', 'b.b_id')
+                ->leftJoin('mr_country as c', 'c.cnt_id', 'b.cnt_id')
+                ->leftJoin('cm_sales_contract_amend as sca', function ($join) {
+                    $join->on('csc.id', '=', 'sca.cm_sales_contract_id')
+                        ->where('sca.lock_status', 1);
+                })
+                ->whereIn('sca.amend_no', function($query) {
+                    $query->select(DB::raw('MAX(amend_no)'))
+                        ->from('cm_sales_contract_amend')
+                        ->whereColumn('cm_sales_contract_id', 'csc.id')
+                        ->where('lock_status', 1)
+                        ->groupBy('cm_sales_contract_id');
+                })
+                ->whereIn('bcp.btb_master_id', $btbIds)
+                ->orderBy('sca.amend_no', 'desc')
+                ->orderBy('csc.contract_issue_date','asc')
+                ->get()->map(function ($contract) {
+                    $contract->string = 'Contract no. ' . $contract->lc_contract_no . ' dated:' . $contract->contract_date;
+
+                    return $contract;
+                });
+
+
+
+            // dd($btbIds);
+
+            return [
+                'btbs' => $btbs,
+                'file' => [
+                    'unit' => [
+                        'hr_unit_short_name' => $salesContract[0]->unit,
+                    ]
+                ],
+                'btb_info_in_string' => rtrim($btbInfoInString, ', '),
+                'currency_symbol' => $currencySymbol,
+                'sales_contracts' => $salesContract,
+                'total_sales_contract_value' => $salesContract->sum('contract_value'),
+                'sales_contracts_in_string' => implode(', ', $salesContract->pluck('string')->toArray())
+            ];
+
+            // dd($btbs, $salesContract);
+
+            // $scIds = $salesContract->toArray();
+
+            // $file_previous_all_sales_contracts = collect(DB::table('cm_sales_contract as sc')
+            //     ->leftJoin('mr_buyer as b', 'sc.mr_buyer_b_id', 'b.b_id')
+            //     ->leftJoin('cm_sales_contract_amend as sca', function ($join) {
+            //         $join->on('sc.id', '=', 'sca.cm_sales_contract_id')
+            //             ->where('sca.lock_status', 1);
+            //     })
+            //     ->select(
+            //         'sc.id',
+            //         'sc.lc_contract_no',
+            //         DB::raw('DATE_FORMAT(sc.contract_issue_date,"%d-%b-%Y") as contract_date'),
+            //         DB::raw('DATE_FORMAT(sc.lsd,"%d-%b-%Y") as lsd'),
+            //         DB::raw('DATE_FORMAT(sc.close_date,"%d-%b-%Y") as expiry_date'),
+            //         'b.b_name',
+            //         'b.b_shortname',
+            //         'sc.mr_buyer_b_id',
+            //         'sc.lc_contract_type',
+            //         'sca.amend_no',
+            //         DB::raw("
+            //             CASE
+            //                 WHEN sca.lsa_value IS NOT NULL AND sca.lsa_value != 0 THEN sca.lsa_value
+            //                 ELSE sca.contract_value
+            //             END as contract_value
+            //         ")
+            //     )
+            //     ->where([['sc.file_no_id', $sales_contract->file_no_id]])
+            //     ->whereIn('sc.id', $scIds)
+            //     ->whereIn('sca.amend_no', function($query) {
+            //         $query->select(DB::raw('MAX(amend_no)'))
+            //             ->from('cm_sales_contract_amend')
+            //             ->whereColumn('cm_sales_contract_id', 'sc.id')
+            //             ->where('lock_status', 1)
+            //             ->groupBy('cm_sales_contract_id');
+            //     })
+            //     ->orderBy('sca.amend_no', 'desc')
+            //     ->orderBy('sc.contract_issue_date','asc')
+            //     ->get();
+        }
+        if ($input['ud_report_type'] == 'erp_amend') {
+            $udMaster = UdMaster::find($input['ud_id']);
+
+            // $udMaster->load('file.unit', 'file.bank', 'btbMasters', 'salesContracts.latest_amend', 'buyer.country', 'amends.amendPi', 'amend_pi');
+            $udMaster->load([
+                'file.unit', 
+                'file.bank', 
+                'btbMasters' => function ($query) use ($input) {
+                    $query->whereIn('mbmcomm.btb_master.id', function ($subQuery) use ($input) {
+                        $subQuery->select('mbmcomm.ud_amend_pi.btb_master_id')
+                            ->from('mbmcomm.ud_amend_pi')
+                            ->where('mbmcomm.ud_amend_pi.ud_master_id', $input['ud_id'])
+                            ->where('mbmcomm.ud_amend_pi.ud_amend_id', $input['ud_amendment_id']);
+                    });
+                }, 
+                'salesContracts.latest_lock_amend' => function ($query) use ($input) {
+                    $query->whereIn('cm_sales_contract_amend.cm_sales_contract_id', function ($subQuery) use ($input) { 
+                        $subQuery->select('mbmcomm.ud_amend_pi.sales_contract_id')
+                            ->from('mbmcomm.ud_amend_pi')
+                            ->where('mbmcomm.ud_amend_pi.ud_master_id', $input['ud_id'])
+                            ->where('mbmcomm.ud_amend_pi.ud_amend_id', $input['ud_amendment_id']);
+                    });
+                }, 
+                'buyer.country', 
+                'amends' => function ($query) use ($input) {
+                    $query->where('mbmcomm.ud_amend.id', $input['ud_amendment_id']);
+                }, 
+                'amends.amendPi' => function ($query) use ($input) {
+                    $query->where('mbmcomm.ud_amend_pi.ud_master_id', $input['ud_id'])
+                        ->where('mbmcomm.ud_amend_pi.ud_amend_id', $input['ud_amendment_id']);
+                }, 
+                'amend_pi' => function ($query) use ($input) {
+                    $query->where('mbmcomm.ud_amend_pi.ud_master_id', $input['ud_id'])
+                        ->where('mbmcomm.ud_amend_pi.ud_amend_id', $input['ud_amendment_id']);
+                }
+            ]);
+
+            $udMaster->salesContracts->map(function($salesContract) {
+                $lastAmend = $salesContract->latest_lock_amend;
+                // dd(!is_null($lastAmend->lsa_value) && (float)$lastAmend->lsa_value > 0, $lastAmend->lsa_value, $lastAmend->contract_value);
+
+                if (!is_null($lastAmend->lsa_value) && (float)$lastAmend->lsa_value > 0) {
+                    $salesContract->latest_lock_amend->actual_contract_value = $salesContract->latest_lock_amend->contract_value;
+                    $salesContract->latest_lock_amend->contract_value = $lastAmend->lsa_value;
+                }
+
+                if ($salesContract->mr_buyer_b_id == MrBuyer::JCP) {
+                    $salesContract->latest_lock_amend->contract_value *= 0.06;
+                }
+
+                return $salesContract;
+            });
+            
+            
+            $udMaster->buyer_shortname = $udMaster->buyer ? $udMaster->buyer->b_shortname : null;
+
+            $udMaster->currency = '';
+            $firstBtb = $udMaster->btbMasters->first();
+            if ($firstBtb && $firstBtb->currency()) {
+                $udMaster->currency = $firstBtb->currency->currency_name == 'USD' ? 'US' : '';
+                $udMaster->currency .= $firstBtb->currency->currency_symbol;
+            }
+
+            $udMaster->sales_contract_value = $udMaster->salesContracts->sum(function ($item) {
+                return $item->latest_lock_amend->contract_value;
+            });
+
+            $udMaster->btb_info_in_string = $udMaster->btbMasters
+                ->map(function ($btb) use ($udMaster) {
+                    // dd($btb->lc_number, $btb->lc_date, $btb->total_amend_amount);
+                    $string = "LC#" . $btb->lc_number . " Dt." . $btb->lc_date . " value " . $udMaster->currency. number_format($btb->total_amend_amount, 2, '.', ',') . " covering ";
+                    $string .= $btb->mr_cat_id == 1 ? 'Fabric' : 'Accessories' . ' favouring ';
+                    $string .= ' favouring ' .  $btb->supplier->sup_name;
+
+                    return htmlspecialchars(str_replace(' favouring  favouring ', ' favouring ', $string));
+                })
+                ->implode(', ');;
+
+            $udMaster->lc_info_in_string = $udMaster->salesContracts
+                ->map(function ($contract) {
+                    return "$contract->lc_contract_no dated: $contract->lc_date";
+                })
+                ->implode(', ');
+
+            return $udMaster;
+        }
+        
+    }
+
     public function getShippingGuaranteeSubmissionReport($input)
     {
         $btb_ids=[];
@@ -8921,4 +9342,6 @@ class ReportBuilderController extends Controller
 
         return $data;
     }
+
+
 }

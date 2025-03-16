@@ -16,7 +16,7 @@ use App\Models\PmsModels\Grn\GoodsReceivedNote;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\PmsModels\Purchase\PurchaseOrderEntry;
 use App\Models\PmsModels\PurchaseOrderAmend;
-
+use Rap2hpoutre\FastExcel\FastExcel;
 class BillingMasterController extends BaseController
 {
     protected $model;
@@ -24,6 +24,7 @@ class BillingMasterController extends BaseController
     {
         $this->model = $model;
         ini_set('zlib.output_compression', 1);
+        ini_set('max_execution_time', 1500);
     }
 
     public function index()
@@ -40,6 +41,109 @@ class BillingMasterController extends BaseController
         }else{
             return redirect()->back()->with('Unauthorized');
         }
+    }
+
+    public function auditExcelDownload(Request $request)
+    {
+        if (!empty($request->po_no)) {
+            $this->model->setPoNo($request->po_no);
+        }
+        if (!empty($request->grn_no)) {
+            $this->model->setGrnNo($request->grn_no);
+        }
+        if (!empty($request->challan_no)) {
+            $this->model->setChallanNo($request->challan_no);
+        }
+        if (!empty($request->bill_no)) {
+            $this->model->setBillNo($request->bill_no);
+        }
+        if (!empty($request->bill_from_date)) {
+            $this->model->setBillFromDate($request->bill_from_date);
+        }
+        if (!empty($request->bill_to_date)) {
+            $this->model->setBillToDate($request->bill_to_date);
+        }
+        if (!empty($request->audit_from_date)) {
+            $this->model->setAuditFromDate($request->audit_from_date);
+        }
+        if (!empty($request->audit_to_date)) {
+            $this->model->setAuditToDate($request->audit_to_date);
+        }
+        if ($request->status >= 0 && $request->status !== null) {
+            $this->model->setStatus($request->status);
+        }
+        if (!empty($request->payment_status)) {
+            $this->model->setPaymentStatus($request->payment_status);
+        }
+        if (!empty($request->created_by)) {
+            $this->model->setCreatedBy($request->created_by);
+        }
+        if (!empty($request->audited_by)) {
+            $this->model->setAuditedBy($request->audited_by);
+        }
+        if (!empty($request->bill_amount)) {
+            $this->model->setBillAmount($request->bill_amount);
+        }
+        if (!empty($request->bill_min_amount)) {
+            $this->model->setBillMinAmount($request->bill_min_amount);
+        }
+        if (!empty($request->bill_max_amount)) {
+            $this->model->setBillMaxAmount($request->bill_max_amount);
+        }
+        if (!empty($request->supplier_id)) {
+            $this->model->setSupplierID($request->supplier_id);
+        }
+        if (!empty($request->unit_id)) {
+            $this->model->setUnitID($request->unit_id);
+        }
+        $this->model->setAuditExcelDownload(1);
+
+        $this->set_datatable_default_properties($request);//set datatable default properties
+        $list = $this->model->getDatatableList();//get table data
+        $departmens  = department_by_id();
+        $no = $request->input('start');
+        return $this->excelDownload($list,$departmens);
+    }
+
+    private function excelDownload($data,$departmens)
+    {
+        $filename = storage_path('purchase-bill-list.xlsx');
+
+       (new FastExcel($data))->export($filename, function($q) use ($departmens){
+            // dd($q);
+            $history = $q->history ? json_decode($q->history) : [];
+            $remarks = '';
+            if(count($history) > 0)
+            {
+                $h = collect($history)->whereIn('message',['Bill audited and approved','Bill audited and sent to audit head for approval'])->groupBy('message')->map(function($s){
+                    return $s->first();
+                })->all();
+                if(isset($h['Bill audited and approved']))
+                {
+                    $remarks = $h['Bill audited and approved']->remarks;
+                }
+                if(isset($h['Bill audited and sent to audit head for approval']))
+                {
+                    $remarks = $h['Bill audited and sent to audit head for approval']->remarks;
+                }
+            }
+            return [
+                // 'unit' => optional($q->purchase_order->Unit)->hr_unit_short_name ?? null,
+                'Unit' => isset($q->purchase_order->Unit) ? $q->purchase_order->Unit->hr_unit_short_name : null,
+                'PO NO' => optional($q->purchase_order)->reference_no ?? null,
+                'Supplier' => $q->supplier_id == 12 ? 'Local Purchase' : optional($q->supplier)->name,
+                'Bill No' => $q->bill_no,
+                'Bill Date' => $q->bill_date,
+                'Bill Amount' => $q->bill_amount,
+                'Submitted By' => optional($q->creator)->name,
+                'Department' => isset($q->creator->employee->as_department_id) ? $departmens[$q->creator->employee->as_department_id] : '',
+                'Audited By' => optional($q->auditor)->name,
+                'Audit Date' => $q->audit_date,
+                'Status' => $q->status == '2' ? 'Approve' : ($q->status == 3 ? 'Rejected' : 'Snet to Audit Head'),
+                'Remarks' => $remarks
+            ];
+        });
+        return response()->download($filename)->deleteFileAfterSend(true);
     }
 
     public function get_bank_transactions(Request $e){
@@ -128,6 +232,12 @@ class BillingMasterController extends BaseController
             }
             if (!empty($request->bill_to_date)) {
                 $this->model->setBillToDate($request->bill_to_date);
+            }
+            if (!empty($request->audit_from_date)) {
+                $this->model->setAuditFromDate($request->audit_from_date);
+            }
+            if (!empty($request->audit_to_date)) {
+                $this->model->setAuditToDate($request->audit_to_date);
             }
             if ($request->status >= 0 && $request->status !== null) {
                 $this->model->setStatus($request->status);
@@ -686,11 +796,13 @@ class BillingMasterController extends BaseController
                         $journal_flag = true;
                         $bill->audited_by = auth()->user()->id;
                         $message = 'Bill audited and approved';
+                        $bill->audit_date = date('Y-m-d');
                     }elseif ($bill->status == 4 && $request->status == 2) {
                         $journal_flag = true;
                         $message = 'Bill audited and approved by audit head';
                     }else{
                         $message = 'Bill audited and rejected';
+                        $bill->audit_date = date('Y-m-d');
                     }
                     $bill->audit_hod_id = auth()->user()->id;
                 }else{
@@ -704,6 +816,7 @@ class BillingMasterController extends BaseController
                         $message = 'Bill audited and rejected';
                     }
                     $bill->audited_by = auth()->user()->id;
+                    $bill->audit_date = date('Y-m-d');
                 }
                 $history[] = (Object)[
                     'status' => $request->status,
@@ -742,6 +855,11 @@ class BillingMasterController extends BaseController
                         ]
                     );
 
+                    $payable_account_id = (isset($bill->supplier->payable_account_id) && $bill->supplier->payable_account_id > 0 ? $bill->supplier->payable_account_id : accountDefaultSettings()['supplier_payable_account']);                    
+                    if($po['project_id'] > 0){
+                        $payable_account_id = (isset($bill->supplier->payable_account_id_project) && $bill->supplier->payable_account_id_project > 0 ? $bill->supplier->payable_account_id_project : accountDefaultSettings()['tpp_acc_id']);
+                    }
+
                     $json_data = (object)[
                         'source_point' => 'SUPPLIER BILL',
                         'show_json_data' => 1,
@@ -771,9 +889,14 @@ class BillingMasterController extends BaseController
                         ];
                     }else{
                         $products = $bill->purchase_order->relPurchaseOrderItems;
-                        if(collect($products)->whereNull('service_account_id')->count() > 0)
+                        $products = collect($products);
+                        $null_acc = $products->whereNull('service_account_id');
+                        $zero_acc = $products->where('service_account_id', 0);
+                        $t_err = count($null_acc) + count($zero_acc);
+                        if($t_err > 0)
                         {
                             DB::rollback();
+                            $data['status'] = 'error';
                             $data['message'] = 'Some products ledger account head is missing!';
                             return response()->json($data);
                         }else{
@@ -790,9 +913,10 @@ class BillingMasterController extends BaseController
                             }
                         }
                     }
+
                     $entry_data[] = [
                         'cost_centre_id' => $po->cost_centre_id,
-                        'chart_of_account_id' => (isset($bill->supplier->payable_account_id) && $bill->supplier->payable_account_id > 0 ? $bill->supplier->payable_account_id : accountDefaultSettings()['supplier_payable_account']),
+                        'chart_of_account_id' => $payable_account_id,
                         'debit' => 0,
                         'credit' => $bill->bill_amount,
                         'narration' => 'Bill Approval :: Supplier Payable Credit',
@@ -800,7 +924,7 @@ class BillingMasterController extends BaseController
                         'source' => $bill->id
                     ];
 
-                    $entry = saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($bill->bill_date)), 1, '', 'Bill Approval', $entry_data, $exchange_rate, 0, 0, 0, getCostCentreCompany($po->cost_centre_id),$json_data);
+                    $entry = saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Approval', $entry_data, $exchange_rate, 0, 0, 0, getCostCentreCompany($po->cost_centre_id),$json_data);
                     if ($entry['success']) {
                         PurchaseOrderEntry::create([
                             'supplier_id' => $bill->supplier_id,
@@ -808,11 +932,11 @@ class BillingMasterController extends BaseController
                             'type' => 'bill-approval',
                             'entry_id' => $entry['entry']->id,
                         ]);
-                        saveSupplierLedger($bill->supplier_id, date('Y-m-d',strtotime($bill->bill_date)), 0, $bill->bill_amount, '', '', 'Bill Approval :: Supplier Payable Credit', 0, 0, $exchange_rate,$entry['entry']->id);
+                        saveSupplierLedger($bill->supplier_id, date('Y-m-d'), 0, $bill->bill_amount, '', '', 'Bill Approval :: Supplier Payable Credit', 0, 0, $exchange_rate,$entry['entry']->id);
                     }else{
                         DB::rollBack();
                         $data['status'] = 'error';
-                        $data['message'] = 'Failed to create journal';
+                        $data['message'] = $entry['message'];
                         return response()->json($data);
                     }
                 }

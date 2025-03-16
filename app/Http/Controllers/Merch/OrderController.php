@@ -21,6 +21,7 @@ use App\Models\Merch\Reservation;
 use App\Models\Merch\Style;
 use App\Models\Merch\StyleSizeGroup;
 use App\Models\Merch\TnaLibrary;
+use App\Models\StoreInventory\FabricColorRoll;
 use App\Notifications\Merch\OrderUnitApprovalNotification;
 use App\Notifications\Merch\PlannerNotification;
 use App\Packages\QueryExtra\QueryExtra;
@@ -28,7 +29,7 @@ use App\Services\Merch\OrderService;
 use App\Services\Merch\StyleService;
 use App\User;
 use Carbon\Carbon;
-use DB, Validator;
+use DB, Validator, TableActivityLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
@@ -72,64 +73,44 @@ class OrderController extends Controller
 
     public function index()
     {
-        $unitSelectList = DB::table('hr_unit')->select('hr_unit_name', 'hr_unit_short_name', 'hr_unit_id')->get();
-        $unitList = collect($unitSelectList)->pluck('hr_unit_short_name', 'hr_unit_id');
-        $prodUnitList = collect($unitSelectList)->whereIn('hr_unit_id', [1,2,3,8,16,17])->values();
-        // dd($prodUnitList);
-        $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
-        $brandList = collect(brand_by_id())->pluck('br_name', 'br_id');
-        $seasonList = collect(season_by_id())->pluck('se_name', 'se_id');
-        $productList = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
-        // $orderFob = DB::table("mr_order_bom_other_costing")->pluck("agent_fob", "mr_order_entry_order_id");
-        // $orderPoQty = PurchaseOrder::orderWisePoQty();
-        // $booking = DB::table('mr_booking')
-        //                 ->select('order_id')
-        //                 ->get()
-        //                 ->keyBy('order_id');
+        // return view("merch.order.list_new");
+        return view('merch.index');
+    }
 
-        $edit_order = auth()->user()->can("Edit Order");
-        $order_to_po = auth()->user()->can("Order to PO");
-        $bom_generate = auth()->user()->can("BOM Generate");
-        $order_view = auth()->user()->can("Order View");
-        $costing_view = auth()->user()->can("Costing View");
-        $order_copy = auth()->user()->can("Order Copy");
-        $unlock_order = auth()->user()->can("Unlock Order");
-        $order_quick_view = auth()->user()->can("Order Quick View");
-        $order_costing = auth()->user()->can("Order Costing");
-        $place_to_po = auth()->user()->can("Place To PO");
-        $order_bom_view = auth()->user()->can("Order BOM View");
-        $po_list = auth()->user()->can("PO List");
-        $buyerPermission = auth()->user()->buyer_permissions();
-        $booking_report = auth()->user()->can("Booking Report");
-        $lc_contract_no = DB::table('cm_sales_contract')->pluck('lc_contract_no','id');
+    public function listAttributes()
+    {
+        $result['type'] = 'error';
+        try {
+            $data['unit_select_list'] = DB::table('hr_unit')->select('hr_unit_name', 'hr_unit_short_name', 'hr_unit_id')->get();
+            $data['unit_list'] = collect($data['unit_select_list'])->pluck('hr_unit_short_name', 'hr_unit_id');
+            $data['prod_unit_list'] = collect($data['unit_select_list'])->whereIn('hr_unit_id', [1,2,3,8,16,17])->values();
+            // dd($prod_unit_list);
+            $data['buyer_list'] = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+            $data['brand_list'] = collect(brand_by_id())->pluck('br_name', 'br_id');
+            $data['season_list'] = collect(season_by_id())->pluck('se_name', 'se_id');
+            $data['product_list'] = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
 
-        return view("merch.order.list_new", compact(
-            "unitSelectList",
-            "unitList",
-            "prodUnitList",
-            "buyerList",
-            "brandList",
-            "seasonList",
-            "productList",
-            // "orderFob",
-            // "orderPoQty",
-            // "booking",
-            "edit_order",
-            "order_to_po",
-            "bom_generate",
-            "order_view",
-            "costing_view",
-            "order_copy",
-            "unlock_order",
-            "order_quick_view",
-            "order_costing",
-            "place_to_po",
-            "order_bom_view",
-            "po_list",
-            "booking_report",
-            "buyerPermission",
-            "lc_contract_no"
-        ));
+            $data['edit_order'] = auth()->user()->can("Edit Order");
+            $data['order_to_po'] = auth()->user()->can("Order to PO");
+            $data['bom_generate'] = auth()->user()->can("BOM Generate");
+            $data['order_view'] = auth()->user()->can("Order View");
+            $data['costing_view'] = auth()->user()->can("Costing View");
+            $data['order_copy'] = auth()->user()->can("Order Copy");
+            $data['unlock_order'] = auth()->user()->can("Unlock Order");
+            $data['order_quick_view'] = auth()->user()->can("Order Quick View");
+            $data['order_costing'] = auth()->user()->can("Order Costing");
+            $data['place_to_po'] = auth()->user()->can("Place To PO");
+            $data['order_bom_view'] = auth()->user()->can("Order BOM View");
+            $data['po_list'] = auth()->user()->can("PO List");
+            $data['buyer_permission'] = auth()->user()->buyer_permissions();
+            $data['booking_report'] = auth()->user()->can("Booking Report");
+            $data['lc_contract_no'] = DB::table('cm_sales_contract')->pluck('lc_contract_no','id');
+            $result['values'] = $data;
+            $result['type'] = 'success';
+        } catch (\Exception $e) {
+            $result['message'] = $e->getMessage();
+        }
+        return response()->json($result);
     }
 
     /**
@@ -142,7 +123,7 @@ class OrderController extends Controller
         return view("merch.order.create");
     }
 
-    public function attributes()
+    public function createAttributes()
     {
         $result['type'] = 'error';
         try {
@@ -4249,5 +4230,121 @@ class OrderController extends Controller
             $result['message'] = $e->getMessage();
         }
         return response()->json($result);
+    }
+
+    public function ordRefAllocate(Request $request)
+    {
+        $result['type'] = 'error';
+        // dd($request->all());
+        DB::beginTransaction();
+        try {
+            $order = $request->order;
+
+            if(!isset($order['order_id'])){
+                $result['message'] = 'Choose Order Not Found!';
+                return $result;
+            }
+            if($request->master_order_id == $order['order_id']){
+                $result['message'] = 'Choose Order and selected order are same!';
+                return $result;
+            }
+
+            // set fabric color roll
+            $orderId = $request->order['order_id'];
+            $clrId = $request->color['clr_id'];
+            $getStockFabric = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
+                ->select('fcr.id as fcr_id', 'fcr.roll_no', 'fcr.inv_yds', 'fcr.act_yds')
+                ->leftJoin('mbm_store_inventory.st_inventory as si', 'fcr.roll_no', '=', 'si.roll')
+                ->whereNull('si.roll')
+                ->where(function ($query) use ($orderId) {
+                    $query->where('fcr.order_id', $orderId)
+                        ->orWhere(function ($q) use ($orderId) {
+                            $q->where('fcr.gi_order_id', $orderId)
+                              ->whereNull('fcr.order_id');
+                        });
+                })
+                ->where(function ($query) use ($clrId) {
+                    $query->where('fcr.aw_clr_id', $clrId)
+                        ->orWhere(function ($q) use ($clrId) {
+                            $q->where('fcr.gi_clr_id', $clrId)
+                              ->whereNull('fcr.aw_clr_id');
+                        });
+                })
+                ->get();
+            if(count($getStockFabric) == 0){
+                $result['message'] = 'Roll wise data not found, please reload and try again!';
+                return $result;
+            }
+            $updateRolls = $this->getRollSetQty($request->clr_qty, $getStockFabric);
+            if(count($updateRolls) == 0){
+                $result['message'] = 'Roll Yds data not found, please reload and try again!';
+                return $result;
+            }
+            $fcrIds = collect($updateRolls)->pluck('fcr_id');
+            $rolls = collect($updateRolls)->pluck('roll_no');
+            // INITIAL FABRIC COLOR ROLL
+            $initialFabricColorRolls = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+                ->select('f.*')
+                ->whereIn('f.roll_no', $rolls)
+                ->get()->keyBy('id');
+
+            // update fabric color roll
+            DB::table('mbm_store_inventory.fabric_color_rolls')
+                ->whereIn('id', $fcrIds)
+                ->update(['order_id'=> $orderId, 'aw_clr_id'=> $clrId, 'aw_clr_name' => $request->color['clr_name'], 'aw_clr_addt_name' => $request->color['addt_clr_name']]);
+            // MUTATE INVENTORY
+            $mutateFabricColorRolls = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+                ->select('f.*')
+                ->whereIn('f.roll_no', $rolls)
+                ->get()->keyBy('id');
+            $operationId = Str::uuid();
+            // LOG INVENTORY CHANGE
+            TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutateFabricColorRolls, $initialFabricColorRolls, 'roll_no', ['description' => 'Merchandising Order Allocation.']);
+
+            // update/insert lib
+            $meta[] = [
+                'order_id' => $order['order_id'],
+                'order_code' => $order['order_code'],
+                'stl_no' => $order['stl_no'],
+                'stl_id' => $order['mr_style_stl_id'],
+                'qty' => $order['order_qty'],
+            ];
+
+            $insertLiability = [
+                'order_id' => $order['order_id'],
+                'qty' => 0, // $order['order_qty'],
+                'master_order_id' => $request->master_order_id,
+                'meta_data' => json_encode($meta),
+                'created_by' => auth()->user()->id
+            ];
+
+            DB::table('mr_order_ref_liability')->insert($insertLiability);
+            DB::commit();
+            $result['message'] = 'Successfully assign';
+            $result['type'] = 'success';
+        } catch (\Exception $e) {
+            DB::commit();
+            $result['message'] = $e->getMessage();
+        }
+        dd($result);
+        return response()->json($result);
+    }
+
+    public function getRollSetQty($qty, $data)
+    {
+        $info = [];
+        foreach ($data as $key => $value) {
+            if($qty > 0){
+                $yds = (float)$value->act_yds > 0?(float)$value->act_yds:(float)$value->inv_yds;
+                if($qty > $yds){
+                    $info[] = $value;
+                    $qty -= $yds;
+                }else{
+                    $info[] = $value;
+                    $qty = 0;
+                }
+            }
+        }
+        return $info;
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Commercial\Import\UD;
 
+use DateTime;
 use stdClass;
 use Validator;
 use Carbon\Carbon;
@@ -17,6 +18,7 @@ use App\Models\Commercial\UdMaster;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\BTBMaster;
 use App\Models\Commercial\UdAmendPI;
+use PhpOffice\PhpWord\SimpleType\Jc;
 use App\Models\Commercial\UdAmendFoc;
 use App\Models\Commercial\SalesContract;
 use PhpOffice\PhpWord\SimpleType\JcTable;
@@ -151,54 +153,52 @@ class UDController extends Controller
 
     /**
      * Generate and response as doc formate of Main UD Forwarding
-     * 
+     *
      * @param \App\Models\Commercial\UdMaster $udMaster
      * @return mixed|\Symfony\Component\HttpFoundation\StreamedResponse
      */
     private function _mainUDFrowarding(UdMaster $udMaster)
     {
         // Extract file name
-        $fileName = 'main-ud-forwarging-' . $udMaster->file->file_no . '-' . $udMaster->buyer_shortname . '-' . $udMaster->btbMasters->first()->bank_short_code . '-' . Carbon::now()->format('Y').'.docx';
+        $fileName = 'main-ud-forwarding-' . $udMaster->file->file_no . '-' . $udMaster->buyer_shortname . '-' . $udMaster->btbMasters->first()->bank_short_code . '-' . Carbon::now()->format('Y').'.docx';
 
         // Create Word document
         $phpWord = new PhpWord();
         $section = $phpWord->addSection();
         $fontSize = 10;
 
-        $section->addTextBreak(4);
+        $section->addTextBreak(2);
 
         // ✅ Add the heading text (File No / Short Name / Short Code / Year)
         $section->addText(
             $udMaster->file->file_no . '/' . $udMaster->buyer_shortname . '/' . $udMaster->btbMasters->first()->bank_short_code . '/' . Carbon::now()->format('Y'),
-            ['size' => $fontSize]
+            ['size' => $fontSize, 'lineHeight' => 1]
         );
-        $section->addTextBreak(2);
 
         // ✅ Add date below heading
         $section->addText(
             Carbon::now()->format('F d, Y'),
-            ['size' => $fontSize]
+            ['size' => $fontSize, 'lineHeight' => 1]
         );
-        $section->addTextBreak(2);
+        $section->addTextBreak();
 
-        $section->addText("To", ['size' => $fontSize]);
-        $section->addText("The Chairman", ['size' => $fontSize]);
-        $section->addText("Utilization Declaration Committee", ['size' => $fontSize]);
-        $section->addText("BGMEA Complex, 7/7 A, Sector-17", ['size' => $fontSize]);
-        $section->addText("Block-H1, Uttara", ['size' => $fontSize]);
-        $section->addText("Dhaka. ", ['size' => $fontSize]);
+        $section->addText("To", ['size' => $fontSize, 'lineHeight' => 1]);
+        $section->addText("The Chairman", ['size' => $fontSize, 'lineHeight' => 1]);
+        $section->addText("Utilization Declaration Committee", ['size' => $fontSize, 'lineHeight' => 1]);
+        $section->addText("BGMEA Complex, 7/7 A, Sector-17", ['size' => $fontSize, 'lineHeight' => 1]);
+        $section->addText("Block-H1, Uttara", ['size' => $fontSize, 'lineHeight' => 1]);
+        $section->addText("Dhaka. ", ['size' => $fontSize, 'lineHeight' => 1]);
 
 
-        $section->addTextBreak(2);
+        $section->addTextBreak();
 
         $section->addText(
             'Dear Sir,',
-            ['size' => $fontSize]
+            ['size' => $fontSize, 'lineHeight' => 1]
         );
-        $section->addTextBreak(3);
 
         (int)$udMaster->file->hr_unit == 1 ;
-        
+
         $licenseNo = '';
 
         switch((int)$udMaster->file->hr_unit) {
@@ -220,15 +220,13 @@ class UDController extends Controller
         // Add "Subject:" without underline
         $textrun->addText('Subject: ', ['bold' => true]);
 
-        $textrun->addText("Issuance of Utilization Declaration against Special Bonded Warehouse License No. $licenseNo.", ['size' => $fontSize, 'underline' => 'single']);
+        $textrun->addText("Issuance of Utilization Declaration against Special Bonded Warehouse License No. $licenseNo.", ['size' => $fontSize, 'lineHeight' => 1, 'underline' => 'single']);
 
-        // $section->addText("Subject: Issuance of Utilization Declaration against Special Bonded Warehouse License No. $licenseNo.", ['size' => $fontSize]);
-
-        $section->addTextBreak(2);
-
-        $section->addText("We would like to inform you that, we have got an Export Order of " . number_format($udMaster->total_invoice_qty, 0, '.', ',') . " Pcs " . $udMaster->unique_items . " for export to Canada against Contract No. " . $udMaster->salesContracts->first()->lc_contract_no . " dated " . $udMaster->salesContracts->first()->contract_issue_date . " Value " . $udMaster->currency . number_format($udMaster->salesContracts->first()->initial_value, 2, '.', ',') . " Utilizing Amount " . $udMaster->currency . number_format($udMaster->salesContracts->first()->initial_value, 2, '.', ',') . ". We have opened the following Back-to-Back L/Cs for procurement the Raw Materials:", ['size' => $fontSize]);
+        // $section->addText("Subject: Issuance of Utilization Declaration against Special Bonded Warehouse License No. $licenseNo.", ['size' => $fontSize, 'lineHeight' => 1]);
 
         $section->addTextBreak();
+
+        $section->addText("We would like to inform you that, we have got an Export Order of " . number_format($udMaster->total_invoice_qty, 0, '.', ',') . " Pcs " . $udMaster->unique_items . " for export to Canada against Contract No. " . $udMaster->salesContracts->first()->lc_contract_no . " dated " . $udMaster->salesContracts->first()->contract_issue_date . " Value " . $udMaster->currency . number_format($udMaster->salesContracts->first()->initial_value, 2, '.', ',') . " Utilizing Amount " . $udMaster->currency . number_format($udMaster->salesContracts->first()->initial_value, 2, '.', ',') . ". We have opened the following Back-to-Back L/Cs for procurement the Raw Materials:", ['size' => $fontSize, 'lineHeight' => 1]);
         
         $fancyTableStyleName = 'Fancy Table';
         $fancyTableStyle = ['borderSize' => 6, 'borderColor' => '000000', 'alignment' => JcTable::CENTER];
@@ -239,45 +237,44 @@ class UDController extends Controller
         $phpWord->addTableStyle($fancyTableStyleName, $fancyTableStyle, $fancyTableFirstRowStyle);
         $table = $section->addTable($fancyTableStyleName);
 
+        $tableFontSize = $udMaster->btbMasters->count() > 7 ? 8 : $fontSize;
         // ✅ Add Table Header
         $table->addRow();
-        $table->addCell(900)->addText(htmlspecialchars("SL. NO"), ['bold' => true, 'size' => 10]);
-        $table->addCell(1800)->addText(htmlspecialchars("BANK DC NO."), ['bold' => true, 'size' => 10]);
-        $table->addCell(1300)->addText(htmlspecialchars("DATE"), ['bold' => true, 'size' => 10]);
-        $table->addCell(1800)->addText(htmlspecialchars("VALUE"), ['bold' => true, 'size' => 10, 'align' => 'right']);
-        $table->addCell(3300)->addText(htmlspecialchars("SUPPLIER"), ['bold' => true, 'size' => 10]);
+        $table->addCell(900)->addText(htmlspecialchars("SL. NO"), ['bold' => true, 'size' => $tableFontSize, 'lineHeight' => 1]);
+        $table->addCell(1800)->addText(htmlspecialchars("BANK DC NO."), ['bold' => true, 'size' => $tableFontSize, 'lineHeight' => 1]);
+        $table->addCell(1300)->addText(htmlspecialchars("DATE"), ['bold' => true, 'size' => $tableFontSize, 'lineHeight' => 1]);
+        $table->addCell(1800)->addText(htmlspecialchars("VALUE"), ['bold' => true, 'size' => $tableFontSize, 'lineHeight' => 1], ['alignment' => Jc::END]);
+        $table->addCell(3300)->addText(htmlspecialchars("SUPPLIER"), ['bold' => true, 'size' => $tableFontSize, 'lineHeight' => 1]);
 
         // ✅ Add Table Body (Handle Empty Case)
         // dd($udMaster->btbMasters->count());
         if ($udMaster->btbMasters->count() == 0) {
             $table->addRow();
-            $table->addCell(10700, ['gridSpan' => 5])->addText(htmlspecialchars("No btb Found"), ['size' => 10, 'align' => 'center']);
+            $table->addCell(10700, ['gridSpan' => 5])->addText(htmlspecialchars("No btb Found"), ['size' => $fontSize, 'lineHeight' => 1, 'align' => 'center']);
         } else {
             foreach ($udMaster->btbMasters as $index => $btb_item) {
 ;
                 // dd($btb_item)
                 $table->addRow();
-                $table->addCell(900)->addText(htmlspecialchars($index + 1), ['size' => 10]);
-                $table->addCell(1800)->addText(htmlspecialchars($btb_item['lc_number']), ['size' => 10]);
+                $table->addCell(900)->addText(htmlspecialchars($index + 1), ['size' => $tableFontSize, 'lineHeight' => 1]);
+                $table->addCell(1800)->addText(htmlspecialchars($btb_item['lc_number']), ['size' => $tableFontSize, 'lineHeight' => 1]);
                 $table->addCell(1300)->addText(
                     htmlspecialchars($btb_item['lc_date']),
-                    ['size' => 10]
+                    ['size' => $tableFontSize, 'lineHeight' => 1]
                 );
-                $table->addCell(1800)->addText(htmlspecialchars($udMaster->currency . number_format($btb_item['total_amend_amount'], 2, '.', ',')), ['size' => 10, 'align' => 'right']);
-                $table->addCell(3300)->addText(htmlspecialchars($btb_item['sup_name']), ['size' => 10]);
+                $table->addCell(1800)->addText(htmlspecialchars($udMaster->currency . number_format($btb_item['total_amend_amount'], 2, '.', ',')), ['size' => $tableFontSize, 'lineHeight' => 1], ['alignment' => Jc::END]);
+                $table->addCell(3300)->addText(htmlspecialchars($btb_item['sup_name']), ['size' => $tableFontSize, 'lineHeight' => 1]);
             }
         }
 
-        $section->addTextBreak(2);
-
-        $section->addText("We request you issue Utilization Declaration against subject Special Bonded Warehouse License.", ['size' => $fontSize]);
+        $section->addText("We request you issue Utilization Declaration against subject Special Bonded Warehouse License.", ['size' => $fontSize, 'lineHeight' => 1]);
 
         $section->addTextBreak();
 
-        $section->addText("Thanking you,", ['size' => $fontSize]);
+        $section->addText("Thanking you,", ['size' => $fontSize, 'lineHeight' => 1]);
         $section->addTextBreak();
 
-        $section->addText("Yours truly,", ['size' => $fontSize]);
+        $section->addText("Yours truly,", ['size' => $fontSize, 'lineHeight' => 1]);
         // // Save to a temporary file
         $tempFile = tempnam(sys_get_temp_dir(), 'word');
         $objWriter = IOFactory::createWriter($phpWord, 'Word2007');
@@ -299,7 +296,7 @@ class UDController extends Controller
 
     /**
      * Generate and response UD Amendment Certificate in Doc format
-     * 
+     *
      * @param \App\Models\Commercial\UdMaster $udMaster
      * @return mixed|\Symfony\Component\HttpFoundation\StreamedResponse
      */
@@ -312,62 +309,60 @@ class UDController extends Controller
         $section = $phpWord->addSection();
         $fontSize = 10;
 
-        $section->addTextBreak(4);
-
-        $section->addTextBreak(4);
+        $section->addTextBreak(2);
 
         // ✅ Add the heading text (File No / Short Name / Short Code / Year)
         $section->addText(
             $udMaster->file->file_no . '/' . $udMaster->buyer_shortname . '/' . $udMaster->btbMasters->first()->bank_short_code . '/' . Carbon::now()->format('Y'),
-            ['size' => $fontSize]
+            ['size' => $fontSize, 'lineHeight' => 1]
         );
-        $section->addTextBreak(2);
+        // $section->addTextBreak(2);
 
         // ✅ Add date below heading
         $section->addText(
             Carbon::now()->format('F d, Y'),
-            ['size' => $fontSize]
+            ['size' => $fontSize, 'lineHeight' => 1]
         );
-        $section->addTextBreak(2);
+        $section->addTextBreak();
 
-        $section->addText("To", ['size' => $fontSize]);
-        $section->addText("The Chairman", ['size' => $fontSize]);
-        $section->addText("Utilization Declaration Committee", ['size' => $fontSize]);
-        $section->addText("BGMEA Complex, 7/7 A, Sector-17", ['size' => $fontSize]);
-        $section->addText("Block-H1, Uttara", ['size' => $fontSize]);
-        $section->addText("Dhaka. ", ['size' => $fontSize]);
+        $section->addText("To", ['size' => $fontSize, 'lineHeight' => 1]);
+        $section->addText("The Chairman", ['size' => $fontSize, 'lineHeight' => 1]);
+        $section->addText("Utilization Declaration Committee", ['size' => $fontSize, 'lineHeight' => 1]);
+        $section->addText("BGMEA Complex, 7/7 A, Sector-17", ['size' => $fontSize, 'lineHeight' => 1]);
+        $section->addText("Block-H1, Uttara", ['size' => $fontSize, 'lineHeight' => 1]);
+        $section->addText("Dhaka. ", ['size' => $fontSize, 'lineHeight' => 1]);
 
 
-        $section->addTextBreak(2);
+        $section->addTextBreak();
 
         $section->addText(
             'Dear Sir,',
-            ['size' => $fontSize]
+            ['size' => $fontSize, 'lineHeight' => 1]
         );
-        $section->addTextBreak(2);
+        $section->addTextBreak();
 
         $textrun = $section->addTextRun(['spaceAfter' => 0, 'align' => 'left']);
 
         // Add "Subject:" without underline
         $textrun->addText('Subject: ', ['bold' => true]);
 
-        $textrun->addText('Amendment of UD NO. ' . $udMaster->ud_no . ' dated ' . $udMaster->ud_date . ' against Contract No. ' . $udMaster->lc_info_in_string . ' Value ' . $udMaster->currency . number_format($udMaster->sales_contract_value, 2,  '.', '.') . ' of ' . isset($udMaster->buyer) && !is_null($udMaster->buyer) ? $udMaster->buyer->b_name : ''. (!is_null($udMaster->b_country) ? ', '. $udMaster->b_country : ''), ['size' => $fontSize, 'underline' => 'single']);
+        $textrun->addText('Amendment of UD NO. ' . $udMaster->ud_no . ' dated ' . $udMaster->ud_date . ' against Contract No. ' . $udMaster->lc_info_in_string . ' Value ' . $udMaster->currency . number_format($udMaster->sales_contract_value, 2,  '.', '.') . ' of ' . (isset($udMaster->buyer) && !is_null($udMaster->buyer) ? $udMaster->buyer->b_name : ''). (!is_null($udMaster->b_country) ? ', '. $udMaster->b_country : ''), ['size' => $fontSize, 'lineHeight' => 1, 'underline' => 'single']);
 
 
-        $section->addTextBreak(2);
-        $section->addText("Back-to-back $udMaster->btb_info_in_string", ['size' => $fontSize]);
-
-        $section->addTextBreak(2);
-        
-        $section->addText('These L/C are against form contract No. ' . $udMaster->lc_info_in_string . ' Value ' . $udMaster->currency . number_format($udMaster->sales_contract_value, 2, '.', ',') . ' of ' . isset($udMaster->buyer) && !is_null($udMaster->buyer) ? $udMaster->buyer->b_name : '' . (!is_null($udMaster->b_country) ? ', '. $udMaster->b_country : '' . ' We request you incorporate the aforesaid change in the subject UD.'), ['size' => $fontSize]);
-
-        $section->addTextBreak(2);
-
-        $section->addText('Thanking you,', ['size' => $fontSize]);
+        $section->addTextBreak();
+        $section->addText("Back-to-back $udMaster->btb_info_in_string", ['size' => $fontSize, 'lineHeight' => 1]);
 
         $section->addTextBreak();
 
-        $section->addText('Truly yours,', ['size' => $fontSize]);
+        $section->addText('These L/C are against form contract No. ' . $udMaster->lc_info_in_string . ' Value ' . $udMaster->currency . number_format($udMaster->sales_contract_value, 2, '.', ',') . ' of ' . isset($udMaster->buyer) && !is_null($udMaster->buyer) ? $udMaster->buyer->b_name : '' . (!is_null($udMaster->b_country) ? ', '. $udMaster->b_country : '' . ' We request you incorporate the aforesaid change in the subject UD.'), ['size' => $fontSize, 'lineHeight' => 1]);
+
+        $section->addTextBreak();
+
+        $section->addText('Thanking you,', ['size' => $fontSize, 'lineHeight' => 1]);
+
+        $section->addTextBreak();
+
+        $section->addText('Truly yours,', ['size' => $fontSize, 'lineHeight' => 1]);
 
         $tempFile = tempnam(sys_get_temp_dir(), 'word');
         $objWriter = IOFactory::createWriter($phpWord, 'Word2007');
@@ -410,7 +405,7 @@ class UDController extends Controller
             if ($request->wants == 'stream') {
                 return $this->_mainUDFrowarding($udMaster);
             }
-            
+
             return response()->json($udMaster, 200);
         }
 
@@ -453,7 +448,7 @@ class UDController extends Controller
             if ($request->wants == 'stream') {
                 return $this->_udAmendmentCertificate($udMaster);
             }
-            
+
             return response()->json($udMaster, 200);
         }
     }
@@ -819,10 +814,12 @@ class UDController extends Controller
 
         $data['type'] = 'error';
         try {
-            $data['btbMaster'] = BTBMaster::join('mr_supplier as s','btb_master.mr_supplier_id','s.sup_id')
-            ->where('btb_master.file_id', $file_id)
-            ->select('btb_master.id','btb_master.lc_number','s.sup_name')
+            $data['btbMaster'] = DB::table('mbmcomm.btb_master as btb')
+            ->join('mr_supplier as s','btb.mr_supplier_id','s.sup_id')
+            ->where('btb.file_id', $file_id)
+            ->select('btb.id','btb.lc_number','s.sup_name')
             ->get()->toArray();
+
             $data['invoiceNo'] = DB::table('mbmcomm.import_foc as ifc')
             ->leftJoin('mr_foc as mfc','ifc.mr_foc_id','mfc.id')
             ->leftJoin('mr_supplier as sup', 'ifc.supplier_sup_id', 'sup.sup_id')
@@ -1136,5 +1133,498 @@ class UDController extends Controller
         }
     }
 
+    /**
+     * Summary of generateMainUdForwardingDocx
+     * 
+     * @param \Illuminate\Http\Request $request
+     * @return mixed|\Symfony\Component\HttpFoundation\StreamedResponse
+     */
+    public function generateMainUdForwardingDocx(Request $request)
+    {
+        $input = $request->all();
+        $data = json_decode($request->data, true);
 
+        // Given date string (e.g., "2025-03-05")
+        $givenDateString = $data['sales_contract'][0]['contract_issue_date'];
+
+        // Create a DateTime object from the string
+        $givenDate = new DateTime($givenDateString);
+
+        // Get the full year
+        $fullYear = $givenDate->format('Y');
+
+        // DOC GENERATION PART
+
+        // Extract file name
+        $fileName = 'main-ud-forwarding-' . $data['file']['file_no'] . '-' . $data['sales_contract'][0]['b_shortname'] . '-' . $data['sales_contract'][0]['short_code'] . '-' . $fullYear .'.docx';
+
+        // Create Word document
+        $phpWord = new PhpWord();
+        $section = $phpWord->addSection();
+        $fontSize = 10;
+
+        $section->addTextBreak(2);
+
+        // ✅ Add the heading text (File No / Short Name / Short Code / Year)
+        $section->addText(
+            $data['file']['file_no'] . '/' . $data['sales_contract'][0]['b_shortname'] . '/' . $data['sales_contract'][0]['short_code'] . '/' . $fullYear,
+            ['size' => $fontSize, 'lineHeight' => 1]
+        );
+
+        // ✅ Add date below heading
+        $section->addText(
+            Carbon::now()->format('F d, Y'),
+            ['size' => $fontSize, 'lineHeight' => 1]
+        );
+        $section->addTextBreak();
+
+        $section->addText("To", ['size' => $fontSize, 'lineHeight' => 1]);
+        $section->addText("The Chairman", ['size' => $fontSize, 'lineHeight' => 1]);
+        $section->addText("Utilization Declaration Committee", ['size' => $fontSize, 'lineHeight' => 1]);
+        $section->addText("BGMEA Complex, 7/7 A, Sector-17", ['size' => $fontSize, 'lineHeight' => 1]);
+        $section->addText("Block-H1, Uttara", ['size' => $fontSize, 'lineHeight' => 1]);
+        $section->addText("Dhaka. ", ['size' => $fontSize, 'lineHeight' => 1]);
+
+
+        $section->addTextBreak();
+
+        $section->addText(
+            'Dear Sir,',
+            ['size' => $fontSize, 'lineHeight' => 1]
+        );
+
+        $licenseNo = '';
+
+        switch((int)$data['unit']['hr_unit_id']) {
+            case 1:
+                $licenseNo = '11/CUS-SBW/83 dated 1983-05-30';
+                break;
+
+            case 2:
+                $licenseNo = '806/CUS-SBW/2007 dated 14-11-2007';
+                break;
+
+            case 3:
+                $licenseNo = '2230/CUS-SBW/97 dated 1997-05-04 ';
+                break;
+        }
+
+        $textrun = $section->addTextRun(['spaceAfter' => 0, 'align' => 'left']);
+
+        // Add "Subject:" without underline
+        $textrun->addText('Subject: ', ['bold' => true]);
+
+        $textrun->addText("Issuance of Utilization Declaration against Special Bonded Warehouse License No. $licenseNo.", ['size' => $fontSize, 'lineHeight' => 1, 'underline' => 'single']);
+
+        // $section->addText("Subject: Issuance of Utilization Declaration against Special Bonded Warehouse License No. $licenseNo.", ['size' => $fontSize, 'lineHeight' => 1]);
+
+        $section->addTextBreak();
+
+        $section->addText("We would like to inform you that, we have got " . $this->_getSalesContractInfo($data) . ". We have opened the following Back-to-Back L/C for procurement the Raw Materials:", ['size' => $fontSize, 'lineHeight' => 1]);
+        
+        $fancyTableStyleName = 'Fancy Table';
+        $fancyTableStyle = ['borderSize' => 6, 'borderColor' => '000000', 'alignment' => JcTable::CENTER];
+        $fancyTableFirstRowStyle = ['borderBottomSize' => 18, 'borderBottomColor' => '0000FF', 'bgColor' => '66BBFF'];
+        $fancyTableCellStyle = ['valign' => 'center'];
+        $fancyTableCellBtlrStyle = ['valign' => 'center', 'textDirection' => Cell::TEXT_DIR_BTLR];
+        $fancyTableFontStyle = ['bold' => true];
+        $phpWord->addTableStyle($fancyTableStyleName, $fancyTableStyle, $fancyTableFirstRowStyle);
+        $table = $section->addTable($fancyTableStyleName);
+
+        $tableFontSize = count($data['btb']) > 7 ? 8 : $fontSize;
+        // ✅ Add Table Header
+        $table->addRow();
+        $table->addCell(900)->addText(htmlspecialchars("SL. NO"), ['bold' => true, 'size' => $tableFontSize, 'lineHeight' => 1]);
+        $table->addCell(1800)->addText(htmlspecialchars("BANK DC NO."), ['bold' => true, 'size' => $tableFontSize, 'lineHeight' => 1]);
+        $table->addCell(1300)->addText(htmlspecialchars("DATE"), ['bold' => true, 'size' => $tableFontSize, 'lineHeight' => 1]);
+        $table->addCell(1800)->addText(htmlspecialchars("VALUE"), ['bold' => true, 'size' => $tableFontSize, 'lineHeight' => 1], ['alignment' => Jc::END]);
+        $table->addCell(3300)->addText(htmlspecialchars("SUPPLIER"), ['bold' => true, 'size' => $tableFontSize, 'lineHeight' => 1]);
+
+        // ✅ Add Table Body (Handle Empty Case)
+        // dd($udMaster->btbMasters->count());
+        if (count($data['btb']) == 0) {
+            $table->addRow();
+            $table->addCell(10700, ['gridSpan' => 5])->addText(htmlspecialchars("No btb Found"), ['size' => $fontSize, 'lineHeight' => 1, 'align' => 'center']);
+        } else {
+            foreach ($data['btb'] as $index => $btb_item) {
+                $table->addRow();
+                $table->addCell(900)->addText(htmlspecialchars($index + 1), ['size' => $tableFontSize, 'lineHeight' => 1]);
+                $table->addCell(1800)->addText(htmlspecialchars($btb_item['lc_number']), ['size' => $tableFontSize, 'lineHeight' => 1]);
+                $table->addCell(1300)->addText(
+                    htmlspecialchars($btb_item['lc_date']),
+                    ['size' => $tableFontSize, 'lineHeight' => 1]
+                );
+                $table->addCell(1800)->addText(htmlspecialchars($btb_item['currency_symbol'] . number_format($btb_item['total_amend_amount'], 2, '.', ',')), ['size' => $tableFontSize, 'lineHeight' => 1], ['alignment' => Jc::END]);
+                $table->addCell(3300)->addText(htmlspecialchars($btb_item['sup_name']), ['size' => $tableFontSize, 'lineHeight' => 1]);
+            }
+        }
+
+        $section->addText("We request you issue Utilization Declaration against subject Special Bonded Warehouse License.", ['size' => $fontSize, 'lineHeight' => 1]);
+
+        $section->addTextBreak();
+
+        $section->addText("Thanking you,", ['size' => $fontSize, 'lineHeight' => 1]);
+        $section->addTextBreak();
+
+        $section->addText("Yours truly,", ['size' => $fontSize, 'lineHeight' => 1]);
+        // // Save to a temporary file
+        $tempFile = tempnam(sys_get_temp_dir(), 'word');
+        $objWriter = IOFactory::createWriter($phpWord, 'Word2007');
+        $objWriter->save($tempFile);
+
+        // Return the file as a download response
+        return response()->stream(
+            function () use ($tempFile) {
+                readfile($tempFile);
+                unlink($tempFile);
+            },
+            200,
+            [
+                "Content-Type" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                "Content-Disposition" => "attachment; filename=\"$fileName\"",
+            ]
+        );
+
+        // END OF DOC GENERATION PART
+    }
+
+    /**
+     * Summary of _getSalesContractInfo
+     * 
+     * @param mixed $data
+     * @return string
+     */
+    private function _getSalesContractInfo($data) {
+        $string = '';
+    
+        if (count($data['sales_contract']) === 1) {
+            $string .= "an ";
+        }
+    
+        $contracts = array_map(function($contract) {
+            $currencyName = ($contract['currency_name'] === null || $contract['currency_name'] === '') ? 'US' : ($contract['currency_name'] === 'USD' ? 'US' : $contract['currency_name']);
+            $currencySymbol = ($contract['currency_symbol'] === null || $contract['currency_symbol'] === '') ? '$' : $contract['currency_symbol'];
+    
+            return 
+                $contract['total_invoice_sum'] . " Pcs " . 
+                $contract['unique_items'] . " for export to " . 
+                $contract['b_country'] . " against Contract No. " . 
+                $contract['lc_contract_no'] . " dated " . 
+                $contract['contract_issue_date'] . " Value " . 
+                $currencyName . $currencySymbol . " " . 
+                number_format((float)$contract['contract_value'], 2, '.', '`') . 
+                " Utilizing Amount " . 
+                $currencyName . $currencySymbol . " " . 
+                number_format((float)$contract['contract_value'], 2, '.', '`');
+        }, $data['sales_contract']);
+    
+        $string .= implode(", ", $contracts);
+    
+        return str_replace("`", ",", $string);
+    }
+
+    public function getAmendmentList(Request $requestm, $ud)
+    {
+        return DB::table('mbmcomm.ud_amend')->select('id as value', 'amend_no as label')->where('ud_master_id', $ud)->get()->map(function ($item) {
+            return [
+                'label' => 'Amend ' . $item->label,
+                'value' => $item->value
+            ];
+        })->toArray();
+    }
+
+    public function generateUdAmendmentCertificateDocx(Request $request)
+    {
+        $fields = json_decode($request->fields, true);
+        $data = json_decode($request->data, true);
+
+        // Create Word document
+        $phpWord = new PhpWord();
+        $section = $phpWord->addSection();
+        $fontSize = 10;
+
+        if ($fields['ud_report_type'] == 'erp_amend') {
+            // Given date string (e.g., "2025-03-05")
+            $givenDateString = $data['sales_contracts'][0]['contract_issue_date'];
+
+            // Create a DateTime object from the string
+            $givenDate = new DateTime($givenDateString);
+
+            // Get the full year
+            $fullYear = $givenDate->format('Y');
+
+            // Get the last two digits of the year
+            $lastTwoDigits = substr($fullYear, -2);
+
+            $fileName = 'ud-amendment-certificate-' . $data['file']['file_no'] . '-' . $data['file']['unit']['hr_unit_short_name'] . '-' . (!empty($data['file']['bank']) ? $data['file']['bank']['short_code'] . '-' : '-') . $lastTwoDigits.'.docx';
+
+            // DOC GENERATION PART
+            $section->addTextBreak(2); // Equivalent to <br><br>
+
+            // First line with File No., Unit Name, and Bank Code
+            $section->addText(
+                $data['file']['file_no'] . '/' . 
+                $data['file']['unit']['hr_unit_short_name'] . '/' . 
+                (!empty($data['file']['bank']) ? $data['file']['bank']['short_code'] . '/' : '/') . 
+                $lastTwoDigits,
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1, 'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );
+
+            $section->addTextBreak(); // Equivalent to <br>
+
+            // Date
+            $section->addText(
+                date('F j, Y'),
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );
+
+            $section->addTextBreak(2); // Equivalent to multiple <br>
+
+            $section->addText(
+                "To",
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );// Address Block
+            $section->addText(
+                "The Chairman",
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );// Address Block
+            $section->addText(
+                "Utilization Declaration Committee",
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );// Address Block
+            $section->addText(
+                "BGMEA Complex, 7/7 A, Sector-17",
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );// Address Block
+            $section->addText(
+                "Block-H1, Uttara",
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );// Address Block
+            $section->addText(
+                "Dhaka.",
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );
+
+            $section->addTextBreak(2); // Equivalent to <br><br>
+
+            // Salutation
+            $section->addText(
+                "Dear Sir,",
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );
+
+            $section->addTextBreak();
+
+            $textrun = $section->addTextRun(['spaceAfter' => 0, 'align' => 'left']);
+
+            // Add "Subject:" without underline
+            $textrun->addText('Subject: ', ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1]);
+
+            $textrun->addText("Amendment of UD No. " . $data['ud_no'] . " dated " . $data['ud_date'] . " against Contract no. " . 
+            $this->_getSalesContractInfoForAmendment($data) . " Value " . $data['currency'] . " " . 
+            number_format($data['sales_contract_value'], 2, '.', ',') . " of " . 
+            $data['buyer']['b_name'] . ", " . $data['buyer']['country']['cnt_name'], ['size' => $fontSize, 'lineHeight' => 1, 'underline' => 'single']);
+
+            $section->addTextBreak();
+
+            // Back-to-Back Info
+            $section->addText(
+                "Back-to-Back " . $data['btb_info_in_string'],
+                [],
+                ['alignment' => Jc::LEFT]
+            );
+
+            $section->addTextBreak();
+
+            // Request Paragraph
+            $section->addText(
+                "These L/C are against form contract No. " . $this->_getSalesContractInfoForAmendment($data) . 
+                " Value " . $data['currency'] . " " . number_format($data['sales_contract_value'], 2, '.', ',') . 
+                " of " . $data['buyer']['b_name'] . ", " . $data['buyer']['country']['cnt_name'] . 
+                ". We request you incorporate the aforesaid change in the subject UD.",
+                ['size' => $fontSize, 'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );
+
+            // $section->addTextBreak();
+
+            // // Closing Statement
+            // $section->addText(
+            //     "Thanking you,",
+            //     ['bold' => true, 'size' => $fontSize, 'lineHeight' => 1],
+            //     ['alignment' => Jc::LEFT]
+            // );
+
+            // $section->addText(
+            //     "Yours truly,",
+            //     ['bold' => true, 'size' => $fontSize, 'lineHeight' => 1],
+            //     ['alignment' => Jc::LEFT]
+            // );
+        }
+
+        if ($fields['ud_report_type'] == 'custom_amend') {
+            // Given date string (e.g., "2025-03-05")
+            $givenDateString = $data['sales_contracts'][0]['contract_date'];
+
+            // Create a DateTime object from the string
+            $givenDate = new DateTime($givenDateString);
+
+            // Get the full year
+            $fullYear = $givenDate->format('Y');
+
+            // Get the last two digits of the year
+            $lastTwoDigits = substr($fullYear, -2);
+
+            $fileName = 'ud-amendment-certificate-' . $data['sales_contracts'][0]['file_no'] . '-' . $data['sales_contracts'][0]['unit'] . '-' . $data['sales_contracts'][0]['short_code'] . '-' . $lastTwoDigits.'.docx';
+
+            // DOC GENERATION PART
+            $section->addTextBreak(2); // Equivalent to <br><br>
+
+            // First line with File No., Unit Name, and Bank Code
+            $section->addText(
+                htmlspecialchars($data['sales_contracts'][0]['file_no']) . '/' . 
+                htmlspecialchars($data['sales_contracts'][0]['unit']) . '/' . 
+                htmlspecialchars($data['sales_contracts'][0]['short_code']) . '/' .
+                $lastTwoDigits,
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );
+
+            $section->addTextBreak(); // Equivalent to <br>
+
+            // Date
+            $section->addText(
+                date('F j, Y'),
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );
+
+            $section->addTextBreak(2); // Equivalent to multiple <br>
+
+            $section->addText(
+                "To",
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );// Address Block
+            $section->addText(
+                "The Chairman",
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );// Address Block
+            $section->addText(
+                "Utilization Declaration Committee",
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );// Address Block
+            $section->addText(
+                "BGMEA Complex, 7/7 A, Sector-17",
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );// Address Block
+            $section->addText(
+                "Block-H1, Uttara",
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );// Address Block
+            $section->addText(
+                "Dhaka.",
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );
+
+            $section->addTextBreak(2); // Equivalent to <br><br>
+
+            // Salutation
+            $section->addText(
+                "Dear Sir,",
+                ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );
+
+            $section->addTextBreak();
+
+            $textrun = $section->addTextRun(['spaceAfter' => 0, 'align' => 'left']);
+
+            // Add "Subject:" without underline
+            $textrun->addText('Subject: ', ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1]);
+
+            $textrun->addText("Amendment of UD No. " . htmlspecialchars($fields['custom_ud_no']) . " dated " . htmlspecialchars($fields['custom_ud_date']) . " against " . 
+            htmlspecialchars($data['sales_contracts_in_string']) . " Value " . htmlspecialchars($data['currency_symbol']) . " " . 
+            number_format($data['total_sales_contract_value'], 2, '.', ',') . " of " . 
+            htmlspecialchars($data['sales_contracts'][0]['b_name']) . ", " . htmlspecialchars($data['sales_contracts'][0]['b_country']), ['size' => $fontSize, 'lineHeight' => 1, 'underline' => 'single']);
+
+            $section->addTextBreak();
+
+            // Back-to-Back Info
+            $section->addText(
+                "Back-to-Back " . htmlspecialchars($data['btb_info_in_string']),
+                [],
+                ['alignment' => Jc::LEFT]
+            );
+
+            $section->addTextBreak();
+
+            // Request Paragraph
+            $section->addText(
+                "These L/C are against form " . htmlspecialchars($data['sales_contracts_in_string']) . 
+                " Value " . htmlspecialchars($data['currency_symbol']) . " " . number_format($data['total_sales_contract_value'], 2, '.', ',') . 
+                " of " . htmlspecialchars($data['sales_contracts'][0]['b_name']) . ", " . htmlspecialchars($data['sales_contracts'][0]['b_country']) . 
+                ". We request you incorporate the aforesaid change in the subject UD.",
+                ['size' => $fontSize, 'lineHeight' => 1],
+                ['alignment' => Jc::LEFT]
+            );
+        }
+
+        $section->addTextBreak();
+
+        // Closing Statement
+        $section->addText(
+            "Thanking you,",
+            ['bold' => true, 'size' => $fontSize, 'lineHeight' => 1],
+            ['alignment' => Jc::LEFT]
+        );
+
+        $section->addText(
+            "Yours truly,",
+            ['bold' => true, 'size' => $fontSize, 'lineHeight' => 1],
+            ['alignment' => Jc::LEFT]
+        );
+
+        // // Save to a temporary file
+        $tempFile = tempnam(sys_get_temp_dir(), 'word');
+        $objWriter = IOFactory::createWriter($phpWord, 'Word2007');
+        $objWriter->save($tempFile);
+
+        // Return the file as a download response
+        return response()->stream(
+            function () use ($tempFile) {
+                readfile($tempFile);
+                unlink($tempFile);
+            },
+            200,
+            [
+                "Content-Type" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                "Content-Disposition" => "attachment; filename=\"$fileName\"",
+            ]
+        );
+
+        // END OF DOC GENERATION PART
+    }
+
+    private function _getSalesContractInfoForAmendment($data) {
+        $contractInfo = array_map(function ($item) {
+            return $item['lc_contract_no'] . " dated: " . $item['lsd'];
+        }, $data['sales_contracts']);
+    
+        return implode(", ", $contractInfo);
+    }
 }

@@ -50,10 +50,12 @@ class BundleCutPartsController extends Controller
         try {
             if($request->id)
             {
-                $parts = collect($request->parts)->whereNotNull('name')->all();
-                $style_parts = array_map(function($item) use ($request){
-                    return array_merge($item, ['stl_id' => $request->stl_id,'created_by'=>auth()->user()->id,'created_at'=>date('Y-m-d H:i:s')]);
-                }, $parts);
+                $style_parts = collect($request->parts)->whereNotNull('name')->map(function($q) use ($request){
+                    $q['stl_id'] =  $request->stl_id;
+                    $q['updated_by'] = auth()->user()->id;
+                    $q['panel_replacement'] = $q['panel_replacement'] === true ? 1 : 2;
+                    return $q;
+                })->all();
                 if(count($style_parts) > 0)
                 {
                     $style_old_parts = BundlePart::where('stl_id',$request->stl_id)->pluck('id')->toArray();
@@ -84,10 +86,12 @@ class BundleCutPartsController extends Controller
                 {
                     $data['message'] = 'This style parts data already inserted';
                 }else{
-                    $parts = collect($request->parts)->whereNotNull('name')->all();
-                    $style_parts = array_map(function($item) use ($request){
-                        return array_merge($item, ['stl_id' => $request->stl_id,'created_by'=>auth()->user()->id,'created_at'=>date('Y-m-d H:i:s')]);
-                    }, $parts);
+                    $style_parts = collect($request->parts)->whereNotNull('name')->map(function($q) use ($request){
+                        $q['stl_id'] =  $request->stl_id;
+                        $q['created_by'] = auth()->user()->id;
+                        $q['panel_replacement'] = $q['panel_replacement'] === true ? 1 : 2;
+                        return $q;
+                    })->all();
                     if(count($style_parts) > 0)
                     {
                         $result = BundlePart::insert($style_parts);
@@ -112,7 +116,7 @@ class BundleCutPartsController extends Controller
 
     public function style_wise_parts(int $stl_id)
     {
-        $parts = BundlePart::where('stl_id',$stl_id)->select('id','name')->get();
+        $parts = BundlePart::where('stl_id',$stl_id)->select('id','name','panel_replacement')->get();
         return response()->json($parts);
     }
 }

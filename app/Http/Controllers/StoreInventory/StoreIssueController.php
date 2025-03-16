@@ -2196,7 +2196,7 @@ class StoreIssueController extends Controller
             ])->merge([
                 'issue_no' => 'R'.$issueNo,
                 'requisition_id' => $requisition['id'],
-                'type' => $requisition['item_type']??0,
+                'type' => $requisition['item_type'] != null?($requisition['item_type']??1):1,
                 'style_no' => $requisition['style_no'],
                 'order_no' => $requisition['order_code'],
                 'issue_date' => $request->issue_date,
@@ -2655,6 +2655,7 @@ class StoreIssueController extends Controller
                     "unit_id", "buyer_id", "requisition_id"
                 ])->merge([
                     'issue_no' => 'R'.$issueNo,
+                    'type' => 1,
                     'style_no' => $request->style_no,
                     'order_no' => $request->order_no,
                     'issue_date' => $request->issue_date,

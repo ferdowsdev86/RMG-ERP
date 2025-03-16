@@ -232,6 +232,16 @@ Route::group(['middleware' => 'auth'], function(){
     Route::get('cutting-reconciliation-report-data','OrderReconciliationReportController@dashboardData');
     Route::post('cutting-reconciliation-laysheet-details','OrderReconciliationReportController@laysheetDetails');
 
+    Route::get('po-size-breakdown-reconciliation-report','PoSizeBreakdownReconciliationReportController@index');
+    Route::get('po-size-breakdown-reconciliation-report-data','PoSizeBreakdownReconciliationReportController@dashboardData');
+    Route::get('po-size-breakdown-reconciliation-report/po-list','PoSizeBreakdownReconciliationReportController@poList');
+
+    Route::get('import-export-weight-report','ImportExportWeightReportController@index');
+    Route::get('import-export-weight-report-data','ImportExportWeightReportController@dashboardData');
+
+    Route::get('export-challan-invoice-tracking-report','ExportChallanInvoiceReportController@index');
+    Route::get('export-challan-invoice-tracking-report-data','ExportChallanInvoiceReportController@dashboardData');
+
 	include('modules/hr.php');
 	include('modules/merchandising.php');
 	include('modules/commercial.php');

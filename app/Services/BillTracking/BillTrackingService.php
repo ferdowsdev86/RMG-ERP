@@ -114,7 +114,7 @@ class BillTrackingService
         DB::beginTransaction();
         try {
             $cqn = "";
-            if(in_array($request->payment_method, [2,4,5,6])){
+            if(in_array($request->payment_method, [2,4])){
                 $cqn = ', CQ No :: '.$request->cheque_number;
             }
 
@@ -534,6 +534,7 @@ class BillTrackingService
                                         $cheque_type = 'cash';
                                     }
 
+                                    $get_supplier_name = ""; //$billReceive->supplier_name;
                                     if($get_employee_id){
                                         $emp_info = Employee::find($get_employee_id['id']);
                                         $get_supplier_name = $emp_info->as_name;
@@ -957,8 +958,7 @@ class BillTrackingService
                     $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement :: Bill No - '. $billReceive->invoice_no . $bank_name . $supplier_name, $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);
                     $data['entry'] = $journal['entry'];
                     $data['random_code'] = $journal['random_code'];
-                    if($billReceive->supplier_id || $get_employee_id)
-                    {
+                    //if($billReceive->supplier_id || $get_employee_id){
                         if($billReceive->supplier_id){
                             $bill_type_text = $billReceive->bill->bill_type.( $billReceive->tr_bill_type != null ? ' ('.$billReceive->tr_bill_type->name.')' : '');
                             $supplier_ledger = (object)[
@@ -1058,6 +1058,7 @@ class BillTrackingService
                                         $cheque_type = 'cash';
                                     }
 
+                                    $get_supplier_name = $supplier_type = "";
                                     if($get_employee_id){
                                         $emp_info = Employee::find($get_employee_id['id']);
                                         $get_supplier_name = $emp_info->as_name;
@@ -1128,7 +1129,6 @@ class BillTrackingService
                                         return $data;
                                     }
 
-
                                     //ChequeBookPage::find($cheque_book_page->id)->update(['entry_id'=>$journal['entry']->id]);
                                     // $register = ChequeRegister::create([
                                     //     'bank_account_id' => $billReceive->bank_id,
@@ -1151,7 +1151,8 @@ class BillTrackingService
                                 }
                             }
                         }
-                    }
+                    //}
+
                     $vat_tax_item = [];
                     if($vat_amount > 0 || $tax_amount > 0)
                     {
@@ -1658,206 +1659,360 @@ class BillTrackingService
         return $data;
     }
 
+    public function provision_journal($billReceive){
+        $data['status'] = false;
+        DB::beginTransaction();
+        try {
+            //dd($billReceive);
+            $qry = DB::table('mbmcomm.cf_import_bill_child as cibc')
+            ->join('mbmcomm.import_bill_category_types as ibct', 'ibct.id', 'cibc.imp_bill_type_id')
+            ->select(
+                'ibct.type_name',
+                'ibct.coa_id',
+                'cibc.amount',
+                'cibc.id as cibcid',
+                'ibct.id as ibctid',
+            )
+            ->where('cibc.bill_master_id', $billReceive->subject_id)
+            ->get();
+            
+            $item_data = [];
+            $json_details = [];
+            $amount = 0;
+            foreach($qry as $ftc){
+                if($ftc->coa_id > 0){
+                    $amount += $ftc->amount;
+                    $json_details[] = [
+                        'key' => $ftc->type_name, 'value' => $ftc->amount
+                    ];
+                    array_push($item_data, [
+                        'cost_centre_id' => $billReceive->cost_center,
+                        'chart_of_account_id' => (int) $ftc->coa_id,
+                        'debit' => $ftc->amount,
+                        'credit' => 0,
+                        'narration' => 'Bill Provision :: '.$ftc->type_name." [Bill No. $billReceive->invoice_no]",
+                        'type' => 'Bill Provision',
+                        'source' => $billReceive->id
+                    ]);    
+                }
+            }
+
+            array_push($item_data, [
+                'cost_centre_id' => $billReceive->cost_center,
+                'chart_of_account_id' => 246,
+                'debit' => 0,
+                'credit' => $amount,
+                'narration' => 'Bill Provision :: '.$billReceive->bill->bill_type." [Bill No. $billReceive->invoice_no]",
+                'type' => 'Bill Provision',
+                'source' => $billReceive->id,
+            ]);
+            
+            $json_details[] =  ['key'=> 'TOTAL','value'=> $amount];
+            $supplier = $this->supplier_info($billReceive);
+            $json_details[] =  ['key'=> 'Bill No.','value'=> $billReceive->invoice_no];
+            if($supplier['supplier_name']){
+                $json_details[] =  ['key'=> $supplier['supplier_category'],'value'=> $supplier['supplier_name']];
+            }
+            
+            $json_details[] =  ['key'=> 'DATE','value'=> date('d-M-y')];
+            $json_data = (object)[
+                'source_point' => strtoupper($billReceive->bill->bill_type).' BILL',
+                'show_json_data' => 1,
+                'details' => $json_details,
+                'subject_id' => $billReceive->id,
+                'subject_type' => 'Bill Provision',
+                'unit_id' => $billReceive->unit_id
+            ];
+            
+            $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
+            $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
+            $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Provision', $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);
+
+            if($journal['success'] == true){
+                $data['status'] = true;
+            }else{
+                $data['message'] = $journal['message'];
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return $data;
+    }
+
     public function cnf_import_expense_journal($billReceive)
     {
+        //dd($billReceive->subject->type, $billReceive->subject->bill_type);
         $data['status'] = false;
         $data['message'] = 'Failed!';
         try {
             if ($billReceive->subject->type == 'Internal') {
                 if ($billReceive->subject->bill_type == 1) { //Import Master
-                    $provision_charges = DB::table('mbmcomm.import_bill_category_types')
-                                            ->where('provision_status',1)
-                                            ->select('id','type_name','coa_id')->get()->keyBy('id');
-
-                    // dd($provision_charges);
-
-                    $default_coa = accountDefaultSettings();
-
-                    if($billReceive->cost_center){
-                        $cost_center = $billReceive->cost_center;
-                    } else {
-                        $cost_center = $this->financeService->cost_center_by_unit_dept($billReceive->unit_id,$billReceive->department_id);
-                        $cost_center = $cost_center ? $cost_center->id : null;
+                    $qry = DB::table('mbmcomm.cf_import_bill_child as cibc')
+                    ->join('mbmcomm.import_bill_category_types as ibct', 'ibct.id', 'cibc.imp_bill_type_id')
+                    ->select(
+                        'ibct.type_name',
+                        'ibct.coa_id',
+                        'cibc.amount',
+                        'cibc.id as cibcid',
+                        'ibct.id as ibctid',
+                    )
+                    ->where('cibc.bill_master_id', $billReceive->subject_id)
+                    ->get();
+                    
+                    $amount = collect($qry)->sum('amount');
+                    $item_data = [];
+                    $json_details = [];
+                    array_push($item_data, [
+                        'cost_centre_id' => $billReceive->cost_center,
+                        'chart_of_account_id' => 344,
+                        'debit' => $amount,
+                        'credit' => 0,
+                        'narration' => 'Bill Payable :: '.$billReceive->bill->bill_type." [Bill No. $billReceive->invoice_no]",
+                        'type' => 'Bill Payable',
+                        'source' => $billReceive->id,
+                    ]);
+                    
+                    foreach($qry as $ftc){
+                        if($ftc->coa_id > 0){
+                            $json_details[] = [
+                                'key' => $ftc->type_name, 'value' => $ftc->amount
+                            ];
+                            array_push($item_data, [
+                                'cost_centre_id' => $billReceive->cost_center,
+                                'chart_of_account_id' => (int) $ftc->coa_id,
+                                'debit' => 0,
+                                'credit' => $ftc->amount,
+                                'narration' => 'Bill Payable :: '.$ftc->type_name." [Bill No. $billReceive->invoice_no]",
+                                'type' => 'Bill Payable',
+                                'source' => $billReceive->id
+                            ]);    
+                        }
                     }
-
+                    
+                    $json_details[] =  ['key'=> 'TOTAL','value'=> $amount];
+                    $supplier = $this->supplier_info($billReceive);
+                    $json_details[] =  ['key'=> 'Bill No.','value'=> $billReceive->invoice_no];
+                    if($supplier['supplier_name']){
+                        $json_details[] =  ['key'=> $supplier['supplier_category'],'value'=> $supplier['supplier_name']];
+                    }
+                    
+                    $json_details[] =  ['key'=> 'DATE','value'=> date('d-M-y')];
+                    $json_data = (object)[
+                        'source_point' => strtoupper($billReceive->bill->bill_type).' BILL',
+                        'show_json_data' => 1,
+                        'details' => $json_details,
+                        'subject_id' => $billReceive->id,
+                        'subject_type' => 'Bill Payable',
+                        'unit_id' => $billReceive->unit_id
+                    ];
+                    
                     $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
                     $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
-                    $exchangeRate = $billReceive->currencyData->pms_currency->code != 'BDT' ? $rate['rates'][$billReceive->currencyData->pms_currency->id]['rate'] : 0;
-                    $bill_amount =  $exchangeRate > 0 ? number_format($billReceive->amount *  $exchangeRate,2,'.','') : $billReceive->amount;
-                    $supplier = $this->supplier_info($billReceive);
+                    $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);
 
-                    $ids = $provision_charges->pluck('id')->toArray();
-                    // dump($ids);
-
-                    $import_provisions = ImportMaster::findOrFail($billReceive->subject->import_master_id);
-
-                    if ($import_provisions) {
-                        $import_provision_charges = $import_provisions->provision_data ? json_decode($import_provisions->provision_data) : [];
-
-                        $import_bill_childs = DB::table('mbmcomm.cf_import_bill_child')
-                                                    ->where('bill_master_id',$billReceive->subject_id)
-                                                    ->get();
-
-                        $totalCnFBillWithoutExclude = $import_bill_childs->where('calculation', 1)->sum('amount');
-
-                        $onlyCnFChild = collect($import_bill_childs)
-                        ->whereIn('imp_bill_type_id',$ids)
-                        ->map(function ($child) use ($provision_charges) {
-                            $child->name = isset($provision_charges[$child->imp_bill_type_id]) && isset($provision_charges[$child->imp_bill_type_id]->type_name) ? $provision_charges[$child->imp_bill_type_id]->type_name : '';
-                            if (is_null($child->coa_id) || $child->coa_id == '' || $child->coa_id == 0) {
-                                $child->coa_id = isset($provision_charges[$child->imp_bill_type_id]) && isset($provision_charges[$child->imp_bill_type_id]->coa_id) ? $provision_charges[$child->imp_bill_type_id]->coa_id : '';
-                            }
-
-                            return $child;
-                        });
-
-
-                        // check cnf bill is in provision
-                        $importProvisionChargesByKey = collect($import_provision_charges)->keyBy('ibct_id')->toArray();
-                        $onlyCnfChildByKey = $onlyCnFChild->keyBy('imp_bill_type_id')->toArray();
-
-                        $miscellaneousCostName = "MISCELLANEOUS COST";
-                        $miscellaneousChartOfAccount = "535";
-                        $miscellaneousCreditAmount = round((float)$totalCnFBillWithoutExclude - (float)$onlyCnFChild->sum('amount'), 2);
-                        $onlyCnfChildByKey[63] = (object)[
-                            'imp_bill_type_id' => "63",
-                            'amount' => $miscellaneousCreditAmount,
-                            'coa_id' => $miscellaneousChartOfAccount,
-                            'name' => $miscellaneousCostName,
-                        ];
-                        // dump($importProvisionChargesByKey, $onlyCnfChildByKey);
-
-                        foreach ($onlyCnfChildByKey as $key => $cnfChild) {
-                            if (isset($importProvisionChargesByKey[$key])) { // has any amount of provision present
-                                // check provision value is greated, less or equal
-                                // Adjustment Jouirnal Start
-                                if ((float)$importProvisionChargesByKey[$key]->amount > (float)$cnfChild->amount) { // more provision than actual cost
-                                    $amount = round((float)$importProvisionChargesByKey[$key]->amount - (float)$cnfChild->amount, 2);
-                                    $creditAccountId = $importProvisionChargesByKey[$key]->coa_id;
-                                    $chargeName = $importProvisionChargesByKey[$key]->name;
-
-                                    // credit journal
-
-                                    // debit journal provision lc charge
-                                    $debitAccountId = $default_coa['pro_lc_cha_acc_id'];
-
-                                    $this->_processJournal([
-                                        'debit_acc_id' => $debitAccountId,
-                                        'credit_acc_id' => $creditAccountId,
-                                        'amount' => $amount,
-                                        'name' => $chargeName,
-                                        'exchange_rate' => $exchangeRate,
-                                        'exchange_rate_id' => $exchangeRateId,
-                                        'cost_center' => $cost_center,
-                                        'narration' => "REVERSE PROVISION OF " . $chargeName . " :: [BILL NO. ". $billReceive->invoice_no . "]",
-                                        'meta' => [
-                                            'bill_receive' => $billReceive,
-                                        ]
-                                    ]);
-                                } else if ((float)$importProvisionChargesByKey[$key]->amount < (float)$cnfChild->amount) { // less provision than actual cost
-                                    $amount = round((float)$cnfChild->amount - (float)$importProvisionChargesByKey[$key]->amount, 2);
-                                    $debitAccountId = $importProvisionChargesByKey[$key]->coa_id;
-                                    $chargeName = $importProvisionChargesByKey[$key]->name;
-
-                                    // debit journal port charge
-
-                                    // credit journal provision lc charge
-                                    $creditAccountId = $default_coa['pro_lc_cha_acc_id'];
-
-                                    $this->_processJournal([
-                                        'debit_acc_id' => $debitAccountId,
-                                        'credit_acc_id' => $creditAccountId,
-                                        'amount' => $amount,
-                                        'name' => $chargeName,
-                                        'exchange_rate' => $exchangeRate,
-                                        'exchange_rate_id' => $exchangeRateId,
-                                        'cost_center' => $cost_center,
-                                        'narration' => "ADJUSTMENT PROVISION OF " . $chargeName . " :: [BILL NO. ". $billReceive->invoice_no . "]",
-                                        'meta' => [
-                                            'bill_receive' => $billReceive,
-                                        ]
-                                    ]);
-                                }
-                                // Adjustment Journal End
-                            }
-
-                            if (!isset($importProvisionChargesByKey[$key])) { // no provision as actual bill cost
-                                // debit journal of actual bill cost
-                                $amount = round((float)$cnfChild->amount, 2);
-                                // dd($provision_charges, $cnfChild->imp_bill_type_id);
-                                // get charges name
-                                // get chart of account
-                                if (isset($provision_charges[$cnfChild->imp_bill_type_id])) {
-                                    // dd($importProvisionChargesByKey[$provision_charges[$cnfChild->imp_bill_type_id]]);
-                                    $debitAccountId = $provision_charges[$cnfChild->imp_bill_type_id]->coa_id;
-                                }
-
-                                $chargeName = $provision_charges[$key]->type_name;
-
-                                // provision lc charge credit
-                                $creditAccountId = $default_coa['pro_lc_cha_acc_id'];
-
-                                $this->_processJournal([
-                                    'debit_acc_id' => $debitAccountId,
-                                    'credit_acc_id' => $creditAccountId,
-                                    'amount' => $amount,
-                                    'name' => $chargeName,
-                                    'exchange_rate' => $exchangeRate,
-                                    'exchange_rate_id' => $exchangeRateId,
-                                    'cost_center' => $cost_center,
-                                    'narration' => "PROVISION OF " . $chargeName . " :: [BILL NO. ". $billReceive->invoice_no . "]",
-                                    'meta' => [
-                                        'bill_receive' => $billReceive,
-                                    ]
-                                ]);
-                            }
-
-                            // credit journal of actual bill
-                        }
-
-                        foreach ($importProvisionChargesByKey as $key => $provisionCharge) {
-                            if (!isset($onlyCnfChildByKey[$key])) { // as provision charges placed but not exists on actual charge and the provision is debit,
-                                // resulting credit journal of provision charge
-                                $amount = round((float)$provisionCharge->amount, 2); // port charge
-                                $creditAccountId = $provisionCharge->coa_id;
-                                $chargeName = $provisionCharge->name;
-
-                                // provision lc charge debit
-                                $debitAccountId = $default_coa['pro_lc_cha_acc_id'];
-                                $this->_processJournal([
-                                    'debit_acc_id' => $debitAccountId,
-                                    'credit_acc_id' => $creditAccountId,
-                                    'amount' => $amount,
-                                    'name' => $chargeName,
-                                    'exchange_rate' => $exchangeRate,
-                                    'exchange_rate_id' => $exchangeRateId,
-                                    'cost_center' => $cost_center,
-                                    'narration' => "REVERSE PROVISION " . $chargeName . " :: [BILL NO. ". $billReceive->invoice_no . "]",
-                                    'meta' => [
-                                        'bill_receive' => $billReceive,
-                                    ]
-                                ]);
-                            }
-                        }
-
-                        // Expance Journal
-                        $this->_expanceJournal([
-                            'exchange_rate' => $exchangeRate,
-                            'exchange_rate_id' => $exchangeRateId,
-                            'cost_center' => $cost_center,
-                            'cnf_bills' => $onlyCnfChildByKey,
-                            'meta' => [
-                                'bill_receive' => $billReceive,
-                            ]
-                        ]);
-
+                    if($journal['success'] == true){
                         $data['status'] = true;
-                        $data['message'] = 'Journal Created!';
-
-                        // foreach ($import_provision_charges as $key => $value) {
-                        //     # code...
-                        // }
+                    }else{
+                        $data['message'] = $journal['message'];
                     }
+                    DB::commit();
+                    
+
+                    // $provision_charges = DB::table('mbmcomm.import_bill_category_types')
+                    //                         ->where('provision_status',1)
+                    //                         ->select('id','type_name','coa_id')->get()->keyBy('id');
+
+                    // // dd($provision_charges);
+
+                    // $default_coa = accountDefaultSettings();
+
+                    // if($billReceive->cost_center){
+                    //     $cost_center = $billReceive->cost_center;
+                    // } else {
+                    //     $cost_center = $this->financeService->cost_center_by_unit_dept($billReceive->unit_id,$billReceive->department_id);
+                    //     $cost_center = $cost_center ? $cost_center->id : null;
+                    // }
+
+                    // $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
+                    // $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
+                    // $exchangeRate = $billReceive->currencyData->pms_currency->code != 'BDT' ? $rate['rates'][$billReceive->currencyData->pms_currency->id]['rate'] : 0;
+                    // $bill_amount =  $exchangeRate > 0 ? number_format($billReceive->amount *  $exchangeRate,2,'.','') : $billReceive->amount;
+                    // $supplier = $this->supplier_info($billReceive);
+
+                    // $ids = $provision_charges->pluck('id')->toArray();
+                    // // dump($ids);
+
+                    // $import_provisions = ImportMaster::findOrFail($billReceive->subject->import_master_id);
+
+                    // if ($import_provisions) {
+                    //     $import_provision_charges = $import_provisions->provision_data ? json_decode($import_provisions->provision_data) : [];
+
+                    //     $import_bill_childs = DB::table('mbmcomm.cf_import_bill_child')
+                    //                                 ->where('bill_master_id',$billReceive->subject_id)
+                    //                                 ->get();
+
+                    //     $totalCnFBillWithoutExclude = $import_bill_childs->where('calculation', 1)->sum('amount');
+
+                    //     $onlyCnFChild = collect($import_bill_childs)
+                    //     ->whereIn('imp_bill_type_id',$ids)
+                    //     ->map(function ($child) use ($provision_charges) {
+                    //         $child->name = isset($provision_charges[$child->imp_bill_type_id]) && isset($provision_charges[$child->imp_bill_type_id]->type_name) ? $provision_charges[$child->imp_bill_type_id]->type_name : '';
+                    //         if (is_null($child->coa_id) || $child->coa_id == '' || $child->coa_id == 0) {
+                    //             $child->coa_id = isset($provision_charges[$child->imp_bill_type_id]) && isset($provision_charges[$child->imp_bill_type_id]->coa_id) ? $provision_charges[$child->imp_bill_type_id]->coa_id : '';
+                    //         }
+
+                    //         return $child;
+                    //     });
+
+
+                    //     // check cnf bill is in provision
+                    //     $importProvisionChargesByKey = collect($import_provision_charges)->keyBy('ibct_id')->toArray();
+                    //     $onlyCnfChildByKey = $onlyCnFChild->keyBy('imp_bill_type_id')->toArray();
+
+                    //     $miscellaneousCostName = "MISCELLANEOUS COST";
+                    //     $miscellaneousChartOfAccount = "535";
+                    //     $miscellaneousCreditAmount = round((float)$totalCnFBillWithoutExclude - (float)$onlyCnFChild->sum('amount'), 2);
+                    //     $onlyCnfChildByKey[63] = (object)[
+                    //         'imp_bill_type_id' => "63",
+                    //         'amount' => $miscellaneousCreditAmount,
+                    //         'coa_id' => $miscellaneousChartOfAccount,
+                    //         'name' => $miscellaneousCostName,
+                    //     ];
+                    //     // dump($importProvisionChargesByKey, $onlyCnfChildByKey);
+
+                    //     foreach ($onlyCnfChildByKey as $key => $cnfChild) {
+                    //         if (isset($importProvisionChargesByKey[$key])) { // has any amount of provision present
+                    //             // check provision value is greated, less or equal
+                    //             // Adjustment Jouirnal Start
+                    //             if ((float)$importProvisionChargesByKey[$key]->amount > (float)$cnfChild->amount) { // more provision than actual cost
+                    //                 $amount = round((float)$importProvisionChargesByKey[$key]->amount - (float)$cnfChild->amount, 2);
+                    //                 $creditAccountId = $importProvisionChargesByKey[$key]->coa_id;
+                    //                 $chargeName = $importProvisionChargesByKey[$key]->name;
+
+                    //                 // credit journal
+
+                    //                 // debit journal provision lc charge
+                    //                 $debitAccountId = $default_coa['pro_lc_cha_acc_id'];
+
+                    //                 $this->_processJournal([
+                    //                     'debit_acc_id' => $debitAccountId,
+                    //                     'credit_acc_id' => $creditAccountId,
+                    //                     'amount' => $amount,
+                    //                     'name' => $chargeName,
+                    //                     'exchange_rate' => $exchangeRate,
+                    //                     'exchange_rate_id' => $exchangeRateId,
+                    //                     'cost_center' => $cost_center,
+                    //                     'narration' => "REVERSE PROVISION OF " . $chargeName . " :: [BILL NO. ". $billReceive->invoice_no . "]",
+                    //                     'meta' => [
+                    //                         'bill_receive' => $billReceive,
+                    //                     ]
+                    //                 ]);
+                    //             } else if ((float)$importProvisionChargesByKey[$key]->amount < (float)$cnfChild->amount) { // less provision than actual cost
+                    //                 $amount = round((float)$cnfChild->amount - (float)$importProvisionChargesByKey[$key]->amount, 2);
+                    //                 $debitAccountId = $importProvisionChargesByKey[$key]->coa_id;
+                    //                 $chargeName = $importProvisionChargesByKey[$key]->name;
+
+                    //                 // debit journal port charge
+
+                    //                 // credit journal provision lc charge
+                    //                 $creditAccountId = $default_coa['pro_lc_cha_acc_id'];
+
+                    //                 $this->_processJournal([
+                    //                     'debit_acc_id' => $debitAccountId,
+                    //                     'credit_acc_id' => $creditAccountId,
+                    //                     'amount' => $amount,
+                    //                     'name' => $chargeName,
+                    //                     'exchange_rate' => $exchangeRate,
+                    //                     'exchange_rate_id' => $exchangeRateId,
+                    //                     'cost_center' => $cost_center,
+                    //                     'narration' => "ADJUSTMENT PROVISION OF " . $chargeName . " :: [BILL NO. ". $billReceive->invoice_no . "]",
+                    //                     'meta' => [
+                    //                         'bill_receive' => $billReceive,
+                    //                     ]
+                    //                 ]);
+                    //             }
+                    //             // Adjustment Journal End
+                    //         }
+
+                    //         // if (!isset($importProvisionChargesByKey[$key])) { // no provision as actual bill cost
+                    //         //     // debit journal of actual bill cost
+                    //         //     $amount = round((float)$cnfChild->amount, 2);
+                    //         //     // dd($provision_charges, $cnfChild->imp_bill_type_id);
+                    //         //     // get charges name
+                    //         //     // get chart of account
+                    //         //     if (isset($provision_charges[$cnfChild->imp_bill_type_id])) {
+                    //         //         // dd($importProvisionChargesByKey[$provision_charges[$cnfChild->imp_bill_type_id]]);
+                    //         //         $debitAccountId = $provision_charges[$cnfChild->imp_bill_type_id]->coa_id;
+                    //         //     }
+
+                    //         //     $chargeName = $provision_charges[$key]->type_name;
+
+                    //         //     // provision lc charge credit
+                    //         //     $creditAccountId = $default_coa['pro_lc_cha_acc_id'];
+
+                    //         //     $this->_processJournal([
+                    //         //         'debit_acc_id' => $debitAccountId,
+                    //         //         'credit_acc_id' => $creditAccountId,
+                    //         //         'amount' => $amount,
+                    //         //         'name' => $chargeName,
+                    //         //         'exchange_rate' => $exchangeRate,
+                    //         //         'exchange_rate_id' => $exchangeRateId,
+                    //         //         'cost_center' => $cost_center,
+                    //         //         'narration' => "PROVISION OF " . $chargeName . " :: [BILL NO. ". $billReceive->invoice_no . "]",
+                    //         //         'meta' => [
+                    //         //             'bill_receive' => $billReceive,
+                    //         //         ]
+                    //         //     ]);
+                    //         // }
+
+                    //         // credit journal of actual bill
+                    //     }
+
+                    //     foreach ($importProvisionChargesByKey as $key => $provisionCharge) {
+                    //         if (!isset($onlyCnfChildByKey[$key])) { // as provision charges placed but not exists on actual charge and the provision is debit,
+                    //             // resulting credit journal of provision charge
+                    //             $amount = round((float)$provisionCharge->amount, 2); // port charge
+                    //             $creditAccountId = $provisionCharge->coa_id;
+                    //             $chargeName = $provisionCharge->name;
+
+                    //             // provision lc charge debit
+                    //             $debitAccountId = $default_coa['pro_lc_cha_acc_id'];
+                    //             $this->_processJournal([
+                    //                 'debit_acc_id' => $debitAccountId,
+                    //                 'credit_acc_id' => $creditAccountId,
+                    //                 'amount' => $amount,
+                    //                 'name' => $chargeName,
+                    //                 'exchange_rate' => $exchangeRate,
+                    //                 'exchange_rate_id' => $exchangeRateId,
+                    //                 'cost_center' => $cost_center,
+                    //                 'narration' => "REVERSE PROVISION " . $chargeName . " :: [BILL NO. ". $billReceive->invoice_no . "]",
+                    //                 'meta' => [
+                    //                     'bill_receive' => $billReceive,
+                    //                 ]
+                    //             ]);
+                    //         }
+                    //     }
+
+                    //     // Expance Journal
+                    //     $this->_expanceJournal([
+                    //         'exchange_rate' => $exchangeRate,
+                    //         'exchange_rate_id' => $exchangeRateId,
+                    //         'cost_center' => $cost_center,
+                    //         'cnf_bills' => $onlyCnfChildByKey,
+                    //         'meta' => [
+                    //             'bill_receive' => $billReceive,
+                    //         ]
+                    //     ]);
+
+                    //     $data['status'] = true;
+                    //     $data['message'] = 'Journal Created!';
+
+                    //     // foreach ($import_provision_charges as $key => $value) {
+                    //     //     # code...
+                    //     // }
+                    // }
                 } else { //FOC
 
                 }
@@ -1872,10 +2027,10 @@ class BillTrackingService
 
     public function cnfSettlement(BillReceive $billReceive, array $cnfData)
     {
+        $data['status']  = false;
         if(in_array((int) $cnfData['payment_method'], [1, 4, 6])) {
             $cash_ledger = $this->getCashLedger($billReceive->unit_id);
             if(!$cash_ledger){
-                $data['status']  = false;
                 $data['type']  = 'error';
                 $data['message'] = 'Cash ledger not found to settle this bill in cash. Please contact with Finance Department for the support. Ext: 1107';
                 return $data;
@@ -1888,6 +2043,7 @@ class BillTrackingService
 
         if ((int)$cnfData['payment_method'] == 3) {
             $default_coa = accountDefaultSettings();
+            //dd($default_coa);
             $total_aj_amount = 0;
 
             if($billReceive->cost_center){
@@ -1946,7 +2102,7 @@ class BillTrackingService
                 'show_json_data' => 1,
                 'details' => $json_details,
                 'subject_id' => $billReceive->id,
-                'subject_type' => 'Bill Payable',
+                'subject_type' => 'Bill Settlement',
                 'unit_id' => $billReceive->unit_id
             ];
 
@@ -1954,7 +2110,7 @@ class BillTrackingService
             // DEBIT PART
             array_push($item_data, [
                 'cost_centre_id' => $cost_center,
-                'chart_of_account_id' => $debit,
+                'chart_of_account_id' => (int) $debit,
                 'debit' => $amount,
                 'credit' => 0,
                 'narration' => "SETTLEMENT OF BILL AMOUNT :: [BILL NO. ". $billReceive->invoice_no . "]",
@@ -1965,7 +2121,7 @@ class BillTrackingService
             // CREDIT PART
             array_push($item_data, [
                 'cost_centre_id' => $cost_center,
-                'chart_of_account_id' => $credit,
+                'chart_of_account_id' => (int) $credit,
                 'debit' => 0,
                 'credit' => $amount,
                 'narration' => "SETTLEMENT OF BILL AMOUNT :: [BILL NO. ". $billReceive->invoice_no . "]",
@@ -1973,7 +2129,7 @@ class BillTrackingService
                 'source' => $billReceive->id,
             ]);
 
-            // dump($item_data);
+            //dd($item_data);
 
             if($billReceive->iou_adjust == 2 && $billReceive->iou_id) {
                 $iou_list = IOUAdjustment::with('debit_coa','employee')
@@ -2018,46 +2174,45 @@ class BillTrackingService
                     return $data;
                 }
             } else {
-
                 $data['message'] = 'No IOU Data Found to Adjust!';
                 return $data;
             }
             // dd($total_aj_amount);
             $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement', $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);
             // dd(count($iouData) > 0 && $total_aj_amount > 0);
-            if(count($iouData) > 0 && $total_aj_amount > 0)
-                    {
-                        EmployeeLedger::create([
-                            'employee_id' => $billReceive->author_id ? $billReceive->author_id : $billReceive->created_by,
-                            'date' => date('Y-m-d'),
-                            'debit' => 0,
-                            'credit' => $total_aj_amount,
-                            'payment_type' => 'cash',
-                            'payment_details' => 'IOU Adjustment',
-                            'notes' => "IOU No. ".rtrim(implode(', ',$iouData),', ')." adjustment for ".$billReceive->bill->bill_type." bill settlement ::  [Invoice No. ".$billReceive->invoice_no."]",
-                            'bank_account_id' => 0,
-                            'exchange_rate_id' => $exchangeRateId,
-                            'subject_type' => 'App\Models\BillTracking\BillReceive',
-                            'subject_id'   => $billReceive->id,
-                            'entry_id' => $journal['entry']->id
-                        ]);
+            if($journal['success'] == true){
+                if(count($iouData) > 0 && $total_aj_amount > 0){
+                    EmployeeLedger::create([
+                        'employee_id' => $billReceive->author_id ? $billReceive->author_id : $billReceive->created_by,
+                        'date' => date('Y-m-d'),
+                        'debit' => 0,
+                        'credit' => $total_aj_amount,
+                        'payment_type' => 'cash',
+                        'payment_details' => 'IOU Adjustment',
+                        'notes' => "IOU No. ".rtrim(implode(', ',$iouData),', ')." adjustment for ".$billReceive->bill->bill_type." bill settlement ::  [Invoice No. ".$billReceive->invoice_no."]",
+                        'bank_account_id' => 0,
+                        'exchange_rate_id' => $exchangeRateId,
+                        'subject_type' => 'App\Models\BillTracking\BillReceive',
+                        'subject_id'   => $billReceive->id,
+                        'entry_id' => $journal['entry']->id
+                    ]);
+                }
+    
+                BillReceive::find($billReceive->id)->update(['coa_id'=>$credit]);
 
-                    }
-                    BillReceive::find($billReceive->id)->update(['coa_id'=>$credit]);
-                    if($journal['success'] == true)
-                    {
-                        $data['status'] = true;
-                        $data['entry'] = $journal['entry'];
-                        $data['random_code'] = $journal['random_code'];
-                    }else{
-                        $data['message'] = 'Failed!';
-                    }
+                $data['status'] = true;
+                $data['entry'] = $journal['entry'];
+                $data['random_code'] = $journal['random_code'];
+            }else{
+                $data['message'] = $journal['message'];
+            }
 
+            return $data;
         }
 
-        $this->_chargeAmountSettlement($billReceive, $cnfData);
+        //$this->_chargeAmountSettlement($billReceive, $cnfData);
 
-        return ['status' => true, 'type' => 'success', 'message' => 'C&F Settlement Successful!'];
+        return ['status' => $data['status'], 'type' => 'success', 'message' => 'C&F Settlement Successful!'];
     }
 
     private function _billAmountSettlement(BillReceive $billReceive, array $cnfData, $credit)
@@ -2556,6 +2711,25 @@ class BillTrackingService
             if(in_array($request->payment_method, [2,4,5,6])){
                 $cqn = ', CQ No :: '.$request->cheque_number;
             }
+
+            // $supplier_types = [
+            //     0 => 'App\User',
+            //     1 => 'App\Models\Merch\Supplier',
+            //     2 => 'App\Models\PmsModels\Suppliers',
+            //     3 => 'App\Models\Transport\TrSupplier',
+            //     4 => 'App\Models\Commercial\Setup\ShippingCompany',
+            //     5 => 'App\Models\Commercial\Setup\ExportForwarder',
+            //     6 => 'App\Models\Commercial\Setup\InsuranceCompanyName',
+            //     7 => 'App\Models\Transport\TrVehicle',
+            //     8 => 'App\Models\Commercial\Setup\CnfAgent',
+            //     9 => 'App\Models\Commercial\MrBuyer',
+            //     10 => 'App\Models\Merch\SubContractSupplier',
+            //     11 => 'App\Models\PmsModels\FCLCustomer',
+            //     12 => 'App\Models\PmsModels\Utilities',
+            //     13 => 'App\Models\PmsModels\OfficeFactoryRentSupplier',
+            //     15 => 'App\Models\PmsModels\LicenseRenewalSupplier'
+            // ];
+
             //dd($request->bills);
             // $supplier_types = [
             //     1 => 'App\Models\Merch\Supplier',
@@ -2824,6 +2998,11 @@ class BillTrackingService
                     if($vat_tax_journal['success'] == true){
                         $journal_vat_tax_entries[] = $vat_tax_journal['entry'];
                         $entry_ids[] = $vat_tax_journal['entry']->id;
+
+                        $journal_ids[] = [
+                            'entry_id' => $vat_tax_journal['entry']->id,
+                            'code' => $vat_tax_journal['entry']->code
+                        ];
 
                         $supplier_explode = explode('_',$request->supplier_id);
                         $supplier_ledger = (object)[

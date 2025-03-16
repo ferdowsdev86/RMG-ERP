@@ -45,24 +45,73 @@
                                                     <th class="text-center table-title"
                                                         v-for="(column, index) in options.columns"
                                                         v-if="column.isVisible" :key="index">
-                                                        {{ column.title }}
-
-                                                        <template v-if="column.orderable">
-                                                            <span class="pull-right cursor-pointer"
-                                                                v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
-                                                                @click.prevent="orderable(column)">
-                                                                &#8595;
-                                                            </span>
-                                                            <span class="pull-right cursor-pointer"
-                                                                v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
-                                                                @click.prevent="orderable(column)">
-                                                                &#8593;
-                                                            </span>
-                                                            <span class="pull-right cursor-pointer" v-else
-                                                                @click.prevent="orderable(column)">
-                                                                &#8593; &#8595;
-                                                            </span>
+                                                        <template v-if="index == 1">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.ls_code" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;width:80px;" />
                                                         </template>
+                                                        <template v-else-if="index == 2">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.hr_unit_short_name" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;width:80px;" />
+                                                        </template>
+                                                        <template v-else-if="index == 3">
+                                                            <v-select v-model="options.filter.mr_buyer_b_id"
+                                                                :options="Object.values(attributes.buyers)"
+                                                                label="b_shortname"
+                                                                :reduce="(b) => b.b_id" id="b_shortname"
+                                                                placeholder="Buyer"
+                                                                style="font-weight: normal;color: #758489;width: 100px;height: 39px;padding: 0;">
+                                                            </v-select>
+
+                                                        </template>
+                                                        <template v-else-if="index == 4">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.stl_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                        </template>
+                                                        <template v-else-if="index == 5">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.order_code" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;width:100px;" />
+                                                        </template>
+                                                        <template v-else-if="index == 6">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.order_qty" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;width:85px;" />
+                                                        </template>
+                                                        <template v-else-if="index == 7">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.clr_name" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;width:200px;" />
+                                                        </template>
+                                                        <template v-else-if="index == 8">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.clr_qty" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;width:85px;" />
+                                                        </template>
+                                                        <template v-else-if="index == 9">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.marker_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;width:85px;" />
+                                                        </template>
+                                                        <template v-else-if="index == 10">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.cut_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;width:85px;" />
+                                                        </template>
+
+                                                        <template v-else-if="index == 14">
+                                                            <v-select v-model="options.filter.status"
+                                                                :options="laysheet_status"
+                                                                label="key"
+                                                                :reduce="(ct) => ct.value" id="laysheet_status"
+                                                                placeholder="Status"
+                                                                style="font-weight: normal;color: #758489;width: 150px;height: 39px;padding: 0;">
+                                                            </v-select>
+                                                        </template>
+                                                        <template v-else>
+                                                            {{ column.title }}
+                                                                <template v-if="column.orderable">
+                                                                    <span class="pull-right cursor-pointer"
+                                                                        v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
+                                                                        @click.prevent="orderable(column)">
+                                                                        &#8595;
+                                                                    </span>
+                                                                    <span class="pull-right cursor-pointer"
+                                                                        v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
+                                                                        @click.prevent="orderable(column)">
+                                                                        &#8593;
+                                                                    </span>
+                                                                    <span class="pull-right cursor-pointer" v-else
+                                                                        @click.prevent="orderable(column)">
+                                                                        &#8593; &#8595;
+                                                                    </span>
+                                                                </template>
+                                                        </template>
+
                                                     </th>
                                                 </tr>
                                             </thead>
@@ -71,9 +120,11 @@
                                                 <tr v-else v-for="(row, row_index) in options.responseData"
                                                     :key="row_index"
                                                     :style="parseInt(row.lc_type_id) == 4 ? 'background:#ffe3b0;' : ''">
-                                                    <td :style="`text-align:${column.textAlign}`"
+                                                    <td :style="column_index === 7
+    ? `text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;`
+    : `text-align: ${column.textAlign};`" :title="column_index === 7 ? (JSON.parse(row.clr_data).length > 0 ? JSON.parse(row.clr_data).map(item => item.clr_name+' | '+item.clr_addt_name).join(', ') : '') : ''"
                                                         v-for="(column, column_index) in options.columns"
-                                                        :key="column_index">
+                                                        :key="column_index" >
                                                         <template v-if="column.type === 'sl'">
                                                             {{ (parseInt(row_index) + parseInt(1)) }}
                                                         </template>
@@ -96,6 +147,14 @@
                                                             </template>
                                                             <template v-else-if="column.key == 'id'">
                                                                 LS-{{ row.id }}
+                                                            </template>
+                                                            <template v-else-if="column.key == 'laysheet_date'">
+                                                                <template v-if="parseInt(row.status) === 1 && attributes.can_approve === true && date_change === true && lay_index === options.responseData.indexOf(row)">
+                                                                    <input type="date" :max="currentDate" v-model="row.laysheet_date" :id="`laysheet_date_${row.id}`" class="form-control">
+                                                                    <button type="button" class="btn btn-sm btn-outline-primary mr-2 mt-2" @click="changeLaysheetDate(row)"><i class="fa fa-check-circle"></i></button>
+                                                                    <button type="button" class="btn btn-sm btn-outline-danger mt-2" @click="date_change = !date_change;lay_index = null;"><i class="fa fa-times-circle"></i></button>
+                                                                </template>
+                                                                <template v-else>{{ row.laysheet_date }}</template>
                                                             </template>
                                                             <template v-else-if="column.key == 'status'">
                                                                 <template
@@ -165,27 +224,6 @@
                                                                             class="ace-icon fa fa-eye bigger-120 text-warning"></i>
                                                                         <span class="text-black">View</span>
                                                                     </a>
-                                                                    <!-- <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="StatementEntry(row)"><i class="ace-icon fa fa-calendar-plus-o bigger-120 text-success"></i> <span class="text-black">Bundle Entry</span>
-                                                                    </a>
-                                                                    <a type="button"
-                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="bundleGenerate(row)"><i
-                                                                            class="ace-icon fa fa-file-archive-o bigger-120 text-success"></i>
-                                                                        <span class="text-black">Bundle Generate</span>
-                                                                    </a> -->
-                                                                    <a type="button"
-                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="panelReplacementSheet(row)"><i
-                                                                            class="ace-icon fa fa-columns bigger-120 text-success"></i>
-                                                                        <span class="text-black">Panel Replacement Sheet</span>
-                                                                    </a>
-                                                                    <a type="button"
-                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="partReplacement(row)"><i
-                                                                            class="ace-icon fa fa-th bigger-120 text-info"></i>
-                                                                        <span class="text-black">Part Replacement</span>
-                                                                    </a>
                                                                     <a v-if="!([1,2]).includes(parseInt(row.status))"
                                                                         type="button"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
@@ -193,6 +231,41 @@
                                                                             class="ace-icon fa fa-paper-plane-o bigger-120 text-success"></i>
                                                                         <span class="text-black">Send To Approve</span>
                                                                     </a>
+                                                                    <a type="button" v-if="parseInt(row.status) === 1 && attributes.can_approve === true" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="StatementEntry(row)"><i class="ace-icon fa fa-calendar-plus-o bigger-120 text-danger"></i> <span class="text-black">Bundle Entry</span>
+                                                                    </a>
+                                                                    <a type="button" v-if="parseInt(row.status) === 1 && attributes.can_approve === true"
+                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="bundleGenerate(row)"><i
+                                                                            class="ace-icon fa fa-file-archive-o bigger-120 text-chery"></i>
+                                                                        <span class="text-black">Bundle Generate</span>
+                                                                    </a>
+                                                                    <a type="button" v-if="parseInt(row.status) === 1 && attributes.can_approve === true"
+                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="date_change = !date_change;lay_index = options.responseData.indexOf(row)"><i
+                                                                            class="ace-icon fa fa-calendar bigger-120 text-primary"></i>
+                                                                        <span class="text-black">Change Date</span>
+                                                                    </a>
+                                                                    <a type="button"
+                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="panelReplacementSheet(row)"><i
+                                                                            class="ace-icon fa fa-columns bigger-120 text-chocolate"></i>
+                                                                        <span class="text-black">Panel Replacement Sheet</span>
+                                                                    </a>
+
+                                                                    <a type="button"
+                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="partReplacement(row)"><i
+                                                                            class="ace-icon fa fa-th bigger-120 text-info"></i>
+                                                                        <span class="text-black">Part Replacement</span>
+                                                                    </a>
+                                                                    <a type="button" v-if="parseInt(row.status) === 2 && attributes.can_approve === true"
+                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="poSizeBreakdown(row)"><i
+                                                                            class="ace-icon fa fa-scissors bigger-120 text-black"></i>
+                                                                        <span class="text-black">PO Size Cutting Breakdown</span>
+                                                                    </a>
+
                                                                 </div>
                                                             </div>
                                                             <!-- </center> -->
@@ -479,7 +552,19 @@
                                                     <input type="radio" id="shade_type_2" class="ml-3"
                                                     v-model="fields.shade_type" autocomplete="off" value="2" /> Cot
                                                 </div>
-                                                <label for="parimeter">Type</label>
+                                                <label for="parimeter">Lay Type</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2 col-lg-1 pr-0 pt-0">
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <v-select v-model="fields.marker_type"
+                                                                :options="Object.values(marker_types)"
+                                                                label="key"
+                                                                :reduce="(b) => b.value" id="marker_type"
+                                                                placeholder="Marker Type"
+                                                                style="font-weight: normal;color: #758489;">
+                                                            </v-select>
+                                                <label for="parimeter">Marker Type</label>
                                             </div>
                                         </div>
 
@@ -611,6 +696,7 @@
                                                         <th>SL</th>
                                                         <th>Roll No</th>
                                                         <th>Shade</th>
+                                                        <th>Shrinkage</th>
                                                         <th>Yard Qty</th>
                                                         <th style="width: 175px;">No. Of Lay</th>
                                                         <th>Total Lay</th>
@@ -635,6 +721,7 @@
                                                             <td class="text-center">{{ i+1 }}</td>
                                                             <td class="text-center">{{ roll.roll_no }}</td>
                                                             <td class="text-center">{{ roll.shade }}</td>
+                                                            <td class="text-center">{{ roll.shrinkage_group }}</td>
                                                             <td class="text-center">{{ roll.qty }}</td>
                                                             <td class="text-center">
                                                                 <div class="d-flex">
@@ -796,8 +883,9 @@
         <ViewModal v-if="viewModal" :item="view_data" @hideModal="viewModal = false"  />
         <PanelReplacementModal v-if="panelModal" :item="view_data" @hideModal="panelModal = false"  />
         <PartReplacementModal v-if="partModal" :item="view_data" @hideModal="partModal = false"  />
-        <CutStatementEntryModal  v-if="statementModal" :item="view_data" @hideModal="statementModal = false" />
-        <BundleGenerateModal v-if="bundleGenerateModal" :item="view_data"  @hideModal="bundleGenerateModal = false" />
+        <BundleEntryModal  v-if="statementModal" :item="statementData" @hideModal="statementModal = false" />
+        <BundleGenerateModal v-if="bundleGenerateModal" :item="statementData"  @hideModal="bundleGenerateModal = false" />
+        <PoSizeBreakdownReconciliation v-if="poSizeBreakdownModal" :item="view_data" @hideModal="poSizeBreakdownModal = false" />
     </div>
 </template>
 
@@ -807,12 +895,12 @@ import ViewModal from './ViewModal.vue';
 import PanelReplacementModal from './PanelReplacementModal.vue';
 import PartReplacementModal from './PartReplacementModal.vue';
 import BundleGenerateModal from './BundleGenerateModal.vue';
-import CutStatementEntryModal from './BundleEntryModal.vue';
+import BundleEntryModal from './BundleEntryModal.vue';
+import PoSizeBreakdownReconciliation from './PoSizeBreakdownReconciliation.vue';
 export default {
-
     name:'Laysheet',
     props: ['attributes'],
-    components: {ViewModal,PanelReplacementModal,PartReplacementModal,CutStatementEntryModal,BundleGenerateModal},
+    components: {ViewModal,PanelReplacementModal,PartReplacementModal,BundleEntryModal,BundleGenerateModal,PoSizeBreakdownReconciliation},
     data() {
         return {
             base_url:window.location.origin,
@@ -825,6 +913,9 @@ export default {
             viewModal: false,
             bundleGenerateModal: false,
             statementModal: false,
+            statementData: {},
+            poSizeBreakdownModal: false,
+            currentDate:null,
             modalType:'Add',
             modalTitle:'',
             order_consumption:'',
@@ -835,6 +926,8 @@ export default {
             order_list:[],
             markers:[],
             laysheet_id:null,
+            date_change:false,
+            lay_index:null,
             editIndex:'',
             top: "0px",
             left: "0px",
@@ -852,7 +945,7 @@ export default {
                         title: "SL",
                         type: "sl",
                         isVisible: true,
-                        orderable: true,
+                        orderable: false,
                         textAlign:'center'
                     },
                     {
@@ -885,7 +978,7 @@ export default {
                         key: "stl_no",
                         isVisible: true,
                         orderable: true,
-                        textAlign:'center'
+                        textAlign:'left'
                     },
 
                     {
@@ -910,7 +1003,7 @@ export default {
                         key: "clr_name",
                         isVisible: true,
                         orderable: true,
-                        textAlign:'center'
+                        textAlign:'left'
                     },
                     {
                         title: "Color Qty",
@@ -941,7 +1034,7 @@ export default {
                         type: "text",
                         key: "total_fabric_cutting_qty",
                         isVisible: true,
-                        orderable: true,
+                        orderable: false,
                         textAlign:'center'
                     },
                     {
@@ -949,7 +1042,7 @@ export default {
                         type: "text",
                         key: "total_lay",
                         isVisible: true,
-                        orderable: true,
+                        orderable: false,
                         textAlign:'center'
                     },
                     {
@@ -957,7 +1050,7 @@ export default {
                         type: "text",
                         key: "laysheet_date",
                         isVisible: true,
-                        orderable: true,
+                        orderable: false,
                         textAlign:'center'
                     },
                     {
@@ -965,7 +1058,7 @@ export default {
                         type: "text",
                         key: "status",
                         isVisible: true,
-                        orderable: true,
+                        orderable: false,
                         textAlign:'center'
                     },
                     {
@@ -973,7 +1066,7 @@ export default {
                         type: "text",
                         key: "creator",
                         isVisible: true,
-                        orderable: true,
+                        orderable: false,
                         textAlign:'center'
                     },
 
@@ -1001,7 +1094,19 @@ export default {
                     pdf: "",
                     print: "",
                 },
-                filter: {},
+                filter: {
+                    ls_code:null,
+                    hr_unit_short_name:null,
+                    mr_buyer_b_id:null,
+                    stl_no:null,
+                    order_code:null,
+                    order_qty:null,
+                    clr_name:null,
+                    clr_qty:null,
+                    marker_no:null,
+                    cut_no:null,
+                    status:null
+                },
             },
             rolls:"",
             roll_loader:false,
@@ -1019,7 +1124,10 @@ export default {
                 roll_no:null,
                 shade:null,
                 shrinkage_group:null
-            }
+            },
+            poSizeData:[],
+            laysheet_status:[{key:'Sent For Approval',value:1},{key:'Approved',value:2},{key:'Reject',value:3},{key:'Pending',value:4}],
+            marker_types:[{key:'Regular',value:1},{key:'Salvage',value:2},{key:'Block',value:3}]
         };
     },
     created(){
@@ -1047,11 +1155,13 @@ export default {
                 return rollData;
             }
             return [];
-        }
+        },
+
     },
     mounted() {
 
         this.getListData();
+        this.currentDate = moment().format('YYYY-MM-DD');
 
     },
 
@@ -1069,10 +1179,62 @@ export default {
                 this.getListData();
             }, 1000);
         },
+        "options.filter.ls_code": function () {
+                this.getListData();
+            },
+        "options.filter.hr_unit_short_name": function () {
+                this.getListData();
+            },
+        "options.filter.mr_buyer_b_id": function () {
+                this.getListData();
+            },
+        "options.filter.stl_no": function () {
+                this.getListData();
+            },
+        "options.filter.order_code": function () {
+                this.getListData();
+            },
+        "options.filter.order_qty": function () {
+                this.getListData();
+            },
+        "options.filter.clr_name": function () {
+                this.getListData();
+            },
+        "options.filter.clr_qty": function () {
+                this.getListData();
+            },
+        "options.filter.marker_no": function () {
+                this.getListData();
+            },
+        "options.filter.cut_no": function () {
+                this.getListData();
+            },
+        "options.filter.status": function () {
+                this.getListData();
+            },
     },
 
     methods: {
-
+        changeLaysheetDate(row)
+        {
+            if(confirm(`Are you sure to change laysheet date Order ${JSON.parse(row.order_data).length > 0 ? JSON.parse(row.order_data).map(item => item.order_code).join(', ') : ''} Color ${JSON.parse(row.clr_data).length > 0 ? JSON.parse(row.clr_data).map(item => item.clr_name+' | '+item.clr_addt_name).join(', ') : ''} Color Qty: ${row.clr_qty} Cut No. ${row.cut_no}`))
+            {
+                axios.post(`/production/laysheet-date-change`,{id:row.id,laysheet_date:row.laysheet_date})
+                    .then((res) => {
+                        $.notify(res.data.message,res.data.status);
+                        if(res.data.status === 'success')
+                        {
+                            this.date_change = false;
+                            this.lay_index = null;
+                        }
+                    });
+            }
+        },
+        poSizeBreakdown(row)
+        {
+            this.view_data = row;
+            this.poSizeBreakdownModal = true;
+        },
         //Start::DataTable
         async getListData(url) {
             this.options.loader = true;
@@ -1260,6 +1422,7 @@ export default {
                 marker_total_plies:'',
                 shade_type:1,
                 remarks:null,
+                marker_type:null,
                 rolls:[]
             };
             this.fields.start_time = moment().tz("Asia/Dhaka").format("hh:mm:ss A");
@@ -1578,6 +1741,11 @@ export default {
                 flag = true;
                 $.notify("Please enter marker length",'error');
             }
+            if(!this.fields.marker_type)
+            {
+                flag = true;
+                $.notify("Please select marker type",'error');
+            }
             // if(!this.fields.pattern_group)
             // {
             //     flag = true;
@@ -1730,6 +1898,7 @@ export default {
                 total_fabric_cutting_qty:row.total_fabric_cutting_qty,
                 st_total_plies:row.st_total_plies,
                 shade_type:row.shade_type,
+                marker_type:row.marker_type ? parseInt(row.marker_type) : null,
                 rolls:[]
             };
 
@@ -1830,6 +1999,11 @@ export default {
                 flag = true;
                 $.notify("Please enter pattern group",'error');
             }
+            if(!this.fields.marker_type)
+            {
+                flag = true;
+                $.notify("Please select marker type",'error');
+            }
             // if(this.fields.sg_group.length === 0)
             // {
             //     flag = true;
@@ -1905,14 +2079,14 @@ export default {
 
         StatementEntry(data)
         {
-            this.viewData = data;
-            delete this.viewData.actions;
+            this.statementData = data;
+            delete this.statementData.actions;
             this.statementModal = true;
         },
         bundleGenerate(data)
         {
-            this.viewData = data;
-            delete this.viewData.actions;
+            this.statementData = data;
+            delete this.statementData.actions;
             this.bundleGenerateModal = true;
         },
 
@@ -2404,4 +2578,11 @@ tr.sticky-1 td,tr.sticky-2 td,tr.sticky-3 td,tr.sticky-4 td,tr.sticky-1 th,tr.st
     background: #dee2e6;
     border-radius: 50%;
 }
+
+.text-chery{
+    color: #c7368d;
+  }
+.text-chocolate{
+    color: #8D6E63;
+  }
 </style>

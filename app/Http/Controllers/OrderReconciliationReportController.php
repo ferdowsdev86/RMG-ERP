@@ -21,7 +21,7 @@ class OrderReconciliationReportController extends Controller
             array_unshift($units, (object) ["hr_unit_id" => -1, "hr_unit_name" => "All", "hr_unit_short_name" => "All"]);
             $default_unit_id = -1;
         }else{
-            $units = DB::table('hr_unit')->whereIn('hr_unit_id',auth()->user()->unit_permissions())->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get()->toArray();
+            $units = collect(DB::table('hr_unit')->whereIn('hr_unit_id',auth()->user()->unit_permissions())->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get())->whereIn('hr_unit_id',[1,2,3])->toArray();
             $default_unit_id = count($units) > 0 ? collect($units)->first()->hr_unit_id : null;
         }
 
@@ -163,7 +163,7 @@ class OrderReconciliationReportController extends Controller
             $q->clr_qty_with_pct = $q->total_plan_cut_qty > 0 && $q->clr_qty > 0 ?   number_format(($q->total_plan_cut_qty/$q->clr_qty)*100,2,'.','') : 0;
 
             $q->consumption = $order_color_issue[$q->order_color]->consumption ?? 0;
-            $q->required_qty = round($q->consumption * $q->total_plan_cut_qty);
+            $q->required_qty = round($q->consumption * $q->clr_qty);
             $q->issue_qty = $order_color_issue[$q->order_color]->issue_qty ?? 0;
             $q->total_cutting_qty = $rolls->sum('total_fabric_cutting_qty');
             $q->total_panel = $q->total_cutting_qty * 4;
@@ -173,7 +173,7 @@ class OrderReconciliationReportController extends Controller
             $q->fabric_used_qty = $rolls->sum('total_fabric_used_qty');
             $q->replaced_qty = $rolls->sum('replaced_qty');
             // $q->end_bit = $rolls->sum('usable_end_bit') + $rolls->sum('extra_usable_end_bit');
-            $q->cut_qty_with_pct = $q->total_plan_cut_qty > 0 && $q->total_cutting_qty > 0 ?   number_format(($q->total_cutting_qty/$q->total_plan_cut_qty)*100,2,'.','') : 0;
+            $q->cut_qty_with_pct = $q->total_plan_cut_qty > 0 && $q->total_cutting_qty > 0 ?   number_format(($q->total_cutting_qty/$q->clr_qty)*100,2,'.','') : 0;
             $q->unused_end_bits = ($enbBitrolls->where('remaining_qty','<',$q->consumption)->sum('remaining_qty') ?? 0) + ($enbBitExtrarolls->where('remaining_qty','<',$q->consumption)->sum('remaining_qty') ?? 0);
             $q->end_bit = ($enbBitrolls->where('remaining_qty','>=',$q->consumption)->sum('remaining_qty') ?? 0) + ($enbBitExtrarolls->where('remaining_qty','>=',$q->consumption)->sum('remaining_qty') ?? 0);
             $q->total_fabric_used_qty = $q->fabric_used_qty + $q->replaced_qty + $q->unused_end_bits;

@@ -7,6 +7,8 @@ use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\Commercial\Bank\CmFile;
 use App\Models\Commercial\ExportMaster;
 use App\Models\Commercial\Export\StuffingLocation;
+use App\Models\Commercial\ExportChildPOInfo;
+use App\Models\Commercial\FreightAuthorization;
 use App\Models\Commercial\Setup\ExportForwarder;
 use App\Services\Finance\FinanceService;
 use DB;
@@ -62,7 +64,7 @@ class ShippingController extends Controller
         'feeder_voyage_no','e.mother_vessel','e.mother_voyage_no','e.bl_no','e.bl_date','e.feeder_mode',
         'bl_release_date','e.doc_sub_buyer_date','e.eta_feeder','e.payment_inv_sd_date','e.bl_surrender_date',
         'f.file_no','byr.b_shortname as b_name','c.cnt_name','e.mbl_no','e.mbl_date',
-        'ssm.shipping_mode_name as shipping_mode','sc.ship_company_name as shipping_company','e.ex_fty_dt_status')
+        'ssm.shipping_mode_name as shipping_mode','sc.ship_company_name as shipping_company','e.ex_fty_dt_status','e.ship_mode_id')
         ->when($request->filled('file_no'), function ($q) use ($request) {
             $q->where('f.file_no', $request->file_no);
         })
@@ -110,6 +112,8 @@ class ShippingController extends Controller
                 ->orWhere('e.feeder_vessel', 'like', "%{$request->search}%")
                 ->orWhere('e.feeder_voyage_no', 'like', "%{$request->search}%")
                 ->orWhere('e.mother_vessel', 'like', "%{$request->search}%")
+                ->orWhere('ssm.shipping_mode_name', 'like', "%{$request->search}%")
+                ->orWhere('e.feeder_mode', 'like', "%{$request->search}%")
                 ->orWhere('e.mother_voyage_no', 'like', "%{$request->search}%");
             });
         })
@@ -150,6 +154,21 @@ class ShippingController extends Controller
             $data['container'] = DB::table('mbmcomm.export_child_container')->where('export_master_id', $id)->select('container_no as container_number', 'size as container_size', 'container_sl', 'qty as container_qty')->get();
             $data['stuffing_location'] = StuffingLocation::get();
             $data['export_forwarder']= ExportForwarder::select('id','name')->get();
+            $po_list = DB::table('mbmcomm.export_child_po_info as a')
+            ->join('mr_order_entry as o', 'a.mr_order_entry_order_id', '=', 'o.order_id')
+            ->join('mr_style as s', 'o.mr_style_stl_id', '=', 's.stl_id')
+            ->join('mr_purchase_order as po', 'a.mr_purchase_order_id', '=', 'po.po_id')
+            ->join('mr_material_color as cl', 'po.clr_id', '=', 'cl.clr_id')
+            ->join('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
+            ->selectRaw("a.id, o.order_code, s.stl_no, po.po_no, c.cnt_name, CONCAT_WS(' | ',cl.clr_name,cl.clr_addt_name) as clr_name,a.inv_qty,a.net_weight,a.net_net_weight,a.gross_weight,a.cbm")
+            ->where('a.export_master_id', $id)
+            ->get();
+            $data['weight_record_status'] = 0;
+            $data['po_list'] = $po_list;
+            if($po_list->sum('net_weight') > 0){
+                $data['weight_record_status'] = 1;
+                $data['po_list'] = [];
+            }
             return $data;
         } catch (\Exception $e) {
             $data['message'][] = $e->getMessage();
@@ -310,7 +329,7 @@ class ShippingController extends Controller
 
                 $export_master->save();
             }
-            
+
             DB::table('mbmcomm.export_child_container')->where('export_master_id', $id)->delete();
             $export_child_container = [];
             foreach ($request->container as $container) {
@@ -407,6 +426,19 @@ class ShippingController extends Controller
                     $data['message'] = $journal['message'];
                     return $data;
                 }
+            }
+
+            if($request->weight_record_status != 1 && count($request->po_list) > 0)
+            {
+                foreach ($request->po_list as $exp_po) {
+                    ExportChildPOInfo::findOrFail($exp_po['id'])->update([
+                        'net_weight' => $exp_po['net_weight'],
+                        'net_net_weight' => $exp_po['net_net_weight'],
+                        'gross_weight' => $exp_po['gross_weight'],
+                        'cbm' => $exp_po['cbm'],
+                    ]);
+                }
+
             }
 
             DB::commit();
@@ -653,5 +685,84 @@ class ShippingController extends Controller
         //     $accountInfo['des'] = 'TRE to RE';
         //     $this->createChallanJournal($data, $accountInfo);
         // }
+    }
+
+    public function air_freight_authorization_data($id)
+    {
+        $data = [];
+        $autorization = FreightAuthorization::with('merchandiser')->where('export_master_id', $id)->first();
+        if(!$autorization)
+        {
+            $export = DB::table('mbmcomm.export_master as e')
+                ->join('mr_buyer as b','e.buyer_id','b.b_id')
+                ->selectRaw("e.id,e.invoice_no, b.b_name, e.feeder_dollar_amount, e.item, e.total_invoice_value, e.total_invoice_qty, e.ex_factory_date")
+                ->where('e.id', $id)
+                ->first();
+            $export_po = DB::table('mbmcomm.export_child_po_info as a')
+            ->join('mr_order_entry as o', 'a.mr_order_entry_order_id', '=', 'o.order_id')
+            ->join('mr_style as s', 'o.mr_style_stl_id', '=', 's.stl_id')
+            ->join('mr_purchase_order as p', 'a.mr_purchase_order_id', '=', 'p.po_id')
+            ->where('a.export_master_id', $id)
+            ->selectRaw("p.po_id,p.po_no,s.stl_no,o.order_code,a.gross_weight,p.po_ex_fty")
+            ->orderBy('p.po_ex_fty','asc')
+            ->get();
+            $export->stl_no = implode(', ',$export_po->pluck('stl_no')->unique()->filter()->toArray());
+            $export->order_code = implode(', ',$export_po->pluck('order_code')->unique()->filter()->toArray());
+            $export->po_no = implode(', ',$export_po->pluck('po_no')->unique()->filter()->toArray());
+            $export->shipment_date = $export_po->first()->po_ex_fty;
+            $export->gross_weight = number_format($export_po->sum('gross_weight'),2,'.','');
+            $export->per_kg_freight_charge = $export->gross_weight > 0 ? number_format(($export->feeder_dollar_amount??0)/$export->gross_weight,2,'.','') : 0;
+            $export->merchant_user_id = null;
+            $export->send_date = date('Y-m-d');
+            $export->order_confirmation_date = null;
+            $export->fabric_booking_date = null;
+            $export->fabric_delivery_date = null;
+            $export->file_handover_date = null;
+            $export->status = 0;//not send
+        }else{
+            $export = json_decode($autorization->freight_data);
+            $export->status = 1;//send
+            $export->merchandiser = optional($autorization->merchandiser)->name;//send
+            $export->send_date = $autorization->send_date;//send
+        }
+        return response()->json($export);
+    }
+
+    public function merchant_user_list(Request $request)
+    {
+        $users = DB::table('hr_as_basic_info as h')
+        ->join('users as u','h.associate_id','u.associate_id')
+        ->selectRaw("u.id,CONCAT_WS(' | ',h.as_name,h.associate_id) as name")
+        ->where('h.as_name','like',"%$request->search_text%")
+        ->where([['h.as_status',1],['h.as_department_id',53]])
+        ->get();
+        return response()->json($users);
+    }
+
+    public function store_air_freight_authorization(Request $request)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $result = FreightAuthorization::create([
+                'export_master_id' => $request->id,
+                'merchant_user_id' => $request->merchant_user_id,
+                'send_date' => $request->send_date,
+                'freight_data' => json_encode($request->all()),
+                'created_by' => auth()->user()->id,
+            ]);
+            if($result)
+            {
+                $data['status'] = 'success';
+                $data['message'] = 'Authorization form send to merchandiser successfully';
+            }else{
+                $data['message'] = 'Failed to send authorization form';
+            }
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
     }
 }

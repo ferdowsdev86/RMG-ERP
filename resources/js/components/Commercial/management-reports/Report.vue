@@ -1931,21 +1931,21 @@
                                                     <tr>
                                                         <td class="text-left" >
                                                             Received
-                                                            <br>
+                                                            <!-- <br>
                                                             <span class="font-size: 11px;">
                                                                 (Base of current month receivable invoice)
-                                                            </span>
+                                                            </span> -->
                                                         </td>
-                                                        <td class="text-right">${{ parseFloat(resultData.summary.received_stage_value + resultData.summary.current_rim_value).toLocaleString('en-US') }}</td>
+                                                        <td class="text-right">${{ parseFloat(resultData.summary.received_stage_value + resultData.summary.current_rim_value + resultData.summary.advance_rim_value).toLocaleString('en-US') }}</td>
                                                     </tr>
                                                     <tr>
                                                         <td class="text-left" > Due Received (overdue)</td>
                                                         <td class="text-right">${{ parseFloat(resultData.summary.due_rim_value).toLocaleString('en-US') }}</td>
                                                     </tr>
-                                                    <tr>
+                                                    <!-- <tr>
                                                         <td class="text-left" >Advance Received</td>
                                                         <td class="text-right">${{ parseFloat(resultData.summary.advance_rim_value).toLocaleString('en-US') }}</td>
-                                                    </tr>
+                                                    </tr> -->
 
                                                     <tr>
                                                         <td class="text-left" ><b>Grant Total</b></td>

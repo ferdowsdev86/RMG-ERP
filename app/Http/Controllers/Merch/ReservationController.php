@@ -27,19 +27,36 @@ class ReservationController extends Controller
      */
     public function index()
     {
-        $unitList = unit_by_id();
-        $unitList = collect($unitList)->pluck('hr_unit_name', 'hr_unit_id');
-        $buyerList = buyer_by_id();
-        $buyerList = collect($buyerList)->pluck('b_name', 'b_id');
-        $prdtypList = product_type_by_id();
-        $prdtypLists = collect($prdtypList)->pluck('prd_type_name', 'prd_type_id');
-        return view('merch.reservation.index_new', [
-            'title' => 'Reservation',
-            'unitList' => $unitList,
-            'buyerList' => $buyerList,
-            'prdtypList' => $prdtypLists,
-            'date' => date("Y-m"),
-        ]);
+        // $unitList = unit_by_id();
+        // $unitList = collect($unitList)->pluck('hr_unit_name', 'hr_unit_id');
+        // $buyerList = buyer_by_id();
+        // $buyerList = collect($buyerList)->pluck('b_name', 'b_id');
+        // $prdtypList = product_type_by_id();
+        // $prdtypLists = collect($prdtypList)->pluck('prd_type_name', 'prd_type_id');
+        // return view('merch.reservation.index_new');
+        return view('merch.index');
+    }
+
+    public function attributes()
+    {
+        $result['type'] = 'error';
+        try {
+            $unitList = collect(unit_by_id())->pluck('hr_unit_name', 'hr_unit_id');
+            $buyerList = collect(buyer_by_id())->pluck('b_name', 'b_id');
+            $prdtypLists = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
+            $data = ['current_month' => date('Y-m'),
+                'title' => 'Reservation',
+                'unitList' => $unitList,
+                'buyerList' => $buyerList,
+                'prdtypList' => $prdtypLists,
+                'date' => date("Y-m")
+            ];
+            $result['values'] = $data;
+            $result['type'] = 'success';
+        } catch (\Exception $e) {
+            $result['message'] = $e->getMessage();
+        }
+        return response()->json($result);
     }
 
     public function dataTable(Request $request)

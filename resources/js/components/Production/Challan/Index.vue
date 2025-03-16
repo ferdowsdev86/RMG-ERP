@@ -242,6 +242,12 @@
                                                                         <i class="ace-icon fa fa-eye bigger-120"></i>
                                                                         <span class="text-black">View </span>
                                                                     </button>
+
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="clone(row.id)">
+                                                                        <i class="ace-icon fa fa-clone bigger-120"></i>
+                                                                        <span class="text-black">Clone</span>
+                                                                    </a>
+
                                                                     <template v-if="![2,4,5].includes(parseInt(row.challan_type))">
                                                                         <a v-if="parseInt(row.dispatch_status) !== 1 && attributes.edit || attributes.user_id === row.created_by" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="edit(row.id)">
                                                                             <i class="ace-icon fa fa-pencil bigger-120"></i>
@@ -310,6 +316,7 @@
                 <ViweModal v-if="viewModal" :data="viewData" :challan_id="viewChallanId" @hideModal="viewModal = false" />
                 <CreateModal v-if="createModal" :data="createData" @hideModal="createModal = false" />
                 <EditModal v-if="editModal" :data="editData" :challan_id="editChallanId" @hideModal="editModal = false" />
+                <CloneModal v-if="cloneModal" :data="editData" :challan_id="cloneChallanId" @hideModal="cloneModal = false" />
             </div>
         </div>
         <!-- /.page-content -->
@@ -320,6 +327,7 @@
     import ViweModal from "./View";
     import CreateModal from "./Create";
     import EditModal from "./Edit";
+    import CloneModal from "./Clone";
 import moment from "moment-timezone";
 
     export default {
@@ -328,17 +336,20 @@ import moment from "moment-timezone";
             ViweModal,
             CreateModal,
             EditModal,
+            CloneModal
         },
         props: [ 'attributes' ],
         data() {
             return {
                 viewChallanId: null,
                 editChallanId: null,
+                cloneChallanId: null,
                 viewModal: false,
                 viewData: {},
                 createModal: false,
                 createData: {},
                 editModal: false,
+                cloneModal: false,
                 editData: {},
                 filterPoNOInput: "",
                 search: "",
@@ -347,7 +358,9 @@ import moment from "moment-timezone";
                 defaultOrder: "",
                 checkPerPage: "",
                 oldRowIndex: "",
-                challan_types:[{key:'Export', value:0},{key:'General',value:1},{key:'Wash',value:2},{key:'Rewash',value:4},{key:'Wash (Outside Sewing)',value:5}],
+                challan_types:[{key:'Export', value:0},{key:'General',value:1},{key:'Wash',value:2},{key:'Rewash',value:4}
+                ,{key:'GSL production',value:5}
+            ],
                 showPerPage: [10, 20, 30, 50, 100, "All"],
                 dataUrl: window.location.origin + "/production/challan/challan_list",
 
@@ -655,6 +668,11 @@ import moment from "moment-timezone";
             edit(challan_id) {
                 this.editChallanId = challan_id;
                 this.editModal = true;
+            },
+            clone(challan_id) {
+                console.log(challan_id);
+                this.cloneChallanId = challan_id;
+                this.cloneModal = true;
             },
             deleteChallan(challan_id, index) {
                 if (confirm("are you sure?"))

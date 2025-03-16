@@ -75,6 +75,7 @@ class RequestProposalController extends Controller
             $requestProposals = RequestProposal::with([
                 'defineToSupplier.supplier',
                 'requestProposalDetails.product.attributes.attributeOption.attribute',
+                'requestProposalDetails.material',
                 'createdBy',
                 'relQuotations',
                 'requestProposalRequisition.relRequisition'
@@ -130,7 +131,7 @@ class RequestProposalController extends Controller
                     $products = '';
                     if($requestProposal->requestProposalDetails->count() > 0){
                         foreach($requestProposal->requestProposalDetails as $key => $product){
-                            $products .= ($key > 0 ? ', ' : '').$product->product->name.' '.getProductAttributesFaster($product->product);
+                            $products .= ($key > 0 ? ', ' : '').($product->product_type == 1 ? $product->product->name.' '.getProductAttributesFaster($product->product) : optional($product->material)->item_name);
                         }
                     }
 
@@ -872,6 +873,7 @@ class RequestProposalController extends Controller
             ->with([
                 'requisitionItems',
                 'requisitionItems.product.productUnit',
+                'requisitionItems.material',
                 'requisitionItems.product.category.category',
                 'requisitionItems.product.attributes.attributeOption.attribute',
                 'relRequisitionDelivery.relDeliveryItems'
@@ -939,7 +941,6 @@ class RequestProposalController extends Controller
         $proposalType = $request->has('type')?'online':'manual';
         DB::beginTransaction();
         try {
-
             //Check for Appropiete Suppliers
             $suppliers = Suppliers::with([
                 'products'
@@ -1090,7 +1091,7 @@ class RequestProposalController extends Controller
 
         DB::beginTransaction();
         try {
-            // dd($request->all());
+            // dd($request->requisition_item_id);
             //Check for Appropiete Suppliers
             $suppliers = Suppliers::with([
                 'products'
@@ -1099,36 +1100,40 @@ class RequestProposalController extends Controller
             ->get();
 
             $requisitionItems = RequisitionItem::with([
-                'product.attributes.attributeOption.attribute'
+                'requisition'
             ])
             ->whereIn('id', $request->requisition_item_id)
-            ->get();
-
+            ->get()->map(function($q){
+                return [
+                    'product_id' => $q->product_id,
+                    'product_type' => $q->requisition->type,
+                ];
+            })->pluck('product_type','product_id')->all();
 
 
             $error_count = 0;
-            $messages = '<ul class="pl-0 text-white">';
-            $array = [];
-            if($suppliers->count() > 0){
-                foreach($suppliers as $key => $supplier){
-                $array[$supplier->id] = 0;
-                $supplier_messages = '';
-                    if($requisitionItems->count() > 0){
-                        foreach($requisitionItems as $key => $requisitionItem){
-                            if($supplier->products->where('id', $requisitionItem->product_id)->count() == 0){
-                                $error_count++;
-                                $array[$supplier->id]++;
-                                $supplier_messages .= '<strong>'.$requisitionItem->product->name.' '.getProductAttributesFaster($requisitionItem->product).'</strong>, ';
-                            }
-                        }
-                    }
+            // $messages = '<ul class="pl-0 text-white">';
+            // $array = [];
+            // if($suppliers->count() > 0){
+            //     foreach($suppliers as $key => $supplier){
+            //     $array[$supplier->id] = 0;
+            //     $supplier_messages = '';
+            //         if($requisitionItems->count() > 0){
+            //             foreach($requisitionItems as $key => $requisitionItem){
+            //                 if($supplier->products->where('id', $requisitionItem->product_id)->count() == 0){
+            //                     $error_count++;
+            //                     $array[$supplier->id]++;
+            //                     $supplier_messages .= '<strong>'.$requisitionItem->product->name.' '.getProductAttributesFaster($requisitionItem->product).'</strong>, ';
+            //                 }
+            //             }
+            //         }
 
-                    if($array[$supplier->id] > 0){
-                        $messages .= '<li class="text-white"><strong>'.$supplier->name.' ('.$supplier->code.')</strong> does not supply - '.$supplier_messages.'</li>';
-                    }
-                }
-            }
-            $messages .= '</ul>';
+            //         if($array[$supplier->id] > 0){
+            //             $messages .= '<li class="text-white"><strong>'.$supplier->name.' ('.$supplier->code.')</strong> does not supply - '.$supplier_messages.'</li>';
+            //         }
+            //     }
+            // }
+            // $messages .= '</ul>';
 
             $requestProposalDefine = [];
 
@@ -1158,13 +1163,13 @@ class RequestProposalController extends Controller
                 // }
             }
 
-            if(count($requestProposalDefine) == 0)
-            {
-                return response()->json([
-                            'success' => false,
-                            'message' => $messages
-                        ]);
-            }
+            // if(count($requestProposalDefine) == 0)
+            // {
+            //     return response()->json([
+            //                 'success' => false,
+            //                 'message' => $messages
+            //             ]);
+            // }
 
             $qty = [];
             if(is_array($request->qty) && count($request->qty) > 0){
@@ -1196,9 +1201,10 @@ class RequestProposalController extends Controller
                     $requestProposalDetails[]=[
                         'request_proposal_id' => $requestProposal->id,
                         'product_id' => $product_id,
+                        'product_type' => isset($requisitionItems[$product_id]) ? ($requisitionItems[$product_id] == 3 ? 2 : 1) : 1,//1=Product,2=Material
                         'request_qty' => $request_qty[$product_id] ?? $qty[$product_id],
                         'qty' => $qty[$product_id],
-                        'created_by' => \Auth::user()->id,
+                        'created_by' => auth()->user()->id,
                         'created_at' => date('Y-m-d h:i'),
                     ];
                 }
@@ -1299,6 +1305,7 @@ class RequestProposalController extends Controller
             'requestProposalDetails.product.category.category',
             'requestProposalDetails.product.productUnit',
             'requestProposalDetails.product.attributes.attributeOption.attribute',
+            'requestProposalDetails.material',
             'createdBy'
         ])->findOrFail($id);
         return view('pms.backend.pages.rfp.request-proposal-details', compact('title','requestProposal'));

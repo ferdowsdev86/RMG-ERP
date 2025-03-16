@@ -143,7 +143,7 @@ class ChallanController extends Controller
             } elseif ($q->challan_type == "5") {
                 $q->total_shift_qty = $pr_challan_child_general[$q->id]->total_shift_qty ?? null;
                 $q->total_carton_qty = 0;
-                $q->challan_type_name = 'Wash (Outside Sewing)';
+                $q->challan_type_name = 'GSL production';
             }
             return $q;
         });
@@ -253,6 +253,7 @@ class ChallanController extends Controller
      */
     public function store(Request $request)
     {
+        //dd($request->all());
         DB::beginTransaction();
         try {
             $challan_no = $this->check_challan_no(substr($request->challan_no, -9));
@@ -261,7 +262,7 @@ class ChallanController extends Controller
                 'mr_buyer_b_id' => $request->buyer,
                 'tracking_booking_id' => $request->tracking_id,
                 'challan_no' => substr($request->challan_no, 0, (strlen($request->challan_no)-9)).$challan_no,
-                'challan_date' => $request->challan_date,
+                'challan_date' => $request->challan_date ? $request->challan_date : date('Y-m-d'),
                 'ship_mode_id' => $request->ship_mode,
                 'challan_type' => $request->challan_type,
                 'licence_no' => $request->licence_no,
@@ -293,6 +294,13 @@ class ChallanController extends Controller
                     return $data;
                 }
                 foreach ($request->order as $order) {
+                    if(isset($order['mr_order_entry_order_id'])){
+                        $mr_order_entry_order_id = $order['mr_order_entry_order_id'];
+                    } else {
+                        $mr_order_entry_order_id = DB::table('mr_purchase_order')->where('po_id', $order['po_id'])->first();
+                        $mr_order_entry_order_id = $mr_order_entry_order_id ? $mr_order_entry_order_id->mr_order_entry_order_id : '';
+                    }
+
                     $childInsert = [
                         'pr_challan_master_id' => $pr_challan_master_id,
                         'po_id' => $order['po_id'] ?? null,
@@ -314,14 +322,14 @@ class ChallanController extends Controller
                         ->pluck('c.agent_fob')->first()??0;*/
 
                     $washPrice = DB::table('mr_order_operation_n_cost')
-                        ->where('mr_order_entry_order_id', $order['mr_order_entry_order_id'])
+                        ->where('mr_order_entry_order_id', $mr_order_entry_order_id)
                         ->where('mr_operation_opr_id', 9)
                         ->pluck('unit_price')
                         ->first()??0;
 
                     $ordBomData = DB::table('mr_order_bom_costing_booking')
                         ->select('id', 'order_id', 'issue_price')
-                        ->where('order_id', $order['mr_order_entry_order_id'])
+                        ->where('order_id', $mr_order_entry_order_id)
                         ->where('issue_flag', 1)
                         ->get();
                     $price = collect($ordBomData)->sum('issue_price')??0;
@@ -962,6 +970,7 @@ class ChallanController extends Controller
             // $data['uom'] = uom_4_select();
 
             $data['master_data'] = DB::table('mbm_production.pr_challan_master as a')->leftJoin('tracking_booking as b', 'a.tracking_booking_id', 'b.id')->where('a.id', $id)->select('a.*', 'b.vehicle_sl')->first();
+            //dd($id, $data['master_data']);
             $challanType = $data['master_data']->challan_type;
             $data['master_data']->hr_unit_short_name = unit_4_select()[$data['master_data']->unit_id]['label'] ?? null;
             $data['master_data']->b_name = buyer_4_select()[$data['master_data']->mr_buyer_b_id]->label ?? null;

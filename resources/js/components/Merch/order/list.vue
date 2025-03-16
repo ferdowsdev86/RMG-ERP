@@ -3,7 +3,6 @@
         <div class="breadcrumbs ace-save-state" id="breadcrumbs">
             <ul class="breadcrumb action-button">
                 <li class="top-nav-btn">
-                    <!-- merch/orders-activity -->
                     <template v-if="templateType === 'orders-activity'">
                         <button
                             v-if="userHasRole('Developer') || userHasRole('Super Admin')"
@@ -75,6 +74,27 @@
                                 title="" data-original-title="Back to Report">
                                 <i class="las la-chevron-left"></i>
                             </a>
+                            <h5 class="modal-title right-modal-title text-center" id="modal-title-right">{{ modalTitle }}</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="modal-content-result" id="content-result"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- order edit modal -->
+            <div class="modal right fade" id="order-edit-modal" tabindex="-1" role="dialog"
+                aria-labelledby="order-edit-modal" aria-hidden="true" data-backdrop="false">
+                <div class="modal-dialog modal-lg right-modal-width" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top"
+                                title="" data-original-title="Back to Report">
+                                <i class="las la-chevron-left"></i>
+                            </a>
                             <h5 class="modal-title right-modal-title text-center" id="modal-title-right">Order Edit - {{ order_edit.order_info.order_code }} </h5>
                             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                 <span aria-hidden="true">&times;</span>
@@ -91,13 +111,13 @@
 
                                             <div class="col-sm-4 pr-0">
                                                 <div class="form-group has-required has-float-label select-search-group">
-                                                    <v-select v-model="order_edit.order_info.unit_id" :options="unit_select_list" label="hr_unit_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="order-unit"></v-select>
+                                                    <v-select v-model="order_edit.order_info.unit_id" :options="attributes.unit_select_list" label="hr_unit_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="order-unit"></v-select>
                                                     <label for="order-unit" > Order Unit Name </label>
                                                 </div>
                                             </div>
                                             <div class="col-sm-4 pr-0">
                                                 <div class="form-group has-required has-float-label select-search-group">
-                                                    <v-select v-model="order_edit.order_info.prod_unit" :options="prod_unit_list" label="hr_unit_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose production unit..." id="prod-unit" :disabled="order_edit.other_info.po_status" @input="onChangeReservation(order_edit.order_info)"></v-select>
+                                                    <v-select v-model="order_edit.order_info.prod_unit" :options="attributes.prod_unit_list" label="hr_unit_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose production unit..." id="prod-unit" :disabled="order_edit.other_info.po_status" @input="onChangeReservation(order_edit.order_info)"></v-select>
                                                     <label for="prod-unit"> Production Unit </label>
                                                 </div>
                                             </div>
@@ -112,7 +132,7 @@
                                         <div class="row">
                                             <div class="col-sm-3 pr-0">
                                                 <div class="form-group has-float-label">
-                                                    <input type="text" class="form-control" id="byr_name" placeholder="Buyer Name" :value="buyer_list[order_edit.order_info.mr_buyer_b_id]" readonly />
+                                                    <input type="text" class="form-control" id="byr_name" placeholder="Buyer Name" :value="attributes.buyer_list[order_edit.order_info.mr_buyer_b_id]" readonly />
                                                     <label for="byr_name" >Buyer Name </label>
                                                 </div>
                                             </div>
@@ -130,7 +150,7 @@
                                             </div>
                                             <div class="col-sm-3 pr-0">
                                                 <div class="form-group has-required has-float-label">
-                                                    <input type="text" class="form-control" id="seanson-name" placeholder="Season Name" :value="season_list[order_edit.order_info.mr_season_se_id]+'-'+order_edit.order_info.order_year" autocomplete="off" readonly />
+                                                    <input type="text" class="form-control" id="seanson-name" placeholder="Season Name" :value="attributes.season_list[order_edit.order_info.mr_season_se_id]+'-'+order_edit.order_info.order_year" autocomplete="off" readonly />
                                                     <label for="seanson-name" > Season </label>
                                                 </div>
                                             </div>
@@ -247,13 +267,13 @@
                                                         <div class="row">
                                                             <div class="col-sm-2 pr-0">
                                                                 <div class="form-group has-float-label">
-                                                                    <input type="text" class="form-control" :id="'byr_name_stl'+ord.mr_style_stl_id" placeholder="Buyer Name" :value="buyer_list[ord.mr_buyer_b_id]" readonly />
+                                                                    <input type="text" class="form-control" :id="'byr_name_stl'+ord.mr_style_stl_id" placeholder="Buyer Name" :value="attributes.buyer_list[ord.mr_buyer_b_id]" readonly />
                                                                     <label :for="'byr_name_stl'+ord.mr_style_stl_id" >Buyer Name </label>
                                                                 </div>
                                                             </div>
                                                             <div class="col-sm-2 pr-0">
                                                                 <div class="form-group has-float-label">
-                                                                    <input type="text" class="form-control" :id="'prod_type_stl'+ord.mr_style_stl_id" placeholder="Product Type" :value="product_list[ord.prd_type_id]" autocomplete="off" readonly />
+                                                                    <input type="text" class="form-control" :id="'prod_type_stl'+ord.mr_style_stl_id" placeholder="Product Type" :value="attributes.product_list[ord.prd_type_id]" autocomplete="off" readonly />
                                                                     <label :for="'prod_type_stl'+ord.mr_style_stl_id" > Product Type </label>
                                                                 </div>
                                                             </div>
@@ -265,7 +285,7 @@
                                                             </div>
                                                             <div class="col-sm-2 pr-0">
                                                                 <div class="form-group has-required has-float-label">
-                                                                    <input type="text" class="form-control" :id="'seanson-name-stl'+ord.mr_style_stl_id" placeholder="Season Name" :value="season_list[ord.mr_season_se_id]+'-'+ord.stl_year" autocomplete="off" readonly />
+                                                                    <input type="text" class="form-control" :id="'seanson-name-stl'+ord.mr_style_stl_id" placeholder="Season Name" :value="attributes.season_list[ord.mr_season_se_id]+'-'+ord.stl_year" autocomplete="off" readonly />
                                                                     <label :for="'seanson-name-stl'+ord.mr_style_stl_id" > Season </label>
                                                                 </div>
                                                             </div>
@@ -285,13 +305,13 @@
                                                             </div>
                                                             <div class="col-sm-4 pr-0">
                                                                 <div class="form-group has-required has-float-label select-search-group">
-                                                                    <v-select v-model="ord.unit_id" :options="unit_select_list" label="hr_unit_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." :id="'order-unit_stl'+ord.mr_style_stl_id"></v-select>
+                                                                    <v-select v-model="ord.unit_id" :options="attributes.unit_select_list" label="hr_unit_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." :id="'order-unit_stl'+ord.mr_style_stl_id"></v-select>
                                                                     <label :for="'order-unit_stl'+ord.mr_style_stl_id" > Order Unit Name </label>
                                                                 </div>
                                                             </div>
                                                             <div class="col-sm-4 pr-0">
                                                                 <div class="form-group has-required has-float-label select-search-group">
-                                                                    <v-select v-model="ord.prod_unit" :options="prod_unit_list" label="hr_unit_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose production unit..." :id="'prod-unit_stl'+ord.mr_style_stl_id"  @input="onChangeReservation(ord)"></v-select>
+                                                                    <v-select v-model="ord.prod_unit" :options="attributes.prod_unit_list" label="hr_unit_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose production unit..." :id="'prod-unit_stl'+ord.mr_style_stl_id"  @input="onChangeReservation(ord)"></v-select>
                                                                     <label :for="'prod-unit_stl'+ord.mr_style_stl_id"> Production Unit </label>
                                                                 </div>
                                                             </div>
@@ -350,26 +370,26 @@
                                                         <div class="row">
                                                             <div class="col-sm-2 pr-0">
                                                                 <div class="form-group has-float-label">
-                                                                    <input type="text" class="form-control" :id="'byr_name'+ord.order_id" placeholder="Buyer Name" :value="buyer_list[ord.mr_buyer_b_id]" readonly />
+                                                                    <input type="text" class="form-control" :id="'byr_name'+ord.order_id" placeholder="Buyer Name" :value="attributes.buyer_list[ord.mr_buyer_b_id]" readonly />
                                                                     <label :for="'byr_name'+ord.order_id" >Buyer Name </label>
                                                                 </div>
                                                             </div>
                                                             <div class="col-sm-4 pr-0">
                                                                 <div class="form-group has-required has-float-label select-search-group">
-                                                                    <v-select v-model="ord.unit_id" :options="unit_select_list" label="hr_unit_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." :id="'order-unit'+ord.order_id"></v-select>
+                                                                    <v-select v-model="ord.unit_id" :options="attributes.unit_select_list" label="hr_unit_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." :id="'order-unit'+ord.order_id"></v-select>
                                                                     <label :for="'order-unit'+ord.order_id" > Order Unit Name </label>
                                                                 </div>
                                                             </div>
                                                             <div class="col-sm-4 pr-0">
                                                                 <div class="form-group has-required has-float-label select-search-group">
-                                                                    <v-select v-model="ord.prod_unit" :options="prod_unit_list" label="hr_unit_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose production unit..." :id="'prod-unit'+ord.order_id" :disabled="order_edit.other_info.po_status" @input="onChangeReservation(ord)"></v-select>
+                                                                    <v-select v-model="ord.prod_unit" :options="attributes.prod_unit_list" label="hr_unit_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose production unit..." :id="'prod-unit'+ord.order_id" :disabled="order_edit.other_info.po_status" @input="onChangeReservation(ord)"></v-select>
                                                                     <label :for="'prod-unit'+ord.order_id"> Production Unit </label>
                                                                 </div>
                                                             </div>
 
                                                             <div class="col-sm-2">
                                                                 <div class="form-group has-required has-float-label">
-                                                                    <input type="text" class="form-control" :id="'seanson-name'+ord.order_id" placeholder="Season Name" :value="season_list[ord.mr_season_se_id]+'-'+ord.order_year" autocomplete="off" readonly />
+                                                                    <input type="text" class="form-control" :id="'seanson-name'+ord.order_id" placeholder="Season Name" :value="attributes.season_list[ord.mr_season_se_id]+'-'+ord.order_year" autocomplete="off" readonly />
                                                                     <label :for="'seanson-name'+ord.order_id" > Season </label>
                                                                 </div>
                                                             </div>
@@ -578,6 +598,7 @@
     </div>
 </template>
 <script>
+import moment from 'moment'
 import DataTable from '../../DataTable.vue';
 import ordersActivitys from './ orderActivity.vue';
 export default {
@@ -586,33 +607,35 @@ export default {
         DataTable,
         ordersActivitys
     },
-    props: {
-        unit_select_list: Array,
-        unit_list: Object,
-        prod_unit_list: Array,
-        buyer_list: Object,
-        brand_list: Object,
-        season_list: Object,
-        product_list: Object,
-        edit_order: Boolean,
-        order_to_po: Boolean,
-        bom_generate: Boolean,
-        order_view: Boolean,
-        costing_view: Boolean,
-        order_copy: Boolean,
-        unlock_order: Boolean,
-        order_quick_view: Boolean,
-        order_costing: Boolean,
-        place_to_po: Boolean,
-        order_bom_view: Boolean,
-        po_list: Boolean,
-        booking_report: Boolean,
-        buyer_permission: Array,
-        lc_contract_no: Object,
-    },
+    // props: {
+    //     unit_select_list: Array,
+    //     unit_list: Object,
+    //     prod_unit_list: Array,
+    //     buyer_list: Object,
+    //     brand_list: Object,
+    //     season_list: Object,
+    //     product_list: Object,
+    //     edit_order: Boolean,
+    //     order_to_po: Boolean,
+    //     bom_generate: Boolean,
+    //     order_view: Boolean,
+    //     costing_view: Boolean,
+    //     order_copy: Boolean,
+    //     unlock_order: Boolean,
+    //     order_quick_view: Boolean,
+    //     order_costing: Boolean,
+    //     place_to_po: Boolean,
+    //     order_bom_view: Boolean,
+    //     po_list: Boolean,
+    //     booking_report: Boolean,
+    //     buyer_permission: Array,
+    //     lc_contract_no: Object,
+    // },
     data() {
         return {
             base_url: window.location.origin,
+            attributes:[],
+            pageLoader: false,
             dialogDelete: false,
             remainingFlag: false,
             addingSaveFlag: true,
@@ -629,6 +652,7 @@ export default {
                 order: {},
                 style: {}
             },
+            order_type: [{key:"Bulk",value:'1'},{key:"Sample",value:'2'},{key:"Combined",value:'3'},{key:"SMS",value:'5'},{key:"2nd Quality",value:'7'},{key:"Liability",value:'8'},{key:"Excess Quantity",value:'9'}],
             updateBtn: true,
             dialog: false,
             modalType:'Add',
@@ -682,7 +706,7 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     width: '100px',
-                    render: row => this.unit_list[row.unit_id]
+                    render: row => this.attributes.unit_list[row.unit_id]
                 },
                 {
                     title: "Prod Unit",
@@ -694,7 +718,7 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     width: '100px',
-                    render: row => this.unit_list[row.prod_unit]
+                    render: row => this.attributes.unit_list[row.prod_unit]
                 },
                 {
                     title: "Buyer",
@@ -705,7 +729,7 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     width: '50px',
-                    render: row => this.buyer_list[row.mr_buyer_b_id]
+                    render: row => this.attributes.buyer_list[row.mr_buyer_b_id]
                 },
                 {
                     title: "Brand",
@@ -716,7 +740,7 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     width: '50px',
-                    render: row => this.brand_list[row.mr_brand_br_id]
+                    render: row => this.attributes.brand_list[row.mr_brand_br_id]
                 },
                 {
                     title: "Season",
@@ -727,7 +751,7 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     width: '60px',
-                    render: row => this.season_list[row.mr_season_se_id]
+                    render: row => this.attributes.season_list[row.mr_season_se_id]
                 },
                 {
                     title: "Product",
@@ -738,7 +762,7 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     width: '60px',
-                    render: row => this.product_list[row.prd_type_id]
+                    render: row => this.attributes.product_list[row.prd_type_id]
                 },
                 {
                     title: "Style",
@@ -763,11 +787,12 @@ export default {
                     title: "Sales Contract No",
                     type: "text",
                     key: "sales_contract_id",
-                    isVisible: this.buyer_permission.includes('68'),
+                    // isVisible: this.attributes.buyer_permission.includes('68'),
+                    isVisible: true,
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
-                    render: row => this.lc_contract_no[row.sales_contract_id]
+                    render: row => this.attributes.lc_contract_no[row.sales_contract_id]
                 },
                 {
                     title: "Month Year",
@@ -824,7 +849,8 @@ export default {
                     title: "Affiliate",
                     type: "text",
                     key: "lsa_status",
-                    isVisible: this.buyer_permission.includes('68'),
+                    isVisible: true,
+                    // isVisible: this.attributes.buyer_permission.includes('68'),
                     isFilter: false,
                     orderable: false,
                     textAlign: 'center',
@@ -862,49 +888,49 @@ export default {
                             label: "Order Quick View",
                             icon: "fa-eye",
                             action: this.orderQuickView,
-                            disabled: row => !this.order_quick_view
+                            disabled: row => !this.attributes.order_quick_view
                         },
                         {
                             label: "Order Edit",
                             icon: "fa-edit",
                             action: this.orderEdit,
-                            disabled: row => !this.edit_order
+                            disabled: row => !this.attributes.edit_order
                         },
                         {
                             label: "Order Costing",
                             icon: "fa-dollar",
                             url: row => `merch/order-costing/${row.order_id}`,
-                            disabled: row => !this.order_costing
+                            disabled: row => !this.attributes.order_costing
                         },
                         {
                             label: "Place To PO",
                             icon: "fa-cart-plus",
                             url: row => `merch/po-order?order_id=${row.order_id}`,
-                            disabled: row => !this.place_to_po
+                            disabled: row => !this.attributes.place_to_po
                         },
                         {
                             label: "Order BOM View",
                             icon: "fa-file",
                             url: row => `merch/po-order?order_id=${row.order_id}`,
-                            disabled: row => !this.order_bom_view
+                            disabled: row => !this.attributes.order_bom_view
                         },
                         {
                             label: "Order View",
                             icon: "fa-eye",
                             url: row => `merch/orders/${row.order_id}?view_type=view`,
-                            disabled: row => !this.order_view
+                            disabled: row => !this.attributes.order_view
                         },
                         {
                             label: "Order Costing View",
                             icon: "fa-eye",
                             url: row => `merch/orders/costingView/${row.order_id}/view`,
-                            disabled: row => !this.costing_view
+                            disabled: row => !this.attributes.costing_view
                         },
                         {
                             label: "BOM Generate",
                             icon: "fa-file",
                             url: row => `merch/order/orderSingleview/${row.order_id}`,
-                            disabled: row => !this.bom_generate
+                            disabled: row => !this.attributes.bom_generate
                         },
                         {
                             label: "PO List",
@@ -922,7 +948,7 @@ export default {
                             label: "Booking Report",
                             icon: "fa-file",
                             action: this.bookingReport,
-                            disabled: row => !this.booking_report
+                            disabled: row => !this.attributes.booking_report
                         },
                         {
                             label: "Order Unlock",
@@ -949,24 +975,16 @@ export default {
             viewMenu: false,
             top: '0px',
             left: '0px',
-            order_type: [{key:"Bulk",value:'1'},{key:"Sample",value:'2'},{key:"Combined",value:'3'},{key:"SMS",value:'5'},{key:"2nd Quality",value:'7'},{key:"Liability",value:'8'},{key:"Excess Quantity",value:'9'}],
             lsa_type: ['LSA', 'NON LSA'],
             loaderContent: '<div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>'
         };
     },
     created() {
-        const unitOptions = Object.keys(this.unit_list).map(key => ({ value: key, label: this.unit_list[key] }));
-        const unitColumn = this.columns.find(column => column.key === 'unit_id');
-        const prodUnitColumn = this.columns.find(column => column.key === 'prod_unit');
-        if (unitColumn) {
-            unitColumn.options = unitOptions;
-        }
-        if (prodUnitColumn) {
-            prodUnitColumn.options = unitOptions;
-        }
+        this.loadAttributes();
     },
     computed: {
         orderTypeMap() {
+            console.log(this.order_type);
             return this.order_type.reduce((map, item) => {
                 map[item.value] = item.key;
                 return map;
@@ -974,6 +992,34 @@ export default {
         }
     },
     methods: {
+        loadAttributes() {
+            this.pageLoader = true;
+            axios.get(`/merch/orders-list-attributes`)
+            .then((response) => {
+                console.log(response.data)
+                if(response.data.type == 'success'){
+                    this.attributes = response.data.values;
+                    this.loadHeaderItem();
+                    this.pageLoader = false;
+                }else{
+                    $.notify(response.data.message, response.data.type);
+                }
+            })
+            .catch((error) => {
+                console.log(error);
+            })
+        },
+        loadHeaderItem(){
+            const unitOptions = Object.keys(this.attributes.unit_list).map(key => ({ value: key, label: this.attributes.unit_list[key] }));
+            const unitColumn = this.columns.find(column => column.key === 'unit_id');
+            const prodUnitColumn = this.columns.find(column => column.key === 'prod_unit');
+            if (unitColumn) {
+                unitColumn.options = unitOptions;
+            }
+            if (prodUnitColumn) {
+                prodUnitColumn.options = unitOptions;
+            }
+        },
         showUnlockOrderModal(data, k)
         {
             this.selectedOrderID = data.order_id;
@@ -1308,7 +1354,8 @@ export default {
 
             // Get current and previous month-year
             const currentMonthYear = moment(cd).format("YYYY-MM");
-            const previousMonthYear = moment(subtractMonths(cd, 1)).format("YYYY-MM");
+            // const previousMonthYear = moment(subtractMonths(cd, 1)).format("YYYY-MM");
+            const previousMonthYear = moment(cd).subtract(1, 'months').format("YYYY-MM");
 
             // Calculate max and min PCD month
             const maxPcdForMonth = day > 10 ? currentMonthYear : previousMonthYear;
@@ -1316,7 +1363,8 @@ export default {
 
             // Adjust minPcdForMonth if the date is greater than or equal to 25
             if (exMinDate.getDate() >= 25) {
-                minPcdForMonth = moment(addMonths(exMinDate, 1)).format("YYYY-MM");
+                // minPcdForMonth = moment(addMonths(exMinDate, 1)).format("YYYY-MM");
+                minPcdForMonth = moment(exMinDate).add(1, 'months').format("YYYY-MM");
             }
 
             // Set order info and message
@@ -1348,7 +1396,8 @@ export default {
 
             // Format month-year values
             const currentMonthYear = moment(cd).format("YYYY-MM");
-            const previousMonthYear = moment(subtractMonths(cd, 1)).format("YYYY-MM");
+            // const previousMonthYear = moment(subtractMonths(cd, 1)).format("YYYY-MM");
+            const previousMonthYear = moment(cd).subtract(1, 'months').format("YYYY-MM");
 
             // Calculate max and min PCD month based on the day
             const maxPcdForMonth = day > 10 ? currentMonthYear : previousMonthYear;
@@ -1356,7 +1405,8 @@ export default {
 
             // Adjust minPcdForMonth if needed
             if (minPcdDate.getDate() >= 25) {
-                minPcdForMonth = moment(addMonths(minPcdDate, 1)).format("YYYY-MM");
+                // minPcdForMonth = moment(addMonths(minPcdDate, 1)).format("YYYY-MM");
+                minPcdForMonth = moment(minPcdDate).add(1, 'months').format("YYYY-MM");
             }
             // Update order info and message
             order.yr_mon = maxPcdForMonth;
@@ -1657,11 +1707,7 @@ export default {
     .tooltip-container:hover .tooltip-text {
         display: block;
     }
-    .action-button{
-        position: relative;
-        top: -63px;
-        left: 1.8%;
-        background: #00000000;
-        zoom: 89%;
+    .text-warning {
+        color: #c49090 !important;
     }
 </style>

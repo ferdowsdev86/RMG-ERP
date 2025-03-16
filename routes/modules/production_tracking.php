@@ -120,7 +120,9 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
 
     // line loading plan
     $router->resource('line-loading-plan', 'LineLoadingPlanController');
-    $router->post('line-loading-plan-import', 'LineLoadingPlanController@upload');
+    $router->post('line-loading-plan-import', 'LineLoadingPlanController@uploadNew');
+
+    $router->post('line-loading-plan-delete', 'LineLoadingPlanController@deletePlan');
 
      //style po filter
     $router->get('get-style-po-list', 'CuttingProductionReportController@getStylePO');
@@ -232,6 +234,10 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::get('laysheet-panel-replacement/{id}','LaysheetController@panelReplacementSheet');
     Route::get('laysheet-part-replacement/{id}','LaysheetController@partReplacement');
     Route::post('update-laysheet-part-replacement-data','LaysheetController@updatePartReplacementData');
+    Route::post('laysheet-date-change','LaysheetController@laysheetDateChange');
+    Route::get('laysheet-po-size-breakdown/{cpm_id}/{cpms_id}','LaysheetController@po_size_wise_cutting');
+    Route::get('laysheet-marker-statement/{id}','LaysheetController@marker_statement');
+    Route::post('laysheet-marker-statement-update','LaysheetController@marker_statement_update');
 
     Route::get('cut-cad-marker-requisition','CutCadMarkerRequisitionController@index');
     Route::get('cut-cad-marker-requisition-data','CutCadMarkerRequisitionController@dataTable');

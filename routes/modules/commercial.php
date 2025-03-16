@@ -120,6 +120,7 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
 });
 /*----------- Local Chalan Data Entry Routes -------------------*/
 Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Commercial\Import\ChalanData'], function () {
+    Route::post('generate-local-challan-register-docx', 'ChalanController@generateLocalChallanRegisterExcel');
 
     Route::get('entry', 'ChalanController@showForm');
     Route::get('search/btb_list', 'ChalanController@searchBtb');
@@ -431,6 +432,9 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::resource('shipping_info', ShippingController::class);
         Route::get('shipping_info_list','ShippingController@dataTable');
         Route::get('unlock-ex-fty-date/{id}', 'ShippingController@unlock_ex_fty_date');
+        Route::get('air-freight-authorization-data/{id}', 'ShippingController@air_freight_authorization_data');
+        Route::get('merchant-user-list', 'ShippingController@merchant_user_list');
+        Route::post('store-air-freight-authorization', 'ShippingController@store_air_freight_authorization');
     });
     Route::group(['prefix' => 'export-entry'], function () {
         Route::get('invoice-list', 'ExportEntry\ExportEntryController@dataTable');
@@ -493,6 +497,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('/bill-of-lading/{id}', 'ExportDocumentController@billOfLading');
         Route::post('/update-booking-no', 'ExportDocumentController@updateBookingNo');
         Route::get('/bill-of-lading-dsv/{id}', 'ExportDocumentController@billOfLadingDsv');
+        Route::get('/bill-of-lading-hellmann/{id}', 'ExportDocumentController@billOfLadingHellmann');
         Route::get('/vgm-download/{id}', 'ExportDocumentController@verifiedGrossMassDownload');
         Route::post('/forwarding-data-store', 'ExportDocumentController@forwarding_data_store');
 
@@ -530,6 +535,10 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
 UD Routes
 ------------------------------------------------------------------------------------------*/
 Route::group(['prefix' => 'commercial/import/ud', 'namespace' => 'Commercial\Import\UD'], function () {
+    Route::get('get-amendment-list/{ud}', 'UDController@getAmendmentList');
+    Route::post('/generate-main-ud-forwarding-docx', 'UDController@generateMainUdForwardingDocx');
+    Route::post('/generate-ud-amendment-certificate-docx', 'UDController@generateUdAmendmentCertificateDocx');
+
     Route::resource('/', 'UDController');
     Route::post('report/{udMaster}', 'UDController@report');
     Route::get('edit/{id}', 'UDController@edit');

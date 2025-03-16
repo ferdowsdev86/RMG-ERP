@@ -552,6 +552,10 @@
               <i class="fa fa-file-excel-o"></i>DSV Excel
             </a>
             <a type="button" class="btn btn-success btn-sm"
+              :href="'/commercial/export/export-document/bill-of-lading-hellmann/' + item.id + '?export=excel'" tabindex="0">
+              <i class="fa fa-file-excel-o"></i>Hellmann Excel
+            </a>
+            <a type="button" class="btn btn-success btn-sm"
               :href="'/commercial/export/export-document/bill-of-lading/' + item.id + '?export=excel'" tabindex="0">
               <i class="fa fa-file-excel-o"></i> Excel
             </a>

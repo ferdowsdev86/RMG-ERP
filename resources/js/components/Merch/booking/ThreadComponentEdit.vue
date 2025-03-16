@@ -281,7 +281,7 @@
                                                     </div>
                                                 </div>
                                                 <a class="d-block"
-                                                @click="showTexModal(d,s,t,index,k,dIndx,sIndx,tIndx)">{{ t.req_qty }}</a>
+                                                @click="showTexModal(d,s,t,index,k,dIndx,sIndx,tIndx)">{{ t.req_qty }} <span v-if="parseInt(t.stock_booking_qty) > 0" class="text-success" title="Stock Booking Qty">({{t.stock_booking_qty}})</span></a>
                                             </td>
                                         </template>
                                         <!-- <td v-if="mIndx == 0" :rowspan="texCountArray.length" class="text-right">

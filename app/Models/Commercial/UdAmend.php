@@ -13,4 +13,9 @@ class UdAmend extends Model
     protected $dates = [
         'created_at', 'updated_at'
     ];
+
+    public function amendPi()
+    {
+        return $this->hasMany(UdAmendPI::class, 'ud_amend_id', 'id');
+    }
 }

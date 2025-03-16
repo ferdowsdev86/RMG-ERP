@@ -39,8 +39,13 @@
                     @foreach($requestProposal->requestProposalDetails as $key => $requestProposalDetail)
                     <tr>
                         <td class="text-center">{{$key+1}}</td>
+                        @if($requestProposalDetail->product_type == 1)
                         <td>{{isset($requestProposalDetail->product->category->name)?$requestProposalDetail->product->category->name:''}}</td>
                         <td>{{isset($requestProposalDetail->product->name)?$requestProposalDetail->product->name:''}} {{ isset($requestProposalDetail->product_id)? getProductAttributesFaster($requestProposalDetail->product) :''}}</td>
+                       @else
+                        <td>Material</td>
+                        <td>{{ optional($requestProposalDetail->material)->item_name }}</td>
+                       @endif
                         <td class="text-center">{{$requestProposalDetail->request_qty}}</td>
                     </tr>
                     @php

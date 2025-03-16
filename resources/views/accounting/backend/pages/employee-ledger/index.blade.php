@@ -93,7 +93,7 @@
                                 <label for="to_date">To Date</label>
                             </div>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-2">
                             <div class="form-group has-float-label select-search-group">
                                 <select id="unit_id" name="unit_id" class="form-control">
                                     <option value="">Select Please</option>
@@ -105,7 +105,7 @@
                                 <label for="unit_id">Units</label>
                             </div>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-2">
                             <div class="form-group has-float-label select-search-group">
                                 <select id="employee_id" name="employee_id" class="form-control">
                                     <option value="">Select Please</option>
@@ -116,6 +116,16 @@
                                     @endif
                                 </select>
                                 <label for="employee_id">Employee</label>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group has-float-label select-search-group">
+                                <select id="iou_category" name="iou_category" class="form-control">
+                                    <option value="">All</option>
+                                    <option value="0">IOU</option>
+                                    <option value="1">LOAN</option>
+                                </select>
+                                <label for="iou_category">Category</label>
                             </div>
                         </div>
                         <div class="col-md-2">
@@ -192,6 +202,7 @@ function generateReport()
     let to_date = document.getElementById('to_date').value;
     let employee_id = document.getElementById('employee_id').value;
     let unit_id = document.getElementById('unit_id').value;
+    let iou_category = document.getElementById('iou_category').value;
     console.log(employee_id+', '+unit_id);
     let _token = "{{csrf_token()}}"
     let flag = true;
@@ -227,6 +238,7 @@ function generateReport()
                 to_date: to_date,
                 employee_id: employee_id,
                 unit_id: unit_id, 
+                iou_category: iou_category
                 //_token:_token
             },
             //dataType: "JSON",

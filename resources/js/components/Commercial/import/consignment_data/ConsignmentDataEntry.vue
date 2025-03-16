@@ -213,7 +213,7 @@
 
                             <div class="row my-0">
                                 <div class="col py-0 pr-1">
-                                    <div class="form-group has-float-label">
+                                    <div class="form-group has-float-label" :class="inputField.item && inputField.item.toLowerCase().includes('fab') ? 'has-required' : ''">
                                         <input type="number" v-model="inputField.weight" class="form-control" id="weight"
                                             autocomplete="off" />
                                         <label for="weight">Weight(KG)</label>
@@ -1644,6 +1644,11 @@ export default {
                         "error"
                     );
                 } else {
+                    if(this.inputField.item.toLowerCase().includes('fab') && parseFloat(this.inputField.weight||0) <= 0)
+                    {
+                        $.notify("Weight is required", "error");
+                        return;
+                    }
                     this.inputField.status = status;
                     let formData = new FormData();
                     formData.append("btmafile", this.inputField.btmafile);

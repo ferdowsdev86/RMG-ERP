@@ -17,7 +17,7 @@
                             </div>
                         </div>
                         <div class="col-md-2 col-sm-3">
-                            <div class="form-group has-float-label select-search-group has-required">
+                            <div class="form-group has-float-label select-search-group has-required mb-0">
                                 <v-select
                                     v-model="fields.bill_type"
                                     :options="attributes.bill_types"
@@ -25,6 +25,9 @@
                                 ></v-select>
                                 <label for="bill_type">Bill Type</label>
                             </div>
+                            <label v-if="fields.bill_type == 'PO Bill'" class="mb-0">
+                                <input type="checkbox" v-model="fields.adv_adj" @click="adv_adj"> Advance Adjustment
+                            </label>
                         </div>
                         <div class="col-md-2 col-sm-6">
                             <div class="form-group has-float-label select-search-group has-required">
@@ -32,7 +35,6 @@
                                     v-model="fields.supplier_id"
                                     :options="attributes.suppliers"
                                     label="name" id="supplier_id"
-                                    :reduce="(sp) => sp.id"
                                     placeholder="Select Please..."
                                     @input="getSupplierInvoices"
                                 ></v-select>
@@ -85,7 +87,7 @@
                                 </div>
                             </div>
                             <div v-else class="row">
-                                <template v-if="fields.bill_type == 'Sub Contract' || fields.bill_type == 'Oracle Reference'">
+                                <template v-if="fields.bill_type == 'Sub Contract'">
                                     <div class="col-md-12" v-if="reportData.length > 0">
                                         <div class="panel">
                                             <div class="panel-body" id="report-section">
@@ -201,7 +203,7 @@
                                                         </thead>
                                                         <tbody>
                                                             <tr v-for="(payment,i) in reportData" :key="i">
-                                                                <td><input type="checkbox" :id="`bill_id_${payment.id}`" :name="`bill_id_${payment.id}`" v-model="checked_bill" :value="payment.id" @change="checkBill()" v-if="(parseFloat(payment.due_amount) > 0) || (parseFloat(payment.due_amount) < 0 && fields.payment_type.includes('Advance Adjustment'))"></td>
+                                                                <td><input type="checkbox" :id="`bill_id_${payment.id}`" :name="`bill_id_${payment.id}`" v-model="checked_bill" :value="payment.id" @change="checkBill()" v-if="(parseFloat(payment.due_amount) > 0) || (fields.bill_type == 'PO Bill' && fields.adv_adj == true)"></td>
                                                                 <td style="text-align: center;">{{(i+1)}}</td>
                                                                 <td style="text-align: center;white-space: nowrap;vertical-align: top;">
                                                                     <table class="table table-borderless table-sm">
@@ -266,10 +268,10 @@
                                                                                     <td class="text-center" style="width: 5%;"><b>:</b></td>
                                                                                     <td class="text-right"><b>{{ numberFormat(payment.bill_amount) }}</b></td>
                                                                                 </tr>
-                                                                                <tr v-if="parseFloat(payment.vat_paid) > 0">
+                                                                                <tr v-if="parseFloat(payment.vat_amount) > 0">
                                                                                     <td class="text-left"><b>Vat Amount</b></td>
                                                                                     <td class="text-center" style="width: 5%;"><b>:</b></td>
-                                                                                    <td class="text-right"><b>{{ numberFormat(payment.vat_paid) }}</b></td>
+                                                                                    <td class="text-right"><b>{{ numberFormat(payment.vat_amount) }}</b></td>
                                                                                 </tr>
                                                                                 <tr v-if="parseFloat(payment.tax) > 0">
                                                                                     <td class="text-left"><b>Tax Amount</b></td>
@@ -319,6 +321,11 @@
                                                                                     <td class="text-right"><b>{{ numberFormat(payment.advance_amount) }}</b></td>
                                                                                 </tr>
                                                                                 <tr>
+                                                                                    <td class="text-left"><b>Advance Adjustments</b></td>
+                                                                                    <td class="text-center" style="width: 5%;"><b>:</b></td>
+                                                                                    <td class="text-right"><b>{{ numberFormat(payment.advance_adjustment) }}</b></td>
+                                                                                </tr>
+                                                                                <tr>
                                                                                     <td class="text-left"><b>Due Amount</b></td>
                                                                                     <td class="text-center" style="width: 5%;"><b>:</b></td>
                                                                                     <td class="text-right"><b>{{ payment.due_amount > 0 ? numberFormat(payment.due_amount) : 0 }}</b></td>
@@ -340,9 +347,9 @@
                                                                     <input type="number" @input="setTaxAmount(payment)" v-model="payment.tax_amount" class="form-control text-right" :disabled="payment.due_amount == 0">
                                                                 </td>
                                                                 <td style="text-align: right;white-space: nowrap;">
-                                                                    <input type="number" v-model="payment.payable_amount" @input="calculateAll(payment)" class="form-control text-right" :disabled="payment.due_amount == 0">
+                                                                    <input v-if="(fields.bill_type == 'PO Bill' && fields.adv_adj == true)" type="number" v-model="payment.payable_amount" @input="calculateAll(payment)" class="form-control text-right" :disabled="payment.payable_amount == 0">
+                                                                    <input v-else type="number" v-model="payment.payable_amount" @input="calculateAll(payment)" class="form-control text-right" :disabled="payment.due_amount == 0">
                                                                 </td>
-
                                                             </tr>
                                                         </tbody>
                                                         <tfoot class="sticky-head2 bg-white">
@@ -387,10 +394,17 @@
                                 <div class="row">
                                     <div class="col-md-2 pr-0">
                                         <div class="form-group has-float-label select-search-group has-required">
-                                            <v-select
+                                            <v-select v-if="(fields.bill_type == 'PO Bill' && fields.adv_adj == true)"
+                                                v-model="fields.payment_type"
+                                                :options="attributes.adv_payments_types"
+                                                placeholder="Select Please..."
+                                                @input="setNarration">
+                                            </v-select>
+                                            <v-select v-else
                                                 v-model="fields.payment_type"
                                                 :options="attributes.payments_types"
                                                 placeholder="Select Please..."
+                                                @input="setNarration"
                                             ></v-select>
                                             <label for="payment_type">Payment Type</label>
                                         </div>
@@ -414,12 +428,11 @@
                                                 v-model="fields.bank_account_id"
                                                 :options="attributes.bank_accounts"
                                                 label="name" id="bank_account_id"
-                                                :reduce="(ba) => ba.id"
                                                 placeholder="Select Please..." @input="getChequeNumber"
                                             ></v-select>
                                             <label for="bank_account_id">Bank Account</label>
                                         </div>
-                                        <label class="font-weight-bold" v-html="cheque_number"></label>
+                                        <label class="font-weight-bold">Cheque Number: <span v-html="cheque_number"></span></label>
                                     </div>
                                     <div class="col-md-2" v-if="fields.payment_type.includes('Cheque','Cash & Cheque')">
                                         <div class="form-group has-float-label select-search-group has-required">
@@ -427,20 +440,21 @@
                                                 v-model="fields.cheque_type"
                                                 :options="attributes.cheque_types"
                                                 placeholder="Select Please..."
+                                                @input="setNarration"
                                             ></v-select>
                                             <label for="cheque_type">Cheque Type</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-5">
-                                        <div class="form-group has-float-label">
-                                            <input type="text" v-model="fields.notes" class="form-control" />
-                                            <label for="cheque_type">Notes</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-5" v-if="fields.payment_type.includes('Cheque','Cash & Cheque')">
+                                    <div class="col-md-3" v-if="fields.payment_type.includes('Cheque','Cash & Cheque')">
                                         <div class="form-group has-float-label">
                                             <input type="text" v-model="fields.beneficiary" class="form-control" />
                                             <label>Beneficiary</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-10">
+                                        <div class="form-group has-float-label">
+                                            <textarea v-model="fields.notes" class="form-control"></textarea>
+                                            <label>Notes</label>
                                         </div>
                                     </div>
                                     <div class="col-md-2">
@@ -459,10 +473,14 @@
 
 <script>
 import moment from 'moment';
+import VSelect from 'vue-select';
 import PaymentJournal from './PaymentJournal.vue';
 export default {
     name:'SupplierPayments',
-    components:{PaymentJournal},
+    components:{
+        PaymentJournal,
+        VSelect
+    },
     data() {
         return {
             loader:false,
@@ -480,6 +498,8 @@ export default {
             cheque_number: "",
             colspan: 11,
             paymentType: "",
+            supplier_name: "",
+            get_bills: "",
             fields:{
                 supplier_id:'',
                 invoice_no:[],
@@ -497,8 +517,9 @@ export default {
                 cash_amount:'',
                 cheque_amount:'',   
                 beneficiary:'', 
-                unit_id: [],            
-                bills:[]
+                unit_id: [],
+                bills:[],
+                adv_adj: false,
             },
         };
     },
@@ -514,18 +535,47 @@ export default {
         }
     },
     methods: {
+        adv_adj(){
+            this.fields.payment_type = '';
+        },
+        setNarration(){
+            let narration = "";
+            let billType = "";
+            if(this.fields.bill_type == 'PO Advance'){
+                billType = 'Advance paid to ';
+            } else if(this.fields.bill_type == 'PO Bill'){
+                billType = 'Amount paid to ';
+            }
+            
+            if(this.fields.payment_type == 'Advance Adjustment'){
+                narration += 'Advance Adjustment to '+this.supplier_name+' is being adjusted.';
+            } else if(this.fields.payment_type == 'Cash'){
+                narration += billType+' '+this.supplier_name+' through Cash.';
+            } else if(this.fields.payment_type == 'Cheque'){
+                narration += billType+' '+this.supplier_name+' through '+this.fields.cheque_type+' CQ#'+this.cheque_number+' of '+this.fields.bank_account_id.name;
+            } else if(this.fields.payment_type == 'Cash & Cheque'){
+                narration += billType+' '+this.supplier_name+' through Cash & '+this.fields.cheque_type+' CQ#'+this.cheque_number+' of '+this.fields.bank_account_id.name;
+            }
+            narration += ' '+this.get_bills+ (this.fields.payment_type != 'Cash' ? ' CQ#' : '');
+            this.fields.notes = narration;
+        },
+
         getChequeNumber(){
             this.cheque_number = "<i class='fa fa-spin fa-spinner'></i>";
-            axios.get('/accounting/get-cheque-number/'+this.fields.bank_account_id)
+            axios.get('/accounting/get-cheque-number/'+this.fields.bank_account_id.id)
                 .then((res) => {
-                    this.cheque_number = 'Cheque Number: '+ (res.data ? res.data : 'Not Found');
+                    this.cheque_number = res.data ? res.data : '';
                     console.log(this.cheque_number);
+                    this.setNarration();
                 })
                 .catch((err) => {
                     console.log(err);
                 });
         },
         getSupplierInvoices(){
+            // this.fields.supplier_id = this.fields.supplier_id.id;
+            this.supplier_name =  this.fields.supplier_id.name;
+
             this.invoiceList = [];
             this.report_data = [];
             this.fields.invoice_no = [];
@@ -544,7 +594,7 @@ export default {
             this.fields.invoice_no = [];
             this.attributes.suppliers = [];
             this.fields.supplier_id = '';
-            if(this.fields.bill_type == 'PO Bill' || this.fields.bill_type == 'PO Advance' || this.fields.bill_type == 'Oracle Reference'){
+            if(this.fields.bill_type == 'PO Bill' || this.fields.bill_type == 'PO Advance'){
                 this.attributes.suppliers = this.initSuppliers;
             } else if(this.fields.bill_type == 'Sub Contract'){
                 this.attributes.suppliers = this.attributes.sub_contract_suppliers;
@@ -579,7 +629,8 @@ export default {
                         supplier_id: this.fields.supplier_id,
                         bill_type: this.fields.bill_type,
                         invoice_no: this.fields.invoice_no,
-                        unit_id: this.fields.unit_id
+                        unit_id: this.fields.unit_id,
+                        adv_adj: this.fields.adv_adj
                     })
                     .then((res) => {
                         console.log(res.data);
@@ -589,7 +640,7 @@ export default {
                         this.loader = false;
                         this.cheque_number = "";
 
-                        if(this.fields.bill_type == 'Oracle Reference' || this.fields.bill_type == 'Sub Contract'){
+                        if(this.fields.bill_type == 'Sub Contract'){
                             this.colspan = 9;
                         }
                     })
@@ -614,6 +665,7 @@ export default {
             this.report_data = [];
             this.checked_bill = [];
             this.checkAll=false;
+            this.setNarration();
         },
         refreshTable()
         {
@@ -636,6 +688,7 @@ export default {
                 cheque_amount:'',
                 bills:[]
             };
+            this.setNarration();
         },
         checkAllBill()
         {
@@ -666,13 +719,12 @@ export default {
                     let remarks_cont = "";
                     this.report_data.forEach((item) => {
                         if(this.checked_bill.includes(item.id)){
-                            remarks_cont += item.bill_no+', ';
+                            remarks_cont += item.bill_no+' ['+item.po_no+'], ';
                         }
                     });
 
-                    remarks_cont = remarks_cont.slice(0, -2);
-                    this.fields.notes = 'Bill No: '+remarks_cont;
-
+                    this.get_bills = 'Bill No: '+remarks_cont.slice(0, -2);
+                    this.setNarration();
                     resolve(); // Resolve the promise once checkedBill() is done
                 } else {
                     reject(new Error('No data to check')); // Reject the promise if there is no data
@@ -684,7 +736,7 @@ export default {
         {
             console.log(payment);
             let stotal = payment.due_amount - parseFloat(payment.vat_amount);//sub_total_amount;
-            if(payment.bill_type == 'PO Advance' || payment.bill_type == 'Sub Contract' || payment.bill_type == 'Oracle Reference'){
+            if(payment.bill_type == 'PO Advance' || payment.bill_type == 'Sub Contract'){
                 stotal = parseFloat(payment.due_amount) - parseFloat(payment.vat_amount); //sub_total_amount > due_amount
             }
             
@@ -697,7 +749,7 @@ export default {
         setTaxAmount(payment)
         {
             let stotal2 = payment.due_amount - parseFloat(payment.vat_amount);
-            if(payment.bill_type == 'PO Advance' || payment.bill_type == 'Sub Contract' || payment.bill_type == 'Oracle Reference'){
+            if(payment.bill_type == 'PO Advance' || payment.bill_type == 'Sub Contract'){
                 stotal2 = parseFloat(payment.due_amount) - parseFloat(payment.vat_amount);
             }
  
@@ -708,7 +760,7 @@ export default {
             console.log('1: '+stotal2+', '+payment.payable_amount);
         },
         setVatAmount(payment){
-            if(payment.bill_type == 'PO Advance' || payment.bill_type == 'Sub Contract' || payment.bill_type == 'Oracle Reference'){
+            if(payment.bill_type == 'PO Advance' || payment.bill_type == 'Sub Contract'){
                 payment.payable_amount = parseFloat(payment.vat_amount) > 0 ? parseFloat(payment.amount) - parseFloat(payment.vat_amount) - parseFloat(payment.tax_amount) : 0;
                 console.log('2: '+payment.payable_amount);
                 this.setTax(payment);
@@ -727,24 +779,41 @@ export default {
                 if(item.checked)
                 {
                     sub_total_amount += parseFloat(item.payable_amount || 0);
-                    vat_amount += (billType == 'PO Advance' || billType == 'Sub Contract' || billType == 'Oracle Reference') ? parseFloat(vatAmount || 0) : parseFloat(item.vat_amount || 0);
+                    vat_amount += (billType == 'PO Advance' || billType == 'Sub Contract') ? parseFloat(vatAmount || 0) : parseFloat(item.vat_amount || 0);
                     tax_amount += parseFloat(item.tax_amount || 0);
                 }
             });
             this.fields.sub_total_amount = Math.round(parseFloat(sub_total_amount)) - parseFloat(this.adjustment);
-            this.fields.vat_amount = (billType === 'PO Advance' || billType == 'Sub Contract' || billType == 'Oracle Reference') ? Math.round(parseFloat(vatAmount || 0)) : Math.round(parseFloat(vat_amount));
+            this.fields.vat_amount = (billType === 'PO Advance' || billType == 'Sub Contract') ? Math.round(parseFloat(vatAmount || 0)) : Math.round(parseFloat(vat_amount));
             this.fields.tax_amount = Math.round(parseFloat(tax_amount));
             this.fields.total_amount = Math.round(parseFloat(this.fields.sub_total_amount) + parseFloat(this.fields.vat_amount) + parseFloat(this.fields.tax_amount));
             console.log(this.fields);
+            this.setNarration();
         },
         async save()
         {
-            console.log(this.fields.payment_type == 'Advance Adjustment');
+            //console.log(this.fields.payment_type == 'Advance Adjustment');
             if(this.btnDisable)
             {
                 return;
             }
             let flag = false;
+
+            // if(this.options.filter.unit_id.length > 1){
+            //     if(this.options.filter.unit_id.every(id => [2, 8, 17].includes(id))){
+            //         flag = false;
+            //     } else if(this.options.filter.unit_id.every(id => [1, 10].includes(id))){
+            //         flag = false;
+            //     } else {
+            //         flag = true;
+            //     }
+            // }
+
+            // if(flag){
+            //     $.notify("Multiple unit bill can settle only for [CEIL, CEW-1, CEW-2] and [MBM, FCL-2]",'error');
+            //     return;
+            // }
+
             if(!this.fields.supplier_id)
             {
                 flag = true;

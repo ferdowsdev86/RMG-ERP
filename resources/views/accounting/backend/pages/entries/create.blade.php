@@ -32,6 +32,24 @@ tr td{
 .l-12{
     left: 12px;
 }
+.get-po-lists{
+    position: absolute;
+    top: 35px;
+    background: #FFF !important;
+    z-index: 99;
+    width: 100%;
+    border: 1px solid #CCC;
+}
+.get-po-lists ul{
+    list-style: none;
+    padding: 10px 15px;
+    margin-bottom: 0;
+}
+.get-po-lists ul li{
+    padding: 3px 0;
+    cursor: pointer;
+    border-bottom: 1px solid #CCC;
+}
 </style>
 @endsection
 @section('main-content')
@@ -61,23 +79,11 @@ tr td{
                     </div>
                 </div>
                 <div class="card-boby p-3">
-                    {{-- 
-                    <div class="row">
-                        <div class="col-lg-3">
-                            <div class="custom-file mb-3">
-                                <form data-url="{{ url('accounting/entries/bank-statement-preview') }}" id="excel-upload-form" data-method="post" enctype="multipart/form-data">@csrf
-                                    <input type="file" name="bank_statement_upload" accept="application/xl.csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" class="custom-file-input" id="bank_statement_upload">
-                                    <label class="custom-file-label" for="file">Choose File</label>
-                                    <div class="invalid-feedback">Upload Bank Statement (.xlsx)</div>
-                                </form>
-                            </div>
-                        </div>
-                    </div> --}}
-
                     <form action="{{ route('accounting.entries.store') }}?type={{ request()->get('type') }}&unit={{ request()->get('unit') }}&company={{ request()->get('company') }}" method="post" accept-charset="utf-8" id="entry-form" class="entry-form">
                     @csrf
                     <input type="hidden" name="random_code" id="random_code" value="{{ auth()->user()->id . '-'. date('ymdHis') . '-'. rand(1000, 9999) . '-'. uniqid() }}">
                     <input type="hidden" name="unit_id" value="{{ $unit->hr_unit_id }}">
+                    <input type="hidden" name="journal_type" value="{{ request()->get('type') }}">
                     @if(request()->get('type') == "payment")
                         <div class="row pr-3">
                             <div class="col-md-2">
@@ -88,23 +94,14 @@ tr td{
                                         <option value="with_po">With PO Reference</option>
                                     </select>
                                 </div>
-                            </div>
-                            <div class="col-md-2 with-po">
-                                <label for="supplier_id"><strong>Choose Supplier:<span class="text-danger">&nbsp;*</span></strong></label>
-                                <div class="input-group input-group-md mb-3 d-">
-                                    <select name="supplier_id" id="supplier_id" class="form-control rounded" onchange="getPurchaseOrders()">
-                                        <option value="0">Choose Supplier</option>
-                                        @if(isset($suppliers[0]))
-                                        @foreach($suppliers as $key => $supplier)
-                                        <option value="{{ $supplier->id }}">{{ $supplier->name }} ({{ $supplier->phone }})</option>
-                                        @endforeach
-                                        @endif
-                                    </select>
-                                </div>
-                            </div>
+                            </div>                            
                             <div class="col-md-3 with-po">
-                                <label for="purchase_order_id"><strong>Choose Purchase Order:<span class="text-danger">&nbsp;*</span></strong></label>
+                                <label for="purchase_order_id"><strong>Purchase Order:<span class="text-danger">&nbsp;*</span></strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
+                                    <!-- <input type="text" class="form-control rounded" id="p_order_id" placeholder="Input Purchase Order Number">
+                                    <div class="get-po-lists d-none">
+                                        <ul></ul>
+                                    </div> -->
                                     <select name="purchase_order_id" id="purchase_order_id" class="form-control rounded" onchange="printAmount()">
                                         <option value="0" data-advance-account="{{ $accountDefaultSettings['supplier_advance_account'] }}" data-payable-account="{{ $accountDefaultSettings['supplier_payable_account'] }}" data-credit-account="{{ $accountDefaultSettings['bank_account'] }}" data-due-amount="{{ systemDoubleValue(0, 2) }}" data-supplier-id="{{ null }}" data-currency="{{ $systemCurrency->id }}" data-currency-text="{{ $systemCurrency->symbol }}">Choose Purchase order</option>
                                         @if(isset($purchaseOrders[0]))
@@ -120,6 +117,19 @@ tr td{
                                         @if($getPODueAmount > 0)
                                         <option value="{{ $purchaseOrder->id }}" data-advance-account="{{ $advance_account }}" data-payable-account="{{ $payable_account }}" data-credit-account="{{ $credit_account }}" data-due-amount="{{ $getPODueAmount }}" data-supplier-id="{{ $purchaseOrder->relQuotation->supplier_id }}" data-currency="{{ $purchaseOrder->relQuotation->exchangeRate->currency_id }}" data-currency-text="{{ $purchaseOrder->relQuotation->exchangeRate->currency->symbol }}">{{ $purchaseOrder->reference_no }}&nbsp;|&nbsp;{{ date('Y-m-d', strtotime($purchaseOrder->po_date))}}</option>
                                         @endif
+                                        @endforeach
+                                        @endif
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-2 with-po">
+                                <label for="supplier_id"><strong>Choose Supplier:<span class="text-danger">&nbsp;*</span></strong></label>
+                                <div class="input-group input-group-md mb-3 d-">
+                                    <select name="supplier_id" id="supplier_id" class="form-control rounded" onchange="getPurchaseOrders()">
+                                        <option value="0">Choose Supplier</option>
+                                        @if(isset($suppliers[0]))
+                                        @foreach($suppliers as $key => $supplier)
+                                        <option value="{{ $supplier->id }}">{{ $supplier->name }} ({{ $supplier->phone }})</option>
                                         @endforeach
                                         @endif
                                     </select>
@@ -290,22 +300,9 @@ tr td{
 <script type="text/javascript">
     var cash_point_id = parseFloat("{{ $cash_point_id }}");
     var utilities = <?=$utilities;?>;
-    var electric_meters = "<option value=''>Select</option>";
-    var wasa_meters = "<option value=''>Select</option>";
-    var gas_meters = "<option value=''>Select</option>";
+    var _utilities = "<option value=''>Select</option>";
     $(utilities).each(function(){
-        if(this.utility_type == 'electric'){
-            electric_meters += "<option value='"+this.id+"'>"+this.name+' ['+this.meter_no+']</option>';
-        }
-
-        if(this.utility_type == 'wasa'){
-            wasa_meters += "<option value='"+this.id+"'>"+this.name+' ['+this.meter_no+']</option>';
-        }
-
-        if(this.utility_type == 'gas'){
-            gas_meters += "<option value='"+this.id+"'>"+this.name+' ['+this.meter_no+']</option>';
-        }
-        
+        _utilities += "<option value='"+this.id+"' utype='"+this.utility_type+"'>"+this.name+' ['+this.meter_no+']</option>';
     });
 
     var combine_suppliers = <?=$combine_suppliers;?>;
@@ -372,17 +369,9 @@ tr td{
                         <input type="hidden" name="combine_supplier_name2[]" class="general_supplier_name">
                         <label class='p-abs t--10 l-12 bg-white'>Supplier/Vehicle No<span class='text-red'>*</span></label>
                     </div>
-                    <div class='electric-meter-data d-none p-rel all-data-hide'>
-                        <select name="electric_meter_id[]" class="form-control select2">`+electric_meters+`</select>
-                        <label class='p-abs t--10 l-12 bg-white'>Electric Meters</label>
-                    </div>
-                    <div class='wasa-meter-data d-none p-rel all-data-hide'>
-                        <select name="wasa_meter_id[]" class="form-control select2">`+wasa_meters+`</select>
-                        <label class='p-abs t--10 l-12 bg-white'>Wasa Meters</label>
-                    </div>
-                    <div class='gas-meter-data d-none p-rel all-data-hide'>
-                        <select name="gas_meter_id[]" class="form-control select2">`+gas_meters+`</select>
-                        <label class='p-abs t--10 l-12 bg-white'>Gas Meters</label>
+                    <div class='utilities_cls d-none p-rel all-data-hide'>
+                        <select name='utilities_supplier_id[]' class="form-control select2">`+_utilities+`</select>
+                        <label class='p-abs t--10 l-12 bg-white'>Select</label>
                     </div>
                     <div class='fcl-customer-data d-none p-rel all-data-hide'>
                         <select name="combine_supplier_id[]" class="form-control select2 supplier_type_detection">`+combine_suppliers_data+`</select>
@@ -469,6 +458,40 @@ tr td{
         $(".select2").select2();
     }
 
+    // var p_order_ids = [];
+    // $(document).on('keyup', '#p_order_id', function(){
+    //     var val = $(this).val();
+    //     $.ajax({
+    //         url: "{{ url('accounting/get-purchase-orders') }}",
+    //         data: {
+    //             terms: val
+    //         },
+    //         method: "GET",
+    //         beforeSend: function(){
+    //             $(".get-po-lists").removeClass("d-none");
+    //             $(".get-po-lists ul").html('<li>Loading...</li>');
+    //         },
+    //         success: function(rsp){
+    //             console.log(rsp);
+    //             var cont = "";
+    //             if(rsp.length > 0){
+    //                 $(rsp).each(function(){
+    //                     cont += '<li data-value="'+this.id+'" data-advance-account="'+this.advance_account+'" data-payable-account="'+this.payable_account+'" data-credit-account="'+this.credit_account+'" data-due-amount="'+this.getPODueAmount+'" data-supplier-id="'+this.supplier_id+'" data-currency="'+this.currency_id+'" data-currency-text="'+this.symbol+'">'+this.reference_no+' | '+this.po_date+'</li>';
+    //                 });
+
+    //                 $(".get-po-lists ul").html(cont);
+    //                 console.log(cont);
+    //             } else {
+    //                 $(".get-po-lists ul").html('<li>No record found!</li>');
+    //             }
+    //         },
+    //         error: function(err){
+    //             $(".get-po-lists").addClass("d-none");
+    //             console.log(err);
+    //         }
+    //     });
+    // });
+
     function remove(element) {
         element.parent().parent().remove();
         Entries();
@@ -552,9 +575,9 @@ tr td{
 
     $(document).on("change", ".chart_of_account_id", function(){
         //var vids = [362, 363, 364, 449, 494];
-        var gas_meters      = [394, 467];
-        var electric_meters = [396, 460];
-        var wasa_meters     = [395, 465];
+        var _utilities_ = [394,467,396,460,395,465,361,448];
+        var utilities_cls = $(this).parents('tr').find('.utilities_cls');
+
         var trade_receivable_local = [931];
         var trade_payable_local = [181, 182, 225, 226, 584, 585, 586];//trade payable local, trade payable project, account payable, Advance payment to Suppliers-Project
         var ofc_fct_rent_coa = [584, 224];
@@ -569,9 +592,7 @@ tr td{
         var idn2 = $(this).parents('tr').find('.vehicle-data');
         var idn3 = $(this).parents('tr').find('.fcl-customer-data');
         var idn4 = $(this).parents('tr').find('.general-supplier-data');
-        var gas_cls = $(this).parents('tr').find('.gas-meter-data');
-        var wasa_cls = $(this).parents('tr').find('.wasa-meter-data');
-        var electric_cls = $(this).parents('tr').find('.electric-meter-data');
+
         var global_idn = $(this).parents('tr').find('.all-data-hide'); 
         var employee_idn = $(this).parents('tr').find('.employee-data');
         var ofc_fct_rent_spl = $(this).parents('tr').find('.office-factory-rent-supplier-data');
@@ -609,21 +630,11 @@ tr td{
             global_idn.addClass('d-none');
             idn4.removeClass('d-none');
         }
-        
-        else if(gas_meters.includes(val)){
+
+        else if(_utilities_.includes(val)){
             global_idn.addClass('d-none');
-            gas_cls.removeClass('d-none');
-        } 
-        
-        else if(electric_meters.includes(val)){
-            global_idn.addClass('d-none');
-            electric_cls.removeClass('d-none');
-        } 
-        
-        else if(wasa_meters.includes(val)){
-            global_idn.addClass('d-none');
-            wasa_cls.removeClass('d-none');
-        } 
+            utilities_cls.removeClass('d-none');
+        }
 
         else if(employee_coa.includes(val)){
             global_idn.addClass('d-none');

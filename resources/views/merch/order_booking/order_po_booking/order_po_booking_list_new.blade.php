@@ -105,7 +105,7 @@
                         <div class="input-group-append">
                             {{-- <button class="btn btn-info fa fa-eye" id="booking_view" type="button" style="font-size: 14px;" data-toggle="tooltip" data-placement="bottom" title="View"></button>
                             <button class="btn btn-success fa fa-pencil" id="booking_edit" type="button" style="font-size: 14px;" data-toggle="tooltip" data-placement="bottom" title="Edit"></button> --}}
-                            <a type="button" class="btn btn-primary las la-plus" href="{{ url('merch/order-booking/create') }}" data-toggle="tooltip" data-placement="bottom" title="Create Booking" style="font-size: 17px;"></a>
+                            
                         </div>
                     </div>
                 </li>
@@ -114,15 +114,7 @@
         </div>
 
         @include('inc/message')
-        <div class="panel">
-            <!-- Widget Body -->
-            <div class="panel-body">
-                <div class="worker-list">
-                    <order-po-booking-list :attr="{{ json_encode($data) }}" />
-                </div>
-            </div>
-            <!-- /.Widget Body -->
-        </div>
+        <order-po-booking-list />
         <!-- /.row -->
     </div>
 </div>

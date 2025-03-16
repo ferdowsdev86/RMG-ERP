@@ -134,6 +134,7 @@
                                                     <th>Color Qty</th>
                                                     <th>Cons.</th>
                                                     <th>Total Yds</th>
+                                                    <th>Total Receive</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -152,6 +153,7 @@
                                                         <td>{{ clr.clr_qty }}</td>
                                                         <td>{{ clr.consumption }}</td>
                                                         <td>{{ Math.round(clr.clr_qty*clr.consumption) }}</td>
+                                                        <td>{{ clr.receive_qty }}</td>
                                                     </tr>
                                                 </template>
                                             </tbody>
@@ -316,11 +318,11 @@
                                                     <i @click="toggleFilterModal('orders', result.orderList, $event)" class="las la-filter f-16"></i>
                                                 </b>
                                             </th>
-                                            <th nowrap class="vertical-align" width="110">
+                                            <th nowrap class="vertical-align" width="80">
                                                 <!-- <v-select v-model="search.shrinkages" @input="onChangeSearch()" multiple :options="result.shrinkageList" :reduce="item=>item" id="shrinkages" placeholder="Shrinkage"></v-select> -->
                                                 
                                                 <b :class="search.shrinkages != null && search.shrinkages.length > 0?'text-success':'text-default'">
-                                                    Shrinkage
+                                                    <a data-toggle="tooltip" data-placement="top" title="Shrinkage">SG#</a>
                                                     <i @click="toggleFilterModal('shrinkages', result.shrinkageList, $event)" class="las la-filter f-16"></i>
                                                 </b>
                                             </th>
@@ -348,7 +350,12 @@
                                             <th nowrap class="vertical-align" width="420">
                                                 <v-select v-model="search.child_colors" multiple @input="onChangeSearch()" :options="result.colorList" label="label" :reduce="(clr) =>clr.value" id="child_clr_id" placeholder="Color"></v-select>
                                             </th>
-                                            <th class="vertical-align" width="80">Article</th>
+                                            <th class="vertical-align nowrap" width="130">
+                                                <b :class="search.articles != null && search.articles.length > 0?'text-success':'text-default'">
+                                                    Article
+                                                    <i @click="toggleFilterModal('articles', result.articleList, $event)" class="las la-filter f-16"></i>
+                                                </b>
+                                            </th>
                                             <th nowrap class="vertical-align" width="100">
                                                 <!-- <v-select v-model="search.groups" @input="onChangeSearch()" multiple :options="result.groupList" :reduce="item=>item" id="groups" placeholder="Group"></v-select> -->
                                                 
@@ -357,10 +364,10 @@
                                                     <i @click="toggleFilterModal('groups', result.groupList, $event)" class="las la-filter f-16"></i>
                                                 </b>
                                             </th>
-                                            <th nowrap class="vertical-align" width="100">
+                                            <th nowrap class="vertical-align nowrap" width="100">
                                                 <!-- <v-select v-model="search.approved" @input="onChangeSearch()" multiple :options="result.approvalList" :reduce="item=>item" id="approved" placeholder="Approved"></v-select> -->
                                                 
-                                                <b :class="search.approved != null && search.approved.length > 0?'text-success':'text-default'">
+                                                <b :class="search.approved != null && search.approved.length > 0?'text-success':'text-default'" class="nowrap">
                                                     Approved
                                                     <i @click="toggleFilterModal('approved', result.approvalList, $event)" class="las la-filter f-16"></i>
                                                 </b>
@@ -399,7 +406,11 @@
                                                 <td class="text-center">{{ roll.inv_mtr }}</td>
                                                 <td class="text-center">{{ roll.inv_width }}</td>
                                                 <td class="text-center">{{ roll.act_width }}</td>
-                                                <td class="text-center">{{ roll.color_name }}</td>
+                                                <td class="text-center">
+                                                    <!-- {{ roll.color_name }} -->
+                                                    <p class="nowrap">{{ roll.aw_clr_name }}</p>
+                                                    {{ roll.aw_clr_addt_name }}
+                                                </td>
                                                 <td class="text-center">{{ roll.art_name }}</td>
                                                 <td class="text-center">{{ roll.group_name }}</td>
                                                 <td class="text-center">{{ roll.is_bin }}</td>
@@ -429,14 +440,24 @@
                                             <label for="order_name">Order </label>
                                         </div>
                                     </div>
-                                    <div class="col-sm-3 pr-0">
+                                    <div class="col-sm-2 pr-0">
                                         <div class="form-group has-float-label">
                                             <v-select v-model="fields.clr_id" :options="order_clr_list" label="clr_name" :reduce="(clr) =>clr.clr_id" id="filter-clr-id" placeholder="Select Color ..." append-to-body>
                                                 <template slot="no-options">
                                                     Type to search color ...
                                                 </template>
                                             </v-select>
-                                            <label for="filter-clr-id">Color </label>
+                                            <label for="filter-clr-id">PO Color </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-2 pr-0">
+                                        <div class="form-group has-float-label">
+                                            <v-select v-model="fields.stl_clr_id" :options="style_clr_list" label="clr_name" :reduce="(clr) =>clr.clr_id" id="filter-stl-clr-id" placeholder="Select style Color ..." append-to-body>
+                                                <template slot="no-options">
+                                                    Type to search style color ...
+                                                </template>
+                                            </v-select>
+                                            <label for="filter-stl-clr-id">Style Color </label>
                                         </div>
                                     </div>
                                     <div class="col-sm-1 pr-0">
@@ -445,7 +466,7 @@
                                             <label for="group_name"> Group</label>
                                         </div>
                                     </div>
-                                    <div class="col-sm-2 pr-0">
+                                    <div class="col-sm-1 pr-0">
                                         <div class="form-group has-float-label mb-0">
                                             <input type="text" class="form-control" id="shrinkage_name" placeholder="Shrinkage" v-model="fields.shrinkage_group" autocomplete="off">
                                             <label for="shrinkage_name"> Shrinkage</label>
@@ -457,13 +478,13 @@
                                             <label for="shade_name"> Shade</label>
                                         </div>
                                     </div>
-                                    <div class="col-sm-2 pr-0">
+                                    <div class="col-sm-2">
                                         <div class="form-group has-float-label mb-0">
                                             <input type="text" class="form-control" id="remarks_name" placeholder="Remarks" v-model="fields.remarks">
                                             <label for="remarks_name"> Remarks</label>
                                         </div>
                                     </div>
-                                    <div class='col-sm-1 pr0'>
+                                    <div class='col-sm-1 pl-0 pr-0'>
                                         <div class="submit-invoice invoice-save-btn pull-right">
                                             <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Update</button>
                                         </div>
@@ -599,6 +620,7 @@
                     unit_id:null,
                     order_id: null,
                     clr_id: null,
+                    stl_clr_id: null,
                     shrinkage_group: null,
                     shade: null,
                     group: null,
@@ -611,6 +633,7 @@
                     orders: null,
                     rolls: null,
                     approved: null,
+                    articles: null,
                     groups: null,
                     widths: null,
                     shades: null,
@@ -620,6 +643,7 @@
                 },
                 pi_info:[],
                 order_clr_list:[],
+                style_clr_list:[],
                 order_clr_info:[],
                 pi_order_clr_info:[],
                 rolls: [],
@@ -817,6 +841,8 @@
                     flag = 1;
                 }else if(this.search.shades != null){
                     flag = 1;
+                }else if(this.search.articles != null){
+                    flag = 1;
                 }else if(this.search.groups != null){
                     flag = 1;
                 }else if(this.search.widths != null){
@@ -868,6 +894,9 @@
                             if(this.search.widths == null || this.search.widths.length == 0){
                                 this.result.widthList = response.data.values.widthList
                             }
+                            if(this.search.articles == null || this.search.articles.length == 0){
+                                this.result.articleList = response.data.values.articleList
+                            }
                             if(this.search.groups == null || this.search.groups.length == 0){
                                 this.result.groupList = response.data.values.groupList
                             }
@@ -915,7 +944,7 @@
                 }
             },
             async formSubmit(){
-                if(this.fields.order_id != null && this.fields.clr_id == null){
+                if(this.fields.order_id != null && (this.fields.clr_id == null && this.fields.stl_clr_id == null)){
                     $.notify('Order Color can not be null!', 'error');
                     return;
                 }
@@ -945,14 +974,17 @@
             },
             onChangeOrd(){
                 this.order_clr_list = [];
+                this.style_clr_list = [];
                 if(this.fields.order_id != null){
                     let ordId = this.fields.order_id;
                     this.order_clr_list = this.order_clr_info[ordId].clr_info;
+                    this.style_clr_list = this.order_clr_info[ordId].stl_clr_info;
                 }
             },
             resetFilter(){
                 this.fields.order_id = null;
                 this.fields.clr_id = null;
+                this.fields.stl_clr_id = null;
                 this.fields.shrinkage_group = null;
                 this.fields.shade = null;
                 this.fields.group = null;

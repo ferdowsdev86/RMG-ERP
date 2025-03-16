@@ -176,7 +176,11 @@
                             data-placement="top" title="" data-original-title="Back to BTB List">
                             <i class="las la-chevron-left"></i>
                         </a>
-                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> {{ modalTitle }} </h5>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
+                            {{ modalTitle }}
+
+                        </h5>
+                        <a v-if="modalType !== 'Add'" class="btn btn-sm btn-outline-primary pull-right" @click="onClickRollDetails" style="margin-left: 25%;"><i class="fa fa-search"></i> End Bit Details</a>
                         <button type="button" class="close  text-white" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                         </button>
@@ -283,7 +287,7 @@
                                                 <small v-if="errors.clr_qty" class="text-danger">{{ errors.clr_qty[0] }}</small>
                                             </div>
                                         </div>
-                                        
+
                                         <!-- <div class="col-md-2 pr-0 pt-0 pl-1">
                                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                                 <input type="text" class="form-control" id="sup_name" readonly v-model="fields.sup_name" autocomplete="off" />
@@ -294,7 +298,7 @@
 
                                         <div class="col-md-1 pr-0 pt-0 pl-1">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                <input type="text" class="form-control" id="excess_cut_prctg" v-model="fields.excess_cut_prctg" @input="calculateAllData" autocomplete="off" />
+                                                <input type="number" min="1" class="form-control" id="excess_cut_prctg" v-model="fields.excess_cut_prctg" @input="calculateAllData" autocomplete="off" />
                                                 <label for="excess_cut_prctg">Excess Cut %</label>
                                                 <small v-if="errors.excess_cut_prctg" class="text-danger">{{ errors.excess_cut_prctg[0] }}</small>
                                             </div>
@@ -305,10 +309,10 @@
                                                     <input type="checkbox" v-model="fields.percentage_category" @click="togglePercentCategory">
                                                     <div class="slider round"></div>
                                                 </label>
-                                                <b class="mr-0" style="position: absolute; top: 4px;">% 
+                                                <b class="mr-0" style="position: absolute; top: 4px;">%
                                                     <span v-if="fields.percentage_category === true || fields.percentage_category === '1'">Group Sizes</span>
                                                     <span v-else>Every PO Sizes</span>
-                                                </b> 
+                                                </b>
                                             </div>
                                         </div>
                                         <div class="col-md-1 pt-0 pr-0 pl-1">
@@ -344,7 +348,7 @@
                                                 </label>
                                                 <b class="mr-0" style="position: absolute; top: 4px;">
                                                     <span>BIG/REG</span>
-                                                </b> 
+                                                </b>
                                             </div>
                                         </div>
                                     </div>
@@ -417,7 +421,25 @@
                                                         <th colspan="3" class="text-right sticky-head1">
                                                             <i v-if="modalType == 'Add'" @click="toggleFilterModal('po', fields.po_lists, $event)" class="las la-filter f-16"></i> &nbsp;<b>Size</b>
                                                         </th>
-                                                        <th v-for="(size,i) in fields.sizes" :key="i" class="text-center sticky-head1">{{ size.size_no }}</th>
+                                                        <template v-if="fields.id">
+                                                            <th v-for="(size,i) in fields.sizes" :key="i" class="text-center sticky-head1">{{ size.size_no }}</th>
+                                                        </template>
+                                                        <template v-else>
+                                                            <th
+                                                            v-for="(size, i) in fields.sizes"
+                                                            :key="i"
+                                                            class="text-center sticky-head1" style="cursor: move;"
+                                                            draggable="true"
+                                                            @dragstart="onDragStart($event, i)"
+                                                            @dragover.prevent="onDragOver($event, i)"
+                                                            @drop="onDrop($event, i)"
+                                                            >
+                                                            {{ size.size_no }}
+                                                            </th>
+                                                        </template>
+
+
+
                                                         <th class="text-center sticky-head1"><b>Total</b></th>
                                                         <th style="white-space: nowrap;" class="text-center sticky-head1"><b>Delivery Dt</b></th>
                                                         <th class="text-center sticky-head1" colspan="2"><b>Country</b></th>
@@ -425,7 +447,7 @@
                                                 </thead>
                                                 <tbody is="draggable" :list="fields.po_sizes" v-bind:element="'tbody'" :options="{ handle: '.drag-handle' }" v-on:move="rowMoved" :move="checkMove">
                                                     <template v-if="Object.values(fields.po_sizes).length > 0">
-                                                        <tr v-for="(item,i) in Object.values(fields.po_sizes)" :key="i" class="drag-handle" :class="{ 'no-drag': item.fixed }" style="cursor:grabbing;">
+                                                        <tr v-for="(item,i) in Object.values(fields.po_sizes)" :key="i" class="drag-handle" :class="{ 'no-drag': item.fixed }" style="cursor:move;">
                                                             <td colspan="2" class="text-center">{{ i+1 }}</td>
                                                             <td>{{ item.ref_po_no != null?item.ref_po_no:item.po_no }}</td>
                                                             <td v-for="(size,j) in item.sizes" :key="i+'_'+j" class="text-center" :style="parseInt(size.size_qty) === 0 ? 'background:#ffbaba;' : ''">{{ size.size_qty }}</td>
@@ -444,7 +466,6 @@
                                                                 <td colspan="2" class="text-center" style="background:#ffd68b;">{{ i+1 }}</td>
                                                                 <td  style="background:#ffd68b;">{{ item.ref_po_no != null?item.ref_po_no:item.po_no }}</td>
                                                                 <td v-for="(size,j) in item.sizes" :key="i+'_'+j" class="text-center p-0" style="background:#ffebc7;">
-                                                                    <!-- {{ size.size_extra_qty }} -->
                                                                     <template v-if="parseInt(size.size_extra_qty) > 0 || size.size_extra_qty == ''">
                                                                         <input type="number" @focus="selectAll" v-model="size.size_extra_qty" @input="poExtraQtyUpdate(item,i)" min="0" :id="`size_extra_qty_${i}_${j}`" class="text-center custom-input bg-white" />
                                                                     </template>
@@ -458,7 +479,6 @@
                                                             <td colspan="3" class="text-right" style="background:#dcf3dc;"><b>Total Excess Cut Qty</b></td>
                                                             <td v-for="(size,i) in fields.sizes" :key="i" class="text-center" style="padding:3px !important;background:#dcf3dc;font-weight:bold;">
                                                                 {{ size.size_exc_cut_qty }}
-                                                                <!-- <input type="number" v-model="size.size_exc_cut_qty" @input="reCalculateSizeData" min="0" :id="`size_exc_cut_qty_${i}`" class="text-center custom-input" /> -->
                                                             </td>
                                                             <td class="text-center" style="background:#dcf3dc;font-weight:bold;">{{ fields.total_exc_cut_qty }}</td>
                                                         </tr>
@@ -525,7 +545,6 @@
                                                                             <input type="number" v-model="item.max_cut_qty" @input="callMarkerEachRow(item,i)" min="1" :max="fields.max_marker_pcs" :id="`marker_max_cut_qty_${i}`" class="text-center custom-input bg-white"/>
                                                                         </template>
                                                                         <template v-else>
-                                                                            <!-- :disabled="(i !== (fields.markers.length - 1))" -->
                                                                             <input type="number" v-model="item.max_cut_qty" @input="callMarkerEachRow(item,i)" min="1" :max="fields.max_marker_pcs" :id="`marker_max_cut_qty_${i}`" class="text-center custom-input bg-white"/>
                                                                         </template>
 
@@ -541,7 +560,6 @@
                                                                             <input type="number" v-model="item.total_plies" @input="callMarkerEachRow(item,i)" min="0" :id="`marker_cut_qty_${i}`" class="text-center custom-input" />
                                                                         </template>
                                                                         <template v-else>
-                                                                            <!-- :disabled="(i !== (fields.markers.length - 1))" -->
                                                                             <input type="number"  v-model="item.total_plies" @input="callMarkerEachRow(item,i)" min="0" :id="`marker_cut_qty_${i}`" class="text-center custom-input" />
                                                                         </template>
 
@@ -593,7 +611,6 @@
                                                                     <td class="text-center" style="background:#ffeedb;">{{ item.total_cut_qty }}</td>
                                                                     <td class="text-center" style="background:#ffeedb;">{{ item.max_cut_qty }}</td>
                                                                     <td class="text-center" style="background:#ffeedb;">
-                                                                        <!-- {{ item.total_plies }} -->
                                                                         <input type="number" v-model="item.total_plies" class="text-center custom-input" @input="callMarkerEachRow(item,i)">
                                                                     </td>
                                                                     <td colspan="12" style="background:#ffeedb;"></td>
@@ -602,7 +619,6 @@
                                                                 <tr  v-for="(st,j) in item.statements" :key="i+'_'+j+'_mark_st'">
 
                                                                     <td class="text-center p-0" style="white-space:nowrap !important;">
-                                                                        <!-- delete button -->
                                                                          <template v-if="parseInt(st.cad_status) === 0">
                                                                             <input type="checkbox" :id="`marker_st_${i}_${j}`" v-model="cut_cad_marker_id" :value="st.id" style="float:left;margin-left:5px;">
                                                                          </template>
@@ -652,49 +668,19 @@
                                                                 <tr :key="i+'_mark'" v-if="parseInt(item.old_plies) > 0" style="background:rgb(255, 186, 186);">
 
                                                                     <td class="text-center p-0"  @click="fields.id ? markerEntryModal(item) : ''">
-                                                                        {{item.cut_no}}{{ marker_no[item.cut_index] }}
+                                                                        {{item.cut_no}}{{ getMarkerNo(item.statements.length) }}
                                                                     </td>
                                                                     <td v-for="(size,j) in item.sizes" :key="i+'mark_'+j" class="text-center p-0" :style="parseInt(size.cut_qty) >= 0 ? 'background:#fff;' : ''">
                                                                         {{size.cut_qty}}
                                                                     </td>
                                                                     <td v-if="typeof fields.size_category !== 'undefined' && Object.values(fields.size_category).length > 1" class="text-center">{{ item.size_category }}</td>
                                                                     <td class="text-center">
-                                                                        <!-- {{ item.remaining_plies }} -->
                                                                         <input type="number"  v-model="item.remaining_plies" @input="callRemainingRow(item,i)" min="0" :id="`marker_cut_qty_${i}`" class="text-center custom-input" />
                                                                     </td>
                                                                     <td class="text-center">{{ parseInt(item.total_item_qty) - parseInt(Object.values(item.statements).reduce((total,st) => parseInt(total) + parseInt(st.st_total_item_qty || 0),0)) }}</td>
 
                                                                     <td colspan="11" style="background:rgb(255, 186, 186);"></td>
-                                                                    <!--
-                                                                    <td class="text-center p-0">
-                                                                        <input type="text" v-model="item.marker_cw" :id="`marker_cw_${i}`" class="text-center custom-input" />
-                                                                    </td>
-                                                                    <td class="text-center p-0">
-                                                                        <input type="text" @input="summedMarker" v-model="item.yds" :id="`marker_yds_${i}`" class="text-center custom-input" />
-                                                                    </td>
-                                                                    <td class="text-center p-0">
-                                                                        <input type="text" @input="summedMarker" v-model="item.inches" :id="`marker_inches_${i}`" class="text-center custom-input" />
-                                                                    </td>
-                                                                    <td class="text-center">{{ item.net_yds }}</td>
-                                                                    <td class="text-center">{{ item.net_yds_extra }}</td>
-                                                                    <td class="text-center p-0">
-                                                                        <input type="text" v-model="item.m_eff" :id="`marker_eff_${i}`" class="text-center custom-input" />
-                                                                    </td>
-                                                                    <td class="text-center p-0">
-                                                                        <input type="text" v-model="item.pattern" :id="`marker_pattern_${i}`" class="text-center custom-input" />
-                                                                    </td>
-                                                                    <td class="text-center p-0">
-                                                                        <input type="text" v-model="item.sg" @keyup="item.cut_date = item.sg ? data.current_date : ''" :id="`marker_sg_${i}`" class="text-center custom-input" />
-                                                                    </td>
-                                                                    <td class="text-center p-0">
-                                                                        <input type="date" v-model="item.cut_date" :id="`marker_cut_date_${i}`" class="text-center custom-input" />
-                                                                    </td>
-                                                                    <td class="text-center p-0">
-                                                                        <input type="text" v-model="item.shade" :id="`marker_shade_${i}`" class="text-center custom-input" />
-                                                                    </td>
-                                                                    <td class="text-center p-0">
-                                                                        <input type="text" v-model="item.remarks" :id="`marker_remarks_${i}`" class="text-center custom-input" />
-                                                                    </td> -->
+
                                                                 </tr>
                                                             </template>
                                                         </template>
@@ -831,7 +817,7 @@
                                     <tbody :list="fields.po_sizes">
                                         <template v-if="Object.values(fields.po_sizes).length > 0">
                                             <tr v-for="(item,i) in Object.values(fields.po_sizes)" :key="i"
-                                                class="drag-handle" style="cursor:grabbing;">
+                                                class="drag-handle" style="cursor:move;">
                                                 <td colspan="2" class="text-center">{{ i+1 }}</td>
                                                 <td>{{ item.po_no }}</td>
                                                 <td v-for="(size,j) in item.sizes" :key="i+'_'+j" class="text-center"
@@ -1013,7 +999,7 @@
                 <!-- Filter Options -->
                 <div class="filter-options" style="height: 170px; overflow: auto;">
                     <div v-for="(option, index) in filteredOptions" :key="index" class="custom-control custom-checkbox filter-option">
-                        <input type="checkbox" class="custom-control-input" :id="'filterCheck'+index" v-model="option.checked" :value="option" @change="toggleSelectAll($event, 'single', option.item)">
+                        <input type="checkbox" class="custom-control-input" :id="'filterCheck'+index" v-model="option.checked" :value="option" @change="toggleSelectAll($event, 'single', option.po_id)">
                         <label class="custom-control-label" :for="'filterCheck'+index">{{ option.item }}</label>
                     </div>
                 </div>
@@ -1037,6 +1023,108 @@
         @hideModal="bundleGenerateModal = false" />
         <StatementViewModal v-if="statementViewModal" :item="viewData"
         @hideModal="statementViewModal = false" />
+        <!-- roll details -->
+        <div class="modal right fade" id="right_modal_common" tabindex="-1" role="dialog" aria-labelledby="right_modal_common" data-backdrop="false"  aria-hidden="true">
+          <div class="modal-dialog modal-lg right-modal-width" role="document" >
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="row w-100">
+                        <div class="col-md-4 d-flex">
+                            <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report" >
+                            <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common">
+                                Roll Info
+
+                            </h5>
+                        </div>
+                        <div class="col-4 p-0 text-center">
+
+                        </div>
+                        <div class="col-md-4 d-flex justify-content-end">
+                            <div>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close" >
+                                <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-body" style="padding-top: 0;">
+                    <div class="h-min-400">
+                      <div class="modal-content-result" id="content-result-common">
+                        <div v-if="roll_info.loading" class="animationLoading">
+                            <div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div>
+                        </div>
+                        <div v-else class="item_section">
+                            <div class="panel">
+                                <div class="panel-body pl-0 pr-0">
+                                    <div class="table-responsive cost_making">
+                                        <table class="table table-bordered table-hover table-fixed table-head item-table-head" border="1">
+                                            <thead>
+                                                <tr>
+                                                    <th class="bg-primary text-white" style="vertical-align: middle;" width="2%"> SL </th>
+                                                    <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Factory Roll</th>
+                                                    <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Sup Roll</th>
+                                                    <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Package</th>
+                                                    <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Lot</th>
+                                                    <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Width</th>
+                                                    <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Shrinkage</th>
+                                                    <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Shade</th>
+                                                    <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Roll Yds</th>
+                                                    <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Remaining Yds</th>
+                                                </tr>
+                                            </thead>
+
+                                            <tbody>
+                                                <tr v-for="(roll, k) in roll_info.data" style="height: 41.62px;">
+                                                    <td>{{ ++k }}</td>
+                                                    <td>{{ roll.roll }}</td>
+                                                    <td>{{ roll.sup_roll_no }}</td>
+                                                    <td>{{ roll.package }}</td>
+                                                    <td>{{ roll.lot_no }}</td>
+                                                    <td>{{ roll.width }}</td>
+                                                    <td>{{ roll.shrinkage_group }}</td>
+                                                    <td>{{ roll.shade }}</td>
+                                                    <td>{{ roll.qty }}</td>
+                                                    <td>{{ parseInt(roll.remaining_qty) > 0?roll.remaining_qty:0 }}</td>
+                                                </tr>
+                                                <tr v-if="typeof roll_info.data != 'undefined' && roll_info.data.length === 0">
+                                                    <td :colspan="9" class="text-center">
+                                                        <h4>No roll found!</h4>
+                                                    </td>
+                                                </tr>
+                                                <tr v-if="typeof roll_info.summary != 'undefined' && roll_info.data.summary !== null">
+                                                    <td :colspan="8" class="text-center">
+                                                        <h4>Total</h4>
+                                                    </td>
+                                                    <td>
+                                                        <h4>{{ roll_info.summary.total_qty }}</h4>
+                                                    </td>
+                                                    <td>
+                                                        <h4>{{ roll_info.summary.total_remaining_qty }}</h4>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                      </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                  <div class="inner_buttons">
+                    <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal" ref="rightModalClose"><i class="las la-times"></i> Close </a>
+
+                  </div>
+                </div>
+            </div>
+          </div>
+        </div>
     </div>
 </template>
 
@@ -1082,6 +1170,11 @@ export default {
             modalType:'Add',
             modalTitle:'',
             order_consumption:'',
+            roll_info:{
+                loading: false,
+                data:[],
+                summary:{},
+            },
             fields:{
                 remove_marker:[],
             },
@@ -1274,6 +1367,7 @@ export default {
             modalPosition: { top: 0, left: 0 }, // Modal position
             showFilterModal: false, // Show/Hide Filter Modal
             order_po_data: [],
+            draggedIndex: null,
         };
     },
     created(){
@@ -1302,6 +1396,184 @@ export default {
     },
 
     methods: {
+        onDragStart(event, index) {
+            // Store the dragged index (starting from 1)
+            this.draggedIndex = index + 1;
+        },
+        onDragOver(event, index) {
+            event.preventDefault();
+        },
+        onDrop(event, index) {
+            if (this.draggedIndex !== null) {
+                // Adjust index to start from 1
+                const adjustedIndex = index + 1;
+                const adjustedDraggedIndex = this.draggedIndex;
+
+                // Reorder fields.sizes
+                const movedSize = this.fields.sizes.splice(adjustedDraggedIndex - 1, 1)[0];
+                this.fields.sizes.splice(adjustedIndex - 1, 0, movedSize);
+
+                // Update size_index in fields.sizes
+                this.updateSizeIndex();
+
+                // Reorder sizes in all items in fields.po_sizes
+                this.fields.po_sizes.forEach((item) => {
+                    const movedItemSize = item.sizes.splice(adjustedDraggedIndex - 1, 1)[0];
+                    item.sizes.splice(adjustedIndex - 1, 0, movedItemSize);
+                });
+
+                // Reorder sizes in all items in fields.markers
+                this.fields.markers.forEach((marker) => {
+                    const movedMarkerSize = marker.sizes.splice(adjustedDraggedIndex - 1, 1)[0];
+                    marker.sizes.splice(adjustedIndex - 1, 0, movedMarkerSize);
+
+                    // Reorder sizes in all statements in fields.markers (if statements exist)
+                    if (marker.statements && marker.statements.length > 0) {
+                        marker.statements.forEach((statement) => {
+                            const movedStatementSize = statement.sizes.splice(adjustedDraggedIndex - 1, 1)[0];
+                            statement.sizes.splice(adjustedIndex - 1, 0, movedStatementSize);
+                        });
+                    }
+                });
+
+                // Update size_index in item.sizes for all items in fields.po_sizes
+                this.updatePoSizeIndex(this.fields.po_sizes);
+
+                // Update size_index in item.sizes for all items in fields.markers
+                this.updateItemSizesIndex(this.fields.markers);
+
+                // Update size_index in statement.sizes for all statements in fields.markers (if statements exist)
+                this.fields.markers.forEach((marker) => {
+                    if (marker.statements && marker.statements.length > 0) {
+                        this.updateItemSizesIndex(marker.statements);
+                    }
+                });
+
+                // Reset draggedIndex
+                this.draggedIndex = null;
+            }
+        },
+        updateSizeIndex() {
+            // Update size_index starting from 1
+            this.fields.sizes.forEach((size, index) => {
+                size.size_index = index + 1;
+            });
+        },
+        updatePoSizeIndex()
+        {
+            this.fields.po_sizes.forEach((item) => {
+                item.sizes.forEach((size, index) => {
+                    size.size_index = index + 1;
+                });
+            });
+            setTimeout(() => {
+                const sizeGroupIndex = this.fields.po_sizes
+                .flatMap(po => po.sizes) // Flatten all sizes from multiple POs
+                .filter(size => size.size_qty > 0) // Filter sizes with size_qty > 0
+                .reduce((acc, size) => {
+                    const index = size.size_index;
+                    if (!acc[index]) {
+                        acc[index] = { sizes: {}, t_qty: 0 };
+                    }
+                    size.size_po_key = `${size.size_index}-${size.size_po_key.split('-')[1]}`;
+                    acc[index].sizes[size.size_qty] = size; // Key by size_qty
+
+
+                    acc[index].t_qty += Number(size.size_qty); // Sum total size_qty
+                    return acc;
+                }, {});
+                this.fields.sizes_group_index = sizeGroupIndex;
+                // console.log(sizeGroupIndex,this.fields.sizes_group_index);
+                this.calculateSummedSizes();
+                // this.summedSizes = Object.values(this.fields.po_sizes)
+                //     .flatMap((po) => po.sizes)
+                //     .reduce((result, size) => {
+                //         const sizeIndex = size.size_index;
+                //         const currentOrderQtySum = result[sizeIndex] || 0;
+                //         result[sizeIndex] = currentOrderQtySum + parseInt(size.size_qty,10);
+                //         return result;
+                //     }, {});
+                // this.summedSizesExtraQty = Object.values(this.fields.po_sizes)
+                //     .flatMap((po) => po.sizes)
+                //     .reduce((result, size) => {
+                //         const sizeIndex = size.size_index;
+                //         const currentExtraQtySum = result[sizeIndex] || 0;
+                //         result[sizeIndex] = currentExtraQtySum + parseInt(size.size_extra_qty,10);
+                //         return result;
+                //     }, {});
+            }, 500);
+        },
+        updateItemSizesIndex(items) {
+            // Update size_index starting from 1
+            items.forEach((item) => {
+                item.sizes.forEach((size, index) => {
+                    size.size_index = index + 1;
+                });
+            });
+        },
+        // onDragStart(event, index) {
+        //     this.draggedIndex = index;
+        // },
+        // onDragOver(event, index) {
+        //     event.preventDefault();
+        // },
+        // onDrop(event, index) {
+        //     if (this.draggedIndex !== null) {
+        //         // Reorder fields.sizes
+        //         const movedSize = this.fields.sizes.splice(this.draggedIndex, 1)[0];
+        //         this.fields.sizes.splice(index, 0, movedSize);
+
+        //         // Update size_index in fields.sizes
+        //         this.updateSizeIndex();
+
+        //         // Reorder sizes in all items in fields.po_sizes
+        //         this.fields.po_sizes.forEach((item) => {
+        //         const movedItemSize = item.sizes.splice(this.draggedIndex, 1)[0];
+        //         item.sizes.splice(index, 0, movedItemSize);
+        //         });
+
+        //         // Reorder sizes in all items in fields.markers
+        //         this.fields.markers.forEach((marker) => {
+        //         const movedMarkerSize = marker.sizes.splice(this.draggedIndex, 1)[0];
+        //         marker.sizes.splice(index, 0, movedMarkerSize);
+
+        //         // Reorder sizes in all statements in fields.markers (if statements exist)
+        //         if (marker.statements && marker.statements.length > 0) {
+        //             marker.statements.forEach((statement) => {
+        //             const movedStatementSize = statement.sizes.splice(this.draggedIndex, 1)[0];
+        //             statement.sizes.splice(index, 0, movedStatementSize);
+        //             });
+        //         }
+        //         });
+
+        //         // Update size_index in item.sizes for all items in fields.po_sizes
+        //         this.updateItemSizesIndex(this.fields.po_sizes);
+
+        //         // Update size_index in item.sizes for all items in fields.markers
+        //         this.updateItemSizesIndex(this.fields.markers);
+
+        //         // Update size_index in statement.sizes for all statements in fields.markers (if statements exist)
+        //         this.fields.markers.forEach((marker) => {
+        //         if (marker.statements && marker.statements.length > 0) {
+        //             this.updateItemSizesIndex(marker.statements);
+        //         }
+        //         });
+
+        //         this.draggedIndex = null;
+        //     }
+        // },
+        // updateSizeIndex() {
+        //     this.fields.sizes.forEach((size, index) => {
+        //         size.size_index = index;
+        //     });
+        // },
+        // updateItemSizesIndex(items) {
+        //     items.forEach((item) => {
+        //         item.sizes.forEach((size, index) => {
+        //         size.size_index = index;
+        //         });
+        //     });
+        // },
         achieveConsumption(item)
         {
             this.consumptionData = item;
@@ -1539,6 +1811,15 @@ export default {
                 });
             }, 800);
         },
+        getMarkerNo(index) {
+            if (index < this.marker_no.length) {
+                return this.marker_no[index]; // Directly return within bounds
+            }
+            const level = Math.floor((index - 1) / 26) + 1;
+            const pos = (index - 1) % 26;
+            const lastChar = this.marker_no[pos + 1];
+            return 'A'.repeat(level - 1) + lastChar;
+        },
         markerEntryModal(marker)
         {
             this.markerData = JSON.parse(JSON.stringify(marker));
@@ -1551,7 +1832,7 @@ export default {
                     cpm_id: this.markerData.cpm_id,
                     cp_marker_id: this.markerData.id,
                     // st_marker_no: this.markerData.statements.length == 0?cutNo:(this.markerData.statements.length > 0 ? this.marker_no[marker.statements.length-1] : this.marker_no[0]),
-                    st_marker_no: this.markerData.statements.length > 0 ? this.marker_no[marker.cut_index] : this.marker_no[0],
+                    st_marker_no: this.markerData.statements.length > 0 ? this.getMarkerNo(this.markerData.statements.length) : this.marker_no[0],
                     st_total_cut_qty: this.markerData.total_cut_qty,
                     st_max_cut_qty: this.markerData.max_cut_qty,
                     st_total_plies: '',
@@ -1767,6 +2048,7 @@ export default {
             delete this.fields.actions;
             delete this.fields.order_id;
             delete this.fields.clr_id;
+
             this.sendToCadBtnDisable = this.sendToCadBtnLoader = false;
             if(typeof this.fields.percentage_category !== 'undefined' && (this.fields.percentage_category == '1' || this.fields.percentage_category == true)){
                 this.fields.percentage_category = true;
@@ -2223,12 +2505,12 @@ export default {
                 this.fields.markers = [];
                 this.order_po_data = [];
                 this.loading = true;
-                
                 await axios
                     .post(`/production/order-wise-po-size-list`,{
                         order_id:this.fields.order_id,
                         clr_id:this.fields.clr_id,
-                        size_category_flag: size_category
+                        size_category_flag: size_category,
+                        buyer_id: this.fields.b_id
                     })
                     .then((response) => {
                         this.fields.inseams = response.data.inseams;
@@ -2369,7 +2651,10 @@ export default {
                         sizeGroupData[`${size.size_po_key}`] = size.size_extra_qty;
                     });
                 });
-                
+
+                // console.log(sizeGroupData);
+
+
                 Object.values(this.fields.po_sizes).forEach(po => {
                     let total_extra_qty = 0;
                     Object.values(po.sizes).forEach(size => {
@@ -2955,26 +3240,9 @@ export default {
             this.bundleGenerateModal = true;
         },
         getQtyBasedOnRange(percentage, value) {
-            const matchingItem = this.data.percentages[percentage].find(item => parseFloat(item.min_val) <= parseFloat(value) && parseFloat(value) <= parseFloat(item.max_val));
+            const matchingItem = Object.values(this.data.percentages?.[percentage] ?? []).find(item => parseFloat(item.min_val) <= parseFloat(value) && parseFloat(value) <= parseFloat(item.max_val));
             let extra_percentage_qty = parseFloat(Math.round(parseInt(value) * parseInt(percentage)/100));
             extra_percentage_qty = parseFloat(extra_percentage_qty) >= 0 && parseFloat(extra_percentage_qty) < 1 ? 1 : parseInt(extra_percentage_qty);
-            // if(matchingItem)
-            // {
-            //     console.log(`${parseInt(matchingItem.qty)} <= ${parseInt(extra_percentage_qty)}`);
-            //     if(parseInt(matchingItem.qty) <= parseInt(extra_percentage_qty))
-            //     {
-            //         console.log(`range qty : ${parseInt(matchingItem.qty)}`);
-            //     }else{
-            //         if(parseInt(extra_percentage_qty) > 0 && parseInt(extra_percentage_qty) < 1)
-            //         {
-            //             console.log('default qty: '+1);
-            //         }else{
-            //             parseInt('first extra: '+extra_percentage_qty);
-            //         }
-            //     }
-            // }else{
-            //     console.log(`Extra prct : ${parseInt(extra_percentage_qty)}`);
-            // }
             return matchingItem ? (parseInt(matchingItem.qty) <= parseInt(extra_percentage_qty) ? parseInt(matchingItem.qty) : parseInt(extra_percentage_qty)) : parseInt(extra_percentage_qty);
         },
         async deleteStMarker(stMarkerId, stMarkerNo){
@@ -3104,12 +3372,11 @@ export default {
                 const search_column = Array.isArray(this.search[column]) ? this.search[column] : [];
 
                 // Check if itemData is a valid array, map values accordingly
-                const itemList = Array.isArray(itemData) 
-                    ? itemData.map(val => ({
-                        item: val,
-                        checked: search_column.includes(val),
-                    }))
-                    : [];
+                const itemList = Object.entries(itemData ?? []).map(([po_id, val]) => ({
+                    po_id,
+                    item: val,
+                    checked: search_column.includes(po_id),
+                }));
 
                 // Set selected items and items list in the modal
                 this.filter_modal = {
@@ -3127,7 +3394,7 @@ export default {
                     // let left = rect.left + window.scrollX;
                     // left = left - 170;
                     let left = rect.left + window.scrollX;
-                    
+
                     if ((rect.left + modalWidth + modalOffsetX) > window.innerWidth) {
                         left = left - modalWidth - modalOffsetX - 30; // Align modal to the right edge
                     }else{
@@ -3136,7 +3403,7 @@ export default {
                     if (left < 0) {
                         left = modalOffsetX; // Push modal away from the left edge
                     }
-                    
+
                     this.modalPosition = {
                         top: rect.bottom + modalOffsetY + window.scrollY - 10,  // Accurate Y position
                         // left: rect.left + modalOffsetX + window.scrollX - 180,  // Accurate X position
@@ -3169,8 +3436,8 @@ export default {
                     this.filteredOptions.forEach((item) => {
                         if (!item.checked) {
                             item.checked = true;
-                            if (!this.filter_modal.selected.includes(item.item)) {
-                                this.filter_modal.selected.push(item.item);
+                            if (!this.filter_modal.selected.includes(item.po_id)) {
+                                this.filter_modal.selected.push(item.po_id);
                             }
                         }
                     });
@@ -3180,7 +3447,7 @@ export default {
                     this.filteredOptions.forEach((item) => {
                         if (item.checked) {
                             item.checked = false;
-                            const index = this.filter_modal.selected.indexOf(item.item);
+                            const index = this.filter_modal.selected.indexOf(item.po_id);
                             if (index !== -1) {
                                 this.filter_modal.selected.splice(index, 1); // Remove unchecked item from this.rolls
                             }
@@ -3209,24 +3476,147 @@ export default {
         },
         async onChangeSearch(){
             $('.app-loader').show();
-            let data = {
-                search: this.search,
-                po_data: this.order_po_data,
+            // let data = {
+            //     search: this.search,
+            //     po_data: this.order_po_data,
+            // };
+            // await axios.post(this.base_url+'/production/order-wise-po-size-list-filter', data)
+            // .then(response => {
+            //     // console.log(response.data)
+            //     if(response.data.type === 'success'){
+            //         this.fields.po_sizes = Object.values(response.data.values);
+            //         this.calculateAllData();
+            //     }else{
+            //         $.notify(response.data.message, response.data.type);
+            //     }
+            //     $('.app-loader').hide();
+            // })
+            // .finally(error => {
+            //     $('.app-loader').hide();
+            // })
+
+            if (this.fields.clr_id.length > 0) {
+                this.setData();
+                this.fields.inseams = [];
+                this.fields.sizes = [];
+                this.fields.po_sizes = [];
+                // this.fields.po_lists = [];
+                this.fields.sizes_group_index = [];
+                this.fields.markers = [];
+                this.order_po_data = [];
+                this.loading = true;
+                await axios
+                    .post(`/production/order-wise-po-size-list`,{
+                        order_id:this.fields.order_id,
+                        clr_id:this.fields.clr_id,
+                        size_category_flag: this.fields.size_category_flag,
+                        po_id:this.search.po,
+                        buyer_id: this.fields.b_id
+                    })
+                    .then((response) => {
+                        this.fields.inseams = response.data.inseams;
+                        this.fields.sizes = response.data.sizes;
+                        this.fields.po_sizes = response.data.po_sizes;
+                        this.order_po_data = JSON.parse(JSON.stringify(response.data.po_sizes));
+                        // this.fields.po_lists = response.data.po_lists;
+                        this.fields.sizes_group_index = response.data.sizes_group_index;
+                        this.fields.size_category = response.data.size_category;
+                        if(typeof this.fields.size_category !== 'undefined' && Object.values(this.fields.size_category).length > 1){
+                            this.fields.size_category_flag = true;
+                        }else{
+                            this.fields.size_category_flag = false;
+                        }
+                        this.fields.size_colspan = response.data.size_colspan;
+                        this.fields.markers = [];
+                        if(Object.values(this.fields.po_sizes).length > 0)
+                        {
+                            this.callSetSizeData();
+                        }
+                        if(Object.values(this.fields.sizes).length > 0)
+                        {
+                            this.fields.markers = [
+                                {
+                                    marker_no:'M1',
+                                    cut_no:'SAMPLE',
+                                    total_cut_qty:'',
+                                    max_cut_qty:this.fields.max_marker_pcs,
+                                    total_plies:'',
+                                    size_category:'REG',
+                                    total_item_qty:'',
+                                    marker_cw:'',
+                                    yds:'',
+                                    inches:'',
+                                    net_yds:'',
+                                    net_yds_extra:'',
+                                    m_eff:'',
+                                    pattern:'',
+                                    sg:'',
+                                    cut_date:'',
+                                    shade:'',
+                                    remarks:'',
+                                    sizes: JSON.parse(JSON.stringify(this.fields.sizes.map(size => ({
+                                        size_index:size.size_index,size_no:size.size_no,cut_qty:''
+                                    })))),
+                                    statements:[]
+                                },
+                                {
+                                    marker_no:'M2',
+                                    cut_no:'CUT#1',
+                                    total_cut_qty:'',
+                                    max_cut_qty:this.fields.max_marker_pcs,
+                                    total_plies:'',
+                                    size_category:'REG',
+                                    total_item_qty:'',
+                                    marker_cw:'',
+                                    yds:'',
+                                    inches:'',
+                                    net_yds:'',
+                                    net_yds_extra:'',
+                                    m_eff:'',
+                                    pattern:'',
+                                    sg:'',
+                                    shade:'',
+                                    cut_date:'',
+                                    remarks:'',
+                                    sizes: JSON.parse(JSON.stringify(this.fields.sizes.map(size => ({
+                                        size_index:size.size_index,size_no:size.size_no,cut_qty:''
+                                    })))),
+                                    statements:[]
+                                }
+                            ];
+                        }
+                        this.loading = false;
+                    })
+                    .finally(error => {
+                        $('.app-loader').hide();
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    });
+            }
+        },
+        async onClickRollDetails(){
+            $("#right_modal_common").modal('show');
+            this.roll_info.loading = true;
+            this.roll_info.data = [];
+            this.roll_info.summary = {
+                total_qty: 0,
+                total_remaining_qty: 0,
             };
-            await axios.post(this.base_url+'/production/order-wise-po-size-list-filter', data)
-            .then(response => {
-                // console.log(response.data)
-                if(response.data.type === 'success'){
-                    this.fields.po_sizes = Object.values(response.data.values);
-                    this.calculateAllData();
+            let data = {
+                'ord_ids': this.fields.order_id,
+                'clr_ids': this.fields.clr_id,
+            }
+            await axios.get("/store_inventory/ord-clr-wise-roll-info", { params: data }).then(res => {
+                if(res.data.type === 'success'){
+                    this.roll_info.data = res.data.values;
+                    this.roll_info.summary = res.data.summary;
+                    this.roll_info.loading = false;
                 }else{
-                    $.notify(response.data.message, response.data.type);
+                    $.notify(res.data.message, res.data.type)
                 }
-                $('.app-loader').hide();
-            })
-            .finally(error => {
-                $('.app-loader').hide();
-            })
+            });
         }
     }
 }
@@ -3773,5 +4163,9 @@ input:checked + .slider:before {
     background:#ffed4a;
     color: #fff;
     border-color: #ffed4a;
+}
+.cost_making{
+    height: calc(100vh - 125px);
+    overflow: auto;
 }
 </style>

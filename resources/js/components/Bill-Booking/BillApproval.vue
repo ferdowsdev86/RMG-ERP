@@ -39,6 +39,24 @@
                         </div>
                         <div class="col-md-3 pb-0">
                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                <v-select v-model="options.filter.buyer_id" :options="attributes.get_buyers" label="name" :reduce="buyer=>buyer.id"></v-select>
+                                <label>Buyer</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3 pb-0">
+                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                <v-select v-model="options.filter.supplier_id" :options="attributes.suppliers" label="name"></v-select>
+                                <label>Supplier</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3 pb-0">
+                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                <v-select v-model="options.filter.season" :options="attributes.seasons" label="season"></v-select>
+                                <label>Season</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3 pb-0">
+                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                 <v-select v-model="options.filter.billStatus" :options="billStatus"
                                     label="label" :reduce="bs=>bs.value" :id="billStatus"></v-select>
                                 <label :for="'billStatus'">Status</label>
@@ -174,6 +192,9 @@
                                                         <template v-else-if="column.key === 'sent_date'">
                                                             {{ dateFormat(row.subject.bill_of_date) }}
                                                         </template>
+                                                        <template v-else-if="column.key === 'created_at'">
+                                                            {{ dateFormat(row.subject.created_at) }}
+                                                        </template>
                                                         <template v-else-if="column.key === 'buyer_id'">
                                                                 {{ row.subject.buyer_id ? attributes.buyers[row.subject.buyer_id]?.b_name : null }}
                                                             </template>
@@ -191,7 +212,11 @@
                                                                 <span v-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Merch-Supplier'">{{ row.subject.supplier?.sup_name }}</span>
                                                                 <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrSupplier'">{{ row.subject.supplier?.name  }}</span>
                                                                 <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrVehicle'">{{ row.subject.supplier?.vehicle_no  }}</span>
-                                                                <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ row.subject.import_supplier }}</span>
+                                                                <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">
+                                                                    {{ row.subject.supplier?.short_name }}<br>
+                                                                    {{ row.subject.import_supplier }}
+                                                                </span>
+                                                                <!-- <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ row.subject.import_supplier }}</span> -->
                                                                 <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ExportForwarder'">{{ row.subject.supplier?.name }}</span>
                                                                 <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ row.subject.supplier?.company_name }}</span>
                                                                 <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-CnfAgent'">{{ row.subject.supplier?.agent_name }}</span>
@@ -789,6 +814,14 @@ import BillCard from "./BillCard.vue";
                             orderable: true,
                             textAlign:'center'
                         },
+                        {
+                            title: "Input Date",
+                            type: "text",
+                            key: "created_at",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign:'center'
+                        },
 
                         {
                             title: "Action",
@@ -822,7 +855,11 @@ import BillCard from "./BillCard.vue";
                         from_date:'',
                         to_date:'',
                         invoice_no:'',
-                        billStatus:''
+                        billStatus:'',
+                        search_text:'',
+                        buyer_id:'',
+                        season:'',
+                        supplier_id:''
                     },
                 },
                 checkAll: false,
@@ -841,8 +878,10 @@ import BillCard from "./BillCard.vue";
 
             this.billTypeViewList = this.attributes.billTypeView;
             this.transportNameViewList = this.attributes.transportNameView;
+            console.log(this.attributes.buyers);
         },
         mounted() {
+            this.options.filter.search_text = this.attributes.search_text;
             this.getListData();
         },
         watch: {
@@ -855,7 +894,7 @@ import BillCard from "./BillCard.vue";
             },
             "options.request.per_page": function () {
                 this.getListData();
-            },
+            },            
             "options.request.search": function () {
 
                 clearTimeout(this.delayTimeout);
@@ -901,7 +940,15 @@ import BillCard from "./BillCard.vue";
             "options.filter.billStatus": function () {
                 this.getListData();
             },
-
+            "options.filter.buyer_id": function () {
+                this.getListData();
+            },
+            "options.filter.season": function () {
+                this.getListData();
+            },
+            "options.filter.supplier_id": function () {
+                this.getListData();
+            },
             "options.filter.to_date": function () {
 
                 if (this.options.filter.from_date && this.options.filter.to_date) {

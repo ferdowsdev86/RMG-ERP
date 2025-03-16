@@ -7,27 +7,28 @@ use App;
 use Auth;
 use DataTables;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use App\Models\Hr\Unit;
 use App\Models\Commercial\MrBuyer;
 use App\Models\PmsModels\Suppliers;
 use App\Models\Transport\TrVehicle;
-use App\Http\Controllers\Controller;
 use App\Models\Inventory\MrSupplier;
-// use Illuminate\Database\Eloquent\Builder;
 use App\Models\Transport\TrSupplier;
 use App\Models\Commercial\Setup\CnfAgent;
 use App\Models\PmsModels\SupplierLedgers;
-use App\Models\PmsModels\SupplierPayment;
 use App\Models\Commercial\InsuranceCompany;
 use App\Models\Commercial\Setup\ExportForwarder;
 use App\Models\Commercial\Setup\ShippingCompany;
-use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\Merch\SubContractSupplier;
 use App\Models\PmsModels\FCLCustomer;
 use App\Models\PmsModels\Utilities;
 use App\Models\PmsModels\OfficeFactoryRentSupplier;
 use App\Models\PmsModels\LicenseRenewalSupplier;
-use App\Models\BillTracking\BillReceive;
 
+// use Illuminate\Database\Eloquent\Builder;
+use App\Models\PmsModels\SupplierPayment;
+use App\Models\PmsModels\Purchase\PurchaseOrder;
+use App\Models\BillTracking\BillReceive;
 class SupplierLedgerController extends Controller
 {
     /**
@@ -344,9 +345,23 @@ class SupplierLedgerController extends Controller
     public function supplier_ledger_summary(){
         $fdt = $data['fdt'] = request()->has('fdt') ? request()->fdt : '';
         $tdt = $data['tdt'] = request()->has('tdt') ? request()->tdt : '';
+        $unit = $data['unit'] = request()->has('unit') ? request()->unit : '';
+        $coa = $data['coa'] = request()->has('coa') ? request()->coa : '';
+        $data['units'] = Unit::where('hr_unit_id', '<>', 5)->orderBy('hr_unit_name', 'asc')->get();
+        $data['coas'] = SupplierLedgers::with('coa')->whereNotNull('coa_id')->where('coa_id', '!=', '')->groupBy('coa_id')->get();
+        // return $data['coas'];
+
         $fcl_customers = FCLCustomer::orderBy('name', 'asc')->get();
         $fcl_cutomer_ids = $fcl_customers->pluck('id')->all();
-        $openingBalance = $fdt ? DB::table('pms.supplier_ledgers')
+        $openingBalance = $fdt ? SupplierLedgers::with(['entry.unit'])
+            ->when($unit, function($q) use ($unit){
+                $q->whereHas('entry.unit', function($r) use ($unit){
+                    $r->where('unit_id', $unit);
+                });
+            })
+            ->when($coa, function($q) use ($coa){
+                $q->where('coa_id', $coa);
+            })
             ->where('supplier_type', 11)
             ->whereIn('supplier_id',  $fcl_cutomer_ids)
             ->where('date','<',$fdt)
@@ -354,7 +369,15 @@ class SupplierLedgerController extends Controller
             ->groupBy('supplier_id')
             ->pluck('opening','supplier_id')
             ->toArray() : [];
-        $supplierBalance = DB::table('pms.supplier_ledgers')
+        $supplierBalance = SupplierLedgers::with(['entry.unit'])
+            ->when($unit, function($q) use ($unit){
+                $q->whereHas('entry.unit', function($r) use ($unit){
+                    $r->where('unit_id', $unit);
+                });
+            })
+            ->when($coa, function($q) use ($coa){
+                $q->where('coa_id', $coa);
+            })
             ->where('supplier_type', 11)
             ->whereIn('supplier_id',  $fcl_cutomer_ids)
             ->when($fdt && $tdt, function($q) use ($fdt,$tdt){

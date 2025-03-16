@@ -97,7 +97,7 @@
                         <li>
                            <div class="timeline-dots"></div>
                            <h6 class="float-left mb-1" style="word-break: break-all;">{{$log->msg??''}}</h6>
-                           <small class="float-right mt-1">{{date('d F, Y',strtotime($log->created_at))}}</small>
+                           <small class="float-right mt-1">{{date('d F, Y H:i:s',strtotime($log->created_at))}}</small>
                         </li>
                         @endforeach
                     @else
@@ -479,6 +479,42 @@
                                                       </a>
                                                     </div>
                                                     <div class="col-sm-25  ml-4 mr-0">
+                                                        <a href="{{ url('/po-size-breakdown-reconciliation-report') }}">
+                                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                            <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
+                                                              <i class="las la-file-invoice"></i>
+                                                            </div>
+                                                              <div class="feature-icon-small">
+                                                                  <h5>PO Size Breakdown Reconciliation Report</h5>
+                                                              </div>
+                                                          </div>
+                                                        </a>
+                                                      </div>
+                                                      <div class="col-sm-25  ml-4 mr-0">
+                                                        <a href="{{ url('/import-export-weight-report') }}">
+                                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                            <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
+                                                              <i class="las la-weight-hanging"></i>
+                                                            </div>
+                                                              <div class="feature-icon-small">
+                                                                  <h5>Import & Export Weight Report</h5>
+                                                              </div>
+                                                          </div>
+                                                        </a>
+                                                      </div>
+                                                      <div class="col-sm-25  ml-4 mr-0">
+                                                        <a href="{{ url('/export-challan-invoice-tracking-report') }}">
+                                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                            <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
+                                                              <i class="fa fa-file-o"></i>
+                                                            </div>
+                                                              <div class="feature-icon-small">
+                                                                  <h5>Export Challan & Invoice Tracking Report</h5>
+                                                              </div>
+                                                          </div>
+                                                        </a>
+                                                      </div>
+                                                    <div class="col-sm-25  ml-4 mr-0">
                                                       <a href="{{ url('hr/payroll/increment-approval') }}">
                                                         <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                                                             <div class="feature-i-small iq-bg-danger d-block mauto custom-menu-item-mobile">
@@ -515,7 +551,7 @@
                                                         </a>
                                                     </div>
 
-                                                    <div class="col-sm-25 ml-4 mr-0">
+                                                    {{-- <div class="col-sm-25 ml-4 mr-0">
                                                         <a href="{{ url('accounting/monthly-financial-analysis') }}">
                                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                                             <div class="feature-i-small iq-bg-success d-block mauto custom-menu-item-mobile">
@@ -526,7 +562,7 @@
                                                             </div>
                                                             </div>
                                                         </a>
-                                                    </div>
+                                                    </div> --}}
 
 
                                                     <div class="col-sm-25 ml-4 mr-0">
@@ -801,14 +837,14 @@
                                                 <i class="las la-sitemap"></i>
                                               </div>
                                               <div class="feature-icon">
-                                                  <h5>Journal Monitoring</h5>
-                                                  <p>Report</p>
+                                                  <h5>Journal Report</h5>
+                                                  <p>Monitoring</p>
                                               </div>
                                           </div>
                                         </a>
                                       </div>
                                       @endif
-                                      @if($user->can('Monthly Financial Analysis'))
+                                      {{-- @if($user->can('Monthly Financial Analysis'))
                                       <div class="col-md-4 col-sm-25 ml-4 mr-0">
                                         <a href="{{ url('accounting/monthly-financial-analysis') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
@@ -821,7 +857,7 @@
                                             </div>
                                         </a>
                                     </div>
-                                    @endif
+                                    @endif --}}
 
                                     </div>
                                   </div>
@@ -1196,13 +1232,12 @@
                       @endif
                     @endif
 
-
-                    @if($user->canany(['Sewing WIP Report','Cutting Production Report', 'Fabric Dashboard','Daily Production List', 'Wash Production Report', 'Finishing Production Report','Production Management Report']))
+                    @if($user->canany(['Budget and Forcasting','Import Monitoring Report', 'Commercial Management Report']))
                       <div class="col-lg-12">
                        <div class="iq-card m-0">
                           <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
                              <div class="iq-header-title">
-                                <h4 class="card-title text-primary border-left-heading">Production Shortcut Link </h4>
+                                <h4 class="card-title text-primary border-left-heading">Finance Shortcut Link </h4>
                              </div>
                           </div>
                           <div class="iq-card-body p-0">
@@ -1210,15 +1245,124 @@
                               <section id="features">
                                 <div class="container-fluid p-0 text-center">
                                     <div class="row">
-                                        @if($user->can('Production Management Report'))
                                         <div class="col-sm-25 ml-4 mr-0">
-                                          <a href="{{ url('production/management-reports/builder') }}">
+                                          <a href="{{ url('accounting/profit-loss-report') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                              <div class="feature-i-small iq-bg-primary d-block mauto">
-                                                <i class="las la-file-invoice"></i>
+                                              <div class="feature-i-small iq-bg-info d-block mauto">
+                                                <i class="fa fa-line-chart" aria-hidden="true"></i>
                                               </div>
                                               <div class="feature-icon-small">
-                                                  <h5>Production Management Report</h5>
+                                                  <h5>Profit & Loss Report</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('accounting/cash-point-employee-ledger') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-primary d-block mauto">
+                                                <i class="fa fa-usd" aria-hidden="true"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Cash Point Ledger Report</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('accounting/supplier-aging-report') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-warning d-block mauto">
+                                                <i class="fa fa-book"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Supplier Aging Report</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                    </div>
+                                  </div>
+                              </section>
+                            </div>
+                          </div>
+                       </div>
+                      </div>
+                    @endif
+
+                    @if($user->canany(['Store Management Report', 'Order Allocation Dashboard']))
+                      <div class="col-lg-12">
+                       <div class="iq-card m-0">
+                          <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
+                             <div class="iq-header-title">
+                                <h4 class="card-title text-primary border-left-heading">Store Shortcut Link </h4>
+                             </div>
+                          </div>
+                          <div class="iq-card-body p-0">
+                            <div class="hr-section">
+                              <section id="features">
+                                <div class="container-fluid p-0 text-center">
+                                    <div class="row">
+                                        @if($user->can('Order Allocation Dashboard'))
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('store_inventory/order-allocation-dashboard') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-danger d-block mauto">
+                                                <i class="lab la-first-order"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Order Allocation Dashboard</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        @endif
+                                    </div>
+                                  </div>
+                              </section>
+                            </div>
+                          </div>
+                       </div>
+                      </div>
+                    @endif
+                    @if($user->canany(['Cut Plan', 'Laysheet', 'Fabric Dashboard','Cutting Reconciliation Report']))
+                      <div class="col-lg-12">
+                       <div class="iq-card m-0">
+                          <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
+                             <div class="iq-header-title">
+                                <h4 class="card-title text-primary border-left-heading">Cutting Shortcut Link </h4>
+                             </div>
+                          </div>
+                          <div class="iq-card-body p-0">
+                            <div class="hr-section">
+                              <section id="features">
+                                <div class="container-fluid p-0 text-center">
+                                    <div class="row">
+                                        @if($user->can('Cut Plan'))
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('production/cut-plan') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-success d-block mauto">
+                                                <i class="lab la-cuttlefish"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Cut Plan</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        @endif
+                                        @if($user->can('Laysheet'))
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('production/laysheet') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-info d-block mauto">
+                                                <i class="las la-file"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Laysheet</h5>
                                               </div>
                                             </div>
                                           </a>
@@ -1247,6 +1391,100 @@
                                                 </div>
                                                   <div class="feature-icon-small">
                                                       <h5>Cutting Reconciliation Report</h5>
+                                                  </div>
+                                              </div>
+                                            </a>
+                                          </div>
+                                          @endif
+                                    </div>
+                                  </div>
+                              </section>
+                            </div>
+                          </div>
+                       </div>
+                      </div>
+                    @endif
+
+                    @if($user->canany(['Sewing WIP Report','Cutting Production Report','Daily Production List', 'Wash Production Report', 'Finishing Production Report','Production Management Report','Import & Export Weight Report','Export Challan & Invoice Tracking Report']))
+                      <div class="col-lg-12">
+                       <div class="iq-card m-0">
+                          <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
+                             <div class="iq-header-title">
+                                <h4 class="card-title text-primary border-left-heading">Production Shortcut Link </h4>
+                             </div>
+                          </div>
+                          <div class="iq-card-body p-0">
+                            <div class="hr-section">
+                              <section id="features">
+                                <div class="container-fluid p-0 text-center">
+                                    <div class="row">
+                                        @if($user->can('Production Management Report'))
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('production/management-reports/builder') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-primary d-block mauto">
+                                                <i class="las la-file-invoice"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Production Management Report</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        @endif
+                                        @if($user->can('Daily Production Report'))
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('production-tracking/hourly-production-status-real-time') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-success d-block mauto">
+                                                <i class="las la-calendar-day"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Real Time Production</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        @endif
+
+                                          @if($user->can('Po Size Breakdown Reconciliation Report'))
+                                          <div class="col-sm-25  ml-4 mr-0">
+                                            <a href="{{ url('/po-size-breakdown-reconciliation-report') }}">
+                                              <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
+                                                  <i class="las la-file-invoice"></i>
+                                                </div>
+                                                  <div class="feature-icon-small">
+                                                      <h5>PO Size Breakdown Reconciliation Report</h5>
+                                                  </div>
+                                              </div>
+                                            </a>
+                                          </div>
+                                          @endif
+                                          @if($user->can('Import & Export Weight Report'))
+                                          <div class="col-sm-25  ml-4 mr-0">
+                                            <a href="{{ url('/import-export-weight-report') }}">
+                                              <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
+                                                  <i class="las la-weight-hanging"></i>
+                                                </div>
+                                                  <div class="feature-icon-small">
+                                                      <h5>Import & Export Weight Report</h5>
+                                                  </div>
+                                              </div>
+                                            </a>
+                                          </div>
+                                          @endif
+
+                                          @if($user->can('Export Challan & Invoice Tracking Report'))
+                                          <div class="col-sm-25  ml-4 mr-0">
+                                            <a href="{{ url('/export-challan-invoice-tracking-report') }}">
+                                              <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
+                                                  <i class="fa fa-file-o"></i>
+                                                </div>
+                                                  <div class="feature-icon-small">
+                                                      <h5>Export Challan & Invoice Tracking Report</h5>
                                                   </div>
                                               </div>
                                             </a>

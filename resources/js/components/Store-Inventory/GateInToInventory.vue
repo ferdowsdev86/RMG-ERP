@@ -70,6 +70,7 @@
                                                     <label for="unit">Unit</label>
                                                 </div>
                                             </div>
+
                                             <div class="col-md-2 pb-0" style="max-width: 11.666667%;">
                                                 <div class="form-group has-float-label has-required select-search-group">
                                                     <v-select
@@ -155,6 +156,7 @@
                                                 <i class="las la-spinner" v-if="loadingFixNowModal"></i>
                                                 Fix Now
                                             </button></div> -->
+                                            <!-- {{ attributes.buyers }} -->
 
                                             <div class="col-md-2 pb-0" style="flex: 1 0 18.66666667%; max-width: 24.666667%;">
                                                 <div class="form-group text-center pull-right">
@@ -181,9 +183,20 @@
                                                         <thead>
                                                             <tr class="bg-primary">
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">SL</th>
-                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">
-                                                                    <input type="text" v-model="search.buyer" @keyup.enter="getStockReport('web', 1, true)" class="form-control bg-white" placeholder="buyer" />
-                                                                    Buyer
+                                                                <th class="vertical-align px-2 py-1" rowspan="2" width="150"
+                                                                style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)"
+                                                                v-if="(availableColumn.find(({ name }) => name === 'Buyer')).isVisible"
+                                                                >
+                                                                <v-select
+                                                                    v-model="search.buyer"
+                                                                    class="custom-select"
+                                                                    :options="attributes.buyers"
+                                                                    label="label"
+                                                                    :reduce="buyer => buyer.value"
+                                                                    id="Buyer"
+                                                                    placeholder="Select Buyer"
+                                                                    @input="getStockReport('web', 1, true)"
+                                                                ></v-select>
                                                                 </th>
                                                                 <!-- <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">
                                                                     <input type="text" v-model="search.mill" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="mill" />
@@ -298,14 +311,40 @@
                                                         <thead>
                                                             <tr class="bg-primary">
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">SL</th>
-                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">
-                                                                    <input type="text" v-model="search.buyer" @keyup.enter="getStockReport('web', 1, true)" class="form-control bg-white" placeholder="buyer" />
-                                                                    Buyer
+                                                                <th class="vertical-align px-2 py-1" rowspan="2" width="150"
+                                                                style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)"
+                                                                v-if="(availableColumn.find(({ name }) => name === 'Buyer')).isVisible"
+                                                                >
+                                                                <v-select
+                                                                    v-model="search.buyer"
+                                                                    class="custom-select"
+                                                                    :options="attributes.buyers"
+                                                                    label="label"
+                                                                    :reduce="buyer => buyer.value"
+                                                                    id="Buyer"
+                                                                    placeholder="Select Buyer"
+                                                                     @input="getStockReport('web', 1, true)"
+                                                                ></v-select>
                                                                 </th>
-                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">
+                                                                <th class="vertical-align px-2 py-1" rowspan="2" width="150"
+                                                                style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)"
+                                                                v-if="(availableColumn.find(({ name }) => name === 'Mill')).isVisible"
+                                                                >
+                                                                <v-select
+                                                                    v-model="search.mill"
+                                                                    class="custom-select"
+                                                                    :options="attributes.suppliers"
+                                                                    label="label"
+                                                                    :reduce="suppli => suppli.value"
+                                                                    id="Mill"
+                                                                    placeholder="Select Mill"
+                                                                    @input="getStockReport('web', 1, true)"
+                                                                ></v-select>
+                                                                </th>
+                                                                <!-- <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">
                                                                     <input type="text" v-model="search.mill" @keyup.enter="getStockReport('web', 1, true)" class="form-control bg-white" placeholder="mill" />
                                                                     Mill
-                                                                </th>
+                                                                </th> -->
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Unit</th>
 
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">
@@ -394,14 +433,40 @@
                                                         <thead>
                                                             <tr class="bg-primary">
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">SL</th>
-                                                                <th class="vertical-align " rowspan="2" style="width: 6%;background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Buyer')).isVisible">
-                                                                    <input type="text" v-model="search.buyer" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="buyer" />
-                                                                    Buyer
+                                                                <th class="vertical-align px-2 py-1" rowspan="2" width="150"
+                                                                style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)"
+                                                                v-if="(availableColumn.find(({ name }) => name === 'Buyer')).isVisible"
+                                                                >
+                                                                <v-select
+                                                                    v-model="search.buyer"
+                                                                    class="custom-select"
+                                                                    :options="attributes.buyers"
+                                                                    label="label"
+                                                                    :reduce="buyer => buyer.value"
+                                                                    id="Buyer"
+                                                                    placeholder="Select Buyer"
+                                                                    @input="getReport('web', 1, true)"
+                                                                ></v-select>
                                                                 </th>
-                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Buyer')).isVisible">
+                                                                <th class="vertical-align px-2 py-1" rowspan="2" width="150"
+                                                                style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)"
+                                                                v-if="(availableColumn.find(({ name }) => name === 'Mill')).isVisible"
+                                                                >
+                                                                <v-select
+                                                                    v-model="search.mill"
+                                                                    class="custom-select"
+                                                                    :options="attributes.suppliers"
+                                                                    label="label"
+                                                                    :reduce="suppli => suppli.value"
+                                                                    id="Mill"
+                                                                    placeholder="Select Mill"
+                                                                    @input="getReport('web', 1, true)"
+                                                                ></v-select>
+                                                                </th>
+                                                                <!-- <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Buyer')).isVisible">
                                                                     <input type="text" v-model="search.mr_supplier_id" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="Supplier" />
                                                                     Supplier
-                                                                </th>
+                                                                </th> -->
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Order Unit')).isVisible">Order Unit</th>
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); width: 120px; position: relative; padding: 5px 3px;" v-if="(availableColumn.find(({ name }) => name === 'Order Code')).isVisible">
                                                                     <input type="text" v-model="search.order_code" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="Order Code" />
@@ -667,14 +732,41 @@
                                                         <thead>
                                                             <tr class="bg-primary">
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">SL</th>
-                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Buyer')).isVisible">
-                                                                    <input type="text" v-model="search.buyer" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="buyer" />
-                                                                    Buyer
+                                                                <th class="vertical-align px-2 py-1" rowspan="2" width="150"
+                                                                style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)"
+                                                                v-if="(availableColumn.find(({ name }) => name === 'Buyer')).isVisible"
+                                                                >
+                                                                <v-select
+                                                                    v-model="search.buyer"
+                                                                    class="custom-select"
+                                                                    :options="attributes.buyers"
+                                                                    label="label"
+                                                                    :reduce="buyer => buyer.value"
+                                                                    id="Buyer"
+                                                                    placeholder="Select Buyer"
+                                                                    @input="getReport('web', 1, true)"
+                                                                ></v-select>
                                                                 </th>
-                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Mill')).isVisible">
+                                                                <th class="vertical-align px-2 py-1" rowspan="2" width="150"
+                                                                style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)"
+                                                                v-if="(availableColumn.find(({ name }) => name === 'Mill')).isVisible"
+                                                                >
+                                                                <!-- {{ attributes.suppliers }} -->
+                                                                <v-select
+                                                                    v-model="search.mill"
+                                                                    class="custom-select"
+                                                                    :options="attributes.suppliers"
+                                                                    label="label"
+                                                                    :reduce="suppli => suppli.value"
+                                                                    id="Mill"
+                                                                    placeholder="Select Mill"
+                                                                    @input="getReport('web', 1, true)"
+                                                                ></v-select>
+                                                                </th>
+                                                                <!-- <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Mill')).isVisible">
                                                                     <input type="text" v-model="search.mill" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="mill" />
                                                                     Mill
-                                                                </th>
+                                                                </th> -->
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Order Unit')).isVisible">Prod Unit</th>
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); width: 120px; position: relative; padding: 5px 3px;" v-if="(availableColumn.find(({ name }) => name === 'Order Code')).isVisible">
                                                                     <input type="text" v-model="search.order_code" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="Order Code" />
@@ -1809,6 +1901,7 @@
                     data.has_leftover = this.fields.has_leftover;
                     data.has_receive = this.fields.has_receive;
                     data.has_issue = this.fields.has_issue;
+
                    // data.has_booking = this.fields.has_booking;
 
                     if (action != 'web') {
@@ -1831,7 +1924,8 @@
                                             this.summary = res.data.summary;
                                             this.prev_request = res.data.prev_request;
                                         }
-
+                                        this.attributes.buyers = res.data.buyers;
+                                        this.attributes.suppliers = res.data.suppliers;
                                         this.tableData = Object.values(this.tableData);
                                         this.links = res.data.data.links;
                                         this.meta = res.data.data.meta;
@@ -1905,6 +1999,8 @@
                                         this.tableData = Object.values(this.tableData);
                                         this.links = res.data.data.links;
                                         this.meta = res.data.data.meta;
+                                        this.attributes.buyers = res.data.buyers;
+                                        this.attributes.suppliers = res.data.suppliers;
 
                                         this.loading = false;
                                         // console.log(res.data);
@@ -2222,7 +2318,24 @@
     };
 </script>
 
-
+<style>
+.custom-select {
+        width: 100%;
+        min-height: 38px;
+        background-color: white;
+        border-radius: 4px;
+        border: 1px solid #ced4da;
+        padding: 5px;
+    }
+    .custom-select > .vs__dropdown-toggle{
+        border: var(--vs-border-width) var(--vs-border-style) rgb(255 255 255 / 0%) !important;
+        margin-top: -5px !important;
+        height: 37px !important;
+    }
+    .custom-select > ul >li{
+        padding-left: 0px !important;
+    }
+</style>
 <style scoped>
     .cost_making{
         height: calc(100vh - 200px);
@@ -2524,4 +2637,5 @@
         padding-right: 0px;
         padding-left: 0px;
     }
+
 </style>

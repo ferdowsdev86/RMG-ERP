@@ -668,6 +668,7 @@ function unlockOrder()
     });
   }
 }
+
 function checkOrderType(){
   if($('#ord-type').val()=='2'){
     $("#size_section").show();

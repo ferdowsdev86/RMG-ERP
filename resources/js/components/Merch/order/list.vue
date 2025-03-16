@@ -48,6 +48,7 @@
                     </div>
                 </div>
 
+
                 <div class="modal right fade" id="right_modal_item" tabindex="-1" role="dialog"
                     aria-labelledby="right_modal_item">
                     <div class="modal-dialog modal-lg right-modal-width" role="document">

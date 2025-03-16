@@ -140,6 +140,15 @@
                                     </div>
                                 </div>
                             </div>
+                            <div class="row mt-0">
+                                <div class="col-md-3 pb-0">
+                                    <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                        <v-select v-model="options.filter.billStatus" :options="billStatus"
+                                            label="label" :reduce="bs=>bs.value" :id="billStatus"></v-select>
+                                        <label :for="'billStatus'">Status</label>
+                                    </div>
+                                </div>
+                            </div>
                             <div class="row">
                                 <div class="col-sm-12 col-md-10">
                                     <div class="btn-group" role="group">
@@ -1490,6 +1499,27 @@ export default {
             iou_list:[],
             cost_center_list:[],
             sub_cost_center_list:[],
+            billStatus: [                
+                {label: 'Initial', value: 0},
+                {label: 'Sent to HOD', value: 1},
+                {label: 'HOD Rejected', value: 2},
+                {label: 'Sent to Merchant', value: 3},
+                {label: 'Merchant Rejected', value: 4},
+                {label: 'Sent to Audit', value: 5},
+                {label: 'Audit Rejected', value: 6},
+                {label: 'Sent to Finance', value: 7},
+                {label: 'Finance Rejected', value: 8},
+                {label: 'Finance Approved', value: 9},
+                {label: 'Sent Bill Reveiwer', value: 10},
+                {label: 'Bill Reviewer Accept', value: 11},
+                {label: 'Bill Reviewer Reject', value: 12},
+                {label: 'Audit Review', value: 13},
+                {label: 'Finance Reviewer', value: 14},
+                {label: 'Finance Rejected', value: 15},
+                {label: 'Complete', value: 16},
+                {label: 'Sent to CEO', value: 51},
+                {label: 'Sent to DMD', value: 52}
+            ],
             fields: {
                 id: "",
                 invoice: "",
@@ -1709,7 +1739,8 @@ export default {
                     vehicle_id:'',
                     tr_supplier_id:'',
                     other_supplier_id:'',
-                    supplier_index:''
+                    supplier_index:'',
+                    billStatus:''
                 },
             },
             timer: null,
@@ -1789,6 +1820,9 @@ export default {
             this.getDataLoad();
         },
         "options.filter.user_id": function () {
+            this.getDataLoad();
+        },
+        "options.filter.billStatus": function () {
             this.getDataLoad();
         },
         "options.filter.supplier_index": function () {

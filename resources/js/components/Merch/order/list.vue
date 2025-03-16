@@ -9,7 +9,7 @@
         </div>
         <div v-else>
             <div class="panel">
-                <div class="panel-body"> 
+                <div class="panel-body">
                     <DataTable
                         :dataUrl="dataUrl"
                         :columns="columns"
@@ -18,7 +18,7 @@
                     />
                 </div>
             </div>
-        
+
             <div class="modal right fade" id="right_modal_item" tabindex="-1" role="dialog"
                 aria-labelledby="right_modal_item">
                 <div class="modal-dialog modal-lg right-modal-width" role="document">
@@ -54,6 +54,7 @@
                                 <span aria-hidden="true">&times;</span>
                             </button>
                         </div>
+
                         <div class="modal-body">
                             <div v-if="order_edit.loader" class="animationLoading">
                                 <div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div><div id="seven"></div>
@@ -62,7 +63,7 @@
                                 <div class="row">
                                     <div class="offset-1 col-10">
                                         <div class="row">
-                                            
+
                                             <div class="col-sm-4 pr-0">
                                                 <div class="form-group has-required has-float-label select-search-group">
                                                     <v-select v-model="order_edit.order_info.unit_id" :options="attributes.unit_select_list" label="hr_unit_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="order-unit"></v-select>
@@ -81,7 +82,7 @@
                                                     <label for="stl-number" > Style No </label>
                                                 </div>
                                             </div>
-                                            
+
                                         </div>
                                         <div class="row">
                                             <div class="col-sm-3 pr-0">
@@ -157,11 +158,11 @@
                                                     <label for="product-number" > Product No </label>
                                                 </div>
                                             </div>
-                                            
+
                                             <div v-if="order_edit.order_info.mr_buyer_b_id == '68'" class="col-sm-2 pr-0">
                                                 <div class="form-group has-float-label has-required select-search-group">
                                                     <v-select v-model="order_edit.order_info.lsa_status" :options="lsa_type" placeholder="Choose LSA status..." id="lsa-status"></v-select>
-                                                    
+
                                                     <label for="lsa-status">LSA Status</label>
                                                 </div>
                                             </div>
@@ -210,7 +211,7 @@
                                         </div>
                                         <div class="panel-body" style="height: calc(70vh)">
                                             <div v-for="(ord, i) in remaining_bucket" class="panel panel-success mb-0">
-                                                <div class="panel-heading text-capitalize"> 
+                                                <div class="panel-heading text-capitalize">
                                                     <a>
                                                         <!-- <i style="font-size: 18px;margin-right: 5px;background:#ececec;" class="fa fa-times text-danger"></i>  -->
                                                     {{ ord.title }}</a>
@@ -269,7 +270,7 @@
                                                                     <label :for="'prod-unit_stl'+ord.mr_style_stl_id"> Production Unit </label>
                                                                 </div>
                                                             </div>
-                                                            
+
                                                             <div v-if="ord.mr_buyer_b_id == '68'" class="col-sm-2 pr-0">
                                                                 <div class="form-group has-float-label has-required select-search-group">
                                                                     <v-select v-model="ord.lsa_status" :options="lsa_type" placeholder="Choose LSA status..." :id="'lsa-status_stl'+ord.mr_style_stl_id"></v-select>
@@ -277,7 +278,7 @@
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                        
+
                                                         <div class="row">
                                                             <div class="col-sm-3 pr-0">
                                                                 <div class="form-group has-required has-float-label">
@@ -317,7 +318,7 @@
                                                                     <label :for="'quantity_stl'+ord.mr_style_stl_id" > Quantity </label>
                                                                 </div> -->
                                                             </div>
-                                                            
+
                                                         </div>
                                                     </div>
                                                     <div v-else>
@@ -340,7 +341,7 @@
                                                                     <label :for="'prod-unit'+ord.order_id"> Production Unit </label>
                                                                 </div>
                                                             </div>
-                                                            
+
                                                             <div class="col-sm-2">
                                                                 <div class="form-group has-required has-float-label">
                                                                     <input type="text" class="form-control" :id="'seanson-name'+ord.order_id" placeholder="Season Name" :value="attributes.season_list[ord.mr_season_se_id]+'-'+ord.order_year" autocomplete="off" readonly />
@@ -361,7 +362,7 @@
                                                                     <label :for="'reference-no'+ord.order_id" > Reference No </label>
                                                                 </div>
                                                             </div>
-                                                            
+
                                                             <div class="col-sm-2 pr-0">
                                                                 <div class="form-group has-float-label">
                                                                     <input type="number" :id="'order_quantity'+ord.order_id" placeholder="Enter Quantity" class="form-control" autocomplete="off" v-model="ord.order_qty" @change="onChangeOrdQtyChange(ord)" :min="ord.liability_qty" />
@@ -428,7 +429,7 @@
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    
+
                                                     <div class="w-100 text-center">
                                                         <h5 class="text-primary" v-html="ord.pcd_msg"></h5>
                                                         <h5 class="text-red" v-html="ord.error_msg"></h5>
@@ -485,7 +486,7 @@
                                         <thead>
                                             <tr>
                                                 <th>
-                                                    
+
                                                 </th>
                                                 <th nowrap>PO No</th>
                                                 <th>Color</th>
@@ -499,7 +500,7 @@
                                             <tr v-for="po in order_po_list">
                                                 <td>
                                                     <input v-if="po.position == '' || parseInt(po.position) === parseInt(order_po_data.key)" type="checkbox" v-model="po.checked" :id="'checkbox_'+po.po_id" style="width:20px; height: 20px;" :value="po.po_id" @change="onChangeCheckpo(po)">
-                                                    
+
                                                 </td>
                                                 <td>{{ po.po_no }}</td>
                                                 <td>{{ po.clr_name }}</td>
@@ -529,7 +530,7 @@
                                         </tbody>
                                     </table>
                                 </div>
-                            </div> 
+                            </div>
                             <hr>
                             <div class="row">
                                 <div class="col">
@@ -540,7 +541,7 @@
                                 </div>
                                 <div class="col pl-0">
                                     <div class="submit-invoice invoice-save-btn pull-right">
-                                        <button type="button" class="btn btn-outline-success" @click="okModal"> <i class="fa fa-check"></i> OK &nbsp; </button> 
+                                        <button type="button" class="btn btn-outline-success" @click="okModal"> <i class="fa fa-check"></i> OK &nbsp; </button>
                                     </div>
                                 </div>
                             </div>
@@ -846,37 +847,37 @@ export default {
                             action: this.orderEdit,
                             disabled: row => !this.attributes.edit_order
                         },
-                        { 
+                        {
                             label: "Order Costing",
                             icon: "fa-dollar",
                             url: row => `merch/order-costing/${row.order_id}`,
                             disabled: row => !this.attributes.order_costing
                         },
-                        { 
+                        {
                             label: "Place To PO",
                             icon: "fa-cart-plus",
                             url: row => `merch/po-order?order_id=${row.order_id}`,
                             disabled: row => !this.attributes.place_to_po
                         },
-                        { 
+                        {
                             label: "Order BOM View",
                             icon: "fa-file",
                             url: row => `merch/po-order?order_id=${row.order_id}`,
                             disabled: row => !this.attributes.order_bom_view
                         },
-                        { 
+                        {
                             label: "Order View",
                             icon: "fa-eye",
                             url: row => `merch/orders/${row.order_id}?view_type=view`,
                             disabled: row => !this.attributes.order_view
                         },
-                        { 
+                        {
                             label: "Order Costing View",
                             icon: "fa-eye",
                             url: row => `merch/orders/costingView/${row.order_id}/view`,
                             disabled: row => !this.attributes.costing_view
                         },
-                        { 
+                        {
                             label: "BOM Generate",
                             icon: "fa-file",
                             url: row => `merch/order/orderSingleview/${row.order_id}`,
@@ -901,7 +902,7 @@ export default {
                             disabled: row => !this.attributes.booking_report
                         },
                         {
-                            label: "Order Unlock", 
+                            label: "Order Unlock",
                             icon: "fa-lock",
                             action: this.showUnlockOrderModal,
                             disabled: row => {
@@ -932,7 +933,7 @@ export default {
     created() {
         this.loadAttributes();
     },
-    computed: { 
+    computed: {
         orderTypeMap() {
             console.log(this.order_type);
             return this.order_type.reduce((map, item) => {
@@ -971,7 +972,7 @@ export default {
             }
         },
         showUnlockOrderModal(data, k)
-        {   
+        {
             this.selectedOrderID = data.order_id;
             $('#orderID').text(data.order_id);
             $('#unlock_order_id').val(data.order_id);
@@ -988,7 +989,7 @@ export default {
                     type: "GET",
                     success: function(response){
                         if(response.status == 'success')
-                        {   
+                        {
                             this.selectedOrderID = "";
                             $('#orderID').text('');
                             $('#unlock_order_id').val('');
@@ -1038,13 +1039,13 @@ export default {
                     <span class="tooltip-text">PO Completed</span>
                 </a>`;
             }
-        }, 
+        },
         renderMonthYear(row) {
             const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
             const monthName = months[row.order_month - 1];
             const year = row.order_year.toString().slice(-2);
             return monthName + ' ' + year;
-        }, 
+        },
         renderOrderType(row) {
             // const orderTypeMap = {
             //     "1": "Bulk",
@@ -1060,8 +1061,8 @@ export default {
         renderOrderNo(row) {
             let bgClr = row.master_flag === 1 ? 'text-warning' : '';
             let masterText = row.master_flag === 1 ? `<br> M>${row.master_order}` : '';
-            return `<a href="#" class="add-new ${bgClr}" id="order-view-${row.order_id}" 
-                     data-orderid="${row.order_id}" data-type="Order View" 
+            return `<a href="#" class="add-new ${bgClr}" id="order-view-${row.order_id}"
+                     data-orderid="${row.order_id}" data-type="Order View"
                      data-toggle="tooltip" data-placement="top" title="Order View">
                          ${row.order_code}${masterText}
                     </a>`;
@@ -1124,7 +1125,7 @@ export default {
                     this.order_po_list = response.data.values.po_list;
                     this.order_edit.order_info.po_ids = response.data.values.po_ids;
                     this.order_edit.loader = false;
-                    
+
                 }else{
                     $.notify(response.data.message, response.data.type);
                 }
@@ -1145,7 +1146,7 @@ export default {
             }else{
                 this.updateBtn = true;
             }
-            
+
             await axios.get(this.base_url+'/merch/unit-reservation-data', {
                 params: {
                     buyer_id: order.mr_buyer_b_id,
@@ -1202,7 +1203,7 @@ export default {
         async updateOrder(){
             let flag = 0;
             let msg = '';
-            // check other liability 
+            // check other liability
             let liability = this.order_edit.other_info.liability_qty;
             let totalQty = parseInt(this.order_edit.order_info.order_qty)+parseInt(this.adjustLiability);
             if(liability > totalQty){
@@ -1214,7 +1215,7 @@ export default {
                 flag = 1;
                 msg = 'PO Quantity '+this.order_edit.other_info.po_qty+' is less than order quantity '+totalQty;
             }
-            
+
             if(flag === 0){
                 $('.app-loader').show();
                 let data = {
@@ -1320,7 +1321,7 @@ export default {
             order.yr_mon_min = minPcdForMonth;
             order.pcd_max = maxPcd;
             order.pcd_min = minPcd;
-            
+
         },
         onChangeDeliveryDate(order) {
             const date = order.order_delivery_date;
@@ -1363,7 +1364,7 @@ export default {
             order.pcd_max = maxPcd;
             order.pcd_min = minPcd;
             this.onChangeReservation(order);
-            
+
         },
         onChangeQty(){
             let liability = parseInt(this.order_edit.other_info.garment_qty) + parseInt(this.order_edit.other_info.liability_qty);
@@ -1386,7 +1387,7 @@ export default {
 
                     let initialSetData = {
                       ...this.objectOnlyFields(this.order_edit.order_info, [
-                        'lsa_status', 'mr_buyer_b_id', 'mr_season_se_id', 'mr_style_stl_id', 
+                        'lsa_status', 'mr_buyer_b_id', 'mr_season_se_id', 'mr_style_stl_id',
                         'order_type', 'prd_type_id', 'stl_no', 'product_no', 'order_year'
                       ]),
                       category: 'new',
@@ -1432,7 +1433,7 @@ export default {
                 title: title,
                 key: position,
                 po_ids: value.po_ids,
-                value: value 
+                value: value
 
             };
             $.map(this.order_po_list, function(po) {
@@ -1451,7 +1452,7 @@ export default {
                 po_ids: value.clr_ids,
                 value: value
             };
-            
+
             $('#orderPoModal').modal('show');
         },
         okModal(){
@@ -1467,7 +1468,7 @@ export default {
                             qty += parseInt(value.po_qty);
                             po_list.push(value);
                         }
-                        
+
                     }
                 });
             }else{
@@ -1479,7 +1480,7 @@ export default {
                 });
                 po_list = this.order_po_data.po_ids;
             }
-            
+
             if(this.order_po_data.key == '-1'){
                 this.order_edit.order_info.order_qty = qty;
                 this.order_edit.order_info.po_ids = po_list;
@@ -1537,7 +1538,7 @@ export default {
                 data = JSON.parse(JSON.stringify(this.set_bucket.style));
                 data.po_ids = [];
             }
-            
+
             if(data != null){
                 // console.log(this.order_edit.other_info.po_ids.length)
                 data.clr_ids = JSON.parse(JSON.stringify(this.order_edit.other_info.clr_ids));
@@ -1548,7 +1549,7 @@ export default {
                 $.notify('No data choose', 'error');
             }
         },
-        onOrderSearch(search, loading) { 
+        onOrderSearch(search, loading) {
             if (search.length) {
                 clearTimeout(this.delayTimeout);
                 this.delayTimeout = setTimeout(() => {
@@ -1568,7 +1569,7 @@ export default {
                 }, 1000);
             }
         },
-        onStyleSearch(search, loading) { 
+        onStyleSearch(search, loading) {
             if (search.length) {
                 clearTimeout(this.delayTimeout);
                 this.delayTimeout = setTimeout(() => {

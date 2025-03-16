@@ -756,6 +756,7 @@
                                                                 <div id="seven"></div>
                                                             </div>
                                                         </tbody>
+
                                                         <tbody v-else>
                                                             <template>
                                                                 <template v-if="summary != null &&

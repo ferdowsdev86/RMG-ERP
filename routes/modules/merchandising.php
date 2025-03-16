@@ -1347,6 +1347,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
 });
 /*End :: Debit Note*/
 
+
 /*Start :: Debit Note*/
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('/debit-note', 'DebitNoteController');

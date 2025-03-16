@@ -4577,7 +4577,7 @@ class GateIn2InventoryController extends Controller
     //     }
     // }
 
-    
+
     public function moveToInprocess(Request $request)
     {
         DB::beginTransaction();
@@ -4598,7 +4598,7 @@ class GateIn2InventoryController extends Controller
 
             $inventory = DB::table('mbm_store_inventory.st_inventory')->select('*')->whereIn('roll', $rolls)->get();
 
-            $_deletableRolls = [];               // 
+            $_deletableRolls = [];               //
             $_nonDeletableRolls = [];
             $inventory->map(function ($_inventory) use (&$_deletableRolls, &$_nonDeletableRolls) {
                 if ((float)$_inventory->qty == (float)$_inventory->remaining_qty) { // safe to unbin thus, safe to delete the roll from st_inventory
@@ -4633,16 +4633,16 @@ class GateIn2InventoryController extends Controller
                     if (!isset($inventoryKeyByRoll[$roll]) || !isset($fabricColorRollIdsKeyByRoll[$roll])) {
                         throw new Exception("Roll not found in inventory or fabric color roll IDs.");
                     }
-                    
+
                     $remainingQty = (float) ($inventoryKeyByRoll[$roll]->remaining_qty ?? 0.0);
                     $fabricColorRollId = (int) ($fabricColorRollIdsKeyByRoll[$roll]->id);
                     // dd($fabricColorRollId);
-                    
+
                     // Debugging (Remove this after confirming the correct value)
                     if (!$fabricColorRollId) {
                         throw new Exception("Invalid fabricColorRollId: " . json_encode($fabricColorRollIdsKeyByRoll[$roll]));
                     }
-                    
+
                     // Update remaining qty as div_yds on mother roll
                     DB::table("mbm_store_inventory.fabric_color_rolls")
                         ->where('id', $fabricColorRollId)

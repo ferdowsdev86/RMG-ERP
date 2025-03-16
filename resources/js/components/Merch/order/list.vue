@@ -585,7 +585,7 @@
 <script>
 import moment from 'moment'
 import DataTable from '../../DataTable.vue';
-import ordersActivitys from './ orderActivity.vue';
+import ordersActivitys from './orderActivity.vue';
 export default {
     name: "orderList",
     components: {

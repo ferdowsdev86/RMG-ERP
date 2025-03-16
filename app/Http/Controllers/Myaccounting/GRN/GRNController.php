@@ -111,7 +111,7 @@ class GRNController extends Controller{
 
             $cont .= 'PO/IJO: '.$grn->relPurchaseOrder->reference_no;
             $exc_rate   = $grn->relPurchaseOrder->relQuotation->exchange_rate_id;
-            $company_id = getCostCentreCompany($grn->relPurchaseOrder->cost_centre_id);
+            $company_id = getCostCentreCompany($grn->relPurchaseOrder->cost_centre_id); 
             $entry      = saveLedgerEntries(5, date('Y-m-d H:i:s', strtotime($grn->grn_date)), 1, '', 'GRN Expense :: '.$cont, $items, $exc_rate, 0, 0, 0, $company_id, $json_data);
             
             if($supplierLedgerHit){

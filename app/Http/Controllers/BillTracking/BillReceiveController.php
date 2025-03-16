@@ -222,8 +222,8 @@ class BillReceiveController extends Controller
         ->when(isset($request->user_id) && !empty($request->user_id),function($q) use ($request){
             $q->where('author_id',$request->user_id);
         })
-        ->when(isset($request->billStatus) && !empty($request->billStatus),function($q) use ($request){
-            $q->where('status',$request->billStatus);
+        ->when(isset($request->billStatus),function($q) use ($request){            
+            $q->where('status', $request->billStatus);
         })
 
         ->when(isset($request->reference_no) && !empty($request->reference_no),function($q) use ($request){

@@ -1723,28 +1723,29 @@ class RequestProposalController extends Controller
             //Requisition tracking with requisiton id
             RequisitionTracking::storeRequisitionTracking($requisition->id,'PO-Issue');
 
-            $quotation = Quotations::find($quotation->id);
+            // $quotation = Quotations::find($quotation->id);
 
-            if($quotation->relSupplierPaymentTerm->type == 'paid'){
-                //Add Supplier Pyaments
-                $pay_amount = ($quotation->relSupplierPaymentTerm->payment_percent > 0 ? (($request->sub_total_price[$product_id]-$request->item_discount_amount[$product_id])+$request->sub_total_vat_price[$product_id]*($quotation->relSupplierPaymentTerm->payment_percent/100)) : 0);
-                if($pay_amount > 0){
-                    $duration_date = $quotation->relSupplierPaymentTerm->day_duration;
-                    $pay_date=date('Y-m-d h:i:s', strtotime('+'.$duration_date.' day', strtotime($po_data->po_date)));
-                    //Payment date based on advance & due
-                    $supplier_payment = new SupplierPayment();
-                    $supplier_payment->supplier_id = $quotation->supplier_id;
-                    $supplier_payment->purchase_order_id = $po_data->id;
-                    $supplier_payment->transection_date = date('Y-m-d h:i:s');
-                    $supplier_payment->transection_type = 'purchase';
-                    $supplier_payment->exchange_rate_id = $quotation->exchange_rate_id;
-                    $supplier_payment->bill_number = $po_data->reference_no;
-                    $supplier_payment->pay_amount = $pay_amount;
-                    $supplier_payment->pay_date = $pay_date;
-                    $supplier_payment->bill_type = 'po-advance';
-                    $supplier_payment->save();
-                }
-            }
+            // if($quotation->relSupplierPaymentTerm->type == 'paid'){
+            //     //Add Supplier Pyaments
+            //     $pay_amount = ($quotation->relSupplierPaymentTerm->payment_percent > 0 ? (($request->sub_total_price[$product_id]-$request->item_discount_amount[$product_id])+$request->sub_total_vat_price[$product_id]*($quotation->relSupplierPaymentTerm->payment_percent/100)) : 0);
+            //     if($pay_amount > 0){
+            //         $duration_date = $quotation->relSupplierPaymentTerm->day_duration;
+            //         $pay_date=date('Y-m-d h:i:s', strtotime('+'.$duration_date.' day', strtotime($po_data->po_date)));
+            //         //Payment date based on advance & due
+            //         $supplier_payment = new SupplierPayment();
+            //         $supplier_payment->supplier_id = $quotation->supplier_id;
+            //         $supplier_payment->purchase_order_id = $po_data->id;
+            //         $supplier_payment->transection_date = date('Y-m-d h:i:s');
+            //         $supplier_payment->transection_type = 'purchase';
+            //         $supplier_payment->exchange_rate_id = $quotation->exchange_rate_id;
+            //         $supplier_payment->bill_number = $po_data->reference_no;
+            //         $supplier_payment->pay_amount = $pay_amount;
+            //         $supplier_payment->pay_date = $pay_date;
+            //         $supplier_payment->bill_type = 'po-advance';
+            //         $supplier_payment->save();
+            //     }
+            // }
+            
             //Notification
             // if(auth()->user()->hasRole('Purchase-Employee')){
             //     $message= '<span class="notification-links" data-src="'.route('pms.quotation.quotations.cs.proposal.details',$requestProposal->id).'" data-ttile="Request Proposal Details">Reference No:'.$requestProposal->reference_no.'.Watting for purchase approval.</span>';

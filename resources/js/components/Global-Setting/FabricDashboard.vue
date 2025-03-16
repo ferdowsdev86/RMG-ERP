@@ -592,16 +592,17 @@
                                 <template v-if="type === 'receive_data'">
                                     <table class="table fabric-dashboard-table-responsive table-striped table-sm table-bordered w-100 custom-modal-table mb-0 w-100 erp-received" border="1">
                                         <thead class="bg-primary">
-                                            <tr class="text-center">
+                                            <tr class="text-center sticky-head">
                                                 <th>SL</th>
                                                 <th>Receive Date</th>
                                                 <th>Supplier</th>
                                                 <th>Buyer</th>
                                                 <th>Invoice/Challan</th>
                                                 <th>Style</th>
+                                                <th>Season</th>
                                                 <th>PO/PI</th>
                                                 <th>LC Number</th>
-                                                <th>Season</th>
+
                                                 <th>Order</th>
                                                 <th>Garments Qty</th>
                                                 <th>PCD</th>
@@ -611,7 +612,6 @@
                                                 <th>File No</th>
                                                 <th>GRN No</th>
                                                 <th>Item</th>
-                                                <th>Description</th>
                                                 <th>Color</th>
                                                 <th>Fabric Article</th>
                                                 <th>Roll</th>
@@ -619,27 +619,156 @@
                                                 <th>UOM</th>
                                                 <th>Receive Qty</th>
                                             </tr>
+
                                         </thead>
                                         <tbody>
                                             <template v-if="detailsData.length === 0">
-                                                <tr><td colspan="25" class="text-center text-danger"><b>No Data Found</b></td></tr>
+                                                <tr><td colspan="24" class="text-center text-danger"><b>No Data Found</b></td></tr>
                                             </template>
                                             <template v-else>
                                                 <tr class="sticky-head2 bg-white">
-                                                    <td colspan="24" class="text-right"><b>Total:</b></td>
-                                                    <td class="text-right"><b>{{ detailsData.reduce((total,{receive_qty}) => parseInt(total) + parseInt(receive_qty||0),0) }}</b></td>
-                                                    <td></td>
+                                                    <td colspan="23" class="text-right"><b>Total:</b></td>
+                                                    <td class="text-right"><b>{{ Math.round(receivedDetailsData.reduce((total,{receive_qty}) => parseFloat(total) + parseFloat(receive_qty||0),0)) }}</b></td>
                                                 </tr>
-                                                <tr v-for="(item,i) in detailsData" :key="i">
+                                                <tr class="sticky-head4">
+                                                    <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger" @click="resetFilter()"><i class="fa fa-undo"></i></button></td>
+                                                    <td class="text-center">
+                                                        <div class="btn-group column-hide-show" role="group">
+                                                            <a id="per-page-dropdown" type="button" class="dropdown-toggle bg-white text-custom" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                 <i class="fa fa-calendar"></i>
+                                                            </a>
+                                                            <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1" style="padding: 25px;width:250px;">
+                                                                <div class="dropdown-item p-0">
+                                                                    <div class="row">
+                                                                        <div class="col-md-6 pl-0">
+                                                                            <div class="form-group has-float-label">
+                                                                                <input type="date" class="form-control" v-model="receive_filter.from_receive_date">
+                                                                                <label for="from" class="text-dark" style="font-weight: bold;">From</label>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-md-6 pl-1 pr-0">
+                                                                            <div class="form-group has-float-label">
+                                                                                <input type="date" class="form-control" v-model="receive_filter.to_receive_date">
+                                                                                <label for="from" class="text-dark" style="font-weight: bold;">From</label>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-md-12 p-0 text-right">
+                                                                            <button class="btn btn-sm btn-danger" type="button" @click="receive_filter.from_receive_date=null;receive_filter.to_receive_date=null;">Clear</button>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <input type="text" v-model="receive_filter.supplier" class="form-control">
+                                                    </td>
+                                                    <td>
+                                                        <input type="text" v-model="receive_filter.buyer" class="form-control" style="width: 60px;">
+                                                    </td>
+                                                    <td>
+                                                        <input type="text" v-model="receive_filter.challan_no" class="form-control">
+                                                    </td>
+                                                    <td>
+                                                        <input type="text" v-model="receive_filter.stl_no" class="form-control">
+                                                    </td>
+                                                    <td>
+                                                        <input type="text" v-model="receive_filter.se_id" class="form-control" style="width: 55px;">
+                                                    </td>
+                                                    <td>
+                                                        <input type="text" v-model="receive_filter.pi_no" class="form-control">
+                                                    </td>
+                                                    <td>
+                                                        <input type="text" v-model="receive_filter.lc_number" class="form-control">
+                                                    </td>
+                                                    <td>
+                                                        <input type="text" v-model="receive_filter.order_code" class="form-control">
+                                                    </td>
+                                                    <td></td>
+                                                    <td class="text-center">
+                                                        <div class="btn-group column-hide-show" role="group">
+                                                            <a id="per-page-dropdown" type="button" class="dropdown-toggle bg-white text-custom" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                 <i class="fa fa-calendar"></i>
+                                                            </a>
+                                                            <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1" style="padding: 25px;width:250px;">
+                                                                <div class="dropdown-item p-0">
+                                                                    <div class="row">
+                                                                        <div class="col-md-6 pl-0">
+                                                                            <div class="form-group has-float-label">
+                                                                                <input type="date" class="form-control" v-model="receive_filter.from_pcd_date">
+                                                                                <label for="from" class="text-dark" style="font-weight: bold;">From</label>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-md-6 pl-1 pr-0">
+                                                                            <div class="form-group has-float-label">
+                                                                                <input type="date" class="form-control" v-model="receive_filter.to_pcd_date">
+                                                                                <label for="from" class="text-dark" style="font-weight: bold;">From</label>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-md-12 p-0 text-right">
+                                                                            <button class="btn btn-sm btn-danger" type="button" @click="receive_filter.from_pcd_date=null;receive_filter.to_pcd_date=null;">Clear</button>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <div class="btn-group column-hide-show" role="group">
+                                                            <a id="per-page-dropdown" type="button" class="dropdown-toggle bg-white text-custom" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                 <i class="fa fa-calendar"></i>
+                                                            </a>
+                                                            <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1" style="padding: 25px;width:250px;">
+                                                                <div class="dropdown-item p-0">
+                                                                    <div class="row">
+                                                                        <div class="col-md-6 pl-0">
+                                                                            <div class="form-group has-float-label">
+                                                                                <input type="date" class="form-control" v-model="receive_filter.from_order_delivery_date">
+                                                                                <label for="from" class="text-dark" style="font-weight: bold;">From</label>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-md-6 pl-1 pr-0">
+                                                                            <div class="form-group has-float-label">
+                                                                                <input type="date" class="form-control" v-model="receive_filter.to_order_delivery_date">
+                                                                                <label for="from" class="text-dark" style="font-weight: bold;">From</label>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-md-12 p-0 text-right">
+                                                                            <button class="btn btn-sm btn-danger" type="button" @click="receive_filter.from_order_delivery_date=null;receive_filter.to_order_delivery_date=null;">Clear</button>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td colspan="2"></td>
+                                                    <td>
+                                                        <input type="text" v-model="receive_filter.file_no" class="form-control" style="width: 60px;">
+                                                    </td>
+                                                    <td>
+                                                        <input type="text" v-model="receive_filter.gate_in_code" class="form-control">
+                                                    </td>
+                                                    <td>
+                                                        <input type="text" v-model="receive_filter.item_name" class="form-control" style="width: 60px;">
+                                                    </td>
+                                                    <td>
+                                                        <input type="text" v-model="receive_filter.color" class="form-control">
+                                                    </td>
+                                                    <td>
+                                                        <input type="text" v-model="receive_filter.art_name" class="form-control">
+                                                    </td>
+                                                    <td colspan="4"></td>
+                                                </tr>
+                                                <tr v-for="(item,i) in receivedDetailsData" :key="i">
                                                     <td class="text-center">{{ i+1 }}</td>
                                                     <td class="text-center">{{ item.receive_date }}</td>
-                                                    <td class="text-center">{{ item.supplier }}</td>
+                                                    <td class="text-left">{{ item.supplier }}</td>
                                                     <td class="text-center">{{ item.buyer }}</td>
                                                     <td class="text-center">{{ item.challan_no }}</td>
-                                                    <td class="text-center">{{ item.stl_no }}</td>
-                                                    <td class="text-center">{{ item.pi_no }}</td>
-                                                    <td class="text-center">{{ item.lc_number }}</td>
+                                                    <td class="text-left">{{ item.stl_no }}</td>
                                                     <td class="text-center">{{ item.se_id }}</td>
+                                                    <td class="text-center">{{ item.pi_no }}</td>
+                                                    <td class="text-left">{{ item.lc_number }}</td>
                                                     <td class="text-center">{{ item.order_code }}</td>
                                                     <td class="text-center">{{ item.order_qty }}</td>
                                                     <td class="text-center">{{ item.pcd }}</td>
@@ -649,7 +778,6 @@
                                                     <td class="text-center">{{ item.file_no }}</td>
                                                     <td class="text-center">{{ item.gate_in_code }}</td>
                                                     <td class="text-center">{{ item.item_name }}</td>
-                                                    <td class="text-center"></td>
                                                     <td class="text-center">{{ item.color }}</td>
                                                     <td class="text-center">{{ item.art_name }}</td>
                                                     <td class="text-center">{{  item.roll  }}</td>
@@ -685,10 +813,87 @@
                                         <tbody>
                                             <tr class="sticky-head2 bg-white">
                                                 <td :colspan="type === 'receive_data' ? 5 : (type === 'issue_data' ? 9 : 8)" class="text-right"><b>Total:</b></td>
-                                                <td class="text-right"><b>{{ detailsData.reduce((total,{qty}) => parseInt(total) + parseInt(qty||0),0) }}</b></td>
+                                                <td class="text-right"><b>{{ othersData.reduce((total,{qty}) => parseInt(total) + parseInt(qty||0),0) }}</b></td>
                                                 <td></td>
                                             </tr>
-                                            <tr v-for="(item, i) in detailsData" :key="i">
+                                            <tr class="sticky-head4">
+                                                <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger" @click="resetFilter()"><i class="fa fa-undo"></i></button></td>
+                                                <td></td>
+                                                <td>
+                                                    <v-select v-model="other_filter.b_id"
+                                                                                        :options="Object.values(buyerList)" label="name" :reduce="(u) => u.id" style="width: 150px;"
+                                                                                        placeholder="Select Please...">
+                                                                                    </v-select>
+                                                </td>
+                                                <td>
+                                                    <input type="text" v-model="other_filter.stl_no" class="form-control">
+                                                </td>
+                                                <td>
+                                                    <input type="text" v-model="other_filter.order_code" class="form-control">
+                                                </td>
+                                                <td></td>
+                                                <td class="text-center">
+                                                        <div class="btn-group column-hide-show" role="group">
+                                                            <a id="per-page-dropdown" type="button" class="dropdown-toggle bg-white text-custom" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                 <i class="fa fa-calendar"></i>
+                                                            </a>
+                                                            <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1" style="padding: 25px;width:250px;">
+                                                                <div class="dropdown-item p-0">
+                                                                    <div class="row">
+                                                                        <div class="col-md-6 pl-0">
+                                                                            <div class="form-group has-float-label">
+                                                                                <input type="date" class="form-control" v-model="other_filter.from_order_delivery_date">
+                                                                                <label for="from" class="text-dark" style="font-weight: bold;">From</label>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-md-6 pl-1 pr-0">
+                                                                            <div class="form-group has-float-label">
+                                                                                <input type="date" class="form-control" v-model="other_filter.to_order_delivery_date">
+                                                                                <label for="from" class="text-dark" style="font-weight: bold;">From</label>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-md-12 p-0 text-right">
+                                                                            <button class="btn btn-sm btn-danger" type="button" @click="other_filter.from_order_delivery_date=null;other_filter.to_order_delivery_date=null;">Clear</button>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                <td>
+                                                    <input type="text" v-model="other_filter.clr_name" class="form-control">
+                                                </td>
+                                                <td colspan="2"></td>
+                                                <td class="text-center">
+                                                        <div class="btn-group column-hide-show" role="group">
+                                                            <a id="per-page-dropdown" type="button" class="dropdown-toggle bg-white text-custom" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                 <i class="fa fa-calendar"></i>
+                                                            </a>
+                                                            <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1" style="padding: 25px;width:250px;">
+                                                                <div class="dropdown-item p-0">
+                                                                    <div class="row">
+                                                                        <div class="col-md-6 pl-0">
+                                                                            <div class="form-group has-float-label">
+                                                                                <input type="date" class="form-control" v-model="other_filter.from_date">
+                                                                                <label for="from" class="text-dark" style="font-weight: bold;">From</label>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-md-6 pl-1 pr-0">
+                                                                            <div class="form-group has-float-label">
+                                                                                <input type="date" class="form-control" v-model="other_filter.to_date">
+                                                                                <label for="from" class="text-dark" style="font-weight: bold;">From</label>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-md-12 p-0 text-right">
+                                                                            <button class="btn btn-sm btn-danger" type="button" @click="other_filter.from_date=null;other_filter.to_date=null;">Clear</button>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                            </tr>
+                                            <tr v-for="(item, i) in othersData" :key="i">
                                                 <td class="text-center">{{ i + 1 }}</td>
                                                 <td class="text-center">{{ attributes.units[item.unit_id] }}</td>
                                                 <td class="text-center" style="white-space: nowrap;">{{ attributes.buyers[item.b_id] }}</td>
@@ -702,7 +907,6 @@
                                                 <td class="text-right">{{ Math.round(item.qty) }}</td>
                                                 <td class="text-center" style="white-space: nowrap;">{{ item.date }}</td>
                                             </tr>
-
                                         </tbody>
                                     </table>
                                 </template>
@@ -941,6 +1145,38 @@ export default {
             loader1:false,
             loader2:false,
             loader3:false,
+            receive_filter:{
+                supplier:null,
+                buyer:null,
+                challan_no:null,
+                stl_no:null,
+                se_id:null,
+                pi_no:null,
+                lc_number:null,
+                order_code:null,
+                file_no:null,
+                item_name:null,
+                color:null,
+                art_name:null,
+                gate_in_code:null,
+                from_receive_date:null,
+                to_receive_date:null,
+                from_pcd:null,
+                to_pcd:null,
+                from_order_delivery_date:null,
+                to_order_delivery_date:null
+            },
+            other_filter:{
+                b_id:null,
+                reference_no:null,
+                stl_no:null,
+                order_code:null,
+                clr_name:null,
+                from_order_delivery_date:null,
+                to_order_delivery_date:null,
+                from_date:null,
+                to_date:null
+            }
         }
     },
     props:['attributes'],
@@ -955,8 +1191,103 @@ export default {
     mounted() {
         this.fetchAll();
     },
+    computed:{
+        receivedDetailsData()
+        {
+            let receivedData = JSON.parse(JSON.stringify(this.detailsData));
+            return  Object.values(receivedData).filter(order => {
+                            const matchesOrderFields = (
+                            (!this.receive_filter.supplier || order.supplier.includes(this.receive_filter.supplier)) &&
+                            (!this.receive_filter.buyer || order.buyer.includes(this.receive_filter.buyer)) &&
+                            (!this.receive_filter.challan_no || order.challan_no.includes(this.receive_filter.challan_no)) &&
+                            (!this.receive_filter.stl_no || order.stl_no.includes(this.receive_filter.stl_no)) &&
+                            (!this.receive_filter.se_id || order.se_id.includes(this.receive_filter.se_id)) &&
+                            (!this.receive_filter.pi_no || order.pi_no.includes(this.receive_filter.pi_no)) &&
+                            (!this.receive_filter.lc_number || order.lc_number.includes(this.receive_filter.lc_number)) &&
+                            (!this.receive_filter.order_code || order.order_code.includes(this.receive_filter.order_code)) &&
+                            (!this.receive_filter.file_no || order.file_no.includes(this.receive_filter.file_no)) &&
+                            (!this.receive_filter.item_name || order.item_name.includes(this.receive_filter.item_name)) &&
+                            (!this.receive_filter.color || order.color.includes(this.receive_filter.color)) &&
+                            (!this.receive_filter.art_name || order.art_name.includes(this.receive_filter.art_name)) &&
+                            (!this.receive_filter.gate_in_code || order.gate_in_code.includes(this.receive_filter.gate_in_code)) &&
+                            (!this.receive_filter.from_receive_date || new Date(order.receive_date) >= new Date(this.receive_filter.from_receive_date)) &&
+                            (!this.receive_filter.to_receive_date || new Date(order.receive_date) <= new Date(this.receive_filter.to_receive_date)) &&
+                            (!this.receive_filter.from_pcd || new Date(order.pcd) >= new Date(this.receive_filter.from_pcd)) &&
+                            (!this.receive_filter.to_pcd || new Date(order.pcd) <= new Date(this.receive_filter.to_pcd)) &&
+                            (!this.receive_filter.from_order_delivery_date || new Date(order.order_delivery_date) >= new Date(this.receive_filter.from_order_delivery_date)) &&
+                            (!this.receive_filter.to_order_delivery_date || new Date(order.order_delivery_date) <= new Date(this.receive_filter.to_order_delivery_date))
+                            );
 
+                            if (!matchesOrderFields) {
+                                return false;
+                            }
+                            return true;
+                        });
+        },
+        othersData()
+        {
+            let othersData = JSON.parse(JSON.stringify(this.detailsData));
+            return  Object.values(othersData).filter(order => {
+                            const matchesOrderFields = (
+                            (!this.other_filter.b_id || order.b_id.includes(this.other_filter.b_id)) &&
+                            (!this.other_filter.reference_no || order.reference_no.includes(this.other_filter.reference_no)) &&
+                            (!this.other_filter.stl_no || order.stl_no.includes(this.other_filter.stl_no)) &&
+                            (!this.other_filter.order_code || order.order_code.includes(this.other_filter.order_code)) &&
+                            (!this.other_filter.clr_name || order.clr_name.includes(this.other_filter.clr_name)) &&
+                           
+                            (!this.other_filter.from_date || new Date(order.date) >= new Date(this.other_filter.from_date)) &&
+                            (!this.other_filter.to_date || new Date(order.date) <= new Date(this.other_filter.to_date)) &&
+                            (!this.other_filter.from_order_delivery_date || new Date(order.order_delivery_date) >= new Date(this.other_filter.from_order_delivery_date)) &&
+                            (!this.other_filter.to_order_delivery_date || new Date(order.order_delivery_date) <= new Date(this.other_filter.to_order_delivery_date))
+                            );
+
+                            if (!matchesOrderFields) {
+                                return false;
+                            }
+                            return true;
+                        });
+        },
+        buyerList()
+        {
+            return Object.entries(this.attributes.buyers).map(([id, name]) => ({ id, name }));
+        }
+    },
     methods:{
+        resetFilter()
+        {
+            this.receive_filter={
+                supplier:null,
+                buyer:null,
+                challan_no:null,
+                stl_no:null,
+                se_id:null,
+                pi_no:null,
+                lc_number:null,
+                order_code:null,
+                file_no:null,
+                item_name:null,
+                color:null,
+                art_name:null,
+                gate_in_code:null,
+                from_receive_date:null,
+                to_receive_date:null,
+                from_pcd:null,
+                to_pcd:null,
+                from_order_delivery_date:null,
+                to_order_delivery_date:null
+            };
+            this.other_filter = {
+                b_id:null,
+                reference_no:null,
+                stl_no:null,
+                order_code:null,
+                clr_name:null,
+                from_order_delivery_date:null,
+                to_order_delivery_date:null,
+                from_date:null,
+                to_date:null
+            }
+        },
         fetchAll()
         {
             this.loader = true;
@@ -1407,14 +1738,39 @@ export default {
             this.detailsModal = true;
         },
         excelDownload() {
-            var myBlob =  new Blob( [$("#report-section-fixed").html()] , {type:'application/vnd.ms-excel'});
-            var url = window.URL.createObjectURL(myBlob);
-            var a = document.createElement("a");
-            document.body.appendChild(a);
-            a.href = url;
-            a.download = this.modal_title+".xls";
-            a.click();
-            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+            // var myBlob =  new Blob( [$("#report-section-fixed").html()] , {type:'application/vnd.ms-excel'});
+            // var url = window.URL.createObjectURL(myBlob);
+            // var a = document.createElement("a");
+            // document.body.appendChild(a);
+            // a.href = url;
+            // a.download = this.modal_title+".xls";
+            // a.click();
+            // setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+
+            this.$nextTick(() => {
+                let reportSection = document.querySelector(`#report-section-fixed`);
+
+                if (!reportSection) {
+                    console.error("Report section not found for:", this.activeTab);
+                    return;
+                }
+
+                // Clone the report section to avoid modifying the original
+                let clonedReport = reportSection.cloneNode(true);
+
+                // Remove all rows with class 'sticky-head2'
+                clonedReport.querySelectorAll(".sticky-head4").forEach(row => row.remove());
+
+                // Convert the cleaned-up HTML to a Blob
+                var myBlob = new Blob([clonedReport.innerHTML], { type: "application/vnd.ms-excel" });
+                var url = window.URL.createObjectURL(myBlob);
+                var a = document.createElement("a");
+                document.body.appendChild(a);
+                a.href = url;
+                a.download = this.modal_title+".xls";
+                a.click();
+                setTimeout(() => window.URL.revokeObjectURL(url), 0);
+            });
         },
         numberFormat(value,digit)
         {
@@ -1495,6 +1851,13 @@ export default {
     top: 32px;
     background: #089bab;
     color: white;
+    z-index: 999;
+}
+.sticky-head4{
+    position: sticky;
+    top: 56px;
+    background: #fff;
+    color: black;
     z-index: 999;
 }
 .erp-received th,

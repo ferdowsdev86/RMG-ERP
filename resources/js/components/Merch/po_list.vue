@@ -7,7 +7,7 @@
                 </div>
             </div>
         </div>
-        <div class="row" v-if="!pageLoader && attributes?.view_po_action">
+        <div class="row" v-if="!pageLoader">
             <div class="col-sm-12">
                 <div class="panel panel-info">
                     <div class="panel-body po-list">

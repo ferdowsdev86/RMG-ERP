@@ -9,7 +9,7 @@
         font-size: 12px;
         font-weight: bold;
     }
-    
+
     #example th:nth-child(2) input{
       width: 80px !important;
     }
@@ -22,7 +22,7 @@
     #example th:nth-child(5) input{
       width: 70px !important;
     }
-    
+
     #example th:nth-child(6) input, #example th:nth-child(7) input{
       width: 55px !important;
     }
@@ -53,7 +53,7 @@
       content: "none";
 
     }
-     
+
 </style>
 @endpush
 @section('main-content')
@@ -70,12 +70,12 @@
                   <a href="#">Order</a>
               </li>
               <li class="active">Order List</li>
-              <li class="top-nav-btn">
+              {{-- <li class="top-nav-btn">
                 @if(auth()->user()->hasRole('Developer') || auth()->user()->hasRole('Super Admin'))
                 <a class="btn btn-sm btn-success text-white" href="{{ url('merch/orders-activity') }}"><i class="las la-eye"></i> Order Activity</a>
                 @endif
                 <a class="btn btn-sm btn-primary text-white" href="{{ url('merch/orders/create') }}"><i class="las la-plus"></i> Create Order</a>
-              </li>
+              </li> --}}
           </ul><!-- /.breadcrumb -->
 
       </div>
@@ -117,8 +117,8 @@
               </div>
               <hr>
               <div class="submit-invoice invoice-save-btn text-center">
-                <button type="button" onclick="$('.unlock-modal').modal('hide');" class="btn btn-outline-danger mr-3"> <i class="lar la-times-circle"></i> Cancel</button> 
-                <button type="button" onclick="unlockOrder()" class="btn btn-outline-success"> <i class="las la-check-circle"></i> Yes</button> 
+                <button type="button" onclick="$('.unlock-modal').modal('hide');" class="btn btn-outline-danger mr-3"> <i class="lar la-times-circle"></i> Cancel</button>
+                <button type="button" onclick="unlockOrder()" class="btn btn-outline-success"> <i class="las la-check-circle"></i> Yes</button>
               </div>
 
             </form>
@@ -137,7 +137,7 @@
 <script type="text/javascript">
 $(document).on('click', '.add-new', function() {
     type = $(this).data('type');
-    
+
     var url = '';
     var id = $(this).data('orderid');
     if(type === 'Order Edit'){
@@ -169,7 +169,7 @@ $(document).on('click', '.add-new', function() {
               $('.filter').select2({
                   dropdownParent: $('#right_modal_item')
               });
-            
+
             }else{
               $('#right_modal_item #content-result').html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
             }
@@ -204,7 +204,7 @@ $(document).on('change', '#delivery-date', function(){
 
     let maxPcdForMonth = moment(exMaxDate).format("YYYY-MM");
 	  let minPcdForMonth = moment(exMinDate).format("YYYY-MM");
-    
+
     let mes = '[N.B. : Your PCD date should be the minimum '+minPcd+' and maximum '+maxPcd+', based on the order ex-factory date.]';
     if(date !== ''){
       if(day > 10){
@@ -218,7 +218,7 @@ $(document).on('change', '#delivery-date', function(){
       $("#pcd").attr('max', maxPcd);
       $("#pcd").attr('min', minPcd);
 
-     if(exMinDate.getDate() >= 25) 
+     if(exMinDate.getDate() >= 25)
 			{
 			   minPcdForMonth = moment(addMonths(new Date(exMinDate), 1)).format("YYYY-MM");
 			}
@@ -259,7 +259,7 @@ function setPCDDate() {
 
     let maxPcdForMonth = moment(exMaxDate).format("YYYY-MM");
 	  let minPcdForMonth = moment(exMinDate).format("YYYY-MM");
-    
+
     let mes = '[N.B. : Your PCD date should be the minimum '+minPcd+' and maximum '+maxPcd+', based on the order ex-factory date.]';
     if(date !== ''){
       if(day > 10){
@@ -269,8 +269,8 @@ function setPCDDate() {
         $('#year-month').val(pMy);
            maxPcdForMonth = pMy;
       }
-         
-     if(exMinDate.getDate() >= 25) 
+
+     if(exMinDate.getDate() >= 25)
 			{
 			   minPcdForMonth = moment(addMonths(new Date(exMinDate), 1)).format("YYYY-MM");
 			   console.log(minPcdForMonth,);
@@ -333,7 +333,7 @@ $(document).on('change','#unit-name, #year-month, #reference-no,#order_qty, #del
             $("#res-id").val(0);
             $.notify("No Reservation. Please Create Reservation first!!", 'error');
           }
-            
+
         },
         error: function(error)
         {
@@ -343,13 +343,17 @@ $(document).on('change','#unit-name, #year-month, #reference-no,#order_qty, #del
   }
 });
 // data table
-/*var dt;
-$(document).ready(function(){ 
+var dt;
+$(document).ready(function(){
     var searchable = [1,3,4,5,6,7,8,9,10,11];
     var selectable = [2];
     var exportColName = ['Sl','Order No','Unit','Buyer', 'Brand', 'Season', 'Product Type','Style No','Order Qty.', 'Order Year Month', 'Delivery Date', 'PCD', 'FOB'];
     var dropdownList = {
-        //
+        '2' :[@foreach($unitList as $e) <?php echo "'$e'," ?> @endforeach]
+        // '4' :[@foreach($buyerList as $e) <?php echo "'$e'," ?> @endforeach],
+        // {{-- '5' :[@foreach($brandList as $e) <?php echo "'$e'," ?> @endforeach], --}}
+        // {{-- '5' :[@foreach($seasonList as $e) <?php echo "'$e'," ?> @endforeach], --}}
+
     };
 
     var exportCol = [0,1,2,3,4,5,6,7,8,9,10,11,12];
@@ -362,18 +366,18 @@ $(document).ready(function(){
         },
         responsive: true,
         serverSide: true,
-        pagingType: "full_numbers", 
+        pagingType: "full_numbers",
         ajax: {
            url: '{!! url("merch/orders-list-data") !!}',
            type: "POST",
            headers: {
                 'X-CSRF-TOKEN': '{{ csrf_token() }}'
-           } 
-        }, 
+           }
+        },
         dom: "lBftrip",
-        buttons: [   
+        buttons: [
           {
-              extend: 'csv', 
+              extend: 'csv',
               className: 'btn btn-sm btn-success',
               title: 'Order list',
               header: true,
@@ -388,9 +392,9 @@ $(document).ready(function(){
               },
               "action": allExport,
               messageTop: ''
-          }, 
+          },
           {
-              extend: 'excel', 
+              extend: 'excel',
               className: 'btn btn-sm btn-warning',
               title: 'Order list',
               header: true,
@@ -405,10 +409,10 @@ $(document).ready(function(){
               },
               "action": allExport,
               messageTop: ''
-          }, 
+          },
           {
-              extend: 'pdf', 
-              className: 'btn btn-sm btn-primary', 
+              extend: 'pdf',
+              className: 'btn btn-sm btn-primary',
               title: 'Order list',
               header: true,
               footer: false,
@@ -422,9 +426,9 @@ $(document).ready(function(){
               },
               "action": allExport,
               messageTop: ''
-          }, 
+          },
           {
-              extend: 'print', 
+              extend: 'print',
               className: 'btn btn-sm btn-default',
               title: '',
               header: true,
@@ -439,9 +443,9 @@ $(document).ready(function(){
               },
               "action": allExport,
               messageTop: customReportHeader('Order list', { })
-          } 
+          }
         ],
-        columns: [  
+        columns: [
             { data: 'DT_RowIndex', name: 'DT_RowIndex' },
             { data: 'order_code', name: 'order_code' },
             { data: 'hr_unit_name', name: 'hr_unit_name' },
@@ -470,13 +474,13 @@ $(document).ready(function(){
                 $(cells[13]).addClass('text-center');
             },
 
-        initComplete: function () {   
+        initComplete: function () {
             var api =  this.api();
 
-            // Apply the search 
+            // Apply the search
             api.columns(searchable).every(function () {
-                var column = this; 
-                var input = document.createElement("input"); 
+                var column = this;
+                var input = document.createElement("input");
                 input.setAttribute('placeholder', $(column.header()).text());
                 input.setAttribute('style', 'width: 120px; height:25px; border:1px solid whitesmoke;');
 
@@ -501,7 +505,7 @@ $(document).ready(function(){
                         var val = $.fn.dataTable.util.escapeRegex(
                             $(this).val()
                         );
-                        
+
                         column.search(val ? '^'+val+'$' : '', true, false ).draw();
                         column.search(val ? val.toUpperCase().replace("'S","").replace( /&/g, '&amp;' ): '', true, false ).draw();
                         e.stopPropagation();
@@ -514,7 +518,7 @@ $(document).ready(function(){
             });
         }
    });
-  
+
   dt.on( 'draw', function () {
     var totalRaw = dt.rows().count();
     if(totalRaw < 3){
@@ -527,13 +531,13 @@ $(document).ready(function(){
       })
     }
   });
-});*/
+});
 $(document).on('click', '#itemBtn', function(event) {
   $("#app-loader").show();
   var curStep = jQuery(this).closest("#itemForm"),
     curInputs = curStep.find("input[type='text'], input[type='number'],input[type='hidden'],input[type='date'], input[type='month'],input[type='checkbox'],input[type='radio'],textarea,select"),
     isValid = true;
-    
+
   $(".form-group").removeClass("has-error");
   for (var i = 0; i < curInputs.length; i++) {
     if (!curInputs[i].validity.valid) {
@@ -560,7 +564,7 @@ $(document).on('click', '#itemBtn', function(event) {
     }
     var url = '/merch/orders/'+orderId;
   }
-  
+
   if (isValid){
      $.ajax({
         type: verb,
@@ -595,7 +599,7 @@ $(document).on('click', '#itemBtn', function(event) {
                 $("#pcd").notify(response.short_message, response.type);
               }
             }
-          } 
+          }
         },
         error: function (reject) {
           $("#app-loader").hide();
@@ -610,7 +614,7 @@ $(document).on('click', '#itemBtn', function(event) {
               var value = errors[key];
               $.notify(value[0], 'error');
             }
-             
+
           }
         }
      });
@@ -641,7 +645,7 @@ function showUnlockOrderModal(order_id)
     keyboard: false,
         backdrop: 'static',
   });
-  
+
 }
 
 function unlockOrder()
@@ -664,6 +668,7 @@ function unlockOrder()
     });
   }
 }
+
 function checkOrderType(){
   if($('#ord-type').val()=='2'){
     $("#size_section").show();
@@ -671,7 +676,7 @@ function checkOrderType(){
   }else{
     $("#size_section").hide();
   }
-  
+
 }
 @if(!empty(Request::get('view')))
 var orderId = "{{ Request::get('view') }}";

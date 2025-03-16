@@ -782,7 +782,7 @@
                                                     <td class="text-center">{{ item.art_name }}</td>
                                                     <td class="text-center">{{  item.roll  }}</td>
                                                     <td class="text-center">{{  item.package  }}</td>
-                                                    <td class="text-center">{{  item.uom  }}</td>
+                                                    <td class="text-center">{{  item.uom || 'roll'  }}</td>
                                                     <td class="text-center">{{  item.receive_qty  }}</td>
                                                 </tr>
                                             </template>

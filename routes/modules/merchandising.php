@@ -1339,6 +1339,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
 });
 //courier document module end
 
+
 /*Start :: Sample Shipment Note*/
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('/sample-shipment', 'SampleShipmentController');
@@ -1346,6 +1347,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::post('/sample-shipment-order-list', 'SampleShipmentController@orderList');
 });
 /*End :: Debit Note*/
+
 
 /*Start :: Debit Note*/
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {

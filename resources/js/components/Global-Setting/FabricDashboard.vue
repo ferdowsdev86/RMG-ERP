@@ -1717,6 +1717,7 @@ export default {
             // {
             //     this.detailsData = this.cut_complete_data;
             // }
+            this.resetFilter();
             this.detailsModal = true;
         },
         showCuttingDetails(title,index =null)
@@ -1738,6 +1739,7 @@ export default {
             {
                 this.detailsData = this.cut_complete_data;
             }
+            this.resetFilter();
             this.detailsModal = true;
         },
         excelDownload() {

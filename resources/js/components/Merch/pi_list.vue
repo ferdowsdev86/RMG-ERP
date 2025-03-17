@@ -673,13 +673,13 @@ export default {
         editFiles(data, k){
             $("#pi-info").html(data.pi_no+' - PI Files');
             $("#operationModal").modal('show');
-            loadFile(data.id);
+            this.loadFile(data.id);
         },
         loadFile(id) {
             $("#content-result").html('<div class="animationLoading m-0 pt-0" style="height: 180px;"><div id="four"></div><div id="five"></div><div id="six"></div></div>');
             $.ajax({
                 type: "GET",
-                url: '{{ url("/merch/pi-wise-files/") }}'+'/'+id,
+                url: '/merch/pi-wise-files/'+id,
                 success: function(response)
                 {
                     if(response !== 'error'){

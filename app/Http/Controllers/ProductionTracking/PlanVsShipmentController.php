@@ -131,16 +131,20 @@ class PlanVsShipmentController extends Controller
             // get achievement
             $unitWiseAchievement = DB::table('daily_productions as dp')
                 ->select(
-                    DB::raw("DATE_FORMAT(prod_date, '%Y-%m') as year_month"),
+                    DB::raw("YEAR(prod_date) as year"),
+                    DB::raw("MONTH(prod_date) as month"),
                     DB::raw('SUM(dp.prod_qty) as achievement')
                 )
                 ->whereIn('dp.hr_unit_id', [1, 2, 3])
                 ->where('dp.mr_operation_type_id', 2)
                 ->where('dp.status', 'Out')
                 ->whereBetween('dp.prod_date', [$fromDate, $toDate])
-                ->groupBy(DB::raw("DATE_FORMAT(prod_date, '%Y-%m')"))
+                ->groupBy(DB::raw("YEAR(prod_date)"), DB::raw("MONTH(prod_date)"))
                 ->get()
-                ->keyBy('year_month');
+                ->mapWithKeys(function($item) {
+                    return ["{$item->year}-{$item->month}" => $item];
+                });
+
 
             dd($unitWiseAchievement);
             // get shipment

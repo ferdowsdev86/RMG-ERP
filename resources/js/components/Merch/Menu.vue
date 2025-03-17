@@ -53,10 +53,10 @@
                         </a>
                     </li>
                     <li v-if="canAny(['Style List'])" :class="{ active: isActive('style', 'style_list') }">
-                        <!-- <a class="iq-waves-effect" :href="`${url}/merch/style/style_list`">
+                        <a class="iq-waves-effect" :href="`${url}/merch/style/style_list`">
                             <i class="las la-list-ol"></i> Style List
-                        </a> -->
-                        <router-link :to="{ name: 'styleList' }" class="iq-waves-effect"><i class="las la-list-ol"></i> Style List</router-link>
+                        </a>
+                        <!-- <router-link :to="{ name: 'styleList' }" class="iq-waves-effect"><i class="las la-list-ol"></i> Style List</router-link> -->
                     </li>
                 </ul>
             </li>
@@ -205,10 +205,10 @@
                         </a>
                     </li>
                     <li v-if="canAny(['PI List'])" :class="{ active: isActive('proforma_invoice') }">
-                        <!-- <a class="iq-waves-effect" :href="`${url}/merch/proforma_invoice`">
+                        <a class="iq-waves-effect" :href="`${url}/merch/proforma_invoice`">
                             <i class="las la-list-ol"></i> PI List
-                        </a> -->
-                        <router-link :to="{ name: 'piList' }" class="iq-waves-effect"><i class="las la-list-ol"></i> PI List </router-link>
+                        </a>
+                        <!-- <router-link :to="{ name: 'piList' }" class="iq-waves-effect"><i class="las la-list-ol"></i> PI List </router-link> -->
                     </li>
                 </ul>
             </li>

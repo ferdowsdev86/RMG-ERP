@@ -664,7 +664,10 @@
                                                         <input type="text" v-model="receive_filter.supplier" class="form-control">
                                                     </td>
                                                     <td>
-                                                        <input type="text" v-model="receive_filter.buyer" class="form-control" style="width: 60px;">
+                                                        <v-select v-model="receive_filter.buyer"
+                                                            :options="Object.values(buyerList)" label="name" :reduce="(u) => u.name" style="width: 150px;"
+                                                            placeholder="Select Please...">
+                                                        </v-select>
                                                     </td>
                                                     <td>
                                                         <input type="text" v-model="receive_filter.challan_no" class="form-control">

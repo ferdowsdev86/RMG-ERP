@@ -532,15 +532,9 @@ class ServiceBillingAdjustmentController extends BaseController{
                             $billReceive->total_paid = $billReceive->total_paid + $request->payable_amount + $request->cheque_amount + $request->receivable_amount + ($request->payment_method == 3 ? $billReceive->amount : 0);
                             $comment = 'Finance Settlement Done';
                             $nextProcess = null;
-
-                            // $due_check = $billReceive->amount - $billReceive->total_paid;
-                            // if($due_check > 0){
-                            //     $approval->update([
-                            //         'status' => 0
-                            //     ]);
-                            // }
                         }
                         $billReceive->update();
+
                         if($nextProcess != null)
                         {
                             $approve_data_exist = !MrCommonApproval::where('approval_name',$approval->approval_name)
@@ -680,6 +674,32 @@ class ServiceBillingAdjustmentController extends BaseController{
 
                         $data['random_code'] = isset($journal) ? $journal['random_code'] : '';
                         $data['entry'] = isset($journal) ? $journal['entry'] : '';
+
+                        $due_check = $billReceive->amount - $billReceive->total_paid;
+                        if($due_check > 0){
+                            $bR = BillReceive::find($billReceive->id);
+                            $bR->status = 16;
+                            $billReceive->update();
+
+                            $approval = array(
+                                'process_id'    => $approval->process_id,
+                                'approval_name' => $approval->approval_name,
+                                'description'   => $approval->description,
+                                'subject_type'  => $approval->subject_type,
+                                'subject_id'    => $approval->subject_id,
+                                'causer_type'   => 'App\User',
+                                'status'        => 0,
+                                'position'      => $approval->position,
+                                'stage_status'  => $approval->stage_status,
+                                'permission'    => $approval->permission,
+                                'created_by'    => auth()->user()->id,
+                                'created_at'    => date('Y-m-d H:i:s'),
+                                'notified_id'   => $approval->notified_id
+                            );
+                            
+                            MrCommonApproval::insertOrIgnore($approval);
+                        }
+
                     }elseif (in_array($billReceive->status,[8,15])) {
                         $remove_journal = $this->billTrackingService->remove_previous_journal($billReceive);
                         if($remove_journal['status'] == 'error')
@@ -738,7 +758,7 @@ class ServiceBillingAdjustmentController extends BaseController{
     {
         $data['status'] = 'error';
         try {
-            $entries = Entry::with(['items.costCentre','items.chartOfAccount.accountGroup','fiscalYear','exchangeRate'])
+            $entries = Entry::with(['unit','items.costCentre','items.chartOfAccount.accountGroup','fiscalYear','exchangeRate'])
             ->where('subject_id',$id)
             ->whereIn('subject_type',['Bill Provision','Bill Payable','Bill Settlement'])
             ->orderBy('id','asc')

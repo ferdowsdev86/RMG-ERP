@@ -228,9 +228,12 @@ Route::group(['middleware' => 'auth'], function(){
     Route::get('fabric-usage-dashboard','FabricUsageDashboardController@index');
     Route::get('fabric-usage-dashboard-data','FabricUsageDashboardController@dashboardData');
 
-    Route::get('cutting-reconciliation-report','OrderReconciliationReportController@index');
-    Route::get('cutting-reconciliation-report-data','OrderReconciliationReportController@dashboardData');
-    Route::post('cutting-reconciliation-laysheet-details','OrderReconciliationReportController@laysheetDetails');
+    Route::get('cutting-reconciliation-report','CuttingReconciliationReportController@index');
+    Route::get('cutting-reconciliation-report-data','CuttingReconciliationReportController@dashboardData');
+    Route::post('cutting-reconciliation-laysheet-details','CuttingReconciliationReportController@laysheetDetails');
+
+    Route::get('order-reconciliation-report','OrderReconciliationReportController@index');
+    Route::get('order-reconciliation-report-data','OrderReconciliationReportController@dashboardData');
 
     Route::get('po-size-breakdown-reconciliation-report','PoSizeBreakdownReconciliationReportController@index');
     Route::get('po-size-breakdown-reconciliation-report-data','PoSizeBreakdownReconciliationReportController@dashboardData');

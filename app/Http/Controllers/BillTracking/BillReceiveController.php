@@ -134,22 +134,37 @@ class BillReceiveController extends Controller
 
         $data['merchandisers'] = User::whereHas('employee',function($q){
             $q->where('as_department_id',53);
-        })->select('id',DB::raw("CONCAT(name,' | ',associate_id) as name"))->get()->toArray();
-        $data['users'] = User::selectRaw("id,CONCAT(name,' | ',associate_id) as name")->get();
+        })->select('id',DB::raw("CONCAT(name,' | ',associate_id) as name"))->get()->toArray();        
         $data['unitList'] = Unit::where('hr_unit_id','<>',5)->get();
         $data['currencies'] = DB::table('currencies')->get();
         $data['current_date'] = date('Y-m-d');
         $data['super_admin'] = auth()->user()->hasRole('Super Admin') ? true : false;
+        $data['unit_bill_viewer'] = auth()->user()->canany(['Unit Bill List']) ? true : false;
         $data['finance_user'] = auth()->user()->canany(['Bill Approval Settlement',
         'Bill Approval Finance Reviewer']) ? true : false;
         $data['user_id'] = auth()->user()->id;
         $data['buyers'] = DB::table('mr_buyer')->selectRaw("b_id,b_name")->get()->keyBy('b_id');
+
+        $data['users'] = [];
+        if(!auth()->user()->hasRole('Super Admin') && auth()->user()->canany(['Unit Bill List'])){
+            $qry = BillReceive::with(['submitted_by'])
+            ->where('department_id', (int) auth()->user()->employee->as_department_id)
+            ->groupBy('created_by')->get();
+            foreach($qry as $ftc){
+                $data['users'][] = [
+                    'id' => $ftc->created_by,
+                    'name' => $ftc->submitted_by->name.' | '.$ftc->submitted_by->associate_id,
+                ];
+            }
+        } else {
+            $data['users'] = User::selectRaw("id,CONCAT(name,' | ',associate_id) as name")->get();
+        }
         return view('bill-tracking.bill_recieve', compact('data'));
     }
 
-
     public function list(Request $request)
     {
+        // dd(auth()->user()->canany(['Unit Bill List']));
         // dd($request->bill_type_id == 1);
         // dd($request->all());
         $query = BillReceive::with(['subject','truck_no','vehicle_no','supplier']);
@@ -161,18 +176,29 @@ class BillReceiveController extends Controller
                 $q->whereIn('author_id', BillReceive::$grp_user)->orWhere('created_by', BillReceive::$grp_user);
             });
         } else if (!auth()->user()->hasRole('Super Admin') && !auth()->user()->canany(['Bill Approval Settlement','Bill Approval Finance Reviewer'])) {
-            if(auth()->user()->canany(['Bill Draft']))
-            {
+            if(auth()->user()->canany(['Bill Draft'])){
                 $query->where(function($q) use ($userId){
                     $q->where('author_id', $userId)->orWhere('is_draft', 1);
                 });
-            }else{
+            } else if (auth()->user()->canany(['Unit Bill List'])){
+                // dd(auth()->user()->employee->as_department_id);
+                $query->where(function($q){
+                    $q->where('department_id', (int) auth()->user()->employee->as_department_id);
+                });
+                // dd($query->get());
+
+                if(!isset($request->user_id)){
+                    $query->where(function($q) use ($userId){
+                        $q->where('author_id', $userId)->orWhere('created_by', $userId);
+                    }); 
+                }
+            } else {
                 $query->where(function($q) use ($userId){
                     $q->where('author_id', $userId)->orWhere('created_by', $userId);
                 });
             }
-
         }
+
         $query->when(isset($request->invoice_no) && !empty($request->invoice_no),function($q) use ($request){
             $q->where('invoice_no','LIKE',"%".$request->invoice_no."%");
         })
@@ -215,8 +241,8 @@ class BillReceiveController extends Controller
         ->when(isset($request->user_id) && !empty($request->user_id),function($q) use ($request){
             $q->where('author_id',$request->user_id);
         })
-        ->when(isset($request->billStatus) && !empty($request->billStatus),function($q) use ($request){
-            $q->where('status',$request->billStatus);
+        ->when(isset($request->billStatus),function($q) use ($request){            
+            $q->where('status', $request->billStatus);
         })
 
         ->when(isset($request->reference_no) && !empty($request->reference_no),function($q) use ($request){

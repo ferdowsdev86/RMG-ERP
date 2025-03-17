@@ -1765,6 +1765,7 @@ class GateIn2InventoryController extends Controller
 
                     // $item->grp_key = $item->gi_id . '-' . $item->order_id . '-' . $item->aw_clr_id . '-' . $item->art_id . '-' . $item->item_id;
                     $item->grp_key = $item->order_id . '-' . $item->aw_clr_id . '-' . $item->art_id;
+                    // $item->grp_key = $item->mr_buyer_b_id.'-'.$item->order_id . '-' . $item->aw_clr_id . '-' . $item->art_id;
 
                     return $item;
                 })->groupBy('grp_key')->map(function ($grpWise) use (&$_data) {
@@ -1944,14 +1945,15 @@ class GateIn2InventoryController extends Controller
                 //         'art_name' => $_o->art_name,
                 //     ];
                 // }));
-                // dd($finalData);
+                // dd($finalData['11146-1306-825']);
+                // dd(collect($finalData['68-11146-1306-825']));
                 $finalData = $finalData->filter(function ($_data) use ($searchParams) {
 
                     // Convert values to lowercase once
                     $sup_name = strtolower($_data->sup_id ?? '');
                     // $sup_name = strtolower($_data->sup_name ?? '');
                     // $buyer = strtolower($_data->buyer ?? '');
-                    $buyer = strtolower($_data->buyer_id ?? '');
+                    $buyer = strtolower($_data->mr_buyer_b_id ?? '');
                     $color = strtolower($_data->color ?? '');
                     $stl_no = strtolower($_data->stl_no ?? '');
                     $art_name = strtolower($_data->art_name ?? '');
@@ -1967,7 +1969,6 @@ class GateIn2InventoryController extends Controller
                     $searchChallan = isset($searchParams['challan_no']) ? strtolower($searchParams['challan_no']) : '';
                     $searchPi = isset($searchParams['pi']) ? strtolower($searchParams['pi']) : '';
                     $searchitem_name = isset($searchParams['item_name']) ? strtolower($searchParams['item_name']) : '';
-                    // dd([$sup_name, $searchMill,$searchParams,$_data]);
 
                     return (empty($searchMill) || strpos($sup_name, $searchMill) !== false) &&
                         (empty($searchBuyer) || strpos($buyer, $searchBuyer) !== false) &&
@@ -2114,7 +2115,7 @@ class GateIn2InventoryController extends Controller
                 //   ->where('sad.order_id',5387)
                 //   ->where('sti.inspection_type', 'Accessories')
               ->get()->keyBy('grp_key');
-            //   dd($aid);
+              //   dd($aid);
 
               $aidKey = collect($aid)->pluck('grp_key')->toArray();
 
@@ -2240,18 +2241,20 @@ class GateIn2InventoryController extends Controller
 
 
 
-
                 if (isset($request->search)) {
                     $search = is_array($request->search) ? json_encode($request->search) : $request->search;
                     $searchData = json_decode($search);
 
                     if ($searchData) {
                         $data = collect($data)->filter(function ($item) use ($searchData) {
-                            $buyer = strtolower($_data->buyer_id ?? '');
+                            $buyer = strtolower($item->buyer_id ?? '');
                             $order_code = strtolower($item->order_code ?? '');
                             $item_name = strtolower($item->item_name ?? '');
                             $order_qty = strtolower($item->order_qty ?? '');
                             $mr_supplier_id = strtolower($item->supplier_id ?? '');
+
+                            // $buyer = strtolower($_data->mr_buyer_b_id ?? '');
+                            // $sup_name = strtolower($_data->sup_id ?? '');
 
 
                             $searchBuyer = isset($searchData->buyer) ? strtolower($searchData->buyer) : '';
@@ -2538,8 +2541,8 @@ class GateIn2InventoryController extends Controller
                         $data = collect($data)->filter(function ($item) use ($searchData) {
                             // $buyer= strtolower($item->buyer ?? '');
                             // $mill= strtolower($item->mill ?? '');
-                            $mill = strtolower($_data->sup_id ?? '');
-                    $       $buyer = strtolower($_data->buyer_id ?? '');
+                            $mill = strtolower($item->sup_id ?? '');
+                            $buyer = strtolower($item->mr_buyer_b_id ?? '');
                             $color= strtolower($item->color ?? '');
                             $item_name= strtolower($item->item_name ?? '');
                             $article= strtolower($item->article ?? '');
@@ -2566,7 +2569,6 @@ class GateIn2InventoryController extends Controller
                         })->toArray();
                     }
                 }
-
 
 
                 if ($request->has('action')) {
@@ -2725,7 +2727,6 @@ class GateIn2InventoryController extends Controller
                 })->toArray();
 
 
-
                 if (isset($request->search)) {
                     $search = is_array($request->search) ? json_encode($request->search) : $request->search;
                     $searchData = json_decode($search);
@@ -2733,10 +2734,10 @@ class GateIn2InventoryController extends Controller
                     if ($searchData) {
 
                         $data = collect($data)->filter(function ($item) use ($searchData) {
-                            $buyer = strtolower($_data->buyer_id ?? '');
+                            $buyer = strtolower($item->mr_buyer_b_id ?? '');
                             $order_code= strtolower($item->order_code ?? '');
                             $unit= strtolower($item->unit ?? '');
-                            $mill= strtolower($item->mill ?? '');
+                            $mill= strtolower($item->sup_id ?? '');
                             $item_name= strtolower($item->item_name ?? '');
                             $color= strtolower($item->color ?? '');
                             $article= strtolower($item->article ?? '');

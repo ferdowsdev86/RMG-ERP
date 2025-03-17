@@ -96,7 +96,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-md-3 pb-0" v-if="attributes.super_admin || attributes.finance_user">
+                                <div class="col-md-3 pb-0" v-if="attributes.super_admin || attributes.finance_user || attributes.unit_bill_viewer">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                         <v-select v-model="options.filter.user_id" :options="attributes.users"
                                                     label="name" :reduce="users=>users.id"
@@ -1500,7 +1500,7 @@ export default {
             cost_center_list:[],
             sub_cost_center_list:[],
             billStatus: [                
-                {label: 'Initial', value: 0},
+                {label: 'Pending', value: 0},
                 {label: 'Sent to HOD', value: 1},
                 {label: 'HOD Rejected', value: 2},
                 {label: 'Sent to Merchant', value: 3},
@@ -1740,7 +1740,7 @@ export default {
                     tr_supplier_id:'',
                     other_supplier_id:'',
                     supplier_index:'',
-                    billStatus:''
+                    billStatus:'',
                 },
             },
             timer: null,

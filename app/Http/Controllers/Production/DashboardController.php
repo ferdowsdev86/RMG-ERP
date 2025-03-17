@@ -788,7 +788,7 @@ class DashboardController extends Controller
             if ($request->b_id != 0) {
                 $query = $query->where('o.mr_buyer_b_id', $request->b_id);
             }
-   
+
             $query = $query->get();
             $out = [
                 "sum" => collect($query)->sum('qty'),
@@ -1588,7 +1588,7 @@ class DashboardController extends Controller
             $lineIds = array_values(array_unique(array_column($productData->toArray(), 'hr_line_id')));
 
             $unit = collect(unit_by_id())->whereIn('hr_unit_id', [1,2,3])->pluck('hr_unit_id', 'hr_unit_short_name');
-            
+
             $prodSummary = collect($prodGrpByUnit)->map(function ($uProd, $uk) use (&$arr, $unit) {
                 $unitKey = strtolower(array_search($uk, $unit->toArray()));
                 $p = (object)[];
@@ -1609,7 +1609,7 @@ class DashboardController extends Controller
 
                                 return $r;
                             });
-                            
+
                             $lx = (object)[];
                             $lx->line_sah = collect($rl)->sum('actual_sah') ?? 0;
                             $lx->line_efficiency = collect($rl)->where('actural_eff', '>', 0)->sum('actural_eff')??0;

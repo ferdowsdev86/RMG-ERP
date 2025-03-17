@@ -301,7 +301,15 @@ class EntryController extends Controller
                     );
                 })
                 ->addColumn('source', function($entry){
-                    return $entry->purchaseOrder ? ucwords(str_replace('-', ' ', $entry->purchaseOrder->type)) : ($entry->items->first() && $entry->items->first()->narration ? $entry->items->first()->narration : $entry->notes);
+                    $entry_notes = "";
+                    if($entry->purchaseOrder){
+                        $entry_notes = ucwords(str_replace('-', ' ', $entry->purchaseOrder->type));
+                    } else if($entry->notes){
+                        $entry_notes = $entry->notes;
+                    } else if($entry->items->first() && $entry->items->first()->narration){
+                        $entry_notes = $entry->items->first()->narration;
+                    }
+                    return $entry_notes;
                 })
                 ->filterColumn('source', function ($query, $keyword) {
                     return $query->where(function($query) use($keyword){

@@ -70,7 +70,7 @@
                                                                     <strong>{{ dateFormat(entry.date) }}</strong>
                                                                 </td>
                                                                 <td style="width: 15%;border-top: none !important">
-                                                                    <strong>{{ entry.items[0].cost_centre.unit.hr_unit_name }}</strong>
+                                                                    <strong>{{ entry.unit.hr_unit_name }}</strong>
                                                                 </td>
                                                                 <td style="width: 30%;border-top: none !important">
                                                                     <strong>{{ entry.fiscal_year.title ? entry.fiscal_year.title : '' }}&nbsp;|&nbsp;{{ dateFormat(entry.fiscal_year.start)+' To '+dateFormat(entry.fiscal_year.end) }}</strong>

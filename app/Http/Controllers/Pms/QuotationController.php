@@ -2979,30 +2979,32 @@ class QuotationController extends Controller
                     //Add Supplier Pyaments
                     if(count($paymentTerms) > 0){
                         foreach($paymentTerms as $paymentTerm){
-                            $duration_date = $paymentTerm->day_duration;
-                            $pay_date = date('Y-m-d h:i:s', strtotime('+'.$duration_date.' day', strtotime($po_data->po_date)));
-                            //Payment date based on advance & due
-                            $pay_amount =  ($paymentTerm->payment_percent > 0 && $poGrossTotal > 0 ? ($paymentTerm->payment_percent * $poGrossTotal)/100 : 0);
-                            if($pay_amount > 0){
-                                $supplier_payment = new SupplierPayment();
-                                $supplier_payment->supplier_id = $modal->supplier_id;
-                                $supplier_payment->purchase_order_id = $po_data->id;
-                                $supplier_payment->transection_date = date('Y-m-d h:i:s');
-                                $supplier_payment->transection_type = 'purchase';
-                                $supplier_payment->exchange_rate_id = $modal->exchange_rate_id;
-                                $supplier_payment->bill_number = $po_data->reference_no;
-                                $supplier_payment->sub_total_amount = $pay_amount;
-                                $supplier_payment->vat_amount = 0;
-                                $supplier_payment->tax_amount = 0;
-                                $supplier_payment->total_amount = $pay_amount;
-                                $supplier_payment->pay_amount = $pay_amount;
-                                $supplier_payment->pay_date = $pay_date;
-                                $supplier_payment->bill_type = 'po-advance';
-                                $supplier_payment->save();
+                            if($paymentTerm->type == 'paid'){
+                                $duration_date = $paymentTerm->day_duration;
+                                $pay_date = date('Y-m-d h:i:s', strtotime('+'.$duration_date.' day', strtotime($po_data->po_date)));
+                                //Payment date based on advance & due
+                                $pay_amount =  ($paymentTerm->payment_percent > 0 && $poGrossTotal > 0 ? ($paymentTerm->payment_percent * $poGrossTotal)/100 : 0);
+                                if($pay_amount > 0){
+                                    $supplier_payment = new SupplierPayment();
+                                    $supplier_payment->supplier_id = $modal->supplier_id;
+                                    $supplier_payment->purchase_order_id = $po_data->id;
+                                    $supplier_payment->transection_date = date('Y-m-d h:i:s');
+                                    $supplier_payment->transection_type = 'purchase';
+                                    $supplier_payment->exchange_rate_id = $modal->exchange_rate_id;
+                                    $supplier_payment->bill_number = $po_data->reference_no;
+                                    $supplier_payment->sub_total_amount = $pay_amount;
+                                    $supplier_payment->vat_amount = 0;
+                                    $supplier_payment->tax_amount = 0;
+                                    $supplier_payment->total_amount = $pay_amount;
+                                    $supplier_payment->pay_amount = $pay_amount;
+                                    $supplier_payment->pay_date = $pay_date;
+                                    $supplier_payment->bill_type = 'po-advance';
+                                    $supplier_payment->save();
 
-                                //Notification send to accounts
-                                $message = '<span class="notification-links"  data-title="Purchase Order Details">Reference No:'.$po_data->reference_no.'. A PO has been submitted with an advance amount of TK '.$supplier_payment->pay_amount.'</span>';
-                                CreateOrUpdateNotification('',getManagerInfo('Accounts'),$message,'unread','send-to-accounts','');
+                                    //Notification send to accounts
+                                    $message = '<span class="notification-links"  data-title="Purchase Order Details">Reference No:'.$po_data->reference_no.'. A PO has been submitted with an advance amount of TK '.$supplier_payment->pay_amount.'</span>';
+                                    CreateOrUpdateNotification('',getManagerInfo('Accounts'),$message,'unread','send-to-accounts','');
+                                }    
                             }
                         }
                     }

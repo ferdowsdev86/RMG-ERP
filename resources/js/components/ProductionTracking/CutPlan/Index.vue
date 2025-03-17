@@ -3607,6 +3607,7 @@ export default {
             let data = {
                 'ord_ids': this.fields.order_id,
                 'clr_ids': this.fields.clr_id,
+                'order_consumption': this.fields.order_consumption,
             }
             await axios.get("/store_inventory/ord-clr-wise-roll-info", { params: data }).then(res => {
                 if(res.data.type === 'success'){

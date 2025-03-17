@@ -48,3 +48,5 @@ Vue.component('laysheet', require('../components/ProductionTracking/Laysheet/Ind
 Vue.component('cut-complete', require('../components/ProductionTracking/CutComplete/Index.vue').default);
 Vue.component('cut-cad-marker-requistion', require('../components/ProductionTracking/CutCadMarkerRequistion/Index.vue').default);
 
+// plan vs shipment
+Vue.component('plan-vs-shipment', require('../components/ProductionTracking/reports/PlanShipment.vue').default);

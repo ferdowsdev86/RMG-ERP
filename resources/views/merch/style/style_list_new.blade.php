@@ -359,16 +359,16 @@ function showCostingApprovalHistory(stl_id) //
         }
     });
 }
-// function showUnlockStyleModal(style_id)
-// {
-//   $('#styleID').text(style_id);
-//   $('#unlock_style_id').val(style_id);
-//   $('.unlock-modal').modal({
-//     keyboard: false,
-//         backdrop: 'static',
-//   });
+function showUnlockStyleModal(style_id)
+{
+  $('#styleID').text(style_id);
+  $('#unlock_style_id').val(style_id);
+  $('.unlock-modal').modal({
+    keyboard: false,
+        backdrop: 'static',
+  });
   
-// }
+}
 
 function unlockStyle()
 {

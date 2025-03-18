@@ -1481,7 +1481,7 @@ class GateIn2InventoryController extends Controller
 
         // dd($request->report_type);
 
-        // try {
+        try {
         if (!$request->has('unit')) {
             throw new UserDisplayableException("Please mention Unit.");
         }
@@ -1675,7 +1675,7 @@ class GateIn2InventoryController extends Controller
                     "a.construction",
                     "i.item_name",
                     "i.id as item_id",
-                    DB::raw("CONCAT_WS('-',o.mr_buyer_b_id, s.order_id, s.clr_id, a.id) as grp_key"),
+                    DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, a.id) as grp_key"),
                     's.receive_qty as receive',
                     DB::raw('s.issued_qty + s.issued_stock as issue'),
                     's.created_at'
@@ -1708,7 +1708,7 @@ class GateIn2InventoryController extends Controller
             $query = DB::table('mbm_store_inventory.st_inventory as si')
                 ->join('mbm_store_inventory.gate_in as gi', 'si.gate_in_id', '=', 'gi.id')
                 ->selectRaw("si.id,si.buyer_id as mr_buyer_b_id, si.order_id, si.style_id as style_id,
-                                 si.sup_id as sup_id, si.clr_id,
+                                 si.sup_id as sup_id, si.clr_id,si.roll,gi.challan_no,gi.package,
                                   si.uom_id, si.unit_id, si.item_id,si.art_id,
                                 CONCAT_WS('-', si.order_id, si.clr_id, si.art_id) AS grp_key,
                                 DATEDIFF(CURDATE(), MIN(gi.receive_date)) AS aging, o.order_code,
@@ -1724,21 +1724,34 @@ class GateIn2InventoryController extends Controller
                 ->where('si.unit_id', $request->unit)
                 ->where('remaining_qty', '>', 0)
                 ->where('roll_stage',1)
-                // ->where('si.buyer_id', 49)
+                // ->where('si.buyer_id', '!=',68)
                 // ->where('buyer_id',49)
                 // ->where('si.order_id', 13236)
                 // ->where('si.clr_id', 4070)
                 // ->where('si.art_id', 4278)
                 ->groupByRaw("
-                                CONCAT_WS('-', si.buyer_id, si.order_id, si.clr_id, si.art_id)
+                                CONCAT_WS('-', si.order_id, si.clr_id, si.art_id)
                             ");
 
             $minRcvDateOfStockItems = $query->get()->keyBy('grp_key');
 
-            $s = collect($s)->merge($minRcvDateOfStockItems);
+            // $grp_key = collect($s)->pluck('grp_key');
+            // // dd( collect($minRcvDateOfStockItems)->whereNotin('grp_key',$grp_key));
+            // $filteredData = collect($minRcvDateOfStockItems)
+            //     ->whereNotIn('grp_key', $grp_key) // Filter out unwanted grp_key
+            //     ->map(function ($item) {
+            //         return [
+            //             'roll' => $item->roll ?? null,
+            //             'challan_no' => $item->challan_no ?? null,
+            //             'package' => $item->package ?? null,
+            //         ];
+            //     });
+            // dd($filteredData->pluck('roll','challan_no'));
+
+            // $s = collect($s)->merge($minRcvDateOfStockItems);
 
 
-
+            // dd($s);
 
             // dd($minRcvDateOfStockItems['10522-152-4304']);
 
@@ -1838,7 +1851,6 @@ class GateIn2InventoryController extends Controller
 
             // dd($extaInventory);
 
-            // dd( collect($minRcvDateOfStockItems)->whereNotin('grp_key',$grp_key));
             // d
 
             // dd(collect($s)->sum('remaining_qty'));
@@ -1854,7 +1866,7 @@ class GateIn2InventoryController extends Controller
                 if(isset($s[$item->grp_key]) && !empty($s[$item->grp_key]->stock_id)){
                     $item->stock_id = isset($s[$item->grp_key]) ? $s[$item->grp_key]->stock_id : -1;
                 }else{
-                    $item->stock_id = -1;
+                    $item->stock_id = 0;
                 }
 
 
@@ -2035,19 +2047,23 @@ class GateIn2InventoryController extends Controller
                 $color = strtolower($_data->color ?? '');
                 $stl_no = strtolower($_data->stl_no ?? '');
                 $art_name = strtolower($_data->art_name ?? '');
+                $package = strtolower($_data->package ?? '');
                 $challan_no = strtolower($_data->challan_no ?? ''); // Added check for 'challan_no'
                 $pi_no = strtolower($_data->pi_no ?? '');
                 $item_name = strtolower($_data->item_name ?? '');
+                $orderCode = strtolower($_data->order_code ?? '');
                 // Convert search parameters to lowercase
                 $searchMill = isset($searchParams['mill']) ? strtolower($searchParams['mill']) : '';
                 $searchBuyer = isset($searchParams['buyer']) ? strtolower($searchParams['buyer']) : '';
                 $searchColor = isset($searchParams['color']) ? strtolower($searchParams['color']) : '';
                 $searchStyle = isset($searchParams['style']) ? strtolower($searchParams['style']) : '';
                 $searchArticle = isset($searchParams['article']) ? strtolower($searchParams['article']) : '';
+                $searchPackage = isset($searchParams['package']) ? strtolower($searchParams['package']) : '';
                 $searchChallan = isset($searchParams['challan_no']) ? strtolower($searchParams['challan_no']) : '';
                 $searchPi = isset($searchParams['pi']) ? strtolower($searchParams['pi']) : '';
                 $searchitem_name = isset($searchParams['item_name']) ? strtolower($searchParams['item_name']) : '';
-                // dd([$buyer,$searchBuyer, $_data, $searchParams]);
+                $searchitem_orderCode = isset($searchParams['order_code']) ? strtolower($searchParams['order_code']) : '';
+                // dd([$challan_no,$searchChallan, $_data, $searchParams]);
 
                 return (empty($searchMill) || strpos($sup_name, $searchMill) !== false) &&
                     (empty($searchBuyer) || strpos($buyer, $searchBuyer) !== false) &&
@@ -2055,7 +2071,9 @@ class GateIn2InventoryController extends Controller
                     (empty($searchStyle) || strpos($stl_no, $searchStyle) !== false) &&
                     (empty($searchArticle) || strpos($art_name, $searchArticle) !== false) &&
                     (empty($searchChallan) || strpos($challan_no, $searchChallan) !== false) &&
+                    (empty($searchitem_orderCode) || strpos($orderCode, $searchitem_orderCode) !== false) &&
                     (empty($searchitem_name) || strpos($item_name, $searchitem_name) !== false) &&
+                    (empty($searchPackage) || strpos($package, $searchPackage) !== false) &&
                     (empty($searchParams['package']) || intval($_data->package ?? 0) === intval($searchParams['package'])) &&
                     (empty($searchParams['odr_qty']) || intval($_data->order_qty ?? 0) === intval($searchParams['odr_qty'])) &&
                     (empty($searchParams['ex_fty_date']) || ($_data->ex_factory_date ?? '') === $searchParams['ex_fty_date']) &&
@@ -2483,9 +2501,9 @@ class GateIn2InventoryController extends Controller
         }
 
 
-        // } catch (Exception $e) {
-        //     return response()->json(['type' => 'error', 'message' => $e->getMessage()], 400);
-        // }
+        } catch (Exception $e) {
+            return response()->json(['type' => 'error', 'message' => $e->getMessage()], 400);
+        }
     }
 
 
@@ -4728,6 +4746,7 @@ class GateIn2InventoryController extends Controller
 
     public function moveToInprocess(Request $request)
     {
+        // dd($request->all());
         DB::beginTransaction();
         try {
             $operationId = Str::uuid();
@@ -4840,6 +4859,7 @@ class GateIn2InventoryController extends Controller
             // $initialStock = $stock->get()->keyBy('id');
 
             $stock = $stock->first();
+
             DB::table('mbm_store_inventory.st_stocks')->where('id', $request->stock_id)->update([
                 'qty' => (float)$stock->qty - (float)$redusableStock,
                 'receive_qty' => (float)$stock->qty - (float)$redusableStock,

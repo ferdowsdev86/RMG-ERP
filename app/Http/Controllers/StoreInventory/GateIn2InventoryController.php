@@ -4078,7 +4078,7 @@ class GateIn2InventoryController extends Controller
             } else {
                 $inventoryQuery->whereNull('inv.art_id');
             }
-            $inventoryQuery->where('fab.unit_id', $request->unit_id);
+            $inventoryQuery->where('inv.unit_id', $request->unit_id);
             $getInventory = $inventoryQuery->orderBy('package')->get();
 
             // dd(DB::getQueryLog());
@@ -4909,7 +4909,7 @@ class GateIn2InventoryController extends Controller
 
     public function syncTotal(Request $request)
     {
-        // dd($request->all());
+        // dd(collect($request->all()));
         DB::beginTransaction();
         try {
             $operationId = Str::uuid();

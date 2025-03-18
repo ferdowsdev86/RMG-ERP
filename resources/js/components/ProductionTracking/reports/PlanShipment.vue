@@ -196,7 +196,9 @@
             </div>
             <div class="unit_last_plan">
                 <div class="panel">
-                    <div class="panel-headline"></div>
+                    <div class="panel-heading">
+                        <h4>Plan Vs Achievement Vs Shipment (4 Months) </h4>
+                    </div>
                     <div class="panel-body">
                         <div ref="barChart" style="width: 100%; height: 257px;"></div>
                     </div>
@@ -302,6 +304,7 @@ export default {
                 if(response.data.type === 'success'){
                     this.last_plan_ship = response.data.values;
                     this.lastShipLoading = false;
+                    this.barChart();
                 }else{
                     $.notify(response.data.message, response.data.type);
                 }
@@ -559,7 +562,7 @@ export default {
                 },
                 xAxis: {
                     type: 'category',
-                    data: last_plan_ship.map(item => item.floor),
+                    data: this.last_plan_ship.map(item => item.year_month),
                     axisLabel: {
                         interval: 0,
                         rotate: 0,
@@ -582,7 +585,7 @@ export default {
                     {
                         name: 'Plan',
                         type: 'bar',
-                        data: last_plan_ship.map(item => item.plan),
+                        data: this.last_plan_ship.map(item => item.plan),
                         itemStyle: {
                             color: this.colorPlan,
                         },
@@ -598,7 +601,7 @@ export default {
                     {
                         name: 'Achieved',
                         type: 'bar',
-                        data: last_plan_ship.map(item => item.target),
+                        data: this.last_plan_ship.map(item => item.achieve),
                         itemStyle: {
                             color: this.colorTarget,
                         },
@@ -614,7 +617,7 @@ export default {
                     {
                         name: 'Shipment',
                         type: 'bar',
-                        data: last_plan_ship.map(item => item.achieved),
+                        data: this.last_plan_ship.map(item => item.ship),
                         itemStyle: {
                             color: this.colorAchieved,
                         },
@@ -666,20 +669,24 @@ export default {
             };
             // chart.off('click').on('click', params => {
             //     this.secondLoading = true;
-            //     const clickedDate = last_plan_ship[params.dataIndex].date;
+            //     const clickedDate = this.last_plan_ship[params.dataIndex].date;
             //     this.getSummaryData(clickedDate, params.seriesName, 'production');
             // });
             chart.setOption(options);
         },
         loadDataMonthly(){
+            const now = new Date(this.fields.group_plan_month_year);
+            this.fields.from_month_year = moment(now).subtract(4, 'months').format('YYYY-MM-DD');
+            this.fields.to_month_year = moment(now).format('YYYY-MM-DD');
             this.loadPlanShip();
             this.loadEfficiencyData();
+            this.lastLoadPlanShip();
         }
     },
     mounted() {
         this.loadPlanShip();
         this.loadEfficiencyData();
-        // this.lastLoadPlanShip();
+        this.lastLoadPlanShip();
     },
 };
 </script>

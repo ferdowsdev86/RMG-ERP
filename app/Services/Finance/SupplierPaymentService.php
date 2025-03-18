@@ -185,8 +185,8 @@ class SupplierPaymentService
                 })->all();
             }
             foreach ($payment_list as $key => $item) {
-                $adv_vat_amount = $po_advance[$item->purchase_order_id]['adv_vat'];
-                $adv_tax_amount = $po_advance[$item->purchase_order_id]['adv_tax'];
+                $adv_vat_amount = 0;//$po_advance[$item->purchase_order_id]['adv_vat'];
+                $adv_tax_amount = 0;//$po_advance[$item->purchase_order_id]['adv_tax'];
                 $bill = (Object)[];
                 $bill->id =  $item->id;
                 $bill->unit =  $item->relPurchaseOrder->unit->hr_unit_name;

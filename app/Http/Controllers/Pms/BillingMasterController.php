@@ -448,7 +448,8 @@ class BillingMasterController extends BaseController
                     $query->where('po_amend_id', $request->amend_id);
                 }
             },
-            'relPurchaseOrderItems.relProduct.category' // Load related data properly
+            'relPurchaseOrderItems.relProduct.category', // Load related data properly,
+            'appends'
         ])
         ->where('id', $po_id)
         ->first();

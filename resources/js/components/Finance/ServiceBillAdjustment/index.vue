@@ -1736,13 +1736,13 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                         remarks_cont += this.inputFields.bills[i].invoice_no+', ';
                     }
                     remarks_cont = remarks_cont.slice(0, -2);
-                    this.inputFields.remarks = 'Bill No: '+remarks_cont;
+                    this.inputFields.remarks = 'AMOUNT PAY TO '+ this.inputFields.beneficiary +', Bill No: '+remarks_cont;
                 }
             },
             setBankLedger()
             {
                 this.inputFields.bank_ledger_id = this.inputFields.bank_id ? this.attributes.banks.find(item => parseInt(item.id) === parseInt(this.inputFields.bank_id))?.chart_of_account_id : null;
-                this.getChequeNumber(this.inputFields.bank_id);
+                this.getChequeNumber(this.inputFields.bank_id, this.inputFields.payment_method);
             },
             calculateAllBillSum()
             {
@@ -1954,19 +1954,20 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 this.fieldsConfirm.iou_balance_narration = " = " + total_iou_amount + (payable_amount > 0 ? " + "+ payable_amount : '') + " - (" + this.fieldsConfirm.amount_paid + (receive_amount > 0 ? " + " + receive_amount : '') +")";
 
                 if(this.fieldsConfirm.bank_id){
-                    this.getChequeNumber();
+                    this.getChequeNumber(this.fieldsConfirm.bank_id, this.fieldsConfirm.payment_method);
                 }
             },
 
-            getChequeNumber(val = null){
-                if(parseFloat(this.fieldsConfirm.payment_method) == 2 || parseFloat(this.fieldsConfirm.payment_method) == 4){
+            getChequeNumber(val, payment_method){
+                if(parseFloat(payment_method) == 2 || parseFloat(payment_method) == 4){
                     this.cheque_number = "<i class='fa fa-spin fa-spinner'></i>";
-                    axios.get('/accounting/get-cheque-number/'+ (val ? val : this.fieldsConfirm.bank_id))
+                    axios.get('/accounting/get-cheque-number/'+ val)
                         .then((res) => {
                             this.cheque_number = 'Cheque Number: '+ (res.data ? res.data : 'Not Found');
                             console.log(this.cheque_number);
                             this.fieldsConfirm.cheque_number = this.inputFields.cheque_number = res.data;
                             console.log(this.fieldsConfirm.cheque_number);
+                            this.inputFields.remarks = this.inputFields.remarks+', CHQ# '+res.data;
                         })
                         .catch((err) => {
                             console.log(err);

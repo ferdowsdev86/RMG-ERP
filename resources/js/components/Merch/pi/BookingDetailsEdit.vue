@@ -969,13 +969,13 @@
                 Object.values(this.getdata.piDetails).forEach(details => {
                     if(parseInt(details.mr_cat_item_mcat_id) === 1 && (details.depends_on !== '' && parseInt(details.depends_on) === 1))
                     {
-                        // if(parseFloat(details.pi_value) > parseFloat(details.bk_value))
-                        // {
-                        //     if(this.getdata.remarks.trim() == ""){
-                        //         over_booking_value++;
-                        //         $.notify(`The order ${details.order_code} pi value ${parseFloat(details.pi_value)} can't be greater then required value ${parseFloat(details.bk_value)}! You can write and submit comments for valid reasons.`, 'error');
-                        //     }
-                        // }
+                        if(parseFloat(details.pi_value) > parseFloat(details.bk_value))
+                        {
+                            if(this.getdata.remarks.trim() == ""){
+                                over_booking_value++;
+                                $.notify(`The order ${details.order_code} pi value ${parseFloat(details.pi_value)} can't be greater then required value ${parseFloat(details.bk_value)}! You can write and submit comments for valid reasons.`, 'error');
+                            }
+                        }
                         Object.values(details.po_size_details).forEach(item => {
                             if(!item.art_id)
                             {
@@ -989,11 +989,11 @@
                             $.notify(`The order ${details.order_code} pi consumption ${parseFloat(details.consumption)} can't be greater then booking consumption ${parseFloat(details.bk_consumption)}!`, 'error');
                         }
                     }else if (parseInt(details.mr_cat_item_mcat_id) === 1 && (details.depends_on === '' || parseInt(details.depends_on) === 0)){
-                        // if(parseFloat(details.pi_value) > parseFloat(details.bk_value))
-                        // {
-                        //     over_booking_value++;
-                        //     $.notify(`The order ${details.order_code} pi value ${parseFloat(details.pi_value)} can't be greater then required value ${parseFloat(details.bk_value)}!`, 'error');
-                        // }
+                        if(parseFloat(details.pi_value) > parseFloat(details.bk_value))
+                        {
+                            over_booking_value++;
+                            $.notify(`The order ${details.order_code} pi value ${parseFloat(details.pi_value)} can't be greater then required value ${parseFloat(details.bk_value)}!`, 'error');
+                        }
                         if(!details.art_id)
                         {
                             article_missing++;

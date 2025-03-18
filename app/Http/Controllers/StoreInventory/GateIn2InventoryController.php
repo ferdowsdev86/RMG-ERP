@@ -4143,18 +4143,19 @@ class GateIn2InventoryController extends Controller
         // dd($request->all());
         $data['type'] = 'error';
         try {
+            $minQty = $request->order_consumption??0.1;
             $inventoryQuery = DB::table('mbm_store_inventory.st_inventory as inv')
                 ->select('g.package', 'inv.id', 'fab.id as fab_id', 'inv.roll', 'inv.order_id', 'inv.art_id', 'inv.item_id', 'inv.clr_id', 'inv.qty', 'inv.laysheet_remaining_qty as remaining_qty', 'fab.sup_roll_no', 'fab.lot_no', 'fab.shrinkage_group', 'inv.roll_stage', 'fab.shade', DB::raw('CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END as width'))
                 ->leftJoin('mbm_store_inventory.fabric_color_rolls as fab', 'inv.roll', 'fab.roll_no')
                 ->leftJoin('mbm_store_inventory.gate_in as g', 'g.id', 'inv.gate_in_id')
                 // ->where('inv.roll_stage', $request->roll_stage)
                 ->whereIn('inv.order_id', $request->ord_ids)
-                ->where('inv.laysheet_remaining_qty', '>', 0)
+                ->where('inv.laysheet_remaining_qty', '>=', $minQty)
                 ->where('inv.inspection_type', 'Fabric');
             if ($request->clr_ids > 0) {
                 $inventoryQuery->where('inv.clr_id', $request->clr_ids);
             }
-            $getInventory = $inventoryQuery->orderBy('roll')->get();
+            $getInventory = $inventoryQuery->orderBy('inv.laysheet_remaining_qty', 'asc')->get();
 
             if (count($getInventory) > 0) {
                 $items = item_by_id();

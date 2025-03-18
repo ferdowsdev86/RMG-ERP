@@ -29,6 +29,7 @@ use App\Models\PmsModels\SupplierPaymentTerm;
 use App\Models\PmsModels\Accounts\CurrencyType;
 use App\Models\PmsModels\Accounts\ExchangeRate;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
+use App\Models\PmsModels\Purchase\PurchaseOrderAppend;
 use App\Models\PmsModels\Purchase\PurchaseOrderItem;
 use App\Models\PmsModels\Rfp\RequestProposalDetails;
 use App\Models\PmsModels\Purchase\PurchaseOrderRequisition;
@@ -2847,6 +2848,7 @@ class QuotationController extends Controller
     }
 
     public function generatePoStore(Request $request){
+        // dd($request->all());
         $this->validate($request, [
             'quotation_id' => ['required'],
             'po_qty' => ['required'],
@@ -2901,6 +2903,19 @@ class QuotationController extends Controller
             $po_data->cost_centre_id = $request->cost_centre_id;
             $po_data->type = $request->type;
             $po_data->save();
+
+            if(isset($request->append_key)){
+                for($i = 0; $i < count($request->append_key); $i++){
+                    if(isset($request->append_key[$i])){
+                        $po_append = new PurchaseOrderAppend;
+                        $po_append->po_id = $po_data->id;
+                        $po_append->append_no = $request->append_key[$i];
+                        $po_append->amount = $request->append_amount[$i];
+                        $po_append->save();    
+                    }
+                }
+            }
+
             $poSubTotal = 0;
             $poVat = 0;
             $poGrossTotal = 0;

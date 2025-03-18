@@ -66,6 +66,10 @@ class PurchaseOrder extends Model
     {
         return $this->hasMany(PurchaseOrderAmend::class, 'po_id', 'id')->orderBy('id','asc');
     }
+    public function appends()
+    {
+        return $this->hasMany(PurchaseOrderAppend::class, 'po_id', 'id')->orderBy('append_no','asc');
+    }
 
     public function last_locked_amend()
     {

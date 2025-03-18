@@ -60,10 +60,10 @@ Route::group(['prefix' => 'merch/style', 'namespace' => 'Merch\Style'], function
     Route::post('style_store', 'StyleController@store');
     Route::get('style_list_new', 'StyleController@showList')->middleware(['permission:Manage Style|Style List']);
     Route::get('style_list_attributes', 'StyleController@attributes')->middleware(['permission:Manage Style|Style List']);
-    // Route::get('style_list', 'StyleController@showListNew')->middleware(['permission:Manage Style|Style List']);
-    Route::get('style_list', function () {
-        return view('merch.index');
-    })->middleware(['permission:Manage Style|Style List']);
+    Route::get('style_list', 'StyleController@showListNew')->middleware(['permission:Manage Style|Style List']);
+    // Route::get('style_list', function () {
+    //     return view('merch.index');
+    // })->middleware(['permission:Manage Style|Style List']);
     Route::get('/unlock-style/{style_id}', 'StyleController@unlockStyle');
     Route::get('style-costing-history/{stl_id}', 'StyleController@costingHistory');
     Route::get("delete/{id}", "StyleController@styleDelete");
@@ -1339,6 +1339,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
 });
 //courier document module end
 
+
 /*Start :: Sample Shipment Note*/
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('/sample-shipment', 'SampleShipmentController');
@@ -1346,6 +1347,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::post('/sample-shipment-order-list', 'SampleShipmentController@orderList');
 });
 /*End :: Debit Note*/
+
 
 /*Start :: Debit Note*/
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {

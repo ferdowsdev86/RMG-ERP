@@ -2341,12 +2341,13 @@ class ReportBuilderController extends Controller
         ->leftJoin('mbmcomm.setup_shipping_mode as sm','im.ship_mode_id','sm.id')
         ->leftJoin('mbmcomm.bill_of_entries as be','im.id','be.import_master_id')
         ->leftJoin('mbmcomm.setup_shipping_company_name as sc','im.ship_company_id','sc.id')
-        ->select('f.file_no','im.transp_doc_no1 as bl_no','im.transp_doc_date as bl_date','im.btb_master_id','btb.lc_number as ilc_number','btb.total_amend_amount as lc_value','acc.acceptance_date',
+        ->select('f.file_no','im.transp_doc_no1 as bl_no','im.transp_doc_date as bl_date','im.btb_master_id','btb.lc_number as ilc_number','btb.total_amend_amount as lc_value',
+        'acc.acceptance_date','im.cm_bank_acpt_id',
         'sm.shipping_mode_name as ship_mode','sup.sup_name as supplier_name','im.inv_no as invoice_no','im.inv_date as invoice_date',
         'im.package as pkg','im.pkg_value as value','im.fab_qty as fabric_qty','sc.ship_company_name as company','be.entry_no as ben',
         'be.entry_date as bed','be.hs_code','im.assessment as assesment_date','bnk.short_code as bank',
-        DB::raw("CASE WHEN acc.acceptance_date THEN im.pkg_value ELSE 0 END AS accpt_value"),
-        DB::raw("IFNULL(acc.dad_amount,0) dad_amount"),
+        DB::raw("IFNULL(acc.value,0) AS accpt_value"),
+        DB::raw("IFNULL(acc.dad_amount,0) AS dad_amount"),
         DB::raw("DATE_FORMAT(acc.dad_date,'%d-%b-%Y') as dad_date"),
         DB::raw("CASE WHEN btb.mr_cat_id = '2,3' THEN 'ACC'
         WHEN btb.mr_cat_id = '1' THEN 'FAB' WHEN btb.mr_cat_id = '2' THEN 'ACC' WHEN btb.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS item"),
@@ -2367,11 +2368,18 @@ class ReportBuilderController extends Controller
         ->get();
 
         $imports = collect($imports)->groupBy('btb_master_id')->map(function($q){
+            $accpt_data = collect($q)->groupBy('cm_bank_acpt_id')->map(function($q){
+                return [
+                    'dad_amount' => $q->first()->dad_amount ?? 0,
+                    'acceptance_value' => $q->first()->accpt_value ?? 0
+                ];
+            })->values();
+  
             return (object)[
                 'consignment_value'  => number_format(collect($q)->sum('value'),2,'.',''),
-                'fabric_qty'  => collect($q)->sum('fabric_qty'),
-                'acceptance_value'  => number_format(collect($q)->sum('accpt_value'),2,'.',''),
-                'dad_amount'  => number_format(collect($q)->sum('dad_amount'),2,'.',''),
+                'fabric_qty'  => round(collect($q)->sum('fabric_qty')),
+                'acceptance_value'  => number_format($accpt_data->sum('acceptance_value'),2,'.',''),
+                'dad_amount'  => number_format($accpt_data->sum('dad_amount'),2,'.',''),
                 'dad_date'  => collect($q)->whereNotNull('dad_date')->count() > 0 ? collect($q)->whereNotNull('dad_date')->sortByDesc('dad_date')->first()->dad_date : '',
                 'consignments' => $q,
                 'rowspan' => collect($q)->count()

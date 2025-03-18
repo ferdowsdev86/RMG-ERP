@@ -14,7 +14,7 @@ class FabricUsageDashboardController extends Controller
         $data['current_month'] = date('Y-m');
         $data['from_date'] = date('Y-m-01');
         $data['to_date'] = date('Y-m-t');
-        $data['buyers'] = DB::table("mr_buyer")->pluck('b_name','b_id')->toArray();
+        $data['buyers'] = DB::table("mr_buyer")->pluck('b_shortname','b_id')->toArray();
         return view('general_setting.fabric-usage-dashboard',compact('data'));
     }
 
@@ -43,6 +43,7 @@ class FabricUsageDashboardController extends Controller
         ->where('si.unit_id',$request->unit_id)
         ->selectRaw("o.order_id,o.order_code,o.order_qty,s.stl_no,o.mr_buyer_b_id as b_id,c.clr_id,si.issue_date as date,si.unit_id,o.order_delivery_date,
         CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')') ELSE c.clr_name END as clr_name,sid.qty,sid.approved_consumption")
+        ->orderByDesc('si.issue_date')
         ->get();
         $data['total_issue_qty'] = round(collect($data['issue_data'])->sum('qty'));
 
@@ -66,6 +67,7 @@ class FabricUsageDashboardController extends Controller
         ")
         ->whereBetween('ri.issue_date', [$from_date, $to_date])
         ->where('ri.unit_id', $request->unit_id)
+        ->orderByDesc('ri.issue_date')
         // ->groupBy('o.order_id', 'rid.clr_id')
         // ->havingRaw('SUM(IFNULL(rid.stock_qty, 0) + IFNULL(rid.inventory_qty, 0)) > 0') // Ensure no 0 or NULL sum
         ->get();
@@ -104,7 +106,7 @@ class FabricUsageDashboardController extends Controller
 
 
 
-        $dirGateIn = collect($query)->where('direct_status', '1')->pluck('gi_id')->flatten()->unique()->all();
+        $dirGateIn = collect($query)->where('direct_status', '1')->pluck('gi_id')->unique()->all();
         $importMasterIds = collect($query)->where('direct_status', '0')->pluck('import_master_id')->unique()->all();
 
         $orderInfo = [];
@@ -118,7 +120,7 @@ class FabricUsageDashboardController extends Controller
                 ->select('cpd.id as cm_pi_details_id', 'cpd.order_id', 'cpd.garments_qty as qty',
                     DB::raw('COALESCE(cpsd.clr_id, cpd.clr_id) as clr_id'),
                     'cpd.consumption', 'cpd.mr_cat_item_id as item_id', 'cpd.pi_id', DB::raw('COALESCE(cpsd.pi_qty, cpd.pi_qty) as pi_qty'), DB::raw("CONCAT_WS('-',cpd.order_id, COALESCE(cpsd.clr_id, cpd.clr_id)) as group_key"), 'bm.lc_number', 'bm.file_id')
-                ->groupBy(DB::raw('COALESCE(cpsd.id, cpd.id)'))
+                // ->groupBy(DB::raw('COALESCE(cpsd.id, cpd.id)'))
                 ->get()
                 ->toArray();
             $orderInfo = array_merge($orderInfo, $dirGateInOrderInfo);
@@ -133,9 +135,10 @@ class FabricUsageDashboardController extends Controller
                 ->leftJoin('mbmcomm.btb_master as bm', 'bcp.btb_master_id', 'bm.id')
                 ->whereIn('ic.import_id', $importMasterIds)
                 ->select('pi.cm_pi_details_id', 'pi.order_id', 'pi.garment_qty as qty', DB::raw('COALESCE(pid.clr_id, pi.clr_id) as clr_id'), 'pi.consumption', 'pi.mr_cat_item_id as item_id', 'pi.cm_pi_master_id as pi_id', DB::raw('COALESCE(pid.pi_qty, pi.pi_qty) as pi_qty'), DB::raw("CONCAT_WS('-',pi.order_id, COALESCE(pid.clr_id, pi.clr_id)) as group_key"), 'bm.lc_number', 'bm.file_id')
-                ->groupBy(DB::raw('COALESCE(pid.id, pi.id)'))
+                // ->groupBy(DB::raw('COALESCE(pid.id, pi.id)'))
                 ->get()
                 ->toArray();
+                // dd($consignmentOrderInfo->where('order_id',17565));
             $orderInfo = array_merge($orderInfo, $consignmentOrderInfo);
         }
         $details = collect($orderInfo)->groupBy('group_key');
@@ -151,8 +154,10 @@ class FabricUsageDashboardController extends Controller
 
         $received_data = collect([]);
         if (!$query->isEmpty()) {
+            // dd($query->where('gate_in_code','250316090143206'));
             $supplier = supplier_by_id();
             $colors = material_color_by_id();
+            
             $buyers = DB::table('mr_buyer')->pluck('b_shortname', 'b_id');
             $uoms = uom_by_id();
             $seasons = DB::table('mr_season')->pluck('se_name', 'se_id');
@@ -167,6 +172,7 @@ class FabricUsageDashboardController extends Controller
                 return (array) [
                     "unit_name" => $unit[$q->unit_id]??null,
                     "receive_date" => $q->receive_date,
+                    "gate_in_code" => $q->gate_in_code,
                     "supplier" => $supplier[$q->mr_supplier_id]->sup_name ?? '',
                     "buyer" => $buyers[$q->mr_buyer_b_id] ?? null,
                     "challan_no" => $q->challan_no,
@@ -190,7 +196,7 @@ class FabricUsageDashboardController extends Controller
                     "uom" => $uoms[$q->pkg_uom_id]->measurement_short_name??'',
                     "receive_qty" => $q->receive_qty,
                 ];
-            });
+            })->sortByDesc('receive_date')->values();
         }
         $data['receive_data'] = $received_data;
         $data['total_receive_qty'] = round(collect($data['receive_data'])->sum('receive_qty'));

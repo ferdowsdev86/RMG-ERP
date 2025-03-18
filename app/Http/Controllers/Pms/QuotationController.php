@@ -29,6 +29,7 @@ use App\Models\PmsModels\SupplierPaymentTerm;
 use App\Models\PmsModels\Accounts\CurrencyType;
 use App\Models\PmsModels\Accounts\ExchangeRate;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
+use App\Models\PmsModels\Purchase\PurchaseOrderAppend;
 use App\Models\PmsModels\Purchase\PurchaseOrderItem;
 use App\Models\PmsModels\Rfp\RequestProposalDetails;
 use App\Models\PmsModels\Purchase\PurchaseOrderRequisition;
@@ -2847,6 +2848,7 @@ class QuotationController extends Controller
     }
 
     public function generatePoStore(Request $request){
+        // dd($request->all());
         $this->validate($request, [
             'quotation_id' => ['required'],
             'po_qty' => ['required'],
@@ -2862,6 +2864,12 @@ class QuotationController extends Controller
         }
 
         $modal = Quotations::with('relSuppliers')->where('id',$request->quotation_id)->first();
+        $paymentTermsId = $modal->supplier_payment_terms_id;
+        $collection = collect($modal->paymentTerms);
+        $paymentTerms = $collection->filter(function ($item) use ($paymentTermsId) {
+            return $item['id'] == $paymentTermsId || $item['parent_id'] == $paymentTermsId; // Apply 'or' condition
+        });
+        // return $paymentTerms;
 
         $prefix = 'PO-'.date('y', strtotime(date('Y-m-d'))).'-'.unitName($request->hr_unit_id)->hr_unit_short_name.'-';
         if(!empty($request->project_id))
@@ -2895,6 +2903,19 @@ class QuotationController extends Controller
             $po_data->cost_centre_id = $request->cost_centre_id;
             $po_data->type = $request->type;
             $po_data->save();
+
+            if(isset($request->append_key)){
+                for($i = 0; $i < count($request->append_key); $i++){
+                    if(isset($request->append_key[$i])){
+                        $po_append = new PurchaseOrderAppend;
+                        $po_append->po_id = $po_data->id;
+                        $po_append->append_no = $request->append_key[$i];
+                        $po_append->amount = $request->append_amount[$i];
+                        $po_append->save();    
+                    }
+                }
+            }
+
             $poSubTotal = 0;
             $poVat = 0;
             $poGrossTotal = 0;
@@ -2968,33 +2989,39 @@ class QuotationController extends Controller
                     'vat' => PurchaseOrderItem::where('po_id', $po_data->id)->sum('vat'),
                     'gross_price' => PurchaseOrderItem::where('po_id', $po_data->id)->sum('total_price'),
                 ]);
-
+                
                 if(isset($modal->relSupplierPaymentTerm->type) == 'paid'){
                     //Add Supplier Pyaments
-                    $duration_date = $modal->relSupplierPaymentTerm->day_duration;
-                    $pay_date = date('Y-m-d h:i:s', strtotime('+'.$duration_date.' day', strtotime($po_data->po_date)));
-                    //Payment date based on advance & due
-                    $pay_amount =  ($modal->relSupplierPaymentTerm->payment_percent > 0 && $poGrossTotal > 0 ? ($modal->relSupplierPaymentTerm->payment_percent * $poGrossTotal)/100 : 0);
-                    if($pay_amount > 0){
-                        $supplier_payment = new SupplierPayment();
-                        $supplier_payment->supplier_id = $modal->supplier_id;
-                        $supplier_payment->purchase_order_id = $po_data->id;
-                        $supplier_payment->transection_date = date('Y-m-d h:i:s');
-                        $supplier_payment->transection_type = 'purchase';
-                        $supplier_payment->exchange_rate_id = $modal->exchange_rate_id;
-                        $supplier_payment->bill_number = $po_data->reference_no;
-                        $supplier_payment->sub_total_amount = $pay_amount;
-                        $supplier_payment->vat_amount = 0;
-                        $supplier_payment->tax_amount = 0;
-                        $supplier_payment->total_amount = $pay_amount;
-                        $supplier_payment->pay_amount = $pay_amount;
-                        $supplier_payment->pay_date = $pay_date;
-                        $supplier_payment->bill_type = 'po-advance';
-                        $supplier_payment->save();
+                    if(count($paymentTerms) > 0){
+                        foreach($paymentTerms as $paymentTerm){
+                            if($paymentTerm->type == 'paid'){
+                                $duration_date = $paymentTerm->day_duration;
+                                $pay_date = date('Y-m-d h:i:s', strtotime('+'.$duration_date.' day', strtotime($po_data->po_date)));
+                                //Payment date based on advance & due
+                                $pay_amount =  ($paymentTerm->payment_percent > 0 && $poGrossTotal > 0 ? ($paymentTerm->payment_percent * $poGrossTotal)/100 : 0);
+                                if($pay_amount > 0){
+                                    $supplier_payment = new SupplierPayment();
+                                    $supplier_payment->supplier_id = $modal->supplier_id;
+                                    $supplier_payment->purchase_order_id = $po_data->id;
+                                    $supplier_payment->transection_date = date('Y-m-d h:i:s');
+                                    $supplier_payment->transection_type = 'purchase';
+                                    $supplier_payment->exchange_rate_id = $modal->exchange_rate_id;
+                                    $supplier_payment->bill_number = $po_data->reference_no;
+                                    $supplier_payment->sub_total_amount = $pay_amount;
+                                    $supplier_payment->vat_amount = 0;
+                                    $supplier_payment->tax_amount = 0;
+                                    $supplier_payment->total_amount = $pay_amount;
+                                    $supplier_payment->pay_amount = $pay_amount;
+                                    $supplier_payment->pay_date = $pay_date;
+                                    $supplier_payment->bill_type = 'po-advance';
+                                    $supplier_payment->save();
 
-                        //Notification send to accounts
-                        $message = '<span class="notification-links"  data-title="Purchase Order Details">Reference No:'.$po_data->reference_no.'. A PO has been submitted with an advance amount of TK '.$supplier_payment->pay_amount.'</span>';
-                        CreateOrUpdateNotification('',getManagerInfo('Accounts'),$message,'unread','send-to-accounts','');
+                                    //Notification send to accounts
+                                    $message = '<span class="notification-links"  data-title="Purchase Order Details">Reference No:'.$po_data->reference_no.'. A PO has been submitted with an advance amount of TK '.$supplier_payment->pay_amount.'</span>';
+                                    CreateOrUpdateNotification('',getManagerInfo('Accounts'),$message,'unread','send-to-accounts','');
+                                }    
+                            }
+                        }
                     }
                 }
 

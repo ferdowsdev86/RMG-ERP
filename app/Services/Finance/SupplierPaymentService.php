@@ -174,10 +174,19 @@ class SupplierPaymentService
                     //return ['paid_amount' => collect($q)->sum('paid_amount'),'balance' => collect($q)->sum('paid_amount')];
                     $paid_amount = collect($q)->sum('paid_amount') + collect($q)->sum('vat_amount') + collect($q)->sum('tax_amount');
                     $balance_amount = collect($q)->sum('paid_amount') + collect($q)->sum('vat_amount') + collect($q)->sum('tax_amount');
-                    return ['paid_amount' => $paid_amount,'balance' => $balance_amount];
+                    $adv_vat = collect($q)->sum('vat_amount');
+                    $adv_tax = collect($q)->sum('tax_amount');
+                    return [
+                        'paid_amount' => $paid_amount,
+                        'balance' => $balance_amount,
+                        'adv_vat' => $adv_vat,
+                        'adv_tax' => $adv_tax,
+                    ];
                 })->all();
             }
             foreach ($payment_list as $key => $item) {
+                $adv_vat_amount = 0;//$po_advance[$item->purchase_order_id]['adv_vat'];
+                $adv_tax_amount = 0;//$po_advance[$item->purchase_order_id]['adv_tax'];
                 $bill = (Object)[];
                 $bill->id =  $item->id;
                 $bill->unit =  $item->relPurchaseOrder->unit->hr_unit_name;
@@ -191,11 +200,11 @@ class SupplierPaymentService
                 $bill->bill_date =  $item->bill_type == 'po-advance' ? date('d-M-Y',strtotime($item->pay_date)) : (isset($item->bill) ? date('d-M-Y',strtotime($item->bill->bill_date)) : null);
                 $bill->sub_total_amount = $item->sub_total_amount;
                 $bill->vat = $item->vat_amount ?? 0;
-                $bill->vat_amount = $item->bill_type == 'po-advance' ? $item->vat_amount : ($item->vat_amount ?? 0) - ($item->vat_paid ?? 0);
+                $bill->vat_amount = $item->bill_type == 'po-advance' ? $item->vat_amount : $item->vat_amount - $adv_vat_amount;
                 $bill->vat_paid = $item->vat_paid ?? 0;
                 $bill->tax_pct = null;
                 $bill->tax = $item->tax_amount ?? 0;
-                $bill->tax_amount = $item->bill_type == 'po-advance' ? $item->tax_amount : ($item->tax_amount ?? 0) - ($item->tax_paid ?? 0);
+                $bill->tax_amount = $item->bill_type == 'po-advance' ? $item->tax_amount : $item->tax_amount - $adv_tax_amount;
                 $bill->tax_paid = $item->tax_paid ?? 0;
                 $bill->bill_amount = $item->total_amount;
                 $bill->paid_amount = $item->paid_amount ?? 0;
@@ -211,7 +220,8 @@ class SupplierPaymentService
                     {
                         $bill->amount = $item->sub_total_amount - ($bill->paid_amount+$po_advance[$item->purchase_order_id]['balance'] + $bill->tax_amount);
                         $bill->advance_amount = $po_advance[$item->purchase_order_id]['paid_amount'];
-                        $bill->due_amount = $item->total_amount - ($item->paid_amount + $bill->vat_amount+$bill->tax_amount + $po_advance[$item->purchase_order_id]['balance']);
+                        //$bill->due_amount = $item->total_amount - ($item->paid_amount + $bill->vat_amount+$bill->tax_amount + $po_advance[$item->purchase_order_id]['balance']);
+                        $bill->due_amount = $item->total_amount - ($item->paid_amount + $po_advance[$item->purchase_order_id]['balance']);
                         $bill->payable_amount = $bill->sub_total_amount - ($bill->tax_amount+$po_advance[$item->purchase_order_id]['balance']+$bill->paid_amount);
                         $po_advance[$item->purchase_order_id]['balance'] = 0;
                     }else{

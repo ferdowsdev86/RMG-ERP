@@ -303,6 +303,39 @@
                                 </table>
 
                             </div>
+                            <div class="form-row service-length d-none">
+                                <div class="col-1">Service Length</div>
+                                <div class="col-1">
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" id="service-length">
+                                        <div class="input-group-append">
+                                            <div class="input-group-text">Months</div>
+                                        </div>
+                                    </div>                                    
+                                </div>
+                                <div class="col-1">
+                                    <a href="javascript:" class="btn btn-primary" id="service-generate">Generate</a>
+                                </div>
+                            </div>
+                            <div class="form-row service-length-table d-none mt-2">
+                                <div class="col-3">
+                                    <table class="table table-bordered">
+                                        <thead>
+                                            <tr class="text-center">
+                                                <th class="py-1">Append No</th>
+                                                <th class="py-1">Amount</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="service-po-append"></tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <th class="py-1 text-center">Total</th>
+                                                <th class="py-1 text-right" id="total-service-amount">0</th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
                             <div class="form-row">
                                 <div class="col-8">
                                     <p class="mb-1 font-weight-bold"><label for="remarks">{{ __('Notes') }}:</label></p>
@@ -519,5 +552,41 @@
         let isDisabled = $(".account_id").toArray().some(element => $(element).val() === '');
         $('#submitBtn').prop('disabled', isDisabled);
     });
+
+    $(document).on("change", "#type", function(){
+        var type = $(":selected", this).val();
+        if(type == 2){
+            $(".service-length").removeClass("d-none");
+        } else {
+            $(".service-length").addClass("d-none");
+        }
+    });
+    
+    $(document).on("click", "#service-generate", function(){
+        var service_length = $("#service-length").val();
+        var po_amount = parseFloat($(".total-po-amount").text());
+        var per_service_amount = po_amount / service_length;
+        var cont = '';
+        var total_service_amount = service_length * parseFloat(per_service_amount).toFixed(2);
+        for(i = 1; i <= service_length; i++){
+            cont += "<tr><td class='text-center'>"+i+"<input type='hidden' value='"+i+"' name='append_key[]'><input type='hidden' value='"+parseFloat(per_service_amount).toFixed(2)+"' name='append_amount[]' class='single-amount'></td><td class='text-right single-amount'>"+parseFloat(per_service_amount).toFixed(2)+"</td></tr>";
+        }
+
+        $("#service-po-append").html(cont);
+        if(total_service_amount < po_amount){
+            var different_amount = parseFloat(po_amount) - parseFloat(total_service_amount).toFixed(2);
+            var last_amount = parseFloat($(".single-amount:last").html());
+            $("td.single-amount:last").html(parseFloat(different_amount+last_amount).toFixed(2));
+            $("input.single-amount:last").val(parseFloat(different_amount+last_amount).toFixed(2));
+        }
+
+        if(service_length > 0){
+            $('.service-length-table').removeClass('d-none');
+            $('#total-service-amount').html(po_amount);
+        } else {
+            $('.service-length-table').addClass('d-none');
+        }
+    });
+    
 </script>
 @endsection

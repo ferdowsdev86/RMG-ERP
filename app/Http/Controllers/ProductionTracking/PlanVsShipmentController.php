@@ -125,15 +125,14 @@ class PlanVsShipmentController extends Controller
                 ->leftJoin('line_loading_target as llte', 'llpe.id', 'llte.line_loading_id')
                 ->whereIn('plan_month_year', $months)
                 ->groupBy('plan_month_year')
-                ->get()
-                ->keyBy('plan_month_year');
+                ->pluck('plan', 'plan_month_year');
             
             // get achievement
             $unitWiseAchievement = DB::table('daily_productions as dp')
                 ->select(
-                    DB::raw("YEAR(prod_date) as year"),
-                    DB::raw("MONTH(prod_date) as month"),
-                    DB::raw('SUM(dp.prod_qty) as achievement')
+                    DB::raw("YEAR(prod_date) AS year"),
+                    DB::raw("LPAD(MONTH(prod_date), 2, '0') AS month"),
+                    DB::raw("SUM(dp.prod_qty) AS achievement")
                 )
                 ->whereIn('dp.hr_unit_id', [1, 2, 3])
                 ->where('dp.mr_operation_type_id', 2)
@@ -141,36 +140,37 @@ class PlanVsShipmentController extends Controller
                 ->whereBetween('dp.prod_date', [$fromDate, $toDate])
                 ->groupBy(DB::raw("YEAR(prod_date)"), DB::raw("MONTH(prod_date)"))
                 ->get()
-                ->mapWithKeys(function($item) {
-                    return ["{$item->year}-{$item->month}" => $item];
+                ->mapWithKeys(function ($item) {
+                    return ["{$item->year}-{$item->month}" => $item->achievement];
                 });
 
-
-            dd($unitWiseAchievement);
             // get shipment
             $unitWiseShipment = DB::table('mbm_production.pr_challan_master as pcm')
-                ->select('pcm.unit_id', DB::raw('SUM(pcc.shift_qty) as shipment'))
+                ->select(
+                    DB::raw("YEAR(challan_date) AS year"),
+                    DB::raw("LPAD(MONTH(challan_date), 2, '0') AS month"),
+                    DB::raw('SUM(pcc.shift_qty) as shipment')
+                )
                 ->leftJoin('mbm_production.pr_challan_child as pcc', 'pcm.id', 'pcc.pr_challan_master_id')
                 ->whereIn('pcm.unit_id', [1,2,3])
                 ->whereBetween('pcm.challan_date', [$fromDate, $toDate])
-                ->groupBy('pcm.unit_id')
+                ->groupBy(DB::raw("YEAR(challan_date)"), DB::raw("MONTH(challan_date)"))
                 ->get()
-                ->keyBy('unit_id');
+                ->mapWithKeys(function ($item) {
+                    return ["{$item->year}-{$item->month}" => $item->shipment];
+                });
+
             $planShipData = [];
             foreach ($months as $key => $value) {
                 $planShipData[] = [
-                    'year_month' => $key,
+                    'year_month' => $value,
+                    'plan' => $unitWisePlan[$value]??0,
+                    'achieve' => $unitWiseAchievement[$value]??0,
+                    'ship' => $unitWiseShipment[$value]??0,
                 ];
             }
-            
-            $data['values'] = [
-                'unit_wise_plan' => $unitWisePlan,
-                'total_plan' => collect($unitWisePlan)->sum('plan')??0,
-                'unit_wise_achieve' => $unitWiseAchievement,
-                'total_achieve' => collect($unitWiseAchievement)->sum('achievement')??0,
-                'unit_wise_ship' => $unitWiseShipment,
-                'total_ship' => collect($unitWiseShipment)->sum('shipment')??0
-            ];
+
+            $data['values'] = $planShipData;
             $data['type'] = 'success';
             // dd($data);
         } catch (\Exception $e) {

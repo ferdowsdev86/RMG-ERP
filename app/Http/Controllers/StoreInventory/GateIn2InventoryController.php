@@ -1723,6 +1723,7 @@ class GateIn2InventoryController extends Controller
                 ->where('si.inspection_type', 'Fabric')
                 ->where('si.unit_id', $request->unit)
                 ->where('remaining_qty', '>', 0)
+                ->where('roll_stage',1)
                 // ->where('si.buyer_id', 49)
                 // ->where('buyer_id',49)
                 // ->where('si.order_id', 13236)

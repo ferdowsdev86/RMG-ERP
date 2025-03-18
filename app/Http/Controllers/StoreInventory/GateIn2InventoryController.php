@@ -1481,7 +1481,7 @@ class GateIn2InventoryController extends Controller
 
         // dd($request->report_type);
 
-        try {
+        // try {
         if (!$request->has('unit')) {
             throw new UserDisplayableException("Please mention Unit.");
         }
@@ -1915,7 +1915,7 @@ class GateIn2InventoryController extends Controller
             // dd(collect($s)->where('mr_buyer_b_id',49)->sum('remaining_qty'));
 
             // dump($s);
-            $s->map(function ($a) use (&$data, &$serial, $buyers, $units, $colors, $maxDateStock, $supplier) {
+            $s->map(function ($a) use (&$data, &$serial, $buyers, $units, $colors, $maxDateStock, $supplier, $request) {
                 // if ($a->grp_key == '7317-2632-2918') {
                 // dump($a->grp_key, $a);
                 // }
@@ -1928,14 +1928,75 @@ class GateIn2InventoryController extends Controller
                     //     dd($a);
                     // }
                     // dd($a);
+                    // dd( $data[$a->grp_key]->incomplete_stock_qty);
+
+                    //This condition for CEIL, Instruction by Zinnah vai & sir
+                    if($request->unit == 2){
+                        $receive = 0;
+                        $totalIssue = 0;
+                        if(!empty($a->receive)){
+                            if($a->receive > 0){// dd('ddd');
+                            $receive = (float)$data[$a->grp_key]->incomplete_stock_qty + (float)$a->remaining_qty + (float)$a->stock +
+                            (float)$a->leftover + (float)(!empty($a->issue) ? $a->issue : 0);
+                            // !empty($a->receive) ? $a->receive : 0;
+                            $totalStock = ((float)$data[$a->grp_key]->incomplete_stock_qty)
+                            + (float)$a->remaining_qty
+                            + (float)$a->stock
+                            + (float)$a->leftover;
+                            $totalIssue = (float)$receive - $totalStock;
+                                // $receive = !empty($a->receive) ? $a->receive : 0;
+                            }else{
+                                // dd('ddd1');
+                                $receive = (float)$data[$a->grp_key]->incomplete_stock_qty + (float)$a->remaining_qty + (float)$a->stock +
+                                (float)$a->leftover + (!empty($a->issue) ? $a->issue : 0);
+                                $totalIssue = $receive - !empty($a->issue) ? $a->issue : 0;
+                            }
+                            // dd([$receive, ($a->remaining_qty + $a->stock +$a->leftover),!empty($a->issue) ? $a->issue:0]);
+                        }else{
+                            // dd('ddd2');
+                            $receive = !empty($a->receive) ? $a->receive : 0;
+                            $totalIssue = $receive -(float)$data[$a->grp_key]->incomplete_stock_qty + (float)$a->remaining_qty + (float)$a->stock +
+                            (float)$a->leftover;
+                        }
+                        $data[$a->grp_key]->receive = $receive;
+                        $data[$a->grp_key]->issue = $totalIssue;
+                        // dd([$receive, ($a->remaining_qty + $a->stock +$a->leftover),!empty($a->issue) ? $a->issue:0]);
+                    }else{
+                        // dd('ddd3');
+                        $data[$a->grp_key]->receive = !empty($a->receive) ? $a->receive : 0;
+                        $data[$a->grp_key]->issue = !empty($a->issue) ? $a->issue : 0;
+                    }
+
+                    //This condition for CEIL, Instruction by Zinnah vai & sir
+
+
                     $data[$a->grp_key]->inventory_qty = $a->remaining_qty;
                     $data[$a->grp_key]->stock_qty = $a->stock ?? 0;
                     $data[$a->grp_key]->leftover = $a->leftover ?? 0;
-                    $data[$a->grp_key]->receive = !empty($a->receive) ? $a->receive : 0;
-                    $data[$a->grp_key]->issue = !empty($a->issue) ? $a->issue : 0;
+
+                    // !empty($a->receive) ? $a->receive : 0;
+                    // $data[$a->grp_key]->issue = $totalIssue;
+
+                    //  !empty($a->issue) ? $a->issue : 0;
                 } else {
                     // dd($a);
+                    // dd($a);
 
+                    //This condition for CEIL, Instruction by Zinnah vai & sir
+                    if($request->unit == 2){
+                        if(!empty($a->receive) ? $a->receive : 0 > 0 ){
+                            $receive = !empty($a->receive) ? $a->receive : 0;
+                        }else{
+                            $receive = ($a->remaining_qty + $a->stock +$a->leftover + !empty($a->issue) ? $a->issue : 0);
+                        }
+                        $totalIssue = $receive - ($a->remaining_qty + $a->stock + $a->leftover);
+                        $receives = $receive;
+                        $issues = $totalIssue;
+                    }else{
+                        $receives = !empty($a->receive) ? $a->receive : 0;
+                        $issues = !empty($a->issue) ? $a->issue : 0;
+                    }
+                    //This condition for CEIL, Instruction by Zinnah vai & sir
                     $data[$a->grp_key] = (object)[
                         'serial' => $serial,
                         'stock_id' => $a->id,
@@ -1963,8 +2024,8 @@ class GateIn2InventoryController extends Controller
                         'stock_qty' => $a->stock ?? 0,
                         'incomplete_stock_qty' => 0,
                         'leftover' => !empty($a->leftover) ? $a->leftover : 0,
-                        'receive' => !empty($a->receive) ? $a->receive : 0,
-                        'issue' => !empty($a->issue) ? $a->issue : 0,
+                        'receive' => $receives,
+                        'issue' => $issues,
                         'order_month' => Carbon::create()->month($a->order_month)->Format('F'),
                         'color' => isset($colors[$a->clr_id]) ? $colors[$a->clr_id]->clr_name . (strlen($colors[$a->clr_id]->clr_addt_name) > 0 ? ' (' . $colors[$a->clr_id]->clr_addt_name . ')' : '') : 'N/A',
                         'item_name' => $a->item_name,
@@ -2501,9 +2562,9 @@ class GateIn2InventoryController extends Controller
         }
 
 
-        } catch (Exception $e) {
-            return response()->json(['type' => 'error', 'message' => $e->getMessage()], 400);
-        }
+        // } catch (Exception $e) {
+        //     return response()->json(['type' => 'error', 'message' => $e->getMessage()], 400);
+        // }
     }
 
 

@@ -649,7 +649,7 @@
                                                                         <div class="col-md-6 pl-1 pr-0">
                                                                             <div class="form-group has-float-label">
                                                                                 <input type="date" class="form-control" v-model="receive_filter.to_receive_date">
-                                                                                <label for="from" class="text-dark" style="font-weight: bold;">From</label>
+                                                                                <label for="from" class="text-dark" style="font-weight: bold;">To</label>
                                                                             </div>
                                                                         </div>
                                                                         <div class="col-md-12 p-0 text-right">
@@ -664,7 +664,10 @@
                                                         <input type="text" v-model="receive_filter.supplier" class="form-control">
                                                     </td>
                                                     <td>
-                                                        <input type="text" v-model="receive_filter.buyer" class="form-control" style="width: 60px;">
+                                                        <v-select v-model="receive_filter.buyer"
+                                                            :options="Object.values(buyerList)" label="name" :reduce="(u) => u.name" style="width: 150px;"
+                                                            placeholder="Select Please...">
+                                                        </v-select>
                                                     </td>
                                                     <td>
                                                         <input type="text" v-model="receive_filter.challan_no" class="form-control">
@@ -702,7 +705,7 @@
                                                                         <div class="col-md-6 pl-1 pr-0">
                                                                             <div class="form-group has-float-label">
                                                                                 <input type="date" class="form-control" v-model="receive_filter.to_pcd_date">
-                                                                                <label for="from" class="text-dark" style="font-weight: bold;">From</label>
+                                                                                <label for="from" class="text-dark" style="font-weight: bold;">To</label>
                                                                             </div>
                                                                         </div>
                                                                         <div class="col-md-12 p-0 text-right">
@@ -730,7 +733,7 @@
                                                                         <div class="col-md-6 pl-1 pr-0">
                                                                             <div class="form-group has-float-label">
                                                                                 <input type="date" class="form-control" v-model="receive_filter.to_order_delivery_date">
-                                                                                <label for="from" class="text-dark" style="font-weight: bold;">From</label>
+                                                                                <label for="from" class="text-dark" style="font-weight: bold;">To</label>
                                                                             </div>
                                                                         </div>
                                                                         <div class="col-md-12 p-0 text-right">
@@ -849,7 +852,7 @@
                                                                         <div class="col-md-6 pl-1 pr-0">
                                                                             <div class="form-group has-float-label">
                                                                                 <input type="date" class="form-control" v-model="other_filter.to_order_delivery_date">
-                                                                                <label for="from" class="text-dark" style="font-weight: bold;">From</label>
+                                                                                <label for="from" class="text-dark" style="font-weight: bold;">To</label>
                                                                             </div>
                                                                         </div>
                                                                         <div class="col-md-12 p-0 text-right">
@@ -881,7 +884,7 @@
                                                                         <div class="col-md-6 pl-1 pr-0">
                                                                             <div class="form-group has-float-label">
                                                                                 <input type="date" class="form-control" v-model="other_filter.to_date">
-                                                                                <label for="from" class="text-dark" style="font-weight: bold;">From</label>
+                                                                                <label for="from" class="text-dark" style="font-weight: bold;">To</label>
                                                                             </div>
                                                                         </div>
                                                                         <div class="col-md-12 p-0 text-right">
@@ -1714,6 +1717,7 @@ export default {
             // {
             //     this.detailsData = this.cut_complete_data;
             // }
+            this.resetFilter();
             this.detailsModal = true;
         },
         showCuttingDetails(title,index =null)
@@ -1735,6 +1739,7 @@ export default {
             {
                 this.detailsData = this.cut_complete_data;
             }
+            this.resetFilter();
             this.detailsModal = true;
         },
         excelDownload() {

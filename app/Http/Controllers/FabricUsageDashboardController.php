@@ -14,7 +14,7 @@ class FabricUsageDashboardController extends Controller
         $data['current_month'] = date('Y-m');
         $data['from_date'] = date('Y-m-01');
         $data['to_date'] = date('Y-m-t');
-        $data['buyers'] = DB::table("mr_buyer")->pluck('b_name','b_id')->toArray();
+        $data['buyers'] = DB::table("mr_buyer")->pluck('b_shortname','b_id')->toArray();
         return view('general_setting.fabric-usage-dashboard',compact('data'));
     }
 

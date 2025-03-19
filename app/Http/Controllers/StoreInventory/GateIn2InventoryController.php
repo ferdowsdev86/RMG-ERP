@@ -2127,7 +2127,7 @@ class GateIn2InventoryController extends Controller
                     // dd([$challan_no,$searchChallan, $_data, $searchParams]);
 
                     return (empty($searchMill) || strpos($sup_name, $searchMill) !== false) &&
-                        (empty($searchBuyer) || strpos($buyer, $searchBuyer) !== false) &&
+                        (empty($searchBuyer) || ($buyer == $searchBuyer) !== false) &&
                         (empty($searchColor) || strpos($color, $searchColor) !== false) &&
                         (empty($searchStyle) || strpos($stl_no, $searchStyle) !== false) &&
                         (empty($searchArticle) || strpos($art_name, $searchArticle) !== false) &&

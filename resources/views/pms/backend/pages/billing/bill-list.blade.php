@@ -1203,6 +1203,7 @@ function getPoGrnList(po_id)
             $('.fornTable').removeClass('d-none');
         },
         success: function (data) {
+            console.log(data);
             if (data.status == 'success') {
                 if(parseInt(type) === 1)//For Regular Purchase We have GRN Data
                 {
@@ -1249,6 +1250,25 @@ function getPoGrnList(po_id)
                     $('#sub_total_amount').val(parseFloat(data.po.total_price||0).toFixed(2));
                     $('#vat_amount').val(parseFloat(data.po.vat||0).toFixed(2));
                     $('#bill_amount').val(parseFloat(data.po.gross_price||0).toFixed(2));
+
+                    //append code
+                    var appends = data.po.appends;
+                    var table_append_data = '';
+                    if(appends.length > 0){
+                        Object.values(appends).forEach(function(item){
+                            var append_bill_status = "<input type='radio' name='append_bill'>";
+                            if(item.bill_status){
+                                append_bill_status = 'Bill Submitted';
+                            }
+                            table_append_data += 
+                            '<tr>\
+                                <td class="text-center">'+item.append_no+'</td>\
+                                <td class="text-right">'+item.amount+'</td>\
+                                <td class="text-center">'+append_bill_status+'</td>\
+                            </tr>';
+                        });
+                    }
+                    console.log(appends);
                 }
 
                 $('#billModal table tbody').html(table_data);

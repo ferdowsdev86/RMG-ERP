@@ -360,7 +360,6 @@ class BillingController extends Controller
 
     public function poInvoicePrint($id,Request $request)
     {
-
         try {
             $amend_id = isset($request->amend_id) ? $request->amend_id : null;
             $amend_data = $amend_id ? PurchaseOrderAmend::find($amend_id) : [];

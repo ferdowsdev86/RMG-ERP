@@ -248,6 +248,13 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
         return response()->json(['status' => 'alive']);
     })->name('keep-alive');
 });
-
+// reports 
+// Route::get('production/plan-vs-shipment', 'ProductionTracking\PlanVsShipmentController@index');
+Route::get('production/plan-vs-shipment', function () {
+    return view('production.report.plan-shipment');
+});
+Route::get('production/plan-vs-shipment-data', 'ProductionTracking\PlanVsShipmentController@data');
+Route::get('production/plan-vs-shipment-range-data', 'ProductionTracking\PlanVsShipmentController@rangeData');
+Route::get('production/monthly-archive-efficiency-data', 'ProductionTracking\PlanVsShipmentController@efficiencyData');
 // qr code generate
 Route::get('production/setup/qr-code-generate', 'ProductionTracking\Setup\QrCodeGenerateController@index');

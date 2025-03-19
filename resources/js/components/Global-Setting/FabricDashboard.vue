@@ -1079,6 +1079,7 @@
             </div>
         </div>
         <!-- End:: Details Modal-->
+        <LaysheetDetails v-if="actualQtyModal" :item="actualQtyData" @hideModal="actualQtyModal = false" />
     </div>
 </template>
 
@@ -1088,28 +1089,16 @@ import { BarChart, PieChart, LineChart } from 'echarts/charts';
 import { TooltipComponent, GridComponent, TitleComponent, LegendComponent, DataZoomComponent, ToolboxComponent, VisualMapComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
 echarts.use([BarChart, PieChart, LineChart, TooltipComponent, GridComponent, CanvasRenderer, TitleComponent, LegendComponent, DataZoomComponent, ToolboxComponent, VisualMapComponent ]);
-
-function makeFabricDashboardTablesResponsive() {
-        const tables = document.querySelectorAll('.fabric-dashboard-table-responsive'); // Select all tables
-        console.log(tables);
-        tables.forEach(table => {
-            if (table.offsetWidth > (window.innerWidth - 30) || table.offsetWidth > (table.parentElement.offsetWidth - 20)) {
-
-                table.classList.add('table-responsive');
-            }
-            // else {
-            //     table.classList.remove('table-responsive');
-            // }
-        });
-    }
-
-    window.onload = makeFabricDashboardTablesResponsive;
+import LaysheetDetails from './LaysheetDetails.vue';
 
 export default {
     name:"FabricDashboard",
+    components:{LaysheetDetails},
     data() {
         return {
             image_src:null,
+            actualQtyModal:false,
+            actualQtyData:{},
             fields:{
                 unit_id:null,
                 summary_month:null,
@@ -1179,7 +1168,8 @@ export default {
                 to_order_delivery_date:null,
                 from_date:null,
                 to_date:null
-            }
+            },
+            cutting_laysheets:[]
         }
     },
     props:['attributes'],
@@ -1256,6 +1246,11 @@ export default {
         }
     },
     methods:{
+        showActualQtyDetails(oc)
+        {
+            this.actualQtyModal = true;
+            this.actualQtyData = {...oc,cutting_laysheets:this.cutting_laysheets[oc.order_color],laysheet_data:[]};
+        },
         resetFilter()
         {
             this.receive_filter={
@@ -1289,7 +1284,8 @@ export default {
                 to_order_delivery_date:null,
                 from_date:null,
                 to_date:null
-            }
+            };
+            
         },
         fetchAll()
         {
@@ -1405,6 +1401,7 @@ export default {
                     this.cut_complete_data = response.data.cut_complete;
                     this.increase_in_consumption = response.data.increase_in_consumption;
                     this.decrease_in_consumption = response.data.decrease_in_consumption;
+                    this.cutting_laysheets = response.data.cutting_laysheets;
                     //Cutting Bar Chart Data Assign
                     // this.fabricUtilizedPieChartData[0].value = this.cut_summary_data.closed_order > 0 ?  (100 - parseFloat(this.cut_summary_data.wastage_pct || 0)) : 0;
                     // this.fabricUtilizedPieChartData[1].value = parseFloat(this.cut_summary_data.wastage_pct || 0);

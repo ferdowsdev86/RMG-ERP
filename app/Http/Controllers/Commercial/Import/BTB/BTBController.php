@@ -72,7 +72,14 @@ class BTBController extends Controller
                 ->orWhere('f.file_no', 'like', "%{$request->search}%")
                 ->orWhere('b.short_code', 'like', "%{$request->search}%")
                 ->orWhere('s.sup_name', 'like', "%{$request->search}%")
-                ->orWhere('lc_type_name', 'like', "%{$request->search}%");
+                ->orWhere('l.lc_type_name', 'like', "%{$request->search}%")
+                ->orWhereRaw("CASE WHEN btb.mr_cat_id = '2,3' OR btb.mr_cat_id = '3,2' THEN 'ACC'
+         WHEN btb.mr_cat_id = '1' THEN 'FAB'
+         WHEN btb.mr_cat_id = '2' THEN 'ACC'
+         WHEN btb.mr_cat_id = '3' THEN 'ACC'
+         WHEN btb.mr_cat_id = '4' THEN 'MACHINE'
+         WHEN btb.mr_cat_id = '5' THEN 'CHEMICAL'
+         ELSE 'FAB & ACC' END LIKE ?", ["%{$request->search}%"]);
             });
         })
         ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {

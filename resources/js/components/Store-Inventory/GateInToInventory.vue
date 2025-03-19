@@ -1947,8 +1947,7 @@
                 this.fields.has_leftover = '';
                 this.fields.has_receive = '';
                 this.fields.has_issue = '';
-                //
-                2503008867
+                
                 if(this.fields.category == 2){
                     this.stockReportCategory = true;
                 }else{

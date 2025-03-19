@@ -50,6 +50,10 @@ class ProfitLossReportController extends Controller
                 'Jan-25' => [
                     '8' => 51835,
                     '17' => 95817,
+                ],
+                'Feb-25' => [
+                    '8' => 33293,
+                    '17' => 85147,
                 ]
             ],
             '40111' => [
@@ -632,6 +636,17 @@ class ProfitLossReportController extends Controller
                             $amount = $month['rate'] > 0 ? round($amount/$month['rate']) : 0;
                         }
 
+                    }elseif ($unit_id == -1) {
+                        if(isset($wash_revenue[$ledger->code][$month['month_year']]))
+                        {
+                            $amount = collect($wash_revenue[$ledger->code][$month['month_year']])->sum();
+                            $amount = round($amount * $dollar_rate);
+                        }else{
+                            $amount = $revenue_cost_transactions[$ledger->id.'-'.$month['month_year']]->amount ?? 0;
+                            $amount = $month['rate'] > 0 ? round($amount/$month['rate']) : 0;
+                        }
+
+                    
                     }else{
                         $amount = $revenue_cost_transactions[$ledger->id.'-'.$month['month_year']]->amount ?? 0;
                         $amount = $month['rate'] > 0 ? round($amount/$month['rate']) : 0;

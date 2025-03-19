@@ -438,7 +438,7 @@ class FabricUsageDashboardController extends Controller
             return $q->consumption > $q->achieve_consumption;
         })->sortBy(fn($q) => (float) $q->achieve_consumption)->values();
         $data['cut_complete'] = $closed_orders->values();
-
+        $data['cutting_laysheets'] = $cutting_laysheets;
         return $data;
     }
 }

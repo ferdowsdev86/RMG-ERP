@@ -1561,16 +1561,14 @@ function getUnitCode($purchase_order_id){
 function makePaymentTermsString($id){
 	try{
 		$paymentTerm = \App\Models\PmsModels\SupplierPaymentTerm::with(['relPaymentTerm'])->findOrFail($id);
-		$term = $paymentTerm->relPaymentTerm->term.' ('.$paymentTerm->payment_percent.'% '.($paymentTerm->type == 'paid' ? 'Account Payee-cheque' : 'Cash Cheque').' in '.$paymentTerm->day_duration.' days';
+		$term = $paymentTerm->relPaymentTerm->term.' ('.$paymentTerm->payment_percent.'% '.($paymentTerm->type == 'paid' ? 'Account Payee-cheque' : 'Cash Cheque').' in '.$paymentTerm->day_duration.' days)';
 
-		$terms = \App\Models\PmsModels\SupplierPaymentTerm::where('parent_id', $paymentTerm->id)->get();
+		$terms = \App\Models\PmsModels\SupplierPaymentTerm::with(['relPaymentTerm'])->where('parent_id', $paymentTerm->id)->get();
 		if(isset($terms[0])){
 			foreach($terms as $key => $this_term){
-				$term .= ', '.$this_term->payment_percent.'% '.($this_term->type == 'paid' ? 'Account Pay-cheque' : 'Cash Cheque').' in '.$this_term->day_duration.' days';
+				$term .= ', '.$this_term->relPaymentTerm->term.' ('.$this_term->payment_percent.'% '.($this_term->type == 'paid' ? 'Account Pay-cheque' : 'Cash Cheque').' in '.$this_term->day_duration.' days)';
 			}
 		}
-
-		$term .= ')';
 
 		return $term;
 	}catch(\Throwable $th){

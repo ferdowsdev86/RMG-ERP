@@ -219,6 +219,30 @@
                                                 border="1" style="width:100%;">
                                                 <thead>
                                                     <tr class="bg-primary sticky-head">
+                                                        <th style="text-align: right;">
+                                                            Sl
+                                                        </th>
+                                                        <th style="text-align: center;">Unit</th>
+                                                        <th style="text-align: center;">Buyer</th>
+                                                        <th style="text-align: center;">Style</th>
+                                                        <th style="text-align: center;">Order</th>
+                                                        <th style="text-align: center;">FOB/Pcs ($)</th>
+                                                        <th style="text-align: center;">Order Qty</th>
+                                                        <th style="text-align: center;">Order Value</th>
+                                                        <template v-if="fields.type == 'po'">
+                                                            <th style="text-align: center;">PO</th>
+                                                            <th style="text-align: center;">PO Qty</th>
+                                                            <th style="text-align: center;">PO Value</th>
+                                                        </template>
+                                                        <th style="text-align: center;">Cut. Qty</th>
+                                                        <th style="text-align: center;">Sew. Qty</th>
+                                                        <th style="text-align: center;">Fin. Qty</th>
+                                                        <th style="text-align: center;">Ft. Ship Qty.</th>
+                                                        <th style="text-align: center;">Hub Qty.</th>
+                                                        <th style="text-align: center;">Final Ship Qty.</th>
+                                                        <th style="text-align: center;">Ship Value</th>
+                                                    </tr>
+                                                    <!-- <tr class="bg-primary sticky-head">
                                                         <th style="text-align: center;" rowspan="2">SL</th>
                                                         <th style="text-align: center;" rowspan="2">Unit</th>
                                                         <th style="text-align: center;" rowspan="2">Style</th>
@@ -255,12 +279,34 @@
                                                             colspan="2">Return Fabric Qty (Yds)</th>
                                                         <th style="text-align: center;" rowspan="2">Start Date</th>
                                                         <th style="text-align: center;" rowspan="2">Close Date</th>
-                                                    </tr>
+                                                    </tr> -->
 
                                                 </thead>
                                                 <tbody>
-
-
+                                                    <template v-if="report_data.length">
+                                                        <tr v-for="(data, idx) in report_data" :index="idx">
+                                                            <td>{{ idx + 1 }}</td>
+                                                            <td>{{ data.unit }}</td>
+                                                            <td>{{ data.buyer }}</td>
+                                                            <td>{{ data.style }}</td>
+                                                            <td>{{ data.order_code }}</td>
+                                                            <td>{{ data.agent_fob }}</td>
+                                                            <td>{{ data.order_qty }}</td>
+                                                            <td>{{ data.order_value }}</td>
+                                                            <template v-if="fields.type == 'po'">
+                                                                <td>{{ data.po }}</td>
+                                                                <td>{{ data.po_qty }}</td>
+                                                                <td>{{ data.po_value }}</td>
+                                                            </template>
+                                                            <td>{{ data.cutting_qty }}</td>
+                                                            <td>{{ data.sewing_qty }}</td>
+                                                            <td>{{ data.finishing_qty }}</td>
+                                                            <td>{{ data.shipping_qty }}</td>
+                                                            <td>{{ data.hub_qty }}</td>
+                                                            <td>{{ data.final_ship_qty }}</td>
+                                                            <td>{{ data.ship_value }}</td>
+                                                        </tr>
+                                                    </template>
                                                 </tbody>
                                             </table>
                                         </div>

@@ -514,7 +514,7 @@
                                                           </div>
                                                         </a>
                                                       </div>
-                                                      {{-- <div class="col-sm-25  ml-4 mr-0">
+                                                      <div class="col-sm-25  ml-4 mr-0">
                                                         <a href="{{ url('/order-reconciliaion-report') }}">
                                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                                             <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
@@ -525,7 +525,7 @@
                                                               </div>
                                                           </div>
                                                         </a>
-                                                      </div> --}}
+                                                      </div>
                                                     <div class="col-sm-25  ml-4 mr-0">
                                                       <a href="{{ url('hr/payroll/increment-approval') }}">
                                                         <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">

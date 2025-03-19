@@ -1622,7 +1622,6 @@
             },
             orderNArticleAssignable() {
                 let rolls = this.fixableData.inv_raw.filter(inv => inv.checked);
-
                 return rolls.length > 0;
             },
             syncable() {
@@ -1930,6 +1929,7 @@
                                         this.tableData = Object.values(this.tableData);
                                         this.links = res.data.data.links;
                                         this.meta = res.data.data.meta;
+                                        this.stockReportData = false;
 
                                         this.loading = false;
                                         // console.log(res.data);
@@ -1947,7 +1947,7 @@
                 this.fields.has_leftover = '';
                 this.fields.has_receive = '';
                 this.fields.has_issue = '';
-                //
+                
                 if(this.fields.category == 2){
                     this.stockReportCategory = true;
                 }else{
@@ -2002,6 +2002,7 @@
                                         this.meta = res.data.data.meta;
                                         this.attributes.buyers = res.data.buyers;
                                         this.attributes.suppliers = res.data.suppliers;
+                                        this.stockReportData = true;
 
                                         this.loading = false;
                                         // console.log(res.data);

@@ -51,6 +51,7 @@
         border-radius: 0;
         cursor: pointer;
     }
+    h6 b{font-weight: 600;}
   </style>
 @endpush
    @php $user = auth()->user(); @endphp
@@ -228,7 +229,7 @@
                                           <i class="las la-users"></i>
                                         </div>
                                         <div class="feature-icon">
-                                            <h5>HR</h5>
+                                            <h6><b>HR</b></h6>
                                             <p>
                                                 <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
                                                 Dashboard
@@ -246,7 +247,7 @@
                                           <i class="las la-tshirt"></i>
                                         </div>
                                         <div class="feature-icon">
-                                            <h5>Merchandising</h5>
+                                            <h6><b>Merchandising</b></h6>
                                             <p>
                                                 <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
                                                 Dashboard
@@ -264,7 +265,7 @@
                                           <i class="las la-ship"></i>
                                         </div>
                                         <div class="feature-icon">
-                                            <h5>Commercial</h5>
+                                            <h6><b>Commercial</b></h6>
                                             <p>
                                                 <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
                                                 Dashboard
@@ -283,7 +284,7 @@
                                           <i class="las la-truck"></i>
                                         </div>
                                         <div class="feature-icon">
-                                            <h5>Store</h5>
+                                            <h6><b>Store</b></h6>
                                             <p>
                                                 <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
                                                 Dashboard
@@ -301,7 +302,7 @@
                                           <i class="las la-industry"></i>
                                         </div>
                                         <div class="feature-icon">
-                                            <h5>Production</h5>
+                                            <h6><b>Production</b></h6>
                                             <p>
                                                 <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
                                                 Dashboard
@@ -322,7 +323,7 @@
                                         </div>
                                         <div class="feature-icon">
 
-                                            <h5>Finance</h5>
+                                            <h6><b>Finance</b></h6>
                                             <p>
                                                 <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
                                                 Dashboard
@@ -341,7 +342,7 @@
                                         </div>
                                         <div class="feature-icon">
 
-                                            <h5>DMS</h5>
+                                            <h6><b>DMS</b></h6>
                                             <p>
                                                 <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
                                                 Dashboard
@@ -359,7 +360,7 @@
                                           <i class="las la-recycle"></i>
                                         </div>
                                         <div class="feature-icon">
-                                            <h5>Bill Tracking</h5>
+                                            <h6><b>Bill Tracking</b></h6>
                                             <p>
                                                 <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
                                                 Dashboard
@@ -377,7 +378,7 @@
                                          <i class="las la-industry"></i>
                                         </div>
                                         <div class="feature-icon">
-                                            <h5>IE</h5>
+                                            <h6><b>IE</b></h6>
                                             <p>
                                                 <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
                                                 Dashboard
@@ -396,7 +397,7 @@
                                         </div>
                                         <div class="feature-icon">
 
-                                            <h5>Purchase</h5>
+                                            <h6><b>Purchase</b></h6>
                                             <p>
                                                 <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
                                                 Dashboard
@@ -414,7 +415,7 @@
                                           <i class="las la-bong"></i>
                                         </div>
                                         <div class="feature-icon">
-                                            <h5>FCL</h5>
+                                            <h6><b>FCL</b></h6>
                                             <p>
                                                 <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
                                                 Dashboard

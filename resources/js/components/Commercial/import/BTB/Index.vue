@@ -1248,7 +1248,7 @@ export default {
                         textAlign:'center'
                     },
                     {
-                        title: "Number",
+                        title: "L/C NO.",
                         type: "text",
                         key: "lc_number",
                         isVisible: true,
@@ -1257,9 +1257,9 @@ export default {
                     },
 
                     {
-                        title: "Date",
+                        title: "L/C Date",
                         type: "text",
-                        key: "lc_date",
+                        key: "btb_lc_date",
                         isVisible: true,
                         orderable: true,
                         textAlign:'center'
@@ -1305,6 +1305,14 @@ export default {
                         orderable: true,
                         textAlign:'right'
                     },
+                    // {
+                    //     title: "PI No",
+                    //     type: "text",
+                    //     key: "pi_no",
+                    //     isVisible: true,
+                    //     orderable: false,
+                    //     textAlign:'right'
+                    // },
 
                     {
                         title: "Action",

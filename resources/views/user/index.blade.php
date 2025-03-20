@@ -55,7 +55,7 @@
 @endpush
    @php $user = auth()->user(); @endphp
    <div class="row">
-      <div class="col-lg-3 m-0 p-0">
+      <div class="col-lg-4 m-0 p-0">
          <div class="col-sm-12 left-top-div">
             <div class="iq-card iq-card-block iq-card-stretch iq-card-height iq-user-profile-block" style="height: 70%;">
                <div class="iq-card-body pl-1 pr-1">
@@ -200,7 +200,7 @@
         </div>
 
       </div>
-      <div class="col-lg-9 pl-0">
+      <div class="col-lg-8 pl-0">
 
          <div class="iq-card1 iq-card-block iq-card-stretch iq-card-height right-align-div">
             <div class="iq-card-body1 pb-0">
@@ -231,7 +231,7 @@
                                             <h5>HR</h5>
                                             <p>
                                                 <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
-                                                <!-- Dashboard -->
+                                                Dashboard
                                             </p>
                                         </div>
                                     </div>
@@ -249,7 +249,7 @@
                                             <h5>Merchandising</h5>
                                             <p>
                                                 <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
-                                                <!-- Dashboard -->
+                                                Dashboard
                                             </p>
                                         </div>
                                     </div>
@@ -267,7 +267,7 @@
                                             <h5>Commercial</h5>
                                             <p>
                                                 <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
-                                                <!-- Dashboard -->
+                                                Dashboard
                                             </p>
                                         </div>
                                     </div>
@@ -286,7 +286,7 @@
                                             <h5>Store</h5>
                                             <p>
                                                 <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
-                                                <!-- Dashboard -->
+                                                Dashboard
                                             </p>
                                         </div>
                                     </div>
@@ -304,7 +304,7 @@
                                             <h5>Production</h5>
                                             <p>
                                                 <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
-                                                <!-- Dashboard -->
+                                                Dashboard
                                             </p>
                                         </div>
                                     </div>
@@ -325,7 +325,7 @@
                                             <h5>Finance</h5>
                                             <p>
                                                 <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
-                                                <!-- Dashboard -->
+                                                Dashboard
                                             </p>
                                         </div>
                                     </div>
@@ -344,7 +344,7 @@
                                             <h5>DMS</h5>
                                             <p>
                                                 <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
-                                                <!-- Dashboard -->
+                                                Dashboard
                                             </p>
                                         </div>
                                     </div>
@@ -362,7 +362,7 @@
                                             <h5>Bill Tracking</h5>
                                             <p>
                                                 <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
-                                                <!-- Dashboard -->
+                                                Dashboard
                                             </p>
                                         </div>
                                     </div>
@@ -380,7 +380,7 @@
                                             <h5>IE</h5>
                                             <p>
                                                 <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
-                                                <!-- Dashboard -->
+                                                Dashboard
                                             </p>
                                         </div>
                                     </div>
@@ -399,7 +399,7 @@
                                             <h5>Purchase</h5>
                                             <p>
                                                 <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
-                                                <!-- Dashboard -->
+                                                Dashboard
                                             </p>
                                         </div>
                                     </div>
@@ -417,7 +417,7 @@
                                             <h5>FCL</h5>
                                             <p>
                                                 <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
-                                                <!-- Dashboard -->
+                                                Dashboard
                                             </p>
                                         </div>
                                     </div>

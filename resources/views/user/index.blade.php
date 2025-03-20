@@ -58,7 +58,7 @@
       <div class="col-lg-3 m-0 p-0">
          <div class="col-sm-12 left-top-div">
             <div class="iq-card iq-card-block iq-card-stretch iq-card-height iq-user-profile-block" style="height: 70%;">
-               <div class="iq-card-body">
+               <div class="iq-card-body pl-1 pr-1">
                   <div class="user-details-block">
                      <div class="user-profile text-center">
                         @php

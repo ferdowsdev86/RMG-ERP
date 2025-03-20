@@ -15,7 +15,7 @@
     .iq-fancy-box .fancy-content h4 { z-index: 9; position: relative; padding-bottom: 5px }
     .iq-fancy-box .fancy-content p { margin-bottom: 0 }
     .iq-fancy-box .future-img i { font-size: 45px; color: #089bab; }
-    .feature-effect-box { margin-bottom: 10px; box-shadow: 0px 7px 22px 0px rgba(0, 0, 0, 0.06); padding: 10px 15px; margin-bottom: 15px; position: relative; top: 0; -webkit-transition: all 0.3s ease-in-out; -o-transition: all 0.3s ease-in-out; -ms-transition: all 0.3s ease-in-out; -webkit-transition: all 0.3s ease-in-out; }
+    .feature-effect-box { margin-bottom: 10px; box-shadow: 0px 7px 22px 0px rgba(0, 0, 0, 0.06); padding: 10px 15px; padding-right: 10px; margin-bottom: 15px; position: relative; top: 0; -webkit-transition: all 0.3s ease-in-out; -o-transition: all 0.3s ease-in-out; -ms-transition: all 0.3s ease-in-out; -webkit-transition: all 0.3s ease-in-out; }
     .feature-effect-box:hover { top: -10px }
     .feature-effect-box .feature-i { margin-right: 10px; width: 60px; padding: 18px 18px; padding-bottom: 12px;border-radius: 50%;  display: inline-block;}
     .feature-effect-box .feature-i i{ font-size: 25px;}

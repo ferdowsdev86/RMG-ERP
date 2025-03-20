@@ -189,19 +189,19 @@
                                                     <table class="table table-bordered table-sm" style="width:100%;">
                                                             <tbody>
                                                                 <tr>
-                                                                    <td style="text-align:center;white-space: nowrap;">Export LC No.</td>
-                                                                    <td style="text-align:center;">Date</td>
-                                                                    <td style="text-align:center;white-space: nowrap;">Buyer Name</td>
-                                                                    <td style="text-align:center;">LC Value</td>
-                                                                    <td style="text-align:center;">Replacement Contract No</td>
+                                                                    <td style="text-align:center;font-weight: bold;white-space: nowrap;">Export LC No.</td>
+                                                                    <td style="text-align:center;font-weight: bold;">Date</td>
+                                                                    <td style="text-align:center;font-weight: bold;white-space: nowrap;">Buyer Name</td>
+                                                                    <td style="text-align:center;font-weight: bold;">LC Value</td>
+                                                                    <td style="text-align:center;font-weight: bold;">Replacement Contract No</td>
                                                                 </tr>
                                                                 <tr>
                                                                     <td style="text-align:center;white-space: nowrap;">{{ report_data.elc_no }}</td>
                                                                     <td style="text-align:center;white-space: nowrap;">{{ report_data.elc_date }}</td>
                                                                     <td style="text-align:center;white-space: nowrap;">{{ report_data.b_name }}</td>
-                                                                    <td style="text-align:center;">USD {{report_data.elc_value}}</td>
+                                                                    <td style="text-align:center;white-space: nowrap;">USD {{report_data.elc_value}}</td>
 
-                                                                    <td style="text-align:center;" v-html="report_data.sc_no"></td>
+                                                                    <td style="text-align:center;white-space: nowrap;" v-html="report_data.sc_no"></td>
 
                                                                 </tr>
                                                             </tbody>
@@ -216,20 +216,20 @@
                                                     <table class="table table-bordered table-sm" style="width:100%;">
                                                             <tbody>
                                                                 <tr>
-                                                                    <td style="text-align:center;white-space: nowrap;">Export LC No.</td>
-                                                                    <td style="text-align:center;">AM</td>
-                                                                    <td style="text-align:center;white-space: nowrap;">
+                                                                    <td style="font-weight: bold;text-align:center;white-space: nowrap;">Export LC No.</td>
+                                                                    <td style="font-weight: bold;text-align:center;">AM</td>
+                                                                    <td style="font-weight: bold;text-align:center;white-space: nowrap;">
                                                                         <template v-if="reason === 'expiry_date'">Expiry Date</template>
                                                                         <template v-else-if="reason === 'remarks'">Amend Reason</template>
                                                                         <template v-else>Increase Value</template>
                                                                     </td>
-                                                                    <td style="text-align:center;">Total LC Amount</td>
-                                                                    <td style="text-align:center;">Replacement Contract No</td>
+                                                                    <td style="font-weight: bold;text-align:center;">Total LC Amount</td>
+                                                                    <td style="font-weight: bold;text-align:center;">Replacement Contract No</td>
                                                                 </tr>
                                                                 <tr>
                                                                     <td style="text-align:center;white-space: nowrap;">{{ report_data.elc_no }}</td>
                                                                     <td style="text-align:center;">{{ report_data.amend_no.toString().length === 1 ? '0'+report_data.amend_no : report_data.amend_no  }}</td>
-                                                                    <td style="text-align:center;">
+                                                                    <td style="text-align:center;white-space: nowrap;">
                                                                         <template v-if="reason === 'expiry_date'">
                                                                             {{item.expiry_date}}
                                                                         </template>
@@ -250,6 +250,25 @@
                                                 </template>
 
                                                <p>Kindly acknowledge receipt & update the same to BBOEMS Portal. </p>
+                                               <template v-if="report_data.file_previous_all_elc.length > 0">
+                                                <p>Also include the same in the Export LC under our File No. {{ report_data.file_no }}</p>
+                                                    <table class="table table-bordered table-sm" style="width: auto;margin:0 auto;">
+                                                        <tbody>
+                                                            <tr>
+                                                                <td style="text-align: center;font-weight: bold;">Export LC No.</td>
+                                                                <td style="text-align: center;font-weight: bold;">AM No</td>
+                                                                <td style="text-align: center;font-weight: bold;">Buyer Name</td>
+                                                                <td style="text-align: center;font-weight: bold;">Total Amound</td>
+                                                            </tr>
+                                                            <tr v-for="(elc,i) in report_data.file_previous_all_elc" :key="i">
+                                                                <td style="text-align: center;">{{ elc.elc_no }}</td>
+                                                                <td style="text-align: center;">{{ elc.amend_no }}</td>
+                                                                <td style="text-align: center;">{{ elc.b_name }}</td>
+                                                                <td style="text-align: center;">USD {{ elc.total_value }}</td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                               </template>
                                                 <br />
                                                 <p>Thanking you,</p>
                                                 <p>Yours Truly,</p>

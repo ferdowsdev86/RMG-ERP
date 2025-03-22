@@ -236,7 +236,7 @@ class SupplierPaymentService
                     }else{
                         $bill->amount = $item->sub_total_amount - ($bill->paid_amount + $bill->tax_amount);
                         $bill->advance_amount = 0;
-                        $bill->due_amount = $item->total_amount - ($item->paid_amount+$bill->vat_amount+$bill->tax_amount);
+                        $bill->due_amount = $item->total_amount - $item->paid_amount;//+$bill->vat_amount+$bill->tax_amount
                         $bill->payable_amount = $bill->sub_total_amount - ($tax_amount+$bill->paid_amount);
                     }
                 }

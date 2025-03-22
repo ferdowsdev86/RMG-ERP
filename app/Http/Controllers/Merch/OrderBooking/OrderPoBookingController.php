@@ -3,27 +3,29 @@
 namespace App\Http\Controllers\Merch\OrderBooking;
 
 use File;
-use DB, Excel;
 use stdClass;
+use DB, Excel;
 use DataTables;
 use App\Helpers\Custom;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Models\Merch\Supplier;
-use App\Models\Merch\ProductType;
-use App\Http\Controllers\Controller;
-use App\Repository\Merch\PoBomRepository;
-use App\Exports\Merch\OrderPOBookingReportExcel;
-use App\Exports\Merch\OrderPOBookingReportThreadExcel;
-use App\Exports\Merch\OrderPOBookingReportOtherExcel;
-use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\Merch\MrBooking;
-use App\Models\Merch\MrBookingDetail;
-use App\Models\Merch\MrBookingMaster;
+use App\Models\Merch\ProductType;
 use Barryvdh\DomPDF\Facade as PDF;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Session;
+use App\Http\Controllers\Controller;
 use Rap2hpoutre\FastExcel\FastExcel;
+use App\Models\Merch\MrBookingDetail;
+use App\Models\Merch\MrBookingMaster;
+use App\Models\StoreInventory\StStocks;
+use Illuminate\Support\Facades\Session;
+use App\Repository\Merch\PoBomRepository;
+use App\Models\StoreInventory\StockBooking;
+use App\Exports\Merch\OrderPOBookingReportExcel;
+use App\Exports\Merch\OrderPOBookingReportOtherExcel;
+use App\Exports\Merch\OrderPOBookingReportThreadExcel;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class OrderPoBookingController extends Controller
 {
@@ -902,7 +904,7 @@ class OrderPoBookingController extends Controller
     {
         $data = $this->bookingReportData($booking_id);
         $view_type = $request["view_type"];
-        
+
         $booking_info = $data["booking_info"];
         // $booking_items_id = $booking_info->mr_cat_item_id;
        // $booking_order_id = $booking_info->order_id;
@@ -1778,11 +1780,24 @@ class OrderPoBookingController extends Controller
 
             if (count($booking_id) > 0) {
                 for ($i = 0; $i < sizeof($booking_id); $i++) {
-                    DB::table("mr_booking_details")
+                    $bookingDetails = DB::table("mr_booking_details")
                         ->where([
                             "booking_id" => $booking_id[$i],
                         ])
-                        ->delete();
+                        ->get();
+                    $removeIds = collect($bookingDetails)->pluck('id')->all();
+                    $stockBookings = StockBooking::whereIn('subject_id',$removeIds)->where('subject_type','App\Models\Merch\MrBookingDetail')->get();
+                    foreach ($stockBookings as $key => $value) {
+                        $stockUpdate = StStocks::findOrFail($value->st_stock_id);
+                        if($stockUpdate)
+                        {
+                            $stockUpdate->stock = $stockUpdate->stock + $value->booking_qty;
+                            $stockUpdate->booking_qty = $stockUpdate->booking_qty - $value->booking_qty;
+                            $stockUpdate->update();
+                        }
+                    }
+                    StockBooking::whereIn('id',collect($stockBookings)->pluck('id')->all())->delete();
+                    MrBookingDetail::whereIn('id', $removeIds)->delete();
                 }
 
                 for ($i = 0; $i < sizeof($booking_id); $i++) {

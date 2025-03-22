@@ -1436,7 +1436,8 @@ class StyleController extends Controller
             'local_agent',
             'bom_status',
             'costing_status',
-            'stl_status'
+            'stl_status',
+            'thread_library_status'
         )
         ->where('mr_season_se_id', '!=', 1)
         ->when($request->filled('search'), function ($q) use ($request) {
@@ -1465,6 +1466,15 @@ class StyleController extends Controller
                                     $q->where('bom_status', 0)->where('costing_status', 0);
                                 } else if($value == 'Pending'){
                                     $q->where('bom_status', '>', 1)->where('costing_status','>', 3);
+                                }
+                                break;
+                            case 'thread_library_status':
+                                if($value == 'Complete'){
+                                    $q->where('thread_library_status', 2);
+                                } else if($value == 'Sent'){
+                                    $q->where('thread_library_status', 1)->whereIn('ie_status', [1,2]);
+                                } else if($value == 'Pending'){
+                                    $q->where('thread_library_status', 1)->whereNotIn('ie_status', [1,2]);
                                 }
                                 break;
                             case 'stl_no':

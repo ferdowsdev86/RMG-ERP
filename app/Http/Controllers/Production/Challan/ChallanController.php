@@ -1182,7 +1182,11 @@ class ChallanController extends Controller
                 ->join('mbmcomm.export_child_po_info as epo', 'a.po_id', 'epo.mr_purchase_order_id')
                 ->join('mbmcomm.export_master as em', 'epo.export_master_id', 'em.id')
                 // ->where('a.sent_commercial', 1)
-                ->where('b.prod_unit', $unit_id)
+                // ->where('b.prod_unit', $unit_id)
+                ->where(function($c)use($unit_id){
+                    $c->where('b.prod_unit', $unit_id)
+                    ->orWhere('b.prod_unit', 16);
+                })
                 ->where('b.mr_buyer_b_id', $buyer_id);
 
             if (request()->has('po_no')) {

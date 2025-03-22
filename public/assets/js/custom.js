@@ -285,12 +285,12 @@ Index Of Script
         jQuery('.iq-accordion .iq-accordion-block .accordion-details').hide(); // Hide all accordion details initially
         jQuery('.accordion-active').children().slideDown('slow'); // Show already active one
 
-        jQuery(document).on("click", '.iq-accordion .iq-accordion-block', function() {
-            var icon = jQuery(this).find('.toggle-icon-accordion'); // Find the icon inside the clicked accordion block
+        jQuery(document).on("click", '.iq-accordion .iq-card-header', function() {
+            var icon = jQuery(this).parent().find('.toggle-icon-accordion'); // Find the icon inside the clicked accordion block
 
             // If the clicked block is already active, just close it and change the icon to plus
-            if (jQuery(this).hasClass('accordion-active')) {
-                jQuery(this).removeClass('accordion-active').children('div.accordion-details').slideUp('slow');
+            if (jQuery(this).parent().hasClass('accordion-active')) {
+                jQuery(this).parent().removeClass('accordion-active').children('div.accordion-details').slideUp('slow');
                 icon.removeClass('fa-minus').addClass('fa-plus'); // Change icon to plus
             } else {
                 // Remove active class from all blocks and close their details
@@ -299,7 +299,7 @@ Index Of Script
                 jQuery('.iq-accordion .toggle-icon-accordion').removeClass('fa-minus').addClass('fa-plus');
 
                 // Add active class to clicked block and open its details
-                jQuery(this).addClass('accordion-active').children('div.accordion-details').slideDown('slow');
+                jQuery(this).parent().addClass('accordion-active').children('div.accordion-details').slideDown('slow');
                 icon.removeClass('fa-plus').addClass('fa-minus'); // Change icon to minus
             }
         });

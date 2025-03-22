@@ -1526,8 +1526,8 @@ class RequisitionController extends Controller
                 ->select('f.id as fab_id', 'f.inv_width', 'f.act_width', 'f.inv_mtr', 'f.roll_no', 'f.sup_roll_no', 'f.gi_id', 'f.art_id', 'inv.clr_id', 'f.aw_clr_name', 'aw_clr_addt_name', 'f.shade', 'shrinkage_group', 'inv.id as inv_id', 'inv.roll_stage', 'inv.qty', 'inv.remaining_qty', 'f.relaxation_status',
                     DB::raw('CASE WHEN f.shade IS NOT NULL THEN f.shade ELSE "(Blank)" END as shade_filter'),
                     DB::raw('CASE WHEN f.shrinkage_group IS NOT NULL THEN f.shrinkage_group ELSE "(Blank)" END as shrinkage_filter'),
-                    DB::raw('CASE WHEN f.act_width IS NOT NULL THEN f.act_width WHEN f.inv_width IS NOT NULL THEN f.inv_width ELSE "(Blank)" END as width_filter'),
-                    DB::raw('CASE WHEN f.act_width IS NOT NULL THEN f.act_width ELSE f.inv_width END as width'),
+                    DB::raw('CASE WHEN f.act_width > 0 THEN f.act_width WHEN f.inv_width IS NOT NULL THEN f.inv_width ELSE "(Blank)" END as width_filter'),
+                    DB::raw('CASE WHEN f.act_width > 0 THEN f.act_width ELSE f.inv_width END as width'),
                     DB::raw("CONCAT_WS('-', f.unit_id, f.order_id, inv.clr_id, f.art_id) as stock_key"),
                 )
                 ->leftJoin('mbm_store_inventory.st_inventory as inv', 'inv.roll', 'f.roll_no')
@@ -1536,10 +1536,10 @@ class RequisitionController extends Controller
                 ->where('inv.clr_id', $ordClrExp[2]);
                 // ->where('inv.item_id', $ordClrExp[3])
             if($ordClrExp[5] == 4){
-                $rollDetailsQuery->addSelect(DB::raw("CONCAT_WS('-', f.shrinkage_group, CASE WHEN f.act_width IS NOT NULL THEN f.act_width ELSE f.inv_width END, IFNULL(f.shade, '')) as shrinkage_width"));
+                $rollDetailsQuery->addSelect(DB::raw("CONCAT_WS('-', f.shrinkage_group, CASE WHEN f.act_width > 0 THEN f.act_width ELSE f.inv_width END, IFNULL(f.shade, '')) as shrinkage_width"));
             }else{
-                // $rollDetailsQuery->addSelect(DB::raw("CONCAT_WS('-', f.shrinkage_group, CASE WHEN f.act_width IS NOT NULL THEN f.act_width ELSE f.inv_width END, IFNULL(f.shade, '')) as shrinkage_width"));
-                $rollDetailsQuery->addSelect(DB::raw("CONCAT_WS('-', f.shrinkage_group, CASE WHEN f.act_width IS NOT NULL THEN f.act_width ELSE f.inv_width END, '') as shrinkage_width"));
+                // $rollDetailsQuery->addSelect(DB::raw("CONCAT_WS('-', f.shrinkage_group, CASE WHEN f.act_width > 0 THEN f.act_width ELSE f.inv_width END, IFNULL(f.shade, '')) as shrinkage_width"));
+                $rollDetailsQuery->addSelect(DB::raw("CONCAT_WS('-', f.shrinkage_group, CASE WHEN f.act_width > 0 THEN f.act_width ELSE f.inv_width END, '') as shrinkage_width"));
             }
             $rollDetails = $rollDetailsQuery->get()->keyBy('roll_no');
             // dd($rollDetails);
@@ -1667,8 +1667,8 @@ class RequisitionController extends Controller
                 $roll->status_filter = $roll->status == ''?'(Blank)':$roll->status;
                 return $roll;
             });
+            // dd($rollDetails);
             $rollDetails = collect($rollDetails)->whereIn('req_shrinkage_width', $getShrinkWid);
-
             if($ordClrExp[5] != 2){
                 $requisitionsGroup = collect($requisitions);
                 $getGateInInfo->avg_consumption = round(collect($requisitionsGroup)->avg('approved_consumption'), 2)??0;

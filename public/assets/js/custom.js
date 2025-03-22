@@ -269,7 +269,7 @@ Index Of Script
         /*---------------------------------------------------------------------
         Page faq
         -----------------------------------------------------------------------*/
-        /*jQuery('.iq-accordion .iq-accordion-block .accordion-details').hide();
+        jQuery('.iq-accordion .iq-accordion-block .accordion-details').hide();
         // jQuery('.faq-style .iq-accordion-block:first').addClass('accordion-active').children().slideDown('slow');
         // jQuery('.mat-style .iq-accordion-block:last').addClass('accordion-active').children().slideDown('slow');
         jQuery('.accordion-active').children().slideDown('slow');
@@ -280,10 +280,11 @@ Index Of Script
                 jQuery(this).toggleClass('accordion-active').children('div.accordion-details ').slideDown('slow');
             }
         });
-        jQuery('.track-style .accordion-active').children('div.accordion-details ').slideDown('slow');*/
+        jQuery('.track-style .accordion-active').children('div.accordion-details ').slideDown('slow');
         
-        jQuery('.iq-accordion .iq-accordion-block .accordion-details').hide(); // Hide all accordion details initially
-        jQuery('.accordion-active').children().slideDown('slow'); // Show already active one
+        // only card-header
+        // jQuery('.iq-accordion .iq-accordion-block .accordion-details').hide(); // Hide all accordion details initially
+        // jQuery('.accordion-active').children().slideDown('slow'); // Show already active one
 
         jQuery(document).on("click", '.iq-accordion .iq-card-header', function() {
             var icon = jQuery(this).parent().find('.toggle-icon-accordion'); // Find the icon inside the clicked accordion block
@@ -304,7 +305,7 @@ Index Of Script
             }
         });
 
-        jQuery('.track-style .accordion-active').children('div.accordion-details').slideDown('slow'); // Open active section on page load
+        // jQuery('.track-style .accordion-active').children('div.accordion-details').slideDown('slow'); // Open active section on page load
 
 
         /*---------------------------------------------------------------------

@@ -18,6 +18,7 @@ use App\Models\ProductionTracking\BundleCutMaster;
 use App\Models\ProductionTracking\CutPlanMarkerStatement;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\ProductionTracking\CutPlanMarkerStatementSize;
+use App\Models\ProductionTracking\CutPlanSize;
 use App\Models\ProductionTracking\Sewing\DailyProductionSize;
 use Error;
 
@@ -47,6 +48,30 @@ class LaysheetController extends Controller
         //     StInventory::findOrFail($roll->id)->update(['laysheet_remaining_qty' => fmod($roll->end_bit, 1) == 0 ? (int) $roll->end_bit : number_format($roll->end_bit, 2)]);
         // }
         // exit;
+//         DB::beginTransaction();
+//         try {
+//             $cut_plan_size = DB::select("SELECT ps.id,ps.size_qty,ps.size_extra_qty,ps.actual_size,ps.remaining_qty,ps.po_id,CONCAT_WS('_',ps.po_id,ps.actual_size) as gkey FROM mbm_production.laysheet l 
+//             INNER JOIN mbm_production.cut_plan_po_size ps ON l.cpm_id = ps.cpm_id 
+//             WHERE ps.size_qty > 0 AND l.laysheet_date = '2025-03-19'");
+    
+//                     $bundle_cut_size = collect(DB::select("SELECT bs.size_no,bs.po_id,SUM(bs.bundle_qty) as qty,CONCAT_WS('_',bs.po_id,bs.size_no) as gkey  FROM mbm_production.laysheet l 
+//             INNER JOIN mbm_production.bundle_cut_master b ON l.cpms_id = b.st_marker_id
+//             INNER JOIN mbm_production.bundle_cut_size bs ON bs.bcm_id = b.id
+//             WHERE l.laysheet_date = '2025-03-19' GROUP BY bs.size_no,bs.po_id "))->keyBy('gkey');
+//             foreach ($cut_plan_size as $key => $value) {
+
+//                 $remaining_qty = isset($bundle_cut_size[$value->gkey]) 
+//                 ? max(0, $value->size_extra_qty - $bundle_cut_size[$value->gkey]->qty) 
+//                 : null;
+//                 CutPlanPoSize::findOrFail($value->id)->update(['remaining_qty' => $remaining_qty]);
+//             }
+//             DB::commit();
+//         } catch (\Throwable $th) {
+//             DB::rollBack();
+//             dd($th->getMessage());
+//         }
+       
+// dd('ok');
         $data['can_approve']= auth()->user()->can('Laysheet Approve');
         $data['buyers'] = DB::table('mr_buyer')->select('b_id','b_shortname')->get()->keyBy('b_id');
         $data['cutting_tables'] = DB::table('mbm_production.cut_plan_tables')->select('id','unit_id','type','width')->get()->keyBy('id');
@@ -609,6 +634,7 @@ class LaysheetController extends Controller
                     return $s;
                 })->keyBy('size_index')->toArray();
             }
+            // dd($marker_sizes);
             //PO size wise qty distribution
             foreach ($marker_sizes as &$ms) {
                 foreach ($po_sizes as &$p) {
@@ -706,6 +732,7 @@ class LaysheetController extends Controller
 
 
                 $total_production_qty = 0;
+                // dd($po_sizes);
                 foreach ($po_sizes as $key => $po) {
                     //Daily Production Data Insert/Update
                     $order_id   = $purchaseOrders[$po['po_id']]->order_id;
@@ -790,7 +817,13 @@ class LaysheetController extends Controller
                             }
                             if($productionSize)
                             {
-                                $cpPoSizeQtyUpdate = CutPlanPoSize::find($size['id'])->update(['remaining_qty' => $size['remaining_qty']]);
+                                $cpPoSizeQtyUpdate = CutPlanPoSize::findOrFail($size['id']);
+                                $cpPoSizeQtyUpdate->remaining_qty = $size['remaining_qty'];
+                                $result = $cpPoSizeQtyUpdate->save();
+                                if(!$result){
+                                    DB::rollBack();
+                                    $data['message'] = 'Cut plan po size data update failed';
+                                }
                             }
                         }
                     }

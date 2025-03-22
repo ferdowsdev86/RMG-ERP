@@ -593,7 +593,7 @@ class CutPlanController extends Controller
         $styles = DB::table('mr_style as s')
             ->leftJoin('mr_season as ms','s.mr_season_se_id','ms.se_id')
             ->where('s.stl_no','LIKE',"%{$request->search_text}%")
-            ->selectRaw("s.stl_id, CONCAT_WS(' ',s.stl_no,ms.se_name) as stl_no")
+            ->selectRaw("s.stl_id, CONCAT_WS(' ',s.stl_no,ms.se_name) as stl_no,s.mr_buyer_b_id as buyer_id")
             ->orderBy('s.stl_id', 'asc')
             ->get();
         return response()->json($styles);

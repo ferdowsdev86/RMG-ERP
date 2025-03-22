@@ -912,7 +912,7 @@ class QuotationController extends Controller
                 $project = Project::find($request->project_id);
                 $project_manager_id = $project ? $project->assign_to : '';
             }
-            
+
             foreach ($request->quotation_id as $key=>$quotation_id){
                 $modal=Quotations::where([
                     'id' => $quotation_id,
@@ -923,9 +923,12 @@ class QuotationController extends Controller
 
                 if(isset($modal)){
                     // $modal->is_approved = (auth()->user()->hasRole('Purchase-Employee') ? 'pre-processing' : 'processing' );
-                    $payment_terms = [];
-                    $cq = SupplierPaymentTerm::with(['relPaymentTerm'])->find($request->supplier_payment_terms_id[$quotation_id]);
-                    return $cq;
+
+                    //Niamat :: start 
+                    // $payment_terms = [];
+                    // $cq = SupplierPaymentTerm::with(['relPaymentTerm'])->find($request->supplier_payment_terms_id[$quotation_id]);
+                    // return $cq;
+                    
                     $modal->is_approved = 'processing';
                     $modal->note = $request->note[$quotation_id];
                     $modal->delivery_date = $request->delivery_date[$quotation_id];

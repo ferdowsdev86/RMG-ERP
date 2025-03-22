@@ -923,6 +923,12 @@ class QuotationController extends Controller
 
                 if(isset($modal)){
                     // $modal->is_approved = (auth()->user()->hasRole('Purchase-Employee') ? 'pre-processing' : 'processing' );
+
+                    //Niamat :: start 
+                    // $payment_terms = [];
+                    // $cq = SupplierPaymentTerm::with(['relPaymentTerm'])->find($request->supplier_payment_terms_id[$quotation_id]);
+                    // return $cq;
+                    
                     $modal->is_approved = 'processing';
                     $modal->note = $request->note[$quotation_id];
                     $modal->delivery_date = $request->delivery_date[$quotation_id];
@@ -2598,9 +2604,17 @@ class QuotationController extends Controller
         $quotation = Quotations::with([
             'relQuotationItems.relProduct',
             'relQuotationItems.relMaterial',
-            'relRequestProposal.requestProposalRequisition.relRequisition'
+            'relRequestProposal.requestProposalRequisition.relRequisition',
+            'relSuppliers'
         ])->where(['status'=>'active', 'is_approved'=>'approved',
          'is_po_generate'=>'no'])->findOrFail($id);
+         
+        // $paymentTermsId = $quotation->supplier_payment_terms_id;
+        // $collection = collect($quotation->paymentTerms);
+        // $paymentTerms = $collection->filter(function ($item) use ($paymentTermsId) {
+        //     return $item['id'] == $paymentTermsId || $item['parent_id'] == $paymentTermsId; // Apply 'or' condition
+        // });
+        // return $paymentTerms;
 
         $uncommon = Category::whereHas('subCategory.products', function($query) use($quotation){
             return $query->whereIn('id', $quotation->relQuotationItems->pluck('product_id')->toArray());

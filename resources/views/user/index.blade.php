@@ -316,7 +316,7 @@
                               
                               @if(auth()->user()->module_permission('Finance'))
                                 <div class="col-md-3 pr-0">
-                                  <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Document Management System" href="{{ url('/accounting') }}">
+                                  <a href="{{ url('/accounting') }}">
                                     <div class="bg-white feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                                         <div class="feature-i iq-bg-success custom-menu-item-mobile">
                                           <i class="las la-money-check-alt"></i>

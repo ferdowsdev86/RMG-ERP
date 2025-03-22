@@ -88,7 +88,7 @@ $segment4 = request()->segment(4);
                     <a href="{{ url('ind_eng/man_power_requirements') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Man Power Requirements</a>
                 </li>
                 @endif
-                @if (auth()->user()->canany(['Thread Tex Consumption']))
+                @if (auth()->user()->canany(['Thread Tex Consumption IE']))
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'thread-tex-consumption') active @endif">
                     <a href="{{ url('ind_eng/thread-tex-consumption') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Thread Tex Consumption</a>
                 </li>

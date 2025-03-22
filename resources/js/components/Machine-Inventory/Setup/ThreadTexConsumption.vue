@@ -123,7 +123,7 @@
                                                                             class="ace-icon fa fa-pencil bigger-120 text-primary"></i>
                                                                         <span class="text-black">Edit</span>
                                                                     </a>
-                                                                    <a type="button"
+                                                                    <!-- <a type="button"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="viewItem(row)"><i
                                                                             class="ace-icon fa fa-eye bigger-120 text-warning"></i>
@@ -134,7 +134,7 @@
                                                                         @click="copyItem(row)"><i
                                                                             class="ace-icon fa fa-clone bigger-120 text-success"></i>
                                                                         <span class="text-black">Copy</span>
-                                                                    </a>
+                                                                    </a> -->
 
                                                                 </div>
                                                             </div>
@@ -296,13 +296,16 @@
                                                             <div class="card border mb-3" :style="l===0?'z-index:999;':`z-index:${999-l}`" v-for="(clr,l) in item.colors" :key="`${k}_${l}`">
                                                                 <div class="card-header bg-white d-flex">
                                                                     <div class="row">
-                                                                        <div class="col-md-8 d-flex">
+                                                                        <div class="col-md-1">
                                                                             <button v-if="l !== 0" type="button" class="add-more-shade btn btn-sm btn-outline-danger mr-3" data-toggle="tooltip" data-placement="top" title="" data-original-title="Remove" @click="item.colors.splice(l,1);">
                                                                                 <i class="fa fa-minus-circle"></i>
                                                                             </button>
+                                                                        </div>
+                                                                        <div class="col-md-7 d-flex">
+
                                                                             <label><b>Color:</b> </label>
                                                                             <v-select v-model="clr.clr_id"
-                                                                                :options="colorList" label="clr_name" :reduce="c=>c.clr_id" :id="`clr_id_${k}_${l}`" style="width: 400px;margin-left: 10px;"
+                                                                                :options="colorList" label="clr_name" :reduce="c=>c.clr_id" :id="`clr_id_${k}_${l}`" style="width: auto;margin-left: 5px;"
                                                                                 placeholder="Select Color">
                                                                             </v-select>
                                                                         </div>
@@ -784,6 +787,10 @@ export default {
                     .then(res => {
                         this.loading = false;
                         this.fields.stl_data = res.data;
+                        if(Object.keys(this.fields.stl_data).length === 0)
+                        {
+                            this.fields.stl_data.push( {sup_id:null,colors:[ {clr_id:null,expand:true,shades:[{shade_id:null,texes:[{tex_id:null,net_consumption:null,stitch_position:null,brand_id:null}]}]}]});
+                        }
                     })
                     .catch(err => console.log(err));
 

@@ -55,7 +55,12 @@
                                                          :thread_brands="thread_brands"
                                                          :inputs="inputs" :pi_categories="pi_categories" :units="units"
                                                          :ship_modes="ship_modes" @submitForm="submitFormData"/>
-                                        <ThreadComponentManual v-else :singleBoms="singleBom" :shades="shades" :texes="texes"
+                                        <ThreadComponentManual v-else-if="parseInt(booking_master.library_type) == 2" :singleBoms="singleBom" :shades="shades" :texes="texes"
+                                                         :booking_master="booking_master"
+                                                         :thread_brands="thread_brands"
+                                                         :inputs="inputs" :pi_categories="pi_categories" :units="units"
+                                                         :ship_modes="ship_modes" @submitForm="submitFormData"/>
+                                        <ThreadComponentIELibrary v-else :singleBoms="singleBom" :shades="shades" :texes="texes"
                                                          :booking_master="booking_master"
                                                          :thread_brands="thread_brands"
                                                          :inputs="inputs" :pi_categories="pi_categories" :units="units"
@@ -86,13 +91,14 @@
 import moment from 'moment'
 import ThreadComponent from './ThreadComponent.vue';
 import ThreadComponentManual from './ThreadComponentManual.vue';
+import ThreadComponentIELibrary from './ThreadComponentIELibrary.vue';
 import BookingDetails from './BookingDetails.vue';
 import ZipperComponent from './ZipperComponent.vue';
 
 export default {
     name: "PI-Create",
     components: {
-        ThreadComponent,ThreadComponentManual, BookingDetails,ZipperComponent
+        ThreadComponent,ThreadComponentManual, BookingDetails,ZipperComponent,ThreadComponentIELibrary
     },
     props:['attributes'],
     data() {

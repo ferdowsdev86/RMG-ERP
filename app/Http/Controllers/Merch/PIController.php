@@ -322,8 +322,12 @@ class PIController extends Controller
                                     return $shade;
                                 })->values();
                                 $sd->rowSpan = collect($sd->shades)->count();
-                            }else{
+                            }elseif($pi_master->library_type == 2){
                                 $sd->texes = $q;
+                            }else{
+                                // $sd->shades = collect($q)->groupBy('shade_id')->map(function ($s) {
+
+                                // });
                             }
                             $sd->checked = true;
                             return $sd;

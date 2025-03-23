@@ -23,17 +23,18 @@ class ThreadTexConsumptionController extends Controller
 
     public function dataTable(Request $request)
     {
-        $query = DB::table('thread_style_wise_suppliers as tsws')
-        ->join('mr_style as s','tsws.stl_id','s.stl_id')
-        ->join('mr_supplier as su','tsws.supplier_id','su.sup_id')
-        ->join('thread_supplier_wise_colors as tswc','tsws.id','tswc.tsws_id')
-        ->join('mr_material_color as c','tswc.clr_id','c.clr_id')
-        ->join('users as u','tsws.created_by','u.id')
+        $query = DB::table('mr_style as s')
+        ->leftJoin('thread_style_wise_suppliers as tsws','tsws.stl_id','s.stl_id')
+        ->leftJoin('mr_supplier as su','tsws.supplier_id','su.sup_id')
+        ->leftJoin('thread_supplier_wise_colors as tswc','tsws.id','tswc.tsws_id')
+        ->leftJoin('mr_material_color as c','tswc.clr_id','c.clr_id')
+        ->leftJoin('users as u','tsws.created_by','u.id')
         ->leftJoin('mr_season as ms','s.mr_season_se_id','ms.se_id')
         ->selectRaw("s.stl_id,CONCAT_WS(' ',s.stl_no,ms.se_name) as stl_no,s.mr_buyer_b_id as buyer_id,
-        GROUP_CONCAT(DISTINCT su.sup_name SEPARATOR ', ') as sup_name, 
+        GROUP_CONCAT(DISTINCT su.sup_name SEPARATOR ', ') as sup_name,
         GROUP_CONCAT(DISTINCT CONCAT_WS(' | ',c.clr_name,c.clr_addt_name) SEPARATOR ', ') as clr_name,u.name as creator")
-        
+        ->whereIn('s.ie_status',[1,2])
+        ->whereIn('s.ie_unit_id',auth()->user()->unit_permissions())
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('s.stl_no', 'like', "%{$request->search}%")
@@ -55,8 +56,8 @@ class ThreadTexConsumptionController extends Controller
         ->when(isset($request->clr_name) && !empty($request->clr_name), function ($q) use ($request) {
             $q->havingRaw("GROUP_CONCAT(DISTINCT CONCAT_WS(' | ',c.clr_name,c.clr_addt_name) SEPARATOR ', ') LIKE ?",["%{$request->clr_name}%"]);
         })
-        ->groupBy('tsws.stl_id')
-        ->orderByDesc('tsws.id');
+        ->groupBy('tsws.stl_id','s.stl_id')
+        ->orderByDesc('s.stl_id');
 
         if ($request->per_page == 'All' && $query->count() > 0) {
             $per_page = $query->count();
@@ -91,7 +92,7 @@ class ThreadTexConsumptionController extends Controller
 
         $colors = collect($po_color)->merge($style_colors)->unique('clr_id')->filter()->all();
         return response()->json($colors);
-        
+
     }
 
     public function store(Request $request)
@@ -129,7 +130,7 @@ class ThreadTexConsumptionController extends Controller
                 }else{
                     $data['message'] = 'This style and supplier data already exist';
                 }
-                
+
             }
             if($counter == count($request->stl_data))
             {
@@ -140,7 +141,7 @@ class ThreadTexConsumptionController extends Controller
                 DB::rollBack();
                 $data['message'] = 'Somerthing wrong!';
             }
-            
+
         } catch (\Throwable $th) {
             DB::rollBack();
             $data['message'] = $th->getMessage();
@@ -183,15 +184,13 @@ class ThreadTexConsumptionController extends Controller
         try {
             $counter = 0;
             $new_tsws_id = [];
-            
+
             foreach ($request->stl_data as $supplier) {
-                if(isset($supplier->id) && !empty($supplier->id))
+                if(isset($supplier['id']) && !empty($supplier['id']))
                 {
-                    if(!ThreadStyleWiseSupplier::where([['stl_id',$request->stl_id],['supplier_id', $supplier['sup_id']],['id','<>',$supplier->id]])->exists())
+                    if(!ThreadStyleWiseSupplier::where([['stl_id',$request->stl_id],['supplier_id', $supplier['sup_id']],['id','<>',$supplier['id']]])->exists())
                     {
-                        $tsws = ThreadStyleWiseSupplier::findOrFail($supplier->id);
-                        
-                       
+                        $tsws = ThreadStyleWiseSupplier::findOrFail($supplier['id']);
                         if($tsws)
                         {
                             $tsws->update([ 'updated_by' => auth()->user()->id]);
@@ -225,6 +224,7 @@ class ThreadTexConsumptionController extends Controller
                             }
                         }
                     }else{
+                        DB::rollBack();
                         $data['message'] = 'This style and supplier data already exist';
                     }
                 }else{
@@ -254,10 +254,12 @@ class ThreadTexConsumptionController extends Controller
                             }
                         }
                     }else{
+
+                        DB::rollBack();
                         $data['message'] = 'This style and supplier data already exist';
                     }
                 }
-                
+
             }
             if(count($new_tsws_id) > 0)
             {
@@ -268,6 +270,7 @@ class ThreadTexConsumptionController extends Controller
                     ThreadStyleWiseSupplier::whereIn('id',collect($tsws_data)->pluck('id')->all())->delete();
                 }
             }
+            // dd($counter,count($request->stl_data));
             if($counter == count($request->stl_data))
             {
                 DB::commit();
@@ -277,7 +280,7 @@ class ThreadTexConsumptionController extends Controller
                 DB::rollBack();
                 $data['message'] = 'Somerthing wrong!';
             }
-            
+
         } catch (\Throwable $th) {
             DB::rollBack();
             $data['message'] = $th->getMessage();

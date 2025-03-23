@@ -434,7 +434,7 @@ class BookingPiService
                                             }
                                         }
                                     }
-                                }else{
+                                }elseif($library_type == 2){
                                     foreach ($po->texes as $key => $value) {
                                         if (!empty($value->pi_unit_consumption) && !empty($value->pi_price) && !empty($value->pi_qty)) {
 
@@ -461,6 +461,44 @@ class BookingPiService
                                                 ]);
                                         }
 
+                                    }
+                                }else{
+                                    foreach ($po->shades as $key => $shade) {
+                                        if (!empty($shade->shade_id)) {
+                                            $texes = collect($shade->texes)->where('pi_qty','>',0);
+                                            foreach ($texes as $key => $value) {
+
+                                                if (!empty($value->pi_unit_consumption) && !empty($value->pi_price) && !empty($value->pi_qty)) {
+                                                    DB::table('cm_pi_size_details')
+                                                        ->insert([
+                                                            'cm_pi_master_id' => $pi_master_id,
+                                                            'cm_pi_details_id' => $pi_details_id,
+                                                            'garment_qty' => $po->qty,
+                                                            'po_id' => $po->po_id,
+                                                            'clr_id' => $po->clr_id,
+                                                            'shade_id' => $shade->shade_id,
+                                                            'brand' => $value->brand,
+                                                            'tex_id' => $value->tex_id,
+                                                            'bk_unit_consumption' => $value->bk_unit_consumption,
+                                                            'pi_unit_consumption' => $value->pi_unit_consumption,
+                                                            'bk_unit_price' => $value->bk_price,
+                                                            'pi_price' => $value->pi_price,
+                                                            'bk_qty' => $value->bk_qty,
+                                                            'pi_qty' => $value->pi_qty,
+                                                            'bk_value' => $value->bk_value,
+                                                            'pi_value' => $value->pi_value,
+                                                            'remarks' => $value->remarks,
+                                                            'created_at' => date('Y-m-d H:i:s'),
+                                                            'extra_qty' => $value->extra_qty,
+                                                            'percentage' => $value->percentage,
+                                                            'stitch_position' => $value->stitch_position,
+                                                            'stock_booking_qty' => $value->stock_booking_qty,
+                                                            'booking_req_qty' => $value->booking_req_qty,
+                                                        ]);
+                                                }
+
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -1709,6 +1747,7 @@ class BookingPiService
                                 $cs->req_value = number_format((float)$cs->req_qty * $bd->total_price, 2, '.', '');
                                 if (in_array($bd->item_name, ['Thread', 'D-CORE'])) {
                                     $supplier_id = $booking_supplier_id;
+                                    // dd($booking_details);
                                     $bdetails = collect($booking_details)->where('booking_id',$bd->booking_id)->where('crl_id',$cs->clr_id);
 
                                     if($booking_master->library_type == 1)
@@ -1789,7 +1828,7 @@ class BookingPiService
 
                                         $cs->texCount = $getTexCount[$supplier_id];
                                         $cs->totalTexCount = count($getTexCount[$supplier_id]);
-                                    }else{
+                                    }elseif($booking_master->library_type == 2){
                                         if($bdetails->count() > 0)
                                         {
                                             $cs->texes = collect($bdetails)->map(function($t){
@@ -1832,6 +1871,65 @@ class BookingPiService
                                             $cs->totalTexCount = 1;
                                             $cs->checked = false;
                                         }
+                                    }else{
+                                        $shade_tex = isset($getTexCount[$supplier_id]) ? collect($getTexCount[$supplier_id])->keyBy('id') : [];
+                                        $shades = $bdetails->groupBy('shade_id')->map(function($s,$shade_id) use ($shade_tex){
+                                            $shade = (Object)[];
+                                            $shade->shade_id = $shade_id;
+                                            $shade->texes = $s->map(function($t)  use ($shade_tex){
+                                                $tex = (Object)[];
+                                                $tex->brand  = $t->brand;
+                                                $tex->tex_id  = (int) $t->tex_id;
+                                                $tex->length  = $shade_tex[$t->tex_id]->length ?? null;
+                                                $tex->remarks  = $t->remarks;
+                                                $tex->bk_unit_consumption  = $t->unit_consumption;
+                                                $tex->pi_unit_consumption  = $t->unit_consumption;
+                                                $tex->stitch_position  = $t->stitch_position;
+                                                $tex->percentage  = $t->percentage;
+                                                $tex->pi_qty  = $t->qty;
+                                                $tex->bk_qty  = $t->qty;
+                                                $tex->booking_req_qty  = $t->req_qty;
+                                                $tex->extra_qty  = $t->extra_qty;
+                                                $tex->bk_price  = $t->price;
+                                                $tex->pi_price  = $t->price;
+                                                $tex->bk_value = $t->value;
+                                                $tex->pi_value = $t->value;
+                                                $tex->stock_booking_qty = $t->stock_booking_qty;
+                                                return $tex;
+                                            });
+                                            return $shade;
+                                        })->values();
+                                        if(count($shades) > 0)
+                                        {
+                                            $cs->shades =  $shades;
+                                        }else{
+                                            $shades = (Object)[];
+                                            $shades->shade_id = null;
+                                            $shades->texes[] = (Object)[
+                                                'brand'  => null,
+                                                'tex_id'  => null,
+                                                'length'  => null,
+                                                'remarks'  => null,
+                                                'bk_unit_consumption'  => null,
+                                                'pi_unit_consumption'  => null,
+                                                'stitch_position'  => null,
+                                                'percentage'  => null,
+                                                'bk_qty'  => null,
+                                                'pi_qty'  => null,
+                                                'extra_qty'  => null,
+                                                'booking_req_qty'  => null,
+                                                'pi_price'  => null,
+                                                'bk_price'  => null,
+                                                'bk_value' => null,
+                                                'pi_value' => null,
+                                                'stock_data' => [],
+                                                'stock_qty' => 0,
+                                                'stock_booking_qty' => 0,
+                                            ];
+                                            $cs->shades[] =  $shades;
+                                        }
+                                        $cs->checked = true;
+                                        
                                     }
                                 }
                                 $colorPo = collect($cns)->pluck('po_id');
@@ -1989,7 +2087,7 @@ class BookingPiService
                                         $cs->variation_unit_price = 0;
                                         $cs->total_booking_price = 0;
                                         $cs->booking_value = 0;
-                                    }else{
+                                    }elseif($booking_master->library_type == 2){
                                         if($q->count() > 0)
                                         {
                                             $cs->texes = collect($q)->map(function($t){
@@ -2033,6 +2131,36 @@ class BookingPiService
                                             $cs->totalTexCount = 1;
                                             $cs->checked = false;
                                         }
+                                    }else{
+                                        $shade_tex = isset($getTexCount[$booking_supplier_id]) ? collect($getTexCount[$booking_supplier_id])->keyBy('id') : [];
+                                        $shades = collect($q)->groupBy('shade_id')->map(function($s,$shade_id) use ($shade_tex){
+                                            $shade = (Object)[];
+                                            $shade->shade_id = $shade_id;
+                                            $shade->texes = $s->map(function($t)  use ($shade_tex){
+                                                $tex = (Object)[];
+                                                $tex->brand  = $t->brand;
+                                                $tex->tex_id  = (int) $t->tex_id;
+                                                $tex->length  = $shade_tex[$t->tex_id]->length ?? null;
+                                                $tex->remarks  = $t->remarks;
+                                                $tex->bk_unit_consumption  = $t->unit_consumption;
+                                                $tex->pi_unit_consumption  = $t->unit_consumption;
+                                                $tex->stitch_position  = $t->stitch_position;
+                                                $tex->percentage  = $t->percentage;
+                                                $tex->pi_qty  = $t->qty;
+                                                $tex->bk_qty  = $t->qty;
+                                                $tex->booking_req_qty  = $t->req_qty;
+                                                $tex->extra_qty  = $t->extra_qty;
+                                                $tex->bk_price  = $t->price;
+                                                $tex->pi_price  = $t->price;
+                                                $tex->bk_value = $t->value;
+                                                $tex->pi_value = $t->value;
+                                                $tex->stock_booking_qty = $t->stock_booking_qty;
+                                                return $tex;
+                                            });
+                                            return $shade;
+                                        })->values();
+                                        $cs->shades =  $shades;
+                                        $cs->checked = true;
                                     }
 
                                     return $cs;

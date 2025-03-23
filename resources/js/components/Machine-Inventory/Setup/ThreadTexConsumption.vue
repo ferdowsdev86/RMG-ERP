@@ -304,7 +304,13 @@
                                                                         <label :for="`sup_id_${k}`">Supplier</label>
                                                                     </div>
                                                                 </div>
-                                                                <div class="col-md-8 py-3 text-right">
+                                                                <div class="col-md-2 offset-md-4">
+                                                                    <div class="form-group has-float-label has-required">
+                                                                        <v-select v-model="brand_id" :options="attributes.brands" @input="setGlobalBrand()" label="name" :reduce="b=>b.id" :id="`brand_id`" placeholder="Select Brand"></v-select>
+                                                                        <label :for="`brand_id_${k}`">Brand</label>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-2 py-3 text-right">
                                                                     <button type="button" class="add-more-shade btn btn-sm btn-outline-success" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add More Shade" @click="addMoreColor(item)">
                                                                         <i class="fa fa-plus-circle text-success"></i> Add Color
                                                                     </button>
@@ -358,7 +364,7 @@
 
                                                                                     <td class="text-center">{{ n+1 }}</td>
                                                                                     <td style="position: relative;">
-                                                                                        <button type="button" class="add-more-icon btn btn-sm btn-outline-success" v-if="n === 0" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add More Tex" @click="shade.texes.push({tex_id:null,net_consumption:null,stitch_position:null,brand_id:null});">
+                                                                                        <button type="button" class="add-more-icon btn btn-sm btn-outline-success" v-if="n === 0" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add More Tex" @click="shade.texes.push({tex_id:null,net_consumption:null,stitch_position:null,brand_id:brand_id});">
                                                                                             <i class="fa fa-plus-circle"></i>
                                                                                         </button>
                                                                                         <button type="button" class="add-more-icon btn btn-sm btn-outline-danger" v-if="n !== 0" data-toggle="tooltip" data-placement="top" title="" data-original-title="Remove" @click="shade.texes.splice(n,1);">
@@ -543,7 +549,8 @@ export default {
             colorList:[],
             keepAliveInterval:null,
             delayTimeout:null,
-            buyer_id:null
+            buyer_id:null,
+            brand_id:null,
         };
     },
     created(){
@@ -736,6 +743,18 @@ export default {
                 }, 1000);
             }
         },
+        setGlobalBrand()
+        {
+            this.fields.stl_data.forEach(s => {
+                s.colors.forEach(c => {
+                    c.shades.forEach(s => {
+                        s.texes.forEach(t => {
+                            t.brand_id = this.brand_id;
+                        });
+                    });
+                });
+            });
+        },
         resetForm()
         {
             this.fields = {
@@ -746,6 +765,7 @@ export default {
             };
             this.active_index = 0;
             this.buyer_id = null;
+            this.brand_id = null;
             this.dialog = true;
         },
         addItem(){
@@ -767,18 +787,18 @@ export default {
         },
         addMore()
         {
-            this.fields.stl_data.push({sup_id:null,colors:[ {clr_id:null,expand:true,shades:[{shade_id:null,texes:[{tex_id:null,net_consumption:null,stitch_position:null,brand_id:null}]}]}]});
+            this.fields.stl_data.push({sup_id:null,colors:[ {clr_id:null,expand:true,shades:[{shade_id:null,texes:[{tex_id:null,net_consumption:null,stitch_position:null,brand_id:this.brand_id}]}]}]});
         },
         addMoreColor(item)
         {
             item.colors.forEach(clr => {
                 clr.expand = false;
             });
-            item.colors.push({clr_id:null,expand:true,shades:[{shade_id:null,texes:[{tex_id:null,net_consumption:null,stitch_position:null,brand_id:null}]}]});
+            item.colors.push({clr_id:null,expand:true,shades:[{shade_id:null,texes:[{tex_id:null,net_consumption:null,stitch_position:null,brand_id:this.brand_id}]}]});
         },
         addMoreShade(clr)
         {
-            clr.shades.push({shade_id:null,texes:[{tex_id:null,net_consumption:null,stitch_position:null,brand_id:null}]});
+            clr.shades.push({shade_id:null,texes:[{tex_id:null,net_consumption:null,stitch_position:null,brand_id:this.brand_id}]});
         },
 
         save()
@@ -827,6 +847,7 @@ export default {
             this.resetForm();
             this.fields.stl_id = row.stl_id;
             this.buyer_id = row.buyer_id;
+            this.brand_id = null;
             this.styleList = [{stl_id:row.stl_id,stl_no:row.stl_no,buyer_id:row.buyer_id}];
             this.modalType = 'Edit';
             this.modalTitle = `Thread Tex Consumption Edit`;

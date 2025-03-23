@@ -5,6 +5,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\Merch\Style;
 use App\Models\Merch\ThreadStyleWiseSupplier;
 use App\Models\Merch\ThreadSupplierWiseColor;
 
@@ -29,11 +30,13 @@ class ThreadTexConsumptionController extends Controller
         ->leftJoin('thread_supplier_wise_colors as tswc','tsws.id','tswc.tsws_id')
         ->leftJoin('mr_material_color as c','tswc.clr_id','c.clr_id')
         ->leftJoin('users as u','tsws.created_by','u.id')
+        ->leftJoin('users as m','s.created_by','m.id')
         ->leftJoin('mr_season as ms','s.mr_season_se_id','ms.se_id')
         ->selectRaw("s.stl_id,CONCAT_WS(' ',s.stl_no,ms.se_name) as stl_no,s.mr_buyer_b_id as buyer_id,
         GROUP_CONCAT(DISTINCT su.sup_name SEPARATOR ', ') as sup_name,
-        GROUP_CONCAT(DISTINCT CONCAT_WS(' | ',c.clr_name,c.clr_addt_name) SEPARATOR ', ') as clr_name,u.name as creator")
-        ->whereIn('s.ie_status',[1,2])
+        GROUP_CONCAT(DISTINCT CONCAT_WS(' | ',c.clr_name,c.clr_addt_name) SEPARATOR ', ') as clr_name,
+        u.name as creator,m.name as merchant,s.thread_library_status")
+        ->whereIn('s.thread_library_status',[1,2,3])
         ->whereIn('s.ie_unit_id',auth()->user()->unit_permissions())
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
@@ -56,7 +59,7 @@ class ThreadTexConsumptionController extends Controller
         ->when(isset($request->clr_name) && !empty($request->clr_name), function ($q) use ($request) {
             $q->havingRaw("GROUP_CONCAT(DISTINCT CONCAT_WS(' | ',c.clr_name,c.clr_addt_name) SEPARATOR ', ') LIKE ?",["%{$request->clr_name}%"]);
         })
-        ->groupBy('tsws.stl_id','s.stl_id')
+        ->groupBy('s.stl_id')
         ->orderByDesc('s.stl_id');
 
         if ($request->per_page == 'All' && $query->count() > 0) {
@@ -126,6 +129,7 @@ class ThreadTexConsumptionController extends Controller
                         {
                             ThreadSupplierWiseColor::insert($color_data);
                         }
+
                     }
                 }else{
                     $data['message'] = 'This style and supplier data already exist';
@@ -273,6 +277,7 @@ class ThreadTexConsumptionController extends Controller
             // dd($counter,count($request->stl_data));
             if($counter == count($request->stl_data))
             {
+
                 DB::commit();
                 $data['status'] = 'success';
                 $data['message'] = 'Data has been saved successfully';
@@ -284,6 +289,20 @@ class ThreadTexConsumptionController extends Controller
         } catch (\Throwable $th) {
             DB::rollBack();
             $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function updateStatus($stl_id)
+    {
+        $data['status'] = 'error';
+        $result = Style::findOrFail($stl_id)->update(['thread_library_status' => 2]);
+        if($result)
+        {
+            $data['status'] = 'success';
+            $data['message'] = 'Sent to merchandiser successfully';
+        }else{
+            $data['message'] = 'Failed to send';
         }
         return response()->json($data);
     }

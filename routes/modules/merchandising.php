@@ -61,6 +61,7 @@ Route::group(['prefix' => 'merch/style', 'namespace' => 'Merch\Style'], function
     Route::get('style_list_new', 'StyleController@showList')->middleware(['permission:Manage Style|Style List']);
     Route::get('style_list_attributes', 'StyleController@attributes')->middleware(['permission:Manage Style|Style List']);
     Route::get('style_list', 'StyleController@showListNew')->middleware(['permission:Manage Style|Style List']);
+    Route::get('send-ie-to-thread-library-update/{stl_id}', 'StyleController@updateThreadLibraryStatus');
     // Route::get('style_list', function () {
     //     return view('merch.index');
     // })->middleware(['permission:Manage Style|Style List']);

@@ -97,6 +97,11 @@
                                                             <template v-if="column.key == 'buyer_id'">
                                                                 {{ attributes.buyers[row.buyer_id]?.b_name }}
                                                             </template>
+                                                            <template v-if="column.key == 'thread_library_status'">
+                                                                <span class="badge badge-warning" v-if="parseInt(row.thread_library_status) === 1">Pending</span>
+                                                                <span class="badge badge-success" v-if="parseInt(row.thread_library_status) === 2">Complete</span>
+                                                                <span class="badge badge-danger" v-if="parseInt(row.thread_library_status) === 3">Resent By Merchandiser</span>
+                                                            </template>
                                                             <template v-else>
                                                                 {{ row[column.key] }}
                                                             </template>
@@ -117,12 +122,24 @@
                                                                         class="las la-cog icon-action action-icon-group"></i>
                                                                 </a>
                                                                 <div class="dropdown-menu dropdown-button-menu">
-                                                                    <a type="button"
+                                                                    <a type="button" v-if="[1,3].includes(parseInt(row.thread_library_status))"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="editItem(row,options.responseData.indexOf(row))"><i
                                                                             class="ace-icon fa fa-pencil bigger-120 text-primary"></i>
                                                                         <span class="text-black">Edit</span>
                                                                     </a>
+                                                                    <a type="button" v-if="[1,3].includes(parseInt(row.thread_library_status)) && row.clr_name"
+                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="sendItem(row,options.responseData.indexOf(row))"><i
+                                                                            class="ace-icon fa fa-send bigger-120 text-success"></i>
+                                                                        <span class="text-black">Send to Merchandiser</span>
+                                                                    </a>
+                                                                    <!-- <a type="button"
+                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="viewItem(row)"><i
+                                                                            class="ace-icon fa fa-eye bigger-120 text-warning"></i>
+                                                                        <span class="text-black">View</span>
+                                                                    </a> -->
                                                                     <!-- <a type="button"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="viewItem(row)"><i
@@ -305,7 +322,7 @@
 
                                                                             <label><b>Color:</b> </label>
                                                                             <v-select v-model="clr.clr_id"
-                                                                                :options="colorList" label="clr_name" :reduce="c=>c.clr_id" :id="`clr_id_${k}_${l}`" style="width: auto;margin-left: 5px;"
+                                                                                :options="colorList" label="clr_name" :reduce="c=>c.clr_id" :id="`clr_id_${k}_${l}`" style="width: auto;min-width: 400px; margin-left: 5px;"
                                                                                 placeholder="Select Color">
                                                                             </v-select>
                                                                         </div>
@@ -464,15 +481,31 @@ export default {
                         orderable: true,
                         textAlign:'center'
                     },
-
                     {
-                        title: "Generated By",
+                        title: "Sent By",
+                        type: "text",
+                        key: "merchant",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Status",
+                        type: "text",
+                        key: "thread_library_status",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Updated By",
                         type: "text",
                         key: "creator",
                         isVisible: true,
                         orderable: false,
                         textAlign:'center'
                     },
+
 
                     {
                         title: "Action",
@@ -646,6 +679,24 @@ export default {
             }
         },
         //End::DataTable
+        async sendItem(row)
+        {
+            if(confirm("Are you sure to send this library to merchander?"))
+            {
+                await axios.get(`/ind_eng/thread-library-send-to-merchandiser/${row.stl_id}`)
+                            .then((response) => {
+                                $.notify(response.data.message,response.data.status);
+                                if(response.data.status ==='success')
+                                {
+                                    this.getListData();
+                                }
+
+                            })
+                            .catch((error) => {
+                                console.log(error);
+                            });
+            }
+        },
         setBuyer()
         {
             this.buyer_id = this.fields.stl_id ? this.styleList.find(s=>parseInt(s.stl_id)===parseInt(this.fields.stl_id)).buyer_id : null;

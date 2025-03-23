@@ -287,6 +287,12 @@ export default {
                             action: this.showUnlockStyleModal,
                             disabled: row => !this.attributes.style_unlock
                         },
+                        {
+                            label: "Resend to IE for Thread Library Update",
+                            icon: "fa-lock",
+                            action: this.resendToIEToUpdateThreadLibrary,
+                            disabled: row => [1,3].includes(parseInt(row.thread_library_status))
+                        },
                     ],
                 },
             ],
@@ -342,6 +348,7 @@ export default {
                     {"value" : "Pending", "label" : "Pending"},
                     {"value" : "Sent", "label" : "Sent"},
                     {"value" : "Complete", "label" : "Complete"},
+                    {"value" : "Resent", "label" : "Resent"},
                 ];
             }
         },
@@ -399,15 +406,19 @@ export default {
         renderThreadLibraryStatus(row) {
             let styleStatus = null;
             let backgroundColor = null;
-            console.log(row.ie_status);
-
-            if([1,2].includes(parseInt(row.ie_status)))
+            if(parseInt(row.thread_library_status) === 1)
             {
-                styleStatus = parseInt(row.thread_library_status) === 1 ? "Sent" : "Complete";
-                backgroundColor = parseInt(row.thread_library_status) === 1 ? "btn-warning" : "btn-success";
+                styleStatus = 'Sent';
+                backgroundColor = 'btn-warning';
+            }else if(parseInt(row.thread_library_status) === 2)
+            {
+                styleStatus = 'Complete';
+                backgroundColor = 'btn-success';
+            }else if(parseInt(row.thread_library_status) === 3)
+            {
+                styleStatus = 'Resent';
+                backgroundColor = 'btn-warning';
             }else{
-                console.log(row.ie_status);
-
                 styleStatus = 'Pending';
                 backgroundColor = 'btn-danger';
             }
@@ -424,6 +435,23 @@ export default {
                 keyboard: false,
                     backdrop: 'static',
             });
+        },
+
+        resendToIEToUpdateThreadLibrary(data)
+        {
+            if(confirm("Are you sure to send this style to IE for thread library update?"))
+            {
+                axios.get(`/merch/style/send-ie-to-thread-library-update/${data.stl_id}`)
+                .then((response) => {
+                    $.notify(response.data.message, response.data.status);
+                    if(response.data.status == 'success'){
+                        this.$refs.inside.getListData();
+                    }
+                })
+                .catch((error) => {
+                    console.log(error);
+                })
+            }
         }
     }
 };

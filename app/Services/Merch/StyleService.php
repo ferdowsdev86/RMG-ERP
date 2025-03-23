@@ -126,6 +126,7 @@ class StyleService
         $style['gender'] = $request->gender;
         $style['stl_garment_description'] = $request->garment_description??$request->stl_garment_description;
         $style['ie_unit_id'] = $request->ie_unit;
+        $style['ie_status'] = $request->ie_unit ? 1 : 0;
 
         if (isset($request->costing_template) && $request->costing_template != '') {
             $style['bom_status'] = 1;
@@ -440,7 +441,7 @@ class StyleService
         DB::beginTransaction();
         try {
             $input = $request->all();
-            // check item 
+            // check item
             if(isset($request->fabric_bom)){
                 foreach ($request->fabric_bom as $key => $value) {
                     if($value['depends_on'] == '0'){
@@ -457,7 +458,7 @@ class StyleService
                     }
                 }
             }
-            
+
             // style costing replace
             if (isset($request->load_ref_id) && $request->stl_id != $request->load_ref_id) {
                 // style costing remove previous info
@@ -762,7 +763,7 @@ class StyleService
     public function styleWiseOrderCostingUpdate($stlId)
     {
         $orderIds = $this->orderRepository->styleIdWisePendingOrderId($stlId);
-        
+
         if(count($orderIds) == 0){
             return 'no order';
         }
@@ -773,7 +774,7 @@ class StyleService
         if(count($orderIds) == 0){
             return 'no order';
         }
-        // get order wise booking item 
+        // get order wise booking item
         $getOrdBom = DB::table('mr_order_bom_costing_booking')
             ->select('id', 'order_id', 'stl_bom_id')
             ->whereIn('order_id', $orderIds)
@@ -889,7 +890,7 @@ class StyleService
             $sewOpr['PACK'] = 1;
             $sewOpr['SHIP'] = 1;
             $sewOpr['WASH'] = $stlOpr->where('mr_operation_opr_id', 9)->pluck('mr_style_stl_id')->count()??0;
-            
+
             $style->PRODUCT_ID = str_pad(($style->PRODUCT_ID), 3, "80", STR_PAD_LEFT);
             if($style->BRAND != ''){
                 $style->BRAND = $brand[$style->BRAND]->br_name??'';
@@ -973,7 +974,7 @@ class StyleService
             //     return $q;
             // });
             $stlOpr = DB::table('mr_style_operation_smv')->get()->groupBy('mr_style_stl_id', true);
-            
+
             $getStyles = collect($getStyle)->chunk(20);
             $oracleDB = oracle_db();
             $oracleStyle = $oracleDB
@@ -1000,9 +1001,9 @@ class StyleService
                     }
                     $style->GARMENT_TYPE = $garmentType[$style->GARMENT_TYPE]->gmt_name??'';
                     if(!isset($oracleStyle[$style->ERP_ID])){
-                        
+
                         $style->AUTO_CODE = $this->getAutoCodeFromOracle();
-                        
+
                         $style = (array)$style;
                         $created[] = $style['ERP_ID'];
                         // dd($style);
@@ -1053,12 +1054,12 @@ class StyleService
         try {
             $garmentType = garment_type_by_id();
             $stlId = [];
-            
+
             $brand = DB::table('mr_brand')
             ->get()->keyBy('br_id')->toArray();
-            
+
             $stlOpr = DB::table('mr_style_operation_smv')->get()->groupBy('mr_style_stl_id', true);
-            
+
             $oracleDB = oracle_db();
             $oracleStyle = $oracleDB
                 ->table('style_information')
@@ -1081,7 +1082,7 @@ class StyleService
                 ->whereNotNull('a.prd_type_id')
                 ->orderBy('a.stl_id','asc')
                 ->get();
-            
+
             $getSew = $oracleDB
             ->table('SEW_OPERATION')
             ->get()
@@ -1135,19 +1136,19 @@ class StyleService
                 ->leftjoin('mr_stl_bom_other_costing as us','us.mr_style_stl_id', '=','a.stl_id')
                 ->orderBy('a.stl_id','asc')
                 ->get();
-            
+
             $brand = DB::table('mr_brand')
             ->get()->keyBy('br_id')->toArray();
-            
+
             $stlOpr = DB::table('mr_style_operation_smv')->get()->groupBy('mr_style_stl_id', true);
-            
+
             $oracleDB = oracle_db();
             $oracleStyle = $oracleDB
                 ->table('style_information')
                 ->whereNotNull('erp_id')
                 ->get()
                 ->keyBy('erp_id');
-            
+
             $getSew = $oracleDB
             ->table('SEW_OPERATION')
             ->get()
@@ -1161,9 +1162,9 @@ class StyleService
                 }
                 $style->GARMENT_TYPE = $garmentType[$style->GARMENT_TYPE]->gmt_name??'';
                 if(!isset($oracleStyle[$style->ERP_ID])){
-                    
+
                 }elseif(isset($oracleStyle[$style->ERP_ID])){
-                    $oraStl =  $oracleStyle[$style->ERP_ID]; 
+                    $oraStl =  $oracleStyle[$style->ERP_ID];
                     $oraStl->cm = $oraStl->cm == null?0:$oraStl->cm;
                     $style->CM = $style->CM == null?0:number_format((float)$style->CM, 4, '.', '');
                     $oraStl->wsh = $oraStl->wsh == null?0:$oraStl->wsh;
@@ -1177,7 +1178,7 @@ class StyleService
                         $style->AUTO_CODE = $oraStl->auto_code;
                         $update[] = $style;
                     }
-                    // dd($style, $oraStl); 
+                    // dd($style, $oraStl);
                 }
             }
             // dd($update);
@@ -1238,7 +1239,7 @@ class StyleService
         $sewOpr['WASH'] = $stlOpr->where('mr_operation_opr_id', 9)->pluck('mr_style_stl_id')->count()??0;
         $sewOpr['AUTO_CODE'] = $autoCode;
         // dd($getSew[$autoCode],$sewOpr, $id);
-        
+
         if(isset($getSew[$autoCode])){
             $oracleDB->table('SEW_OPERATION')
             ->where(['AUTO_CODE' => $sewOpr['AUTO_CODE']])
@@ -1321,7 +1322,7 @@ class StyleService
             $this->stlCostingAutoProcess($request->bom, $request->stl_id, $request->stl_color);
             // special operation create or update
             $this->stlSpOperationAutoProcess($request->other_bom, $request->stl_id);
-            
+
             // other costing create or update
             $otherCosting = [];
             $otherCosting['net_fob'] = $request->total_fob;
@@ -1330,7 +1331,7 @@ class StyleService
             $otherCosting['cm'] = $request->cm_cost;
             $otherCosting['freight_cost'] = $request->freight_cost??0;
             $this->styleRepository->stlOtherCostStore($otherCosting, $request->stl_id);
-            
+
             $data['message'] = "Style Successfully Created";
             return $data;
         } catch (\Exception $e) {
@@ -1442,12 +1443,12 @@ class StyleService
                     $order->INPUTDT = date("Y-m-d");
                     $order->AUTO_CODE = $getOrcSty->auto_code;
                     unset($order->stl_id);
-                
+
                     if (!isset($getOrcOrder[$order->ERP_ID])) {
                         $insert[] = (array) $order;
                     }elseif(isset($getOrcOrder[$order->ERP_ID])){
                         $oraOrd = $getOrcOrder[$order->ERP_ID];
-                        
+
                         if($order->BYR != $oraOrd->byr || $order->BR1 != $oraOrd->br1 || $order->QTY != $oraOrd->qty || $order->MBM_ORDER != $oraOrd->mbm_order || $order->MON != $oraOrd->mon || $order->YR != $oraOrd->yr || $order->COMPANY != $oraOrd->company || $order->COMPANY_PROD != $oraOrd->company_prod || $order->AUTO_CODE != $oraOrd->auto_code || date('Y-m-d', strtotime($order->PCD)) != date('Y-m-d', strtotime($oraOrd->pcd)) || date('Y-m-d', strtotime($order->GDD)) != date('Y-m-d', strtotime($oraOrd->gdd))){
                             $update[] = $order;
                         }
@@ -1457,7 +1458,7 @@ class StyleService
             // dd($insert);
             if(count($insert) > 0){
                 $chunk = collect($insert)->chunk(50);
-                foreach ($chunk as $key => $n) {        
+                foreach ($chunk as $key => $n) {
                     $oracleDB->table('mbm_order')->insert(collect($n)->toArray());
                 }
             }
@@ -1492,7 +1493,7 @@ class StyleService
                 ->table('PURCHASE_ORDER')
                 ->get()
                 ->keyBy('po_id');
-            
+
             $insert = [];
             $update = [];
             $delete = [];
@@ -1516,15 +1517,15 @@ class StyleService
             // dd($update, $insert);
             if(count($insert) > 0){
                 $chunk = collect($insert)->chunk(50);
-                foreach ($chunk as $key => $n) {   
+                foreach ($chunk as $key => $n) {
                     DB::connection('oracle')
                     ->table('PURCHASE_ORDER')->insert(collect($n)->toArray());
                 }
             }
 
             if(count($update) > 0){
-                foreach ($update as $n) {   
-                    $po = (array)$n; 
+                foreach ($update as $n) {
+                    $po = (array)$n;
                     DB::connection('oracle')
                     ->table('PURCHASE_ORDER')
                     ->where('po_id', $po['PO_ID'])
@@ -1561,9 +1562,9 @@ class StyleService
                     foreach ($users as $user) {
                         $user->notify((new NotifyWithEmail($data))->delay(now()->addSeconds(2)));
                     }
-                }    
+                }
             }
-            
+
             return 'success';
         } catch (\Exception $e) {
             // dd($e->getMessage());

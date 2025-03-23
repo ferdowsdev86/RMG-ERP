@@ -823,7 +823,7 @@
                                                 <div class="col-sm-12">
                                                     <div class="col-md-12 pb-4 font-weight-bold">
                                                         <p>
-                                                            Keywords: {LC_CONTRACT_NO}, {CURRENCY_NAME}, {CURRENCY_CODE}, {CONTRACT_VALUE}, {CONTRACT_DATE}, {SHIPMENT_DATE}, {EXPIRY_DATE}, {UNIT_NAME}
+                                                            Keywords: {LC_CONTRACT_NO}, {CURRENCY_NAME}, {CURRENCY_CODE}, {CONTRACT_VALUE}, {CONTRACT_DATE}, {SHIPMENT_DATE}, {EXPIRY_DATE}, {UNIT_NAME}, {SHIPMENT_COUNTRY}, {BUYER_NOTIFY}
                                                         </p>
                                                         <small class="text-danger">Use the above keywords by copying with curly braces according to necessary fields </small>
                                                     </div>

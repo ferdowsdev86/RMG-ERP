@@ -40,7 +40,7 @@
         // }, 300);
     </script>
 </head>
-<body>
+<body class="sidebar-main-menu">
     <!-- loader Start -->
     <!-- <div id="loading">
         <div id="loading-center">

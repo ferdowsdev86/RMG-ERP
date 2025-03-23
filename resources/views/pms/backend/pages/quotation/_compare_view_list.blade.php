@@ -247,7 +247,16 @@
                                             @foreach($quotations as $key=>$quotation)
                                             <td colspan="{{ $systemCurrency->code != ($quotation->exchangeRate ? $quotation->exchangeRate->currency->code : '') ? 4 : 3 }}" class="text-left">
                                                 Payment Term:
-                                                <strong>{{ $quotation->supplier_payment_terms_id ? makePaymentTermsString($quotation->supplier_payment_terms_id) : 'Not Mentioned'}}</strong>
+                                                @if($quotation->payment_terms)
+                                                @php 
+                                                $payment_terms = json_decode($quotation->payment_terms);
+                                                @endphp
+                                                @foreach($payment_terms as $payment_term)
+                                                    {{ @$payment_term->notes }}
+                                                @endforeach
+                                                @else
+                                                <strong>{{ $quotation->supplier_payment_terms_id ? makePaymentTermsString($quotation->supplier_payment_terms_id) : 'Not Mentioned' }}</strong>
+                                                @endif
                                             </td>
                                             @endforeach
                                         </tr>

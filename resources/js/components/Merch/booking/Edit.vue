@@ -16,7 +16,10 @@
                                                      :booking_master="attributes.booking_master"
                                                      :thread_brands="thread_brands" :fields="fields"
                                                      @submitForm="submitFormData"/>
-                                <ThreadComponentManualEdit v-else :singleBoms="singleBom" :booking_master="attributes.booking_master"
+                                <ThreadComponentManualEdit v-else-if="parseInt(attributes.booking_master.library_type) == 2" :singleBoms="singleBom" :booking_master="attributes.booking_master"
+                                 :shades="shades" :texes="texes" :thread_brands="thread_brands"
+                                                 :fields="fields" @submitForm="submitFormData"/>
+                                <ThreadComponentIELibraryEdit v-else :singleBoms="singleBom" :booking_master="attributes.booking_master"
                                  :shades="shades" :texes="texes" :thread_brands="thread_brands"
                                                  :fields="fields" @submitForm="submitFormData"/>
                             </div>
@@ -47,11 +50,12 @@
     import ThreadComponentManualEdit from './ThreadComponentManualEdit.vue';
     import bookingDetailsEdit from './BookingDetailsEdit.vue';
     import ZipperComponentEdit from './ZipperComponentEdit.vue';
+    import ThreadComponentIELibraryEdit from './ThreadComponentIELibraryEdit.vue';
 
     export default {
         name: "Booking-Create",
         components: {
-            bookingGreigeEdit,ThreadComponentEdit,ThreadComponentManualEdit, bookingDetailsEdit,ZipperComponentEdit
+            bookingGreigeEdit,ThreadComponentEdit,ThreadComponentManualEdit, bookingDetailsEdit,ZipperComponentEdit,ThreadComponentIELibraryEdit
         },
         props:['attributes'],
         data() {
@@ -89,7 +93,6 @@
                 thread_brands:[],
                 tapes:[],
                 editIndex:'',
-
                 bookingGreigeFlag: false,
                 bookingPoFlag: true,
                 bookingCatFlag: false,
@@ -111,6 +114,7 @@
             this.fields.shipment_date = this.attributes.booking_master.delivery_date;
             this.fields.buyer_id = this.attributes.booking_master.mr_buyer_b_id;
             this.fields.booking_supplier_id = this.attributes.booking_master.booking_supplier_id;
+            this.fields.unit_id = this.attributes.booking_master.unit_id;
             this.articles = this.attributes.articles;
             // console.log('Edit = '+this.fields.shipment_date);
             if(this.attributes.booking_master.category === 'Greige'){

@@ -9,7 +9,7 @@
         </div>
         <div v-else>
             <div class="panel">
-                <div class="panel-body"> 
+                <div class="panel-body">
                     <DataTable
                         :dataUrl="dataUrl"
                         :columns="columns"
@@ -218,6 +218,18 @@ export default {
                     render: this.renderStyleStatus
                 },
                 {
+                    title: "Thread Library Status",
+                    type: "select",
+                    options: [],
+                    key: "thread_library_status",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '170px',
+                    render: this.renderThreadLibraryStatus
+                },
+                {
                     title: "Action",
                     type: "action",
                     key: "actions",
@@ -227,37 +239,37 @@ export default {
                     textAlign: 'center',
                     width: '42px',
                     actions: [
-                        { 
+                        {
                             label: "Style Edit",
                             icon: "fa-edit",
                             url: row => `merch/style/edit/${row.stl_id}`,
                             disabled: row => !this.attributes.edit_style
                         },
-                        { 
+                        {
                             label: "Style Copy",
                             icon: "fa-copy",
                             url: row => `merch/style/style_copy_search?style_no=${row.stl_id}`,
                             disabled: row => !this.attributes.style_copy
                         },
-                        { 
+                        {
                             label: "Place To Order",
                             icon: "fa-cart-plus",
                             url: row => `merch/orders/create?stl_id=${row.stl_id}`,
                             disabled: row => !this.attributes.place_to_order
                         },
-                        { 
+                        {
                             label: "Style Costing",
                             icon: "fa-dollar",
                             url: row => `merch/style-costing/${row.stl_id}`,
                             disabled: row => !this.attributes.style_costing
                         },
-                        { 
+                        {
                             label: "Style BOM View",
                             icon: "fa-file",
                             url: row => `merch/style/bom-single-view/${row.stl_id}`,
                             disabled: row => !this.attributes.style_bom_view
                         },
-                        { 
+                        {
                             label: "Style Profile",
                             icon: "fa-eye",
                             url: row => `merch/style/style_profile/${row.stl_id}`,
@@ -274,6 +286,12 @@ export default {
                             icon: "fa-lock",
                             action: this.showUnlockStyleModal,
                             disabled: row => !this.attributes.style_unlock
+                        },
+                        {
+                            label: "Send to IE for Thread Library Update",
+                            icon: "fa-lock",
+                            action: this.resendToIEToUpdateThreadLibrary,
+                            disabled: row => [1,3].includes(parseInt(row.thread_library_status))
                         },
                     ],
                 },
@@ -322,6 +340,15 @@ export default {
                     {"value" : "Costing Approved", "label" : "Costing Approved"},
                     {"value" : "Costing Rejected", "label" : "Costing Rejected"},
                     {"value" : "Incomplete", "label" : "Incomplete"},
+                ];
+            }
+            const threadLibraryStatusColumn = this.columns.find(column => column.key === 'thread_library_status');
+            if (threadLibraryStatusColumn) {
+                threadLibraryStatusColumn.options = [
+                    {"value" : "Pending", "label" : "Pending"},
+                    {"value" : "Sent", "label" : "Sent"},
+                    {"value" : "Complete", "label" : "Complete"},
+                    {"value" : "Resent", "label" : "Resent"},
                 ];
             }
         },
@@ -376,6 +403,31 @@ export default {
                         ${styleStatus}
                     </a>`;
         },
+        renderThreadLibraryStatus(row) {
+            let styleStatus = null;
+            let backgroundColor = null;
+            if(parseInt(row.thread_library_status) === 1)
+            {
+                styleStatus = 'Sent';
+                backgroundColor = 'btn-warning';
+            }else if(parseInt(row.thread_library_status) === 2)
+            {
+                styleStatus = 'Complete';
+                backgroundColor = 'btn-success';
+            }else if(parseInt(row.thread_library_status) === 3)
+            {
+                styleStatus = 'Resent';
+                backgroundColor = 'btn-warning';
+            }else{
+                styleStatus = 'Pending';
+                backgroundColor = 'btn-danger';
+            }
+
+
+            return `<button class="btn btn-xs p-2 ${backgroundColor}">
+                        ${styleStatus}
+                    </button>`;
+        },
         showUnlockStyleModal(data, k) {
             $('#styleID').text(data.stl_id);
             $('#unlock_style_id').val(data.stl_id);
@@ -383,6 +435,23 @@ export default {
                 keyboard: false,
                     backdrop: 'static',
             });
+        },
+
+        resendToIEToUpdateThreadLibrary(data)
+        {
+            if(confirm("Are you sure to send this style to IE for thread library update?"))
+            {
+                axios.get(`/merch/style/send-ie-to-thread-library-update/${data.stl_id}`)
+                .then((response) => {
+                    $.notify(response.data.message, response.data.status);
+                    if(response.data.status == 'success'){
+                        this.$refs.inside.getListData();
+                    }
+                })
+                .catch((error) => {
+                    console.log(error);
+                })
+            }
         }
     }
 };

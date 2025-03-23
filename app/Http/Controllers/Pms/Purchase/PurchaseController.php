@@ -74,6 +74,9 @@ class PurchaseController extends BaseController
             ->whereHas('relQuotation', function($query){
                 return $query->whereNotIn('type',['direct-purchase']);
             })
+            // ->where(function($q){
+            //     $q->where('is_payment_term_changed', 0)->where('new_payment_terms_status', 'approved');
+            // })
             ->whereIn('is_send',['no','yes'])
             ->when(!datatableOrdering(), function($query){
                 return $query->orderby('id', 'desc');
@@ -169,20 +172,22 @@ class PurchaseController extends BaseController
                         if($values->project_id)
                         {
                             if($options['send-po-to-supplier']){
-                                if ($values->is_send=='no') {
+                                if ($values->is_send=='no' && (($values->is_payment_term_changed == 1 && $values->new_payment_terms_status == 'approved') || $values->is_payment_term_changed == 0)) {
                                     $actions .= '<a data-src="'. route('pms.purchase.send.po.to.supplier', $values->id) .'" class="btn btn-xs btn-primary m-1" title="Send Purchase Order To Gate In" onclick="poActions($(this))"><i class="las la-paper-plane"></i></a>';
                                     $actions .=' <a target="_blank" href="'.url('pms/purchase/amend',$values->id).'"  title="Purchase Order Amend" class="btn btn-xs btn-dark m-1"><i class="fa fa-plus-circle"></i></a>';
-                                }else{
+                                } else if($values->is_payment_term_changed == 1 && $values->new_payment_terms_status == 'pending'){
+                                    $actions .= '<a target="_blank" href="'.url('pms/purchase/edit',$values->id).'?npt=_t" class="btn btn-xs btn-warning m-1" title="New Payment Terms waiting for approval"><i class="las la-check-circle"></i></a>';
+                                } else{
                                     $actions .= '<a class="btn btn-xs btn-success m-1" title="Purchase Order Already Sent To Supplier"><i class="las la-check-circle"></i></a>';
                                 }
                             }
-
                         }else{
                             if($options['send-po-to-supplier']){
-                                if ($values->is_send=='no') {
+                                if ($values->is_send=='no' && (($values->is_payment_term_changed == 1 && $values->new_payment_terms_status == 'approved') || $values->is_payment_term_changed == 0)) {
                                     $actions .= '<a data-src="'. route('pms.purchase.send.po.to.supplier', $values->id) .'" class="btn btn-xs btn-primary m-1" title="Send Purchase Order To Gate In" onclick="poActions($(this))"><i class="las la-paper-plane"></i></a>';
-
-                                }else{
+                                } else if($values->is_payment_term_changed == 1 && $values->new_payment_terms_status == 'pending'){
+                                    $actions .= '<a target="_blank" href="'.url('pms/purchase/edit',$values->id).'?npt=_t" class="btn btn-xs btn-warning m-1" title="New Payment Terms waiting for approval"><i class="las la-check-circle"></i></a>';
+                                } else{
                                     $actions .= '<a class="btn btn-xs btn-success m-1" title="Purchase Order Already Sent To Supplier"><i class="las la-check-circle"></i></a>';
                                 }
                             }
@@ -456,6 +461,8 @@ class PurchaseController extends BaseController
         $data["title"] = "PO Edit";
         $data['purchaseOrder'] = PurchaseOrder::with([
             'Unit',
+            'bills',
+            'relSupplierPayments',
             'relPurchaseOrderItems.relReceiveProduct',
             'relPurchaseOrderItems.relMaterial',
             'relPurchaseOrderItems.relProduct.category.category',
@@ -464,6 +471,15 @@ class PurchaseController extends BaseController
             'relQuotation.relSuppliers',
             'purchaseOrderRequisitions'
         ])->findOrFail($id);
+        
+        $data['payment_terms'] = collect($data['purchaseOrder']->relQuotation->paymentTerms);
+        $data['supplier_payment_terms_id'] = $data['purchaseOrder']->relQuotation->supplier_payment_terms_id;
+        $po_payments = collect($data['purchaseOrder']['relSupplierPayments'])->sum('paid_amount');
+        $po_bills = count($data['purchaseOrder']['bills']);
+        $data['terms_change'] = 0;
+        if($po_bills == 0 && $po_payments == 0){
+            $data['terms_change'] = 1;
+        }
 
         $data['units'] = Unit::select('hr_unit_name', 'hr_unit_id')->where('hr_unit_id','<>',5)->get();
         $data['users'] = User::with('employee.department')->get();
@@ -475,11 +491,42 @@ class PurchaseController extends BaseController
 
     public function update(Request $request)
     {
+        // dd($request->all());
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
             $purchaseOrder = PurchaseOrder::with('purchaseOrderRequisitions.requisition.requisitionItems')->find($request->update_id);
+            $is_payment_term_changed = 0;
+            $new_payment_terms = [];
+            $notified_to = $new_payment_terms_status = $new_payment_terms_request_by = $new_payment_terms_requested_at = $new_payment_terms_id = $new_payment_terms_status = $new_payment_terms_approved_by = $new_payment_terms_approved_at = NULL;
+            if((int) $request->ex_payment_terms_id <> (int) $request->new_payment_terms_id){
+                $is_payment_term_changed = 1;
+                $new_payment_terms_id = $request->new_payment_terms_id;
+                $notified_to = User::where('associate_id',auth()->user()->employee->reporting_to)->first();
+                $notified_to = $notified_to ? $notified_to->id : NULL;
+                $new_payment_terms_status = 'pending';
+                $new_payment_terms_request_by = auth()->user()->id;
+                $new_payment_terms_requested_at = now();                
+                $cq = SupplierPaymentTerm::with(['relPaymentTerm'])->where('id', $request->new_payment_terms_id)->orWhere('parent_id', $request->new_payment_terms_id)->get();
+                foreach($cq as $ftc){
+                    $new_payment_terms[] = [
+                        'term' => $ftc->relPaymentTerm->term,
+                        'parcent' => $ftc->payment_percent,
+                        'duration' => $ftc->day_duration,                            
+                        'supplier_payment_term_id' => $ftc->id,
+                        'type' => $ftc->type,
+                        'cheque_type' => $ftc->type == 'paid' ? 'Account Payee-cheque' : 'Cash Cheque',
+                        'notes' => makePaymentTermsString($ftc->id)
+                    ];
+                }
+            }
 
+            if(isset($request->new_payment_terms_status)){
+                $new_payment_terms_status = $request->new_payment_terms_status;
+                $new_payment_terms_approved_by = auth()->user()->id;
+                $new_payment_terms_approved_at = now();
+            }
+            // dd((int) $request->ex_payment_terms_id, (int) $request->new_payment_terms_id);
             $purchaseOrder->update([
                 'hr_unit_id' => $request->hr_unit_id,
                 'receiver_id' => $request->receiver_id,
@@ -487,6 +534,16 @@ class PurchaseController extends BaseController
                 'type' => $request->type,
                 'updated_by' => auth()->user()->id,
                 'updated_at' => date('Y-m-d H:i:s'),
+                'is_payment_term_changed' => $is_payment_term_changed,
+                'notified_to' => $notified_to,
+                'new_payment_terms_status' => $new_payment_terms_status,
+                'new_payment_terms_request_by' => $new_payment_terms_request_by,
+                'new_payment_terms_requested_at' => $new_payment_terms_requested_at,
+                'new_payment_terms' => json_encode($new_payment_terms),
+                'new_payment_terms_id' => $new_payment_terms_id,
+                'new_payment_terms_status' => $new_payment_terms_status,
+                'new_payment_terms_approved_by' => $new_payment_terms_approved_by,
+                'new_payment_terms_approved_at' => $new_payment_terms_approved_at
             ]);
             $productIds=collect($request->po_items)->pluck('product_id')->unique()->toArray();
             if($request->product_type != 3){

@@ -3524,7 +3524,7 @@ class SalesContractController extends Controller
         }
         elseif ($sales->mr_buyer_b_id == 68) {
             $sales_order = DB::table("cm_sales_contract_order AS co")
-                ->select(["co.*","moe.lsa_status", 's.prd_type_id'])
+                ->select(["co.*","moe.lsa_status", 's.prd_type_id', 'moe.mr_season_se_id'])
                 ->leftJoin('mr_order_entry as moe','moe.order_id','co.mr_order_entry_order_id')
                 ->leftJoin('mr_style as s','co.stl_id','s.stl_id')
                 ->orderBy("co.order_exfactory_date", "ASC")
@@ -3597,6 +3597,7 @@ class SalesContractController extends Controller
                 $sales->total_value = collect($amend)->last()->lsa_value;;
             }
         }
+        $buyerNotifyChunk = collect([]);
         $replace_key = [
             "{LC_CONTRACT_NO}",
             "{CURRENCY_NAME}",
@@ -3606,8 +3607,56 @@ class SalesContractController extends Controller
             "{EXPIRY_DATE}",
             "{SHIPMENT_DATE}",
             "{UNIT_NAME}",
-            "{AMEND_CONDITION_LEVIS}"
+            "{AMEND_CONDITION_LEVIS}",
+            "{SHIPMENT_COUNTRY}",
+            "{BUYER_NOTIFY}"
         ];
+        $shipmetCountry = '';
+        $buyerNotify = '';
+        if($sales->mr_buyer_b_id == 68){
+            $shipmetCountry = 'USA/CANADA/MEXICO/CHILE/PERU/PANAMA/BOLIVIA/BRAZIL/COLOMBIA/ ARGENTINA/URUGUAY/VENEZULEA';
+            $buyerNotify = "1. LEVI STRAUSS & CO. (LEVI'S PLAZA) 1155 BATTERY STREET SAN FRANCISCO, CA 94111, USA
+                <br>2. LEVI STRAUSS & CO. ( CANADA) INC. 90 CLAIREVILLE DRIVE ETOBICOKE ON CANADA M9W 5Y1
+                <br>3. LEVI STRAUSS DE MEXICO S.A. DE C. V. JAIME BALMES NO. 8 OFICINA 502 COL.LOS MORALES POLANCO, DELEGACION MIGUEL HIDALGO,C.P.11510,MEXICO,D.F.
+                <br>4. LEVI STRAUSS DO BRASIL IND COM LTDA AVENIDA PORTUGAL ,400,GALPOES 5B E 6B-ITAQUL ITAPEVI/SP-BRAZIL
+                <br>5. LEVI STRAUSS CHILE LIMITADA BADAJOZ 45 EDIFICIO BADAJOZ, OFICINA 1101 CONJUNTO FUNDADORES COMUNA DE LAS CONDES, SANTIAGO DE CHILE
+                <br>6. LEVI STRAUSS BOLIVIA SRL EDIF. AMBASSADOR BUSINESS CENTER, PISO 18, AV. SAN MARTÍN Nº 155, EQUIPETROL, SANTA CRUZ, BOLIVIA
+                <br>7. LS BATWING PERU SRL RUC: 20605214038 AV. SANTA CRUZ NRO. 515, MIRAFLORES LIMA - PERU
+                <br>8. COL OTM S.A.S NIT: 900.451.936 - 8 EXPOFARO S.A.S NIT. 800.080.027-2APOYO LOGISTICO ZF SAS NIT: 901.080.526-2ZONA FRANCA RIO NEGRO BOD 174 ANTIOQUIA - COLOMBIA / CARGA EN OTM
+                <br>9. LEURU S.A AV. DEL LIBERTADOR 6350 PISO 10 CP 1428 CIUDAD AUTÓNOMA DE BUENOS AIRES ARGENTINA
+                <br>10. MARTEX S.A. MARCELINO SOSA 2416 MONTEVIDEO- CP 11800 URUGUAY
+                <br>11. INTERNATIONAL APPAREL CORP. MANZANA 50,ANENIDA 6 CON CALLE 4,LOCAL #5 FRANCE FIELD,ZONA LIBRE DE COLON REP DE PANAMA
+                <br>12. NIUZAI ZONA LIBRE, S.A. INTERPLAZA, LOCAL 9, SEGUNDO PISO,CALLE A FRANCE FIELD, ZONA LIBRE DE COLONDIAGONAL A LA ADMINISTRACION.";
+            $latestSeason = collect($sales_order)->where('mr_season_se_id', '>=', 178)->count();
+            if($latestSeason > 0){
+                $buyerNotifyData = DB::table('mr_buyer_notify_parties as bnp')
+                    ->select(DB::raw('UPPER(c.cnt_name) as cnt_name'), 'c.cnt_id', 'bnp.address')
+                    ->leftJoin('mr_country as c', 'bnp.country_id', 'c.cnt_id')
+                    ->where('bnp.mr_buyer_id', 68)
+                    ->whereNull('bnp.deleted_at')
+                    ->get();
+                $cntName = collect($buyerNotifyData)->pluck('cnt_name')->unique();
+                $shipmetCountry = implode('/', $cntName->toArray());
+                $buyerNotify = '';
+                $i = 0;
+                $j = 0;
+                $buyerNotifyChunk = collect($buyerNotifyData)->chunk(25);
+                // dd($buyerNotifyChunk);
+                foreach ($buyerNotifyChunk as $key => $bnData) {
+                    ++$j;
+                    $buyerNotify .= '<div class="pagebreak pagebreak-'.$j.'" style="width:100%;">';
+                    foreach ($bnData as $key => $bnd) {
+                        // dd($bnd);
+                        // $i = $i+1;
+                        $addressRmvTag = strip_tags($bnd->address);
+                        $addressRmvLine = preg_replace('/([\r\n\t])/', '', $addressRmvTag);
+                        $buyerNotify .= '<ol style="width:650px;">'.++$i.'. '.$addressRmvLine.'</ol>'.'</br>';
+                    }
+                    $buyerNotify .= '</ul></div>';
+                }
+                
+            }
+        }
 
         $replace_key_value = [
             $sales->lc_contract_no,
@@ -3619,8 +3668,10 @@ class SalesContractController extends Controller
             date("d-m-Y",strTotime($sales->lsd)),
             $sales->mr_unit->hr_unit_name,
             $amendment_condition_levis,
+            $shipmetCountry,
+            $buyerNotify
         ];
-
+        $sales->countBuyerNotify = count($buyerNotifyChunk)??0;
         $sales->buyer_terms_conditions_one = $sales->mr_buyer
             ->terms_conditions_one
             ? str_replace(

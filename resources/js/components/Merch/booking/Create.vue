@@ -287,6 +287,7 @@
                                 <div style="border:1px solid #d1d1d1;padding: 5px;">
                                     <input type="radio" name="library_type" v-model="fields.library_type" value="1"/> Library Wise
                                     <input type="radio" name="library_type" v-model="fields.library_type" value="2"/> Manual
+                                    <input type="radio" name="library_type" v-model="fields.library_type" value="3"/> IE Library
                                 </div>
                             </div>
                         </div>
@@ -330,7 +331,9 @@
                                 <div class="panel-body">
                                     <ThreadComponent v-if="parseInt(fields.library_type) == 1" :singleBoms="singleBom" :shades="shades" :thread_brands="thread_brands"
                                                      :fields="fields" @submitForm="submitFormData" ref="threadCild"/>
-                                    <ThreadComponentManual v-else :singleBoms="singleBom" :shades="shades" :texes="texes" :thread_brands="thread_brands"
+                                    <ThreadComponentManual v-else-if="parseInt(fields.library_type) == 2" :singleBoms="singleBom" :shades="shades" :texes="texes" :thread_brands="thread_brands"
+                                                     :fields="fields" @submitForm="submitFormData"/>
+                                    <ThreadComponentIELibrary v-else :singleBoms="singleBom" :shades="shades" :texes="texes" :thread_brands="thread_brands"
                                                      :fields="fields" @submitForm="submitFormData"/>
                                 </div>
                             </div>
@@ -696,13 +699,14 @@
     import bookingGreige from './BookingGreige.vue';
     import ThreadComponent from './ThreadComponent.vue';
     import ThreadComponentManual from './ThreadComponentManual.vue';
+    import ThreadComponentIELibrary from './ThreadComponentIELibrary.vue';
     import bookingDetails from './BookingDetails.vue';
     import ZipperComponent from './ZipperComponent.vue';
 
     export default {
         name: "Booking-Create",
         components: {
-            bookingGreige,ThreadComponent,ThreadComponentManual, bookingDetails,ZipperComponent
+            bookingGreige,ThreadComponent,ThreadComponentManual, bookingDetails,ZipperComponent,ThreadComponentIELibrary
         },
         // props:['attributes'],
         data() {
@@ -1072,7 +1076,7 @@
                                     this.editIndex = "";
                                     this.fields.description = response.data.summary.item_description;
                                     this.shades = response.data.shades;
-                                    this.texes = parseInt(this.fields.library_type) == 2 ? response.data.texes : [];
+                                    this.texes = [2,3].includes(parseInt(this.fields.library_type)) ? response.data.texes : [];
                                     this.thread_brands = response.data.thread_brands;
                                     if(parseInt(this.fields.library_type) == 1)
                                     {

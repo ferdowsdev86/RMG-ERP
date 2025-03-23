@@ -84,7 +84,21 @@
         margin-top: 15px !important;
         
       }
-
+      .pagebreak-1 {
+            page-break-after: always !important;
+        }
+        .pagebreak-2 {
+            page-break-after: always !important;
+        }
+        .pagebreak-3 {
+            page-break-after: always !important;
+        }
+        .pagebreak-4 {
+            page-break-after: always !important;
+        }
+        .pagebreak-5 {
+            page-break-after: always !important;
+        }
 
       
     </style>

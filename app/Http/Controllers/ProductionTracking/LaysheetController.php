@@ -50,18 +50,18 @@ class LaysheetController extends Controller
         // exit;
 //         DB::beginTransaction();
 //         try {
-//             $cut_plan_size = DB::select("SELECT ps.id,ps.size_qty,ps.size_extra_qty,ps.actual_size,ps.remaining_qty,ps.po_id,CONCAT_WS('_',ps.po_id,ps.actual_size) as gkey FROM mbm_production.laysheet l 
-//             INNER JOIN mbm_production.cut_plan_po_size ps ON l.cpm_id = ps.cpm_id 
+//             $cut_plan_size = DB::select("SELECT ps.id,ps.size_qty,ps.size_extra_qty,ps.actual_size,ps.remaining_qty,ps.po_id,CONCAT_WS('_',ps.po_id,ps.actual_size) as gkey FROM mbm_production.laysheet l
+//             INNER JOIN mbm_production.cut_plan_po_size ps ON l.cpm_id = ps.cpm_id
 //             WHERE ps.size_qty > 0 AND l.laysheet_date = '2025-03-19'");
-    
-//                     $bundle_cut_size = collect(DB::select("SELECT bs.size_no,bs.po_id,SUM(bs.bundle_qty) as qty,CONCAT_WS('_',bs.po_id,bs.size_no) as gkey  FROM mbm_production.laysheet l 
+
+//                     $bundle_cut_size = collect(DB::select("SELECT bs.size_no,bs.po_id,SUM(bs.bundle_qty) as qty,CONCAT_WS('_',bs.po_id,bs.size_no) as gkey  FROM mbm_production.laysheet l
 //             INNER JOIN mbm_production.bundle_cut_master b ON l.cpms_id = b.st_marker_id
 //             INNER JOIN mbm_production.bundle_cut_size bs ON bs.bcm_id = b.id
 //             WHERE l.laysheet_date = '2025-03-19' GROUP BY bs.size_no,bs.po_id "))->keyBy('gkey');
 //             foreach ($cut_plan_size as $key => $value) {
 
-//                 $remaining_qty = isset($bundle_cut_size[$value->gkey]) 
-//                 ? max(0, $value->size_extra_qty - $bundle_cut_size[$value->gkey]->qty) 
+//                 $remaining_qty = isset($bundle_cut_size[$value->gkey])
+//                 ? max(0, $value->size_extra_qty - $bundle_cut_size[$value->gkey]->qty)
 //                 : null;
 //                 CutPlanPoSize::findOrFail($value->id)->update(['remaining_qty' => $remaining_qty]);
 //             }
@@ -70,7 +70,7 @@ class LaysheetController extends Controller
 //             DB::rollBack();
 //             dd($th->getMessage());
 //         }
-       
+
 // dd('ok');
         $data['can_approve']= auth()->user()->can('Laysheet Approve');
         $data['buyers'] = DB::table('mr_buyer')->select('b_id','b_shortname')->get()->keyBy('b_id');
@@ -616,48 +616,14 @@ class LaysheetController extends Controller
         DB::beginTransaction();
         try {
             $laysheet       = Laysheet::findOrFail($id);
-            $jsonResponse   = $this->cutPlanMarkerSizeRatio($laysheet->cpm_id,$laysheet->cp_marker_id);
-            $cut_plan_data  = $jsonResponse->getData(true);
-            $marker_sizes   = collect($cut_plan_data['marker_sizes'])->where('cut_qty','>',0)->values()->all();
-            //Marker cut qty and total lay wise size qty
-            foreach ($marker_sizes as $key => &$value) {
-                $value['size_qty'] = (int) ($laysheet->total_lay * $value['cut_qty']);
-            }
-
-            //PO remaining qty calculation
-            $po_sizes = $cut_plan_data['po_sizes'];
-            foreach ($po_sizes as $key => &$q) {
-                $q['total_cut_qty'] = 0;
-                $q['sizes'] = collect($q['sizes'])->where('size_extra_qty','>',0)->whereIn('size_index',collect($marker_sizes)->pluck('size_index')->all())->map(function($s){
-                    $s['remaining_qty'] = $s['remaining_qty'] ? $s['remaining_qty'] : $s['size_extra_qty'];
-                    $s['prod_qty'] = 0;
-                    return $s;
-                })->keyBy('size_index')->toArray();
-            }
-            // dd($marker_sizes);
-            //PO size wise qty distribution
-            foreach ($marker_sizes as &$ms) {
-                foreach ($po_sizes as &$p) {
-                    if (isset($p['sizes'][$ms['size_index']])) {
-                        $po_size_qty = $p['sizes'][$ms['size_index']]['remaining_qty'];
-                        if ($po_size_qty > 0 && $ms['size_qty'] > 0) {
-                            if($po_size_qty <= $ms['size_qty'])
-                            {
-                                $p['sizes'][$ms['size_index']]['prod_qty'] += $po_size_qty;
-                                $p['sizes'][$ms['size_index']]['remaining_qty'] -= $po_size_qty;
-                                $p['total_cut_qty'] += $po_size_qty;
-                                $ms['size_qty'] -= $po_size_qty;
-
-                            }else{
-                                $p['sizes'][$ms['size_index']]['prod_qty'] += $ms['size_qty'];
-                                $p['sizes'][$ms['size_index']]['remaining_qty'] -= $ms['size_qty'];
-                                $p['total_cut_qty'] += $ms['size_qty'];
-                                $ms['size_qty'] -= $ms['size_qty'];
-                            }
-                        }
-                    }
-                }
-            }
+            $bundle_cut_size = DB::table('mbm_production.bundle_cut_size as bcs')
+            ->join('mbm_production.bundle_cut_master as bcm','bcs.bcm_id','bcm.id')
+            ->where('bcm.st_marker_id',$laysheet->cpms_id)
+            ->selectRaw("SUM(bcs.bundle_qty) as cut_qty,bcs.size_no,bcs.po_id,CONCAT_WS('_',bcs.po_id,bcs.size_no) as gkey")
+            ->groupBy('bcs.size_no','bcs.po_id')
+            ->get()
+            ->groupBy('po_id');
+            $po_ids = $bundle_cut_size->keys()->all();
 
             $history = $laysheet->history;
             $history[] = (Object)[
@@ -679,13 +645,13 @@ class LaysheetController extends Controller
                 ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
                 ->join('mr_material_color as c','p.clr_id','c.clr_id')
                 ->selectRaw("p.po_id,o.order_id,o.order_code,s.stl_id,s.stl_no,c.clr_id,p.po_qty,o.unit_id,CASE WHEN o.mr_buyer_b_id = 68 THEN CONCAT_WS(' | ',c.clr_name,c.clr_addt_name) ELSE c.clr_name END as clr_name")
-                ->whereIn('p.po_id',collect($po_sizes)->pluck('po_id')->all())
+                ->whereIn('p.po_id',$po_ids)
                 ->get()
                 ->keyBy('po_id');
                 //Fetch PO Size List
                 $po_size_list = collect(DB::table('mr_po_size_qty as psq')
                 ->join('mr_product_size as ps','psq.mr_product_size_id','ps.id')
-                ->whereIn('psq.po_id',collect($po_sizes)->pluck('po_id')->all())
+                ->whereIn('psq.po_id',$po_ids)
                 ->where('psq.qty', '>', 0)
                 ->selectRaw("psq.po_id,ps.id as size_id,REPLACE(ps.mr_product_pallete_name,'/P','') as size_no")
                 ->get())->groupBy('po_id')->map(function($q){
@@ -732,35 +698,35 @@ class LaysheetController extends Controller
 
 
                 $total_production_qty = 0;
-                // dd($po_sizes);
-                foreach ($po_sizes as $key => $po) {
+                // dd($bundle_cut_size);
+                foreach ($bundle_cut_size as $po_id => $po) {
                     //Daily Production Data Insert/Update
-                    $order_id   = $purchaseOrders[$po['po_id']]->order_id;
-                    $order_code = $purchaseOrders[$po['po_id']]->order_code;
-                    $stl_id     = $purchaseOrders[$po['po_id']]->stl_id;
-                    $stl_no     = $purchaseOrders[$po['po_id']]->stl_no;
-                    $clr_id     = $purchaseOrders[$po['po_id']]->clr_id;
-                    $clr_name   = $purchaseOrders[$po['po_id']]->clr_name;
-                    $po_qty     = $purchaseOrders[$po['po_id']]->po_qty;
+                    $order_id   = $purchaseOrders[$po_id]->order_id;
+                    $order_code = $purchaseOrders[$po_id]->order_code;
+                    $stl_id     = $purchaseOrders[$po_id]->stl_id;
+                    $stl_no     = $purchaseOrders[$po_id]->stl_no;
+                    $clr_id     = $purchaseOrders[$po_id]->clr_id;
+                    $clr_name   = $purchaseOrders[$po_id]->clr_name;
+                    $po_qty     = $purchaseOrders[$po_id]->po_qty;
                     $dproduction = DailyProduction::where([
                         'pt_daily_line_target_id' => $line_target_id,
                         'prod_unit_id' => $prod_unit_id,
                         'stl_id' => $stl_id,
                         'order_id' => $order_id,
                         'mr_operation_type_id' => 1,
-                        'po_id' => $po['po_id'],
+                        'po_id' => $po_id,
                         'clr_id' => $clr_id,
                         'status' =>  'Out',
                         'prod_date' => $prod_date
                     ])->first();
-
+                    $cut_qty = $po->sum('cut_qty');
                     if($dproduction)
                     {
-                        $newProdQty = $dproduction->prod_qty + ($po['total_cut_qty'] ?? 0);
+                        $newProdQty = $dproduction->prod_qty + ($cut_qty ?? 0);
                         $result = $dproduction->update(['prod_qty' => $newProdQty]);
                         if($result)
                         {
-                            $total_production_qty += $po['total_cut_qty'] ?? 0;
+                            $total_production_qty += $cut_qty ?? 0;
                         }
                     }else{
                         $daily_production = [
@@ -772,7 +738,7 @@ class LaysheetController extends Controller
                             'po_id' => $po['po_id'],
                             'clr_id' => $clr_id,
                             'clr_qty' => $po_qty,
-                            'prod_qty' => $po['total_cut_qty'] ?? 0,
+                            'prod_qty' => $cut_qty ?? 0,
                             'defect_qty' => 0,
                             'reject_qty' => 0,
                             'status' => 'Out',
@@ -789,41 +755,31 @@ class LaysheetController extends Controller
                         $dproduction = DailyProduction::create($daily_production);
                         if($dproduction)
                         {
-                            $total_production_qty += $po['total_cut_qty'] ?? 0;
+                            $total_production_qty += $cut_qty ?? 0;
                         }
                     }
                     //Daily Production PO Size wise Data Insert/Update
-                    foreach ($po['sizes'] as $size) {
-                        $size_id = $po_size_list[$po['po_id']][$size['actual_size']] ?? null;
+                    foreach ($po as $size) {
+                        $size_id = $po_size_list[$po_id][$size->size_no] ?? null;
                         if($size_id)
                         {
                             $productionSize = DailyProductionSize::where([
                                 'production_id' => $dproduction->id,
-                                'po_id' => $po['po_id'],
+                                'po_id' => $po_id,
                                 'size_id' => $size_id,
                             ])->first();
                             if($productionSize)
                             {
-                                $productionSize->qty = $productionSize->qty + ($size['prod_qty'] ?? 0);
+                                $productionSize->qty = $productionSize->qty + ($size->cut_qty ?? 0);
                                 $productionSize->update();
                             }else{
                                 $productionSize = DailyProductionSize::create([
                                     'production_id' => $dproduction->id,
-                                    'po_id' => $po['po_id'],
+                                    'po_id' => $po_id,
                                     'size_id' => $size_id,
                                     'po_qty' => $po_qty,
-                                    'qty' => ($size['prod_qty'] ?? 0)
+                                    'qty' => ($size->cut_qty ?? 0)
                                 ]);
-                            }
-                            if($productionSize)
-                            {
-                                $cpPoSizeQtyUpdate = CutPlanPoSize::findOrFail($size['id']);
-                                $cpPoSizeQtyUpdate->remaining_qty = $size['remaining_qty'];
-                                $result = $cpPoSizeQtyUpdate->save();
-                                if(!$result){
-                                    DB::rollBack();
-                                    $data['message'] = 'Cut plan po size data update failed';
-                                }
                             }
                         }
                     }

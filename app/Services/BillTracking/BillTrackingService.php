@@ -1748,7 +1748,7 @@ class BillTrackingService
         $data['message'] = 'Failed!';
         try {
             if ($billReceive->subject->type == 'Internal') {
-                if ($billReceive->subject->bill_type == 1) { //Import Master
+                // if ($billReceive->subject->bill_type == 1) { //Import Master
                     $qry = DB::table('mbmcomm.cf_import_bill_child as cibc')
                     ->join('mbmcomm.import_bill_category_types as ibct', 'ibct.id', 'cibc.imp_bill_type_id')
                     ->select(
@@ -2013,9 +2013,9 @@ class BillTrackingService
                     //     //     # code...
                     //     // }
                     // }
-                } else { //FOC
+                // } else { //FOC
 
-                }
+                // }
             }
         } catch (Exception $exception) {
             $data['message'] = $exception->getMessage();

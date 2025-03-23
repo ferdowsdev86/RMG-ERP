@@ -258,6 +258,44 @@
                                     </table>
                                 </div>
                             </div>
+                            <input type="hidden" value="{{ $supplier_payment_terms_id }}" name="ex_payment_terms_id">
+                            @if($terms_change)
+                            <div class="row">
+                                <div class="col-lg-4">Payment Terms
+                                    <select class="form-control" name="new_payment_terms_id">
+                                        <option value="">Select New Terms</option>
+                                        @foreach($payment_terms as $payment_term)
+                                            @php $selected = ''; @endphp
+                                            @if($payment_term->id == $purchaseOrder->new_payment_terms_id || $payment_term->id == $purchaseOrder->relQuotation->supplier_payment_terms_id)
+                                                @php $selected = 'selected'; @endphp
+                                            @endif
+                                        <option value="{{ $payment_term->id }}" {{ $selected }}>
+                                            {{ makePaymentTermsString($payment_term->id) }}
+
+                                            <!-- {{ $payment_term->relPaymentTerm->term }}
+                                            {{ $payment_term->payment_percent }}% in 
+                                            {{ $payment_term->day_duration }} Days -->
+                                        </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+                            @else
+                                <input type="hidden" name="new_payment_terms_id" value="">
+                            @endif
+
+                            @if($purchaseOrder->notified_to == auth()->user()->id)
+                            <div class="row mt-3">
+                                <div class="col-lg-4">
+                                    <label class="font-weight-bold">
+                                        <input type="radio" name="new_payment_terms_status" value="approved" @if($purchaseOrder->new_payment_terms_status == 'approved') checked @endif> Confirm 
+                                    </label>
+                                    <label class="font-weight-bold">
+                                        <input type="radio" name="new_payment_terms_status" value="rejected" @if($purchaseOrder->new_payment_terms_status == 'rejected') checked @endif> Reject 
+                                    </label>
+                                </div>
+                            </div>
+                            @endif
                             <div class="row">
                                 <div class="col-md-8 mt-5">
                                     <div class="form-group has-float-label">
@@ -578,6 +616,7 @@ function store_data(){
                 $('#save-btn i').addClass('fa-floppy-o');
             },
             success: function (data) {
+                console.log(data);
                 $.notify(data.message,data.status);
                 if (data.status == 'success') {
                     window.location.replace("{{ url('pms/purchase/order-list') }}");

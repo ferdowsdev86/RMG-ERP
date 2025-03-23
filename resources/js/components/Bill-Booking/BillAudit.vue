@@ -269,6 +269,9 @@
                                                                     <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-PmsModels-Suppliers'">{{ row.subject.supplier?.name }}</span>
                                                                     <span v-else>{{ row.subject.supplier_name }}</span>
                                                                 </template>
+                                                                <template v-else>
+                                                                    <span class="text-danger">{{ row.subject.supplier_name }}</span>
+                                                                </template>
                                                                 <span v-if="row.subject.vehicle_no"><br>({{ row.subject.vehicle_no.vehicle_no }})</span>
                                                             </template>
                                                         <!-- <template v-else-if="column.key === 'sent_date'">

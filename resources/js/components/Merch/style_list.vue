@@ -288,7 +288,7 @@ export default {
                             disabled: row => !this.attributes.style_unlock
                         },
                         {
-                            label: "Resend to IE for Thread Library Update",
+                            label: "Send to IE for Thread Library Update",
                             icon: "fa-lock",
                             action: this.resendToIEToUpdateThreadLibrary,
                             disabled: row => [1,3].includes(parseInt(row.thread_library_status))

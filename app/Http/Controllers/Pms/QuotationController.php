@@ -3029,11 +3029,11 @@ class QuotationController extends Controller
                     'gross_price' => PurchaseOrderItem::where('po_id', $po_data->id)->sum('total_price'),
                 ]);
                 
-                if(isset($modal->relSupplierPaymentTerm->type) == 'paid'){
+                // if(isset($modal->relSupplierPaymentTerm->type) == 'paid'){
                     //Add Supplier Pyaments
                     if(count($paymentTerms) > 0){
                         foreach($paymentTerms as $paymentTerm){
-                            if($paymentTerm->type == 'paid'){
+                            // if($paymentTerm->type == 'paid'){
                                 $duration_date = $paymentTerm->day_duration;
                                 $pay_date = date('Y-m-d h:i:s', strtotime('+'.$duration_date.' day', strtotime($po_data->po_date)));
                                 //Payment date based on advance & due
@@ -3059,10 +3059,10 @@ class QuotationController extends Controller
                                     $message = '<span class="notification-links"  data-title="Purchase Order Details">Reference No:'.$po_data->reference_no.'. A PO has been submitted with an advance amount of TK '.$supplier_payment->pay_amount.'</span>';
                                     CreateOrUpdateNotification('',getManagerInfo('Accounts'),$message,'unread','send-to-accounts','');
                                 }    
-                            }
+                            // }
                         }
                     }
-                }
+                // }
 
                 //Update requisition
                 RequisitionItem::whereIn('requisition_id', $request->requisition_id)

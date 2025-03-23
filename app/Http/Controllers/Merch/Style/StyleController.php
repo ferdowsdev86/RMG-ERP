@@ -1436,7 +1436,7 @@ class StyleController extends Controller
             'local_agent',
             'bom_status',
             'costing_status',
-            'stl_status',
+            'stl_status','ie_status',
             'thread_library_status'
         )
         ->where('mr_season_se_id', '!=', 1)

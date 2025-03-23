@@ -50,6 +50,7 @@ Route::group(['prefix' => 'ind_eng', 'namespace' => 'MachineInventory'], functio
     Route::post('/thread-tex-consumption-update', 'ThreadTexConsumptionController@update');
     Route::get('/thread-tex-consumption-datatable', 'ThreadTexConsumptionController@dataTable');
     Route::get('/thread-color-list/{stl_id}', 'ThreadTexConsumptionController@colorList');
+    Route::get('/thread-library-send-to-merchandiser/{stl_id}', 'ThreadTexConsumptionController@updateStatus');
 
 
 });

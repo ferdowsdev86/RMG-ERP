@@ -451,6 +451,7 @@
                                                             <td colspan="2" class="text-center">{{ i+1 }}</td>
                                                             <td>
                                                                 {{ item.ref_po_no != null?item.ref_po_no:item.po_no }}
+                                                                <span v-if="fields.order_id.length > 1">- {{ item.order_code }}</span>
                                                                 <span v-if="item.ref_po_no != null" class="text-red">
                                                                     <br>
                                                                     Split-{{ item.po_no }}

@@ -54,8 +54,8 @@
                                         </div>
                                     </div>
                                     <div class="panel-body">
-                                        <div class="row">
-                                            <div class="col-md-2 pb-0" style="max-width: 11.666667%;">
+                                        <div class="row mb-1">
+                                            <div class="col-md-2 pb-0" style="max-width: 9.666667%;">
                                                 <div class="form-group has-float-label has-required select-search-group">
                                                     <v-select
                                                         v-model="fields.unit"
@@ -70,8 +70,33 @@
                                                     <label for="unit">Unit</label>
                                                 </div>
                                             </div>
+                                            <div class="col-md-2 pb-0" style="max-width: 9.666667%;">
+                                                <div class="form-group has-float-label has-required select-search-group">
+                                                    <!-- <v-select
+                                                        v-model="fields.buyer"
+                                                        label="label"
+                                                        :reduce="buyer => buyer.value"
+                                                        :filterable="false"
+                                                        :options="attributes.buyers"
+                                                        id="Buyer"
+                                                        placeholder="Select Buyer"
+                                                    >
+                                                    </v-select> -->
+                                                    <v-select
+                                                                    v-model="fields.buyer"
+                                                                    class="custom-select"
+                                                                    :options="attributes.buyers"
+                                                                    label="label"
+                                                                    :reduce="buyer => buyer.value"
+                                                                    id="Buyer"
+                                                                    placeholder="Select Buyer"
+                                                                ></v-select>
 
-                                            <div class="col-md-2 pb-0" style="max-width: 11.666667%;">
+                                                    <label for="Buyer">Buyer</label>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-2 pb-0" style="max-width: 9.666667%;">
                                                 <div class="form-group has-float-label has-required select-search-group">
                                                     <v-select
                                                         v-model="fields.report_type"
@@ -87,7 +112,7 @@
                                                 </div>
                                             </div>
 
-                                            <div class="col-md-2 pb-0" style="max-width: 11.666667%;">
+                                            <div class="col-md-2 pb-0" style="max-width: 9.666667%;">
                                                 <div class="form-group has-float-label has-required select-search-group">
                                                     <v-select
                                                         v-model="fields.category"
@@ -158,7 +183,7 @@
                                             </button></div> -->
                                             <!-- {{ attributes.buyers }} -->
 
-                                            <div class="col-md-2 pb-0" style="flex: 1 0 18.66666667%; max-width: 24.666667%;">
+                                            <div class="col-md-2 pb-0" style="flex: 1 0 21.66666667%; max-width: 24.666667%; margin: 0px 0px; padding: 8px 0px;">
                                                 <div class="form-group text-center pull-right">
                                                     <button type="button" class="btn btn-sm btn-success" @click="getReport('web', 1, true);" ref="generate"><i class="fa fa-cogs" aria-hidden="true"></i>Generate</button>
                                                     &nbsp;&nbsp; &nbsp;&nbsp;
@@ -175,8 +200,76 @@
                                             </div>
 
                                         </div>
+                                        <div class="row mb-1" style="margin-top: 1px;">
+                                            <button v-if="isCollapsed"  @click="isCollapsed = !isCollapsed" class="btn btn-primary1" style="width: 100%;text-align: left;">
+                                                <!-- Buyer wise Summary -->
+                                                <i data-v-2edc8225="" class="fa fa-minus-square text-danger" style="font-size: 18px; margin-right: 20px; background: rgb(236, 236, 236);"></i> Summary by Buyer
+                                            </button>
 
-                                        <div class="row">
+                                            <button v-else @click="isCollapsed = !isCollapsed" class="btn btn-primary1" style="width: 100%;text-align: left;">
+                                                <!-- Buyer wise Summary -->
+                                                <i data-v-2edc8225="" class="fa fa-plus-square text-success" style="font-size: 18px; margin-right: 20px; background: rgb(236, 236, 236);"></i> Summary by Buyer
+                                            </button>
+
+
+                                            <transition name="fade">
+                                                <div v-if="isCollapsed" class="mt-3">
+                                                    <div class="card card-body">
+                                                        <table class="table table-striped table-bordered  table-hover table-fixed item-table-head">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">SL</th>
+                                                                    <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Buyer </th>
+                                                                    <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">In process</th>
+                                                                    <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Inventory</th>
+                                                                    <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Stock</th>
+                                                                    <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Leftover</th>
+                                                                    <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Receive</th>
+                                                                    <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Issue</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody v-if="loading" style="position: relative; width: 100%; height: 400px;">
+                                                                <div class="animationLoading" id="report" style="width: 100%;position: absolute;">
+                                                                    <div id="container-loader">
+                                                                        <div id="one"></div>
+                                                                        <div id="two"></div>
+                                                                        <div id="three"></div>
+                                                                    </div>
+                                                                    <div id="four"></div>
+                                                                    <div id="five"></div>
+                                                                    <div id="six"></div>
+                                                                    <div id="seven"></div>
+                                                                </div>
+                                                            </tbody>
+                                                            <tbody v-else style="position: relative;">
+                                                                <tr  v-for="(row, key) in summary_by_buyer" :key="key">
+                                                                    <td class="text-left">{{ key+1 }}</td>
+                                                                    <td class="text-left">{{  row.name }}</td>
+                                                                    <td class="text-right">{{ numberFormat(row.in_process, 2, '.', ',') }}</td>
+                                                                    <td class="text-right">{{ numberFormat(row.inventory, 2, '.', ',') }}</td>
+                                                                    <td class="text-right">{{ numberFormat(row.stock, 2, '.', ',') }}</td>
+                                                                    <td class="text-right">{{ numberFormat(row.leftover, 2, '.', ',') }}</td>
+                                                                    <td class="text-right">{{ numberFormat(row.receive, 2, '.', ',') }}</td>
+                                                                    <td class="text-right">{{ numberFormat(row.issue, 2, '.', ',') }}</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <th colspan="2" class="text-right">Total</th>
+                                                                    <th class="text-right">{{ numberFormat(totalInProcess(summary_by_buyer), 2, '.', ',') }}</th>
+                                                                    <th class="text-right">{{ numberFormat(totalInventory(summary_by_buyer), 2, '.', ',') }}</th>
+                                                                    <th class="text-right">{{ numberFormat(totalStock(summary_by_buyer), 2, '.', ',') }}</th>
+                                                                    <th class="text-right">{{ numberFormat(totalLeftover(summary_by_buyer), 2, '.', ',') }}</th>
+                                                                    <th class="text-right">{{ numberFormat(totalReceive(summary_by_buyer), 2, '.', ',') }}</th>
+                                                                    <th class="text-right">{{ numberFormat(totalIssue(summary_by_buyer), 2, '.', ',') }}</th>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    <!-- This is some collapsible content. -->
+                                                    </div>
+                                                </div>
+                                            </transition>
+                                        </div>
+
+                                        <div class="row mt-2">
                                             <div class="table-responsive" v-if="stockReportData">
                                                 <template v-if="stockReportCategory">
                                                     <table class="table table-striped table-bordered  table-hover table-fixed item-table-head">
@@ -1480,6 +1573,7 @@
             return {
                 url: window.location.origin,
                 attributes:[],
+                isCollapsed: false,
                 pageLoader: true,
                 stockReportData:false,
                 stockReportCategory:false,
@@ -1494,6 +1588,7 @@
                 },
                 tableData: [],
                 summary: null,
+                summary_by_buyer:[],
                 prev_request: null,
                 tab_active:'',
                 area_check:{
@@ -1851,7 +1946,27 @@
                 this.toggling(this.fields.has_booking, 28);
             },
 
+            totalInventory: function (data) {
+                return data.reduce((i, val) => {
+                    return i + parseInt(val.inventory);
+                }, 0);
+            },
 
+            totalInProcess: function (data) {
+                return this.summary_by_buyer.reduce((i, val) => i + (parseInt(val.in_process) || 0), 0);
+            },
+            totalStock: function (data) {
+                return this.summary_by_buyer.reduce((i, val) => i + (parseInt(val.stock) || 0), 0);
+            },
+            totalLeftover: function (data) {
+                return this.summary_by_buyer.reduce((i, val) => i + (parseInt(val.leftover) || 0), 0);
+            },
+            totalReceive: function (data) {
+                return this.summary_by_buyer.reduce((i, val) => i + (parseInt(val.receive) || 0), 0);
+            },
+            totalIssue: function (data) {
+                return this.summary_by_buyer.reduce((i, val) => i + (parseInt(val.issue) || 0), 0);
+            },
 
             toggling(val, key) {
                 // console.log(Object.values(Object.values(this.availableColumn)[key]), key);
@@ -1908,8 +2023,8 @@
                     }
 
                     let data = action != 'web' ?
-                                            {action: action, unit: this.fields.unit, category: this.fields.category} :
-                                            {unit: this.fields.unit, category: this.fields.category, report_type: this.fields.report_type}
+                                            {action: action, unit: this.fields.unit, category: this.fields.category,report_type: this.fields.report_type, buyer:this.fields.buyer} :
+                                            {unit: this.fields.unit, category: this.fields.category, report_type: this.fields.report_type, buyer:this.fields.buyer}
 
                     data.page = this.page;
                     data.search = this.search;
@@ -1940,6 +2055,7 @@
                                             }
                                             this.tableData = res.data.data.data;
                                             this.summary = res.data.summary;
+                                            this.summary_by_buyer = res.data.summary_by_buyer;
                                             this.prev_request = res.data.prev_request;
                                         }
                                         this.attributes.buyers = res.data.buyers;
@@ -1965,7 +2081,7 @@
                 this.fields.has_leftover = '';
                 this.fields.has_receive = '';
                 this.fields.has_issue = '';
-                
+
                 if(this.fields.category == 2){
                     this.stockReportCategory = true;
                 }else{
@@ -1980,8 +2096,8 @@
                     // console.log(action);
                     // alert('ss');
                     let data = action != 'web' ?
-                                            {action: action, unit: this.fields.unit, category: this.fields.category} :
-                                            {unit: this.fields.unit, category: this.fields.category, report_type: this.fields.report_type}
+                                            {action: action, unit: this.fields.unit, category: this.fields.category,report_type: this.fields.report_type, buyer:this.fields.buyer} :
+                                            {unit: this.fields.unit, category: this.fields.category, report_type: this.fields.report_type, buyer:this.fields.buyer}
 
                     data.page = this.page;
                     data.search = this.search;
@@ -2011,6 +2127,7 @@
                                             }
                                             this.tableData = res.data.data.data;
                                             this.summary = res.data.summary;
+                                            this.summary_by_buyer = res.data.summary_by_buyer;
                                             this.prev_request = res.data.prev_request;
                                         }
 
@@ -2657,5 +2774,11 @@
         padding-right: 0px;
         padding-left: 0px;
     }
+    /* .fade-enter-active, .fade-leave-active {
+         transition: opacity 0.5s;
+    }
+    .fade-enter, .fade-leave-to {
+        opacity: 0;
+    } */
 
 </style>

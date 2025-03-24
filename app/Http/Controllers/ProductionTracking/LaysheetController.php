@@ -644,7 +644,7 @@ class LaysheetController extends Controller
                 ->join('mr_order_entry as o','p.mr_order_entry_order_id','o.order_id')
                 ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
                 ->join('mr_material_color as c','p.clr_id','c.clr_id')
-                ->selectRaw("p.po_id,o.order_id,o.order_code,s.stl_id,s.stl_no,c.clr_id,p.po_qty,o.unit_id,CASE WHEN o.mr_buyer_b_id = 68 THEN CONCAT_WS(' | ',c.clr_name,c.clr_addt_name) ELSE c.clr_name END as clr_name")
+                ->selectRaw("p.po_id,p.po_no,o.order_id,o.order_code,s.stl_id,s.stl_no,c.clr_id,p.po_qty,o.unit_id,CASE WHEN o.mr_buyer_b_id = 68 THEN CONCAT_WS(' | ',c.clr_name,c.clr_addt_name) ELSE c.clr_name END as clr_name")
                 ->whereIn('p.po_id',$po_ids)
                 ->get()
                 ->keyBy('po_id');
@@ -700,6 +700,7 @@ class LaysheetController extends Controller
                 $total_production_qty = 0;
                 // dd($bundle_cut_size);
                 foreach ($bundle_cut_size as $po_id => $po) {
+
                     //Daily Production Data Insert/Update
                     $order_id   = $purchaseOrders[$po_id]->order_id;
                     $order_code = $purchaseOrders[$po_id]->order_code;
@@ -731,11 +732,11 @@ class LaysheetController extends Controller
                     }else{
                         $daily_production = [
                             'pt_daily_line_target_id' => $line_target_id,
-                            'hr_unit_id' => $purchaseOrders[$po['po_id']]->unit_id,
+                            'hr_unit_id' => $purchaseOrders[$po_id]->unit_id,
                             'stl_id' => $stl_id,
                             'order_id' => $order_id,
                             'mr_operation_type_id' => 1,
-                            'po_id' => $po['po_id'],
+                            'po_id' => $po_id,
                             'clr_id' => $clr_id,
                             'clr_qty' => $po_qty,
                             'prod_qty' => $cut_qty ?? 0,
@@ -749,7 +750,7 @@ class LaysheetController extends Controller
                             'total_plan_target' => 0,
                             'e_stl_no' => $stl_no,
                             'e_order_code' => $order_code,
-                            'e_po_no' => $po['po_no'],
+                            'e_po_no' => $purchaseOrders[$po_id]->po_no,
                             'e_clr_name' => $clr_name
                         ];
                         $dproduction = DailyProduction::create($daily_production);
@@ -758,6 +759,7 @@ class LaysheetController extends Controller
                             $total_production_qty += $cut_qty ?? 0;
                         }
                     }
+
                     //Daily Production PO Size wise Data Insert/Update
                     foreach ($po as $size) {
                         $size_id = $po_size_list[$po_id][$size->size_no] ?? null;

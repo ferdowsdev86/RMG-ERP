@@ -707,8 +707,10 @@ class PartialSalarySheetController extends Controller
                         // if bank part palary is  less then total payble salary
                         if ((($arrr[0]->ben_bank_amount / $last_day) * $salary_date_difference) <= $total_payable) {
                             // $bank_pay=$total_payable;
-                            $bank_pay = (($arrr[0]->ben_bank_amount / $last_day) * $salary_date_difference);
-                            $cash_pay = $total_payable - $bank_pay;
+                            $bank_pay = round(($arrr[0]->ben_bank_amount / $last_day) * $salary_date_difference);
+                            // $cash_pay = $total_payable - $bank_pay;
+                            $cash_pay = floor(($total_payable - $bank_pay) / 5) * 5;
+                            $total_payable = $bank_pay + $cash_pay;
                             $pay_type = 'P';
                             // dd('hi1');
                         } else {
@@ -1065,7 +1067,6 @@ class PartialSalarySheetController extends Controller
 
 
     public function submitforapprove($id)
-
     {
 
         try {

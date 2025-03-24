@@ -1237,8 +1237,13 @@
                                                     <table class="table table-bordered table-hover table-fixed table-head item-table-head" border="1">
                                                         <thead>
                                                             <tr>
-                                                                <!-- <th class="bg-primary text-white" style="vertical-align: middle;" width="2%"> &nbsp; &nbsp; </th> -->
-                                                                <th colspan="2" class="bg-primary text-white" style="vertical-align: middle;" width="10%">Factory Roll</th>
+                                                                <th class="bg-primary text-white" style="vertical-align: middle;" width="2%">
+                                                                    <div v-if="viewType == 'edit'" class="custom-control custom-checkbox custom-control-inline move-checkbox" style="margin-top: -22px;">
+                                                                        <input type="checkbox" class="custom-control-input" id="all_check" v-model="all_area_check" value="false" @change="check_all_pi_data(roll_info.data[tab_active])">
+                                                                        <label class="custom-control-label" for="all_check"></label>
+                                                                    </div>
+                                                                </th>
+                                                                <th colspan="1" class="bg-primary text-white" style="vertical-align: middle;" width="10%">Factory Roll</th>
                                                                 <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Sup Roll</th>
                                                                 <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Package</th>
                                                                 <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Lot</th>
@@ -1538,6 +1543,7 @@
                     challan_no: null,
                     item_name: null,
                 },
+                all_area_check:false,
                 dialog: false,
                 dialogData: null,
                 dialogLoading: false,
@@ -1748,6 +1754,18 @@
                             }
                         });
                     }
+                }
+            },
+
+            check_all_pi_data(rolls) {
+                if (!this.area_check[this.tab_active]) {
+                    this.$set(this.area_check, this.tab_active, { data: [] });
+                }
+
+                if (this.all_area_check) {
+                    this.area_check[this.tab_active].data = rolls.filter(roll => parseInt(roll.is_rejected) !== 1);
+                } else {
+                    this.area_check[this.tab_active].data = [];
                 }
             },
 

@@ -786,8 +786,8 @@ class LaysheetController extends Controller
                         }
                     }
                 }
-
-                if((int) $total_production_qty == (int) $laysheet->total_fabric_cutting_qty)
+// dd($total_production_qty,$laysheet->total_fabric_cutting_qty);
+                if($total_production_qty > 0)
                 {
                     DB::commit();
                     $data['status'] = 'success';

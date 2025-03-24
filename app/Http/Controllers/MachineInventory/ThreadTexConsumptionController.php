@@ -60,7 +60,7 @@ class ThreadTexConsumptionController extends Controller
             $q->havingRaw("GROUP_CONCAT(DISTINCT CONCAT_WS(' | ',c.clr_name,c.clr_addt_name) SEPARATOR ', ') LIKE ?",["%{$request->clr_name}%"]);
         })
         ->groupBy('s.stl_id')
-        ->orderByDesc('s.stl_id');
+        ->orderBy('s.thread_library_status','asc');
 
         if ($request->per_page == 'All' && $query->count() > 0) {
             $per_page = $query->count();

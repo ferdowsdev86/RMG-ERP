@@ -616,11 +616,11 @@ export default {
                 $.notify("Booking consumption must be numeric value and greater than 0!", 'error');
             }
             let qty = parseFloat(po.qty||0);
-            if (this.fields.buyer_id === '49') {
-                qty = parseFloat(qty) + 100;
-                const pct = this.gstar_range.find(r => qty >= r.min && (r.max === null || qty <= r.max))?.pct || 0;
-                qty = Math.round(parseFloat(qty) + (parseFloat(qty) * parseFloat(pct)));
-            }
+            // if (this.fields.buyer_id === '49') {
+            //     qty = parseFloat(qty) + 100;
+            //     const pct = this.gstar_range.find(r => qty >= r.min && (r.max === null || qty <= r.max))?.pct || 0;
+            //     qty = Math.round(parseFloat(qty) + (parseFloat(qty) * parseFloat(pct)));
+            // }
             const bk_qty = parseInt(tex.length) > 0 ? ((parseFloat(qty||0) * parseFloat(tex.unit_consumption||0)) / parseInt(tex.length)) : 0;
             tex.booking_req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
             if(parseFloat(tex.percentage) > 0)

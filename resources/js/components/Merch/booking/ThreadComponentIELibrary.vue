@@ -72,7 +72,7 @@
                                         style="width:180px;background:white;">
                                     </v-select>
                                 </td>
-                               
+
                                 <td class="text-left sticky-head2" style="background: #dfffdf;border-right: 1px solid white;">
                                     <b>Item Name:</b>{{singleBom.item_name}} &nbsp;&nbsp;&nbsp;&nbsp;
                                 </td>
@@ -82,10 +82,13 @@
                                 </td>
                                 <td class="text-left sticky-head2" colspan="9" style="background: #dfffdf;border-right: 1px solid white;"><b>Article:</b>{{singleBom.article_name}}</td>
                             </tr>
+                            <tr v-if="orderData.orderBom?.error_msg">
+                                <td colspan="16"><b class="text-danger">{{ orderData.orderBom?.error_msg }}</b></td>
+                            </tr>
                             <template v-for="(d, k) in orderData.orderPo">
                                 <template v-if="d.checked">
                                     <template v-for="(shade,s) in d.shades">
-                                        <template v-for="(tex, t) in shade.texes">
+                                        <template v-for="(tex, t) in Object.values(shade.texes)">
                                             <tr :key="i+'_'+j+'_'+k+'_'+s+'_'+t">
 
                                                 <td v-if="s===0 && t===0" :rowspan="d.shades.flatMap(shade => shade.texes).length" :style="d.shades.flatMap(shade => shade.texes).length > 1 ? 'vertical-align: top;' : ''">
@@ -177,7 +180,7 @@
                                                     <input type="text" :disabled="tex.tex_id ? false: true" v-model="tex.remarks" class="form-control text-left bg-white"
                                                     :id="`remarks_${i+'_'+j+'_'+k+'_'+s+'_'+t}`" style="width:150px;">
                                                 </td>
-                                                
+
                                             </tr>
 
                                         </template>
@@ -380,7 +383,7 @@ export default {
                                         {
                                             $.notify("Tex consumption is required","error");
                                         }
-                                        
+
                                     }
                                 });
                             });
@@ -614,11 +617,11 @@ export default {
                 $.notify("Booking consumption must be numeric value and greater than 0!", 'error');
             }
             let qty = parseFloat(po.qty||0);
-            if (this.fields.buyer_id === '49') {
-                qty = parseFloat(qty) + 100;
-                const pct = this.gstar_range.find(r => qty >= r.min && (r.max === null || qty <= r.max))?.pct || 0;
-                qty = Math.round(parseFloat(qty) + (parseFloat(qty) * parseFloat(pct)));
-            }
+            // if (this.fields.buyer_id === '49') {
+            //     const extra_gmt_qty = parseFloat(qty) + 100;
+            //     const pct = this.gstar_range.find(r => extra_gmt_qty >= r.min && (r.max === null || extra_gmt_qty <= r.max))?.pct || 0;
+            //     qty = Math.round(parseFloat(qty) + (parseFloat(qty) * parseFloat(pct)));
+            // }
             const bk_qty = parseInt(tex.length) > 0 ? ((parseFloat(qty||0) * parseFloat(tex.unit_consumption||0)) / parseInt(tex.length)) : 0;
             tex.booking_req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
             if(parseFloat(tex.percentage) > 0)
@@ -722,9 +725,12 @@ export default {
                 });
                 singleBom.total_booking_qty = bom_req_qty;
                 singleBom.total_booking_value = bom_value;
+                console.log(bom_garments_qty);
+                
                 if (parseFloat(bom_garments_qty) > parseFloat(singleBom.garments_qty)) {
                     $.notify("Booking garments quantity must less than or equal order garments quantity!", 'error');
                 } else {
+
                     singleBom.total_garments_qty = bom_garments_qty;
                 }
             });

@@ -711,6 +711,9 @@ class PartialSalarySheetController extends Controller
                             // $cash_pay = $total_payable - $bank_pay;
                             $cash_pay = floor(($total_payable - $bank_pay) / 5) * 5;
                             $total_payable = $bank_pay + $cash_pay;
+                            if($total_payable < $salary_payable){
+                                $salary_payable = $total_payable;
+                            }
                             $pay_type = 'P';
                             // dd('hi1');
                         } else {

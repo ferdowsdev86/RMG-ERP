@@ -375,6 +375,30 @@ class BillingController extends Controller
                 'purchaseOrderRequisitions.requisition',
                 'receiver','project'
             ])->findOrFail($id);
+            $payment_terms = [];
+            $decodes = "";
+           // return $purchaseOrder->new_payment_terms_status;
+            if($purchaseOrder->is_payment_term_changed == 1 && $purchaseOrder->new_payment_terms_status == 'approved'){
+                $decodes = json_decode($purchaseOrder->new_payment_terms);
+            } else if($purchaseOrder->relQuotation->payment_terms){
+                $decodes = json_decode($purchaseOrder->relQuotation->payment_terms);
+            }            
+            
+            if($decodes){
+                foreach($decodes as $decode){
+                    $notes = "";
+                    if(isset($decode->notes)){
+                        $notes = $decode->notes;
+                    } else {
+                        $notes = $decode->term.' ('.$decode->parcent.'% '.@$decode->cheque_type.' in '.$decode->duration.' Days)';
+                    }
+                    $payment_terms[] = (object) [
+                        'notes' => $notes
+                    ];
+                }    
+            }
+            
+            // return $payment_terms;
 
             $deliveryContact = \App\User::find(getStoreManagerInfo('Store-Manager', $purchaseOrder->hr_unit_id));
             $requisition = [];
@@ -387,7 +411,8 @@ class BillingController extends Controller
                 'purchaseOrder' => $purchaseOrder,
                 'deliveryContact' => $deliveryContact,
                 'amend_data' => $amend_data,
-                'requisition_no' => rtrim(implode(', ',$requisition),', ')
+                'requisition_no' => rtrim(implode(', ',$requisition),', '),
+                'payment_terms' => $payment_terms
             ], $title, $title);
 
             // return view('pms.backend.pages.billing.po-invoice-print',compact('title','purchaseOrder', 'deliveryContact'));

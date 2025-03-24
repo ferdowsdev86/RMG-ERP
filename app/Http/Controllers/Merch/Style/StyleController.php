@@ -1436,7 +1436,7 @@ class StyleController extends Controller
             'local_agent',
             'bom_status',
             'costing_status',
-            'stl_status',
+            'stl_status','ie_status',
             'thread_library_status'
         )
         ->where('mr_season_se_id', '!=', 1)
@@ -1472,9 +1472,11 @@ class StyleController extends Controller
                                 if($value == 'Complete'){
                                     $q->where('thread_library_status', 2);
                                 } else if($value == 'Sent'){
-                                    $q->where('thread_library_status', 1)->whereIn('ie_status', [1,2]);
+                                    $q->where('thread_library_status', 1);
+                                } else if($value == 'Resent'){
+                                    $q->where('thread_library_status', 3);
                                 } else if($value == 'Pending'){
-                                    $q->where('thread_library_status', 1)->whereNotIn('ie_status', [1,2]);
+                                    $q->where('thread_library_status', 0);
                                 }
                                 break;
                             case 'stl_no':
@@ -2234,6 +2236,7 @@ class StyleController extends Controller
                 "techpack" => $techpackimage,
                 "stl_year" => $request->stl_year,
                 "ie_unit_id" => $request->ie_unit,
+                "ie_status" =>  $style_record->ie_status != 2 ? ($request->ie_unit ? 1 : 0) : 2,
             ]);
 
             if (
@@ -4407,6 +4410,8 @@ class StyleController extends Controller
             $data->unit_id = $styleToCopy->unit_id;
             $data->techpack = $techpackimage;
             $data->ie_unit_id = $request->ie_unit;
+            $data->ie_status  =  $data->ie_unit ? 1 : 0;
+            $data->thread_library_status  =  $data->ie_unit ? 1 : 0;
             //dd($data);
 
             if ($data->save()) {
@@ -5360,4 +5365,17 @@ class StyleController extends Controller
     }
 
     //new style controller methods
+    public function updateThreadLibraryStatus($stl_id)
+    {
+        $data['status'] = 'error';
+        $result = Style::findOrFail($stl_id);
+        if($result->update(['thread_library_status' => $result->thread_library_status == 0 ? 1 : 3]))
+        {
+            $data['status'] = 'success';
+            $data['message'] = 'Sent to IE successfully';
+        }else{
+            $data['message'] = 'Failed to send';
+        }
+        return response()->json($data);
+    }
 }

@@ -925,10 +925,21 @@ class QuotationController extends Controller
                     // $modal->is_approved = (auth()->user()->hasRole('Purchase-Employee') ? 'pre-processing' : 'processing' );
 
                     //Niamat :: start 
-                    // $payment_terms = [];
-                    // $cq = SupplierPaymentTerm::with(['relPaymentTerm'])->find($request->supplier_payment_terms_id[$quotation_id]);
-                    // return $cq;
-                    
+                    $payment_terms = [];
+                    $cq = SupplierPaymentTerm::with(['relPaymentTerm'])->where('id', $request->supplier_payment_terms_id[$quotation_id])->orWhere('parent_id', $request->supplier_payment_terms_id[$quotation_id])->get();
+                    foreach($cq as $ftc){
+                        $payment_terms[] = [
+                            'term' => $ftc->relPaymentTerm->term,
+                            'parcent' => $ftc->payment_percent,
+                            'duration' => $ftc->day_duration,                            
+                            'supplier_payment_term_id' => $ftc->id,
+                            'type' => $ftc->type,
+                            'cheque_type' => $ftc->type == 'paid' ? 'Account Payee-cheque' : 'Cash Cheque',
+                            'notes' => makePaymentTermsString($ftc->id)
+                        ];
+                    }
+                    // return $payment_terms;
+
                     $modal->is_approved = 'processing';
                     $modal->note = $request->note[$quotation_id];
                     $modal->delivery_date = $request->delivery_date[$quotation_id];
@@ -937,6 +948,7 @@ class QuotationController extends Controller
                     $modal->pm_approved = $project_manager_id ? 0 : 1;
                     $modal->remarks = '';
                     $modal->management_remarks = '';
+                    $modal->payment_terms = json_encode($payment_terms);
                     $modal->save();
                 }
             }
@@ -2878,11 +2890,24 @@ class QuotationController extends Controller
         }
 
         $modal = Quotations::with('relSuppliers')->where('id',$request->quotation_id)->first();
+        // dd($modal->payment_terms);
         $paymentTermsId = $modal->supplier_payment_terms_id;
         $collection = collect($modal->paymentTerms);
-        $paymentTerms = $collection->filter(function ($item) use ($paymentTermsId) {
-            return $item['id'] == $paymentTermsId || $item['parent_id'] == $paymentTermsId; // Apply 'or' condition
-        });
+        $paymentTerms = [];
+        if($modal->payment_terms){
+            $modal_payment_terms = json_decode($modal->payment_terms);
+            foreach($modal_payment_terms as $modal_payment_term){
+                $paymentTerms[] = (object) [
+                    'day_duration' => $modal_payment_term->duration,
+                    'payment_percent' => $modal_payment_term->parcent,
+                    'type' => @$modal_payment_term->type ? $modal_payment_term->type : 'paid'
+                ];
+            }
+        } else {
+            $paymentTerms = $collection->filter(function ($item) use ($paymentTermsId) {
+                return $item['id'] == $paymentTermsId || $item['parent_id'] == $paymentTermsId; // Apply 'or' condition
+            });    
+        }        
         // return $paymentTerms;
 
         $prefix = 'PO-'.date('y', strtotime(date('Y-m-d'))).'-'.unitName($request->hr_unit_id)->hr_unit_short_name.'-';
@@ -3004,11 +3029,11 @@ class QuotationController extends Controller
                     'gross_price' => PurchaseOrderItem::where('po_id', $po_data->id)->sum('total_price'),
                 ]);
                 
-                if(isset($modal->relSupplierPaymentTerm->type) == 'paid'){
+                // if(isset($modal->relSupplierPaymentTerm->type) == 'paid'){
                     //Add Supplier Pyaments
                     if(count($paymentTerms) > 0){
                         foreach($paymentTerms as $paymentTerm){
-                            if($paymentTerm->type == 'paid'){
+                            // if($paymentTerm->type == 'paid'){
                                 $duration_date = $paymentTerm->day_duration;
                                 $pay_date = date('Y-m-d h:i:s', strtotime('+'.$duration_date.' day', strtotime($po_data->po_date)));
                                 //Payment date based on advance & due
@@ -3034,10 +3059,10 @@ class QuotationController extends Controller
                                     $message = '<span class="notification-links"  data-title="Purchase Order Details">Reference No:'.$po_data->reference_no.'. A PO has been submitted with an advance amount of TK '.$supplier_payment->pay_amount.'</span>';
                                     CreateOrUpdateNotification('',getManagerInfo('Accounts'),$message,'unread','send-to-accounts','');
                                 }    
-                            }
+                            // }
                         }
                     }
-                }
+                // }
 
                 //Update requisition
                 RequisitionItem::whereIn('requisition_id', $request->requisition_id)

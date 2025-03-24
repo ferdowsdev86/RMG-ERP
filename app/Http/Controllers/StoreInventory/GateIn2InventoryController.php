@@ -4025,6 +4025,7 @@ class GateIn2InventoryController extends Controller
 
     public function transferToBinWithoutStock(Request $request)
     {
+        dd('ss1');
         DB::beginTransaction();
         try {
             $operationId = Str::uuid();
@@ -4299,6 +4300,7 @@ class GateIn2InventoryController extends Controller
 
     public function ordRollUpdate(Request $request)
     {
+        // dd($request->all());
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -4319,6 +4321,8 @@ class GateIn2InventoryController extends Controller
             if (is_null($color)) {
                 throw new UserDisplayableException("Color not found!");
             }
+            // dd($fields['inventory_qty']);
+
 
             $newRolls = [];
 
@@ -4340,7 +4344,9 @@ class GateIn2InventoryController extends Controller
                 if (count($nwRoll) > 0) {
                     $newRolls = array_filter(array_merge($newRolls, $nwRoll));
                 }
+
             }
+            // dd($qtyFieldMapping);
 
             if (count($newRolls) > 0) {
                 $checkRollExsist = DB::table('mbm_store_inventory.fabric_color_rolls')
@@ -4390,10 +4396,20 @@ class GateIn2InventoryController extends Controller
             ];
 
             $fabClrRollIds = [];
+            // dd();
+            $stockQty = 0;
+            $remainingQty  = 0;
+            $totalQty =0;
+            $invRemainQty = 0;
+            $leftoverQty = 0;
+            $leftRemainQty = 0;
+            $stage_name = null;
 
             foreach ($stData as $stKey => $storeData) {
                 $stage = $stageMap[$stKey] ?? 1; // Default to 1 if key is not found
                 foreach ($storeData as $value) {
+                    // dd([$storeData,$stage,$value]);
+
                     // Inspection Fabric
                     $insFab = $getFabIns[$value['fab_id']] ?? null;
 
@@ -4565,7 +4581,26 @@ class GateIn2InventoryController extends Controller
                     // Inventory
                     $inv = $getInvs[$value['id']] ?? null;
 
+                    // for Stock update
+                     $stage_name = $stage;
+                     if($value['stage_name'] == 'stock'){
+                        $stockQty += $value['qty'];
+                        $remainingQty += $value['remaining_qty'];
+                     }
+                     if($value['stage_name'] == 'inventory'){
+                        $totalQty += $value['qty'];
+                        $invRemainQty += $value['remaining_qty'];
+                     }
+                     if($value['stage_name'] == 'leftover'){
+                        $leftoverQty += $value['qty'];
+                        $leftRemainQty += $value['remaining_qty'];
+                     }
+
+                     // for Stock update
+
+
                     if (is_null($value['id']) || is_null($inv)) {
+
                         $invData = [
                             'roll' => $value['roll'],
                             'inspection_type' => 'Fabric',
@@ -4592,6 +4627,7 @@ class GateIn2InventoryController extends Controller
                             'depends_on' => 1,
                             'created_by' => auth()->user()->id,
                         ];
+
                         $invInsert[] = $invData;
                         $insertInvLogdata[] = [
                             'key' => $operationId,
@@ -4607,6 +4643,7 @@ class GateIn2InventoryController extends Controller
                             'acted_at' => Carbon::now(),
                         ];
                     } else {
+                        // $stockQty += $value['qty'];
                         $inventoryUpdates = [];
                         if ($value['qty'] !== $inv->qty) {
                             $inventoryUpdates['qty'] = $value['qty'];
@@ -4626,6 +4663,25 @@ class GateIn2InventoryController extends Controller
                     }
                 }
             }
+
+
+            $stockId = null;
+            if(isset($fields['stock_id'])){    //Stock Update
+                $stockId = $fields['stock_id'];
+                // $updateQty = ($fields['inventory_qty'] - $stockQty)+ $totalQty;
+                // ($fields['inventory_qty'] - $stockQty)+ $totalQty;
+                // $stockInfo = DB::table('mbm_store_inventory.st_stocks')->where('id', $stockId)->first();
+                // $stockQtys = ($stockInfo->stock + $stockQty);
+                // $stockQtys = ($stockInfo->stock + $remainingQty)-$totalQty;
+                // ($updateQty > 0) ? $updateQty : 0
+                // dd([$stockQty, $remainingQty]);
+                DB::table('mbm_store_inventory.st_stocks')->where('id', $stockId)->update([
+                    "qty" => $invRemainQty,
+                    "stock" => $remainingQty,
+                    'leftover_qty' => $leftRemainQty,
+                ]);
+            }
+
 
             // insert inspection
             if (count($fabInsert) > 0) {
@@ -4698,6 +4754,7 @@ class GateIn2InventoryController extends Controller
             }
 
             // dd('--');
+            // dd('sss');
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Successfully updated!';

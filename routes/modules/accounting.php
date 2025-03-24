@@ -367,6 +367,9 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     Route::get('monthly-financial-analysis','Myaccounting\MonthlyFinancialAnalysisController@index');
 
+    Route::get('supplier-cash-ledger','Myaccounting\SupplierCashLedgerController@index');
+    Route::post('supplier-cash-ledger-data','Myaccounting\SupplierCashLedgerController@report_data');
+
 });
 Route::get('all-supplier-list', 'Myaccounting\VatTaxPaymentController@supplierList');
 

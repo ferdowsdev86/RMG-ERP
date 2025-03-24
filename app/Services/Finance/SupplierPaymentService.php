@@ -222,7 +222,7 @@ class SupplierPaymentService
                 {
                     $bill->amount = $item->sub_total_amount;
                     $bill->advance_amount = 0;
-                    $bill->due_amount = $item->total_amount - ($item->paid_amount+$bill->vat_amount+$bill->tax_amount);
+                    $bill->due_amount = $item->total_amount - $item->paid_amount;//+$bill->vat_amount+$bill->tax_amount);
                     $bill->payable_amount = $item->sub_total_amount - $vat_amount - $tax_amount - $item->paid_amount;
                 }else{
                     if(isset($po_advance[$item->purchase_order_id]))

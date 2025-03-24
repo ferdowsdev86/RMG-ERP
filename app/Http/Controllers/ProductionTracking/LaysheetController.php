@@ -786,7 +786,7 @@ class LaysheetController extends Controller
                         }
                     }
                 }
-
+// dd($total_production_qty,$laysheet->total_fabric_cutting_qty);
                 if((int) $total_production_qty == (int) $laysheet->total_fabric_cutting_qty)
                 {
                     DB::commit();
@@ -794,7 +794,7 @@ class LaysheetController extends Controller
                     $data['message'] = 'Status updated successfully';
                 }else{
                     DB::rollBack();
-                    $data['message'] = 'System calculation error for cut qty and production qty';
+                    $data['message'] = "Bundle record is {$total_production_qty} and laysheet cut qty is {$laysheet->total_fabric_cutting_qty} which is mismatched";
                 }
             }else{
                 DB::rollBack();

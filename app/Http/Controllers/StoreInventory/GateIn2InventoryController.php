@@ -1969,14 +1969,14 @@ class GateIn2InventoryController extends Controller
                                     $totalIssue = (float)$receive - $totalStock;
                                     // $receive = !empty($a->receive) ? $a->receive : 0;
                                 }else{
-                                    dd('ddd1');
+                                    // dd('ddd1');
                                     $receive = (float)$data[$a->grp_key]->incomplete_stock_qty + (float)$a->remaining_qty + (float)$a->stock +
                                     (float)$a->leftover + (!empty($a->issue) ? $a->issue : 0);
                                     $totalIssue = $receive - !empty($a->issue) ? $a->issue : 0;
                                 }
                                 // dd([$receive, ($a->remaining_qty + $a->stock +$a->leftover),!empty($a->issue) ? $a->issue:0]);
                             }else{
-                                dd('ddd2');
+                                // dd('ddd2');
                                 $receive = !empty($a->receive) ? $a->receive : 0;
                                 $totalIssue = $receive -(float)$data[$a->grp_key]->incomplete_stock_qty + (float)$a->remaining_qty + (float)$a->stock +
                                 (float)$a->leftover;
@@ -1985,7 +1985,7 @@ class GateIn2InventoryController extends Controller
                             $data[$a->grp_key]->issue = $totalIssue;
                             // dd([$receive, ($a->remaining_qty + $a->stock +$a->leftover),!empty($a->issue) ? $a->issue:0]);
                         }else{
-                            dd('ddd3');
+                            // dd('ddd3');
                             $data[$a->grp_key]->receive = !empty($a->receive) ? $a->receive : 0;
                             $data[$a->grp_key]->issue = !empty($a->issue) ? $a->issue : 0;
                         }

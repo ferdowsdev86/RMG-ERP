@@ -183,7 +183,7 @@
                                         style="width:180px;background:white;">
                                     </v-select>
                                 </td>
-                               
+
                                 <td class="text-left sticky-head2" style="background: #dfffdf;border-right: 1px solid white;">
                                     <b>Item Name:</b>{{singleBom.item_name}} &nbsp;&nbsp;&nbsp;&nbsp;
                                 </td>
@@ -204,7 +204,7 @@
                                 </td>
                                 <td colspan="2" class="text-center sticky-head2" style="background: #dfffdf;border-left: 1px solid white;"></td>
                             </tr>
-                            
+
                             <template v-for="(d, k) in orderData.orderPo">
                                 <template v-if="d.checked">
                                     <template v-for="(shade,s) in d.shades">
@@ -544,7 +544,7 @@ export default {
                                         {
                                             $.notify("Tex consumption is required","error");
                                         }
-                                        
+
                                     }
                                 });
                             });
@@ -760,7 +760,7 @@ export default {
             }
             this.calculateAll();
         },
-        
+
         setTexUnitConsumption(tex,po)
         {
             if (isNaN(tex.unit_consumption) || parseFloat(tex.unit_consumption) < 0) {
@@ -768,11 +768,11 @@ export default {
                 $.notify("Booking consumption must be numeric value and greater than 0!", 'error');
             }
             let qty = parseFloat(po.qty||0);
-            if (this.fields.buyer_id === '49') {
-                qty = parseFloat(qty) + 100;
-                const pct = this.gstar_range.find(r => qty >= r.min && (r.max === null || qty <= r.max))?.pct || 0;
-                qty = Math.round(parseFloat(qty) + (parseFloat(qty) * parseFloat(pct)));
-            }
+            // if (this.fields.buyer_id === '49') {
+            //     qty = parseFloat(qty) + 100;
+            //     const pct = this.gstar_range.find(r => qty >= r.min && (r.max === null || qty <= r.max))?.pct || 0;
+            //     qty = Math.round(parseFloat(qty) + (parseFloat(qty) * parseFloat(pct)));
+            // }
             const bk_qty = parseInt(tex.length) > 0 ? ((parseFloat(qty||0) * parseFloat(tex.unit_consumption||0)) / parseInt(tex.length)) : 0;
             tex.booking_req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
             if(parseFloat(tex.percentage) > 0)
@@ -825,8 +825,8 @@ export default {
                                 total_garments_qty +=  parseInt(po.qty||0);
                                 bom_garments_qty +=  parseInt(po.qty||0);
                             }
-                          
-                            
+
+
                             Object.values(po.shades).forEach((shade) => {
                                 Object.values(shade.texes).forEach((tex) => {
                                     if(tex.tex_id){

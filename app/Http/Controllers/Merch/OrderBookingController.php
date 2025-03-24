@@ -2141,6 +2141,7 @@ class OrderBookingController extends Controller
         try {
             $clr_addt_name_missing = false;
             $clr_addt_name_missing_order = [];
+            $thread_ie_library_error = [];
             $libraryType = $request->library_type;
             $buyer = buyer_by_id();
             $supplier = supplier_by_id();
@@ -2982,6 +2983,14 @@ class OrderBookingController extends Controller
                                         $shades = $style_supplier_thread_data[$bd->mr_style_stl_id.'_'.$supplier_id.'_'.$cs->clr_id] ?? [];
                                         $shade_tex = isset($getTexCount[$supplier_id]) ? collect($getTexCount[$supplier_id])->keyBy('id') : [];
                                         $qty = $mr_costing_booking->count() ? 0 : $cs->qty;
+                                        // $gStarPctRange =  [
+                                        //     ['min' => 1, 'max' => 500, 'pct' => 0.35],
+                                        //     ['min' => 501, 'max' => 1000, 'pct' => 0.25],
+                                        //     ['min' => 1001, 'max' => 2000, 'pct' => 0.22],
+                                        //     ['min' => 2001, 'max' => 3000, 'pct' => 0.20],
+                                        //     ['min' => 3001, 'max' => 5000, 'pct' => 0.18],
+                                        //     ['min' => 5001, 'max' => null, 'pct' => 0.18],
+                                        // ];
                                         if(count($shades) > 0)
                                         {
                                             $shades = collect($shades)->map(function($q) use ($bd,$qty,$shade_tex){
@@ -2996,6 +3005,7 @@ class OrderBookingController extends Controller
                                                     $tex->stitch_position  = $t->stitch_position;
                                                     $tex->percentage  = null;
                                                     $bk_qty = $tex->length > 0 ? ($qty * ($tex->unit_consumption??0)) / $tex->length : 0;
+                                                    $reqQty = $bk_qty <= 0 ? 0 : ($bk_qty > 0 && $bk_qty < 1 ? 1 : round($bk_qty));
                                                     $tex->req_qty  = $bk_qty <= 0 ? 0 : ($bk_qty > 0 && $bk_qty < 1 ? 1 : round($bk_qty));
                                                     $tex->booking_req_qty  = $tex->req_qty;
                                                     $tex->extra_qty  = null;
@@ -3008,6 +3018,8 @@ class OrderBookingController extends Controller
                                                 });
                                                 return $q;
                                             });
+                                            $cs->shades = $shades;
+                                            $bd->error_msg = "";
                                         }else{
                                             $shades = (Object)[];
                                             $shades->shade_id = null;
@@ -3028,8 +3040,10 @@ class OrderBookingController extends Controller
                                                 'stock_qty' => 0,
                                                 'stock_booking_qty' => 0,
                                             ];
+                                            $cs->shades[] = $shades;
+                                            $bd->error_msg = "{$bd->stl_no} thread IE library missing";
                                         }
-                                        $cs->shades = $shades;
+
                                         $additional_shades = (Object)[];
                                         $additional_shades->shade_id = null;
                                         $additional_shades->texes[] = (Object)[
@@ -3049,7 +3063,7 @@ class OrderBookingController extends Controller
                                             'stock_qty' => 0,
                                             'stock_booking_qty' => 0,
                                         ];
-                                        $cs->additional_texes[] = $additional_shades;
+                                        $cs->additional_shades[] = $additional_shades;
                                     }
                                     // dd($cs);
                                     if($libraryType == 1)

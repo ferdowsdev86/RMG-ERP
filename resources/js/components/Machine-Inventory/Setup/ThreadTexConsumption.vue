@@ -134,12 +134,12 @@
                                                                             class="ace-icon fa fa-send bigger-120 text-success"></i>
                                                                         <span class="text-black">Send to Merchandiser</span>
                                                                     </a>
-                                                                    <!-- <a type="button"
+                                                                    <a type="button"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="viewItem(row)"><i
                                                                             class="ace-icon fa fa-eye bigger-120 text-warning"></i>
                                                                         <span class="text-black">View</span>
-                                                                    </a> -->
+                                                                    </a>
                                                                     <!-- <a type="button"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="viewItem(row)"><i
@@ -401,6 +401,98 @@
                                                             </div>
                                                         </div>
                                                     </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="right_modal_item" v-if="viewModal" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="col-md-12 d-flex p-0 m-0">
+                            <div class="col-md-3 text-left d-flex p-0">
+                                <a class="view prev_btn-job" @click="viewModal=false;" data-toggle="tooltip"
+                                    data-dismiss="modal" data-placement="top" title=""
+                                    data-original-title="Back to BTB List">
+                                    <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{ view_data.stl_no }} - Thread Tex Consumption</h5>
+                            </div>
+                            <div class="col-md-9 text-right p-0" style="display: flex;justify-content: end;">
+
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <form id="sampleModal">
+                            <div class="modal-body" style="padding: 10px 0 0 0;">
+                                <div class="container-fluid pt-3">
+                                    <div v-if="loading" class="animationLoading row">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                        <div id="seven"></div>
+                                    </div>
+                                    <div class="row" v-else>
+                                        <div class="col-md-12">
+                                            <table class="table table-sm table-bordered">
+                                                <tbody>
+                                                    <tr>
+                                                        <td><b>Buyer: </b> {{ attributes.buyers[view_data.buyer_id]?.b_name }}</td>
+                                                        <td><b>Style: </b> {{ view_data.stl_no }}</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+
+                                        <div class="col-md-12">
+                                            <div class="card border-0" v-for="(item, i) in view_data.stl_data" :key="i">
+                                                <div class="card-header bg-white"><b>Supplier: </b>{{ attributes.suppliers.find(s => parseInt(s.sup_id) === parseInt(item.sup_id))?.sup_name }}</div>
+                                                <div class="card-body" style="padding-top: 0px !important;">
+                                                    <table class="table table-sm table-bordered w-100">
+                                                        <thead>
+                                                            <tr class="text-center">
+                                                                <th>Sl</th>
+                                                                <th>Shade</th>
+                                                                <th></th>
+                                                                <th>Brand</th>
+                                                                <th>Tex</th>
+                                                                <th>Net Consumption</th>
+                                                                <th>Stitch Position</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <template v-for="(clr,j) in item.colors">
+                                                                <tr :key="i+'_'+j"><td colspan="7"><b>Color: </b>{{ colorList.find(c => parseInt(c.clr_id) === parseInt(clr.clr_id))?.clr_name }}</td></tr>
+                                                                <template v-for="(shade,k) in clr.shades">
+                                                                    <tr v-for="(tex,l) in shade.texes" :key="`${i}_${j}_${k}_${l}`">
+                                                                        <td class="text-center" :rowspan="shade.texes.length" v-if="l===0">{{ k+1 }}</td>
+                                                                        <td class="text-center" :rowspan="shade.texes.length" v-if="l===0">{{ Object.values(attributes.shades[item.sup_id])?.find(s => parseInt(s.id) === parseInt(shade.shade_id))?.shade_name }}</td>
+                                                                        <td class="text-center">{{ l+1 }}</td>
+                                                                        <td class="text-center">{{ attributes.brands.find(b => parseInt(b.id) === parseInt(tex.brand_id))?.name }}</td>
+                                                                        <td class="text-center">{{ getTexOptions(item)?.find(t => parseInt(t.id) === parseInt(tex.id))?.label  }}</td>
+                                                                        <td class="text-center">{{ tex.net_consumption }}</td>
+                                                                        <td>{{ tex.stitch_position }}</td>
+                                                                    </tr>
+                                                                </template>
+                                                            </template>
+                                                        </tbody>
+                                                    </table>
                                                 </div>
                                             </div>
                                         </div>
@@ -807,38 +899,78 @@ export default {
             {
                 return;
             }
-            this.btnDisable = this.btnLoader = true;
-            axios.post(`/ind_eng/thread-tex-consumption`,this.fields)
-                    .then((res) => {
-                        this.btnDisable = this.btnLoader = false;
-                        $.notify(res.data.message,res.data.status);
-                        if(res.data.status === 'success')
+            let counter = 0;
+            this.fields.stl_data.forEach(s => {
+                s.colors.forEach(c => {
+                    if(!c.clr_id)
+                    {
+                        $.notify('Color is required','error');
+                        counter++;
+                    }
+                    c.shades.forEach(s => {
+                        if(!s.shade_id)
                         {
-                            this.styleList = [];
-                            this.colorList = [];
-                            this.getListData();
-                            this.resetForm();
-                            this.hideEntryModal();
+                            $.notify('Shade is required','error');
+                            counter++;
                         }
-                    })
-                    .catch((error) => {
-                        console.log(error);
-                        this.errors = true;
+                        s.texes.forEach(t => {
+                            if(!t.tex_id)
+                            {
+                                $.notify('Tex is required','error');
+                                counter++;
+                            }
+                            if(!t.net_consumption)
+                            {
+                                $.notify('Consumption is required','error');
+                                counter++;
+                            }
+                        });
                     });
-
+                });
+            });
+            if(counter === 0)
+            {
+                this.btnDisable = this.btnLoader = true;
+                axios.post(`/ind_eng/thread-tex-consumption`,this.fields)
+                        .then((res) => {
+                            this.btnDisable = this.btnLoader = false;
+                            $.notify(res.data.message,res.data.status);
+                            if(res.data.status === 'success')
+                            {
+                                this.styleList = [];
+                                this.colorList = [];
+                                this.getListData();
+                                this.resetForm();
+                                this.hideEntryModal();
+                            }
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                            this.errors = true;
+                        });
+            }
 
         },
 
         viewItem(row)
         {
+            this.loading = true;
             this.view_data = row;
-            this.viewModal = true;
-        },
+            this.fields.stl_id = row.stl_id;
+            this.buyer_id = row.buyer_id;
+            this.fetchColors();
+            axios.get(`/ind_eng/thread-tex-consumption/${row.stl_id}/edit`)
+                    .then(res => {
+                        this.loading = false;
+                        this.view_data = {...this.view_data,stl_data:res.data};
+                        if(Object.keys(this.view_data.stl_data).length === 0)
+                        {
+                            this.view_data.stl_data.push( {sup_id:null,colors:[ {clr_id:null,expand:true,shades:[{shade_id:null,texes:[{tex_id:null,net_consumption:null,stitch_position:null,brand_id:null}]}]}]});
+                        }
 
-        copyItem(row)
-        {
-            this.view_data = row;
-            this.viewModal = true;
+                        this.viewModal = true;
+                    })
+                    .catch(err => console.log(err));
         },
 
         editItem(row,index)
@@ -873,24 +1005,58 @@ export default {
             {
                 return;
             }
-            this.btnDisable = this.btnLoader = true;
-            axios.post(`/ind_eng/thread-tex-consumption-update`,this.fields)
-                    .then((res) => {
-                        this.btnDisable = this.btnLoader = false;
-                        $.notify(res.data.message,res.data.status);
-                        if(res.data.status === 'success')
+            let counter = 0;
+            this.fields.stl_data.forEach(s => {
+                s.colors.forEach(c => {
+                    if(!c.clr_id)
+                    {
+                        $.notify('Color is required','error');
+                        counter++;
+                    }
+                    c.shades.forEach(s => {
+                        if(!s.shade_id)
                         {
-                            this.styleList = [];
-                            this.colorList = [];
-                            this.getListData();
-                            this.resetForm();
-                            this.hideEntryModal();
+                            $.notify('Shade is required','error');
+                            counter++;
                         }
-                    })
-                    .catch((error) => {
-                        console.log(error);
-                        this.errors = true;
+                        s.texes.forEach(t => {
+                            if(!t.tex_id)
+                            {
+                                $.notify('Tex is required','error');
+                                counter++;
+                            }
+                            if(!t.net_consumption)
+                            {
+                                $.notify('Consumption is required','error');
+                                counter++;
+                            }
+                        });
                     });
+                });
+            });
+
+            if(counter === 0)
+            {
+                this.btnDisable = this.btnLoader = true;
+                axios.post(`/ind_eng/thread-tex-consumption-update`,this.fields)
+                        .then((res) => {
+                            this.btnDisable = this.btnLoader = false;
+                            $.notify(res.data.message,res.data.status);
+                            if(res.data.status === 'success')
+                            {
+                                this.styleList = [];
+                                this.colorList = [];
+                                this.getListData();
+                                this.resetForm();
+                                this.hideEntryModal();
+                            }
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                            this.errors = true;
+                        });
+            }
+
 
 
         },

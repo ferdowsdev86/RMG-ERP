@@ -1619,9 +1619,9 @@ class RollUpdateController extends Controller
                 ->get()->keyBy('id');
 
             foreach ($rolls as $key => $row) {
-                $row['item_id'] = (int)$row['item_id'] > 0 ? $row['item_id'] : 23;
+                $row['item_id'] = isset($row['item_id']) && (int)$row['item_id'] > 0 ? $row['item_id'] : 23;
                 
-                $pi_details_info = $piInfo[$row['cm_pi_details_id']] ?? (object)[];
+                $pi_details_info = isset($row['cm_pi_details_id']) && isset($piInfo[$row['cm_pi_details_id']]) ? $piInfo[$row['cm_pi_details_id']] : (object)[];
                 $pi_consumption = isset($pi_details_info->consumption) ? $pi_details_info->consumption : 0;
                 $pi_qty = $pi_details_info->pi_qty ?? 0;
                 $pi_value = $pi_details_info->pi_value ?? 0;
@@ -1662,7 +1662,7 @@ class RollUpdateController extends Controller
                         'bin_id' => $wareHouse->b_id,
                         'gate_in_id' => $row['gate_in_id'],
                         'gate_in_details_id' => $row['gi_details_id'],
-                        'pi_details_id' => $row['cm_pi_details_id'],
+                        'pi_details_id' => isset($row['cm_pi_details_id']) ? $row['cm_pi_details_id'] : null,
                         'unit_price' => $unitPrice,
                         'clr_id' => $row['aw_clr_id'],
                         'art_id' => $row['art_id'] ?? null,

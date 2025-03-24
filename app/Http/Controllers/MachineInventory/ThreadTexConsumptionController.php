@@ -13,10 +13,10 @@ class ThreadTexConsumptionController extends Controller
 {
     public function index()
     {
-        $data['suppliers'] = DB::table('mr_supplier')->whereIn('sup_id',[787,72])->select('sup_id','sup_name')->get();
-        $data['shades'] = DB::table('mr_supplier_shades')->select('id','shade_name','supplier_id')->whereIn('supplier_id',[787,72])->whereNull('deleted_at')->get()->groupBy('supplier_id');
+        $data['suppliers'] = DB::table('mr_supplier')->whereIn('sup_id',[787,72,614])->select('sup_id','sup_name')->get();
+        $data['shades'] = DB::table('mr_supplier_shades')->select('id','shade_name','supplier_id')->whereIn('supplier_id',[787,72,614])->whereNull('deleted_at')->get()->groupBy('supplier_id');
         $data['texes'] = DB::table('mr_tex_count')->select('id','tex_name','length','price','supplier_id','tex_type','dcore_price','b_id',
-        DB::raw("CONCAT(tex_name,' (',length,'M)',' - ',tex_type) as label"))->whereIn('supplier_id',[787,72])->whereNull('deleted_at')->get()->groupBy(['b_id','supplier_id']);
+        DB::raw("CONCAT(tex_name,' (',length,'M)',' - ',tex_type) as label"))->whereIn('supplier_id',[787,72,614])->whereNull('deleted_at')->get()->groupBy(['b_id','supplier_id']);
         $data['brands'] = DB::table('mr_thread_brand')->select('id','name')->get();
         $data['buyers'] = DB::table('mr_buyer')->select('b_id','b_name')->get()->keyBy('b_id');
         return view('machine_inventory.setup.thread-tex-consumption',compact('data'));

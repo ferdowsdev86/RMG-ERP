@@ -1954,7 +1954,7 @@ class GateIn2InventoryController extends Controller
                         // dd( $data[$a->grp_key]->incomplete_stock_qty);
 
                         //This condition for CEIL, Instruction by Zinnah vai & sir
-                        if($request->unit == 2){
+                        if($request->unit == 2 || $request->unit == 3){
                             $receive = 0;
                             $totalIssue = 0;
                             if(!empty($a->receive)){
@@ -2006,7 +2006,7 @@ class GateIn2InventoryController extends Controller
                         // dd($a);
 
                         //This condition for CEIL, Instruction by Zinnah vai & sir
-                        if($request->unit == 2){
+                        if($request->unit == 2 || $request->unit == 3){
                             if(!empty($a->receive) ? $a->receive : 0 > 0 ){
                                 // $receive = !empty($a->receive) ? $a->receive : 0;
                                 $receive =  (float)$a->remaining_qty + (float)$a->stock +

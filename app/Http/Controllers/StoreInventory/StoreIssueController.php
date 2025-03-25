@@ -1653,8 +1653,9 @@ class StoreIssueController extends Controller
             $getInventory = [];
             if(isset($request->type) && $request->type == 1 && count($getItems) > 0){
                 $getInventory = DB::table('mbm_store_inventory.st_inventory as inv')
-                    ->select('inv.id', 'sif.shrinkage_group', DB::raw('CASE WHEN sif.act_width > 0 THEN sif.act_width ELSE sif.inv_width END as fab_width'), DB::raw('CASE WHEN sif.act_yds > 0 THEN sif.act_yds ELSE sif.inv_yds END as fab_yds'), 'inv.remaining_qty', 'inv.qty', DB::raw("CONCAT(CONCAT(CONCAT(inv.order_id, '-', inv.item_id), '-', inv.clr_id), '-', IFNULL (sif.art_id, '')) as item_clr"), DB::raw("CONCAT(IFNULL (sif.shrinkage_group, ''), '-', (CASE WHEN sif.act_width > 0 THEN sif.act_width ELSE sif.inv_width END)) as shrinkage_width"), 'inv.roll', 'sif.shade', DB::raw('FALSE as checked'))
+                    ->select('inv.id', 'sif.shrinkage_group', 'gi.package', DB::raw('CASE WHEN sif.act_width > 0 THEN sif.act_width ELSE sif.inv_width END as fab_width'), DB::raw('CASE WHEN sif.act_yds > 0 THEN sif.act_yds ELSE sif.inv_yds END as fab_yds'), 'inv.remaining_qty', 'inv.qty', DB::raw("CONCAT(CONCAT(CONCAT(inv.order_id, '-', inv.item_id), '-', inv.clr_id), '-', IFNULL (sif.art_id, '')) as item_clr"), DB::raw("CONCAT(IFNULL (sif.shrinkage_group, ''), '-', (CASE WHEN sif.act_width > 0 THEN sif.act_width ELSE sif.inv_width END)) as shrinkage_width"), 'inv.roll', 'sif.shade', DB::raw('FALSE as checked'))
                     ->leftJoin('mbm_store_inventory.fabric_color_rolls as sif', 'inv.roll', 'sif.roll_no')
+                    ->leftJoin('mbm_store_inventory.gate_in as gi', 'inv.gate_in_id', 'gi.id')
                     ->where('inv.order_id', $request->order_id)
                     ->whereIn('inv.item_id', $getItems)
                     ->where('inv.remaining_qty', '>', 0)
@@ -1750,6 +1751,12 @@ class StoreIssueController extends Controller
                             $shadeName = array_column($shadeData, 'shade_count');
                             $shads = implode(',', $shadeName);
                         }
+                        $package = null;
+                        $packageList = array_unique(array_column($s->toArray(), 'package'));
+                        if(count($packageList) > 0){
+                            $package = implode(',', $packageList);
+                        }
+
                         return [
                             'shrinkage' => $s->first()->shrinkage_group??null,
                             'width' => $s->first()->fab_width??null,
@@ -1759,6 +1766,7 @@ class StoreIssueController extends Controller
                             'qty' => 0,
                             'pcs' => 0,
                             'shade_info' => $shads,
+                            'package' => $package,
                             'data' => collect($s)->sortBy('shade')->map(function ($item)use($reqRolls){
                                 $item->checked = $item->checked ? true : false;
                                 $item->requisition_no = $reqRolls[$item->roll]['requisition_no']??null;
@@ -1771,6 +1779,7 @@ class StoreIssueController extends Controller
                 }else{
                     $shrinkage_width[] = [
                         'shrinkage' => null,
+                        'package' => null,
                         'width' => null,
                         'available_qty' => 0,
                         'qty' => 0,

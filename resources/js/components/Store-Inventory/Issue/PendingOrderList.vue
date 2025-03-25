@@ -206,7 +206,7 @@
                                                                             <i @click="toggleFilterModal('shades', issueInfo.data.shadeList, $event)" class="las la-filter f-16"></i>
                                                                         </b>
                                                                     </th>
-                                                                    
+                                                                    <th nowrap class="vertical-align" width="50">Pkg</th>
                                                                     <th nowrap class="vertical-align" width="70">
                                                                         <b :class="search.issue_status != null && search.issue_status.length > 0?'text-success':'text-default'">
                                                                             Issue Status
@@ -242,6 +242,7 @@
                                                                         <td class="text-center">{{ roll.shrinkage_group }}</td>
                                                                         <td class="text-center">{{ roll.width }}</td>
                                                                         <td class="text-center">{{ roll.shade }}</td>
+                                                                        <td class="text-center">{{ roll.package }}</td>
                                                                         
                                                                         <td class="text-center">{{ roll.issue_status }}</td>
                                                                         <td class="text-center">{{ roll.req_status }}</td>

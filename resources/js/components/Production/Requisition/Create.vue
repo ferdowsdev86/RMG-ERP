@@ -86,6 +86,7 @@
                                             <th class="vertical-align" width="100">Stock</th>
                                             <th class="vertical-align" width="80">Shrinkage</th>
                                             <th class="vertical-align" width="80">Width</th>
+                                            <th class="vertical-align" width="80">Pkg</th>
                                             <th class="vertical-align">Total&nbsp;Yds (Roll)</th>
                                             <th v-if="fields.requisition_type == 2" class="vertical-align">&nbsp;</th>
                                             <th class="vertical-align" width="80">
@@ -107,12 +108,12 @@
                                             </td>
                                             <td ></td>
                                             <td>{{ parseFloat(details.total_qty).toFixed(2) }}</td>
-                                            <td colspan="6">{{ parseFloat(details.total_stock).toFixed(2) }}</td>
+                                            <td colspan="7">{{ parseFloat(details.total_stock).toFixed(2) }}</td>
                                             <td v-if="fields.requisition_type == 2">&nbsp;</td>
                                         </tr>
                                         <template v-for="(value,j) in details.values">
                                             <tr class="top_fixed_color">
-                                                <td colspan="11">{{ value.description }}</td>
+                                                <td colspan="12">{{ value.description }}</td>
                                                 <td v-if="fields.requisition_type == 2">
                                                     <input v-if="value.shrinkage_row > 0" type="checkbox" id="check_all" v-model="value.checked" style="width:20px; height: 20px;" @click="updateCheckedStatus($event, value.shrinkage_width)">
                                                 </td>
@@ -145,7 +146,9 @@
                                                         <!-- <input type="text" step="any" v-model="shrink_wid.width" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()"> -->
                                                         {{ shrink_wid.width }}
                                                     </td>
-
+                                                    <td :class="shrink_wid.width != null && shrink_wid.qty > 0?'table-success':'table-warning'">
+                                                        {{ shrink_wid.package }}
+                                                    </td>
                                                     <td>
                                                         <a @click="onClickRollDetails(value.description, shrink_wid, shrink_wid.available_qty, 'view', i, j, s)" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Roll" class="number fwb">{{ shrink_wid.available_qty }} ({{ shrink_wid.no_of_roll }})</a>
                                                     </td>
@@ -349,7 +352,7 @@
         <!-- roll details -->
         <div class="modal fade apps-modal apps-data-modal" id="sizeQtyModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
             <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content" style="height:auto;left:5%;width: 55%; border-radius: 10px;min-height: 400px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
+                <div class="modal-content" style="height:auto;left:5%;width: 65%; border-radius: 10px;min-height: 400px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
                     <div class="content-area p-4">
                         <h4 class="font-weight-bold text-center"> Roll Info</h4>
@@ -395,6 +398,7 @@
                                             <thead>
                                                 <tr>
                                                     <th>Roll</th>
+                                                    <th>Package</th>
                                                     <th>Shrinkage</th>
                                                     <th>Width</th>
                                                     <th>Shade</th>
@@ -405,6 +409,7 @@
                                             <tbody>
                                                 <tr v-for="roll in shade_roll">
                                                     <td>{{ roll.roll }}</td>
+                                                    <td>{{ roll.package }}</td>
                                                     <td>{{ roll.shrinkage_group }}</td>
                                                     <td>{{ roll.fab_width }}</td>
                                                     <td>{{ roll.shade }}</td>
@@ -412,7 +417,7 @@
                                                     <td>{{ roll.remaining_qty }}</td>
                                                 </tr>
                                                 <tr v-if="roll_info.data.length === 0">
-                                                    <td colspan="6" class="text-center">No roll found!</td>
+                                                    <td colspan="7" class="text-center">No roll found!</td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -426,6 +431,7 @@
                                                     <input type="checkbox" v-model="roll_info.checked" style="width:20px; height: 20px;" @change="onChangeCheckAll()">
                                                 </th>
                                                 <th>Roll</th>
+                                                <th>Package</th>
                                                 <th>Shrinkage</th>
                                                 <th>Width</th>
                                                 <th>Shade</th>
@@ -440,6 +446,7 @@
                                                     <input type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.id" style="width:20px; height: 20px;" @change="onChangeCheckRoll()">
                                                 </td>
                                                 <td>{{ roll.roll }}</td>
+                                                <td>{{ roll.package }}</td>
                                                 <td>{{ roll.shrinkage_group }}</td>
                                                 <td>{{ roll.fab_width }}</td>
                                                 <td>{{ roll.shade }}</td>
@@ -448,7 +455,7 @@
                                                 <td>{{ roll.requisition_no }}</td>
                                             </tr>
                                             <tr v-if="roll_info.data.length === 0">
-                                                <td colspan="7" class="text-center">No roll found!</td>
+                                                <td colspan="8" class="text-center">No roll found!</td>
                                             </tr>
                                         </tbody>
                                     </table>

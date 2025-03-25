@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\PmsModels\Accounts\ChartOfAccount;
 use PDF;
-use PhpParser\Node\Expr\Exit_;
 
 class ProfitLossReportController extends Controller
 {
@@ -121,6 +120,7 @@ class ProfitLossReportController extends Controller
             ")
             ->whereIn('coa.account_group_id', $expense_groups_ids)
             ->whereNotIn('coa.code',array_merge($cost_coa_code,['5020159']))
+            ->where([['coa.expense_show', 1]])
             ->when(!empty($unit_id) && !in_array($unit_id,[-1,-2]), function ($query) use ($unit_id) {
                 $query->where(function($q) use ($unit_id) {
                     $q->whereNull('coa.unit_id')
@@ -479,6 +479,7 @@ class ProfitLossReportController extends Controller
                                             $ledger_amount = $ledger_amount + (($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0)) * $cew_pct) + $foreign_salary_amount;
                                         }else{
                                             $unit_common_amount = $hr_common_monthly_salary[$month['month_year']]['unit_wise_non_ot_employee'][$unit_id][$ledger->id] ?? 0;
+                                            // dd($ledger_amount,$unit_common_amount,$group_common_amount,$foreign_salary_amount,$unit_pct_ratio[$unit_id]);
                                             $ledger_amount -= $unit_common_amount;
                                             $ledger_amount = $ledger_amount + ($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0)) + $foreign_salary_amount;
                                         }
@@ -646,7 +647,7 @@ class ProfitLossReportController extends Controller
                             $amount = $month['rate'] > 0 ? round($amount/$month['rate']) : 0;
                         }
 
-                    
+
                     }else{
                         $amount = $revenue_cost_transactions[$ledger->id.'-'.$month['month_year']]->amount ?? 0;
                         $amount = $month['rate'] > 0 ? round($amount/$month['rate']) : 0;
@@ -937,7 +938,7 @@ class ProfitLossReportController extends Controller
         )
         ->whereIn('s.as_id', $ids)
         ->selectRaw("
-            s.total_payable,s.unit_id,
+           (s.total_payable+IFNULL(s.stamp,0)) as total_payable,s.unit_id,
             s.as_id,hb.as_name,
             DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
             CONCAT_WS('_', s.as_id, DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
@@ -955,7 +956,7 @@ class ProfitLossReportController extends Controller
         )
         ->whereIn('s.as_id',$ids)
         ->selectRaw("
-            s.total_payable,s.unit_id,
+            (s.total_payable+IFNULL(s.stamp,0)) as total_payable,s.unit_id,
             s.as_id,hb.as_name,
             DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
             CONCAT_WS('_', s.as_id, DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
@@ -992,7 +993,6 @@ class ProfitLossReportController extends Controller
             return $salaries->keyBy('month_year');
         });
     }
-
 
     public function group_ledgers(Request $request)
     {

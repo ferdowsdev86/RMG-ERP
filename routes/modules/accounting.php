@@ -370,6 +370,10 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('supplier-cash-ledger','Myaccounting\SupplierCashLedgerController@index');
     Route::post('supplier-cash-ledger-data','Myaccounting\SupplierCashLedgerController@report_data');
 
+    Route::resource('monthly-common-salary','Myaccounting\MonthlyCommonSalaryController');
+    Route::get('monthly-common-salary-datatable','Myaccounting\MonthlyCommonSalaryController@dataTable');
+    Route::get('employee-list/{month_year}','Myaccounting\MonthlyCommonSalaryController@employee_list');
+
 });
 Route::get('all-supplier-list', 'Myaccounting\VatTaxPaymentController@supplierList');
 

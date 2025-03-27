@@ -479,7 +479,7 @@
                                                                     </span>
                                                                 </td>
                                                                 <td v-for="(size,j) in item.sizes" :key="i+'_'+j" class="text-center p-0" style="background:#ffebc7;">
-                                                                    <template v-if="parseInt(size.size_extra_qty) > 0 || size.size_extra_qty == ''">
+                                                                    <template v-if="parseInt(size.size_extra_qty) >= 0 || size.size_extra_qty == ''">
                                                                         <input type="number" @focus="selectAll" v-model="size.size_extra_qty" @input="poExtraQtyUpdate(item,i)" min="0" :id="`size_extra_qty_${i}_${j}`" class="text-center custom-input bg-white" />
                                                                     </template>
                                                                     <template v-else>{{size.size_extra_qty}}</template>

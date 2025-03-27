@@ -67,7 +67,7 @@
                 <p class="btn btn-transparent" v-show="daterange_filtered.value">{{ daterange_filtered.label }} From: {{ daterange.from }} To: {{ daterange.to }}</p>
             </div>
             <div class="col-sm-12 col-md-4">
-                <slot name="header_btn"></slot>
+                <slot name="header_btn" :emitAddNew="emitAddNew"></slot>
                 <div class="form-group has-search" style="width: 300px; float: right;">
                     <span class="fa fa-search form-control-feedback"></span>
                     <input type="search" class="form-control border-primary search-input filter-input" @input.prevent="search($event.target.value)"
@@ -417,6 +417,7 @@ export default {
         columns: Array,
         exports: Object,
     },
+    emits: ['add-new'],
     mounted() {
         this.getListData();
         document.addEventListener('click', this.onClickOutside);
@@ -437,6 +438,11 @@ export default {
     },
     computed: {},
     methods: {
+        emitAddNew() {
+            console.log('emit');
+
+            this.$emit('add-new'); // Emit the event to CommonSalary.vue
+        },
         handleContextMenu(event) {
             event.stopPropagation();
         },

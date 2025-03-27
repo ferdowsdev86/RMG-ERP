@@ -268,9 +268,7 @@ export default {
         },
         numberFormat(value)
         {
-            return new Intl.NumberFormat('en-BD', {
-                style: 'currency',
-                currency: 'BDT',
+            return new Intl.NumberFormat('en-IN', {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
             }).format(value);

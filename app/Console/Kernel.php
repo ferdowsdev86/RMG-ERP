@@ -6,6 +6,7 @@ use App\Console\Commands\AttDeviceToDataSyn;
 use App\Console\Commands\DailyProdTargetCreate;
 use App\Console\Commands\DailyStockReport;
 use App\Console\Commands\DailyStoreReceiveReport;
+use App\Console\Commands\ManualAttLog;
 use App\Console\Commands\OraSynPo;
 use App\Console\Commands\OraSynStlOrd;
 use App\Console\Commands\OrderChangeLog;
@@ -38,6 +39,7 @@ class Kernel extends ConsoleKernel
         // Commands\pullproduction::class,
         // Commands\EmailTnaReport::class,
         Commands\DailyStoreReceiveReport::class,
+        Commands\ManualAttLog::class,
         Commands\ShortLeadTimeOrder::class,
         Commands\DailyStockReport::class,
         Commands\OrderChangeLog::class,
@@ -162,6 +164,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('email:store-receive-report')->dailyAt('5:00');
 
         $schedule->command('ord:short-leadtime')->dailyAt('06:30');
+
+        $schedule->command('attendance:manual-log')->dailyAt('06:05');
 
         // salary provisions
         // $schedule->command('provisions:salary')->monthlyOn(1, '15:00');

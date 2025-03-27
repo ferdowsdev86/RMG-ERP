@@ -7,7 +7,7 @@
                         <div class="panel-heading">
                             <h6>Items</h6>
                         </div>
-                        <div class="panel-body">
+                        <div class="panel-body px-0">
                             <form class="form-horizontal" >
                                 <div class="form-group has-float-label select-search-group mb-10">
                                     <v-select
@@ -63,6 +63,54 @@
                                     ></v-select>
                                     <label for="depends">Depends On</label>
                                 </div>
+                                <div class="form-group has-float-label select-search-group">
+                                    <v-select v-model="fields.inventory_account_id"
+                                        :options="Object.values(ledgers)" id="inventory_account_id" label="value"
+                                        :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                        placeholder="Select Please...">
+                                    </v-select>
+                                    <label for="inventory_account_id">Inventory Account</label>
+                                </div>
+                                <div class="form-group has-float-label select-search-group">
+                                    <v-select v-model="fields.cwip_asset_account_id"
+                                        :options="Object.values(ledgers)" id="cwip_asset_account_id" label="value"
+                                        :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                        placeholder="Select Please...">
+                                    </v-select>
+                                    <label for="cwip_asset_account_id">CWIP Account</label>
+                                </div>
+                                <div class="form-group has-float-label select-search-group">
+                                    <v-select v-model="fields.expense_account_id"
+                                        :options="Object.values(ledgers)" id="expense_account_id" label="value"
+                                        :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                        placeholder="Select Please...">
+                                    </v-select>
+                                    <label for="expense_account_id">Expense Account</label>
+                                </div>
+                                <div class="form-group has-float-label select-search-group">
+                                    <v-select v-model="fields.asset_account_id"
+                                        :options="Object.values(ledgers)" id="asset_account_id" label="value"
+                                        :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                        placeholder="Select Please...">
+                                    </v-select>
+                                    <label for="asset_account_id">Asset Account</label>
+                                </div>
+                                <div class="form-group has-float-label select-search-group">
+                                    <v-select v-model="fields.asset_acc_dep_account_id"
+                                        :options="Object.values(ledgers)" id="asset_acc_dep_account_id" label="value"
+                                        :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                        placeholder="Select Please...">
+                                    </v-select>
+                                    <label for="asset_acc_dep_account_id">Asset Accumulated Account</label>
+                                </div>
+                                <div class="form-group has-float-label select-search-group">
+                                    <v-select v-model="fields.asset_dep_exp_account_id"
+                                        :options="Object.values(ledgers)" id="asset_dep_exp_account_id" label="value"
+                                        :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                        placeholder="Select Please...">
+                                    </v-select>
+                                    <label for="asset_dep_exp_account_id">Asset Depreciation Expense Account</label>
+                                </div>
                                 <!-- <div class="form-group has-float-label select-search-group">
                                     <select v-model="selectedCategory">
                                         <option
@@ -89,7 +137,6 @@
                                             {{ option.label }}
                                         </option>
                                     </select>
-
                                     <label for="inventory_account_id">Consumption Account</label>
                                 </div> -->
                                 <!-- <div class="form-group has-float-label select-search-group mb-10">
@@ -164,6 +211,8 @@ export default {
             btnLoader:false,
             dialogDelete: false,
             dialog: false,
+            ledgers:[],
+            all_ledgers:[],
             buttonType:'Add',
             dataUrl: "/merch/setup/itemsDatas",
             columns: [
@@ -253,10 +302,15 @@ export default {
                 item_name: "",
                 uom: "",
                 description: "",
-                depends:0,
+                depends: "",
                 debit_account:'',
                 cogs_account_id:'',
-                inventory_account_id:''
+                inventory_account_id:'',
+                cwip_asset_account_id:'',
+                expense_account_id:'',
+                asset_account_id:'',
+                asset_acc_dep_account_id:'',
+                asset_dep_exp_account_id:''
             },
 
             groups: [],
@@ -285,13 +339,25 @@ export default {
         };
     },
     created() {
+        this.ledgerList();
         this.dataListGet();
     },
     computed: { },
     methods: {
-
+        async ledgerList()
+        {
+            this.all_ledgers = [];
+            this.ledgers = [];
+            await axios.get('/accounting/ledger-report-coa-list')
+            .then((res) => {
+                this.all_ledgers = res.data;
+                this.ledgers = this.all_ledgers;
+            })
+            .catch((err) => {
+                console.log(err);
+            });
+        },
         dataListGet(){
-
             let url = '/merch/setup/items-index';
             axios.get(url)
             .then(res => {
@@ -398,6 +464,7 @@ export default {
                 this.btnDisable = this.btnLoader = true;
                 axios.post('/merch/setup/item-store-new',this.fields)
                 .then(res => {
+                    console.log(res);
                     this.btnDisable = this.btnLoader = false;
                     $.notify(res.data.message,res.data.status);
                     this.dialog=false;
@@ -411,6 +478,7 @@ export default {
         },
         editData(data)
         {
+            // console.log(data);
             this.fields = {
                 id:data.id,
                 mcat_id:data.mcat_id,
@@ -419,13 +487,19 @@ export default {
                 uom:data.uom,
                 description:data.description,
                 depends:data.depends,
-                debit_account:data.debit_account,
-                cogs_account_id:data.cogs_account_id,
-                inventory_account_id:data.inventory_account_id,
+                debit_account: data.debit_account ? parseInt(data.debit_account) : '',
+                cogs_account_id: data.cogs_account_id ? parseInt(data.cogs_account_id) : '',
+                inventory_account_id: data.inventory_account_id ? parseInt(data.inventory_account_id) : '',
+                cwip_asset_account_id: data.cwip_asset_account_id ? parseInt(data.cwip_asset_account_id) : '',
+                expense_account_id: data.expense_account_id ? parseInt(data.expense_account_id) : '',
+                asset_account_id: data.asset_account_id ? parseInt(data.asset_account_id) : '',
+                asset_acc_dep_account_id: data.asset_acc_dep_account_id ? parseInt(data.asset_acc_dep_account_id) : '',
+                asset_dep_exp_account_id: data.asset_dep_exp_account_id ? parseInt(data.asset_dep_exp_account_id) : ''
                 // description:data.description,
                 // tape_color:parseInt(data.tape_clr_id),
                 // art_name:parseInt(data.article),
             };
+            // console.log(this.fields);
             this.categoryChange();
             this.dialog = true;
             this.buttonType = 'Edit';
@@ -440,7 +514,12 @@ export default {
                 depends:0,
                 debit_account:'',
                 cogs_account_id:'',
-                inventory_account_id:''
+                inventory_account_id:'',
+                cwip_asset_account_id:'',
+                expense_account_id:'',
+                asset_account_id:'',
+                asset_acc_dep_account_id:'',
+                asset_dep_exp_account_id:''
             };
             this.buttonType = 'Add';
         }

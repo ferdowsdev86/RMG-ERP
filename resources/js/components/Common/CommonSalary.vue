@@ -83,7 +83,7 @@
                                         <div class="col-md-4">
                                             <div class="form-group has-float-label has-required">
                                                 <label for="month_year" class="control-label">Month Year</label>
-                                                <input type="month" v-model="fields.month_year" class="form-control" id="month_year" @input="employee_list()" />
+                                                <input type="month" v-model="fields.month_year" class="form-control" id="month_year" />
                                             </div>
                                         </div>
                                         <div class="col-md-12 pb-0">
@@ -92,7 +92,7 @@
                                                     <a @click="active_index = k" data-toggle="tab" class="amend-active-tav nav-link" role="tab" aria-controls="home" aria-selected="true"
                                                         :href="`#tab_${k}`" :class="k === active_index ? 'active' : ''">
                                                         <i class="green ace-icon fa bigger-120" :class="k==='marketing_team' ? 'fa-users' : (k === 'doctors' ? 'fa-user-md' :'fa-user-secret')"></i>
-                                                        <span style="font-weight: 600;">{{ stringUnderscoreReplace(k) }}</span>
+                                                        <span style="font-weight: 600;">{{ k === 'doctors_advocates' ? 'Dcotors & Advocates' : stringUnderscoreReplace(k) }}</span>
                                                     </a>
                                                 </li>
                                             </ul>
@@ -108,12 +108,12 @@
                                                                     <div class="col-md-6">
                                                                         <div class="form-group has-float-label">
 
-                                                                            <v-select v-model="item.coa_id"
-                                                                                :options="Object.values(ledgers)" :id="`coa_id_${k}`" label="value"
+                                                                            <v-select v-model="item.debit_acc_id"
+                                                                                :options="Object.values(ledgers)" :id="`debit_acc_id_${k}`" label="value"
                                                                                 :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
                                                                                 placeholder="Select Please...">
                                                                             </v-select>
-                                                                            <label :for="`coa_id_${k}`">Ledger Head</label>
+                                                                            <label :for="`debit_acc_id_${k}`">Ledger Head</label>
                                                                         </div>
                                                                     </div>
                                                                     <div class="col-md-1">
@@ -150,12 +150,12 @@
                                                                                     <td class="text-center">{{ emp.designation }}</td>
                                                                                     <td class="text-center">{{ emp.department }}</td>
                                                                                     <td>
-                                                                                        <input type="text" :id="`salary_${i}_${k}`" v-model="emp.salary" @input="sumSalary(k)" class="form-control text-right" />
+                                                                                        <input type="text" :id="`salary_${i}_${k}`" v-model="emp.salary" @input="sumMktSalary()" class="form-control text-right" />
                                                                                     </td>
-                                                                                    <td class="text-center"><button @click="removeEmployee(k,i)" type="button" class="btn btn-xs btn-outline-danger"><i class="fa fa-trash"></i></button></td>
+                                                                                    <td class="text-center"><button @click="removeMktEmployee(k,i)" type="button" class="btn btn-xs btn-outline-danger"><i class="fa fa-trash"></i></button></td>
                                                                                 </tr>
                                                                                 <tr class="sticky-footer">
-                                                                                    <td class="text-center" colspan="2"><button type="button" class="btn btn-sm btn-outline-success" @click="showEmployees('marketing')"><i class="fa fa-th-list" aria-hidden="true"></i></button></td>
+                                                                                    <td class="text-center" colspan="2"><button type="button" class="btn btn-sm btn-outline-success" @click="showEmployees()"><i class="fa fa-th-list" aria-hidden="true"></i></button></td>
                                                                                     <td class="text-right" colspan="4"><b>Total</b></td>
                                                                                     <td class="text-right"><b>{{ item.total_amount }}</b></td>
                                                                                     <td></td>
@@ -164,48 +164,110 @@
                                                                         </table>
                                                                     </div>
                                                                 </template>
-                                                                <template v-else-if="k==='doctors'">
-                                                                    <div class="col-md-6">
-                                                                        <div class="form-group has-float-label">
+                                                                <template v-else-if="k==='doctors_advocates'">
+                                                                    <div class="col-md-5">
+                                                                        <div class="row">
+                                                                            <div class="col-md-12">
+                                                                                <div class="form-group has-float-label">
 
-                                                                            <v-select v-model="item.coa_id"
-                                                                                :options="Object.values(ledgers)" :id="`coa_id_${k}`" label="value"
-                                                                                :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
-                                                                                placeholder="Select Please...">
-                                                                            </v-select>
-                                                                            <label :for="`coa_id_${k}`">Ledger Head</label>
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="col-md-1">
-                                                                        <div class="form-group has-float-label">
-                                                                            <label for="month">Currency</label>
-                                                                            <div class="custom-input-div">
-                                                                                <template v-for="(currency,i) in currencies">
-                                                                                    <input :key="i+'_'+k" type="radio" :id="currency" v-model="item.currency" :value="currency" :style="currency === 'USD' ? 'margin-left: 3px;' : ''">
-                                                                                    {{ currency }}
-                                                                                </template>
+                                                                                    <v-select v-model="item.debit_acc_id"
+                                                                                        :options="Object.values(ledgers)" :id="`debit_acc_id_${k}`" label="value"
+                                                                                        :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                                        placeholder="Select Please...">
+                                                                                    </v-select>
+                                                                                    <label :for="`debit_acc_id_${k}`">Debit Ledger Head</label>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="col-md-12">
+                                                                                <div class="form-group has-float-label">
+
+                                                                                    <v-select v-model="item.credit_acc_id"
+                                                                                        :options="Object.values(ledgers)" :id="`credit_acc_id_${k}`" label="value"
+                                                                                        :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                                        placeholder="Select Please...">
+                                                                                    </v-select>
+                                                                                    <label :for="`credit_acc_id_${k}`">Credit Ledger Head</label>
+                                                                                </div>
+                                                                            </div>
+
+                                                                            <div class="col-md-6">
+                                                                                <div class="form-group has-float-label has-required">
+                                                                                    <input type="date" v-model="item.date" :id="`${k}_date`" class="form-control">
+                                                                                    <label for="month">Date</label>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="col-md-6">
+                                                                                <div class="form-group has-float-label">
+                                                                                    <label for="month">Currency</label>
+                                                                                    <div class="custom-input-div">
+                                                                                        <template v-for="(currency,i) in currencies">
+                                                                                            <input :key="i+'_'+k" type="radio" :id="currency" v-model="item.currency" :value="currency" :style="currency === 'USD' ? 'margin-left: 3px;' : ''">
+                                                                                            {{ currency }}
+                                                                                        </template>
+                                                                                    </div>
+                                                                                </div>
                                                                             </div>
                                                                         </div>
                                                                     </div>
-                                                                    <div class="col-md-1">
-                                                                        <div class="form-group has-float-label">
-                                                                            <label for="amount">Amount</label>
-                                                                            <input type="text" v-model="item.total_amount" class="form-control text-right" :id="`amount_${k}`" />
-                                                                        </div>
+                                                                    <div class="col-md-7">
+                                                                        <table class="table table-sm table-bordered" style="width: 100%;margin:0 auto;">
+                                                                            <thead>
+                                                                                <tr class="text-center">
+                                                                                    <th>Action</th>
+                                                                                    <th>Unit</th>
+                                                                                    <th>Cost Center</th>
+                                                                                    <th>Source</th>
+                                                                                    <th>Amount</th>
+                                                                                </tr>
+                                                                            </thead>
+                                                                            <tbody>
+                                                                                <template v-for="(unit,i) in item.units">
+                                                                                    <tr v-for="(type,j) in unit.types" :key="i+'_'+j+'_'+k">
+                                                                                        <td class="text-center" v-if="j===0" :rowspan="unit.types.length">
+                                                                                            <button @click="removeDoctorsAdvocates(i)" type="button" class="btn btn-xs btn-outline-danger"><i class="fa fa-trash"></i></button>
+                                                                                        </td>
+                                                                                        <td v-if="j===0" :rowspan="unit.types.length">
+                                                                                            <v-select v-model="unit.unit_id"
+                                                                                                :options="unit_list" :id="`unit_id_${i}_${k}`" label="hr_unit_short_name"
+                                                                                                :reduce="(acc) => acc.hr_unit_id" placeholder="Select Please...">
+                                                                                            </v-select>
+                                                                                        </td>
+                                                                                        <td v-if="j===0" :rowspan="unit.types.length">
+                                                                                            <v-select v-model="unit.cost_center_id" style="width: 250px;"
+                                                                                                :options="unit.unit_id && cost_centers.length > 0 ? cost_centers.filter(c => parseInt(c.unit_id) === parseInt(unit.unit_id)) : []" :id="`cost_center_id_${i}_${k}`" label="value"
+                                                                                                :reduce="(acc) => acc.id" placeholder="Select Please...">
+                                                                                            </v-select>
+                                                                                        </td>
+                                                                                        <td class="text-center">
+                                                                                            {{ type.name }}
+                                                                                        </td>
+                                                                                        <td>
+                                                                                            <input type="text" :disabled="!unit.unit_id || !unit.cost_center_id ? true : false" @input="sumDcotorsAdvocatesSalary()" :id="`amount_${i}_${j}_${k}`" v-model="type.amount" class="form-control text-right" />
+                                                                                        </td>
+
+                                                                                    </tr>
+                                                                                </template>
+                                                                                <tr>
+                                                                                    <td class="text-center">
+                                                                                        <button @click="addMoreDoctorsAdvocates()" type="button" class="btn btn-xs btn-outline-success"><i class="fa fa-plus-square"></i></button>
+                                                                                    </td>
+                                                                                    <td colspan="3" class="text-right"><b>Total</b></td>
+                                                                                    <td class="text-right"><b>{{ item.total_amount }}</b></td>
+                                                                                </tr>
+                                                                            </tbody>
+                                                                        </table>
                                                                     </div>
+
+
                                                                 </template>
                                                                 <template v-else>
-                                                                    <div class="col-md-6">
-                                                                        <div class="form-group has-float-label">
-                                                                            <v-select v-model="item.coa_id"
-                                                                                :options="Object.values(ledgers)" :id="`coa_id_${k}`" label="value"
-                                                                                :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
-                                                                                placeholder="Select Please...">
-                                                                            </v-select>
-                                                                            <label :for="`coa_id_${k}`">Ledger Head</label>
+                                                                    <div class="col-md-2">
+                                                                        <div class="form-group has-float-label has-required">
+                                                                            <input type="date" v-model="item.date" :id="`${k}_date`" class="form-control">
+                                                                            <label :for="`${k}_date`" >Date</label>
                                                                         </div>
                                                                     </div>
-                                                                    <div class="col-md-1">
+                                                                    <div class="col-md-2">
                                                                         <div class="form-group has-float-label">
                                                                             <label for="month">Currency</label>
                                                                             <div class="custom-input-div">
@@ -214,40 +276,89 @@
                                                                                     {{ currency }}
                                                                                 </template>
                                                                             </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-md-2">
+                                                                        <div class="form-group has-float-label has-required">
+                                                                            <input type="number" v-model="item.dollar_rate" :id="`${k}_dollar_rate`" class="form-control">
+                                                                            <label :for="`${k}_dollar_rate`">Dollar Rate</label>
                                                                         </div>
                                                                     </div>
                                                                     <div class="col-md-12 table-responsive" style="height: 400px;overflow: auto;">
                                                                         <table class="table table-sm table-bordered w-100">
                                                                             <thead>
                                                                                 <tr class="text-center sticky-1">
-                                                                                    <th>SL</th>
-                                                                                    <th>Unit</th>
+                                                                                    <th>Cost Center</th>
                                                                                     <th>Associate ID</th>
                                                                                     <th>Name</th>
                                                                                     <th>Designation</th>
                                                                                     <th>Department</th>
-                                                                                    <th>Amount</th>
-                                                                                    <th><i class="fa fa-trash"></i></th>
+                                                                                    <th>Amount (USD)</th>
+                                                                                    <th>Amount (BDT)</th>
+                                                                                    <th>Extra Amount (BDT)</th>
                                                                                 </tr>
                                                                             </thead>
                                                                             <tbody>
-                                                                                <tr v-for="(emp,i) in item.employees" :key="i">
-                                                                                    <td class="text-center">{{ i+1 }}</td>
-                                                                                    <td class="text-center">{{ emp.unit }}</td>
-                                                                                    <td class="text-center">{{ emp.associate_id }}</td>
-                                                                                    <td class="text-center">{{ emp.name }}</td>
-                                                                                    <td class="text-center">{{ emp.designation }}</td>
-                                                                                    <td class="text-center">{{ emp.department }}</td>
-                                                                                    <td>
-                                                                                        <input type="text" :id="`salary_${i}_${k}`" v-model="emp.salary" @input="sumSalary(k)" class="form-control text-right" />
-                                                                                    </td>
-                                                                                    <td class="text-center"><button @click="removeEmployee(k,i)" type="button" class="btn btn-xs btn-outline-danger"><i class="fa fa-trash"></i></button></td>
-                                                                                </tr>
+                                                                                <template v-for="(unit,i) in item.units">
+                                                                                    <template v-for="(coa,j) in unit.coas">
+                                                                                        <tr :key="`${i}_${j}_${k}`" class="table-success">
+                                                                                            <td>
+                                                                                                <div class="form-group has-float-label mt-2">
+                                                                                                    <v-select v-model="unit.unit_id"
+                                                                                                        :options="unit_list" :id="`unit_id_${i}_${j}_${k}`" label="hr_unit_short_name"
+                                                                                                        :reduce="(acc) => acc.hr_unit_id" placeholder="Select Please...">
+                                                                                                    </v-select>
+                                                                                                    <label :for="`unit_id_${k}`">Unit</label>
+                                                                                                </div>
+                                                                                            </td>
+                                                                                            <td colspan="7">
+                                                                                                <div class="d-flex justify-content-between">
+                                                                                                    <div class="form-group has-float-label mt-2">
+                                                                                                        <v-select v-model="coa.debit_acc_id"
+                                                                                                            :options="Object.values(ledgers)" :id="`debit_acc_id_${i}_${j}_${k}`" label="value"
+                                                                                                            :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                                                            placeholder="Select Please...">
+                                                                                                        </v-select>
+                                                                                                        <label :for="`debit_acc_id_${i}_${j}_${k}`">Debit Ledger Head</label>
+                                                                                                    </div>
+                                                                                                    <div class="form-group has-float-label mt-2">
+                                                                                                        <v-select v-model="coa.credit_acc_id"
+                                                                                                            :options="Object.values(ledgers)" :id="`credit_acc_id_${i}_${j}_${k}`" label="value"
+                                                                                                            :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                                                            placeholder="Select Please...">
+                                                                                                        </v-select>
+                                                                                                        <label :for="`credit_acc_id_${i}_${j}_${k}`">Credit Ledger Head</label>
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </td>
+                                                                                        </tr>
+                                                                                        <tr v-for="(emp,l) in coa.employees" :key="`${i}_${j}_${l}_${k}`">
+                                                                                            <td>
+                                                                                                <v-select v-model="emp.cost_center_id" style="min-width: 250px;"
+                                                                                                    :options="unit.unit_id && cost_centers.length > 0 ? cost_centers.filter(c => parseInt(c.unit_id) === parseInt(unit.unit_id)) : []" :id="`cost_center_id_${i}_${k}`" label="value"
+                                                                                                    :reduce="(acc) => acc.id" placeholder="Select Please...">
+                                                                                                </v-select>
+                                                                                            </td>
+                                                                                            <td class="text-center">{{ emp.associate_id }}</td>
+                                                                                            <td class="text-center">{{ emp.name }}</td>
+                                                                                            <td class="text-center">{{ emp.designation }}</td>
+                                                                                            <td class="text-center">{{ emp.department }}</td>
+                                                                                            <td>
+                                                                                                <input type="text" :id="`salary_${i}_${k}`" :disabled="!item.dollar_rate" v-model="emp.usd_amount" @input="sumForeignSalary()" class="form-control text-right" />
+                                                                                            </td>
+                                                                                            <td class="text-right">{{ emp.bdt_amount }}</td>
+                                                                                            <td>
+                                                                                                <input type="text" :id="`salary_${i}_${k}`"  v-model="emp.extra_fee_bdt" @input="sumForeignSalary()" class="form-control text-right" />
+                                                                                            </td>
+                                                                                        </tr>
+                                                                                    </template>
+                                                                                </template>
+
                                                                                 <tr class="sticky-footer">
-                                                                                    <td class="text-center" colspan="2"><button type="button" class="btn btn-sm btn-outline-success" @click="showEmployees('foreign')"><i class="fa fa-th-list" aria-hidden="true"></i></button></td>
-                                                                                    <td class="text-right" colspan="4"><b>Total</b></td>
-                                                                                    <td class="text-right"><b>{{ item.total_amount }}</b></td>
-                                                                                    <td></td>
+                                                                                    <td class="text-right" colspan="5"><b>Total</b></td>
+                                                                                    <td class="text-right"><b>{{ item.total_amount_usd }}</b></td>
+                                                                                    <td class="text-right"><b>{{ item.total_amount_bdt }}</b></td>
+                                                                                    <td class="text-right"><b>{{ item.total_extra_fee_bdt }}</b></td>
                                                                                 </tr>
                                                                             </tbody>
                                                                         </table>
@@ -281,7 +392,7 @@
                                     data-original-title="Back to BTB List">
                                     <i class="las la-chevron-left"></i>
                                 </a>
-                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{ employeeType === 'marketing' ? 'MARKETING & MERCHANDISING EMPLOYEE LIST' : 'FOREIGN EMPLOYEE LIST' }} </h5>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">MARKETING & MERCHANDISING EMPLOYEE LIST </h5>
                             </div>
                             <div class="col-md-9 text-right p-0" style="display: flex;justify-content: end;">
                                 <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
@@ -294,64 +405,70 @@
 
                     </div>
                     <div class="modal-body" style="padding-top: 0;">
-                        <template v-if="employeeType === 'marketing' ? mkt_emplyoee : foreign_emplyoee">
-                            <div class="container-fluid pt-3">
-                                <div class="row">
-                                    <div class="col-md-12">
-                                        <table class="table table-sm table-bordered w-100">
-                                            <thead>
-                                                <tr  class="text-center sticky-1">
-                                                    <th>
-                                                        <div class="custom-control custom-checkbox">
-                                                            <input type="checkbox" class="custom-control-input" id="select_all" v-model="checkAll" @click="select_all()">
-                                                            <label class="custom-control-label" for="select_all"></label>
-                                                        </div>
-                                                    </th>
-                                                    <th>SL</th>
-                                                    <th>Unit</th>
-                                                    <th>Associate ID</th>
-                                                    <th>Name</th>
-                                                    <th>Designation</th>
-                                                    <th>Department</th>
-                                                    <th>Salary</th>
+                        <div class="container-fluid pt-3">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="form-group  has-search">
+                                        <span class="fa fa-search form-control-feedback"></span>
 
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr class="sticky-2">
-                                                    <td></td>
-                                                    <td></td>
-                                                    <td><input type="text" v-model="search_params.unit" class="form-control" placeholder="Search Unit"/></td>
-                                                    <td><input type="text" v-model="search_params.associate_id" class="form-control" placeholder="Search Associate ID"/></td>
-                                                    <td><input type="text" v-model="search_params.name" class="form-control" placeholder="Search Name"/></td>
-                                                    <td><input type="text" v-model="search_params.designation" class="form-control" placeholder="Search Designation"/></td>
-                                                    <td><input type="text" v-model="search_params.department" class="form-control" placeholder="Search Department"/></td>
-                                                    <td class="text-right"><button type="button" class="btn btn-sm btn-outline-danger" @click="resetSearch"><i class="fa fa-undo" aria-hidden="true"></i> Reset</button></td>
-                                                </tr>
-                                                <tr v-for="(emp,i) in employeeType === 'marketing' ? mkt_emplyoee : foreign_emplyoee" :key="i">
-                                                    <td class="text-center">
-                                                        <div class="custom-control custom-checkbox">
-                                                            <input type="checkbox" class="custom-control-input" :id="`select_all_${emp.associate_id}`" :checked="selectedEmployees.includes(emp.associate_id) ? true : false" @change="select_single_item()" v-model="selectedEmployees" :value="emp.associate_id">
-                                                            <label class="custom-control-label" :for="`select_all_${emp.associate_id}`"></label>
-                                                        </div>
-                                                    </td>
-                                                    <td class="text-center">{{ i+1 }}</td>
-                                                    <td class="text-center">{{ emp.unit }}</td>
-                                                    <td class="text-center">{{ emp.associate_id }}</td>
-                                                    <td class="text-center">{{ emp.name }}</td>
-                                                    <td class="text-center">{{ emp.designation }}</td>
-                                                    <td class="text-center">{{ emp.department }}</td>
-                                                    <td class="text-right">{{ emp.salary }}</td>
-
-                                                </tr>
-                                            </tbody>
-                                        </table>
+                                        <textarea rows="2" style="width:100%;overflow: hidden;" @keydown.enter="selectAllEmployee()"
+                                                        id="invoice_no" v-model="associate_id_search"
+                                                        autocomplete="off" class="form-control styled-textarea bg-white"></textarea>
                                     </div>
                                 </div>
+
+                                <div class="col-md-12">
+                                    <table class="table table-sm table-bordered w-100">
+                                        <thead>
+                                            <tr  class="text-center sticky-1">
+                                                <th>
+                                                    <div class="custom-control custom-checkbox">
+                                                        <input type="checkbox" class="custom-control-input" id="select_all" v-model="checkAll" @click="select_all()">
+                                                        <label class="custom-control-label" for="select_all"></label>
+                                                    </div>
+                                                </th>
+                                                <th>SL</th>
+                                                <th>Unit</th>
+                                                <th>Associate ID</th>
+                                                <th>Name</th>
+                                                <th>Designation</th>
+                                                <th>Department</th>
+                                                <th>Salary</th>
+
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr class="sticky-2">
+                                                <td></td>
+                                                <td></td>
+                                                <td><input type="text" v-model="search_params.unit" class="form-control" placeholder="Search Unit"/></td>
+                                                <td><input type="text" v-model="search_params.associate_id" class="form-control" placeholder="Search Associate ID"/></td>
+                                                <td><input type="text" v-model="search_params.name" class="form-control" placeholder="Search Name"/></td>
+                                                <td><input type="text" v-model="search_params.designation" class="form-control" placeholder="Search Designation"/></td>
+                                                <td><input type="text" v-model="search_params.department" class="form-control" placeholder="Search Department"/></td>
+                                                <td class="text-right"><button type="button" class="btn btn-sm btn-outline-danger" @click="resetSearch"><i class="fa fa-undo" aria-hidden="true"></i> Reset</button></td>
+                                            </tr>
+                                            <tr v-for="(emp,i) in mkt_emplyoee" :key="i">
+                                                <td class="text-center">
+                                                    <div class="custom-control custom-checkbox">
+                                                        <input type="checkbox" class="custom-control-input" :id="`select_all_${emp.associate_id}`" :checked="selectedEmployees.includes(emp.associate_id) ? true : false" @change="select_single_item()" v-model="selectedEmployees" :value="emp.associate_id">
+                                                        <label class="custom-control-label" :for="`select_all_${emp.associate_id}`"></label>
+                                                    </div>
+                                                </td>
+                                                <td class="text-center">{{ i+1 }}</td>
+                                                <td class="text-center">{{ emp.unit }}</td>
+                                                <td class="text-center">{{ emp.associate_id }}</td>
+                                                <td class="text-center">{{ emp.name }}</td>
+                                                <td class="text-center">{{ emp.designation }}</td>
+                                                <td class="text-center">{{ emp.department }}</td>
+                                                <td class="text-right">{{ emp.salary }}</td>
+
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
-
-                        </template>
-
+                        </div>
                     </div>
                 </div>
             </div>
@@ -363,6 +480,7 @@
 import { kebabCase } from 'lodash';
 import DataTable from '../DataTable.vue';
 import moment from 'moment-timezone';
+import { remove } from 'lodash';
 export default {
     name: "CommonSalary",
     components: {
@@ -454,11 +572,7 @@ export default {
                 pdf: "",
                 print: true,
             },
-            unitList: [],
-            employees:{
-                marketing:[],
-                foreign:[]
-            },
+            marketing_employees:[],
             currencies:['BDT','USD'],
             viewMenu: false,
             employeeModal:false,
@@ -475,38 +589,33 @@ export default {
             },
             selectedEmployees:[],
             checkAll:false,
+            dollarRate:0,
+            unit_list:[],
+            cost_centers:[],
+            sub_cost_centers:[],
+            associate_id_search:null,
+
         };
     },
     created() {
         this.ledgerList();
+        this.units();
+        this.costCenterList();
+    },
+    watch:{
+        'fields.month_year': function (val) {
+            const date = moment(val, 'YYYY-MM').endOf('month').format('YYYY-MM-DD');
+            this.fields.salary_data.doctors_advocates.date = date;
+            this.fields.salary_data.foreigners.date = date;
+            this.marketing_employee_list();
+            this.dollar_rate();
+        }
     },
     computed: {
         mkt_emplyoee()
         {
-            if (this.employees.marketing.length > 0) {
-                const employeeData = Array.from(this.employees.marketing).filter((item) => {
-                    const anyConditionNonEmpty = Object.values(this.search_params).some(value => (value || '').trim() !== '');
-                    if (!anyConditionNonEmpty) {
-                        // If all conditions are empty, return true for all items
-                        return true;
-                    }
-                    return Object.entries(this.search_params).every(([key, conditionValue]) => {
-                        const itemValue = (item[key] || '').toString().toLowerCase(); // Ensure item[key] is a string
-                        // Check if condition is non-empty before filtering
-                        if ((conditionValue || '').trim() === '') {
-                            return true;
-                        }
-                        return itemValue.includes(conditionValue.toLowerCase().trim());
-                    });
-                });
-                return employeeData;
-            }
-            return [];
-        },
-        foreign_emplyoee()
-        {
-            if (this.employees.foreign.length > 0) {
-                const employeeData = Array.from(this.employees.foreign).filter((item) => {
+            if (this.marketing_employees.length > 0) {
+                const employeeData = Array.from(this.marketing_employees).filter((item) => {
                     const anyConditionNonEmpty = Object.values(this.search_params).some(value => (value || '').trim() !== '');
                     if (!anyConditionNonEmpty) {
                         // If all conditions are empty, return true for all items
@@ -529,57 +638,94 @@ export default {
     methods: {
         salaryData(row)
         {
-            const salary_data = row.salary_data;
+            const salary_data = JSON.parse(row.salary_data);
             return `<ul style="list-style-type: none;padding: 0;margin: 0;">
                 <li><b>Marketing Team: </b>${salary_data.marketing_team.currency} ${salary_data.marketing_team.total_amount}</li>
-                <li><b>Doctors: </b>${salary_data.doctors.currency} ${salary_data.doctors.total_amount}</li>
-                <li><b>Foreign Employess: </b>${salary_data.foreigners.currency} ${salary_data.foreigners.total_amount}</li>
+                <li><b>Doctors &b Advocates: </b>${salary_data.doctors_advocates.currency} ${salary_data.doctors_advocates.total_amount}</li>
+                <li><b>Foreign Employess: </b>BDT ${parseFloat(salary_data.foreigners.total_amount_bdt)+parseFloat(salary_data.foreigners.total_extra_fee_bdt||0)}</li>
                 </ul>`;
+        },
+        selectAllEmployee()
+        {
+            const associate_ids = this.associate_id_search.split(/\r?\n/).filter(line => line.trim() !== '');
+            if(this.marketing_employees.length > 0 && associate_ids.length > 0)
+            {
+                this.selectedEmployees = this.marketing_employees.length > 0 ? this.marketing_employees.filter(emp => associate_ids.includes(emp.associate_id)).map(emp => emp.associate_id) : [];
+                this.checkAll = this.selectedEmployees.length == this.marketing_employees.length ? true : false;
+                this.associate_id_search = null;
+            }
         },
         select_all()
         {
             this.checkAll = !this.checkAll;
-            this.selectedEmployees = this.checkAll && (this.employeeType === 'marketing' ? this.mkt_emplyoee : this.foreign_emplyoee).length > 0 ? (this.employeeType === 'marketing' ? this.mkt_emplyoee : this.foreign_emplyoee).map(item => item.associate_id) : [];
+            this.selectedEmployees = this.checkAll && this.mkt_emplyoee.length > 0 ? this.mkt_emplyoee.map(item => item.associate_id) : [];
         },
         select_single_item()
         {
-            this.checkAll = this.selectedEmployees.length === (this.employeeType === 'marketing' ? this.mkt_emplyoee : this.foreign_emplyoee).length ? true : false;
+            this.checkAll = this.selectedEmployees.length === this.mkt_emplyoee.length ? true : false;
         },
         confirmEmployees()
         {
             if(this.selectedEmployees.length > 0)
             {
                 const employeeTypeKey = this.employeeType === 'marketing' ? 'marketing_team' : 'foreigners';
-                const employeesList = this.employees?.[this.employeeType] || [];
+                const employeesList = this.marketing_employees || [];
                 const selectedEmployees = this.selectedEmployees || [];
                 const employee_data = employeesList.filter(item => selectedEmployees.includes(item.associate_id)).sort((a, b) => selectedEmployees.indexOf(a.associate_id) - selectedEmployees.indexOf(b.associate_id));
                 if (Array.isArray(employee_data) && employee_data.length > 0) {
-                    this.fields.salary_data[employeeTypeKey].employees.push(
+                    this.fields.salary_data.marketing_team.employees.push(
                         ...employee_data.filter(
-                            item => !this.fields.salary_data[employeeTypeKey].employees.some(emp => emp.associate_id === item.associate_id)
+                            item => !this.fields.salary_data.marketing_team.employees.some(emp => emp.associate_id === item.associate_id)
                         )
                     );
                 }
-                this.sumSalary(employeeTypeKey);
+                this.sumMktSalary();
                 this.employeeModal = false;
             }
         },
-        removeEmployee(employeeTypeKey,index)
+        removeMktEmployee(index)
         {
-            this.fields.salary_data[employeeTypeKey].employees.splice(index,1);
-            this.sumSalary(employeeTypeKey);
+            this.fields.salary_data.marketing_team.employees.splice(index,1);
+            this.sumMktSalary();
         },
-        sumSalary(employeeTypeKey)
+        sumMktSalary()
         {
-            this.fields.salary_data[employeeTypeKey].total_amount = this.fields.salary_data[employeeTypeKey].employees.reduce((acc, item) => parseFloat(acc) + parseFloat(item.salary), 0);
+            this.fields.salary_data.marketing_team.total_amount = this.fields.salary_data.marketing_team.employees.reduce((acc, item) => parseFloat(acc) + parseFloat(item.salary), 0);
         },
-        showEmployees(type)
+        sumDcotorsAdvocatesSalary()
+        {
+            let total = 0;
+            this.fields.salary_data.doctors_advocates.units.forEach((unit, i) => {
+                unit.types.forEach((type, j) => {
+                    total += parseFloat(type.amount||0);
+                });
+            });
+            this.fields.salary_data.doctors_advocates.total_amount = total;
+        },
+        sumForeignSalary()
+        {
+            let total_usd = 0;
+            let total_bdt = 0;
+            let total_extra_fee_bdt = 0;
+            this.fields.salary_data.foreigners.units.forEach((unit, i) => {
+                unit.coas.forEach((coa, j) => {
+                    coa.employees.forEach((emp, k) => {
+                        total_usd += parseFloat(emp.usd_amount||0);
+                        emp.bdt_amount = Math.round(parseFloat(emp.usd_amount||0) * parseFloat(this.fields.salary_data.foreigners.dollar_rate||0));
+                        total_bdt += parseFloat(emp.bdt_amount||0);
+                        total_extra_fee_bdt += parseFloat(emp.extra_fee_bdt||0);
+                    });
+                });
+            });
+            this.fields.salary_data.foreigners.total_amount_usd = total_usd;
+            this.fields.salary_data.foreigners.total_amount_bdt = total_bdt;
+            this.fields.salary_data.foreigners.total_extra_fee_bdt = total_extra_fee_bdt;
+        },
+        showEmployees()
         {
             this.checkAll = false;
-            this.employeeType = type;
-            const employeeTypeKey = this.employeeType === 'marketing' ? 'marketing_team' : 'foreigners';
-            this.selectedEmployees = this.fields.salary_data[employeeTypeKey].employees.map(item => item.associate_id);
-            this.checkAll = this.selectedEmployees.length === (this.employeeType === 'marketing' ? this.mkt_emplyoee : this.foreign_emplyoee).length ? true : false;
+            this.selectedEmployees = this.fields.salary_data.marketing_team.employees.map(item => item.associate_id);
+            this.checkAll = this.selectedEmployees.length === this.mkt_emplyoee.length ? true : false;
             this.resetSearch();
             this.employeeModal = true;
         },
@@ -611,20 +757,73 @@ export default {
                         console.log(err);
                     });
         },
-        async employee_list()
+
+        async units()
         {
-            this.employees = {
-                marketing:[],
-                foreign:[]
-            }
+            this.unit_list = [];
+            await axios
+                .get('/accounting/monthly-common-salary-unit-list')
+                .then((res) => {
+                    this.unit_list = res.data;
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
+        },
+        async costCenterList()
+        {
+            this.cost_centers = [];
+            await axios
+                .get('/accounting/monthly-common-salary-cost-center-list')
+                .then((res) => {
+                    this.cost_centers = res.data;
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
+        },
+        async foreign_employee_list()
+        {
+            this.fields.salary_data.foreigners.units = [];
+            await axios
+                .get('/accounting/foreign-employee-list')
+                .then((res) => {
+                    this.fields.salary_data.foreigners.units = res.data;
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
+        },
+
+        async marketing_employee_list()
+        {
+            this.marketing_employees = [];
             if(this.fields.month_year)
             {
                 this.loading = true;
                 await axios
-                    .get('/accounting/employee-list/'+this.fields.month_year)
+                    .get('/accounting/marketing-employee-list/'+this.fields.month_year)
                     .then((res) => {
                         this.loading = false;
-                        this.employees = res.data;
+                        this.marketing_employees = res.data;
+                    })
+                    .catch((err) => {
+                        console.log(err);
+                    });
+            }else{
+                $.notify('Please select month year first','error');
+            }
+
+        },
+        async dollar_rate()
+        {
+            this.fields.salary_data.foreigners.dollar_rate = 0;
+            if(this.fields.month_year)
+            {
+                await axios
+                    .get('/accounting/monthly-common-salary-dollar-rate/'+this.fields.month_year)
+                    .then((res) => {
+                        this.fields.salary_data.foreigners.dollar_rate = res.data;
                     })
                     .catch((err) => {
                         console.log(err);
@@ -641,31 +840,47 @@ export default {
                 month_year:null,
                 salary_data:{
                     marketing_team:{
-                        coa_id:452,
+                        debit_acc_id:452,
                         currency:'BDT',
                         employees:[],
                         total_amount:0
                     },
-                    doctors:{
-                        coa_id:407,
+                    doctors_advocates:{
+                        debit_acc_id:407,
+                        credit_acc_id:779,
+                        date:null,
                         currency:'BDT',
+                        units:[{unit_id:'1',cost_center_id:null,types:[{name:'Doctors',amount:null},{name:'Advocates',amount:null}]}],
                         total_amount:0
                     },
                     foreigners:{
-                        coa_id:307,
-                        currency:'BDT',
-                        employees:[],
-                        total_amount:0
+                        currency:'USD',
+                        date:null,
+                        dollar_rate:0,
+                        units:[],
+                        total_amount_usd:0,
+                        total_amount_bdt:0,
+                        total_extra_fee_bdt:0
                     },
                 }
             }
             this.active_index = 'marketing_team';
         },
+        addMoreDoctorsAdvocates()
+        {
+            this.fields.salary_data.doctors_advocates.units.push({unit_id:'1',cost_center_id:null,types:[{name:'Doctors',amount:null},{name:'AdvjsonAdvocatesocates',amount:null}]});
+        },
+        removeDoctorsAdvocates(index)
+        {
+            this.fields.salary_data.doctors_advocates.units.splice(index,1);
+        },
         addNew()
         {
             this.resetForm();
             this.fields.month_year = moment().format('YYYY-MM');
-            this.employee_list();
+            this.dollar_rate();
+            this.marketing_employee_list();
+            this.foreign_employee_list();
             this.dialog = true;
             this.modalType = 'Add';
             this.modalTitle = 'Monthly Common Salary';
@@ -693,8 +908,8 @@ export default {
         editItem(row)
         {
             this.resetForm();
-            this.fields = row;
-            this.employee_list();
+            this.fields = {id:row.id,month_year:row.month_year,salary_data:JSON.parse(row.salary_data)};
+            this.marketing_employee_list();
             this.dialog = true;
             this.modalType = 'Edit';
             this.modalTitle = 'Monthly Common Salary';
@@ -787,5 +1002,20 @@ export default {
     border-top: 1px solid #dee2e6;
     border-bottom-right-radius: calc(0.3rem - 1px);
     border-bottom-left-radius: calc(0.3rem - 1px);
+}
+.has-search .form-control {
+    padding-left: 2.375rem;
+}
+
+.has-search .form-control-feedback {
+    position: absolute;
+    z-index: 2;
+    display: block;
+    width: 2.375rem;
+    height: 2.375rem;
+    line-height: 2.375rem;
+    text-align: center;
+    pointer-events: none;
+    color: #aaa;
 }
 </style>

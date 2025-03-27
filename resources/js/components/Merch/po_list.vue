@@ -1,5 +1,34 @@
 <template>
     <div>
+        <div class="breadcrumbs ace-save-state  top-nav-btn top-nav-adjust" id="breadcrumbs">
+                    <template v-if="templateType === 'orders-activity'">
+                        <button
+                            v-if="userHasRole('Developer') || userHasRole('Super Admin')"
+                            class="btn btn-sm btn-success text-white"
+                            @click="templateType = ''">
+                            <i class="las la-list-ol"></i> PO List
+                        </button>
+                    </template>
+                    <template v-else>
+                        <button
+                        v-if="userHasRole('Developer') || userHasRole('Super Admin')"
+                        class="btn btn-sm btn-success text-white"
+                        @click="templateType = 'orders-activity'">
+                        <i class="las la-eye"></i> PO Activity
+                        </button>
+
+                    </template>
+                    <button
+                        class="btn btn-sm btn-primary text-white"
+                        @click="navigateTo('merch/po/create')">
+                        <i class="las la-plus"></i> PO Order
+                    </button>
+                    <button
+                        class="btn btn-sm btn-primary text-white"
+                        @click="navigateTo('merch/orders')">
+                        <i class="las la-plus"></i> Order List
+                    </button>
+        </div>
         <div v-if="pageLoader" class="panel">
             <div class="panel-body">
                 <div class="pageload report-section-fixed">
@@ -8,27 +37,41 @@
             </div>
         </div>
         <div class="row" v-if="!pageLoader">
-            <div class="col-sm-12">
-                <div class="panel panel-info">
-                    <div class="panel-body po-list">
-                        <DataTable
-                            :dataUrl="dataUrl"
-                            :columns="columns"
-                            ref="inside"
-                            :exports="exports"
-                        />
+            <template v-if="templateType === 'orders-activity'">
+                <div class="col-sm-12">
+                    <div class="panel panel-info">
+                        <div class="panel-body po-list">
+                            <poActivitys></poActivitys>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </template>
+            <template v-else>
+                <div class="col-sm-12">
+                    <div class="panel panel-info">
+                        <div class="panel-body po-list">
+                            <DataTable
+                                :dataUrl="dataUrl"
+                                :columns="columns"
+                                ref="inside"
+                                :exports="exports"
+                            />
+                        </div>
+                    </div>
+                </div>
+            </template>
+
         </div>
     </div>
 </template>
 <script>
 import DataTable from '../DataTable.vue';
+import poActivitys from './po/poActivity.vue';
 export default {
     name: "poList",
     components: {
-        DataTable
+        DataTable,
+        poActivitys
     },
     // props: ['unit_list', 'buyer_list', 'buyer_permission', 'countries','ports', 'colors', 'super_admin', 'view_po_action', 'order_wise_po_list', 'edit_po', 'view_po', 'po_costing', 'po_details_costing', 'po_syn'],
     data() {
@@ -39,6 +82,8 @@ export default {
             dialog: false,
             modalType:'Add',
             modalTitle:'',
+            templateType: '',
+            role:'Developer',
             fields: {
                 name:""
             },
@@ -274,7 +319,7 @@ export default {
                                 }
                             }
                         },
-                        { 
+                        {
                             label: "PO Costing",
                             icon: "fa-dollar",
                             url: row => `merch/purchase-order-costing/${row.po_id}`,
@@ -360,7 +405,7 @@ export default {
     created() {
         this.loadAttributes();
     },
-    computed: { 
+    computed: {
         columns() {
             return [
                 {
@@ -593,7 +638,7 @@ export default {
                                 }
                             }
                         },
-                        { 
+                        {
                             label: "PO Costing",
                             icon: "fa-dollar",
                             url: row => `merch/purchase-order-costing/${row.po_id}`,
@@ -700,9 +745,15 @@ export default {
             // console.log(this.attributes?.view_po_action);
             return this.attributes?.view_po_action ? true : false;
         },
+        navigateTo(route) {
+             window.location.href = `/${route}`; // Navigates to the specified URL
+        },
+        userHasRole(role) {
+            return this.userRoles = this.role;
+        },
         poSyncAction(data, k){
             const url = "/merch/po-data-syn";
-            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content'); 
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
             axios.post(url, { po_id: data.po_id, buyer_id: data.b_id }, {
                 headers: {
                     'X-CSRF-TOKEN': csrfToken

@@ -376,7 +376,7 @@ class ReportBuilderController extends Controller
                 }
             }
 
-             
+
 
 
             if (in_array($input['report_type'],['shipment_schedule','order_details','order_consumption_monitoring','order_reconciliation','pcd_incorrect','style_details','order_po_details','pi_details', 'pi_cad_review','shipment_plan'])) {
@@ -6561,8 +6561,64 @@ class ReportBuilderController extends Controller
         }
         $getSeason = season_by_id();
         $getProductType = product_type_by_id();
+        // dd($master_data);
+        $poIdsGet = collect($master_data->get())->pluck('po_id')->unique();
+        // dd($master_data->get());
 
-        $master_data = collect($master_data->groupBy('a.po_id')->get())->groupBy('order_id')->map(function($q)use($getSeason, $getProductType){
+        $unitMap = [
+            1 => 'mbm',
+            2 => 'ceil',
+            3 => 'aql'
+        ];
+        $unit = $unitMap['mbm'] ?? 'mbm';
+        // dd($input);
+        $lineTargetIds =  DB::table('daily_productions as d')
+        ->whereIn('d.po_id', $poIdsGet)->pluck('pt_daily_line_target_id')->unique();
+
+       $productionInfo =  DB::table('pt_sewing_daily_line_targets as a')
+        ->leftJoin('daily_productions as d', 'a.id', '=', 'd.pt_daily_line_target_id')
+        ->leftJoin('mr_style as e', 'd.stl_id', '=', 'e.stl_id')
+        ->select(
+            'a.*',
+            'e.mr_buyer_b_id',
+            DB::raw("JSON_UNQUOTE(JSON_EXTRACT(e.unit_wise_stl_smv, '$.$unit')) as stl_smv"),
+            DB::raw("JSON_UNQUOTE(JSON_EXTRACT(e.unit_wise_production_smv, '$.$unit')) as production_smv"),
+            'd.order_id',
+            'd.status as d_p_status',
+            'd.prod_qty as d_p_prod_qty',
+            'd.po_id',
+            'd.clr_id',
+            'd.mr_operation_type_id',
+            'd.prod_date as d_prod_date',
+            'd.stl_id',
+            'a.hr_line_id',
+            'a.total_man_hrs',
+            'a.man_hrs'
+            // DB::raw("(COALESCE(a.mo, 0) + COALESCE(a.helper, 0) + COALESCE(a.iron_man, 0)) as total_man_power"),
+            // DB::raw("CONCAT_WS('-', a.hr_line_id, a.hr_unit_id) as group_key"),
+            // DB::raw("CONCAT_WS('-', d.pt_daily_line_target_id, d.po_id) as target_po_key"),
+            // DB::raw("CONCAT_WS('-', a.id, d.prod_date) as target_date_key")
+        )
+        ->where('d.status', 'Out')
+        ->where('a.total_man_hrs', '>', 0)
+        ->where('d.mr_operation_type_id', 2)
+        ->whereIn('d.pt_daily_line_target_id', $lineTargetIds)
+        ->get()->groupBy('id');
+
+       collect($productionInfo)->map(function($a){
+            collect($a)->map(function($b) use($a){
+                $b->totalProdQty = collect($a)->sum('d_p_prod_qty');
+                $b->total_man_hrs = collect($a)->first()->total_man_hrs ?? 0;
+                return $b;
+            });
+            return $a;
+       })->values();
+
+
+
+       $arraymarageData = collect($productionInfo)->flatten(1)->keyby('po_id')->toArray();
+
+        $master_data = collect($master_data->groupBy('a.po_id')->get())->groupBy('order_id')->map(function($q)use($getSeason, $getProductType, $arraymarageData){
             $order_data = collect($q)->first();
             $order = (object)[];
             $order->unit =  $order_data->unit;
@@ -6573,10 +6629,22 @@ class ReportBuilderController extends Controller
             $order->order_no =  $order_data->order_no;
             $order->order_delivery_date =  $order_data->order_delivery_date;
             $order->order_qty =  $order_data->order_qty;
-            $order->po_list =  collect($q)->map(function($p){
+            $order->po_list =  collect($q)->map(function($p) use($arraymarageData){
+
+                    $poinfo = isset($arraymarageData[$p->po_id]) ? $arraymarageData[$p->po_id] : [];
                     $p->before_one_day = date('Y-m-d',strtotime($p->po_ex_fty.' -1 day'));
-                    // $p->before_three_day = date('Y-m-d',strtotime($p->po_ex_fty.' -3 day'));
+                    $totalManHrs = $poinfo->total_man_hrs ?? 0;
+                    $totalProdQty = $poinfo->totalProdQty ?? 0;
+                    $thisPoProdQty = $p->po_sewing ?? 0;
+
+
+                    $single_item_man_hrs = 0;
+                    if($totalProdQty > 0){
+                        $single_item_man_hrs = ($totalManHrs/$totalProdQty);
+                    }
                     $p->bg_color = '';
+                    $p->single_item_man_hrs = round($thisPoProdQty*$single_item_man_hrs);
+                    $p->production_smv =   $poinfo->production_smv ?? 0;
 
                     if(empty($p->po_packing_date))
                     {
@@ -6606,6 +6674,8 @@ class ReportBuilderController extends Controller
             return $order;
 
         })->values();
+
+        // dd($master_data);
 
         $data['category'] = $input['cutting_to_ship_type']??1;
         $data['master_data'] = $master_data;
@@ -8536,7 +8606,7 @@ class ReportBuilderController extends Controller
         $result['input'] = $input;
         $result['data'] = $data;
         return response()->json($result);
-        
+
     }
 
     public function styleReconciliationReport($input){
@@ -8586,7 +8656,7 @@ class ReportBuilderController extends Controller
         }
 
 
-        
+
         // dd($input);
 
         $poid = DB::table('mr_purchase_order as po')
@@ -8594,7 +8664,7 @@ class ReportBuilderController extends Controller
                 ->leftJoin('mr_order_entry as oe', 'oe.order_id', '=', 'po.mr_order_entry_order_id')
                 ->select(
                     DB::raw("CONCAT_WS('-', oe.mr_style_stl_id, oe.mr_season_se_id) as group_key"),
-                    DB::raw('SUM(po.po_qty) as po_qty'), 
+                    DB::raw('SUM(po.po_qty) as po_qty'),
                     DB::raw('SUM(ecp.inv_qty) as inv_qty'),
                     DB::raw('((SUM(ecp.inv_qty) * 100) / NULLIF(SUM(po.po_qty), 0)) as achievement_percentage')
                 )
@@ -8622,7 +8692,7 @@ class ReportBuilderController extends Controller
                     $q->havingRaw('achievement_percentage >= ?', [$input['achievement']]);
                     $q->havingRaw('achievement_percentage < ?', [100]);
                 })
-                
+
 
                 ->get()
                 ->pluck('group_key')
@@ -8665,7 +8735,7 @@ class ReportBuilderController extends Controller
                         )
                         ->where('oe.order_code','!=','24H1LEV233')
                         ->havingRaw('group_key IN (' . implode(',', array_map('intval', $poid)) . ')')
-                        // ->whereRaw('po.po_qty < ecp.inv_qty') 
+                        // ->whereRaw('po.po_qty < ecp.inv_qty')
                         ->when(count($unit) > 0, function ($q) use ($unit) {
                             $q->whereIn('oe.unit_id', $unit);
                         })
@@ -8698,19 +8768,19 @@ class ReportBuilderController extends Controller
                             ->get()->keyBy('po_id')->toArray();
 
                             // dd( $poInfo);
-                                
+
 
                         // $orderUnique = collect($query)->unique('order_id')->values()->toArray();
                         // $poUnique = collect($query)->unique('po_id')->values()->toArray();
                         $styleSeasonWiseGrp = collect($query)->groupBy('group_key')->toArray();
-                        $repotData = []; 
+                        $repotData = [];
 
                         $totalStlQty = 0;
                         $totalOrderQty = 0;
                         $totalPOQty = 0;
                         $totalInvQty = 0;
                         $totalCuttQty = 0;
-                    
+
                         $data = collect($styleSeasonWiseGrp)->map(function($q) use ($units, $buyers, $poInfo, &$totalCuttQty, &$totalInvQty, &$totalPOQty, &$totalOrderQty,&$totalStlQty, &$repotData) {
                             $qd = $q[0];
                             $groupData = [];
@@ -8724,15 +8794,15 @@ class ReportBuilderController extends Controller
                             $groupData['stl_qty'] = collect(collect($q)->unique('po_id')->values()->toArray())->sum('po_qty');
                             $totalStlQty += $groupData['stl_qty'];
                             $orderWiseGrp = collect($q)->groupBy('order_id')->toArray();
-                            
+
                             $orders = collect($orderWiseGrp)->map(function ($a) use($poInfo, &$totalCuttQty, &$totalInvQty, &$totalPOQty, &$totalOrderQty){
                                 $ad = $a[0];
-                                $orderData = []; 
+                                $orderData = [];
                                 $orderData['order_qty'] = $ad->order_qty ?? 0;
                                 $orderData['order_code'] = $ad->order_code ?? 0;
                                 $orderData['order_qty_p'] = collect($a)->sum('po_qty');
                                 $totalOrderQty +=   collect(collect($a)->unique('order_id')->values()->toArray())->sum('order_qty');
-                               
+
 
                                 $poId = collect(collect($a)->unique('po_id')->values()->toArray())->pluck('po_id')->toArray();
                                 $orderData['order_cutt_qty'] =  collect($poInfo)->whereIn('po_id',$poId)->sum('prod_qty');
@@ -8743,7 +8813,7 @@ class ReportBuilderController extends Controller
 
                                 $poData = collect($poWiseGrp)->map(function ($c) use($poInfo, &$totalCuttQty, &$totalInvQty, &$totalPOQty) {
                                     $cd = $c[0];
-                                    $pos = []; 
+                                    $pos = [];
                                     $pos['po_no'] =  $cd->po_no;
                                     $pos['po_qty'] =  $cd->po_qty;
                                     $totalPOQty += $pos['po_qty'];
@@ -8758,17 +8828,17 @@ class ReportBuilderController extends Controller
                                         $pct = 'n/a';
                                     }
                                     $pos['pct'] = $pct;
-                                    return $pos; 
+                                    return $pos;
                                 })->values();
                                 $orderData['pos'] = $poData;
-                                return $orderData; 
-                            })->values(); 
+                                return $orderData;
+                            })->values();
                             $groupData['orders'] = $orders;
                             $repotData[] = $groupData;
-                            return $q; 
+                            return $q;
                         })->values();
-                    
-                        
+
+
                         $repotData['totalOrderQty'] =  $totalOrderQty;
                         $repotData['totalPoQty'] = $totalPOQty;
                         $repotData['totalInvQty'] = $totalInvQty;
@@ -8779,7 +8849,7 @@ class ReportBuilderController extends Controller
         }else{
             return [];
         }
-        
+
     }
 
 

@@ -308,7 +308,9 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::post('po-all-delete', 'POController@allPoDelete');
     // activity
     Route::get('/po-activity', 'POController@activityIndex');
+    Route::get('/po-activity-list-old', 'POController@activityListOld');
     Route::get('/po-activity-list', 'POController@activityList');
+
     // po manual update
     Route::post('po-manual-update/{id}', 'POController@manualUpdate');
     //PO Profile

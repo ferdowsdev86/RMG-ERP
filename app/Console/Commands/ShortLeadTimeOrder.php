@@ -40,7 +40,7 @@ class ShortLeadTimeOrder extends Command
      */
     public function handle()
     {
-        // 1 for bulk, 2 for sample, 3 for combine, 4 for chamical, 5 for SMS, 6 for Sample Courier, 7 for 2nd quality
+        // 1 for bulk, 2 for sample, 3 for combine, 4 for chemical, 5 for SMS, 6 for Sample Courier, 7 for 2nd quality
         $getOrder = DB::table('mr_order_entry as o')
             ->select('o.order_id', 'unit.hr_unit_short_name as unit_name', 'b.b_shortname as buyer_name', 's.stl_no', 'o.order_code', 'o.order_qty', 
                 DB::raw('CASE WHEN o.order_type = 1 THEN "Bulk" WHEN o.order_type = 3 THEN "Combine" ELSE "SMS" END as order_type'),

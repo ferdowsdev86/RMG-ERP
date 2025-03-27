@@ -372,7 +372,11 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     Route::resource('monthly-common-salary','Myaccounting\MonthlyCommonSalaryController');
     Route::get('monthly-common-salary-datatable','Myaccounting\MonthlyCommonSalaryController@dataTable');
-    Route::get('employee-list/{month_year}','Myaccounting\MonthlyCommonSalaryController@employee_list');
+    Route::get('marketing-employee-list/{month_year}','Myaccounting\MonthlyCommonSalaryController@marketing_employees');
+    Route::get('foreign-employee-list','Myaccounting\MonthlyCommonSalaryController@foreign_employees');
+    Route::get('monthly-common-salary-dollar-rate/{month_year}','Myaccounting\MonthlyCommonSalaryController@monthly_dollar_rate');
+    Route::get('monthly-common-salary-unit-list','Myaccounting\MonthlyCommonSalaryController@units');
+    Route::get('monthly-common-salary-cost-center-list','Myaccounting\MonthlyCommonSalaryController@cost_center_list');
 
 });
 Route::get('all-supplier-list', 'Myaccounting\VatTaxPaymentController@supplierList');

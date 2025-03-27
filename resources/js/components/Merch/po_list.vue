@@ -788,7 +788,7 @@ export default {
             }
         },
         renderSentCommercial(row) {
-            if(row.sent_commercial == 1 && row.po_status == 0) {
+            if(row.sent_commercial == 1) {
                 return `<a class="tooltip-container">
                     <i class="las la-check-circle text-green f-25"></i>
                     <span class="tooltip-text">PO Sent Commercial</span>

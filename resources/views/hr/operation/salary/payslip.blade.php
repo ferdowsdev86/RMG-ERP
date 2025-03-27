@@ -154,14 +154,15 @@
                                <p><b style="font-size:10px;">গ্যাজেট বিধান মোতাবেক  মূল মজুরির ৫%(৳&nbsp;{{ Custom::engToBnConvert($fivePercentAmount) }}) এবং ত্রিপক্ষীয় সিদ্ধান্ত মোতাবেক ৪%(৳&nbsp;{{ Custom::engToBnConvert($fourPercentAmount) }}) অর্থাৎ সর্বমোট ৯% হিসেবে বর্ধিত বেতন </b></p>
                             @else
                                 <p><b>বর্ধিত বেতন </b></p>
+                                <p><b>&nbsp;</b></p>
+                                <p><b>&nbsp;</b></p>
+                                <p><b>&nbsp;</b></p>
+                                <p><b>&nbsp;</b></p>
+                                <p><b>&nbsp;</b></p>
+                                <p><b>&nbsp;</b></p>
                             @endif
                             @else
-                            <p><b>&nbsp;</b></p>
-                            <p><b>&nbsp;</b></p>
-                            <p><b>&nbsp;</b></p>
-                            <p><b>&nbsp;</b></p>
-                            <p><b>&nbsp;</b></p>
-                            <p><b>&nbsp;</b></p>
+                            
                             @endif
                             @if(isset($salaryGazette[$emp->as_id]) && $salaryGazette[$emp->as_id] > 0)
                                <p><b>সমন্বয় </b></p>

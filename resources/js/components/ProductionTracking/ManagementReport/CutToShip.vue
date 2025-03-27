@@ -240,10 +240,10 @@
                                                         <p v-else>{{ d.prod_date }}</p>
                                                     </td>
                                                     <td>
-                                                        <p v-if="viewType == 'view' || d.edit_category == 'existing'">{{ d.floor_name }}</p>
+                                                        <p v-if="viewType == 'view' || d.edit_category == 'existing'">{{ viewInfo.opr == 9 && key == 'OUT' && viewInfo.out_line ? viewInfo.out_line.floor : d.floor_name }}</p>
                                                     </td>
                                                     <td>
-                                                        <p v-if="viewType == 'view' || d.edit_category == 'existing'">{{ d.line_name }}</p>
+                                                        <p v-if="viewType == 'view' || d.edit_category == 'existing'">{{ viewInfo.opr == 9 && key == 'OUT' && viewInfo.out_line ? viewInfo.out_line.line : d.line_name }}</p>
                                                         <template v-else-if="viewType == 'edit' && d.edit_category == 'new'">
                                                             <p v-if="d.loader_date_flag" class="text-red" v-html="d.loader_date_msg"></p>
                                                             <v-select v-else v-model="d.pt_daily_line_target_id" label="line_name" :reduce="line => line.pt_daily_line_target_id" :options="d.line_list" id="pt_line" placeholder="Type to search line ...">
@@ -361,6 +361,7 @@ export default {
             },
 
             viewInfo:{
+                out_info: null,
                 loader:true,
                 info:[],
                 po_no:'',
@@ -421,6 +422,7 @@ export default {
                 // console.log(response.data)
                 if (response.data.type === "success") {
                     self.viewInfo.info = response.data.values;
+                    self.viewInfo.out_line = response.data.out_line
                     if(self.viewType == 'edit'){
                         self.viewInfo.data = data;
                     }

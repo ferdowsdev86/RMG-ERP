@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Packages\QueryExtra\QueryExtra;
+use App\Models\Hr\Line;
 
 class ManagementReportBuilderController extends Controller
 {
@@ -685,17 +686,42 @@ class ManagementReportBuilderController extends Controller
     {
         // dd($request->all());
         try {
+            // DB::enableQueryLog();
             $getData = DB::table('daily_productions as dp')
-                ->select('pt.hr_floor_id', 'pt.hr_line_id', 'dp.e_clr_name', 'dp.status', DB::raw("(dp.prod_qty - dp.rewash_qty) as prod_qty"), 'dp.created_by', 'dp.updated_by', 'dp.created_at', 'dp.updated_at', 'dp.prod_date', 'dp.pt_daily_line_target_id', 'dp.id', DB::raw("(dp.prod_qty - dp.rewash_qty) as existing_qty"))
+                ->select('pt.hr_floor_id', 'pt.hr_line_id', 'dp.e_clr_name', 
+                // 'dp.status',
+                DB::raw("CASE 
+                    WHEN {$request->opr_id} = " . LINE::OPR_WASH . " 
+                        AND dp.mr_operation_type_id = " . LINE::OPR_WASH . " 
+                        AND dp.status = 'IN' THEN 'IN'
+                    
+                    WHEN {$request->opr_id} = " . LINE::OPR_WASH . " 
+                        AND dp.mr_operation_type_id = " . LINE::OPR_FINISHING . " 
+                        AND dp.status = 'IN' THEN 'OUT'
+                    
+                    ELSE dp.status 
+                END as status"),
+
+                DB::raw("(dp.prod_qty - dp.rewash_qty) as prod_qty"), 'dp.created_by', 'dp.updated_by', 'dp.created_at', 'dp.updated_at', 'dp.prod_date', 'dp.pt_daily_line_target_id', 'dp.id', DB::raw("(dp.prod_qty - dp.rewash_qty) as existing_qty"))
                 ->leftJoin('pt_sewing_daily_line_targets as pt', 'dp.pt_daily_line_target_id', 'pt.id')
                 ->where('dp.po_id', $request->po_id)
-                ->where('dp.mr_operation_type_id', $request->opr_id)
+                ->when((int)$request->opr_id != LINE::OPR_WASH, function ($query) use ($request) {
+                    $query->where('dp.mr_operation_type_id', $request->opr_id);
+                })
+                ->when((int)$request->opr_id == LINE::OPR_WASH, function ($query) {
+                    $query->where('dp.status', 'IN')->whereIn('dp.mr_operation_type_id', [LINE::OPR_WASH, LINE::OPR_FINISHING]);
+                })
                 ->where('dp.prod_unit_id', $request->prod_unit_id)
                 ->where('dp.prod_qty', '>', 0)
                 ->orderBy('dp.status', 'asc')
                 ->orderBy('dp.created_at', 'desc')
                 ->get()
+                // ->map(function ($item) {
+                //     dump($item);
+                // })
                 ->toArray();
+                // dd($getData);
+            // dd(DB::getQueryLog());
             if(count($getData) > 0){
                 $userId = array_unique(array_column($getData, 'created_by'));
                 $prodIds = array_unique(array_column($getData, 'id'));
@@ -757,6 +783,12 @@ class ManagementReportBuilderController extends Controller
             }
             $data['type'] = 'success';
             $data['values'] = $getData;
+            if ((int)$request->opr_id == LINE::OPR_WASH) {
+                $data['out_line'] = [
+                    'floor' => 'WASHING FLOOR',
+                    'line' => 'WASHING LINE'
+                ];
+            }
         } catch (\Exception $e) {
             $data['type'] = 'error';
             $data['message'] = $e->getMessage();

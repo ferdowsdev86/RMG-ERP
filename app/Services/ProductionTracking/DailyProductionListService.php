@@ -304,9 +304,23 @@ class DailyProductionListService extends BaseService
                                                   DB::raw("CONCAT_WS('-',p.prod_unit_id, p.po_id, p.clr_id, p.mr_operation_type_id) as group_key"))
                                                 ->where([['p.prod_date', '<=', $request['input']['production_date']],['p.prod_unit_id', $request['input']['unit_id']],['p.status','Out']])
                                                 ->whereIn('p.po_id', collect($valueData)->pluck('po_id')->unique()->all())
-                                                ->whereIn('p.mr_operation_type_id', [LINE::OPR_SEWING, LINE::OPR_WASH, LINE::OPR_FINISHING])
+                                                ->whereIn('p.mr_operation_type_id', [LINE::OPR_SEWING, LINE::OPR_FINISHING])
                                                 ->get()
                                                 ->groupBy('group_key');
+
+                $washProductionData = DB::table('daily_productions as p')
+                    ->leftJoin('pt_sewing_daily_line_targets as t','p.pt_daily_line_target_id', 't.id')
+                    ->select('p.id', 'p.hr_unit_id', 't.hr_line_id', 'p.stl_id', 'p.order_id','p.prod_date',
+                    'p.mr_operation_type_id', 'p.po_id', 'p.clr_id', 'p.prod_qty', 'p.status','p.rewash_qty',
+                    DB::raw("CONCAT_WS('-',p.prod_unit_id, p.po_id, p.clr_id, p.mr_operation_type_id) as group_key"))
+                    ->where([['p.prod_date', '<=', $request['input']['production_date']],['p.prod_unit_id', $request['input']['unit_id']],['p.status','In']])
+                    ->whereIn('p.po_id', collect($valueData)->pluck('po_id')->unique()->all())
+                    ->whereIn('p.mr_operation_type_id', [LINE::OPR_WASH])
+                    ->get()
+                    ->groupBy('group_key');
+                
+                $sewing_wash_production_data = collect($sewing_wash_production_data->toArray()+$washProductionData->toArray());
+                // dd($sewing_wash_production_data);
             }
 
             $finish_available_qty = [];

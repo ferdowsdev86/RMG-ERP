@@ -54,6 +54,8 @@ class MaterialController extends Controller
     }
     public function itemForm()
     {
+        // $account_groups = DB::table('pms.account_groups')->selectRaw("id,CONCAT(CONCAT(name,' [',code),']') as name,parent_id")->orderBy('code','asc')->get()->keyBy('id');
+        // $data['coas'] = '';
         return view('merch.setup.items');
     }
 
@@ -333,7 +335,7 @@ class MaterialController extends Controller
 
     public function itemStoreNew(Request $request)
     {
-
+        // dd($request->all());
         $status = 'error';
         try {
             $validator = Validator::make($request->all(), [
@@ -357,9 +359,16 @@ class MaterialController extends Controller
                     //'item_code'    => $item_code,
                     'description' => $request->description,
                     'dependent_on' => $request->depends,
-                    'inventory_account_id' => $request->inventory_account_id,
-                    'cogs_account_id' => $request->cogs_account_id,
-                    'debit_account' => $request->debit_account,
+
+                    'inventory_account_id'      => $request->inventory_account_id,
+                    'cwip_asset_account_id'     => $request->cwip_asset_account_id,
+                    'expense_account_id'        => $request->expense_account_id,
+                    'asset_account_id'          => $request->asset_account_id,
+                    'asset_acc_dep_account_id'  => $request->asset_acc_dep_account_id,
+                    'asset_dep_exp_account_id'  => $request->asset_dep_exp_account_id,
+
+                    // 'cogs_account_id' => $request->cogs_account_id,
+                    // 'debit_account' => $request->debit_account,
                 ]);
                 CatItemUom::where('mr_cat_item_id', $request->id)->update([
                     'uom_id' => $request->uom,
@@ -380,9 +389,16 @@ class MaterialController extends Controller
                     //'item_code'    => $item_code,
                     'description' => $request->description,
                     'dependent_on' => $request->depends,
-                    'inventory_account_id' => $request->inventory_account_id,
-                    'cogs_account_id' => $request->cogs_account_id,
-                    'debit_account' => $request->debit_account,
+
+                    'inventory_account_id'      => $request->inventory_account_id,
+                    'cwip_asset_account_id'     => $request->cwip_asset_account_id,
+                    'expense_account_id'        => $request->expense_account_id,
+                    'asset_account_id'          => $request->asset_account_id,
+                    'asset_acc_dep_account_id'  => $request->asset_acc_dep_account_id,
+                    'asset_dep_exp_account_id'  => $request->asset_dep_exp_account_id,
+
+                    // 'cogs_account_id' => $request->cogs_account_id,
+                    // 'debit_account' => $request->debit_account,
                 ]);
 
                 $id = DB::getPdo()->lastInsertId();

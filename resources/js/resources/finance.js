@@ -30,3 +30,4 @@ Vue.component('monthly-dollar-rate', require('./../components/Finance/Setup/Mont
 Vue.component('entry-edit', require('./../components/Finance/Entry/Edit.vue').default);
 Vue.component('daily-transaction-summary', require('./../components/Finance/reports/DailyTransactionSummary.vue').default);
 Vue.component('supplier-cash-ledger-report', require('./../components/Finance/reports/SupplierCashLedger.vue').default);
+Vue.component('finance-monthly-common-salary', require('./../components/Finance/CommonSalary/Index.vue').default);

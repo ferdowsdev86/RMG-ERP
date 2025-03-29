@@ -6612,11 +6612,16 @@ class ReportBuilderController extends Controller
                 return $b;
             });
             return $a;
+
        })->values();
 
 
 
        $arraymarageData = collect($productionInfo)->flatten(1)->keyby('po_id')->toArray();
+
+
+
+
 
         $master_data = collect($master_data->groupBy('a.po_id')->get())->groupBy('order_id')->map(function($q)use($getSeason, $getProductType, $arraymarageData){
             $order_data = collect($q)->first();
@@ -6629,9 +6634,12 @@ class ReportBuilderController extends Controller
             $order->order_no =  $order_data->order_no;
             $order->order_delivery_date =  $order_data->order_delivery_date;
             $order->order_qty =  $order_data->order_qty;
-            $order->po_list =  collect($q)->map(function($p) use($arraymarageData){
+            $single_item_manHrs = 0;
+            $productionSmv = 0;
+            $order->po_list =  collect($q)->map(function($p) use($arraymarageData, &$single_item_manHrs, &$productionSmv){
 
                     $poinfo = isset($arraymarageData[$p->po_id]) ? $arraymarageData[$p->po_id] : [];
+
                     $p->before_one_day = date('Y-m-d',strtotime($p->po_ex_fty.' -1 day'));
                     $totalManHrs = $poinfo->total_man_hrs ?? 0;
                     $totalProdQty = $poinfo->totalProdQty ?? 0;
@@ -6645,6 +6653,8 @@ class ReportBuilderController extends Controller
                     $p->bg_color = '';
                     $p->single_item_man_hrs = round($thisPoProdQty*$single_item_man_hrs);
                     $p->production_smv =   $poinfo->production_smv ?? 0;
+                    $single_item_manHrs += $p->single_item_man_hrs;
+                    $productionSmv +=  $p->production_smv;
 
                     if(empty($p->po_packing_date))
                     {
@@ -6661,6 +6671,9 @@ class ReportBuilderController extends Controller
                     }
                     return $p;
                 })->values();
+
+            $order->single_order_man_hrs = $single_item_manHrs;
+            $order->order_production_smv = round($productionSmv);
             $order->po_qty = collect($q)->sum('po_qty')??0;
             $order->po_count = collect($q)->count()??0;
             $order->order_cutting =  collect($q)->sum('po_cutting');

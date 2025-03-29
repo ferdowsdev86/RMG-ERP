@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers\Myaccounting;
 
+use PDF;
 use DateTime;
 use App\Models\Hr\Unit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Models\PmsModels\MonthlyCommonSalary;
 use App\Models\PmsModels\Accounts\ChartOfAccount;
-use PDF;
 
 class ProfitLossReportController extends Controller
 {
@@ -248,7 +249,9 @@ class ProfitLossReportController extends Controller
 
             $hr_mkt_monthly_salary = $this->mkt_employee_salary($startDate, $endDate,$common_mkt_employee_ids);
 
-            $foreign_employee_salary = $this->foreign_employee_salary($unit_id,$foreign_employee_ids);
+            $marketing_salary_data_from_library = $this->marketing_salary_data_from_library($startDate, $endDate);
+
+            $foreign_employee_salary = $this->foreign_employee_salary($unit_id, $startDate, $endDate);
 
             $common_transactions = DB::table('pms.entry_items as ei')
                 ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
@@ -358,7 +361,7 @@ class ProfitLossReportController extends Controller
         // dd($expense_ledgers->where('expense_group_id',39)->groupBy('expense_group_id'));
         $expense_heads = $expense_ledgers->groupBy('expense_group_id')->map(function ($group) use ($months, $transactions,$unit_id,
         $unit_pct_ratio,$unit_mkt_pct_ratio,$foreign_employee_ids,$excludeEmployeeIds,$foreign_employee_salary,$month_year_rates,
-        $common_transactions,$fcl2_transactions,$bank_charge_transaction,$hr_common_monthly_salary,$hr_mkt_monthly_salary,$other_charges_ledger_codes,
+        $common_transactions,$fcl2_transactions,$bank_charge_transaction,$hr_common_monthly_salary,$hr_mkt_monthly_salary,$marketing_salary_data_from_library,$other_charges_ledger_codes,
         $other_charge_transactions,$other_charges_unit_ratio,$sub_unit_id,$wash_salary,$request) {
             $group_data = $group->first();
             $expense_head = [
@@ -423,22 +426,19 @@ class ProfitLossReportController extends Controller
                                             $ledger_amount -= $unit_common_amount + ($unit_id == 1 ? 850000 : ($unit_id == 2 ? 750000 : 0));
                                             $ledger_amount += ($group_common_amount + 1600000) * ($unit_pct_ratio[$unit_id] ?? 0);
                                         }
-
-
-
                                         $expense_amount = $month['rate'] > 0 ? round($ledger_amount / $month['rate']) : 0;
                                     }
                                     if($ledger->code == '5020201')//Salary & allowances (S & D)
                                     {
                                         $group_common_amount = $hr_common_monthly_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
-                                        $mkt_team_group_salary = $hr_mkt_monthly_salary[$month['month_year']]['group_total'] ?? 0;
+                                        $mkt_team_group_salary = $marketing_salary_data_from_library[$month['month_year']]['group_total'] ?? ($hr_mkt_monthly_salary[$month['month_year']]['group_total'] ?? 0);
                                         if($unit_id == -2 && !empty($sub_unit_id))
                                         {
                                             $ledger_amount = $wash_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
                                             $ledger_amount = $ledger_amount + (($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0)) * $cew_pct) + (($mkt_team_group_salary * ($unit_mkt_pct_ratio[$unit_id] ?? 0)) * $cew_pct);
                                         }else{
                                             $unit_common_amount = $hr_common_monthly_salary[$month['month_year']]['unit_wise_non_ot_employee'][$unit_id][$ledger->id] ?? 0;
-                                            $mkt_team_unit_wise_salary = $hr_mkt_monthly_salary[$month['month_year']]['unit_wise_total'][$unit_id] ?? 0;
+                                            $mkt_team_unit_wise_salary = $marketing_salary_data_from_library[$month['month_year']]['unit_wise_total'][$unit_id] ?? ($hr_mkt_monthly_salary[$month['month_year']]['unit_wise_total'][$unit_id] ?? 0);
                                             $ledger_amount -= ($unit_common_amount + $mkt_team_unit_wise_salary);
                                             $ledger_amount = $ledger_amount + ($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0)) + ($mkt_team_group_salary * ($unit_mkt_pct_ratio[$unit_id] ?? 0));
                                         }
@@ -446,42 +446,18 @@ class ProfitLossReportController extends Controller
                                     }
                                     if($ledger->code == '501010301')//Salary Prod Staff
                                     {
-                                        // $extra_amount = 0;
-                                        // foreach ($foreign_employee_ids as $id) {
-                                        //     if(isset($foreign_employee_salary[$id]))
-                                        //     {
-                                        //         if(count($foreign_employee_salary[$id]) == 1)
-                                        //         {
 
-                                        //             $foreign_salary_amount += collect($foreign_employee_salary[$id])->first()->dollar_amount;
-                                        //         }else{
-                                        //             if(isset($foreign_employee_salary[$id][$month['month_year']]))
-                                        //             {
-                                        //                 $foreign_salary_amount += $foreign_employee_salary[$id][$month['month_year']]->dollar_amount;
-                                        //             }else{
-                                        //                 $record = collect($foreign_employee_salary[$id])->first();
-                                        //                 $foreign_salary_amount += date('Y-m',strtotime($month['start'])) > $record->year_month ? $record->dollar_amount : 0;
-                                        //                 $dollar_rate = $month_year_rates[date('M-Y',strtotime($record->year_month))] ?? 0;
-                                        //             }
-                                        //         }
-                                        //     }
-
-                                        //     if($id == '22G502574O')
-                                        //     {
-                                        //         $extra_amount = 45000;
-                                        //     }
-                                        // }
-                                        // $foreign_salary_amount = round($dollar_rate > 0 ? ($foreign_salary_amount*$dollar_rate) : 0)+$extra_amount;
+                                        $foreign_salary_amount = $foreign_employee_salary[$month['month_year']]['unit_wise_total'][$unit_id][$ledger->id] ?? 0;
                                         $group_common_amount = $hr_common_monthly_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
                                         if($unit_id == -2 && !empty($sub_unit_id))
                                         {
                                             $ledger_amount = $wash_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
-                                            $ledger_amount = $ledger_amount + (($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0)) * $cew_pct) + $foreign_salary_amount;
+                                            $ledger_amount -= $foreign_salary_amount;
+                                            $ledger_amount = $ledger_amount + (($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0)) * $cew_pct);
                                         }else{
                                             $unit_common_amount = $hr_common_monthly_salary[$month['month_year']]['unit_wise_non_ot_employee'][$unit_id][$ledger->id] ?? 0;
-                                            // dd($ledger_amount,$unit_common_amount,$group_common_amount,$foreign_salary_amount,$unit_pct_ratio[$unit_id]);
-                                            $ledger_amount -= $unit_common_amount;
-                                            $ledger_amount = $ledger_amount + ($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0)) + $foreign_salary_amount;
+                                            $ledger_amount -= ($foreign_salary_amount + $unit_common_amount);
+                                            $ledger_amount = $ledger_amount + ($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0));
                                         }
                                         $expense_amount = $month['rate'] > 0 ? round($ledger_amount / $month['rate']) : 0;
                                     }
@@ -878,7 +854,7 @@ class ProfitLossReportController extends Controller
         ->whereIn('s.location_id', $locationIds)
         ->whereNotIn('s.as_id', array_merge(config('base.ignore_salary'),$specificAsIds,$excludeEmployeeIds))
         ->selectRaw("
-            s.unit_id,u.hr_unit_short_name,hb.as_name,s.salary_payable,s.total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hs.hr_department_name,
+            s.unit_id,u.hr_unit_short_name,hb.as_name,s.salary_payable,(s.total_payable+IFNULL(s.stamp,0)) as total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hs.hr_department_name,
             DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
             CONCAT_WS('_',s.as_id,DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
         ")
@@ -898,13 +874,89 @@ class ProfitLossReportController extends Controller
         ->whereIn('s.location_id', $locationIds)
         ->whereNotIn('s.as_id', array_merge(config('base.ignore_salary'),$specificAsIds,$excludeEmployeeIds))
         ->selectRaw("
-            s.unit_id,u.hr_unit_short_name,hb.as_name,s.salary_payable,s.total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hs.hr_department_name,
+            s.unit_id,u.hr_unit_short_name,hb.as_name,s.salary_payable,(s.total_payable+IFNULL(s.stamp,0)) as total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hs.hr_department_name,
+            DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
+            CONCAT_WS('_',s.as_id,DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
+        ")
+        ->get();
+        $fcl2_temp_salary =  DB::table("hr_salary_temp as s")
+        ->join('hr_subsection as hss', 's.sub_section_id', '=', 'hss.hr_subsec_id')
+        ->join('hr_department as hs', 'hss.hr_subsec_department_id', '=', 'hs.hr_department_id')
+        ->join('hr_as_basic_info as hb', 's.as_id', '=', 'hb.associate_id')
+        ->join('hr_unit as u', 's.unit_id', '=', 'u.hr_unit_id')
+        ->join('pms.chart_of_accounts as c', 'hs.coa_id', '=', 'c.id')
+        ->where('s.emp_status', '<>', 5)
+        ->whereBetween(
+            DB::raw("STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d')"),
+            [$startDate, $endDate]
+        )
+        ->where('s.unit_id',10)
+        ->whereNotIn('s.location_id', $locationIds)
+        ->whereNotIn('s.as_id', array_merge(config('base.ignore_salary'),$specificAsIds,$excludeEmployeeIds))
+        ->selectRaw("
+            s.unit_id,u.hr_unit_short_name,hb.as_name,s.salary_payable,(s.total_payable+IFNULL(s.stamp,0)) as total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hs.hr_department_name,
+            DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
+            CONCAT_WS('_',s.as_id,DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
+        ")
+        ->get();
+
+        $fcl2_month_salary =  DB::table("hr_monthly_salary as s")
+        ->join('hr_subsection as hss', 's.sub_section_id', '=', 'hss.hr_subsec_id')
+        ->join('hr_department as hs', 'hss.hr_subsec_department_id', '=', 'hs.hr_department_id')
+        ->join('hr_as_basic_info as hb', 's.as_id', '=', 'hb.associate_id')
+        ->join('hr_unit as u', 's.unit_id', '=', 'u.hr_unit_id')
+        ->join('pms.chart_of_accounts as c', 'hs.coa_id', '=', 'c.id')
+        ->where('s.emp_status', '<>', 5)
+        ->whereBetween(
+            DB::raw("STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d')"),
+            [$startDate, $endDate]
+        )
+        ->where('s.unit_id',10)
+        ->whereNotIn('s.location_id', $locationIds)
+        ->whereNotIn('s.as_id', array_merge(config('base.ignore_salary'),$specificAsIds,$excludeEmployeeIds))
+        ->selectRaw("
+            s.unit_id,u.hr_unit_short_name,hb.as_name,s.salary_payable,(s.total_payable+IFNULL(s.stamp,0)) as total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hs.hr_department_name,
             DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
             CONCAT_WS('_',s.as_id,DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
         ")
         ->get();
         $month_salary = collect($month_salary)->whereNotIn('gkey',collect($temp_salary)->pluck('gkey')->all());
+        $fcl2_month_salary = collect($fcl2_month_salary)->whereNotIn('gkey',collect($fcl2_temp_salary)->pluck('gkey')->all());
         $salary = collect($temp_salary)->merge($month_salary);
+        $fcl2_salary = collect($fcl2_temp_salary)->merge($fcl2_month_salary);
+
+        $salary = $salary->merge($fcl2_salary);
+        // $table = "<table border='1'>
+        // <thead>
+        // <tr>
+        // <td>Unit</td>
+        // <td>Department</td>
+        // <td>Name</td>
+        // <td>ID</td>
+        // <td>OT Status</td>
+        // <td>Amount</td>
+        // <td>Ledger</td>
+
+        // </tr>
+        // </thead>
+        // <tbody>";
+
+        // foreach ($salary->groupBy('month_year')['Feb-25'] as $value) {
+        //         $table .= "<tr>
+        //         <td>{$value->hr_unit_short_name}</td>
+        //         <td>{$value->hr_department_name}</td>
+        //         <td>{$value->as_name}</td>
+        //         <td>{$value->as_id}</td>
+        //         <td>".($value->ot_status ? 'OT' : 'NON OT')."</td>
+        //         <td>".($value->ot_status ? $value->salary_payable : $value->total_payable)."</td>
+        //         <td>{$value->coa}</td>
+        //         </tr>";
+        // }
+        // $table .= "</tbody>
+        // </table>";
+        // echo "<pre>";
+        // echo $table;
+        // exit;
 
         $salary = $salary->groupBy('month_year')->map(function($q){
             $ot_employee = $q->where('ot_status',1)->sum('salary_payable');
@@ -976,22 +1028,111 @@ class ProfitLossReportController extends Controller
         return $salary;
     }
 
-    private function foreign_employee_salary($unit_id,$as_ids)
+    private function foreign_employee_salary($unit_id,$startDate, $endDate)
     {
-        return  DB::table("pms.foreign_emp_sl_dollar as s")
-        ->join('hr_as_basic_info as b', 's.as_id', '=', 'b.associate_id')
-        ->whereIn('s.as_id', $as_ids)
-        ->where([['b.as_unit_id', $unit_id],['b.as_status', 1]])
+        $temp_salary =  DB::table("hr_salary_temp as s")
+        ->join('hr_subsection as hss', 's.sub_section_id', '=', 'hss.hr_subsec_id')
+        ->join('hr_section as hs', 'hss.hr_subsec_section_id', '=', 'hs.hr_section_id')
+        ->join('hr_as_basic_info as hb', 's.as_id', '=', 'hb.associate_id')
+        ->join('hr_department as hd', 'hss.hr_subsec_department_id', '=', 'hd.hr_department_id')
+        ->where('s.emp_status', '<>', 5)
+        ->whereBetween(
+            DB::raw("STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d')"),
+            [$startDate, $endDate]
+        )
+        ->where([['s.unit_id', $unit_id],['hb.foreign_local','F']])
         ->selectRaw("
-            s.as_id,
-            s.dollar_amount,
+           (s.total_payable+IFNULL(s.stamp,0)) as total_payable,s.unit_id,
+            s.as_id,hb.as_name,hd.coa_id,
             DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
-            CONCAT(s.year, '-', LPAD(s.month, 2, '0')) AS `year_month`
+            CONCAT_WS('_', s.as_id, DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
         ")
+        ->get();
+
+        $month_salary =  DB::table("hr_monthly_salary as s")
+        ->join('hr_subsection as hss', 's.sub_section_id', '=', 'hss.hr_subsec_id')
+        ->join('hr_section as hs', 'hss.hr_subsec_section_id', '=', 'hs.hr_section_id')
+        ->join('hr_as_basic_info as hb', 's.as_id', '=', 'hb.associate_id')
+        ->join('hr_department as hd', 'hss.hr_subsec_department_id', '=', 'hd.hr_department_id')
+        ->where('s.emp_status', '<>', 5)
+        ->whereBetween(
+            DB::raw("STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d')"),
+            [$startDate, $endDate]
+        )
+        ->where([['s.unit_id', $unit_id],['hb.foreign_local','F']])
+        ->selectRaw("
+            (s.total_payable+IFNULL(s.stamp,0)) as total_payable,s.unit_id,
+            s.as_id,hb.as_name,hd.coa_id,
+            DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
+            CONCAT_WS('_', s.as_id, DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
+        ")
+        ->get();
+
+        $month_salary = collect($month_salary)->whereNotIn('gkey',collect($temp_salary)->pluck('gkey')->all());
+
+        $salary = collect($temp_salary)->merge($month_salary)->groupBy('month_year')->map(function($q){
+            return [
+                'group_total' => $q->sum('total_payable'),
+                'unit_wise_total' => $q->groupBy('unit_id')->map(function($u){
+                    return $u->groupBy('coa_id')->map(function($s){
+                        return $s->sum('total_payable');
+                    })->all();
+                })->all()
+            ];
+        })->all();
+        return $salary;
+    }
+
+
+    private function marketing_salary_data_from_library($startDate, $endDate)
+    {
+        $data = MonthlyCommonSalary::selectRaw("
+            DATE_FORMAT(STR_TO_DATE(CONCAT(year, '-',
+                CASE month
+                    WHEN 'Jan' THEN '01'
+                    WHEN 'Feb' THEN '02'
+                    WHEN 'Mar' THEN '03'
+                    WHEN 'Apr' THEN '04'
+                    WHEN 'May' THEN '05'
+                    WHEN 'Jun' THEN '06'
+                    WHEN 'Jul' THEN '07'
+                    WHEN 'Aug' THEN '08'
+                    WHEN 'Sep' THEN '09'
+                    WHEN 'Oct' THEN '10'
+                    WHEN 'Nov' THEN '11'
+                    WHEN 'Dec' THEN '12'
+                END, '-01'
+            ), '%Y-%m-%d'), '%b-%y') as month_year,
+            salary_data
+        ")
+        ->whereRaw("
+            STR_TO_DATE(CONCAT(year, '-',
+                CASE month
+                    WHEN 'Jan' THEN '01'
+                    WHEN 'Feb' THEN '02'
+                    WHEN 'Mar' THEN '03'
+                    WHEN 'Apr' THEN '04'
+                    WHEN 'May' THEN '05'
+                    WHEN 'Jun' THEN '06'
+                    WHEN 'Jul' THEN '07'
+                    WHEN 'Aug' THEN '08'
+                    WHEN 'Sep' THEN '09'
+                    WHEN 'Oct' THEN '10'
+                    WHEN 'Nov' THEN '11'
+                    WHEN 'Dec' THEN '12'
+                END, '-01'
+            ), '%Y-%m-%d') BETWEEN ? AND ?", [$startDate, $endDate])
         ->get()
-        ->groupBy('as_id')->map(function ($salaries) {
-            return $salaries->keyBy('month_year');
-        });
+        ->keyBy('month_year')->map(function($q){
+            $marketing = $q->salary_data['marketing_team'] ?? [];
+            return [
+                'group_total' => $marketing['total_amount'] ?? 0,
+                'unit_wise_total' => collect($marketing['employees'])->groupBy('as_unit_id')->map(function($e){
+                    return $e->sum('salary');
+                })->all()
+            ];
+        })->all();
+        return $data;
     }
 
     public function group_ledgers(Request $request)

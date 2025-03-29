@@ -3388,6 +3388,8 @@
                                         <th class="sticky-head bg-primary" style="text-align:center;">Order Qty</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Total&nbsp;PO Qty</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">No&nbsp;of PO</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;" v-if="resultData.category === '1'">Man Hours</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;" v-if="resultData.category === '1'">Pr SMV</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;" v-if="resultData.category === '2'">PO No.</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;" v-if="resultData.category === '2'">PO Ex-Fty Date</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;" v-if="resultData.category === '2'">Man Hours</th>
@@ -3416,6 +3418,9 @@
                                                     <td style="text-align:center;">{{ order.order_qty }}</td>
                                                     <td style="text-align:center;">{{ order.po_qty }}</td>
                                                     <td style="text-align:center;">{{ order.po_count }}</td>
+                                                    <td style="text-align:center;" >{{ order.single_order_man_hrs }}</td>
+                                                    <td style="text-align:center;" >{{ order.order_production_smv }}</td>
+
                                                     <td style="text-align:center;">{{ order.order_cutting > 0 ? order.order_cutting : 0 }}</td>
                                                     <td style="text-align:center;">{{ order.order_sewing > 0 ? order.order_sewing : 0 }}</td>
                                                     <td style="text-align:center;">{{ order.order_wash > 0 ? order.order_wash : 0 }}</td>

@@ -2058,6 +2058,7 @@ class POController extends Controller
                     'a.properties',
                     DB::raw("DATE_FORMAT(a.created_at, '%d %M, %Y %h:%i:%s %p') as created_at")
                 )
+                // ->where('a.subject_id',2572)
                 ->where('a.log_name', 'po')
                 ->whereRaw("JSON_LENGTH(a.properties) > 0") // Optimized JSON filtering
                 ->orderBy('a.id', 'desc')
@@ -2134,7 +2135,7 @@ class POController extends Controller
             $orderData = DB::table('mr_purchase_order as po')
                         ->leftJoin('mr_order_entry as o','o.order_id','po.mr_order_entry_order_id' )
                         ->whereIn('po.po_id',$poIds)
-                        ->select('o.order_code','o.order_id','po.po_id','po.po_no','o.mr_buyer_b_id', 'o.mr_style_stl_id','o.unit_id')
+                        ->select('o.order_code','o.order_id','po.po_id','po.po_no','po.po_qty','o.mr_buyer_b_id', 'o.mr_style_stl_id','o.unit_id')
                         ->get()
                         ->keyBy('po_id');
 
@@ -2144,7 +2145,7 @@ class POController extends Controller
             ->distinct()
             ->get()
             ->keyBy('po_id');
-
+            // dd( $results);
             $userIds = collect($results->items())->pluck('causer_id')->filter()->values()->toArray();
             $users = DB::table("users")
                     ->wherein('id',$userIds)
@@ -2152,9 +2153,11 @@ class POController extends Controller
                     ->get()
                     ->keyBy("id");
 
-            $results->getCollection()->transform(function ($q) use ($orderData, $unitList, $buyerList, $styles, $users, $countrys, $color, $poFiles) {
+            $deleteOrderIds = [];
+            $results->getCollection()->transform(function ($q) use ($orderData, &$deleteOrderIds, $unitList, $buyerList, $styles, $users, $countrys, $color, $poFiles) {
                 $q->order_code = isset($orderData[$q->po_id]) ? $orderData[$q->po_id]->order_code : '';
-                $q->po_no = isset($orderData[$q->po_id]) ? $orderData[$q->po_id]->po_no : '';
+                $q->order_id = isset($orderData[$q->po_id]) ? $orderData[$q->po_id]->order_id : '';
+                $q->po_no = isset($orderData[$q->po_id]) ? $orderData[$q->po_id]->po_no : $q->po_id;
                 $q->mr_buyer_b_id = isset($orderData[$q->po_id]) ? $orderData[$q->po_id]->mr_buyer_b_id : 'null';
                 $q->buyer = isset($buyerList[$q->mr_buyer_b_id]) ? $buyerList[$q->mr_buyer_b_id]->b_name : 'N/A';
                 $q->mr_style_stl_id = isset($orderData[$q->po_id]) ? $orderData[$q->po_id]->mr_style_stl_id : 'null';
@@ -2169,7 +2172,11 @@ class POController extends Controller
                 $filteredAttributes = [];
                 if($q->status === 'created'){
                     $attributes = json_decode($q->properties, true);
-                    $filteredAttributes = [array_intersect_key($attributes['attributes'], array_flip(['po_qty', 'po_ex_fty', 'po_delivery_country','selling_fob','clr_id','po_type']))];
+                    $filteredAttributes = [array_intersect_key($attributes['attributes'], array_flip(['po_qty', 'po_ex_fty', 'mr_order_entry_order_id','po_no','po_delivery_country','selling_fob','clr_id','po_type']))];
+                    // dd($q->properties);
+                } else if($q->status === 'deleted'){
+                    $attributes = json_decode($q->properties, true);
+                    $filteredAttributes = [array_intersect_key($attributes['attributes'], array_flip(['po_qty', 'po_ex_fty', 'mr_order_entry_order_id','po_no','po_delivery_country','selling_fob','clr_id','po_type']))];
                 }else{
                     $filteredAttributes = json_decode($q->properties, true);
                 }
@@ -2299,11 +2306,40 @@ class POController extends Controller
                     $a .= '<table class="table"><tr><th></th>';
 
                     $attrs = collect($attr)->first();
+                    if($attrs['po_qty'] == 0){
+                        $attrs['po_qty'] = isset($orderData[$q->po_id]) ? $orderData[$q->po_id]->po_qty : '0';
+                        $q->order_id = $attrs['mr_order_entry_order_id'];
+                        $q->po_no = $attrs['po_no'];
+                    }
+
                     foreach ($attrs as $key => $value) {
                         $a .= "<th>" . $key . "</th>";
                     }
                     $a .= "</tr><tr><td>Created</td>";
+                    // dd($attr);
                     foreach ($attrs as $key => $value) {
+
+                        $a .= "<td>" . $value . "</td>";
+                    }
+
+                    $a .= "</tr></table>";
+
+                }else if($q->status === 'deleted'){
+                    // dd($attr);
+
+                    $a .= '<table class="table"><tr><th></th>';
+
+                    $attrs = collect($attr)->first();
+                    $deleteOrderIds [] = $attrs['mr_order_entry_order_id'];
+                    $q->order_id = $attrs['mr_order_entry_order_id'];
+                    $q->po_no = $attrs['po_no'];
+                    foreach ($attrs as $key => $value) {
+                        $a .= "<th>" . $key . "</th>";
+                    }
+                    $a .= "</tr><tr><td>Deleted</td>";
+                    // dd($attr);
+                    foreach ($attrs as $key => $value) {
+
                         $a .= "<td>" . $value . "</td>";
                     }
 
@@ -2315,6 +2351,72 @@ class POController extends Controller
 
                 return $q;
             });
+
+            if(!empty($deleteOrderIds)){
+                $orderDatas = DB::table('mr_order_entry as o')
+                ->whereIn('o.order_id',$deleteOrderIds)
+                ->select('o.order_code','o.order_id','o.mr_buyer_b_id', 'o.mr_style_stl_id','o.unit_id')
+                ->get()
+                ->keyBy('order_id');
+                // dd($results);
+
+                $results->getCollection()->transform(function ($q) use ($orderDatas, $unitList, $buyerList, $styles, $users,$poFiles) {
+                    $q->order_code = isset($orderDatas[$q->order_id]) ? $orderDatas[$q->order_id]->order_code : '';
+                    $q->mr_buyer_b_id = isset($orderDatas[$q->order_id]) ? $orderDatas[$q->order_id]->mr_buyer_b_id : 'null';
+                    $q->buyer = isset($buyerList[$q->mr_buyer_b_id]) ? $buyerList[$q->mr_buyer_b_id]->b_name : 'N/A';
+                    $q->mr_style_stl_id = isset($orderDatas[$q->order_id]) ? $orderDatas[$q->order_id]->mr_style_stl_id : 'null';
+                    $q->unit_id = isset($orderDatas[$q->order_id]) ? $orderDatas[$q->order_id]->unit_id : 'null';
+                    $q->unit_name = isset($unitList[$q->unit_id]) ? $unitList[$q->unit_id]['hr_unit_short_name'] : 'N/A';
+                    $q->style_name = isset($styles[$q->mr_style_stl_id]) ? $styles[$q->mr_style_stl_id]['stl_no'] : 'N/A';
+                    $q->user_name = isset($users[$q->causer_id]) ? $users[$q->causer_id]->name : 'N/A';
+                    $q->file = isset($poFiles[$q->po_id]) ? $poFiles[$q->po_id]->file: null;
+                    $q->po_file = 'https://erp.mbm.group'.$q->file;
+                    return $q;
+                });
+            }
+            $searchParams = [];
+            // $filter = json_decode($request->filter, true);
+            if ($request->has('filter')) {
+                $searchParams = !is_array($request->filter) ? json_decode($request->filter) : $request->filter;
+            }
+
+            // $search = strtolower($request->search ?? '');
+
+            // $results = collect($results)->filter(function ($item) use ($search) {
+            //     return
+            //         str_contains(strtolower($item['po_no'] ?? ''), $search) ||
+            //         str_contains(strtolower($item['buyer'] ?? ''), $search) ||
+            //         str_contains(strtolower($item['style_name'] ?? ''), $search) ||
+            //         str_contains(strtolower($item['user_name'] ?? ''), $search) ||
+            //         str_contains(strtolower($item['order_code'] ?? ''), $search);
+            // })->values();
+
+
+
+            // $results = $results->filter(function ($_data) use ($searchParams) {
+
+            //     $po_no = strtolower($_data->po_no ?? '');
+            //     $buyer = strtolower($_data->buyer ?? '');
+            //     $style_name = strtolower($_data->style_name ?? '');
+            //     $user_name = strtolower($_data->user_name ?? '');
+            //     $orderCode = strtolower($_data->order_code ?? '');
+
+            //     $searchOrderCode = isset($searchParams->order_code) ? strtolower($searchParams->order_code) : '';
+            //     $searchPoNo = isset($searchParams->po_no) ? strtolower($searchParams->po_no) : '';
+            //     $searchStyleName = isset($searchParams->style_name) ? strtolower($searchParams->style_name) : '';
+            //     $searchUserName = isset($searchParams->user_name) ? strtolower($searchParams->user_name) : '';
+
+            //     return (empty($searchBuyer) || strpos($buyer, $searchBuyer) !== false) &&
+            //         (empty($searchPoNo) || strpos($po_no, $searchPoNo) !== false) &&
+            //         (empty($searchStyleName) || strpos($style_name, $searchStyleName) !== false) &&
+            //         (empty($searchUserName) || strpos($user_name, $searchUserName) !== false) &&
+            //         (empty($searchOrderCode) || strpos($orderCode, $searchOrderCode) !== false);
+            // });
+            // echo"<pre>";
+            // print_r($results);
+            // exit();
+
+
 
         return new QueryBuilderBaseDataTableCollection($results);
 

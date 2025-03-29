@@ -37,7 +37,7 @@
                           <label for="bill_type">Bill Type</label>
                         </div>
                     </div>
-                    <div class="col-2 pr-0" v-if="fields.unit_id == 2">
+                    <div class="col-2 pr-0" v-if="fields.unit_id == 2 || fields.unit_id == 1">
                         <div class="form-group has-float-label has-required">
                             <v-select v-model="fields.billing_time" :options="billing_time" placeholder="Choose..." label="label" :reduce="(report_type) => report_type.key" required id="billing-time">
                             </v-select>

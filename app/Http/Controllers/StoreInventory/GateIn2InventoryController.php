@@ -1911,10 +1911,15 @@ class GateIn2InventoryController extends Controller
                         $item->booking_qty = 0;
                     }
                     $item->stock_qty = 0;
-                    // dd($item->roll_type);
+                    // dd($item);
+                    $item->incomplete_stock_qty = 0;
+                    if($item->roll_type != 2){
+                        $item->incomplete_stock_qty = (float)$item->total_yds - $item->bin_qty;
+                    }
 
-                    $item->incomplete_stock_qty = (float)$item->total_yds - $item->bin_qty;
-                    // $item->incomplete_stock_qty = (float) collect($item)->whereIn('roll_type', [1, 3])->sum('total_yds') - $item->bin_qty;
+
+
+                    // $item->incomplete_stock_qty = (float) collect($item)->whereNotIn('roll_type', [2])->sum('total_yds') - $item->bin_qty;
 
                     if ($item->incomplete_stock_qty < 0) {
                         $item->incomplete_stock_qty = 0;

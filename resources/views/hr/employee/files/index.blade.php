@@ -82,30 +82,40 @@
                                                         <label for="as_id">Employees</label>
                                                     </div>
                                                 </div>
-                                                
-                                                <div class="col-sm-2">
-                                                    <div class="form-group has-float-label has-required select-search-group">
-                                                    
-                                                    {{ Form::select('files', $singleFiles, 1, ['placeholder'=>'Select File', 'class'=>'form-control capitalize select-search ind_file', 'id'=>'files1', 'required']) }}
-                                                      <label for="files1">File</label>
+                                                <div class="col-sm-6">
+                                                    <div class="row">
+                                                        <div class="col-sm-4 pr-0">
+                                                            <div class="form-group has-float-label has-required select-search-group">
+                                                            
+                                                            {{ Form::select('files', $singleFiles, 1, ['placeholder'=>'Select File', 'class'=>'form-control capitalize select-search ind_file', 'id'=>'files1', 'required']) }}
+                                                              <label for="files1">File</label>
+                                                            </div>
+                                                            <div id="inc_month_ind" class="form-group has-float-label has-required hide">
+                                                                <input type="month" id="inc_month_indi" name="year_month" placeholder=" Month-Year" required="required" value="{{ date('Y-m', strtotime('-1 month')) }}" max="{{ date('Y-m') }}" autocomplete="off" class="report_date form-control month-report"> 
+                                                                <label for="inc_month_indi">Month</label>
+                                                            </div>
+                                                            
+                                                        </div> 
+                                                        
+                                                        <div class="col-sm-4 pr-0">
+                                                            <div id="print_date_ind" class="form-group has-float-label hide">
+                                                                <input type="date" class=" form-control" id="print_date_indi" name="report_print_date"  value="{{date('Y-m-d')}}" autocomplete="off" />
+                                                                <label for="print_date_indi">Report Print Date</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-4">
+                                                            <button onclick="individual()" type="button" class="btn btn-primary btn-sm" id="individualBtn"><i class="fa fa-search"></i> Generate</button>
+                                                            
+                                                        </div>
+                                                        <div class="col-sm-9 hide" id="authorizer_ind">
+                                                            <div class="form-group has-float-label has-required select-search-group">
+                                                                {{ Form::select('authorize_id', [],'', ['id'=>'authorize_id', 'class'=> 'allassociates form-control select-search no-select', 'data-validation'=>'required']) }}
+                                                                <label for="authorize_id">Authorized</label>
+                                                            </div>
+                                                        </div>
                                                     </div>
-                                                    <div id="inc_month_ind" class="form-group has-float-label has-required hide">
-                                                        <input type="month" id="inc_month_indi" name="year_month" placeholder=" Month-Year" required="required" value="{{ date('Y-m', strtotime('-1 month')) }}" max="{{ date('Y-m') }}" autocomplete="off" class="report_date form-control month-report"> 
-                                                        <label for="inc_month_indi">Month</label>
-                                                    </div>
-                                                    
                                                 </div>
                                                 
-                                                <div class="col-sm-2">
-                                                    <div id="print_date_ind" class="form-group has-float-label hide">
-                                                        <input type="date" class=" form-control" id="print_date_indi" name="report_print_date"  value="{{date('Y-m-d')}}" autocomplete="off" />
-                                                        <label for="print_date_indi">Report Print Date</label>
-                                                    </div>
-                                                </div>
-                                                <div class="col-sm-2">
-                                                    <button onclick="individual()" type="button" class="btn btn-primary btn-sm" id="individualBtn"><i class="fa fa-search"></i> Generate</button>
-                                                    
-                                                </div>
                                             </div>
                                         </div>
                                   </div>
@@ -356,7 +366,7 @@
     $(document).on('change', '.ind_file', function(event) {
         event.preventDefault();
         var type = $(this).val();
-        if(type == 'wages_adjustment' || type == 'increment'){
+        if(type == 'wages_adjustment' || type == 'increment' || type == 'salary_certificate'){
             $("#print_date_ind").removeClass('hide');
         }else{
             $("#print_date_ind").addClass('hide');
@@ -365,6 +375,11 @@
             $("#inc_month_ind").removeClass('hide');
         }else{
             $("#inc_month_ind").addClass('hide');
+        }
+        if(type == 'salary_certificate'){
+            $("#authorizer_ind").removeClass('hide');
+        }else{
+            $("#authorizer_ind").addClass('hide');
         }
     });
 

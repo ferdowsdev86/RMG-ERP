@@ -906,6 +906,7 @@
             })
 
             const washTypes = [...new Set(this.attributes.inspection_data.map(item => item.wash_type))];
+            // console.log(washTypes);
             
             if (washTypes.length > 1) {
                 this.attentionMsg = "This shrinkage sheet contains multiple Shrinkage Sheet data. It is allowed only either all cotton or bi stretch.";
@@ -1433,7 +1434,7 @@
         },
         watch: {
             checkAllRolls(p, n) {
-                console.log("checked all");
+                // console.log("checked all");
                 let filteredInspection = this.attributes.inspection_data;
                 
                 // console.log(this.filter.roll)
@@ -1553,7 +1554,7 @@
                 let filteredRolls = filteredInspection.map(data => {
                     return data.roll_no;
                 })
-                console.log(filteredInspection.length, filteredRolls)
+                // console.log(filteredInspection.length, filteredRolls)
 
                 this.inspection_data.map(data => {
                     if (filteredRolls.includes(data.roll_no)) {
@@ -2030,19 +2031,40 @@
                     let avg_shrinkage_length = parseFloat(row.avg_shrinkage_length);
                     let avg_shrinkage_width = parseFloat(row.avg_shrinkage_width);
 
-                    let shrinkage_group;
-                    if (this.number_of_wash == 1) {
-                        shrinkage_group = Object.values(this.shrinkage_group).filter(stage => stage.stage == "one");
-                    } else {
-                        shrinkage_group = Object.values(this.shrinkage_group).filter(stage => stage.stage == "many");
-                    }
+                    // let shrinkage_group;
+                    // if (this.number_of_wash == 1) {
+                    //     shrinkage_group = Object.values(this.shrinkage_group).filter(stage => stage.stage == "one");
+                    // } else {
+                    //     shrinkage_group = Object.values(this.shrinkage_group).filter(stage => stage.stage == "many");
+                    // }
+                    let filteredShrinkageGroup = Object.values(this.shrinkage_group).filter(stage => 
+                        this.number_of_wash == 1 ? stage.stage == "one" : stage.stage == "many"
+                    );
+// console.log(filteredShrinkageGroup.length)
 
-                    if(this.inspection_data.length > 0 && this.inspection_data[0].b_id == '68' && this.shrinkage_sheet == '1'){
-                        this.shrinkage_group = Object.values(this.shrinkage_group_data).filter(stage => stage.buyer_id == "68");
-                    } else {
-                        this.shrinkage_group = Object.values(this.shrinkage_group_data).filter(stage => stage.buyer_id == "0");
+                    if (this.inspection_data.length > 0) {
+                        const buyer = this.inspection_data[0].b_id;
+                        const shrinkage_sheet = this.shrinkage_sheet;
+
+                        if(buyer == '68' && shrinkage_sheet == '1'){
+                            // console.log('bi-stretch');
+                            filteredShrinkageGroup = Object.values(this.shrinkage_group_data).filter(stage => stage.buyer_id == "68");
+                        } else {
+                            // console.log('all cotton');
+                            filteredShrinkageGroup = Object.values(this.shrinkage_group_data).filter(stage => stage.buyer_id == "0");
+                        }
                     }
-                    // console.log(shrinkage_group)
+                    // console.log(this.shrinkage_sheet)
+                    
+                    // if(this.inspection_data.length > 0 && buyer == '68' && shrinkage_sheet == '1'){
+                    //     console.log('bi-stretch');
+                    //     this.shrinkage_group = Object.values(this.shrinkage_group_data).filter(stage => stage.buyer_id == "68");
+                    // } else {
+                    //     console.log('all cotton');
+                    //     this.shrinkage_group = Object.values(this.shrinkage_group_data).filter(stage => stage.buyer_id == "0");
+                    // }
+                    // console.log("length: " + filteredShrinkageGroup.length)
+                    // console.log(filteredShrinkageGroup)
                     // console.log(shrinkage_group);
                     /*if(this.item.b_id == '68' && this.item.shrinkage_sheet == '1'){
                         shrinkage_group = Object.values(shrinkage_group).filter(stage => stage.buyer_id == "68");
@@ -2052,7 +2074,7 @@
                     // console.log(shrinkage_group);
                     // console.log(avg_shrinkage_length,avg_shrinkage_width,shrinkage_group);
                     row.shrinkage_group = null;
-                    Object.values(shrinkage_group).forEach(val => {
+                    Object.values(filteredShrinkageGroup).forEach(val => {
                         if (((val.min_length_percentage <= avg_shrinkage_length && val.max_length_percentage >= avg_shrinkage_length) || (val.max_length_percentage <= avg_shrinkage_length && val.min_length_percentage >= avg_shrinkage_length)) && ((val.min_width_percentage <= avg_shrinkage_width && val.max_width_percentage >= avg_shrinkage_width) || (val.max_width_percentage <= avg_shrinkage_width && val.min_width_percentage >= avg_shrinkage_width))) {
                             row.shrinkage_group = val.group;
                             // console.log(val.group);

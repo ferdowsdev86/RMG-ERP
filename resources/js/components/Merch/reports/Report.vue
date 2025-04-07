@@ -3316,7 +3316,7 @@
             </div>
             <div v-else class="row">
                 <div class="col-sm-12" id="printarea">
-                    <div class="panel">
+                    <div class="panel" id="exportDiv">
                         <div class="panel-body table-responsive" id="report-section">
                             <div class="headline">
                                 <div class="row">
@@ -6139,6 +6139,8 @@ export default {
 
             return true;
         },
+
+
         excelDownload() {
             // step-1
             // var result =

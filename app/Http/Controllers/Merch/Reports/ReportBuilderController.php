@@ -6565,12 +6565,12 @@ class ReportBuilderController extends Controller
         $poIdsGet = collect($master_data->get())->pluck('po_id')->unique();
         // dd($master_data->get());
 
-        $unitMap = [
-            1 => 'mbm',
-            2 => 'ceil',
-            3 => 'aql'
-        ];
-        $unit = $unitMap['mbm'] ?? 'mbm';
+
+        if(!empty($input['unit'])){
+            $units = array_map('strtolower', $input['unit']);
+        }else{
+            $units = ['mbm', 'ceil', 'aql'];
+        }
         // dd($input);
         $lineTargetIds =  DB::table('daily_productions as d')
         ->whereIn('d.po_id', $poIdsGet)->pluck('pt_daily_line_target_id')->unique();
@@ -6581,8 +6581,10 @@ class ReportBuilderController extends Controller
         ->select(
             'a.*',
             'e.mr_buyer_b_id',
-            DB::raw("JSON_UNQUOTE(JSON_EXTRACT(e.unit_wise_stl_smv, '$.$unit')) as stl_smv"),
-            DB::raw("JSON_UNQUOTE(JSON_EXTRACT(e.unit_wise_production_smv, '$.$unit')) as production_smv"),
+            'e.unit_wise_stl_smv as stl_smv',
+            'e.unit_wise_production_smv as production_smv',
+            // DB::raw("JSON_UNQUOTE(JSON_EXTRACT(e.unit_wise_stl_smv, '$.$unit')) as stl_smv"),
+            // DB::raw("JSON_UNQUOTE(JSON_EXTRACT(e.unit_wise_production_smv, '$.$unit')) as production_smv"),
             'd.order_id',
             'd.status as d_p_status',
             'd.prod_qty as d_p_prod_qty',
@@ -6620,9 +6622,6 @@ class ReportBuilderController extends Controller
        $arraymarageData = collect($productionInfo)->flatten(1)->keyby('po_id')->toArray();
 
 
-
-
-
         $master_data = collect($master_data->groupBy('a.po_id')->get())->groupBy('order_id')->map(function($q)use($getSeason, $getProductType, $arraymarageData){
             $order_data = collect($q)->first();
             $order = (object)[];
@@ -6637,8 +6636,15 @@ class ReportBuilderController extends Controller
             $single_item_manHrs = 0;
             $productionSmv = 0;
             $order->po_list =  collect($q)->map(function($p) use($arraymarageData, &$single_item_manHrs, &$productionSmv){
-
                     $poinfo = isset($arraymarageData[$p->po_id]) ? $arraymarageData[$p->po_id] : [];
+                    $productionSmvs = 0;
+                    $findSmvs =  collect($arraymarageData)->where('stl_id',$p->stl_id)->first();
+                    if(!empty($findSmvs)){
+                        $productionSmvList = json_decode($findSmvs->production_smv, true);
+                        $unitKey = strtolower($p->unit);
+                        $productionSmvs = $productionSmvList[$unitKey] ?? null;
+                    }
+
 
                     $p->before_one_day = date('Y-m-d',strtotime($p->po_ex_fty.' -1 day'));
                     $totalManHrs = $poinfo->total_man_hrs ?? 0;
@@ -6652,9 +6658,10 @@ class ReportBuilderController extends Controller
                     }
                     $p->bg_color = '';
                     $p->single_item_man_hrs = round($thisPoProdQty*$single_item_man_hrs);
-                    $p->production_smv =   $poinfo->production_smv ?? 0;
+                    $p->production_smv =   $productionSmvs;
+                    // $p->production_smv =   $poinfo->production_smv ?? 0;
                     $single_item_manHrs += $p->single_item_man_hrs;
-                    $productionSmv +=  $p->production_smv;
+                    $productionSmv =  $p->production_smv;
 
                     if(empty($p->po_packing_date))
                     {

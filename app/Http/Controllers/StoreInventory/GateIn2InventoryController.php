@@ -1877,6 +1877,7 @@ class GateIn2InventoryController extends Controller
                 // d
 
                 // dd(collect($s)->sum('remaining_qty'));
+
                 $data = collect($_data)->map(function ($item) use ($buyers, $units, &$s, $minRcvDateOfStockItems, &$serial, $colors, $maxDate, $supplier) {
                     if (isset($s[$item->grp_key])) {
                         $s[$item->grp_key]->used = true;
@@ -1910,7 +1911,10 @@ class GateIn2InventoryController extends Controller
                         $item->booking_qty = 0;
                     }
                     $item->stock_qty = 0;
-                    $item->incomplete_stock_qty = (float)$item->total_yds - $item->bin_qty;
+                    // dd($item->roll_type);
+
+                    // $item->incomplete_stock_qty = (float)$item->total_yds - $item->bin_qty;
+                    $item->incomplete_stock_qty = (float) collect($item)->whereIn('roll_type', [1, 3])->sum('total_yds') - $item->bin_qty;
 
                     if ($item->incomplete_stock_qty < 0) {
                         $item->incomplete_stock_qty = 0;
@@ -1932,7 +1936,6 @@ class GateIn2InventoryController extends Controller
 
                     return $item;
                 })->filter()->keyBy('grp_key');
-                // dump($data);
                 // dd(collect($s)->sum('remaining_qty'));
                 // $data =
                 // dd(collect($s)->where('mr_buyer_b_id',49)->sum('remaining_qty'));
@@ -2213,7 +2216,6 @@ class GateIn2InventoryController extends Controller
                 }
 
 
-                // dd(collect($finalData), $data);
                 if ($request->has('action')) {
                     $data = $data->toArray();
 
@@ -3267,6 +3269,8 @@ class GateIn2InventoryController extends Controller
     {
         $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
             ->select(
+                "f.id",
+                "f.roll_no",
                 "f.shrinkage_group",
                 "f.avg_point",
                 "i.qty",
@@ -3305,6 +3309,7 @@ class GateIn2InventoryController extends Controller
         // ->where('a.id', $request->art_id)
         // ->where('im.id', $request->item_id)
         $data = $data->whereIn('roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE])->get();
+
 
         if ($data->count() == 0) {
             throw new UserDisplayableException('No result found!');

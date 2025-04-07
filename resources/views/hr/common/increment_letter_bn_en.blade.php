@@ -19,7 +19,7 @@
             size: auto;   /* auto is the initial value */
 
             /* this affects the margin in the printer settings */
-/*            margin: 25mm 25mm 25mm 25mm;*/
+            /*margin: 25mm 25mm 25mm 25mm;*/
         }
         @media print {
             .pagebreak { page-break-before: always; } /* page-break-after works, as well */

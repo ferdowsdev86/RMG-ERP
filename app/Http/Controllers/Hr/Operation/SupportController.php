@@ -1532,30 +1532,71 @@ class SupportController extends Controller
             $billType = $request['bill_type'];
             $unitId = 2;
             $locationId = 7;
-
-            // Define shift times for different `shiftTime` scenarios
-            $shiftTimeProcessMap = [
-                '06:00:00' => [
-                    ['out_time_start' => '19:00:00', 'out_time_end' => '20:59:59', 'amount' => 30, 'day_offset' => 0],
-                    ['out_time_start' => '21:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
-                ],
-                '07:00:00' => [
-                    ['out_time_start' => '20:00:00', 'out_time_end' => '21:59:59', 'amount' => 30, 'day_offset' => 0],
-                    ['out_time_start' => '22:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
-                ],
-                '08:00:00' => [
-                    ['out_time_start' => '21:00:00', 'out_time_end' => '22:59:59', 'amount' => 30, 'day_offset' => 0],
-                    ['out_time_start' => '23:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
-                ],
-                '11:00:00' => [
-                    ['out_time_start' => '00:00:01', 'out_time_end' => '01:59:59', 'amount' => 30, 'day_offset' => 1],
-                    ['out_time_start' => '02:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
-                ],
-                '14:00:00' => [
-                    ['out_time_start' => '03:00:00', 'out_time_end' => '04:59:59', 'amount' => 30, 'day_offset' => 1],
-                    ['out_time_start' => '05:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
-                ],
-            ];
+            $category = 0;
+            if(isset($request['billing_time']) && $request['billing_time'] == 1){
+                $category = 1;
+            }
+            if($category == 0){
+                // regular
+                $shiftTimeProcessMap = [
+                    '06:00:00' => [
+                        ['out_time_start' => '19:00:00', 'out_time_end' => '20:59:59', 'amount' => 30, 'day_offset' => 0],
+                        ['out_time_start' => '21:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
+                    ],
+                    '07:00:00' => [
+                        ['out_time_start' => '20:00:00', 'out_time_end' => '21:59:59', 'amount' => 30, 'day_offset' => 0],
+                        ['out_time_start' => '22:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
+                    ],
+                    '08:00:00' => [
+                        ['out_time_start' => '21:00:00', 'out_time_end' => '22:59:59', 'amount' => 30, 'day_offset' => 0],
+                        ['out_time_start' => '23:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
+                    ],
+                    '11:00:00' => [
+                        ['out_time_start' => '00:00:00', 'out_time_end' => '01:59:59', 'amount' => 30, 'day_offset' => 1],
+                        ['out_time_start' => '02:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
+                    ],
+                    '14:00:00' => [
+                        ['out_time_start' => '03:00:00', 'out_time_end' => '04:59:59', 'amount' => 30, 'day_offset' => 1],
+                        ['out_time_start' => '05:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
+                    ],
+                ];
+            }else{
+                // in Ramadan
+                $shiftTimeProcessMap = [
+                    '06:00:00' => [
+                        ['out_time_start' => '19:30:00', 'out_time_end' => '21:29:59', 'amount' => 30, 'day_offset' => 0],
+                        ['out_time_start' => '21:30:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
+                    ],
+                    '06:30:00' => [
+                        ['out_time_start' => '20:00:00', 'out_time_end' => '21:59:59', 'amount' => 30, 'day_offset' => 0],
+                        ['out_time_start' => '22:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
+                    ],
+                    '07:00:00' => [
+                        ['out_time_start' => '20:30:00', 'out_time_end' => '22:29:59', 'amount' => 30, 'day_offset' => 0],
+                        ['out_time_start' => '22:30:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
+                    ],
+                    '07:30:00' => [
+                        ['out_time_start' => '21:00:00', 'out_time_end' => '22:59:59', 'amount' => 30, 'day_offset' => 0],
+                        ['out_time_start' => '23:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
+                    ],
+                    '08:00:00' => [
+                        ['out_time_start' => '21:30:00', 'out_time_end' => '23:29:59', 'amount' => 30, 'day_offset' => 0],
+                        ['out_time_start' => '23:30:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
+                    ],
+                    '09:00:00' => [
+                        ['out_time_start' => '22:30:00', 'out_time_end' => '23:59:59', 'amount' => 30, 'day_offset' => 0], // 00:29:59
+                        ['out_time_start' => '00:30:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
+                    ],
+                    '11:00:00' => [
+                        ['out_time_start' => '00:30:00', 'out_time_end' => '02:29:59', 'amount' => 30, 'day_offset' => 1],
+                        ['out_time_start' => '02:30:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
+                    ],
+                    '14:00:00' => [
+                        ['out_time_start' => '03:00:00', 'out_time_end' => '04:59:59', 'amount' => 30, 'day_offset' => 1],
+                        ['out_time_start' => '05:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
+                    ],
+                ];
+            }
 
             // Fetch bills once to avoid repeated queries
             $getBill = DB::table('hr_bill')
@@ -1650,25 +1691,60 @@ class SupportController extends Controller
             $billType = $request['bill_type'];
             $unitId = 2;
             $locationId = 7;
+            $category = 0;
+            if(isset($request['billing_time']) && $request['billing_time'] == 1){
+                $category = 1;
+            }
 
-            // Define shift times for different `shiftTime` scenarios
-            $shiftTimeProcessMap = [
-                '06:00:00' => [
-                    ['out_time_start' => '23:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 0],
-                ],
-                '07:00:00' => [
-                    ['out_time_start' => '00:00:01', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
-                ],
-                '08:00:00' => [
-                    ['out_time_start' => '01:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
-                ],
-                '11:00:00' => [
-                    ['out_time_start' => '04:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
-                ],
-                '14:00:00' => [
-                    ['out_time_start' => '07:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
-                ],
-            ];
+            if($category == 0){
+                // regular
+                $shiftTimeProcessMap = [
+                    '06:00:00' => [
+                        ['out_time_start' => '23:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 0],
+                    ],
+                    '07:00:00' => [
+                        ['out_time_start' => '00:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+                    ],
+                    '08:00:00' => [
+                        ['out_time_start' => '01:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+                    ],
+                    '11:00:00' => [
+                        ['out_time_start' => '04:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+                    ],
+                    '14:00:00' => [
+                        ['out_time_start' => '07:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+                    ],
+                ];
+            }else{
+                // In Ramadan
+                $shiftTimeProcessMap = [
+                    '06:00:00' => [
+                        ['out_time_start' => '23:30:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+                    ],
+                    '06:30:00' => [
+                        ['out_time_start' => '00:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+                    ],
+                    '07:00:00' => [
+                        ['out_time_start' => '00:30:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+                    ],
+                    '07:30:00' => [
+                        ['out_time_start' => '01:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+                    ],
+                    '08:00:00' => [
+                        ['out_time_start' => '01:30:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+                    ],
+                    '09:00:00' => [
+                        ['out_time_start' => '02:30:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+                    ],
+                    '11:00:00' => [
+                        ['out_time_start' => '04:30:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+                    ],
+                    '14:00:00' => [
+                        ['out_time_start' => '07:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+                    ],
+                ];
+            }
+            
 
             // Fetch bills once to avoid repeated queries
             $getBill = DB::table('hr_bill')
@@ -2177,12 +2253,16 @@ class SupportController extends Controller
             $unitIds = [1,4,5];
             $insert = [];
             // Fetch attendance data for all dates in one query
-            $getatt = DB::table('hr_attendance_mbm AS m')
+            $attQuery = DB::table('hr_attendance_mbm AS m')
                 ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location', 'b.associate_id', 'b.as_emp_type_id')
                 ->join('hr_as_basic_info AS b', 'b.as_id', '=', 'm.as_id')
-                ->whereBetween('m.in_date', [$startDate, $endDate])
-                ->where('m.out_time', '>', DB::raw("CONCAT(m.in_date, ' 19:59:59')")) // 20:59:59
-                ->where('m.in_time', '<', DB::raw("CONCAT(m.in_date, ' 11:00:00')"))
+                ->whereBetween('m.in_date', [$startDate, $endDate]);
+            if(isset($request['billing_time']) && $request['billing_time'] == 1) {
+                $attQuery->where('m.out_time', '>', DB::raw("CONCAT(m.in_date, ' 19:59:59')"));
+            } else {
+                $attQuery->where('m.out_time', '>', DB::raw("CONCAT(m.in_date, ' 20:59:59')"));
+            }
+            $attQuery->where('m.in_time', '<', DB::raw("CONCAT(m.in_date, ' 11:00:00')"))
                 ->whereNotNull('m.shift_end')
                 ->whereDate('m.shift_end', DB::raw('m.in_date'))
                 ->whereIn('b.as_unit_id', $unitIds)
@@ -2200,9 +2280,8 @@ class SupportController extends Controller
                             ->whereNotIn('b.as_designation_id', [408, 397, 218, 229, 204, 211, 356, 470, 407, 221, 293, 375, 449, 196, 454, 402, 463])
                             ->whereNotIn('b.as_department_id', [53, 56, 52]);
                     });
-                })
-                ->get()
-                ->keyBy('asdate');
+                });
+            $getatt = $attQuery->get()->keyBy('asdate');
 
             // Prepare data for insertion
             foreach ($getatt as $att) {
@@ -2242,19 +2321,21 @@ class SupportController extends Controller
             $insert = [];
 
             // Fetch attendance data for all dates in one query
-            $getatt = DB::table('hr_attendance_mbm AS m')
+            $attQuery = DB::table('hr_attendance_mbm AS m')
                 ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id')
                 ->join('hr_as_basic_info AS b', 'b.as_id', '=', 'm.as_id')
                 ->whereBetween('m.in_date', [$startDate, $endDate])
-                ->whereNotIn('b.as_location', [12, 13])
-                ->where('m.out_time', '>', DB::raw("CONCAT(m.in_date, ' 23:59:59')"))
-                // ->where('m.out_time', '>', DB::raw("DATE_ADD(m.in_date, INTERVAL 1 DAY) + INTERVAL '00:59:59' HOUR_SECOND")) // 00:59:59
-                ->where('m.in_time', '<', DB::raw("CONCAT(m.in_date, ' 11:00:00')"))
+                ->whereNotIn('b.as_location', [12, 13]);
+            if(isset($request['billing_time']) && $request['billing_time'] == 1) {
+                $attQuery->where('m.out_time', '>', DB::raw("CONCAT(m.in_date, ' 23:59:59')"));
+            } else {
+                $attQuery->where('m.out_time', '>', DB::raw("DATE_ADD(m.in_date, INTERVAL 1 DAY) + INTERVAL '00:59:59' HOUR_SECOND"));
+            }
+            $attQuery->where('m.in_time', '<', DB::raw("CONCAT(m.in_date, ' 11:00:00')"))
                 ->where('m.night_flag', 0)
-                ->where('m.remarks', '!=', 'DSI')
-                ->get()
-                ->keyBy('asdate');
-
+                ->where('m.remarks', '!=', 'DSI');
+                
+            $getatt = $attQuery->get()->keyBy('asdate');
             // Prepare data for insertion
             foreach ($getatt as $att) {
                 $insert[] = [

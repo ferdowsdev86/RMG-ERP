@@ -79,7 +79,7 @@
                     </tr>
                     <tr>
                         <td style="width: 20%;">Account No</td>
-                        <td><p>: {{ $emp->bank_no }} </p></td>
+                        <td><p>: {{ $emp->bank_no }} @if($emp->bank_name == 'dbbl')(Dutch-Bangla Bank PLC.)@endif</p></td>
                     </tr>
                     <tr>
                         <td colspan="2">&nbsp;</td>
@@ -90,7 +90,7 @@
                     if(($emp->ben_cash_amount == 0 && $emp->as_ot == 0)){
                         $stamp = 10;
                     }
-                    $deductSalary = $emp->ben_bank_amount-$emp->ben_tds_amount+$stamp-$stamp;
+                    $deductSalary = $emp->ben_bank_amount-($emp->ben_tds_amount+$stamp);
                     $medical = $structure->medical;
                     $food = $structure->food;
                     $transport = $structure->transport;

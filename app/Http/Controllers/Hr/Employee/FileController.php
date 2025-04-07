@@ -73,7 +73,7 @@ class FileController extends Controller
         	}else if(in_array($input['files'], ['salary_certificate'])){
         		$emp->select(
             		'b.as_id', 'b.as_emp_type_id', 'b.as_designation_id', 'b.as_unit_id', 'b.as_location', 'b.as_department_id', 'b.as_section_id', 'b.as_subsection_id', 'b.as_doj', 'b.associate_id', 'b.temp_id', 'b.as_name', 'b.as_gender', 'b.as_ot', 'b.as_oracle_sl',
-            		'bn.hr_bn_associate_name', 'be.ben_current_salary', 'be.ben_basic', 'be.ben_house_rent', 'be.ben_medical', 'be.ben_transport', 'be.ben_food', 'be.bank_no', 'be.ben_cash_amount', 'be.ben_bank_amount', 'be.ben_tds_amount'
+            		'bn.hr_bn_associate_name', 'be.ben_current_salary', 'be.ben_basic', 'be.ben_house_rent', 'be.ben_medical', 'be.ben_transport', 'be.ben_food', 'be.bank_no', 'be.bank_name', 'be.ben_cash_amount', 'be.ben_bank_amount', 'be.ben_tds_amount'
             	)->where('be.ben_bank_amount', '>', 0);
         	}else{
             	$emp->select(

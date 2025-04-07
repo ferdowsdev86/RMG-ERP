@@ -532,8 +532,17 @@ class SalaryRepository implements SalaryInterface
 
         $otAmount = ((float)($overtime_rate) * ($value['otCount']));
         // check and include partial salary
-        $partialAmount = PartialSalary::getEmployeeWisePartialAmount($value);
-        
+        // $partialAmount = PartialSalary::getEmployeeWisePartialAmount($value);
+        $partialAmountData = PartialSalary::getEmployeeWisePartialTotalAmount($value);
+        $partialAmount = 0;
+        $partialCashAmount = 0;
+        $partialBankAmount = 0;
+        if($partialAmountData != null){
+            $partialAmount = $partialAmountData->total_payable;
+            $partialCashAmount = $partialAmountData->cash_payable;
+            $partialBankAmount = $partialAmountData->bank_payable;
+        }
+
         $totalPayable = ceil((float)($salaryPayable + $otAmount + $value['deductSalaryAdd'] + $value['attBonus'] + $value['productionBonus'] + $value['billAdjust'] + $value['incentiveAdjust'] + $value['leaveAdjust'] + $value['salaryAdd'] + $value['incrementAdjust'] + $value['bonusAdjust']) - $partialAmount);
         return [
             'salaryPayable' => $salaryPayable,
@@ -541,7 +550,9 @@ class SalaryRepository implements SalaryInterface
             'totalPayable'  => $totalPayable,
             'absentDeduct'  => $getAbsentDeduct,
             'halfDeduct'    => $getHalfDeduct,
-            'partialAmount' => $partialAmount
+            'partialAmount' => $partialAmount,
+            'partialCashAmount' => $partialCashAmount,
+            'partialBankAmount' => $partialBankAmount
         ];
     }
 
@@ -571,12 +582,13 @@ class SalaryRepository implements SalaryInterface
                 $bankPayable = $value['totalPayable'];
             }
         }else{
-            if(isset($value['partialAmount']) && $value['partialAmount'] > 0){
-                $bankParcent = round(($value['ben_bank_amount']/$value['ben_current_salary'])*100, 2);
-                $payBank = ceil(($value['totalPayable']/100)*$bankParcent);
-                $value['ben_bank_amount'] = $payBank;
+            if(isset($value['partialBankAmount']) && $value['partialBankAmount'] > 0){
+                // $bankParcent = round(($value['ben_bank_amount']/$value['ben_current_salary'])*100, 2);
+                // $payBank = ceil(($value['totalPayable']/100)*$bankParcent);
+                // $value['ben_bank_amount'] = $payBank;
+                $value['ben_bank_amount'] = $value['ben_bank_amount'] - $value['partialBankAmount'];
             }
-
+            
             if($value['ben_bank_amount'] <= $value['totalPayable']){
                 $cashPayable = $value['totalPayable'] - $value['ben_bank_amount'];
                 $bankPayable = $value['ben_bank_amount'];

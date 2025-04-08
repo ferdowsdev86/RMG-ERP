@@ -35,7 +35,8 @@ class ExportChallanInvoiceReportController extends Controller
         ->join('mr_style as s', 'o.mr_style_stl_id', '=', 's.stl_id')
         ->join('mr_material_color as cl', 'po.clr_id', '=', 'cl.clr_id')
         ->join('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
-        ->selectRaw("GROUP_CONCAT(DISTINCT pcm.challan_no SEPARATOR ', ') as challan_no,GROUP_CONCAT(DISTINCT pcm.challan_date SEPARATOR ', ') as challan_date,o.unit_id as order_unit_id,o.prod_unit as prod_unit_id,
+        ->selectRaw("GROUP_CONCAT(DISTINCT pcm.challan_no SEPARATOR ', ') as challan_no,GROUP_CONCAT(DISTINCT pcm.challan_date SEPARATOR ', ') as challan_date,o.unit_id as order_unit_id,
+        CASE WHEN o.prod_unit = 16 THEN 2 ELSE o.prod_unit END  as prod_unit_id,
         po.po_id,o.order_code, s.stl_no, po.po_no, c.cnt_name, CONCAT_WS(' | ',cl.clr_name,cl.clr_addt_name) as clr_name,o.mr_buyer_b_id,
         po.po_qty,po.po_ex_fty,SUM(pcc.shift_qty) as shipped_qty,CASE WHEN pcm.is_hub = 1 THEN 1 ELSE 2 END as is_hub,pcc.invoice")
         ->whereBetween('pcm.challan_date',[$start_date,$end_date])
@@ -60,7 +61,8 @@ class ExportChallanInvoiceReportController extends Controller
         // ->join('cm_file as f', 'm.file_id', '=', 'f.id')
         ->selectRaw("GROUP_CONCAT(DISTINCT m.invoice_no SEPARATOR ', ') as invoice_no,
         GROUP_CONCAT(DISTINCT em.invoice_no SEPARATOR ', ') as hub_invoice_no,
-        GROUP_CONCAT(DISTINCT m.ex_factory_date SEPARATOR ', ') as ex_factory_date,o.unit_id as order_unit_id,o.prod_unit as prod_unit_id,
+        GROUP_CONCAT(DISTINCT m.ex_factory_date SEPARATOR ', ') as ex_factory_date,o.unit_id as order_unit_id,
+        CASE WHEN o.prod_unit = 16 THEN 2 ELSE o.prod_unit END  as prod_unit_id,
          po.po_id,o.order_code, s.stl_no, po.po_no, c.cnt_name, CONCAT_WS(' | ',cl.clr_name,cl.clr_addt_name) as clr_name,po.po_qty,
          po.po_ex_fty,SUM(a.inv_qty) as inv_qty,o.mr_buyer_b_id,m.is_hub")
         ->where('m.is_hub', '<>',1)
@@ -82,7 +84,7 @@ class ExportChallanInvoiceReportController extends Controller
         ->join('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
         ->selectRaw("GROUP_CONCAT(DISTINCT m.invoice_no SEPARATOR ', ') as invoice_no,
         GROUP_CONCAT(DISTINCT em.invoice_no SEPARATOR ', ') as hub_invoice_no,
-        GROUP_CONCAT(DISTINCT m.ex_factory_date SEPARATOR ', ') as ex_factory_date,o.unit_id,o.prod_unit,
+        GROUP_CONCAT(DISTINCT m.ex_factory_date SEPARATOR ', ') as ex_factory_date,o.unit_id,CASE WHEN o.prod_unit = 16 THEN 2 ELSE o.prod_unit END  as prod_unit_id,
          po.po_id,o.order_code, s.stl_no, po.po_no, c.cnt_name, CONCAT_WS(' | ',cl.clr_name,cl.clr_addt_name) as clr_name,po.po_qty,
          po.po_ex_fty,SUM(a.inv_qty) as inv_qty,o.mr_buyer_b_id,m.is_hub")
         ->whereIn('a.mr_purchase_order_id', $challan_po_ids)

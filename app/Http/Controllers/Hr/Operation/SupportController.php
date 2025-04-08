@@ -1533,34 +1533,50 @@ class SupportController extends Controller
             $unitId = 2;
             $locationId = 7;
             $category = 0;
-            if(isset($request['billing_time']) && $request['billing_time'] == 1){
-                $category = 1;
+            if(isset($request['billing_time'])){
+                if($request['billing_time'] == 2){
+                    $category = 2;
+                }else{
+                    $category = 1;
+                }
             }
-            if($category == 0){
-                // regular
+            if($category == 2){
+                // Ramadan General
                 $shiftTimeProcessMap = [
                     '06:00:00' => [
-                        ['out_time_start' => '19:00:00', 'out_time_end' => '20:59:59', 'amount' => 30, 'day_offset' => 0],
-                        ['out_time_start' => '21:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
-                    ],
-                    '07:00:00' => [
                         ['out_time_start' => '20:00:00', 'out_time_end' => '21:59:59', 'amount' => 30, 'day_offset' => 0],
                         ['out_time_start' => '22:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
                     ],
-                    '08:00:00' => [
-                        ['out_time_start' => '21:00:00', 'out_time_end' => '22:59:59', 'amount' => 30, 'day_offset' => 0],
+                    '06:30:00' => [
+                        ['out_time_start' => '20:30:00', 'out_time_end' => '22:29:59', 'amount' => 30, 'day_offset' => 0],
+                        ['out_time_start' => '22:30:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
+                    ],
+                    '07:00:00' => [
+                        ['out_time_start' => '21:30:00', 'out_time_end' => '22:59:59', 'amount' => 30, 'day_offset' => 0],
                         ['out_time_start' => '23:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
                     ],
+                    '07:30:00' => [
+                        ['out_time_start' => '21:30:00', 'out_time_end' => '23:29:59', 'amount' => 30, 'day_offset' => 0],
+                        ['out_time_start' => '23:30:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
+                    ],
+                    '08:00:00' => [
+                        ['out_time_start' => '22:00:00', 'out_time_end' => '23:59:59', 'amount' => 30, 'day_offset' => 0],
+                        ['out_time_start' => '00:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
+                    ],
+                    '09:00:00' => [
+                        ['out_time_start' => '23:00:00', 'out_time_end' => '23:59:59', 'amount' => 30, 'day_offset' => 0], // 00:29:59
+                        ['out_time_start' => '01:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
+                    ],
                     '11:00:00' => [
-                        ['out_time_start' => '00:00:00', 'out_time_end' => '01:59:59', 'amount' => 30, 'day_offset' => 1],
-                        ['out_time_start' => '02:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
+                        ['out_time_start' => '01:00:00', 'out_time_end' => '02:59:59', 'amount' => 30, 'day_offset' => 1],
+                        ['out_time_start' => '03:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
                     ],
                     '14:00:00' => [
-                        ['out_time_start' => '03:00:00', 'out_time_end' => '04:59:59', 'amount' => 30, 'day_offset' => 1],
-                        ['out_time_start' => '05:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
+                        ['out_time_start' => '04:00:00', 'out_time_end' => '05:59:59', 'amount' => 30, 'day_offset' => 1],
+                        ['out_time_start' => '06:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
                     ],
                 ];
-            }else{
+            }elseif($category == 1){
                 // in Ramadan
                 $shiftTimeProcessMap = [
                     '06:00:00' => [
@@ -1590,6 +1606,34 @@ class SupportController extends Controller
                     '11:00:00' => [
                         ['out_time_start' => '00:30:00', 'out_time_end' => '02:29:59', 'amount' => 30, 'day_offset' => 1],
                         ['out_time_start' => '02:30:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
+                    ],
+                    '14:00:00' => [
+                        ['out_time_start' => '03:00:00', 'out_time_end' => '04:59:59', 'amount' => 30, 'day_offset' => 1],
+                        ['out_time_start' => '05:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
+                    ],
+                ];
+            }else{
+                // regular
+                $shiftTimeProcessMap = [
+                    '06:00:00' => [
+                        ['out_time_start' => '19:00:00', 'out_time_end' => '20:59:59', 'amount' => 30, 'day_offset' => 0],
+                        ['out_time_start' => '21:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
+                    ],
+                    '06:30:00' => [
+                        ['out_time_start' => '19:30:00', 'out_time_end' => '21:29:59', 'amount' => 30, 'day_offset' => 0],
+                        ['out_time_start' => '21:30:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
+                    ],
+                    '07:00:00' => [
+                        ['out_time_start' => '20:00:00', 'out_time_end' => '21:59:59', 'amount' => 30, 'day_offset' => 0],
+                        ['out_time_start' => '22:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
+                    ],
+                    '08:00:00' => [
+                        ['out_time_start' => '21:00:00', 'out_time_end' => '22:59:59', 'amount' => 30, 'day_offset' => 0],
+                        ['out_time_start' => '23:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
+                    ],
+                    '11:00:00' => [
+                        ['out_time_start' => '00:00:00', 'out_time_end' => '01:59:59', 'amount' => 30, 'day_offset' => 1],
+                        ['out_time_start' => '02:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
                     ],
                     '14:00:00' => [
                         ['out_time_start' => '03:00:00', 'out_time_end' => '04:59:59', 'amount' => 30, 'day_offset' => 1],
@@ -1696,26 +1740,7 @@ class SupportController extends Controller
                 $category = 1;
             }
 
-            if($category == 0){
-                // regular
-                $shiftTimeProcessMap = [
-                    '06:00:00' => [
-                        ['out_time_start' => '23:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 0],
-                    ],
-                    '07:00:00' => [
-                        ['out_time_start' => '00:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
-                    ],
-                    '08:00:00' => [
-                        ['out_time_start' => '01:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
-                    ],
-                    '11:00:00' => [
-                        ['out_time_start' => '04:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
-                    ],
-                    '14:00:00' => [
-                        ['out_time_start' => '07:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
-                    ],
-                ];
-            }else{
+            if($category == 1){
                 // In Ramadan
                 $shiftTimeProcessMap = [
                     '06:00:00' => [
@@ -1738,6 +1763,28 @@ class SupportController extends Controller
                     ],
                     '11:00:00' => [
                         ['out_time_start' => '04:30:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+                    ],
+                    '14:00:00' => [
+                        ['out_time_start' => '07:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+                    ],
+                ];
+            }else{
+                // regular
+                $shiftTimeProcessMap = [
+                    '06:00:00' => [
+                        ['out_time_start' => '23:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 0],
+                    ],
+                    '06:30:00' => [
+                        ['out_time_start' => '23:30:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 0],
+                    ],
+                    '07:00:00' => [
+                        ['out_time_start' => '00:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+                    ],
+                    '08:00:00' => [
+                        ['out_time_start' => '01:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+                    ],
+                    '11:00:00' => [
+                        ['out_time_start' => '04:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
                     ],
                     '14:00:00' => [
                         ['out_time_start' => '07:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
@@ -1975,22 +2022,43 @@ class SupportController extends Controller
             $billType = $request['bill_type'];
             $unitId = 3;
             $locationId = 9;
-
-            // Define shift times for different `shiftTime` scenarios
-            $shiftTimeProcessMap = [
-                '07:00:00' => [
-                    ['out_time_start' => '20:00:00', 'out_time_end' => '21:59:59', 'amount' => 30, 'day_offset' => 0],
-                    ['out_time_start' => '22:00:00', 'out_time_end' => null, 'amount' => 45, 'day_offset' => 0],
-                ],
-                '08:00:00' => [
-                    ['out_time_start' => '21:00:00', 'out_time_end' => '22:59:59', 'amount' => 30, 'day_offset' => 0],
-                    ['out_time_start' => '23:00:00', 'out_time_end' => null, 'amount' => 45, 'day_offset' => 0],
-                ],
-                '09:00:00' => [
-                    ['out_time_start' => '22:00:00', 'out_time_end' => '23:59:59', 'amount' => 30, 'day_offset' => 0],
-                    ['out_time_start' => '00:00:00', 'out_time_end' => null, 'amount' => 45, 'day_offset' => 1],
-                ],
-            ];
+            $category = 0;
+            if(isset($request['billing_time']) && $request['billing_time'] == 1){
+                $category = 1;
+            }
+            if($category == 0){
+                // regular
+                $shiftTimeProcessMap = [
+                    '07:00:00' => [
+                        ['out_time_start' => '20:00:00', 'out_time_end' => '21:59:59', 'amount' => 30, 'day_offset' => 0],
+                        ['out_time_start' => '22:00:00', 'out_time_end' => null, 'amount' => 45, 'day_offset' => 0],
+                    ],
+                    '08:00:00' => [
+                        ['out_time_start' => '21:00:00', 'out_time_end' => '22:59:59', 'amount' => 30, 'day_offset' => 0],
+                        ['out_time_start' => '23:00:00', 'out_time_end' => null, 'amount' => 45, 'day_offset' => 0],
+                    ],
+                    '09:00:00' => [
+                        ['out_time_start' => '22:00:00', 'out_time_end' => '23:59:59', 'amount' => 30, 'day_offset' => 0],
+                        ['out_time_start' => '00:00:00', 'out_time_end' => null, 'amount' => 45, 'day_offset' => 1],
+                    ],
+                ];
+            }else{
+                // Ramadan
+                $shiftTimeProcessMap = [
+                    '07:00:00' => [
+                        ['out_time_start' => '20:00:00', 'out_time_end' => '21:59:59', 'amount' => 30, 'day_offset' => 0],
+                        ['out_time_start' => '22:00:00', 'out_time_end' => null, 'amount' => 45, 'day_offset' => 0],
+                    ],
+                    '08:00:020' => [
+                        ['out_time_start' => '21:30:00', 'out_time_end' => '23:29:59', 'amount' => 30, 'day_offset' => 0],
+                        ['out_time_start' => '23:30:00', 'out_time_end' => null, 'amount' => 45, 'day_offset' => 0],
+                    ],
+                    '09:00:00' => [
+                        ['out_time_start' => '22:00:00', 'out_time_end' => '23:59:59', 'amount' => 30, 'day_offset' => 0],
+                        ['out_time_start' => '00:00:00', 'out_time_end' => null, 'amount' => 45, 'day_offset' => 1],
+                    ],
+                ];
+            }
 
             // Fetch bills once to avoid repeated queries
             $getBill = DB::table('hr_bill')

@@ -73,7 +73,23 @@ class ExportChallanInvoiceReportController extends Controller
         ->groupBy('a.mr_purchase_order_id')
         ->orderBy('m.ex_factory_date','ASC')
         ->get()->keyBy('po_id');
-// dd($challan_po_ids);
+
+        $export_po_ids = $export_po_list->pluck('po_id')->all();
+
+        $export_po_challan_list = DB::table('mbm_production.pr_challan_child as pcc')
+        ->join('mbm_production.pr_challan_master as pcm','pcc.pr_challan_master_id','pcm.id')
+        ->join('mr_purchase_order as po', 'pcc.po_id', '=', 'po.po_id')
+        ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
+        ->join('mr_style as s', 'o.mr_style_stl_id', '=', 's.stl_id')
+        ->join('mr_material_color as cl', 'po.clr_id', '=', 'cl.clr_id')
+        ->join('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
+        ->selectRaw("GROUP_CONCAT(DISTINCT pcm.challan_no SEPARATOR ', ') as challan_no,GROUP_CONCAT(DISTINCT pcm.challan_date SEPARATOR ', ') as challan_date,
+        po.po_id,SUM(pcc.shift_qty) as shipped_qty")
+        ->whereIn('pcc.po_id', $export_po_ids)
+        ->groupBy('pcc.po_id')
+        ->orderBy('pcm.challan_date','ASC')
+        ->get()->keyBy('po_id');
+
         $nomensland_po_list = DB::table('mbmcomm.export_child_po_info as a')
         ->join('mbmcomm.export_master as m', 'a.export_master_id', '=', 'm.id')
         ->leftJoin('mbmcomm.export_master as em', 'a.hub_export_master_id', '=', 'em.id')
@@ -112,7 +128,18 @@ class ExportChallanInvoiceReportController extends Controller
             return $challan_po->remaining_qty > 0 ? $challan_po : null;
         })->filter()->values();
 
-        $data['export_invoice_po_list'] = $export_po_list;
+        $data['export_invoice_po_list'] = collect($export_po_list)->map(function($q) use ($export_po_challan_list){
+            $q->challan_no = null;
+            $q->challan_date = null;
+            $q->shipped_qty = 0;
+            if(isset($export_po_challan_list[$q->po_id]))
+            {
+                $q->challan_no = $export_po_challan_list[$q->po_id]->challan_no ?? null;
+                $q->challan_date = $export_po_challan_list[$q->po_id]->challan_date ?? null;
+                $q->shipped_qty = $export_po_challan_list[$q->po_id]->shipped_qty ?? 0;
+            }
+            return $q;
+        });
         $data['challan_po_list'] = $challan_po_list;
         $data['remainig_for_shipment'] = $remainig_for_shipment;
 

@@ -1534,11 +1534,7 @@ class SupportController extends Controller
             $locationId = 7;
             $category = 0;
             if(isset($request['billing_time'])){
-                if($request['billing_time'] == 2){
-                    $category = 2;
-                }else{
-                    $category = 1;
-                }
+                $category = $request['billing_time'];
             }
             if($category == 2){
                 // Ramadan General

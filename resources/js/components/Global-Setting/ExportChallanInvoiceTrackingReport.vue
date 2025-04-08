@@ -119,6 +119,7 @@
                                                                                 <th>Challan No</th>
                                                                                 <th>Challan Date</th>
                                                                                 <th>Challan Qty</th>
+                                                                                <th v-if="item === 'discripancy'">Challan <br>Invoice No.</th>
                                                                                 <th>Invoice No.</th>
                                                                                 <th v-if="item === 'discripancy'">Invoice Ex-Fty</th>
                                                                                 <th v-if="item === 'discripancy'">Invoice Qty</th>
@@ -345,6 +346,9 @@
                                                                                 </td>
                                                                                 <td colspan="2"></td>
                                                                                 <td>
+                                                                                    <input type="text" class="form-control" v-model="discripancy_search.invoice">
+                                                                                </td>
+                                                                                <td>
                                                                                     <input type="text" class="form-control" v-model="discripancy_search.invoice_no">
                                                                                 </td>
                                                                                 <td colspan="3"></td>
@@ -371,6 +375,7 @@
                                                                                         <td style="text-align: center;white-space: nowrap;">{{  po.challan_no }}</td>
                                                                                         <td style="text-align: center;white-space: nowrap;">{{  dateFormat(po.challan_date) }}</td>
                                                                                         <td style="text-align: center;">{{  po.shipped_qty }}</td>
+                                                                                        <td style="text-align: center;white-space: nowrap;">{{   po.invoice }}</td>
                                                                                         <td style="text-align: center;white-space: nowrap;">{{   po.invoice_no }}</td>
                                                                                         <td style="text-align: center;white-space: nowrap;">{{  dateFormat(po.ex_factory_date) }}</td>
                                                                                         <td style="text-align: center;">{{  po.export_qty }}</td>
@@ -386,7 +391,7 @@
                                                                             <tr class="sticky-footer bg-primary">
                                                                                 <td colspan="13" class="text-right"><strong>Total</strong></td>
                                                                                 <td style="text-align: center;"><strong>{{ discripancyChallanTotalQty }}</strong></td>
-                                                                                <td colspan="2"></td>
+                                                                                <td colspan="3"></td>
                                                                                 <td style="text-align: center;"><strong>{{ discripancyExportTotalQty }}</strong></td>
                                                                                 <td style="text-align: center;"><strong>{{ remainingTotalQty }}</strong></td>
                                                                                 <td></td>
@@ -454,6 +459,7 @@ export default {
                 cnt_name:'',
                 clr_name:'',
                 challan_no:'',
+                invoice:'',
                 invoice_no:'',
                 is_hub:'',
             },
@@ -610,6 +616,7 @@ export default {
                     cnt_name:'',
                     clr_name:'',
                     challan_no:'',
+                    invoice:'',
                     invoice_no:'',
                     is_hub:'',
                 };
@@ -681,6 +688,7 @@ export default {
                     cnt_name:'',
                     clr_name:'',
                     challan_no:'',
+                    invoice:'',
                     invoice_no:'',
                     is_hub:'',
                 };

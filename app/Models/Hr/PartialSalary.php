@@ -32,4 +32,16 @@ class PartialSalary extends Model
             ->pluck('p.total_payable')
             ->first()??0;
     }
+
+    public static function getEmployeeWisePartialTotalAmount($value='')
+    {
+        return DB::table('hr_partial_salary as p')
+            ->select('p.total_payable', 'p.cash_payable', 'p.bank_payable')
+            ->join('hr_partial_salary_master as pm', 'p.partial_master_id', 'pm.id')
+            ->where('p.as_id', $value['as_id'])
+            ->where('p.month', $value['month'])
+            ->where('p.year', $value['year'])
+            ->where('pm.audit_status', 'S')
+            ->first();
+    }
 }

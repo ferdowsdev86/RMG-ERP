@@ -1395,14 +1395,14 @@
                                                                                 fields.total_invoice_qty
                                                                             " readonly />
                                                                     </td>
-                                                                    <td class="text-center" v-if="fields.id && fields.is_hub">{{ po_list.reduce((total,{prev_transfer_qty}) => parseFloat(total)+parseFloat(prev_transfer_qty||0),0) }}</td>
+                                                                    <td class="text-center" v-if="fields.id && fields.is_hub">{{ fields.po_list.reduce((total,{prev_transfer_qty}) => parseFloat(total)+parseFloat(prev_transfer_qty||0),0) }}</td>
                                                                     <td class="text-center" v-if="fields.id && fields.is_hub">
-                                                                        {{ po_list.reduce((total,{transfer_qty}) => parseFloat(total)+parseFloat(transfer_qty||0),0) }}
+                                                                        {{ fields.po_list.reduce((total,{transfer_qty}) => parseFloat(total)+parseFloat(transfer_qty||0),0) }}
                                                                     </td>
-                                                                    <td class="text-center" > {{ po_list.reduce((total,{carton_qty}) => parseFloat(total)+parseFloat(carton_qty||0),0) }}</td>
-                                                                    <td class="text-center" v-if="fields.id && fields.is_hub">{{ po_list.reduce((total,{prev_transfer_ctn_qty}) => parseFloat(total)+parseFloat(prev_transfer_ctn_qty||0),0) }}</td>
+                                                                    <td class="text-center" > {{ fields.po_list.reduce((total,{carton_qty}) => parseFloat(total)+parseFloat(carton_qty||0),0) }}</td>
+                                                                    <td class="text-center" v-if="fields.id && fields.is_hub">{{ fields.po_list.reduce((total,{prev_transfer_ctn_qty}) => parseFloat(total)+parseFloat(prev_transfer_ctn_qty||0),0) }}</td>
                                                                     <td class="text-center" v-if="fields.id && fields.is_hub">
-                                                                        {{ po_list.reduce((total,{transfer_ctn_qty}) => parseFloat(total)+parseFloat(transfer_ctn_qty||0),0) }}
+                                                                        {{ fields.po_list.reduce((total,{transfer_ctn_qty}) => parseFloat(total)+parseFloat(transfer_ctn_qty||0),0) }}
                                                                     </td>
                                                                     <td>
                                                                         <input type="text"

@@ -1033,6 +1033,14 @@ export default {
                     divider: true,
                 },
                 {
+                    text: "Bank Ref No",
+                    value: "bank_bill_no",
+                    align: "left",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
                     text: "Supplier",
                     value: "sup_name",
                     align: "left",

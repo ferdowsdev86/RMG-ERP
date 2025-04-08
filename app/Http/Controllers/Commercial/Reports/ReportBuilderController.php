@@ -3318,7 +3318,7 @@ class ReportBuilderController extends Controller
             ->leftJoin('mbmcomm.cm_bank_advice_child as ba', 'e.id', '=', 'ba.export_master_id')
             ->select('e.id','f.file_no','f.hr_unit as unit_id','e.buyer_id','e.ship_mode_id','e.shipping_company_id',
            'e.invoice_no','e.exp_no',DB::raw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) as bank_id"),'e.elc_no',
-            'e.item','e.garment_description','e.fabric_description',
+            'e.item','e.garment_description','e.fabric_description','e.is_hub',
             DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),
             'c.cnt_name as destination','e.total_invoice_qty as qty',
             'e.invoice_date',
@@ -3404,6 +3404,9 @@ class ReportBuilderController extends Controller
                     });
                 }
             }
+            
+            $exports = $exports->orderBy('e.id','asc')
+            ->get();
             $exp_po = DB::table('mbmcomm.export_child_po_info')
             ->select('cbm', 'gross_weight', 'net_weight','net_net_weight',
                 'carton_qty', 'hs_code_id','export_master_id','lsa_status','actual_unit_price','inv_qty',DB::raw("(actual_unit_price*inv_qty) as actual_value"))
@@ -3411,8 +3414,16 @@ class ReportBuilderController extends Controller
             ->whereIn('export_master_id',$exports->pluck('id')->all())
             ->get()->groupBy('export_master_id');
 
-            $exports = collect($exports->orderBy('e.id','asc')
-            ->get())->map(function($p) use ($exp_po,$hs_codes,$buyers,$banks,$units,$shipping_modes,$shipping_companies){
+            $hub_export_ids = $exports->where('is_hub',1)->pluck('id')->all();
+
+            $hub_exp_po = count( $hub_export_ids) > 0 ? DB::table('mbmcomm.export_child_po_info')
+            ->select('cbm', 'gross_weight', 'net_weight','net_net_weight','hub_export_master_id','value',
+                'carton_qty', 'hs_code_id','export_master_id','lsa_status','actual_unit_price','inv_qty',DB::raw("(actual_unit_price*inv_qty) as actual_value"))
+            ->whereNotNull('hub_export_master_id')
+            ->whereIn('hub_export_master_id',$hub_export_ids)
+            ->get()->groupBy('hub_export_master_id') : [];
+
+            $exports = collect($exports)->map(function($p) use ($exp_po,$hub_exp_po,$hs_codes,$buyers,$banks,$units,$shipping_modes,$shipping_companies){
                     $po_list = isset($exp_po[$p->id]) ?  $exp_po[$p->id] : [];
                     $actual_value = number_format(collect($po_list)->where('lsa_status','LSA')->sum('actual_value'),2,'.','');
                     $p->hs_code = "";
@@ -3436,6 +3447,18 @@ class ReportBuilderController extends Controller
                     }
                     $p->shipping_mode = str_replace(['/Ship', 'Land/'], ['', ''], $p->shipping_mode);
                     $p->actual_value = $actual_value;
+                    if($p->is_hub == 1)
+                    {
+                    
+                        $hub_po_list = isset($hub_exp_po[$p->id]) ?  $hub_exp_po[$p->id] : [];
+                        $p->pkg = max(0,($p->pkg - collect($hub_po_list)->sum('carton_qty') ?? 0));
+                        $p->gross_weight = number_format(max(0,$p->gross_weight - collect($hub_po_list)->sum('gross_weight')),2,'.','');
+                        $p->net_weight = number_format(max(0,$p->net_weight - collect($hub_po_list)->sum('net_weight')),2,'.','');
+                        $p->cbm = number_format(max(0,$p->cbm - collect($hub_po_list)->sum('cbm')),2,'.','');
+                        $p->qty = max(0,$p->qty - collect($hub_po_list)->sum('inv_qty'));
+                        $p->value = number_format(max(0,$p->value - collect($hub_po_list)->sum('value')),2,'.','');
+                        
+                    }
                     return $p;
                 });
         return $exports;

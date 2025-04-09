@@ -980,10 +980,10 @@ function inWordBn($number, $taka = true, $currency = 'taka', $currency_hundreds 
 
     $ones = array("", "One", "Two", "Three", "Four", "Five", "Six",
         "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen",
-        "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eightteen",
+        "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen",
         "Nineteen");
     $tens = array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty",
-        "Seventy", "Eigthy", "Ninety");
+        "Seventy", "Eighty", "Ninety");
 
     if ($Dn || $n) {
         if (!empty($res)) {

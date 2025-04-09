@@ -283,7 +283,7 @@ class SalaryRepository implements SalaryInterface
         }
         
         $data = DB::table($tableName.' as s')
-        ->select('as_id', 'gross', 'salary_payable', 'tiffin_adjust', 'night_adjust', 'iftar_adjust', 'dinner_adjust', 'incentive_adjust', 'stamp', 'partial_amount', 'total_payable', 'cash_payable', 'bank_payable', 'tds', DB::raw('round(ot_hour * ot_rate,2) AS ot_amount'), DB::raw('tiffin_adjust + night_adjust + dinner_adjust + incentive_adjust + iftar_adjust as others_adjust'), 'attendance_bonus', 'ot_hour', 'ot_rate', 'ot_status', 'subsec.hr_subsec_department_id as department_id', 'pay_status')
+        ->select('as_id', 'gross', 'salary_payable', 'tiffin_adjust', 'night_adjust', 'iftar_adjust', 'dinner_adjust', 'incentive_adjust', 'stamp', 'partial_amount', DB::raw('(total_payable + partial_amount) as total_payable'), 'cash_payable', 'bank_payable', 'tds', DB::raw('round(ot_hour * ot_rate,2) AS ot_amount'), DB::raw('tiffin_adjust + night_adjust + dinner_adjust + incentive_adjust + iftar_adjust as others_adjust'), 'attendance_bonus', 'ot_hour', 'ot_rate', 'ot_status', 'subsec.hr_subsec_department_id as department_id', 'pay_status')
         ->leftJoin('hr_subsection as subsec', 's.sub_section_id', 'subsec.hr_subsec_id')
         ->whereIn('emp_status', $params['emp_status'])
         ->where('year', $params['year'])//$yearMonthExp[0])

@@ -457,7 +457,8 @@ class SalaryReportController extends Controller
                 ->whereIn('location_id', auth()->user()->location_permissions())
                 ->orderBy('gross', 'desc')
                 ->get();
-            $getEmployee = DB::table('hr_as_basic_info')->select('associate_id', 'as_name', 'as_line_id', 'as_floor_id', 'as_oracle_code', 'as_doj', 'as_oracle_sl', 'temp_id', 'as_contact', 'as_gender', 'as_status_date')->where('associate_id', $input['as_id'])->get()->keyBy('associate_id');
+
+            $getEmployee = DB::table('hr_as_basic_info')->select('as_id as id', 'associate_id', 'as_name', 'as_line_id', 'as_floor_id', 'as_oracle_code', 'as_doj', 'as_oracle_sl', 'temp_id', 'as_contact', 'as_gender', 'as_status_date')->where('associate_id', $input['as_id'])->get()->keyBy('associate_id');
             $input['year_month'] = $input['form_date'];
             $dataRow = $this->salary->getSalaryByFilter($input, $getSalary, $getEmployee);
 

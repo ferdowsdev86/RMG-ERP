@@ -102,6 +102,7 @@
                 billing_time: [
                     { key: 0, label: "Regular" },
                     { key: 1, label: "Ramadan" },
+                    { key: 2, label: "Ramadan General" },
                 ],
 				fields:{
 					unit_id: '',
@@ -156,9 +157,9 @@
                             {'flag':true, 'name': 'Initial', 'status':'info', 'value':1, 'message':'Processing'},
                             {'flag':false, 'name': 'Remove if already generate Bill', 'status':'warning', 'value':2, 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 06:00:00', 'status':'warning', 'value':3, 'time':'06:00:00', 'message':'Processing'},
-                            {'flag':false, 'name': 'Generate Bill - 06:00:00', 'status':'warning', 'value':3, 'time':'06:30:00', 'message':'Processing'},
+                            {'flag':false, 'name': 'Generate Bill - 06:30:00', 'status':'warning', 'value':3, 'time':'06:30:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 07:00:00', 'status':'warning', 'value':3,'time':'07:00:00', 'message':'Processing'},
-                            {'flag':false, 'name': 'Generate Bill - 07:00:00', 'status':'warning', 'value':3,'time':'07:30:00', 'message':'Processing'},
+                            {'flag':false, 'name': 'Generate Bill - 07:30:00', 'status':'warning', 'value':3,'time':'07:30:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 08:00:00', 'status':'warning', 'value':3,'time':'08:00:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 08:00:00', 'status':'warning', 'value':3,'time':'09:00:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 11:00:00', 'status':'warning', 'value':3,'time':'11:00:00', 'message':'Processing'},
@@ -170,7 +171,7 @@
                             {'flag':true, 'name': 'Initial', 'status':'info', 'value':1, 'message':'Processing'},
                             {'flag':false, 'name': 'Remove if already generate Bill', 'status':'warning', 'value':2, 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 06:00:00', 'status':'warning', 'value':3, 'time':'06:00:00', 'message':'Processing'},
-                            {'flag':false, 'name': 'Generate Bill - 06:00:00', 'status':'warning', 'value':3, 'time':'06:30:00', 'message':'Processing'},
+                            {'flag':false, 'name': 'Generate Bill - 06:30:00', 'status':'warning', 'value':3, 'time':'06:30:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 07:00:00', 'status':'warning', 'value':3,'time':'07:00:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 07:00:00', 'status':'warning', 'value':3,'time':'07:30:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 08:00:00', 'status':'warning', 'value':3,'time':'08:00:00', 'message':'Processing'},

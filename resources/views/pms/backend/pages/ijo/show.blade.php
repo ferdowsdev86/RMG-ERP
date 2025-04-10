@@ -49,7 +49,7 @@
 
                             <th style="text-align: center;">Unit Price ({{ $currency }})</th>
                             @if ($purchaseOrder->estimate_total_price > 0)
-                            <th style="text-align: center;">Esitmate Qty</th>
+                            <th style="text-align: center;">Estimate Qty</th>
                             @endif
 
                             <th style="text-align: center;">Qty</th>

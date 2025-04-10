@@ -6,6 +6,8 @@ use App\Models\Merch\MainCategory;
 use App\Models\Merch\OrderBomCostingBooking;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity;
+use App\Models\PmsModels\Accounts\ChartOfAccount;
+use App\Models\Merch\MrMaterialSubCategory;
 use DB;
 
 class McatItem extends Model
@@ -34,6 +36,36 @@ class McatItem extends Model
     public function item_placement()
 	{
 		return $this->belongsTo('App\Models\Merch\ItemPlacement', 'item_id', 'id');
+	}	
+		
+	public function inventoryAccount()
+	{
+		return $this->belongsTo(ChartOfAccount::class, 'inventory_account_id', 'id');
+	}
+
+	public function CWIPAccount()
+	{
+		return $this->belongsTo(ChartOfAccount::class, 'cwip_asset_account_id', 'id');
+	}
+
+	public function expenseAccount()
+	{
+		return $this->belongsTo(ChartOfAccount::class, 'expense_account_id', 'id');
+	}
+
+	public function assetAccount()
+	{
+		return $this->belongsTo(ChartOfAccount::class, 'asset_account_id', 'id');
+	}
+
+	public function assetAccDepAccount()
+	{
+		return $this->belongsTo(ChartOfAccount::class, 'asset_acc_dep_account_id', 'id');
+	}
+
+	public function assetDepExpAccount()
+	{
+		return $this->belongsTo(ChartOfAccount::class, 'asset_dep_exp_account_id', 'id');
 	}
 
 	public function OrderBomCostingBooking()
@@ -45,6 +77,11 @@ class McatItem extends Model
 	{
 		return $this->hasOne(MainCategory::class, 'mcat_id', 'mcat_id');
 	}
+
+	public function mr_material_sub_category()
+	{
+		return $this->hasOne(MrMaterialSubCategory::class, 'msubcat_id', 'mr_material_sub_cat_id');
+	}	
 
 	public static function checkExistItem($data)
 	{

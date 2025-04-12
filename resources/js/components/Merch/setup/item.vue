@@ -1,15 +1,57 @@
 <template>
     <div class="row">
-        <div class="col-sm-3 pl-2 pr-2">
-            <div class="panel panel-info">
-                <div class="panel-body">
-                    <div class="panel panel-info">
-                        <div class="panel-heading">
-                            <h6>Items</h6>
+        <div class="col-lg-12">            
+            <div class="card card-info">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <h3 class="card-title mb-0 font-weight-bold">Material Items</h3>
+                    <div class="card-tools">
+                        <a class="btn btn-primary" @click="dialog = true"><i class="fa fa-plus-circle"></i> Add New</a>
+                        <a :href='"/merch/setup/item?xl=1"' class="btn btn-info"><i class="fa fa-download"></i> Excel</a>
+                    </div>
+                </div>
+                
+                <div class="card-body color-list">
+                    <DataTable
+                        :dataUrl="dataUrl"
+                        :columns="columns"
+                        ref="inside"
+                        :exports="exports"
+                    />
+                </div>
+            </div>
+        </div>
+
+        <!-- Start :: Add Edit Modal -->
+        <div id="splTrack-modal" v-if="dialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
+            <div role="document" class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title text-primary">
+                            <label v-if="buttonType == 'add'"><i class="fa fa-plus-circle"></i> Add New Items</label>
+                            <label v-else><i class="fa fa-edit"></i> Modify Item</label>
+                        </h4>
+                        <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm" @click="dialog = false"><i class="fa fa-window-close text-white"></i></a>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-12 pb-0">
+                                <div class="has-required has-float-label">
+                                    <input type="text" id="item_name" name="item_name" v-model="fields.item_name" placeholder="" class="form-control" autocomplete="off"/>
+                                    <label for="item_name"> Item Name </label>
+                                </div>
+                            </div>
                         </div>
-                        <div class="panel-body px-0">
-                            <form class="form-horizontal" >
-                                <div class="form-group has-float-label select-search-group mb-10">
+                        <div class="row">
+                            <div class="col-12 pb-0">
+                                <div class="has-float-label">
+                                    <input type="text" id="description" v-model="fields.description" name="description" placeholder="" class="form-control" autocomplete="off"/>
+                                    <label for="description">Description</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6 pb-0">
+                                <div class="has-required has-float-label select-search-group">
                                     <v-select
                                         v-model="fields.mcat_id"
                                         :options="categoryList"
@@ -20,7 +62,9 @@
                                     ></v-select>
                                     <label for="Category_id">Main Category</label>
                                 </div>
-                                <div class="form-group has-float-label select-search-group mb-10">
+                            </div>
+                            <div class="col-6 pb-0">
+                                <div class="has-float-label select-search-group">
                                     <v-select
                                         v-model="fields.msubcat_id"
                                         :options="subCategoryLists" @input="articlesList"
@@ -30,13 +74,11 @@
                                     ></v-select>
                                     <label for="subCategory_id">Sub Category</label>
                                 </div>
-                                <div class="form-group has-required has-float-label">
-                                    <input type="text" id="item_name" value=""
-                                            name="item_name" v-model="fields.item_name"  placeholder=""
-                                            class="form-control" autocomplete="off"/>
-                                    <label for="item_name"> Item Name </label>
-                                </div>
-                                <div class="form-group has-float-label select-search-group mb-10">
+                            </div>
+                        </div>                        
+                        <div class="row">
+                            <div class="col-6 pb-0">
+                                <div class="has-float-label select-search-group mb-10">
                                     <v-select
                                         v-model="fields.uom"
                                         :options="uom" @input="articlesList"
@@ -46,14 +88,9 @@
                                     ></v-select>
                                     <label for="uom_id">UOM</label>
                                 </div>
-                                <div class="form-group has-float-label">
-                                    <input type="text" id="description"
-                                            value="" v-model="fields.description" name="description"
-                                            placeholder="" class="form-control"
-                                            autocomplete="off"/>
-                                    <label for="description">Description</label>
-                                </div>
-                                <div class="form-group has-float-label">
+                            </div>
+                            <div class="col-6 pb-0">
+                                <div class="has-float-label">
                                     <v-select
                                         v-model="fields.depends"
                                         :options="dependsOn" @input="articlesList"
@@ -63,7 +100,11 @@
                                     ></v-select>
                                     <label for="depends">Depends On</label>
                                 </div>
-                                <div class="form-group has-float-label select-search-group">
+                            </div>
+                        </div>                        
+                        <div class="row">
+                            <div class="col-6 pb-0">
+                                <div class="has-float-label select-search-group">
                                     <v-select v-model="fields.inventory_account_id"
                                         :options="Object.values(ledgers)" id="inventory_account_id" label="value"
                                         :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
@@ -71,15 +112,9 @@
                                     </v-select>
                                     <label for="inventory_account_id">Inventory Account</label>
                                 </div>
-                                <div class="form-group has-float-label select-search-group">
-                                    <v-select v-model="fields.cwip_asset_account_id"
-                                        :options="Object.values(ledgers)" id="cwip_asset_account_id" label="value"
-                                        :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
-                                        placeholder="Select Please...">
-                                    </v-select>
-                                    <label for="cwip_asset_account_id">CWIP Account</label>
-                                </div>
-                                <div class="form-group has-float-label select-search-group">
+                            </div>
+                            <div class="col-6 pb-0">
+                                <div class="has-float-label select-search-group">
                                     <v-select v-model="fields.expense_account_id"
                                         :options="Object.values(ledgers)" id="expense_account_id" label="value"
                                         :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
@@ -87,7 +122,21 @@
                                     </v-select>
                                     <label for="expense_account_id">Expense Account</label>
                                 </div>
-                                <div class="form-group has-float-label select-search-group">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6 pb-0">
+                                <div class="has-float-label select-search-group">
+                                    <v-select v-model="fields.cwip_asset_account_id"
+                                        :options="Object.values(ledgers)" id="cwip_asset_account_id" label="value"
+                                        :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                        placeholder="Select Please...">
+                                    </v-select>
+                                    <label for="cwip_asset_account_id">CWIP Account</label>
+                                </div>
+                            </div>
+                            <div class="col-6 pb-0">
+                                <div class="has-float-label select-search-group">
                                     <v-select v-model="fields.asset_account_id"
                                         :options="Object.values(ledgers)" id="asset_account_id" label="value"
                                         :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
@@ -95,7 +144,11 @@
                                     </v-select>
                                     <label for="asset_account_id">Asset Account</label>
                                 </div>
-                                <div class="form-group has-float-label select-search-group">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="has-float-label select-search-group">
                                     <v-select v-model="fields.asset_acc_dep_account_id"
                                         :options="Object.values(ledgers)" id="asset_acc_dep_account_id" label="value"
                                         :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
@@ -103,7 +156,9 @@
                                     </v-select>
                                     <label for="asset_acc_dep_account_id">Asset Accumulated Account</label>
                                 </div>
-                                <div class="form-group has-float-label select-search-group">
+                            </div>
+                            <div class="col-6">
+                                <div class="has-float-label select-search-group">
                                     <v-select v-model="fields.asset_dep_exp_account_id"
                                         :options="Object.values(ledgers)" id="asset_dep_exp_account_id" label="value"
                                         :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
@@ -111,89 +166,21 @@
                                     </v-select>
                                     <label for="asset_dep_exp_account_id">Asset Depreciation Expense Account</label>
                                 </div>
-                                <!-- <div class="form-group has-float-label select-search-group">
-                                    <select v-model="selectedCategory">
-                                        <option
-                                            v-for="option in categories"
-                                            :key="option.value"
-                                            :value="option.value"
-                                            :disabled="option.disabled"
-                                            :style="{ color: option.disabled ? 'red' : 'black', paddingLeft: option.indent + 'px' }"
-                                        >
-                                            {{ option.label }}
-                                        </option>
-                                    </select>
-                                    <label for="inventory_account_id">Inventory Account</label>
-                                </div> -->
-                                <!-- <div class="form-group has-float-label select-search-group">
-                                    <select v-model="selectedCategory">
-                                        <option
-                                            v-for="option in categories"
-                                            :key="option.value"
-                                            :value="option.value"
-                                            :disabled="option.disabled"
-                                            :style="{ color: option.disabled ? 'red' : 'black', paddingLeft: option.indent + 'px' }"
-                                        >
-                                            {{ option.label }}
-                                        </option>
-                                    </select>
-                                    <label for="inventory_account_id">Consumption Account</label>
-                                </div> -->
-                                <!-- <div class="form-group has-float-label select-search-group mb-10">
-                                    <select id="debit_acc" name="debit_account" class="form-control" required>
-                                        <option value="">Select Account</option>
-                                        <option disabled style="color: red !important;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[1020103] Work-in-progress</option>
-                                        <option data-closing-balance="0" value="102010301">
-                                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[102010301] Cutting
-                                        </option>
-                                        <option data-closing-balance="0" value="102010302">
-                                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[102010302] Sewing
-                                        </option>
-                                        <option data-closing-balance="0" value="102010303">
-                                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[102010303] Washing
-                                        </option>
-                                        <option data-closing-balance="0" value="102010304">
-                                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[102010304] Finishing
-                                        </option>
-                                        <option data-closing-balance="0" value="102010305">
-                                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[102010305] Packing
-                                        </option>
-                                    </select>
-                                    <label for="march_article_id">Debit Account</label>
-                                </div> -->
-
-                                <div class="row mt-3 pl-3">
-                                    <div class="form-group  mr-3">
-                                        <button class="btn btn-outline-danger" type="button" @click="clearForm()">
-                                            <i class="fa fa-refresh"></i> Clear
-                                        </button>
-                                    </div>
-                                    <div class="form-group ml-3">
-
-                                        <button class="btn btn-outline-success" type="button" @click="save()">
-                                            <i v-if="btnLoader" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-save"></i> {{ buttonType === 'Add' ? 'Save' : 'Update' }}
-                                        </button>
-                                    </div>
-                                </div>
-
-                            </form>
+                            </div>
                         </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-outline-danger" type="button" @click="clearForm()">
+                            <i class="fa fa-refresh"></i> Clear
+                        </button>
+                        <button class="btn btn-outline-success" type="button" @click="save()">
+                            <i v-if="btnLoader" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-save"></i> {{ buttonType === 'Add' ? 'Save' : 'Update' }}
+                        </button>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="col-sm-9">
-            <div class="panel panel-info">
-                <div class="panel-body color-list">
-                    <DataTable
-                        :dataUrl="dataUrl"
-                        :columns="columns"
-                        ref="inside"
-                        :exports="exports"
-                    />
-                </div>
-            </div>
-        </div>
+        <!-- End :: Add Edit Modal -->
     </div>
 </template>
 <script>
@@ -201,7 +188,7 @@ import DataTable from '../../DataTable.vue';
 import { http } from "@/http";
 export default {
     name: "itemList",
-    components: {
+    components: { 
         DataTable
     },
     data() {
@@ -269,6 +256,60 @@ export default {
                     orderable: true,
                     textAlign: 'left',
                 },
+                {
+                    title: "Inventory Account",
+                    type: "text",
+                    key: "inv_acc",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'left',
+                },
+                {
+                    title: "Expense Account",
+                    type: "text",
+                    key: "exp_acc",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'left',
+                },
+                {
+                    title: "CWIP Account",
+                    type: "text",
+                    key: "cwip_acc",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'left',
+                },
+                {
+                    title: "Asset Account",
+                    type: "text",
+                    key: "asset_acc",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'left',
+                },
+                {
+                    title: "Asset Acc. Account",
+                    type: "text",
+                    key: "asset_acc_acc",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'left',
+                },
+                {
+                    title: "Asset Dep. Exp. Acc",
+                    type: "text",
+                    key: "asset_dep_exp_acc",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'left',
+                },
 
                 {
                     title: "Action",
@@ -293,7 +334,6 @@ export default {
             viewMenu: false,
             top: '0px',
             left: '0px',
-            dialog: false,
             mcat_id:'',
             fields: {
                 id: null,

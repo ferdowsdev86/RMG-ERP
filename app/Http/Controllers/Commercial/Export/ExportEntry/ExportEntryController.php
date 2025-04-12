@@ -12,6 +12,8 @@ use Illuminate\Http\Request;
 use App\Models\Commercial\ELC;
 use App\Models\Commercial\CmDad;
 use App\Models\Merch\OrderEntry;
+use App\Models\PmsModels\Product;
+use App\Models\PmsModels\Category;
 use Illuminate\Support\Facades\DB;
 use App\Models\Merch\PurchaseOrder;
 use App\Http\Controllers\Controller;
@@ -20,24 +22,25 @@ use App\Models\Inventory\MrOrderEntry;
 use App\Models\Commercial\CmUploadFile;
 use App\Models\Commercial\ExportMaster;
 use Illuminate\Support\Facades\Storage;
+use App\Services\Finance\FinanceService;
 use App\Exports\Commercial\ExportEntryExcel;
 use App\Models\Commercial\ExportChildPOInfo;
 use App\Exports\Commercial\ExportInvoiceExport;
 use App\Models\Commercial\ExportChildPOSizeGroup;
+use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Http\Requests\Commercial\ExportEntryRequest;
 use App\Http\Resources\Commercial\ExportEntryResources;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use App\Models\PmsModels\Accounts\ChartOfAccount;
-use App\Models\PmsModels\Category;
-use App\Models\PmsModels\Product;
 
 class ExportEntryController extends Controller
 {
     use FileUpload;
-    public function __construct()
+    protected $financeService;
+    public function __construct(FinanceService $financeService)
     {
+        $this->financeService = $financeService;
         ini_set('zlib.output_compression', 1);
-        ini_set('max_execution_time', 800);
+        ini_set('max_execution_time', 2000);
     }
 
     public function index()
@@ -231,8 +234,6 @@ class ExportEntryController extends Controller
 
     protected function invoice_no($data)
     {
-
-
         if(isset($data->is_hub) && $data->is_hub == true && !isset($data->hub_new_invoice))
         {
             $invoice_data = DB::table('mbmcomm.export_master')
@@ -3056,12 +3057,20 @@ class ExportEntryController extends Controller
         return response()->json($files);
     }
 
-    public function invoice_list(int $file_id, string $search_text)
+    public function invoice_list(int $file_id, int $type, string $search_text)
     {
         $invoices = DB::table('mbmcomm.export_master')
             ->where('invoice_no', "LIKE", "%{$search_text}%")
             ->where('file_id', $file_id)
-            ->where([['dad_status', 2],['is_hub','<>',1]])
+            ->where('dad_status', 2)
+            ->when($type,function($q) use ($type){
+                if($type == 1)
+                {
+                    $q->where('is_hub',1);
+                }else{
+                    $q->where('is_hub','<>',1);
+                }
+            })
             ->select('id', 'invoice_no')
             ->orderBy('invoice_no', 'asc')
             ->get();
@@ -3988,63 +3997,74 @@ class ExportEntryController extends Controller
         return response()->json($data);
     }
 
-    public function transferPoToOtherInvoice(Request $request)
+    public function moveOrTransferPo(Request $request)
+    {
+
+        if($request->move_type == 1)
+        {
+            $data = $this->movePo($request);
+        }else{
+            $data = $this->transferPo($request);
+        }
+        return response()->json($data);
+    }
+
+    private function movePo($request)
     {
         $data['status'] = 'error';
-
+        DB::beginTransaction();
         try {
-            $export = ExportMaster::findOrFail($request->id);
+            //1=New Export Invoice,2=New Hub Invoice,3=Existing Export Invoice,4=Existing Hub Invoice,
+            $is_hub = $request->is_hub;
+            if(in_array($request->invoice_type,[3,4]))
+            {
+                $export = ExportMaster::findOrFail($request->transfer_invoice_id);
+                $data['invoice_no'] = '';
+            }else{
+
+
+                if($request->invoice_type == 1)
+                {
+                    $request->is_hub = false;
+                }
+                if($request->invoice_type == 2)
+                {
+                    $request_data = $request->except('hub_new_invoice');
+                    $request->replace($request_data);
+                }
+                $invoice_no = $this->invoice_no($request);
+                $collection = collect($request->all())->only([
+                    "invoice_date", "exp_no", "exp_date", "ship_mode_id", "port_of_loading", "inco_term_id", "country_id",
+                    "fabric_description", "garment_description", "mr_port_id", "total_po_qty", "pli_discount", "spl_discount", "total_discount_amount","discount_remarks",
+                    "total_export_qty", "total_invoice_qty", "total_invoice_value", "item", "notify_party_id", "delivery_address_id", "country_dccode_id",
+                    "warehouse_address_id","size_group_status","cm_shipping_documents_id","invoice_value","inspection_charge","elc_no","elc_date",
+                    "pli_discount_amount","spl_discount_amount","io_no","file_id","lc_type","buyer_id","buyer_address_id","master_lc","master_lc_dt","transport_charge","transport_value",
+                    "total_prc_amount","prc_remarks","buyer_apparel_address_id"
+                ])->merge([
+                    'invoice_no' => $invoice_no,
+                    'cm_sales_contract_id' => $request->lc_type != 2 ? $request->elc_id : '',
+                    'elc_id' => $request->lc_type == 2 ? $request->elc_id : '',
+                    'notify_party_contact_id' => rtrim(implode(',', $request->notify_party_contact_id), ','),
+                    'created_by' => auth()->user()->id,
+                    'created_at' => date('Y-m-d H:i:s'),
+                    'is_hub' => $is_hub == true && $request->invoice_type == 2 ? 1 : 0,
+                    'lsa_status' => count($request->po_list) > 0 ? (collect($request->po_list)->where('lsa_status','LSA')->count() > 0 ? 1 : 0) : 0,
+                    'generated_from_hub' => 0
+                ])->all();
+
+                $export = ExportMaster::create($collection);
+                $data['invoice_no'] = $invoice_no;
+            }
             if($export)
             {
                 if (count($request->po_list) > 0) {
-                    foreach ($request->po_list as $po) {
-                        $export_child_po = ExportChildPOInfo::where([['mr_purchase_order_id', $po['po_id']],["export_master_id",$export->id]])->first();
-                        if($export_child_po)
-                        {
-                            $export_child_po->inv_qty += $po['transfer_qty'] ?? 0;
-                            $export_child_po->carton_qty += $po['transfer_ctn_qty'] ?? 0;
-                            $export_child_po->value = number_format($export_child_po->inv_qty * $export_child_po->unit_price,2,'.','');
-                            $export_child_po->update();
-                        }else{
-                            $po_collection = collect($po)->except([
-                                "po_id", "po_no", "order_id", "order_no", "n_n_weight", "upx", "upx_uom", "order_uom",
-                                "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item","hs_code_id", "cnt_name",
-                                "size_list","size_group","stl_no","clr_name","packing_data","packing_size","packing_length","lock_status","index",
-                                "price_status","qty_changed","old_price","rand_code","actual_qty","packing_data","actual_upx","selling_fob",
-                                "prev_transfer_qty","id","transfer_qty","value","prev_transfer_ctn_qty","transfer_ctn_qty","carton_qty"
-                            ])->merge([
-                                "export_master_id" => $export->id,
-                                'mr_purchase_order_id' => $po['po_id'],
-                                'mr_order_entry_order_id' => $po['order_id'],
-                                'net_net_weight' => $po['n_n_weight'],
-                                'unit_price' => $po['upx'],
-                                'actual_unit_price' => $po['actual_upx'],
-                                'inv_qty' => $po['transfer_qty'],
-                                'carton_qty' => $po['transfer_ctn_qty'],
-                                'value' => number_format($po['transfer_qty'] * $po['upx'],2,'.',''),
-                                'gs_unit_price' => $po['gs_upx'],
-                                'production_unit_id' => $po['unit_id'],
-                                'packing_data' => isset($po['packing_data']) ? json_encode($po['packing_data']) : json_encode([]),
-                                'hs_code_id' => count($po['hs_code_id']) > 0 ? rtrim(implode(',', $po['hs_code_id']), ',') : '',
-                                'updated_by' => auth()->user()->id,
-                                'updated_at' => date('Y-m-d H:i:s'),
-                                'hub_export_master_id' => $po['export_master_id']
-                            ])->all();
-                            $export_child_po = ExportChildPOInfo::where('id', $po['id'])->update($po_collection);
-                        }
-
-                        if(!$export_child_po)
-                        {
-                            DB::rollBack();
-                            $data['message'] = 'Failed to add po in new invoice';
-                            return response()->json($data);
-                        }else{
-                            $expPo = ExportChildPOInfo::find($po['id']);
-                            $expPo->transfer_qty += $po['transfer_qty'] ?? 0;
-                            $expPo->transfer_ctn_qty += $po['transfer_ctn_qty'] ?? 0;
-                            $expPo->update();
-                        }
-                    }
+                    ExportChildPOInfo::whereIn('id',collect($request->po_list)->pluck('id')->all())
+                    ->update([
+                        'export_master_id' => $export->id,
+                        'transfer_qty' => 0,
+                        'transfer_ctn_qty' => 0,
+                        'hub_export_master_id' => null
+                    ]);
                 }
                 $exportPoList = ExportChildPOInfo::where("export_master_id",$export->id)->get();
                 $export->invoice_value = $exportPoList->sum('value');
@@ -4069,21 +4089,169 @@ class ExportEntryController extends Controller
                 $export->transport_value = number_format($export->transport_charge * $exportPoList->sum('inv_qty'),2,'.','');
                 $export->total_invoice_value = (($export->invoice_value??0) - (($export->total_discount_amount ?? 0) + ($export->total_prc_amount ?? 0)) + ($export->transport_value ?? 0));
                 $export->total_po_qty = $exportPoList->sum('po_qty');
+                $export->total_export_qty = $exportPoList->sum('total_export_qty');
                 $export->total_invoice_qty = $exportPoList->sum('inv_qty');
                 if($export->save())
                 {
                     $data['status'] = 'success';
-                    $data['message'] = 'Selected po transfered successfully';
+                    $data['message'] = 'Selected po moved successfully';
                 }else{
-                    $data['message'] = 'Failed to transfer';
+                    $data['message'] = 'Failed to move';
                 }
 
             }else{
-                $data['message'] = 'Failed to transfer';
+                $data['message'] = 'No invoice found';
             }
+
+            DB::commit();
         } catch (\Throwable $th) {
+            DB::rollBack();
             $data['message'] = $th->getMessage();
         }
-        return response()->json($data);
+        return $data;
+    }
+
+    private function transferPo($request)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            //1=New Export Invoice,2=New Hub Invoice,3=Existing Export Invoice,4=Existing Hub Invoice,
+            $is_hub = $request->is_hub;
+            if(in_array($request->invoice_type,[3,4]))
+            {
+                $export = ExportMaster::findOrFail($request->transfer_invoice_id);
+                $data['invoice_no'] = '';
+            }else{
+
+                if($request->invoice_type == 1)
+                {
+                    $request->is_hub = false;
+                }
+                if($request->invoice_type == 2)
+                {
+                    $request_data = $request->except('hub_new_invoice');
+                    $request->replace($request_data);
+                }
+                $invoice_no = $this->invoice_no($request);
+                $collection = collect($request->all())->only([
+                    "invoice_date", "exp_no", "exp_date", "ship_mode_id", "port_of_loading", "inco_term_id", "country_id",
+                    "fabric_description", "garment_description", "mr_port_id", "total_po_qty", "pli_discount", "spl_discount", "total_discount_amount","discount_remarks",
+                    "total_export_qty", "total_invoice_qty", "total_invoice_value", "item", "notify_party_id", "delivery_address_id", "country_dccode_id",
+                    "warehouse_address_id","size_group_status","cm_shipping_documents_id","invoice_value","inspection_charge","elc_no","elc_date",
+                    "pli_discount_amount","spl_discount_amount","io_no","file_id","lc_type","buyer_id","buyer_address_id","master_lc","master_lc_dt","transport_charge","transport_value",
+                    "total_prc_amount","prc_remarks","buyer_apparel_address_id"
+                ])->merge([
+                    'invoice_no' => $invoice_no,
+                    'cm_sales_contract_id' => $request->lc_type != 2 ? $request->elc_id : '',
+                    'elc_id' => $request->lc_type == 2 ? $request->elc_id : '',
+                    'notify_party_contact_id' => rtrim(implode(',', $request->notify_party_contact_id), ','),
+                    'created_by' => auth()->user()->id,
+                    'created_at' => date('Y-m-d H:i:s'),
+                    'is_hub' => $is_hub == true && $request->invoice_type == 2 ? 1 : 0,
+                    'lsa_status' => count($request->po_list) > 0 ? (collect($request->po_list)->where('lsa_status','LSA')->count() > 0 ? 1 : 0) : 0,
+                    'generated_from_hub' => $is_hub == true && $request->invoice_type == 1 ? 1 : 0
+                ])->all();
+
+                $export = ExportMaster::create($collection);
+                $data['invoice_no'] = $invoice_no;
+            }
+            if($export)
+            {
+                if (count($request->po_list) > 0) {
+                    foreach ($request->po_list as $po) {
+                        $export_child_po = ExportChildPOInfo::where([['mr_purchase_order_id', $po['po_id']],["export_master_id",$export->id]])->first();
+                        if($export_child_po)
+                        {
+                            $export_child_po->inv_qty += $po['transfer_qty'] ?? 0;
+                            $export_child_po->carton_qty += $po['transfer_ctn_qty'] ?? 0;
+                            $export_child_po->value = number_format($export_child_po->inv_qty * $export_child_po->unit_price,2,'.','');
+                            $export_child_po->hub_export_master_id = $is_hub == true && $request->invoice_type != 2 ? $request->id : null;
+                            $export_child_po->update();
+                        }else{
+                            $po_collection = collect($po)->except([
+                                "po_id", "po_no", "order_id", "order_no", "n_n_weight", "upx", "upx_uom", "order_uom",
+                                "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item","hs_code_id", "cnt_name",
+                                "size_list","size_group","stl_no","clr_name","packing_data","packing_size","packing_length","lock_status","index",
+                                "price_status","qty_changed","old_price","rand_code","actual_qty","packing_data","actual_upx","selling_fob",
+                                "prev_transfer_qty","id","transfer_qty","value","prev_transfer_ctn_qty","transfer_ctn_qty","carton_qty"
+                            ])->merge([
+                                "export_master_id" => $export->id,
+                                'mr_purchase_order_id' => $po['po_id'],
+                                'mr_order_entry_order_id' => $po['order_id'],
+                                'net_net_weight' => $po['n_n_weight'],
+                                'unit_price' => $po['upx'],
+                                'actual_unit_price' => $po['actual_upx'],
+                                'inv_qty' => $po['transfer_qty'],
+                                'carton_qty' => $po['transfer_ctn_qty'],
+                                'value' => number_format($po['transfer_qty'] * $po['upx'],2,'.',''),
+                                'gs_unit_price' => $po['gs_upx'],
+                                'production_unit_id' => $po['unit_id'],
+                                'packing_data' => isset($po['packing_data']) ? json_encode($po['packing_data']) : json_encode([]),
+                                'hs_code_id' => count($po['hs_code_id']) > 0 ? rtrim(implode(',', $po['hs_code_id']), ',') : '',
+                                'updated_by' => auth()->user()->id,
+                                'updated_at' => date('Y-m-d H:i:s'),
+                                'hub_export_master_id' => $is_hub == true && $request->invoice_type != 2 ? $request->id : null
+                            ])->all();
+                            $export_child_po = ExportChildPOInfo::create($po_collection);
+                        }
+                        if(!$export_child_po)
+                        {
+                            DB::rollBack();
+                            $data['message'] = 'Failed to transfer po data';
+                            return response()->json($data);
+                        }else{
+                            $expPo = ExportChildPOInfo::find($po['id']);
+                            $expPo->transfer_qty += $po['transfer_qty'] ?? 0;
+                            $expPo->transfer_ctn_qty += $po['transfer_ctn_qty'] ?? 0;
+                            $expPo->update();
+                        }
+                    }
+                }
+
+                $exportPoList = ExportChildPOInfo::where("export_master_id",$export->id)->get();
+                $export->invoice_value = $exportPoList->sum('value');
+                $export->total_invoice_value = $export->invoice_value;
+                $export->total_discount_amount = 0;
+                if($export->buyer_id == 51)
+                {
+                    $export->total_discount_amount = number_format($export->invoice_value * ($export->inspection_charge/100),2,'.','');
+                    $export->total_invoice_value = $export->invoice_value - $export->total_discount_amount;
+                }else{
+                    $export->pli_discount_amount = number_format($export->invoice_value * ($export->pli_discount??0)/100,2,'.','');
+                    $export->spl_discount_amount = number_format($export->invoice_value * ($export->spl_discount??0)/100,2,'.','');
+                    $export->total_discount_amount = $export->pli_discount_amount +  $export->spl_discount_amount;
+                    if($export->buyer_id == 171)
+                    {
+                        $export->discount_remarks = "Less 5.0% Bonus";
+                        $export->total_discount_amount = number_format($export->invoice_value * 0.05,2,'.','');
+                        $export->prc_remarks = "1.1% PRC";
+                        $export->total_prc_amount = number_format($export->invoice_value * 0.011,2,'.','');
+                    }
+                }
+                $export->transport_value = number_format($export->transport_charge * $exportPoList->sum('inv_qty'),2,'.','');
+                $export->total_invoice_value = (($export->invoice_value??0) - (($export->total_discount_amount ?? 0) + ($export->total_prc_amount ?? 0)) + ($export->transport_value ?? 0));
+                $export->total_po_qty = $exportPoList->sum('po_qty');
+                $export->total_export_qty = $exportPoList->sum('total_export_qty');
+                $export->total_invoice_qty = $exportPoList->sum('inv_qty');
+                if($export->save())
+                {
+                    $data['status'] = 'success';
+                    $data['message'] = 'Selected po moved successfully';
+                }else{
+                    $data['message'] = 'Failed to move';
+                }
+
+            }else{
+                $data['message'] = 'No invoice found';
+            }
+
+            // dd('ok');
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
+        return $data;
     }
 }

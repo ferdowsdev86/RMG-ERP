@@ -47,6 +47,7 @@ class TrialBalanceController extends Controller
                 'accg.code as group_code',
             )
             ->whereNotNull('coa.code')
+            ->whereNotIn('coa.id', [1080])
             ->orderBy('coa.code', 'asc')
             ->get();
 

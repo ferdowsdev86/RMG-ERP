@@ -108,6 +108,9 @@
                                                 <th scope="col" style="vertical-align: middle;">
                                                     <input v-model="filter_sup_name" type="text" name="filter" id="filter_sup_name" class="form-control" autocomplete="off" placeholder="Supplier" :readonly="Object.keys(inputField.pi).length == 0" />
                                                 </th>
+                                                <th scope="col" style="vertical-align: middle; min-width: 120px; max-width: 120px;">
+                                                    <input v-model="filter_style_no" type="text" name="filter" id="filter_style_no" class="form-control" autocomplete="off" placeholder="Style. No." :readonly="Object.keys(inputField.pi).length == 0" />
+                                                </th>
                                                 <th scope="col" style="vertical-align: middle;">
                                                     <input v-model="filter_booking_no" type="text" name="filter" id="filter_booking_no" class="form-control" autocomplete="off" placeholder="Booking. No." :readonly="Object.keys(inputField.pi).length == 0" />
                                                 </th>
@@ -172,6 +175,9 @@
                                                         {{
                                                             pi_data.sup_name
                                                         }}
+                                                    </td>
+                                                    <td style="min-width: 120px; max-width: 120px; word-break: break-word;">
+                                                        {{ pi_data.styles.join(', ') }}
                                                     </td>
                                                     <td>
                                                         {{ pi_data.booking_no }}
@@ -251,6 +257,9 @@
                                                     <input v-model="filter_sup_name" type="text" name="filter" id="filter_sup_name" class="form-control" autocomplete="off" placeholder="Supplier" :readonly="Object.keys(inputField.pi).length == 0" />
                                                 </th>
                                                 <th scope="col" style="vertical-align: middle;">
+                                                    <input v-model="filter_style_no" type="text" name="filter" id="filter_style_no" class="form-control" autocomplete="off" placeholder="Style. No." :readonly="Object.keys(inputField.pi).length == 0" />
+                                                </th>
+                                                <th scope="col" style="vertical-align: middle;">
                                                     <input v-model="filter_booking_no" type="text" name="filter" id="filter_booking_no" class="form-control" autocomplete="off" placeholder="Booking. No." :readonly="Object.keys(inputField.pi).length == 0" />
                                                 </th>
                                                 <th scope="col" style="vertical-align: middle;">
@@ -293,6 +302,9 @@
                                                     {{
                                                         pi_data.sup_name
                                                     }}
+                                                </td>
+                                                <td>
+                                                    {{ pi_data.styles.join(', ') }}
                                                 </td>
                                                 <td>
                                                     {{ pi_data.booking_no }}
@@ -402,6 +414,7 @@ export default {
             filter_buyer: "",
             filter_sup_name: "",
             filter_booking_no: "",
+            filter_style_no: "",
             filter_category: "",
             filter_pi_type:"",
             filter_total_pi_qty: "",
@@ -478,6 +491,20 @@ export default {
                 });
             }
             if (
+                this.filter_style_no &&
+                this.filter_style_no.trim().lenght != 0
+            ) {
+                filteredPi = filteredPi.filter((value) => {
+                    return this.searchStyle([...value.styles], this.filter_style_no.trim().toLowerCase().trim());
+                    // return value.styles
+                    //     ?.toLowerCase()
+                    //     .includes(
+                    //         this.filter_style_no.trim().toLowerCase().trim()
+                    //     );
+                });
+            }
+
+            if (
                 this.filter_booking_no &&
                 this.filter_booking_no.trim().lenght != 0
             ) {
@@ -543,6 +570,17 @@ export default {
         }
     },
     methods: {
+        searchStyle(array, query) {
+            // console.log(array, query)
+
+            return array.find(arr => 
+                arr.toLowerCase().includes(query.toLowerCase())
+            );
+            // return array.filter(arr => {
+            //     console.log(arr.toLowerCase(), '|', query.toLowerCase(), '|', arr.toLowerCase().includes(query.toLowerCase()))
+            //     return arr.toLowerCase().includes(query.toLowerCase())
+            // });
+        },
         getSupplierWisePi(type) {
             this.pi_loader = true;
             let supplier_name = '';

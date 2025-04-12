@@ -347,7 +347,7 @@
                                         "
                                     />
                                     <img
-                                        src="https://erp.mbm.group/assets/images/filter_here.png"
+                                        src="http://localhost:8000/assets/images/filter_here.png"
                                         alt="filter here"
                                         style="width: 200px; display: block;"
                                     />
@@ -490,8 +490,8 @@ export default {
     computed: {
         filteredPiData: function () {
             let filteredPi = this.inputField.pi;
-
-            if (this.global_search != null || this.global_search.lenght > 0) {
+            
+            if (this.global_search.length > 0) {
                 filteredPi = filteredPi.filter((value) => {
                         return value.search_string
                             ?.toLowerCase()

@@ -5325,6 +5325,7 @@ table.c-table thead th span{
     display: flex;
     justify-content: center;
 }
+
 .hub-btn{
     background: #5E35B1 !important;
     padding: 0.38rem 0.5rem;

@@ -626,10 +626,10 @@ class EntryController extends Controller
                 return redirect('accounting/entries');
             }
 
-            $purchaseOrders = [];
-            if($journal_type == "payment"){
-                $purchaseOrders = PurchaseOrder::where('is_closed', 0)->get();
-            }
+            // $purchaseOrders = [];
+            // if($journal_type == "payment"){
+            //     $purchaseOrders = PurchaseOrder::where('is_closed', 0)->get();
+            // }
 
             $accountDefaultSettings = accountDefaultSettings();
             $vehicles = TrVehicle::select('id','vehicle_no as name', DB::raw("'7' as supplier_type"))->get()->toArray();
@@ -665,10 +665,10 @@ class EntryController extends Controller
                 'subCostCentres' => $cc,
                 //'chartOfAccountsOptions' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers(), $hr_unit_id, 'nospace'),
                 'chartOfAccountsOptions' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers(), '', 'nospace'),
-                'purchaseOrders' => $purchaseOrders,
-                'suppliers' => Suppliers::whereHas('relQuotations.relPurchaseOrder', function($query) use($purchaseOrders){
-                    return $query->whereIn('id', isset($purchaseOrders[0]) ? $purchaseOrders->pluck('id')->toArray() : []);
-                })->get(),
+                // 'purchaseOrders' => $purchaseOrders,
+                // 'suppliers' => Suppliers::whereHas('relQuotations.relPurchaseOrder', function($query) use($purchaseOrders){
+                //     return $query->whereIn('id', isset($purchaseOrders[0]) ? $purchaseOrders->pluck('id')->toArray() : []);
+                // })->get(),
                 'advanceCategories' => AdvanceCategory::all(),
                 'OfficeFactoryRentSuppliers' => $OfficeFactoryRentSupplier,
                 'subContractSuppliers' => $subContractSuppliers,

@@ -193,14 +193,102 @@ class TestController extends Controller
 
     public function makeHoliday()
     {
-        $first_day = date('Y-02-28');
+        // Get the first day of the month
+        $first_day = Carbon::createFromFormat('Y-m-d', date('Y-03-t'));
+        // dd($first_day);
+        $year = $first_day->year;
+        $month = str_pad($first_day->month, 2, '0', STR_PAD_LEFT);
+        $yearMonth = $first_day->format('Y/m');
+        $start_day = 22;
+        $day_count = 31;
+        // $day_count = $first_day->format('t');
+        // Prepare dates by day
+        $date_by_day = [];
+        for ($i = $start_day; $i <= $day_count; $i++) {
+            $date = $first_day->copy()->day($i)->format('Y-m-d');
+            $day = $first_day->copy()->day($i)->format('D');
+            $date_by_day[$day][] = $date;
+        }
+        
+        // Get holidays and associate them with days
+        $holiday = DB::table('hr_roaster_holiday as r')
+            ->select('r.*', 'b.associate_id')
+            ->where('b.shift_roaster_status', 1)
+            ->whereIn('b.as_unit_id', [8])
+            ->leftJoin('hr_as_basic_info as b', 'b.as_id', '=', 'r.as_id')
+            ->get();
+
+        // Group holidays by day
+        $holidays = $holiday->groupBy('day');
+
+        // Prepare a batch insert and deletion
+        $ins = [];
+        $datesToDelete = [];
+
+        // Query for existing holiday records to avoid duplication (use `whereExists`)
+        $exists = DB::table('holiday_roaster')
+            ->select(DB::raw("CONCAT(date, as_id) AS pp"))
+            ->where('month', $month)
+            ->where('year', $year)
+            ->pluck('pp')
+            ->toArray();
+        $exists = array_flip($exists); // Flip the array for fast lookup
+
+        // Iterate over holidays and create data for insert and delete
+        foreach ($holidays as $day => $emp) {
+            if (isset($date_by_day[$day])) {
+                foreach ($emp as $h) {
+                    foreach ($date_by_day[$day] as $date) {
+                        $uniqueKey = $date . $h->associate_id;
+                        if (!isset($exists[$uniqueKey])) {
+                            // Prepare data for insert
+                            $ins[] = [
+                                'year' => $year,
+                                'month' => $month,
+                                'as_id' => $h->associate_id,
+                                'date' => $date,
+                                'remarks' => 'Holiday',
+                                'status' => 1
+                            ];
+
+                            // Collect dates for deletion from `hr_absent`
+                            $datesToDelete[] = ['associate_id' => $h->associate_id, 'date' => $date];
+                        }
+                    }
+                }
+            }
+        }
+        // dd($ins, $datesToDelete);
+        // Perform batch deletion from `hr_absent` table in batches
+        if (!empty($datesToDelete)) {
+            // Delete in batches of 200
+            foreach (array_chunk($datesToDelete, 200) as $chunk) {
+                $associateIds = array_column($chunk, 'associate_id');
+                $dates = array_column($chunk, 'date');
+                DB::table('hr_absent')->whereIn('associate_id', $associateIds)->whereIn('date', $dates)->delete();
+            }
+        }
+
+        // Perform batch insert if there is any data to insert
+        if (!empty($ins)) {
+            // Insert holiday records in batches of 200
+            foreach (array_chunk($ins, 200) as $chunk) {
+                DB::table('holiday_roaster')->insertOrIgnore($chunk);
+            }
+        }
+
+        return 'done';
+    }
+    public function makeHolidayOld()
+    {
+        $first_day = date('Y-03-31');
         $year = date('Y', strtotime($first_day));
         $yearMonth = date('Y/m', strtotime($first_day));
         
         $month = date('m', strtotime($first_day));
-        $day_count = 28;
+        $day_count = 31;
         $date_by_day = [];
-        for ($i = 21; $i <= $day_count; $i++) {
+        for ($i = 1; $i <= $day_count; $i++) {
             $date = $yearMonth.'/'.$i;
             
             $date = date('Y-m-d', strtotime($date));

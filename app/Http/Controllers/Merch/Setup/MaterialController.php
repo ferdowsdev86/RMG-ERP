@@ -22,6 +22,7 @@ use App\Models\Merch\MrMaterialSubCategory;
 use App\Models\PmsModels\Accounts\AccountGroup;
 use App\Http\Controllers\Merch\ShortCodeLib as ShortCodeLib;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use Rap2hpoutre\FastExcel\FastExcel;
 
 class MaterialController extends Controller
 {
@@ -56,6 +57,42 @@ class MaterialController extends Controller
     {
         // $account_groups = DB::table('pms.account_groups')->selectRaw("id,CONCAT(CONCAT(name,' [',code),']') as name,parent_id")->orderBy('code','asc')->get()->keyBy('id');
         // $data['coas'] = '';
+        if(request()->has('xl')){
+            $qry = McatItem::with([
+                'inventoryAccount', 
+                'CWIPAccount', 
+                'expenseAccount', 
+                'assetAccount', 
+                'assetAccDepAccount', 
+                'assetDepExpAccount',
+                'mr_material_category',
+                'mr_material_sub_category'
+            ])->orderBy('item_name', 'asc')->get();
+
+            $d = [];
+            foreach ($qry as $k => $ftc) {
+                $d[] = array(
+                    'Sl' => $k+1,
+                    'Item ID' => $ftc->id,
+                    'Item Name' => $ftc->item_name,                    
+                    'Category' => $ftc->mr_material_category ? $ftc->mr_material_category->mcat_name : '',
+                    'Sub Category' => $ftc->mr_material_sub_category ? $ftc->mr_material_sub_category->msubcat_name : '',
+                    'Inventory ACC Code' => $ftc->inventoryAccount ? $ftc->inventoryAccount->code : '',
+                    'Inventory ACC' => $ftc->inventoryAccount ? $ftc->inventoryAccount->name : '',
+                    'Expense ACC Code' => $ftc->expenseAccount ? $ftc->expenseAccount->code : '',
+                    'Expense ACC' => $ftc->expenseAccount ? $ftc->expenseAccount->name : '',
+                    'CWIP ACC Code' => $ftc->CWIPAccount ? $ftc->CWIPAccount->code : '',
+                    'CWIP ACC' => $ftc->CWIPAccount ? $ftc->CWIPAccount->name : '',
+                    'Asset ACC Code' => $ftc->assetAccount ? $ftc->assetAccount->code : '',
+                    'Asset ACC' => $ftc->assetAccount ? $ftc->assetAccount->name : '',
+                    'Asset Accumulated ACC Code' => $ftc->assetAccDepAccount ? $ftc->assetAccDepAccount->code : '',
+                    'Asset Accumulated ACC' => $ftc->assetAccDepAccount ? $ftc->assetAccDepAccount->name : '',
+                    'Asset Depreciation Expense ACC Code' => $ftc->assetDepExpAccount ? $ftc->assetDepExpAccount->code : '',
+                    'Asset Depreciation Expense ACC' => $ftc->assetDepExpAccount ? $ftc->assetDepExpAccount->name : '',
+                );
+            }
+            return (new FastExcel(collect($d)))->download('material-items.xlsx');
+        }
         return view('merch.setup.items');
     }
 
@@ -66,47 +103,58 @@ class MaterialController extends Controller
         // where('status',1)->
         $data['subCategoryList'] = SubCategory::where('status',1)->orderBy('subcat_index', 'asc')->get()->groupBy('mcat_id')->all();
         $data['itemList'] = DB::table('mr_cat_item AS mi')
-            ->select([
-                'mi.*',
-                'mc.*',
-                'msub.msubcat_id as mr_material_sub_cat_id',
-                'msub.msubcat_name'
-            ])
-            ->leftJoin('mr_material_category AS mc', 'mc.mcat_id', 'mi.mcat_id')
-            ->leftJoin('mr_material_sub_cat AS msub', 'msub.msubcat_id', 'mi.mr_material_sub_cat_id')
-            ->get();
+        ->select([
+            'mi.*',
+            'mc.*',
+            'msub.msubcat_id as mr_material_sub_cat_id',
+            'msub.msubcat_name'
+        ])
+        ->leftJoin('mr_material_category AS mc', 'mc.mcat_id', 'mi.mcat_id')
+        ->leftJoin('mr_material_sub_cat AS msub', 'msub.msubcat_id', 'mi.mr_material_sub_cat_id')
+        ->get();
+        
+        // McatItem::with([
+        //     'inventoryAccount', 
+        //     'CWIPAccount', 
+        //     'expenseAccount', 
+        //     'assetAccount', 
+        //     'assetAccDepAccount', 
+        //     'assetDepExpAccount',
+        //     'mr_material_category',
+        //     'mr_material_sub_category'
+        // ])->get();
 
         $data['uom'] = DB::table('uom')->get();
         $data['dependsOn'] = [
-                                [
-                                    'id' => 1,
-                                    'name' => 'Color',
-                                ],
-                                [
-                                    'id' => 2,
-                                    'name' => 'Size',
-                                ],
-                                [
-                                    'id' => 3,
-                                    'name' => 'Size & Color',
-                                ],
-                                [
-                                    'id' => 4,
-                                    'name' => 'Country',
-                                ],
-                                [
-                                    'id' => 5,
-                                    'name' => 'PO',
-                                ],
-                                [
-                                    'id' => 6,
-                                    'name' => 'Waist Wise',
-                                ],
-                                [
-                                    'id' => 0,
-                                    'name' => 'None',
-                                ],
-                            ];
+            [
+                'id' => 1,
+                'name' => 'Color',
+            ],
+            [
+                'id' => 2,
+                'name' => 'Size',
+            ],
+            [
+                'id' => 3,
+                'name' => 'Size & Color',
+            ],
+            [
+                'id' => 4,
+                'name' => 'Country',
+            ],
+            [
+                'id' => 5,
+                'name' => 'PO',
+            ],
+            [
+                'id' => 6,
+                'name' => 'Waist Wise',
+            ],
+            [
+                'id' => 0,
+                'name' => 'None',
+            ],
+        ];
 
         $data['buyerList'] = Buyer::pluck("b_name", "b_id");
 
@@ -122,6 +170,14 @@ class MaterialController extends Controller
                 'mi.id',
                 'msub.msubcat_id as mr_material_sub_cat_id',
                 'msub.msubcat_name',
+
+                DB::raw("CONCAT('[', inv_acc.code, '] ', inv_acc.name) AS inv_acc"),
+                DB::raw("CONCAT('[', exp_acc.code, '] ', exp_acc.name) AS exp_acc"),
+                DB::raw("CONCAT('[', cwip_acc.code, '] ', cwip_acc.name) AS cwip_acc"),
+                DB::raw("CONCAT('[', asset_acc.code, '] ', asset_acc.name) AS asset_acc"),
+                DB::raw("CONCAT('[', asset_acc_acc.code, '] ', asset_acc_acc.name) AS asset_acc_acc"),
+                DB::raw("CONCAT('[', asset_dep_exp_acc.code, '] ', asset_dep_exp_acc.name) AS asset_dep_exp_acc"),
+
                 // 'uom.measurement_name',
                 DB::raw("
                         CASE
@@ -135,6 +191,14 @@ class MaterialController extends Controller
                         END as dependent
                     ")
             ])
+
+            ->leftJoin('pms.chart_of_accounts AS inv_acc', 'inv_acc.id', 'mi.inventory_account_id')
+            ->leftJoin('pms.chart_of_accounts AS exp_acc', 'exp_acc.id', 'mi.expense_account_id')
+            ->leftJoin('pms.chart_of_accounts AS cwip_acc', 'cwip_acc.id', 'mi.cwip_asset_account_id')
+            ->leftJoin('pms.chart_of_accounts AS asset_acc', 'asset_acc.id', 'mi.asset_account_id')
+            ->leftJoin('pms.chart_of_accounts AS asset_acc_acc', 'asset_acc_acc.id', 'mi.asset_acc_dep_account_id')
+            ->leftJoin('pms.chart_of_accounts AS asset_dep_exp_acc', 'asset_dep_exp_acc.id', 'mi.asset_dep_exp_account_id')
+
             ->leftJoin('mr_material_category AS mc', 'mc.mcat_id', 'mi.mcat_id')
             ->leftJoin('mr_material_sub_cat AS msub', 'msub.msubcat_id', 'mi.mr_material_sub_cat_id')
             // ->leftJoin('mr_cat_item_uom AS iu', 'iu.mr_cat_item_id', 'mi.id')

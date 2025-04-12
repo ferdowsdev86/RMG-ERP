@@ -154,9 +154,11 @@ class SkillMatrixController extends Controller
             ->when($request->filled('filter'), function ($q) use ($request, $section) {
                 $filter = json_decode($request->filter, true);
                 if ($filter) {
+                    // dd($filter);
                     foreach ($filter as $name => $value) {
                         $value = trim($value);
                         // 16081
+
                         if (!empty($value)) {
                             switch ($name) {
                                 case 'employee_id':
@@ -257,7 +259,7 @@ class SkillMatrixController extends Controller
                                     break;
 
                                 case 'pg_id':
-                                    $q->where('pg.grade_name', $value);
+                                    $q->where('sm.pg_id', $value);
                                     break;
 
                                 case 'line_id':

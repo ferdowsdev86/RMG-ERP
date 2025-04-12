@@ -3077,7 +3077,7 @@ class ReportBuilderController extends Controller
             'f.file_no','e.invoice_no','e.exp_no',DB::raw("COALESCE(b.short_code,leanb.short_code) as bank"),
             'unit.hr_unit_short_name as unit',
             'byr.b_shortname as buyer',
-            'e.elc_no as elc_no',
+            'e.elc_no as elc_no','e.gs_invoice_no',
             //  DB::raw("REPLACE(byr.b_shortname,'&','&amp;') as buyer"),
             //  DB::raw("REPLACE(e.elc_no,'&','&amp;') as elc_no"),
             // 'e.item','e.garment_description','e.fabric_description',
@@ -3132,7 +3132,7 @@ class ReportBuilderController extends Controller
         ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
         ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
         ->leftJoin('mr_country as des', 'po.po_delivery_country','des.cnt_id')
-        ->select('po.po_no','po.po_qty','s.stl_no','epo.inv_qty', 'epo.value','epo.export_master_id',
+        ->select('po.po_no','po.po_qty','s.stl_no','epo.inv_qty', 'epo.value','epo.export_master_id','epo.gs_unit_price','epo.gs_value',
         'epo.lsa_status',DB::raw("(epo.actual_unit_price * epo.inv_qty) as actual_value"),
         DB::raw("(CASE WHEN mb.b_shortname = 'LEVIS' AND (
             des.cnt_name = 'Turkey'
@@ -3176,7 +3176,7 @@ class ReportBuilderController extends Controller
 
         $oracleDB = oracle_db();
         $oracle_invoices = $oracleDB->table('EXPORT123_ERP_INT as e')
-            ->select('e.fno as file_no',
+            ->select('e.fno as file_no',DB::raw("null as gs_invoice_no"),
             DB::raw("CASE WHEN e.unit = 'CEG' THEN 'CEIL' ELSE e.unit END as unit"),
             'e.bnk as bank','e.qty_pcs as qty','e.value','e.ram','e.invdt as invoice_date',
             'e.invno as invoice_no','e.expno as exp_no','e.elcno as elc_no','e.dest as destination',
@@ -3236,14 +3236,16 @@ class ReportBuilderController extends Controller
             ->where('pct',4)
             ->select('invno','pct')
             ->get()->keyBy('invno');
-            // dd($oracleDB->table('EXPORT01B')->take(5)->get());
+
             $oracle_po = collect($oracleDB->table('EXPORT123_ERP_INT as inv')
             ->leftJoin('EXPORT01B', function($q) {
                 $q->on('EXPORT01B.fno', 'inv.fno')
                 ->on('EXPORT01B.invno','inv.invno' )
                 ->on('EXPORT01B.invdt', 'inv.invdt');
             })
-            ->select('inv.invno','EXPORT01B.exqty AS inv_qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),
+            ->select('inv.invno','EXPORT01B.exqty AS inv_qty','EXPORT01B.upx','EXPORT01B.unit_price_gs as gr_unit_price',
+            DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),
+            DB::raw("EXPORT01B.exqty * EXPORT01B.unit_price_gs AS gs_value"),
             DB::raw("COALESCE(EXPORT01B.br4,EXPORT01B.febric_code) as po_no"),DB::raw("(CASE WHEN inv.byr = 'LVI' AND (inv.dest = 'TURKEY'
             OR inv.dest = 'INDIA'
             OR inv.dest = 'PAKISTAN'

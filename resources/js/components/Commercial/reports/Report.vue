@@ -2267,6 +2267,7 @@
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>FILE</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>INVOICE NO</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>INVOICE DATE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>GS INVOICE NO</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>EXP NO.</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>EXP DATE</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>ELC NO.</b></td>
@@ -2283,6 +2284,8 @@
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>INCENTIVE (%)</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>PO NO</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>PO SHIPPED QTY</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>GS FOB</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>GS VALUE</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>EX-FTY DATE</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>EXPECTED DATE</b></td>
                                             </tr>
@@ -2299,6 +2302,7 @@
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;">{{ invoice.file_no }}</td>
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;">{{ invoice.invoice_no }}</td>
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;text-transform:uppercase;">{{ invoice.invoice_date }}</td>
+                                                        <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;">{{ invoice.gs_invoice_no }}</td>
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;">{{ invoice.exp_no }}</td>
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;text-transform:uppercase;">{{ invoice.exp_date }}</td>
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;" v-html="invoice.elc_no"></td>
@@ -2315,13 +2319,15 @@
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;">{{ parseInt(invoice.pct) === 4 ? 4 : 1 }}</td>
                                                         <td style="white-space: nowrap;text-align:center;">{{ po.po_no }}</td>
                                                         <td style="white-space: nowrap;text-align:center;">{{ po.inv_qty }}</td>
+                                                        <td style="white-space: nowrap;text-align:right;">{{ po.gs_unit_price }}</td>
+                                                        <td style="white-space: nowrap;text-align:right;">{{ po.gs_value }}</td>
                                                         <td style="white-space: nowrap;text-align:center;">{{ po.po_ex_fty }}</td>
                                                         <td style="white-space: nowrap;text-align:center;">{{ po.expected_dt }}</td>
                                                     </tr>
                                                 </template>
                                             </template>
                                             <template v-else>
-                                                <td colspan="22" style="border:1px solid black;">
+                                                <td colspan="25" style="border:1px solid black;">
                                                     <p class="text-center">
                                                         No Data Found!
                                                     </p>

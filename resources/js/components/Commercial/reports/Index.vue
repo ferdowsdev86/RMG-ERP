@@ -74,7 +74,7 @@
                                             v-else-if="
                                                 fields.report_type === 'btb_certificate' ||
                                                 fields.report_type === 'Shipping_Guarantee_Submission' ||
-                                                fields.report_type === 'main_ud_forwarding' || 
+                                                fields.report_type === 'main_ud_forwarding' ||
                                                 (fields.report_type === 'ud_amendment_certificate' && fields.ud_report_type == 'custom_amend')
                                             "
                                             v-model="fields.file_no"
@@ -481,6 +481,13 @@
                                     placeholder="Choose Unit..."
                                 ></v-select>
                                 <label for="unit"> Unit </label>
+                            </div>
+                            <div class="form-group has-float-label has-required" v-if="['po_wise_ex_fty','po_wise_ex_bd'].includes(fields.report_type) && fields.unit.length">
+                                <label for="unit"> Unit Type</label>
+                                <div class="custom-input-div">
+                                    <input type="radio" id="unit_type_1" class="custom-input" v-model="fields.unit_type" value="1" /> Contract Unit
+                                    <input type="radio" id="unit_type_2" class="custom-input ml-3" v-model="fields.unit_type" value="2" /> Production Unit
+                                </div>
                             </div>
                             <div class="form-group has-float-label select-search-group"
                                 v-if="fields.report_type === 'import_monitoring' || fields.report_type === 'po_wise_ex_fty'
@@ -1073,6 +1080,10 @@
                                     </div>
                                 </template>
                             </div>
+                            <div class="form-group has-float-label has-required" v-if="['po_wise_ex_fty','po_wise_ex_bd'].includes(fields.report_type)">
+                                <input type="radio" id="commercial" v-model="fields.factory_commercial" value="1" class="" /> Commercial
+                                <input type="radio" id="factory" v-model="fields.factory_commercial" value="2" class="ml-3" /> Factory
+                            </div>
                             <div class="column_section" v-if="columnSection">
                                 <hr class="mt-2" />
                                 <v-expansion-panels>
@@ -1391,6 +1402,8 @@ export default {
                 ud_report_type: "",
                 custom_ud_no: "",
                 custom_ud_date: "",
+                factory_commercial: 1,
+                unit_type:1
             },
             export_dates_checked:[],
             export_search_dates:[
@@ -1741,7 +1754,7 @@ export default {
             if (
                 this.fields.report_type === "btb_certificate" ||
                 this.fields.report_type === "Shipping_Guarantee_Submission" ||
-                this.fields.report_type === "main_ud_forwarding" || 
+                this.fields.report_type === "main_ud_forwarding" ||
                 (this.fields.report_type === "ud_amendment_certificate" && this.fields.ud_report_type === 'custom_amend')
             ) {
                 this.fields.btb = this.btb_certificate_btb;
@@ -2419,36 +2432,39 @@ export default {
             {
                 this.columnSection = true;
                 this.availableColumn = [
-                        { sl: 1, name: "unit" },
-                        { sl: 2, name: "file_no" },
-                        { sl: 3, name: "buyer" },
-                        { sl: 4, name: "bank" },
-                        { sl: 5, name: "invoice_no" },
-                        { sl: 6, name: "actual_ex_fty" },
-                        { sl: 7, name: "ex_fty" },
-                        { sl: 8, name: "bl_date" },
-                        { sl: 9, name: "item" },
-                        { sl: 10, name: "style" },
-                        { sl: 10, name: "season" },
-                        { sl: 11, name: "brand" },
-                        { sl: 12, name: "pc9" },
-                        { sl: 13, name: "order_no" },
-                        { sl: 14, name: "po_no" },
-                        { sl: 15, name: "ship_qty" },
-                        { sl: 16, name: "ship_value" },
-                        { sl: 17, name: "po_qty" },
-                        { sl: 18, name: "po_value" },
-                        { sl: 19, name: "excess_short" },
-                        { sl: 20, name: "excess_short_value" },
-                        { sl: 21, name: "destination" },
-                        { sl: 22, name: "actual_fob" },
-                        { sl: 23, name: "discount_fob" },
-                        { sl: 24, name: "elc_no" },
-                        { sl: 25, name: "production_unit" },
-                        { sl: 26, name: "after_discount_ship_value" },
-                        { sl: 27, name: "fabric_description" },
-                        { sl: 28, name: "garment_description" },
-                        { sl: 29, name: "hs_code" },
+                        { sl: 1, name: "contract_unit" },
+                        { sl: 2, name: "production_unit" },
+                        { sl: 3, name: "file_no" },
+                        { sl: 4, name: "buyer" },
+                        { sl: 5, name: "bank" },
+                        { sl: 6, name: "elc_no" },
+                        { sl: 7, name: "invoice_no" },
+                        { sl: 8, name: "gs_invoice_no" },
+                        { sl: 9, name: "actual_ex_fty" },
+                        { sl: 10, name: "ex_fty" },
+                        { sl: 11, name: "bl_date" },
+                        { sl: 12, name: "item" },
+                        { sl: 13, name: "style" },
+                        { sl: 14, name: "season" },
+                        { sl: 15, name: "brand" },
+                        { sl: 16, name: "pc9" },
+                        { sl: 17, name: "order_no" },
+                        { sl: 18, name: "po_no" },
+                        { sl: 19, name: "ship_qty" },
+                        { sl: 20, name: "ship_value" },
+                        { sl: 21, name: "po_qty" },
+                        { sl: 22, name: "po_value" },
+                        { sl: 23, name: "excess_short" },
+                        { sl: 24, name: "excess_short_value" },
+                        { sl: 25, name: "destination" },
+                        { sl: 26, name: "actual_fob" },
+                        { sl: 27, name: "discount_fob" },
+                        { sl: 28, name: "gs_fob" },
+                        { sl: 29, name: "after_discount_ship_value" },
+                        { sl: 30, name: "gs_value" },
+                        { sl: 31, name: "fabric_description" },
+                        { sl: 32, name: "garment_description" },
+                        { sl: 33, name: "hs_code" },
                     ];
                 this.fields.columns = this.availableColumn;
             }
@@ -2793,5 +2809,12 @@ export default {
 .form-group.required label::after {
     content: "*";
     color: red;
+}
+.custom-input-div {
+    border: 1px solid #d7dbda;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    padding: 5px;
 }
 </style>

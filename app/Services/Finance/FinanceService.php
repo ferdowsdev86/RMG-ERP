@@ -30,7 +30,7 @@ class FinanceService
                 $code = entryUniqueCode(strlen($entryType->prefix)+12, $entryType->prefix.'-'.date('ymd', strtotime($datetime)).'-', 'pms.entries', 'code');
                 if(DB::table('pms.entries')->where('code',$code )->exists())
                 {
-                    $code = entryUniqueCode(strlen($entryType->prefix)+12, $entryType->prefix.'-'.date('ymd', strtotime($datetime)).'-', 'pms.entries', 'code');
+                    $code = $code.rand(1,99);
                 }
 
                 $entry_check = false;

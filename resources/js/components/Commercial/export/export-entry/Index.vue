@@ -1445,7 +1445,7 @@
                                             </div>
                                             <div class="col-md-4" v-if="transferPo.length > 0">
                                                 <div class="form-group has-required has-float-label m-0">
-                                                    <v-select v-model="invoice_type" :options="invoice_types" label="key"
+                                                    <v-select v-model="invoice_type" :options="fields.is_hub === true ? invoice_types : invoice_types.filter(inv => [1,3].includes(inv.value))" label="key"
                                                             :reduce="(invoice) =>invoice.value" id="invoice_type"
                                                             placeholder="Search Invoice No. ... ..."
                                                             @open="adjustDropdownPosition"

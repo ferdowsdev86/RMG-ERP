@@ -347,7 +347,7 @@
                                         "
                                     />
                                     <img
-                                        src="http://localhost:8000/assets/images/filter_here.png"
+                                        src="https://erp.mbm.group/assets/images/filter_here.png"
                                         alt="filter here"
                                         style="width: 200px; display: block;"
                                     />

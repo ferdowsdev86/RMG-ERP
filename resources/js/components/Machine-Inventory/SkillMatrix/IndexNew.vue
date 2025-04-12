@@ -1931,9 +1931,10 @@ methods: {
             if(!this.fields.employee_id)
             {
                 $.notify('The employee field is required!','error');
-            }else if(!this.fields.new_emp_designation_id){
-                $.notify('Proposed Designation is required!','error');
             }
+            // else if(!this.fields.new_emp_designation_id){
+            //     $.notify('Proposed Designation is required!','error');
+            // }
             // else if(!this.fields.designation)
             // {
             //     $.notify('The designation is required!','error');

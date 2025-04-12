@@ -439,7 +439,7 @@
                                                                     :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
                                                                     placeholder="Select Account...">
                                                                 </v-select>
-                                                                <label for="discount_acc_id">Discount Interest</label>
+                                                                <label for="discount_int_acc_id">Discount Interest</label>
                                                             </div>
                                                         </div>
                                                         <div class="col">
@@ -1032,7 +1032,7 @@ export default {
         },
         closeAction() {
             let dropdownCollection = document.getElementsByClassName("dropdown-menu-right");
-            for (let i = 0; i < dropdownCollection.length; ++i) {
+            for (let i = 0; i < dropdownCollection.length; ++i) {cf_acc_id
                 let item = dropdownCollection[i];
                 item.classList.remove("show");
             }
@@ -1050,6 +1050,7 @@ export default {
                 upas_int_payable_acc_id: null,
                 upas_expense_acc_id: null,
                 discount_acc_id: null,
+                discount_int_acc_id: null,
                 cf_acc_id: null,
                 stl_acc_id: null,
                 stl_interest_acc_id: null,
@@ -1131,6 +1132,7 @@ export default {
                 fcc_acc_id: data.fcc_acc_id ? parseInt(data.fcc_acc_id) : null,
                 epp_acc_id: data.epp_acc_id ? parseInt(data.epp_acc_id) : null,
                 discount_acc_id: data.discount_acc_id ? parseInt(data.discount_acc_id) : null,
+                discount_int_acc_id: data.discount_int_acc_id ? parseInt(data.discount_int_acc_id) : null,
                 upas_expense_acc_id: data.upas_expense_acc_id ? parseInt(data.upas_expense_acc_id) : null,
                 stl_acc_id: data.stl_acc_id ? parseInt(data.stl_acc_id) : null,
                 stl_interest_acc_id: data.stl_interest_acc_id ? parseInt(data.stl_interest_acc_id) : null,

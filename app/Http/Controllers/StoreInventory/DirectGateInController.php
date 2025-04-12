@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\StoreInventory\GateIn;
-use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use Rap2hpoutre\FastExcel\FastExcel;
-use DB;
 use Image;
 use Validator;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Rap2hpoutre\FastExcel\FastExcel;
+use App\Models\StoreInventory\GateIn;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class DirectGateInController extends Controller
 {
@@ -564,12 +564,30 @@ class DirectGateInController extends Controller
                 ->get()->toArraY();
 
             $pi = collect(array_merge($pi1, $pi2, $pi3))->values();
-            $data['pi'] = collect($pi)->map(function ($q) use ($get_supplier, $unit, $buyer) {
+            $pis = $pi->pluck('id')->unique()->toArray();
+
+            $piStyles = DB::table("cm_pi_details as d")
+                ->select(
+                    'd.pi_id',
+                    DB::raw("GROUP_CONCAT(DISTINCT s.stl_no ORDER BY s.stl_no SEPARATOR ', ') as style_numbers")
+                )
+                ->leftJoin("mr_order_entry as o", "o.order_id", "d.order_id")
+                ->leftJoin("mr_style as s", "s.stl_id", "o.mr_style_stl_id")
+                ->whereIn('d.pi_id', $pis)
+                ->groupBy('d.pi_id')
+                ->get()
+                ->keyBy('pi_id');
+            
+            // dd($piStyles);
+
+
+            $data['pi'] = collect($pi)->map(function ($q) use ($get_supplier, $unit, $buyer, $piStyles) {
                 $q->check = false;
                 $q->unit_name = $unit[$q->unit_id]['hr_unit_short_name'] ?? null;
                 $q->buyer_name = $buyer[$q->mr_buyer_b_id]->b_shortname ?? null;
                 $q->sup_id = $get_supplier[$q->mr_supplier_sup_id]->sup_id ?? null;
                 $q->sup_name = $get_supplier[$q->mr_supplier_sup_id]->sup_name ?? null;
+                $q->styles = isset($piStyles[$q->id]) ? explode(', ', $piStyles[$q->id]->style_numbers) : null;
                 // $q->pi_type = $q->pi_type;
                 // $q->pi_type = $q->pi_type;
                 return $q;

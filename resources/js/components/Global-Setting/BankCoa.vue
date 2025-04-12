@@ -76,15 +76,15 @@
                                                         </template>
                                                         <template v-else-if="column.type === 'text'">
                                                             <template v-if="column.key === 'bank_charge_acc'">
-                                                                {{ row.bank_charge_acc ? '['+attributes.coa[row.bank_charge_acc].code+'] '+attributes.coa[row.bank_charge_acc].name : '' }}
+                                                                {{ row.bank_charge_acc ? '['+attributes.coa[row.bank_charge_acc]?.code+'] '+attributes.coa[row.bank_charge_acc]?.name : '' }}
                                                             </template>
                                                             <template v-else-if="column.key === 'import_ledger_head'">
                                                                 <div class="d-flex">
                                                                     <ul style="margin:0;">
-                                                                        <li><b>LC Charge:</b>{{ row.lc_charge_acc_id ? '['+attributes.coa[row.lc_charge_acc_id].code+'] '+attributes.coa[row.lc_charge_acc_id].name : '' }}</li>
-                                                                        <li><b>UPAS:</b>{{ row.upas_acc_id ? '['+attributes.coa[row.upas_acc_id].code+'] '+attributes.coa[row.upas_acc_id].name : '' }}</li>
-                                                                        <li><b>UPAS Interest:</b>{{ row.upas_int_acc_id ? '['+attributes.coa[row.upas_int_acc_id].code+'] '+attributes.coa[row.upas_int_acc_id].name : '' }}</li>
-                                                                        <li><b>UPAS Interest Payable:</b>{{ row.upas_int_payable_acc_id ? '['+attributes.coa[row.upas_int_payable_acc_id].code+'] '+attributes.coa[row.upas_int_payable_acc_id].name : '' }}</li>
+                                                                        <li><b>LC Charge:</b>{{ row.lc_charge_acc_id ? '['+attributes.coa[row.lc_charge_acc_id]?.code+'] '+attributes.coa[row.lc_charge_acc_id]?.name : '' }}</li>
+                                                                        <li><b>UPAS:</b>{{ row.upas_acc_id ? '['+attributes.coa[row.upas_acc_id]?.code+'] '+attributes.coa[row.upas_acc_id]?.name : '' }}</li>
+                                                                        <li><b>UPAS Interest:</b>{{ row.upas_int_acc_id ? '['+attributes.coa[row.upas_int_acc_id]?.code+'] '+attributes.coa[row.upas_int_acc_id]?.name : '' }}</li>
+                                                                        <li><b>UPAS Interest Payable:</b>{{ row.upas_int_payable_acc_id ? '['+attributes.coa[row.upas_int_payable_acc_id]?.code+'] '+attributes.coa[row.upas_int_payable_acc_id]?.name : '' }}</li>
                                                                     </ul>
                                                                     <ul style="margin:0 20px;">
                                                                         <li><b>LC Commission (%):</b>{{ row.lc_commission }}</li>
@@ -96,69 +96,69 @@
                                                             <template v-else-if="column.key === 'export_ledger_head'">
                                                                 <div class="d-flex">
                                                                     <ul style="margin: 0;">
-                                                                        <li><b>Discount Loan:</b>{{ row.discount_acc_id ? '['+attributes.coa[row.discount_acc_id].code+'] '+attributes.coa[row.discount_acc_id].name : '' }}</li>
-                                                                        <li><b>Discount Interest:</b>{{ row.discount_int_acc_id ? '['+attributes.coa[row.discount_int_acc_id].code+'] '+attributes.coa[row.discount_int_acc_id].name : '' }}</li>
-                                                                        <li><b>Central Fund:</b>{{ row.cf_acc_id ? '['+attributes.coa[row.cf_acc_id].code+'] '+attributes.coa[row.cf_acc_id].name : '' }}</li>
-                                                                        <li><b>FCC:</b>{{ row.fcc_acc_id ? '['+attributes.coa[row.fcc_acc_id].code+'] '+attributes.coa[row.fcc_acc_id].name : '' }}</li>
-                                                                        <li><b>EPP:</b>{{ row.epp_acc_id ? '['+attributes.coa[row.epp_acc_id].code+'] '+attributes.coa[row.epp_acc_id].name : '' }}</li>
+                                                                        <li><b>Discount Loan:</b>{{ row.discount_acc_id ? '['+attributes.coa[row.discount_acc_id]?.code+'] '+attributes.coa[row.discount_acc_id]?.name : '' }}</li>
+                                                                        <li><b>Discount Interest:</b>{{ row.discount_int_acc_id ? '['+attributes.coa[row.discount_int_acc_id]?.code+'] '+attributes.coa[row.discount_int_acc_id]?.name : '' }}</li>
+                                                                        <li><b>Central Fund:</b>{{ row.cf_acc_id ? '['+attributes.coa[row.cf_acc_id]?.code+'] '+attributes.coa[row.cf_acc_id]?.name : '' }}</li>
+                                                                        <li><b>FCC:</b>{{ row.fcc_acc_id ? '['+attributes.coa[row.fcc_acc_id]?.code+'] '+attributes.coa[row.fcc_acc_id]?.name : '' }}</li>
+                                                                        <li><b>EPP:</b>{{ row.epp_acc_id ? '['+attributes.coa[row.epp_acc_id]?.code+'] '+attributes.coa[row.epp_acc_id]?.name : '' }}</li>
                                                                     </ul>
                                                                 </div>
                                                             </template>
                                                             <template v-else-if="column.key === 'stl_ledger_head'">
                                                                 <div class="d-flex">
                                                                     <ul style="margin:0;">
-                                                                        <li><b>STL:</b>{{ row.stl_acc_id ? '['+attributes.coa[row.stl_acc_id].code+'] '+attributes.coa[row.stl_acc_id].name : '' }}</li>
-                                                                        <li><b>STL Interest:</b>{{ row.stl_interest_acc_id ? '['+attributes.coa[row.stl_interest_acc_id].code+'] '+attributes.coa[row.stl_interest_acc_id].name : '' }}</li>
-                                                                        <li><b>STL Interest Payable:</b>{{ row.stl_interest_payable_acc_id ? '['+attributes.coa[row.stl_interest_payable_acc_id].code+'] '+attributes.coa[row.stl_interest_payable_acc_id].name : '' }}</li>
+                                                                        <li><b>STL:</b>{{ row.stl_acc_id ? '['+attributes.coa[row.stl_acc_id]?.code+'] '+attributes.coa[row.stl_acc_id]?.name : '' }}</li>
+                                                                        <li><b>STL Interest:</b>{{ row.stl_interest_acc_id ? '['+attributes.coa[row.stl_interest_acc_id]?.code+'] '+attributes.coa[row.stl_interest_acc_id]?.name : '' }}</li>
+                                                                        <li><b>STL Interest Payable:</b>{{ row.stl_interest_payable_acc_id ? '['+attributes.coa[row.stl_interest_payable_acc_id]?.code+'] '+attributes.coa[row.stl_interest_payable_acc_id]?.name : '' }}</li>
                                                                     </ul>
                                                                 </div>
                                                             </template>
                                                             <template v-else-if="column.key === 'ltl_ledger_head'">
                                                                 <div class="d-flex">
                                                                     <ul style="margin:0;">
-                                                                        <li><b>LTL:</b>{{ row.ltl_acc_id ? '['+attributes.coa[row.ltl_acc_id].code+'] '+attributes.coa[row.ltl_acc_id].name : '' }}</li>
-                                                                        <li><b>LTL Interest:</b>{{ row.ltl_interest_acc_id ? '['+attributes.coa[row.ltl_interest_acc_id].code+'] '+attributes.coa[row.ltl_interest_acc_id].name : '' }}</li>
-                                                                        <li><b>LTL Interest Payable:</b>{{ row.ltl_interest_payable_acc_id ? '['+attributes.coa[row.ltl_interest_payable_acc_id].code+'] '+attributes.coa[row.ltl_interest_payable_acc_id].name : '' }}</li>
+                                                                        <li><b>LTL:</b>{{ row.ltl_acc_id ? '['+attributes.coa[row.ltl_acc_id]?.code+'] '+attributes.coa[row.ltl_acc_id]?.name : '' }}</li>
+                                                                        <li><b>LTL Interest:</b>{{ row.ltl_interest_acc_id ? '['+attributes.coa[row.ltl_interest_acc_id]?.code+'] '+attributes.coa[row.ltl_interest_acc_id]?.name : '' }}</li>
+                                                                        <li><b>LTL Interest Payable:</b>{{ row.ltl_interest_payable_acc_id ? '['+attributes.coa[row.ltl_interest_payable_acc_id]?.code+'] '+attributes.coa[row.ltl_interest_payable_acc_id]?.name : '' }}</li>
                                                                     </ul>
                                                                 </div>
                                                             </template>
                                                             <template v-else-if="column.key === 'fdr_ledger_head'">
                                                                 <div class="d-flex">
                                                                     <ul style="margin:0;">
-                                                                        <li><b>FDR:</b>{{ row.fdr_acc_id ? '['+attributes.coa[row.fdr_acc_id].code+'] '+attributes.coa[row.fdr_acc_id].name : '' }}</li>
-                                                                        <li><b>FDR Interest Receivable:</b>{{ row.fdr_int_rcvbl_acc_id ? '['+attributes.coa[row.fdr_int_rcvbl_acc_id].code+'] '+attributes.coa[row.fdr_int_rcvbl_acc_id].name : '' }}</li>
-                                                                        <li><b>FDR Interest Income:</b>{{ row.fdr_int_income_acc_id ? '['+attributes.coa[row.fdr_int_income_acc_id].code+'] '+attributes.coa[row.fdr_int_income_acc_id].name : '' }}</li>
-                                                                        <li><b>Advance Income Tax:</b>{{ row.fdr_ait_acc_id ? '['+attributes.coa[row.fdr_ait_acc_id].code+'] '+attributes.coa[row.fdr_ait_acc_id].name : '' }}</li>
+                                                                        <li><b>FDR:</b>{{ row.fdr_acc_id ? '['+attributes.coa[row.fdr_acc_id]?.code+'] '+attributes.coa[row.fdr_acc_id]?.name : '' }}</li>
+                                                                        <li><b>FDR Interest Receivable:</b>{{ row.fdr_int_rcvbl_acc_id ? '['+attributes.coa[row.fdr_int_rcvbl_acc_id]?.code+'] '+attributes.coa[row.fdr_int_rcvbl_acc_id]?.name : '' }}</li>
+                                                                        <li><b>FDR Interest Income:</b>{{ row.fdr_int_income_acc_id ? '['+attributes.coa[row.fdr_int_income_acc_id]?.code+'] '+attributes.coa[row.fdr_int_income_acc_id]?.name : '' }}</li>
+                                                                        <li><b>Advance Income Tax:</b>{{ row.fdr_ait_acc_id ? '['+attributes.coa[row.fdr_ait_acc_id]?.code+'] '+attributes.coa[row.fdr_ait_acc_id]?.name : '' }}</li>
                                                                     </ul>
                                                                 </div>
                                                             </template>
                                                             <template v-else-if="column.key === 'lease_ledger_head'">
                                                                 <div class="d-flex">
                                                                     <ul style="margin:0;">
-                                                                        <li><b>Lease:</b>{{ row.lease_acc_id ? '['+attributes.coa[row.lease_acc_id].code+'] '+attributes.coa[row.lease_acc_id].name : '' }}</li>
-                                                                        <li><b>Lease Expense:</b>{{ row.int_exp_acc_id ? '['+attributes.coa[row.int_exp_acc_id].code+'] '+attributes.coa[row.int_exp_acc_id].name : '' }}</li>
-                                                                        <li><b>Interest On Lease Liability:</b>{{ row.int_lease_finance_acc_id ? '['+attributes.coa[row.int_lease_finance_acc_id].code+'] '+attributes.coa[row.int_lease_finance_acc_id].name : '' }}</li>
-                                                                        <li><b>Interest Lease Payable:</b>{{ row.int_lease_pbl_acc_id ? '['+attributes.coa[row.int_lease_pbl_acc_id].code+'] '+attributes.coa[row.int_lease_pbl_acc_id].name : '' }}</li>
+                                                                        <li><b>Lease:</b>{{ row.lease_acc_id ? '['+attributes.coa[row.lease_acc_id]?.code+'] '+attributes.coa[row.lease_acc_id]?.name : '' }}</li>
+                                                                        <li><b>Lease Expense:</b>{{ row.int_exp_acc_id ? '['+attributes.coa[row.int_exp_acc_id]?.code+'] '+attributes.coa[row.int_exp_acc_id]?.name : '' }}</li>
+                                                                        <li><b>Interest On Lease Liability:</b>{{ row.int_lease_finance_acc_id ? '['+attributes.coa[row.int_lease_finance_acc_id]?.code+'] '+attributes.coa[row.int_lease_finance_acc_id]?.name : '' }}</li>
+                                                                        <li><b>Interest Lease Payable:</b>{{ row.int_lease_pbl_acc_id ? '['+attributes.coa[row.int_lease_pbl_acc_id]?.code+'] '+attributes.coa[row.int_lease_pbl_acc_id]?.name : '' }}</li>
                                                                     </ul>
                                                                 </div>
                                                             </template>
                                                             <template v-else-if="column.key === 'salry_ledger_head'">
                                                                 <div class="d-flex">
                                                                     <ul style="margin:0;">
-                                                                        <li><b>Iftar Bill:</b>{{ row.iftar_bill_acc_id ? '['+attributes.coa[row.iftar_bill_acc_id].code+'] '+attributes.coa[row.iftar_bill_acc_id].name : '' }}</li>
-                                                                        <li><b>Dinner Bill:</b>{{ row.dinner_bill_acc_id ? '['+attributes.coa[row.dinner_bill_acc_id].code+'] '+attributes.coa[row.dinner_bill_acc_id].name : '' }}</li>
-                                                                        <li><b>Tiffin Bill:</b>{{ row.tiffin_bill_acc_id ? '['+attributes.coa[row.tiffin_bill_acc_id].code+'] '+attributes.coa[row.tiffin_bill_acc_id].name : '' }}</li>
-                                                                        <li><b>Production Incentive:</b>{{ row.production_incentive_acc_id ? '['+attributes.coa[row.production_incentive_acc_id].code+'] '+attributes.coa[row.production_incentive_acc_id].name : '' }}</li>
+                                                                        <li><b>Iftar Bill:</b>{{ row.iftar_bill_acc_id ? '['+attributes.coa[row.iftar_bill_acc_id]?.code+'] '+attributes.coa[row.iftar_bill_acc_id]?.name : '' }}</li>
+                                                                        <li><b>Dinner Bill:</b>{{ row.dinner_bill_acc_id ? '['+attributes.coa[row.dinner_bill_acc_id]?.code+'] '+attributes.coa[row.dinner_bill_acc_id]?.name : '' }}</li>
+                                                                        <li><b>Tiffin Bill:</b>{{ row.tiffin_bill_acc_id ? '['+attributes.coa[row.tiffin_bill_acc_id]?.code+'] '+attributes.coa[row.tiffin_bill_acc_id]?.name : '' }}</li>
+                                                                        <li><b>Production Incentive:</b>{{ row.production_incentive_acc_id ? '['+attributes.coa[row.production_incentive_acc_id]?.code+'] '+attributes.coa[row.production_incentive_acc_id]?.name : '' }}</li>
                                                                     </ul>
                                                                     <ul style="margin:0 20px;">
-                                                                        <li><b>Attendance Bonus:</b>{{ row.attendance_bonus_acc_id ? '['+attributes.coa[row.attendance_bonus_acc_id].code+'] '+attributes.coa[row.attendance_bonus_acc_id].name : '' }}</li>
-                                                                        <li><b>Salary for MKT:</b>{{ row.salary_mkt_acc_id ? '['+attributes.coa[row.salary_mkt_acc_id].code+'] '+attributes.coa[row.salary_mkt_acc_id].name : '' }}</li>
-                                                                        <li><b>Salary for Admin:</b>{{ row.salary_admin_acc_id ? '['+attributes.coa[row.salary_admin_acc_id].code+'] '+attributes.coa[row.salary_admin_acc_id].name : '' }}</li>
-                                                                        <li><b>Salary for Factory:</b>{{ row.salary_factory_acc_id ? '['+attributes.coa[row.salary_factory_acc_id].code+'] '+attributes.coa[row.salary_factory_acc_id].name : '' }}</li>
+                                                                        <li><b>Attendance Bonus:</b>{{ row.attendance_bonus_acc_id ? '['+attributes.coa[row.attendance_bonus_acc_id]?.code+'] '+attributes.coa[row.attendance_bonus_acc_id]?.name : '' }}</li>
+                                                                        <li><b>Salary for MKT:</b>{{ row.salary_mkt_acc_id ? '['+attributes.coa[row.salary_mkt_acc_id]?.code+'] '+attributes.coa[row.salary_mkt_acc_id]?.name : '' }}</li>
+                                                                        <li><b>Salary for Admin:</b>{{ row.salary_admin_acc_id ? '['+attributes.coa[row.salary_admin_acc_id]?.code+'] '+attributes.coa[row.salary_admin_acc_id]?.name : '' }}</li>
+                                                                        <li><b>Salary for Factory:</b>{{ row.salary_factory_acc_id ? '['+attributes.coa[row.salary_factory_acc_id]?.code+'] '+attributes.coa[row.salary_factory_acc_id]?.name : '' }}</li>
                                                                     </ul>
                                                                     <ul style="margin:0;">
-                                                                        <li><b>OT:</b>{{ row.ot_acc_id ? '['+attributes.coa[row.ot_acc_id].code+'] '+attributes.coa[row.ot_acc_id].name : '' }}</li>
-                                                                        <li><b>Wages:</b>{{ row.wages_acc_id ? '['+attributes.coa[row.wages_acc_id].code+'] '+attributes.coa[row.wages_acc_id].name : '' }}</li>
+                                                                        <li><b>OT:</b>{{ row.ot_acc_id ? '['+attributes.coa[row.ot_acc_id]?.code+'] '+attributes.coa[row.ot_acc_id]?.name : '' }}</li>
+                                                                        <li><b>Wages:</b>{{ row.wages_acc_id ? '['+attributes.coa[row.wages_acc_id]?.code+'] '+attributes.coa[row.wages_acc_id]?.name : '' }}</li>
 
                                                                     </ul>
                                                                 </div>

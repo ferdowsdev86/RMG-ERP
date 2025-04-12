@@ -2374,7 +2374,7 @@ class ReportBuilderController extends Controller
                     'acceptance_value' => $q->first()->accpt_value ?? 0
                 ];
             })->values();
-  
+
             return (object)[
                 'consignment_value'  => number_format(collect($q)->sum('value'),2,'.',''),
                 'fabric_qty'  => round(collect($q)->sum('fabric_qty')),
@@ -2890,7 +2890,7 @@ class ReportBuilderController extends Controller
         ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
         ->leftJoin('mr_material_color as clr', 'd.clr_id', '=', 'clr.clr_id')
         ->select('a.mr_purchase_order_id as po_id',
-            'f.file_no','funit.hr_unit_short_name as unit','e.buyer_id','byr.b_shortname as buyer',DB::raw("COALESCE(b.bank_name,leanb.bank_name) as bank"),'e.invoice_no','e.elc_no',
+            'f.file_no','funit.hr_unit_short_name as contract_unit','e.buyer_id','byr.b_shortname as buyer',DB::raw("COALESCE(b.bank_name,leanb.bank_name) as bank"),'e.invoice_no','e.elc_no',
             DB::raw("DATE_FORMAT(e.ex_factory_date,'%d-%b-%y') as ex_fty"),
             DB::raw("DATE_FORMAT(d.po_ex_fty,'%d-%b-%y') as actual_ex_fty"),
             DB::raw("DATE_FORMAT(e.vessel_sail,'%d-%b-%y') as bl_date"),'e.item','st.stl_no as style','a.garment_description',
@@ -2898,10 +2898,10 @@ class ReportBuilderController extends Controller
             DB::raw("REPLACE(FORMAT((d.po_qty * a.unit_price),2),',','') as po_value"),
             DB::raw("IFNULL((a.inv_qty - d.po_qty),0) as excess_short"),
             DB::raw("REPLACE(FORMAT(d.po_qty * a.unit_price,2),',','') as excess_short_value"),
-            'c.cnt_name as destination','d.country_fob as actual_fob','a.unit_price as discount_fob','unit.hr_unit_short_name as production_unit',
+            'c.cnt_name as destination','d.selling_fob as actual_fob','a.unit_price as discount_fob','unit.hr_unit_short_name as production_unit',
             DB::raw("(CASE WHEN d.po_type= 'regular' THEN clr.clr_name ELSE d.remarks END) as pc9"),
             'br.br_name as brand','a.fabric_description','a.garment_description',
-            'e.inspection_charge','e.pli_discount','e.spl_discount','a.hs_code_id'
+            'e.inspection_charge','e.pli_discount','e.spl_discount','a.hs_code_id','a.gs_value','a.gs_unit_price as gs_fob','e.gs_invoice_no'
         )
         ->when(isset($input['file_no']) && count($input['file_no']) > 0,function($q) use ($input){
             $q->whereIn('e.file_id',$input['file_no']);
@@ -2913,17 +2913,33 @@ class ReportBuilderController extends Controller
             $q->whereRaw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) = ?",$input['bank']);
         })
         ->when(isset($input['unit']) && !empty($input['unit']),function($q) use ($input){
-            $q->where('a.production_unit_id',$input['unit']);
+            if($input['unit_type'] == 1)
+            {
+                $q->where('f.hr_unit',$input['unit']);
+            }else{
+                $q->where('a.production_unit_id',$input['unit']);
+            }
+        })
+        ->when(isset($input['factory_commercial']) && !empty($input['factory_commercial']),function($q) use ($input){
+            if($input['factory_commercial'] == 1)
+            {
+                $q->where('e.is_hub','<>',1);
+            }else{
+                $q->whereNull('a.hub_export_master_id');
+            }
         })
         ->when($input['report_type'] == 'po_wise_ex_fty' && !empty($input['from_date']) && !empty($input['to_date']),function($q) use ($input){
-            $q->whereBetween('e.ex_factory_date',[$input['from_date'],$input['to_date']]);
+            $q->whereRaw("COALESCE(e.ex_factory_date,e.hub_ex_factory_date) BETWEEN ? AND ?",[$input['from_date'],$input['to_date']]);
         })
         ->when($input['report_type'] == 'po_wise_ex_bd' && !empty($input['from_date']) && !empty($input['to_date']),function($q) use ($input){
             $q->whereBetween('e.vessel_sail',[$input['from_date'],$input['to_date']]);
         })
         ->when($input['report_type'] == 'po_wise_ex_fty',function($q){
-            $q->whereNotNull('e.ex_factory_date')
-            ->orderBy('e.ex_factory_date','asc');
+            $q->where(function($e){
+                $e->whereNotNull('e.ex_factory_date')
+                ->orWhereNotNull('e.hub_ex_factory_date');
+            })
+            ->orderByRaw("COALESCE(e.ex_factory_date,e.hub_ex_factory_date) ASC");
         })
         ->when($input['report_type'] == 'po_wise_ex_bd',function($q){
             $q->whereNotNull('e.vessel_sail')
@@ -3300,8 +3316,6 @@ class ReportBuilderController extends Controller
     public function export_history_report($input)
     {
 
-
-
         $hs_codes = DB::table('mbmcomm.garment_hs_code')->select('id','hs_code')->get();
 
         $buyers = DB::table('mr_buyer')->pluck('b_name','b_id')->toArray();
@@ -3406,7 +3420,7 @@ class ReportBuilderController extends Controller
                     });
                 }
             }
-            
+
             $exports = $exports->orderBy('e.id','asc')
             ->get();
             $exp_po = DB::table('mbmcomm.export_child_po_info')
@@ -3451,7 +3465,7 @@ class ReportBuilderController extends Controller
                     $p->actual_value = $actual_value;
                     if($p->is_hub == 1)
                     {
-                    
+
                         $hub_po_list = isset($hub_exp_po[$p->id]) ?  $hub_exp_po[$p->id] : [];
                         $p->pkg = max(0,($p->pkg - collect($hub_po_list)->sum('carton_qty') ?? 0));
                         $p->gross_weight = number_format(max(0,$p->gross_weight - collect($hub_po_list)->sum('gross_weight')),2,'.','');
@@ -3459,7 +3473,7 @@ class ReportBuilderController extends Controller
                         $p->cbm = number_format(max(0,$p->cbm - collect($hub_po_list)->sum('cbm')),2,'.','');
                         $p->qty = max(0,$p->qty - collect($hub_po_list)->sum('inv_qty'));
                         $p->value = number_format(max(0,$p->value - collect($hub_po_list)->sum('value')),2,'.','');
-                        
+
                     }
                     return $p;
                 });
@@ -8656,23 +8670,23 @@ class ReportBuilderController extends Controller
             ->leftJoin('bank_branch as c', 'a.lc_bank_branch_id', '=', 'c.id')
             ->leftJoin('bank as d', 'a.lc_open_bank_id', '=', 'd.id')
             ->leftJoin('mr_buyer as e', 'a.mr_buyer_b_id', '=', 'e.b_id')
-            ->leftJoin(DB::raw('(SELECT file_id, 
-                                SUM(total_invoice_qty) AS total_invoice_sum, 
-                                GROUP_CONCAT(DISTINCT item ORDER BY item ASC SEPARATOR ", ") AS unique_items 
-                                FROM mbmcomm.export_master 
-                                GROUP BY file_id) AS em'), 
+            ->leftJoin(DB::raw('(SELECT file_id,
+                                SUM(total_invoice_qty) AS total_invoice_sum,
+                                GROUP_CONCAT(DISTINCT item ORDER BY item ASC SEPARATOR ", ") AS unique_items
+                                FROM mbmcomm.export_master
+                                GROUP BY file_id) AS em'),
                         'a.file_no_id', '=', 'em.file_id')
             ->where('a.file_no_id', $input['file_no'])
             ->select(
-                'a.*', 
-                'b.currency_name', 
-                'b.currency_symbol', 
-                'c.address as bank_address', 
-                'd.bank_name', 
-                'd.short_code', 
-                'e.b_shortname', 
+                'a.*',
+                'b.currency_name',
+                'b.currency_symbol',
+                'c.address as bank_address',
+                'd.bank_name',
+                'd.short_code',
+                'e.b_shortname',
                 'e.b_country',
-                'em.total_invoice_sum', 
+                'em.total_invoice_sum',
                 'em.unique_items'
             )
             ->get();
@@ -8768,7 +8782,7 @@ class ReportBuilderController extends Controller
 
             //     return $btb;
             // });
-            
+
             // $btbIds = null_clean_array($btbs->pluck('id')->unique()->toArray());
 
             $btbIds = $input['btb_id'];
@@ -8777,18 +8791,18 @@ class ReportBuilderController extends Controller
                 ->leftJoin('mr_supplier as b', 'a.mr_supplier_id', '=', 'b.sup_id')
                 ->leftJoin('currencies as c', 'a.lc_currency', '=', 'c.id')
                 ->select(
-                    'a.*', 
-                    'b.sup_name', 
+                    'a.*',
+                    'b.sup_name',
                     DB::raw("
-                        CASE 
+                        CASE
                             WHEN FIND_IN_SET('2', a.mr_cat_id) OR FIND_IN_SET('3', a.mr_cat_id) THEN 'ACCESSORIES'
                             WHEN a.mr_cat_id = '1' THEN 'FABRIC'
                             WHEN a.mr_cat_id = '4' THEN 'MACHINE'
                             WHEN a.mr_cat_id = '5' THEN 'CHEMICAL'
-                            ELSE 'FABRIC & ACCESSORIES' 
+                            ELSE 'FABRIC & ACCESSORIES'
                         END AS btb_item_name
-                    "), 
-                    'c.currency_name as lc_currency', 
+                    "),
+                    'c.currency_name as lc_currency',
                     'c.currency_symbol'
                 )
                 ->whereIn('a.id', $btbIds)
@@ -8802,13 +8816,13 @@ class ReportBuilderController extends Controller
             $btbs->each(function ($btb) use ($btb_child) {
                 $ammend = $btb_child->get($btb->id, collect());
                 $ammend_last = $ammend->last();
-                
+
                 $btb->previous_value = 'NA';
-                
+
                 if ($ammend_last && $ammend->count() > 1) {
                     $adjustment = (float) optional($ammend_last)->amount ?? 0;
                     $total = (float) optional($btb)->total_amend_amount ?? 0;
-                    
+
                     $btb->previous_value = number_format(
                         $ammend_last->amend_reason === 'Decrease' ? ($total + $adjustment) : ($total - $adjustment),
                         2, '.', ''
@@ -8819,10 +8833,10 @@ class ReportBuilderController extends Controller
             $currencySymbol = $btbs->isNotEmpty() ? ($btbs[0]->lc_currency == 'USD' ? 'US$' : $btbs[0]->lc_currency) : '';
 
             $btbInfoInString = $btbs->map(function ($btb) {
-                return "L/C#{$btb->lc_number} Dt.{$btb->lc_date} value " . 
-                    ($btb->lc_currency == 'USD' ? 'US$' : $btb->lc_currency) . 
-                    number_format($btb->total_amend_amount, 2, '.', ',') . 
-                    " covering " . ((int) $btb->mr_cat_id === 1 ? 'Fabric' : 'Accessories') . 
+                return "L/C#{$btb->lc_number} Dt.{$btb->lc_date} value " .
+                    ($btb->lc_currency == 'USD' ? 'US$' : $btb->lc_currency) .
+                    number_format($btb->total_amend_amount, 2, '.', ',') .
+                    " covering " . ((int) $btb->mr_cat_id === 1 ? 'Fabric' : 'Accessories') .
                     " favouring {$btb->sup_name}";
             })->implode(', ');
 
@@ -8830,10 +8844,10 @@ class ReportBuilderController extends Controller
 
             $salesContract = DB::table("mbmcomm.btb_child_pi as bcp")
                 ->select(
-                    'csc.lc_contract_no', 
-                    DB::raw('DATE_FORMAT(csc.contract_issue_date,"%d-%m-%Y") as contract_date'), 
-                    DB::raw('DATE_FORMAT(csc.contract_issue_date,"%y") as contract_yr'), 
-                    'sca.contract_value', 
+                    'csc.lc_contract_no',
+                    DB::raw('DATE_FORMAT(csc.contract_issue_date,"%d-%m-%Y") as contract_date'),
+                    DB::raw('DATE_FORMAT(csc.contract_issue_date,"%y") as contract_yr'),
+                    'sca.contract_value',
                     'b.b_name',
                     'b.b_shortname',
                     DB::raw("CASE WHEN b.b_country IS NULL THEN c.cnt_name ELSE b.b_country END as b_country"),
@@ -8932,8 +8946,8 @@ class ReportBuilderController extends Controller
 
             // $udMaster->load('file.unit', 'file.bank', 'btbMasters', 'salesContracts.latest_amend', 'buyer.country', 'amends.amendPi', 'amend_pi');
             $udMaster->load([
-                'file.unit', 
-                'file.bank', 
+                'file.unit',
+                'file.bank',
                 'btbMasters' => function ($query) use ($input) {
                     $query->whereIn('mbmcomm.btb_master.id', function ($subQuery) use ($input) {
                         $subQuery->select('mbmcomm.ud_amend_pi.btb_master_id')
@@ -8941,23 +8955,23 @@ class ReportBuilderController extends Controller
                             ->where('mbmcomm.ud_amend_pi.ud_master_id', $input['ud_id'])
                             ->where('mbmcomm.ud_amend_pi.ud_amend_id', $input['ud_amendment_id']);
                     });
-                }, 
+                },
                 'salesContracts.latest_lock_amend' => function ($query) use ($input) {
-                    $query->whereIn('cm_sales_contract_amend.cm_sales_contract_id', function ($subQuery) use ($input) { 
+                    $query->whereIn('cm_sales_contract_amend.cm_sales_contract_id', function ($subQuery) use ($input) {
                         $subQuery->select('mbmcomm.ud_amend_pi.sales_contract_id')
                             ->from('mbmcomm.ud_amend_pi')
                             ->where('mbmcomm.ud_amend_pi.ud_master_id', $input['ud_id'])
                             ->where('mbmcomm.ud_amend_pi.ud_amend_id', $input['ud_amendment_id']);
                     });
-                }, 
-                'buyer.country', 
+                },
+                'buyer.country',
                 'amends' => function ($query) use ($input) {
                     $query->where('mbmcomm.ud_amend.id', $input['ud_amendment_id']);
-                }, 
+                },
                 'amends.amendPi' => function ($query) use ($input) {
                     $query->where('mbmcomm.ud_amend_pi.ud_master_id', $input['ud_id'])
                         ->where('mbmcomm.ud_amend_pi.ud_amend_id', $input['ud_amendment_id']);
-                }, 
+                },
                 'amend_pi' => function ($query) use ($input) {
                     $query->where('mbmcomm.ud_amend_pi.ud_master_id', $input['ud_id'])
                         ->where('mbmcomm.ud_amend_pi.ud_amend_id', $input['ud_amendment_id']);
@@ -8979,8 +8993,8 @@ class ReportBuilderController extends Controller
 
                 return $salesContract;
             });
-            
-            
+
+
             $udMaster->buyer_shortname = $udMaster->buyer ? $udMaster->buyer->b_shortname : null;
 
             $udMaster->currency = '';
@@ -9013,7 +9027,7 @@ class ReportBuilderController extends Controller
 
             return $udMaster;
         }
-        
+
     }
 
     public function getShippingGuaranteeSubmissionReport($input)

@@ -588,6 +588,7 @@ class DirectGateInController extends Controller
                 $q->sup_id = $get_supplier[$q->mr_supplier_sup_id]->sup_id ?? null;
                 $q->sup_name = $get_supplier[$q->mr_supplier_sup_id]->sup_name ?? null;
                 $q->styles = isset($piStyles[$q->id]) ? explode(', ', $piStyles[$q->id]->style_numbers) : null;
+                $q->search_string = $q->unit_name. '-' . $q->buyer_name . '-' . $q->sup_name . '-' . $q->booking_no . '-'. $q->pi_no . '-' . implode('-', explode(', ', $piStyles[$q->id]->style_numbers)) . '-' . $q->shipping_mode_name . '-' . $q->pi_category;
                 // $q->pi_type = $q->pi_type;
                 // $q->pi_type = $q->pi_type;
                 return $q;

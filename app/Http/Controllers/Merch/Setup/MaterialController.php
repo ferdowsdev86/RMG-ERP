@@ -419,7 +419,8 @@ class MaterialController extends Controller
                 McatItem::where('id', $request->id)->update([
                     'mcat_id' => $request->mcat_id,
                     'mr_material_sub_cat_id' => $request->msubcat_id,
-                    'item_name' => $this->quoteReplaceHtmlEntry($request->item_name),
+                    //'item_name' => $this->quoteReplaceHtmlEntry($request->item_name),
+                    'item_name' => $request->item_name,
                     //'item_code'    => $item_code,
                     'description' => $request->description,
                     'dependent_on' => $request->depends,
@@ -449,7 +450,8 @@ class MaterialController extends Controller
                 McatItem::insert([
                     'mcat_id' => $request->mcat_id,
                     'mr_material_sub_cat_id' => $request->msubcat_id,
-                    'item_name' => $this->quoteReplaceHtmlEntry($request->item_name),
+                    //'item_name' => $this->quoteReplaceHtmlEntry($request->item_name),
+                    'item_name' => $request->item_name,
                     //'item_code'    => $item_code,
                     'description' => $request->description,
                     'dependent_on' => $request->depends,
@@ -520,7 +522,8 @@ class MaterialController extends Controller
                     // dd("if", $sub_cat_exists);
                     $new = new MrMaterialSubCategory();
                     $new->mcat_id = $request->mcat_name;
-                    $new->msubcat_name = $this->quoteReplaceHtmlEntry($request->subcategory_name);
+                    //$new->msubcat_name = $this->quoteReplaceHtmlEntry($request->subcategory_name);
+                    $new->msubcat_name = $request->subcategory_name;
                     $new->save();
                     $msub_cat_id = $new->id;
 
@@ -535,7 +538,8 @@ class MaterialController extends Controller
                 McatItem::insert([
                     'mcat_id' => $request->mcat_name,
                     'mr_material_sub_cat_id' => $msub_cat_id,
-                    'item_name' => $this->quoteReplaceHtmlEntry($value),
+                    //'item_name' => $this->quoteReplaceHtmlEntry($value),
+                    'item_name' => $value,
                     //'item_code'    => $item_code,
                     'description' => $request->description[$i++],
                     'dependent_on' => $request->depends[$key]
@@ -607,7 +611,8 @@ class MaterialController extends Controller
 
                     $new = new MrMaterialSubCategory();
                     $new->mcat_id = $request->mcat_id;
-                    $new->msubcat_name = $this->quoteReplaceHtmlEntry($request->subcategory_name);
+                    //$new->msubcat_name = $this->quoteReplaceHtmlEntry($request->subcategory_name);
+                    $new->msubcat_name = $request->subcategory_name;
                     $new->save();
                     $msub_cat_id = $new->id;
 
@@ -626,7 +631,8 @@ class MaterialController extends Controller
             $id = McatItem::insertGetId([
                 'mcat_id' => $request->mcat_id,
                 'mr_material_sub_cat_id' => $msub_cat_id,
-                'item_name' => $this->quoteReplaceHtmlEntry($input['item_name']),
+                //'item_name' => $this->quoteReplaceHtmlEntry($input['item_name']),
+                'item_name' => $input['item_name'],
                 'description' => $request->description,
                 'dependent_on' => $request->depends,
                 'inventory_account_id' => $request->inventory_account_id,
@@ -775,7 +781,8 @@ class MaterialController extends Controller
 
                     $new = new MrMaterialSubCategory();
                     $new->mcat_id = $request->mcat_id;
-                    $new->msubcat_name = $this->quoteReplaceHtmlEntry($request->subcategory_name);
+                    //$new->msubcat_name = $this->quoteReplaceHtmlEntry($request->subcategory_name);
+                    $new->msubcat_name = $request->subcategory_name;
                     $new->save();
                     $msub_cat_id = $new->id;
 
@@ -825,7 +832,8 @@ class MaterialController extends Controller
 
             McatItem::where('id', $request->id)->update([
                 'mcat_id' => $request->mcat_id,
-                'item_name' => $this->quoteReplaceHtmlEntry($request->item_name),
+                //'item_name' => $this->quoteReplaceHtmlEntry($request->item_name),
+                'item_name' => $request->item_name,
                 'mr_material_sub_cat_id' => $msub_cat_id,
                 // 'item_code'    => $request->item_code,
                 'description' => $request->description,
@@ -1071,11 +1079,16 @@ class MaterialController extends Controller
             try {
 
                 $data = new MaterialColor();
-                $data->clr_name = $this->quoteReplaceHtmlEntry($request->march_color);
-                $data->clr_code = $this->quoteReplaceHtmlEntry($request->march_color_code);
-                $data->clr_addt_name = $this->quoteReplaceHtmlEntry($request->march_additional_name);
-                $data->article = $this->quoteReplaceHtmlEntry($request->art_name);
-                $data->tape_clr_id = $this->quoteReplaceHtmlEntry($request->tape_color);
+                // $data->clr_name = $this->quoteReplaceHtmlEntry($request->march_color);
+                // $data->clr_code = $this->quoteReplaceHtmlEntry($request->march_color_code);
+                // $data->clr_addt_name = $this->quoteReplaceHtmlEntry($request->march_additional_name);
+                // $data->article = $this->quoteReplaceHtmlEntry($request->art_name);
+                // $data->tape_clr_id = $this->quoteReplaceHtmlEntry($request->tape_color);
+                $data->clr_name = $request->march_color;
+                $data->clr_code = $request->march_color_code;
+                $data->clr_addt_name = $request->march_additional_name;
+                $data->article = $request->art_name;
+                $data->tape_clr_id = $request->tape_color;
                 $data->created_by = auth()->user()->id;
 
                 $data->save();
@@ -1187,11 +1200,18 @@ class MaterialController extends Controller
             } else {
 
                 $datas = [
-                    'clr_name' => $this->quoteReplaceHtmlEntry($request->march_color),
-                    'clr_code' => $this->quoteReplaceHtmlEntry($request->march_color_code),
-                    'clr_addt_name' => $this->quoteReplaceHtmlEntry($request->march_additional_name),
-                    'article' => $this->quoteReplaceHtmlEntry($request->art_name),
-                    'tape_clr_id' => $this->quoteReplaceHtmlEntry($request->tape_color),
+                    // 'clr_name' => $this->quoteReplaceHtmlEntry($request->march_color),
+                    // 'clr_code' => $this->quoteReplaceHtmlEntry($request->march_color_code),
+                    // 'clr_addt_name' => $this->quoteReplaceHtmlEntry($request->march_additional_name),
+                    // 'article' => $this->quoteReplaceHtmlEntry($request->art_name),
+                    // 'tape_clr_id' => $this->quoteReplaceHtmlEntry($request->tape_color),
+
+                    'clr_name' => $request->march_color,
+                    'clr_code' => $request->march_color_code,
+                    'clr_addt_name' => $request->march_additional_name,
+                    'article' => $request->art_name,
+                    'tape_clr_id' => $request->tape_color,
+
                     'updated_by' => auth()->user()->id,
                 ];
                 $color = MaterialColor::where('clr_id', $request->id)->update($datas);
@@ -1317,12 +1337,19 @@ class MaterialController extends Controller
             return response()->json(['errors' => $validator->errors()->all()], 400);
         }
         $data['type'] = 'error';
-        $id = $this->quoteReplaceHtmlEntry($input['clr_id']);
-        $input2['clr_name'] = $this->quoteReplaceHtmlEntry($input['main_reference']);
-        $input2['clr_code'] = $this->quoteReplaceHtmlEntry($input['second_reference']);
-        $input2['tape_clr_id'] = $this->quoteReplaceHtmlEntry($input['tape_color']);
-        $input2['clr_addt_name'] = $this->quoteReplaceHtmlEntry($input['additional_reference']);
-        $input2['article'] = $this->quoteReplaceHtmlEntry($input['march_article']);
+        // $id = $this->quoteReplaceHtmlEntry($input['clr_id']);
+        // $input2['clr_name'] = $this->quoteReplaceHtmlEntry($input['main_reference']);
+        // $input2['clr_code'] = $this->quoteReplaceHtmlEntry($input['second_reference']);
+        // $input2['tape_clr_id'] = $this->quoteReplaceHtmlEntry($input['tape_color']);
+        // $input2['clr_addt_name'] = $this->quoteReplaceHtmlEntry($input['additional_reference']);
+        // $input2['article'] = $this->quoteReplaceHtmlEntry($input['march_article']);
+
+        $id = $input['clr_id'];
+        $input2['clr_name'] = $input['main_reference'];
+        $input2['clr_code'] = $input['second_reference'];
+        $input2['tape_clr_id'] = $input['tape_color'];
+        $input2['clr_addt_name'] = $input['additional_reference'];
+        $input2['article'] = $input['march_article'];
         $input2['updated_by'] = auth()->user()->id;
         try {
             $hasColor = DB::table('mr_material_color')->where('clr_name', $input2['clr_name'])->where('clr_id', '!=', $id)->count();

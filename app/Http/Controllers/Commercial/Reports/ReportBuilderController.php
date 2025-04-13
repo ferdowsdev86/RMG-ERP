@@ -408,6 +408,18 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
+            }elseif ($input['report_type'] == 'export_hub_monitoring') {
+                $data = $this->export_hub_monitoring_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
             } elseif ($input['report_type'] == 'po_wise_ex_fty' || $input['report_type'] == 'po_wise_ex_bd') {
                 $data = $this->po_wise_export_report($input);
                 $urldata = http_build_query($input) . "\n";
@@ -421,7 +433,21 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
-            } elseif ($input['report_type'] == 'export_history' || $input['report_type'] == 'export_sms_and_photo_sample_history' || $input['report_type'] == 'export_outstanding') {
+            } elseif ($input['report_type'] == 'export_commercial_history' || $input['report_type'] == 'export_sms_and_photo_sample_history' || $input['report_type'] == 'export_outstanding') {
+                $data =  $this->export_commercial_history_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['total_invoice_value']     = number_format(collect($data)->sum('value'),2,'.',',');
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
+            } elseif ($input['report_type'] == 'export_history') {
                 $data =  $this->export_history_report($input);
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
@@ -2699,11 +2725,11 @@ class ReportBuilderController extends Controller
         }
 
         $buyers = DB::select("SELECT b.b_id,b.b_shortname as buyer,
-        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e WHERE e.buyer_id = b.b_id AND (e.invoice_date IS NOT NULL AND e.ex_factory_date IS NULL) AND e.lc_type IN ($invoice_type)) as dm,
-        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e WHERE e.buyer_id = b.b_id AND (e.ex_factory_date IS NOT NULL AND e.vessel_sail IS NULL) AND e.lc_type IN ($invoice_type)) as xf,
-        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e WHERE e.buyer_id = b.b_id AND (e.vessel_sail IS NOT NULL AND e.payment_inv_sd_date IS NULL) AND e.lc_type IN ($invoice_type)) as xbd,
-        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e WHERE e.buyer_id = b.b_id AND (e.payment_inv_sd_date IS NOT NULL AND e.dad_status = 2) AND e.lc_type IN ($invoice_type)) as sfp,
-        (SELECT REPLACE(FORMAT((IFNULL(SUM(e.total_invoice_value),0)/1000),2),',','') FROM mbmcomm.export_master as e WHERE e.buyer_id = b.b_id AND (e.payment_inv_sd_date IS NOT NULL AND e.dad_status = 2) AND e.lc_type IN ($invoice_type)) as total_amount
+        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e WHERE e.buyer_id = b.b_id AND (e.invoice_date IS NOT NULL AND e.ex_factory_date IS NULL AND e.is_hub <> 1) AND e.lc_type IN ($invoice_type)) as dm,
+        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e WHERE e.buyer_id = b.b_id AND (e.ex_factory_date IS NOT NULL AND e.vessel_sail IS NULL AND e.is_hub <> 1) AND e.lc_type IN ($invoice_type)) as xf,
+        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e WHERE e.buyer_id = b.b_id AND (e.vessel_sail IS NOT NULL AND e.payment_inv_sd_date IS NULL AND e.is_hub <> 1) AND e.lc_type IN ($invoice_type)) as xbd,
+        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e WHERE e.buyer_id = b.b_id AND (e.payment_inv_sd_date IS NOT NULL AND e.dad_status = 2  AND e.is_hub <> 1) AND e.lc_type IN ($invoice_type)) as sfp,
+        (SELECT REPLACE(FORMAT((IFNULL(SUM(e.total_invoice_value),0)/1000),2),',','') FROM mbmcomm.export_master as e WHERE e.buyer_id = b.b_id AND (e.payment_inv_sd_date IS NOT NULL AND e.dad_status = 2) AND e.lc_type IN ($invoice_type) AND e.is_hub <> 1) as total_amount
         FROM mr_buyer as b WHERE EXISTS (SELECT e.id FROM mbmcomm.export_master as e WHERE e.buyer_id = b.b_id) ORDER BY b.b_id ASC");
         $buyers = collect($buyers);
         $data = (object)[];
@@ -2763,6 +2789,7 @@ class ReportBuilderController extends Controller
             DB::raw("DATE_FORMAT(e.statement_date,'%d-%b-%y') as st_date"),
             DB::raw("DATE_FORMAT(e.eta_destination_date,'%d-%b-%y') as eta_date")
             )
+            ->where('e.is_hub','<>',1)
             ->when($stage == 'dm',function($q){
                 $q->whereNotNull('e.invoice_date')->whereNull('e.ex_factory_date');
             })
@@ -2862,6 +2889,128 @@ class ReportBuilderController extends Controller
         }
 
         return response()->json($result);
+    }
+
+    public function export_hub_monitoring_report($input)
+    {
+        $buyers = DB::table('mr_buyer')->pluck('b_name','b_id')->toArray();
+        $banks = DB::table('bank')->where('type',1)->pluck('short_code','id')->toArray();
+        $exports = DB::table('mbmcomm.export_master as e')
+        ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
+        ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+        ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
+        ->select('e.id','f.file_no','f.hr_unit as unit_id','e.buyer_id','e.invoice_no','e.hub_ex_factory_date as ex_factory_date',
+        DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as hub_value"),'e.total_invoice_qty as hub_qty',
+        DB::raw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) as bank_id"))
+        ->whereIn('e.lc_type',[1,2])//1=Sales Contract,2=ELC
+        ->where('e.is_hub',1)
+        ->when(isset($input['export_invoices']) && !empty($input['export_invoices']),function($q) use ($input){
+            $q->whereIn('e.invoice_no',preg_split("/,|:| |;/", $input['export_invoices']));
+        })
+        ->when(isset($input['file_no']) && count($input['file_no']) > 0,function($q) use ($input){
+            $q->whereIn('f.file_no',$input['file_no']);
+        })
+        ->when(isset($input['erp_buyers']) && count($input['erp_buyers']) > 0,function($q) use ($input){
+            $q->whereIn('e.buyer_id',$input['erp_buyers']);
+        })
+        ->when(isset($input['unit']) && !empty($input['unit']),function($q) use ($input){
+            $q->where('f.hr_unit', $input['unit']);
+        })
+        ->when(isset($input['bank']) && !empty($input['bank']),function($q) use ($input){
+            $q->whereRaw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) IN (?)",$input['bank']);
+        });
+        if(isset($input['export_search_dates']) && count($input['export_search_dates']) > 0)
+        {
+            foreach ($input['export_search_dates'] as $value) {
+                if(isset($input['export']) && $input['export'] == 'excel')
+                {
+                    $value = json_decode(collect($value));
+                }else{
+                    $value = json_decode($value);
+                }
+
+                $exports = $exports->when(!empty($value->from_value) && !empty($value->to_value),function($q) use ($value,$input){
+
+                    $column = ($value->search_key != 'rdt' ? "e." : "ba.").$value->search_key;
+                    if($input['report_type'] == 'export_outstanding')
+                    {
+                        $q->where($column,'<=',$value->from_value)->where(function($r) use ($value){
+                            $r->whereNull('ba.rdt')->orWhere('ba.rdt','>',$value->from_value);
+                        })->orderBy($column,'asc');
+                    }else{
+                        if($value->search_key == 'ex_factory_date')
+                        {
+                            $q->whereRaw("COALESCE(e.ex_factory_date,e.hub_ex_factory_date) BETWEEN ? AND ?",[$value->from_value,$value->to_value])->orderByRaw("COALESCE(e.ex_factory_date,e.hub_ex_factory_date) asc");
+                        }else{
+                            $q->whereBetween($column,[$value->from_value,$value->to_value])->orderBy($column,'asc');
+                        }
+
+                    }
+
+                });
+            }
+        }
+
+        $exports = $exports->orderBy('e.id','asc')
+        ->get();
+        $exportIds = $exports->pluck('id')->toArray();
+
+        $subQuery = "SELECT
+            epo.mr_purchase_order_id,
+            SUM(epo.inv_qty) AS inv_transfer_qty,SUM(epo.value) as inv_transfer_value,GROUP_CONCAT(DISTINCT em.invoice_no SEPARATOR ', ') as invoice_no
+            FROM mbmcomm.export_child_po_info as epo
+            INNER JOIN mbmcomm.export_master as em ON epo.export_master_id = em.id
+            WHERE epo.hub_export_master_id IN (" . implode(',', $exportIds) . ")
+            GROUP BY epo.mr_purchase_order_id";
+
+        $po_list = DB::table('mbmcomm.export_child_po_info as x')
+            ->leftJoin(DB::raw("($subQuery) as t"), 'x.mr_purchase_order_id', '=', 't.mr_purchase_order_id')
+            ->leftJoin('mr_order_entry as o', 'x.mr_order_entry_order_id', '=', 'o.order_id')
+            ->leftJoin('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
+            ->leftJoin('mr_brand as br', 'st.mr_brand_br_id', '=', 'br.br_id')
+            ->join('mr_purchase_order as d', 'x.mr_purchase_order_id', '=', 'd.po_id')
+            ->leftJoin('mr_material_color as clr', 'd.clr_id', '=', 'clr.clr_id')
+            ->select(
+                'x.id',
+                'x.export_master_id',
+                'x.mr_purchase_order_id',
+                'x.inv_qty','x.value',
+                'x.transfer_qty',
+                'x.transfer_ctn_qty',
+                DB::raw('IFNULL(t.inv_transfer_qty, 0) as inv_transfer_qty'),
+                DB::raw('IFNULL(t.inv_transfer_value, 0) as inv_transfer_value'),
+                't.invoice_no',
+                'st.stl_no as style',
+                'o.order_code as order_no','clr.clr_name as color','d.po_no','d.po_qty',
+            )
+            ->whereIn('x.export_master_id', $exportIds)
+            ->get()->groupBy('export_master_id');
+
+        return collect($exports)->map(function($q) use ($buyers,$banks,$po_list){
+            $q->buyer = isset($buyers[$q->buyer_id]) ? $buyers[$q->buyer_id] : '';
+            $q->bank = isset($banks[$q->bank_id]) ? $banks[$q->bank_id] : '';
+            $q->po_list = isset($po_list[$q->id]) ? collect($po_list[$q->id])->all() : [];
+            $q->remaining_qty = $q->hub_qty;
+            $q->remaining_value = $q->hub_value;
+            $q->export_qty = 0;
+            $q->export_value = 0;
+            if(count($q->po_list) > 0)
+            {
+                $q->po_list = collect($q->po_list)->map(function($p) use ($q){
+                    $p->remaining_qty = $p->inv_qty - $p->inv_transfer_qty;
+                    $p->remaining_value = number_format($p->value - $p->inv_transfer_value,2,'.','');
+                    $p->inv_transfer_value = number_format($p->inv_transfer_value,2,'.','');
+                    return $p;
+                })->values();
+                $q->export_qty = collect($q->po_list)->sum('inv_transfer_qty');
+                $q->export_value = number_format(collect($q->po_list)->sum('inv_transfer_value'),2,'.','');
+                $q->remaining_qty = $q->hub_qty - $q->export_qty;
+                $q->remaining_value = number_format($q->hub_value - $q->export_value,2,'.','');
+            }
+            return $q;
+        })->values();
+
+
     }
 
     public function po_wise_export_report($input)
@@ -3335,8 +3484,8 @@ class ReportBuilderController extends Controller
             ->select('e.id','f.file_no','f.hr_unit as unit_id','e.buyer_id','e.ship_mode_id','e.shipping_company_id',
            'e.invoice_no','e.exp_no',DB::raw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) as bank_id"),'e.elc_no',
             'e.item','e.garment_description','e.fabric_description','e.is_hub',
-            DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),
-            'c.cnt_name as destination','e.total_invoice_qty as qty',
+            DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as export_value"),
+            'c.cnt_name as destination','e.total_invoice_qty as export_qty',
             'e.invoice_date',
             'e.exp_date',
             'e.ex_factory_date',
@@ -3398,6 +3547,194 @@ class ReportBuilderController extends Controller
             if(isset($input['export_search_dates']) && count($input['export_search_dates']) > 0)
             {
                 foreach ($input['export_search_dates'] as $value) {
+                    if(isset($input['export']) && $input['export'] == 'excel')
+                    {
+                        $value = json_decode(collect($value));
+                    }else{
+                        $value = json_decode($value);
+                    }
+
+                    $exports = $exports->when(!empty($value->from_value) && !empty($value->to_value),function($q) use ($value,$input){
+
+                        $column = ($value->search_key != 'rdt' ? "e." : "ba.").$value->search_key;
+                        if($input['report_type'] == 'export_outstanding')
+                        {
+                            $q->where($column,'<=',$value->from_value)->where(function($r) use ($value){
+                                $r->whereNull('ba.rdt')->orWhere('ba.rdt','>',$value->from_value);
+                            })->orderBy($column,'asc');
+                        }else{
+                            if($value->search_key == 'ex_factory_date')
+                            {
+                                $q->whereRaw("COALESCE(e.ex_factory_date,e.hub_ex_factory_date) BETWEEN ? AND ?",[$value->from_value,$value->to_value])->orderByRaw("COALESCE(e.ex_factory_date,e.hub_ex_factory_date) asc");
+                            }else{
+                                $q->whereBetween($column,[$value->from_value,$value->to_value])->orderBy($column,'asc');
+                            }
+
+                        }
+
+                    });
+                }
+            }
+
+            $exports = $exports->orderBy('e.id','asc')
+            ->get();
+            $exp_po = DB::table('mbmcomm.export_child_po_info as epo')
+            ->leftJoin('mbmcomm.export_master as e','epo.hub_export_master_id','e.id')
+            ->select('epo.cbm', 'epo.gross_weight', 'epo.net_weight','epo.net_net_weight','epo.hub_export_master_id','epo.value',
+                'epo.carton_qty', 'epo.hs_code_id','epo.export_master_id','epo.lsa_status','epo.actual_unit_price','epo.inv_qty',
+                DB::raw("(epo.actual_unit_price*epo.inv_qty) as actual_value"),'e.invoice_no as hub_invoice_no')
+            ->where('epo.export_master_id','<>',0)
+            ->whereIn('epo.export_master_id',$exports->pluck('id')->all())
+            ->get();
+
+            $export_po = $exp_po->groupBy('export_master_id');
+
+
+            $hub_exp_po = $exp_po->whereNotNull('hub_export_master_id')->groupBy('hub_export_master_id');
+
+            $exports = collect($exports)->map(function($p) use ($export_po,$hub_exp_po,$hs_codes,$buyers,$banks,$units,$shipping_modes,$shipping_companies){
+                    $po_list = isset($export_po[$p->id]) ?  $export_po[$p->id] : [];
+                    $actual_value = number_format(collect($po_list)->where('lsa_status','LSA')->sum('actual_value'),2,'.','');
+                    $p->hs_code = "";
+                    $p->gross_weight = 0;
+                    $p->net_weight = 0;
+                    $p->cbm = 0;
+                    // $p->file_no = $files[$p->file_id]->file_no ?? null;
+                    $p->buyer   = $buyers[$p->buyer_id] ?? null;
+                    $p->bank    = $banks[$p->bank_id] ?? null;
+                    $p->unit = $units[$p->unit_id] ?? null;
+                    $p->shipping_mode = $shipping_modes[$p->ship_mode_id] ?? null;
+                    $p->shipping_company = $shipping_companies[$p->shipping_company_id] ?? null;
+                    $p->pkg = collect($po_list)->sum('carton_qty') ?? 0;
+                    $p->hub_invoice_no = null;
+                    if(count($po_list) > 0)
+                    {
+                        $hs_codes = collect($hs_codes)->whereIn('id', collect($po_list)->pluck('hs_code_id')->unique()->all())->pluck('hs_code')->all();
+                        $p->hs_code = rtrim(implode(', ', $hs_codes), ',');
+                        $p->gross_weight = number_format(collect($po_list)->sum('gross_weight'),2,'.','');
+                        $p->net_weight = number_format(collect($po_list)->sum('net_weight'),2,'.','');
+                        $p->cbm = number_format(collect($po_list)->sum('cbm'),2,'.','');
+                        $p->hub_invoice_no = implode(', ', $po_list->pluck('hub_invoice_no')->unique()->all());
+                    }
+                    $p->shipping_mode = str_replace(['/Ship', 'Land/'], ['', ''], $p->shipping_mode);
+                    $p->actual_value = $actual_value;
+                    $p->hub_qty = 0;
+                    $p->hub_export_qty = 0;
+                    $p->hub_remaining_qty = 0;
+                    $p->hub_value = 0;
+                    $p->hub_export_value = 0;
+                    $p->hub_remaining_value = 0;
+                    if($p->is_hub == 1)
+                    {
+
+                        $p->hub_qty = $p->export_qty;
+                        $p->export_qty = 0;
+                        $p->hub_value = $p->export_value;
+                        $p->export_value = 0;
+                        $hub_po_list = isset($hub_exp_po[$p->id]) ?  $hub_exp_po[$p->id] : [];
+
+                        if(count($hub_po_list) > 0)
+                        {
+                            $p->hub_export_qty = collect($hub_po_list)->sum('inv_qty');
+                            $p->hub_remaining_qty = max(0,$p->hub_qty - $p->hub_export_qty);
+                            $p->hub_export_value = number_format(collect($hub_po_list)->sum('value'),2,'.','');
+                            $p->hub_remaining_value = number_format(max(0,$p->hub_value - $p->hub_export_value),2,'.','');
+                        }else{
+                            $p->hub_remaining_qty = $p->hub_qty;
+                            $p->hub_remaining_value = number_format($p->hub_value,2,'.','');
+                        }
+                    }
+
+                    return $p;
+                });
+        return $exports;
+    }
+    public function export_commercial_history_report($input)
+    {
+
+        $hs_codes = DB::table('mbmcomm.garment_hs_code')->select('id','hs_code')->get();
+
+        $buyers = DB::table('mr_buyer')->pluck('b_name','b_id')->toArray();
+        // $files = DB::table('cm_file')->select('file_no','id','hr_unit')->get()->keyBy('id');
+        $banks = DB::table('bank')->where('type',1)->pluck('short_code','id')->toArray();
+        $units = DB::table('hr_unit')->pluck('hr_unit_short_name','hr_unit_id')->toArray();
+        $shipping_modes = DB::table('mbmcomm.setup_shipping_mode')->pluck('shipping_mode_name','id')->toArray();
+        $shipping_companies = DB::table('mbmcomm.setup_shipping_company_name')->pluck('ship_company_name','id')->toArray();
+
+        $exports = DB::table('mbmcomm.export_master as e')
+            ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
+            ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+            ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
+            ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
+            ->leftJoin('mbmcomm.setup_export_hub_name as h', 'e.hub_id', '=', 'h.id')
+            ->leftJoin('mbmcomm.cm_bank_advice_child as ba', 'e.id', '=', 'ba.export_master_id')
+            ->select('e.id','f.file_no','f.hr_unit as unit_id','e.buyer_id','e.ship_mode_id','e.shipping_company_id',
+           'e.invoice_no','e.exp_no',DB::raw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) as bank_id"),'e.elc_no',
+            'e.item','e.garment_description','e.fabric_description','e.is_hub',
+            DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),
+            'c.cnt_name as destination','e.total_invoice_qty as qty',
+            'e.invoice_date',
+            'e.exp_date',
+            'e.ex_factory_date',
+            'e.vessel_sail',
+            'e.staffing_date',
+            'e.eta_feeder as eta_bd',
+            'e.etd_feeder as etd_bd',
+            'e.mother_vessel','e.feeder_vessel','e.forwarder_name','e.bl_no','e.feeder_mode',
+            'e.bl_date as bl_date','h.hub_name as hub',
+            'e.etd_hub_date as etd_hub',
+            'e.eta_destination_date as eta_dest',
+            'e.bank_sub_date as bank_sub_date',
+            'e.cus_noting as cus_noting',
+            'e.vessel_berth','e.shipping_bill_no as ship_bill_no',
+            'e.shipping_bill_date as ship_bill_date',
+            'e.doc_sub_buyer_date as doc_sub_to_buyer',
+            'e.examine_date','e.bank_bill_no','e.insurance_no',
+            'e.insurance_charge as insurance_charge_bdt','e.insurance_exc_rate','e.insurance_dollar_amount as insurance_charge_usd',
+            'e.feeder_amount as freight_charge_bdt','e.feeder_exc_rate as freight_exc_rate','e.feeder_dollar_amount as freight_charge_usd',
+            'e.freight_rcv_usd','e.mother_voyage_no','e.feeder_voyage_no',
+            DB::raw("(REPLACE(FORMAT(IFNULL(ba.rim_value,0),2),',','')) as ram"),
+            DB::raw("(REPLACE(FORMAT(IFNULL(ba.fc_amount,0),2),',','')) as fc_amount"),
+            DB::raw("(REPLACE(FORMAT(IFNULL(ba.cd_amount,0),2),',','')) as cd_amount"),
+            DB::raw("(REPLACE(FORMAT(IFNULL(ba.fcy_amount,0),2),',','')) as fcy_amount"),
+            DB::raw("(REPLACE(FORMAT(IFNULL(ba.tax_at_source,0),2),',','')) as tax_at_source"),
+            DB::raw("(REPLACE(FORMAT(IFNULL(ba.rmg_fund,0),2),',','')) as rmg_fund"),
+            DB::raw("(REPLACE(FORMAT(IFNULL(ba.fcc_charge,0),2),',','')) as fcc_charge"),
+            DB::raw("(REPLACE(FORMAT(IFNULL(ba.dad_amount,0),2),',','')) as dad"),
+            DB::raw("(REPLACE(FORMAT(IFNULL(ba.rate,0),2),',','')) as ex_rate"),
+            'ba.rdt','e.fcr_no','e.courier_no','e.fcr_date',
+            'e.courier_date',
+            'e.payment_inv_sd_date as payment_sub_date',
+            'e.bl_surrender_date as bl_surrender_date',
+            'e.assessment_date as assessment_date',
+            'e.payment_due_date as payment_due_date',
+            'e.statement_date'
+            )
+            ->where('e.is_hub','<>',1)
+            ->when(in_array($input['report_type'],['export_history','export_outstanding']),function($q){
+                $q->whereIn('e.lc_type',[1,2]);//1=Sales Contract,2=ELC
+            })
+            ->when($input['report_type'] == 'export_sms_and_photo_sample_history',function($q){
+                $q->whereIn('e.lc_type',[3,4]);//3=SMS,4=Photo Sample
+            })
+            ->when(isset($input['export_invoices']) && !empty($input['export_invoices']),function($q) use ($input){
+                $q->whereIn('e.invoice_no',preg_split("/,|:| |;/", $input['export_invoices']));
+            })
+            ->when(isset($input['file_no']) && count($input['file_no']) > 0,function($q) use ($input){
+                $q->whereIn('f.file_no',$input['file_no']);
+            })
+            ->when(isset($input['erp_buyers']) && count($input['erp_buyers']) > 0,function($q) use ($input){
+                $q->whereIn('e.buyer_id',$input['erp_buyers']);
+            })
+            ->when(isset($input['unit']) && !empty($input['unit']),function($q) use ($input){
+                $q->where('f.hr_unit', $input['unit']);
+            })
+            ->when(isset($input['bank']) && !empty($input['bank']),function($q) use ($input){
+                $q->whereRaw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) IN (?)",$input['bank']);
+            });
+            if(isset($input['export_search_dates']) && count($input['export_search_dates']) > 0)
+            {
+                foreach ($input['export_search_dates'] as $value) {
                     // dd($value);
                     if(isset($input['export']) && $input['export'] == 'excel')
                     {
@@ -3430,16 +3767,7 @@ class ReportBuilderController extends Controller
             ->whereIn('export_master_id',$exports->pluck('id')->all())
             ->get()->groupBy('export_master_id');
 
-            $hub_export_ids = $exports->where('is_hub',1)->pluck('id')->all();
-
-            $hub_exp_po = count( $hub_export_ids) > 0 ? DB::table('mbmcomm.export_child_po_info')
-            ->select('cbm', 'gross_weight', 'net_weight','net_net_weight','hub_export_master_id','value',
-                'carton_qty', 'hs_code_id','export_master_id','lsa_status','actual_unit_price','inv_qty',DB::raw("(actual_unit_price*inv_qty) as actual_value"))
-            ->whereNotNull('hub_export_master_id')
-            ->whereIn('hub_export_master_id',$hub_export_ids)
-            ->get()->groupBy('hub_export_master_id') : [];
-
-            $exports = collect($exports)->map(function($p) use ($exp_po,$hub_exp_po,$hs_codes,$buyers,$banks,$units,$shipping_modes,$shipping_companies){
+            $exports = collect($exports)->map(function($p) use ($exp_po,$hs_codes,$buyers,$banks,$units,$shipping_modes,$shipping_companies){
                     $po_list = isset($exp_po[$p->id]) ?  $exp_po[$p->id] : [];
                     $actual_value = number_format(collect($po_list)->where('lsa_status','LSA')->sum('actual_value'),2,'.','');
                     $p->hs_code = "";
@@ -3463,18 +3791,6 @@ class ReportBuilderController extends Controller
                     }
                     $p->shipping_mode = str_replace(['/Ship', 'Land/'], ['', ''], $p->shipping_mode);
                     $p->actual_value = $actual_value;
-                    if($p->is_hub == 1)
-                    {
-
-                        $hub_po_list = isset($hub_exp_po[$p->id]) ?  $hub_exp_po[$p->id] : [];
-                        $p->pkg = max(0,($p->pkg - collect($hub_po_list)->sum('carton_qty') ?? 0));
-                        $p->gross_weight = number_format(max(0,$p->gross_weight - collect($hub_po_list)->sum('gross_weight')),2,'.','');
-                        $p->net_weight = number_format(max(0,$p->net_weight - collect($hub_po_list)->sum('net_weight')),2,'.','');
-                        $p->cbm = number_format(max(0,$p->cbm - collect($hub_po_list)->sum('cbm')),2,'.','');
-                        $p->qty = max(0,$p->qty - collect($hub_po_list)->sum('inv_qty'));
-                        $p->value = number_format(max(0,$p->value - collect($hub_po_list)->sum('value')),2,'.','');
-
-                    }
                     return $p;
                 });
         return $exports;

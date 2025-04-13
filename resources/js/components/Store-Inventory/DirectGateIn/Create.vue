@@ -327,8 +327,39 @@
                                 </div>
                             </div>
                             <div class="col-3" style="border-left: 1px solid #eee">
+                                <div class="form-group" style="position: relative; width: max-content; position: relative;">
+                                    <input
+                                        v-model="global_search"
+                                        type="text"
+                                        name="global_search"
+                                        id="global_search"
+                                        placeholder="filter by unit, buyer, supplier, booking, pi, styles, shipping mode and pi category"
+                                        class="form-control"
+                                        style="
+                                        height: 50px !important;
+                                        width: 300px !important;
+                                        border: 3px solid blue;
+                                        position: absolute;
+                                        top: 0;
+                                        right: -170px;
+                                        /* transform: translateX(-50%); */
+                                        z-index: 2;
+                                        "
+                                    />
+                                    <img
+                                        src="https://erp.mbm.group/assets/images/filter_here.png"
+                                        alt="filter here"
+                                        style="width: 200px; display: block;"
+                                    />
+                                </div>
+
+                                <!-- <div class="form-group">
+                                    <img src="http://localhost:8000/assets/images/filter_here.png" alt="filter here" style="width: 200px;">
+                                    <input type="text" v-model="global_search" style="height: 50px !important; width: 300px !important; margin-left: 88px; margin-top: -80px; border: 3px solid blue;" class="form-control" name="global_search" id="global_search" placeholder="filter by unit, buyer, sipplier, booking, pi, styles, shippling mode and pi category">
+                                    
+                                </div> -->
                                 <div class="photo-section text-center">
-                                    <div class="camera-button">
+                                    <div class="camera-button" style="margin-top: 80px;">
                                         <button type="button" class="btn btn-sm- btn-outline-primary button is-rounded" :class="{'is-primary': !isCameraOpen, 'is-danger': isCameraOpen,}" @click="toggleCamera">
                                             <span v-if="!isCameraOpen">Open Camera</span>
                                             <span v-else>Close Camera</span>
@@ -419,6 +450,7 @@ export default {
             filter_pi_type:"",
             filter_total_pi_qty: "",
             filter_send_by: "",
+            global_search: "",
 
             url: window.location.origin,
             loader: false,
@@ -458,110 +490,123 @@ export default {
     computed: {
         filteredPiData: function () {
             let filteredPi = this.inputField.pi;
-            if (this.filter_pi_no && this.filter_pi_no.trim().lenght != 0) {
+            
+            if (this.global_search.length > 0) {
                 filteredPi = filteredPi.filter((value) => {
-                    return value.pi_no
-                        ?.toLowerCase()
-                        .includes(
-                            this.filter_pi_no.trim().toLowerCase().trim()
-                        );
-                });
-            }
-            if (this.filter_unit && this.filter_unit.trim().lenght != 0) {
-                filteredPi = filteredPi.filter((value) => {
-                    return value.unit_name
-                        ?.toLowerCase()
-                        .includes(this.filter_unit.trim().toLowerCase().trim());
-                });
-            }
-            if (this.filter_buyer && this.filter_buyer.trim().lenght != 0) {
-                filteredPi = filteredPi.filter((value) => {
-                    return value.buyer_name
-                        ?.toLowerCase()
-                        .includes(
-                            this.filter_buyer.trim().toLowerCase().trim()
-                        );
-                });
-            }
-            if (this.filter_sup_name && this.filter_sup_name.trim().lenght != 0) {
-                filteredPi = filteredPi.filter((value) => {
-                    return value.sup_name
-                        ?.toLowerCase()
-                        .includes(this.filter_sup_name.trim().toLowerCase().trim());
-                });
-            }
-            if (
-                this.filter_style_no &&
-                this.filter_style_no.trim().lenght != 0
-            ) {
-                filteredPi = filteredPi.filter((value) => {
-                    return this.searchStyle([...value.styles], this.filter_style_no.trim().toLowerCase().trim());
-                    // return value.styles
-                    //     ?.toLowerCase()
-                    //     .includes(
-                    //         this.filter_style_no.trim().toLowerCase().trim()
-                    //     );
-                });
-            }
-
-            if (
-                this.filter_booking_no &&
-                this.filter_booking_no.trim().lenght != 0
-            ) {
-                filteredPi = filteredPi.filter((value) => {
-                    return value.booking_no
-                        ?.toLowerCase()
-                        .includes(
-                            this.filter_booking_no.trim().toLowerCase().trim()
-                        );
-                });
-            }
-            if (
-                this.filter_category &&
-                this.filter_category.trim().lenght != 0
-            ) {
-                filteredPi = filteredPi.filter((value) => {
-                    return value.pi_category
-                        ?.toLowerCase()
-                        .includes(
-                            this.filter_category.trim().toLowerCase().trim()
-                        );
-                });
-            }
-            if (
-                this.filter_total_pi_qty &&
-                this.filter_total_pi_qty.trim().lenght != 0
-            ) {
-                filteredPi = filteredPi.filter((value) => {
-                    return value.total_pi_qty
-                        ?.toLowerCase()
-                        .includes(
-                            this.filter_total_pi_qty.trim().toLowerCase().trim()
-                        );
-                });
-            }
-            if (this.filter_send_by && this.filter_send_by.trim().lenght != 0) {
-                filteredPi = filteredPi.filter((value) => {
-                    return value.sender
-                        ?.toLowerCase()
-                        .includes(
-                            this.filter_send_by.trim().toLowerCase().trim()
-                        );
-                });
-            }
-
-
-            let found_uncheck_pi = false;
-            Object.values(filteredPi).forEach(function (val) {
-                if (val.check == false) {
-                    found_uncheck_pi = true;
-                }
-            });
-            if (found_uncheck_pi) {
-                this.check_all_pi = false;
+                        return value.search_string
+                            ?.toLowerCase()
+                            .includes(
+                                this.global_search.trim().toLowerCase().trim()
+                            );
+                    });
             } else {
-                this.check_all_pi = true;
+                if (this.filter_pi_no && this.filter_pi_no.trim().lenght != 0) {
+                    filteredPi = filteredPi.filter((value) => {
+                        return value.pi_no
+                            ?.toLowerCase()
+                            .includes(
+                                this.filter_pi_no.trim().toLowerCase().trim()
+                            );
+                    });
+                }
+                if (this.filter_unit && this.filter_unit.trim().lenght != 0) {
+                    filteredPi = filteredPi.filter((value) => {
+                        return value.unit_name
+                            ?.toLowerCase()
+                            .includes(this.filter_unit.trim().toLowerCase().trim());
+                    });
+                }
+                if (this.filter_buyer && this.filter_buyer.trim().lenght != 0) {
+                    filteredPi = filteredPi.filter((value) => {
+                        return value.buyer_name
+                            ?.toLowerCase()
+                            .includes(
+                                this.filter_buyer.trim().toLowerCase().trim()
+                            );
+                    });
+                }
+                if (this.filter_sup_name && this.filter_sup_name.trim().lenght != 0) {
+                    filteredPi = filteredPi.filter((value) => {
+                        return value.sup_name
+                            ?.toLowerCase()
+                            .includes(this.filter_sup_name.trim().toLowerCase().trim());
+                    });
+                }
+                if (
+                    this.filter_style_no &&
+                    this.filter_style_no.trim().lenght != 0
+                ) {
+                    filteredPi = filteredPi.filter((value) => {
+                        return this.searchStyle([...value.styles], this.filter_style_no.trim().toLowerCase().trim());
+                        // return value.styles
+                        //     ?.toLowerCase()
+                        //     .includes(
+                        //         this.filter_style_no.trim().toLowerCase().trim()
+                        //     );
+                    });
+                }
+
+                if (
+                    this.filter_booking_no &&
+                    this.filter_booking_no.trim().lenght != 0
+                ) {
+                    filteredPi = filteredPi.filter((value) => {
+                        return value.booking_no
+                            ?.toLowerCase()
+                            .includes(
+                                this.filter_booking_no.trim().toLowerCase().trim()
+                            );
+                    });
+                }
+                if (
+                    this.filter_category &&
+                    this.filter_category.trim().lenght != 0
+                ) {
+                    filteredPi = filteredPi.filter((value) => {
+                        return value.pi_category
+                            ?.toLowerCase()
+                            .includes(
+                                this.filter_category.trim().toLowerCase().trim()
+                            );
+                    });
+                }
+                if (
+                    this.filter_total_pi_qty &&
+                    this.filter_total_pi_qty.trim().lenght != 0
+                ) {
+                    filteredPi = filteredPi.filter((value) => {
+                        return value.total_pi_qty
+                            ?.toLowerCase()
+                            .includes(
+                                this.filter_total_pi_qty.trim().toLowerCase().trim()
+                            );
+                    });
+                }
+                if (this.filter_send_by && this.filter_send_by.trim().lenght != 0) {
+                    filteredPi = filteredPi.filter((value) => {
+                        return value.sender
+                            ?.toLowerCase()
+                            .includes(
+                                this.filter_send_by.trim().toLowerCase().trim()
+                            );
+                    });
+                }
+
+
+                let found_uncheck_pi = false;
+                Object.values(filteredPi).forEach(function (val) {
+                    if (val.check == false) {
+                        found_uncheck_pi = true;
+                    }
+                });
+                if (found_uncheck_pi) {
+                    this.check_all_pi = false;
+                } else {
+                    this.check_all_pi = true;
+                }
             }
+
+            
 
             return filteredPi;
         },

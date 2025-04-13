@@ -368,10 +368,18 @@ export default {
         fileChange(e) {
             this.attachments = e.target.files[0];
         },
-        itemChoose(item){
+        itemChoose(item){            
             let item_bom = item.item_bom;
+            console.log(item_bom);
             if (this.items.length > 0) {
-                const bomIds = this.items.map(i => i.item_id).filter(Boolean); // Collect non-null IDs
+                const bomIds = this.items.map(i => i.item_id).filter(Boolean); // Collect non-null IDs                
+
+                if(item_bom.inv_acc == null && item_bom.exp_acc == null && item_bom.cwip_acc == null && item_bom.asset_acc == null && item_bom.asset_acc_acc == null && item_bom.asset_dep_exp_acc == null) {
+                    $.notify('This item has no ledger account. Please contact with Finance Department at Ext: 1107!', 'error');
+                    item.item_bom = null;
+                    return;
+                }
+
                 if (bomIds.includes(item_bom?.mr_cat_item_id)) {
                     $.notify('Item already exists!', 'error');
                     item.item_bom = null;

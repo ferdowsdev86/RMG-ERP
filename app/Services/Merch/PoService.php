@@ -254,6 +254,7 @@ class PoService
     {
         // Summery for master table
         $summery = $this->levisSummery($pages);
+        // dd($summery);
         $orderAffiliate = DB::table('mr_order_entry')->where('order_id', $request->order_id)->pluck('lsa_status')->first()??null;
         if($orderAffiliate == null){
             $orderAffiliate = 'NON LSA';
@@ -309,7 +310,6 @@ class PoService
                 $summery['value']['item_description'] = '';
             }
             $sizeBreakdown = $this->levNewSizeBreakdown($pages, $summery['value']['item_description']);
-            
             if ($sizeBreakdown['type'] == 'error') {
                 return $sizeBreakdown;
             }
@@ -560,6 +560,17 @@ class PoService
                 $summery['country_address'] = 'LEVI STRAUSS DO ' . preg_replace('/([\r\n\t])/', ' ', $getRegularInfo);
                 $getCountryName = explode(' ', $getRegularInfo, 2);
                 $countryName = $getCountryName[0];
+                if(in_array(strtolower($countryName), ['kingdom', 'pohorelice', 'africa', 'emir.'])){
+                    if(strtolower($countryName) == 'kingdom'){
+                        $countryName = 'United Kingdom';
+                    }elseif(strtolower($countryName) == 'pohorelice'){
+                        $countryName = 'CZECH REPUBLIC';
+                    }elseif(strtolower($countryName) == 'africa'){
+                        $countryName = 'SOUTH AFRICA';
+                    }elseif(strtolower($countryName) == 'emir.'){
+                        $countryName = 'U.A.E.';
+                    }
+                }
                 $countryId = collect(country_by_id())->where('cnt_name', $countryName)->pluck('cnt_id')->first() ?? '';
                 if ($countryId == '') {
                     $countryId = $this->po->insertCountry($countryName, null);
@@ -812,7 +823,17 @@ class PoService
                     array_pop($getCodeExp);
                 }
             }
-
+            if(in_array(strtolower($getCodeSplic[0]), ['kingdom', 'pohorelice', 'africa', 'emir.'])){
+                if(strtolower($getCodeSplic[0]) == 'kingdom'){
+                    $getCodeSplic[0] = 'United Kingdom';
+                }elseif(strtolower($getCodeSplic[0]) == 'pohorelice'){
+                    $getCodeSplic[0] = 'CZECH REPUBLIC';
+                }elseif(strtolower($getCodeSplic[0]) == 'africa'){
+                    $getCodeSplic[0] = 'SOUTH AFRICA';
+                }elseif(strtolower($getCodeSplic[0]) == 'emir.'){
+                    $getCodeSplic[0] = 'U.A.E.';
+                }
+            }
             $countryAddress = implode(' ', $getCodeExp);
             $summery['country_address'] = $countryAddress . ' ' . $getCodeSplic[0];
             // get country id
@@ -1188,7 +1209,11 @@ class PoService
                                     $line = end($valueExp);
                                     array_pop($valueExp);
                                     if (count($valueExp) > 1) {
-                                        $sizeQty[$valueExp[0] . 'x' . $valueExp[1]] = $qty;
+                                        if(is_numeric($valueExp[0]) && is_numeric($valueExp[1])){
+                                            $sizeQty[$valueExp[0] . 'x' . $valueExp[1]] = $qty;
+                                        }else{
+                                            $sizeQty[$valueExp[1]] = $qty;
+                                        }
                                     } else {
                                         $sizeQty[$valueExp[0]] = $qty;
                                     }
@@ -1206,7 +1231,11 @@ class PoService
                                 if(is_numeric(end($keyValue))){
                                    if (is_numeric($keyValue[0])) {
                                         if (count($keyValue) > 2) {
-                                            $sizeQty[$keyValue[0] . 'x' . $keyValue[1]] = end($keyValue);
+                                            if(is_numeric($keyValue[0]) && is_numeric($keyValue[1])){
+                                                $sizeQty[$keyValue[0] . 'x' . $keyValue[1]] = end($keyValue);
+                                            }else{
+                                                $sizeQty[$keyValue[1]] = end($keyValue);
+                                            }
                                         } else {
                                             $sizeQty[$keyValue[0]] = end($keyValue);
                                         }

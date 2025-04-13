@@ -1478,7 +1478,7 @@ class SupportController extends Controller
 
     public function getCheckSalaryLock($request)
     {
-        $monthYearEx = explode('-', $request['to_date']);
+        $monthYearEx = explode('-', $request['from_date']);
         $checkL['month'] = $monthYearEx[1];
         $checkL['year'] = $monthYearEx[0];
         $checkL['unit_id'] = $request['unit_id'];
@@ -1486,7 +1486,7 @@ class SupportController extends Controller
         if($checkLock == 1){
             return [
                 'type' => 'error',
-                'message' => 'Month of '.$params['month_year'].' Salary Already Lock!'
+                'message' => 'Month of '.date('Y-m', strtotime($request['from_date'])).' Salary Already Lock!'
             ];
         }else{
             return [
@@ -2041,17 +2041,17 @@ class SupportController extends Controller
             }else{
                 // Ramadan
                 $shiftTimeProcessMap = [
-                    '07:00:00' => [
+                    '05:30:00' => [
+                        ['out_time_start' => '19:00:00', 'out_time_end' => '20:59:59', 'amount' => 30, 'day_offset' => 0],
+                        ['out_time_start' => '21:00:00', 'out_time_end' => null, 'amount' => 45, 'day_offset' => 0],
+                    ],
+                    '06:30:00' => [
                         ['out_time_start' => '20:00:00', 'out_time_end' => '21:59:59', 'amount' => 30, 'day_offset' => 0],
                         ['out_time_start' => '22:00:00', 'out_time_end' => null, 'amount' => 45, 'day_offset' => 0],
                     ],
-                    '08:00:020' => [
+                    '08:00:00' => [
                         ['out_time_start' => '21:30:00', 'out_time_end' => '23:29:59', 'amount' => 30, 'day_offset' => 0],
                         ['out_time_start' => '23:30:00', 'out_time_end' => null, 'amount' => 45, 'day_offset' => 0],
-                    ],
-                    '09:00:00' => [
-                        ['out_time_start' => '22:00:00', 'out_time_end' => '23:59:59', 'amount' => 30, 'day_offset' => 0],
-                        ['out_time_start' => '00:00:00', 'out_time_end' => null, 'amount' => 45, 'day_offset' => 1],
                     ],
                 ];
             }

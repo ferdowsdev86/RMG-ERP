@@ -37,7 +37,7 @@
                           <label for="bill_type">Bill Type</label>
                         </div>
                     </div>
-                    <div class="col-2 pr-0" v-if="fields.unit_id == 2 || fields.unit_id == 1">
+                    <div class="col-2 pr-0" v-if="fields.unit_id == 2 || fields.unit_id == 1 || fields.unit_id == 3">
                         <div class="form-group has-float-label has-required">
                             <v-select v-model="fields.billing_time" :options="billing_time" placeholder="Choose..." label="label" :reduce="(report_type) => report_type.key" required id="billing-time">
                             </v-select>
@@ -142,6 +142,8 @@
                         this.process = [
                             {'flag':true, 'name': 'Initial', 'status':'info', 'value':1, 'message':'Processing'},
                             {'flag':false, 'name': 'Remove if already generate Bill', 'status':'warning', 'value':2, 'message':'Processing'},
+                            {'flag':false, 'name': 'Generate Bill - 05:30:00', 'status':'warning', 'value':3, 'time':'05:30:00', 'message':'Processing'},
+                            {'flag':false, 'name': 'Generate Bill - 06:30:00', 'status':'warning', 'value':3, 'time':'06:30:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 07:00:00', 'status':'warning', 'value':3, 'time':'07:00:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 08:00:00', 'status':'warning', 'value':3, 'time':'08:00:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 09:00:00', 'status':'warning', 'value':3, 'time':'09:00:00', 'message':'Processing'},

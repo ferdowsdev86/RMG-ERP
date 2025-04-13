@@ -28,7 +28,8 @@ use App\Models\MyProject\ProgramProjectType;
 use App\Models\MyProject\ProjectTaskChange;
 use App\Models\MyProject\ProjectWorkingDay;
 use App\Models\MyProject\ProjectHoliday;
-
+use App\Models\PmsModels\Accounts\CostCentre;
+use App\Models\PmsModels\ProductAttribute;
 use App\Models\PmsModels\Category;
 use App\Models\PmsModels\Product;
 
@@ -532,12 +533,62 @@ class ProjectController extends Controller
             return redirect()->route('my_project.my-project.show', $project->id);
         }
 
+        $products = DB::table('pms.goods_received_items_stock_in as gris')
+        ->join('pms.goods_received_items as gri', 'gris.goods_received_item_id', '=', 'gri.id')
+        ->join('pms.goods_received_notes as grn', 'gri.goods_received_note_id', '=', 'grn.id')
+        ->join('pms.purchase_orders as po', 'grn.purchase_order_id', '=', 'po.id') // Corrected 'p.id' to 'po.id'
+        ->join('pms.purchase_order_items as poi', function($join) {
+            $join->on('po.id', '=', 'poi.po_id')->on('gri.product_id', '=', 'poi.product_id');
+        })
+        ->join('pms.products as p', 'gri.product_id', '=', 'p.id')
+        ->where('gris.depreciation_status', '<>', 1)
+        ->where('gris.is_grn_complete', 'yes')
+        ->where('poi.cwip_asset_account_id','>',0)
+        ->where('po.project_id', $id)
+        ->selectRaw(
+            "gris.id, gris.received_qty as qty, gris.total_amount as value,gri.product_id, p.name, p.sku, p.category_id, p.product_unit_id,
+         poi.cwip_asset_account_id,grn.grn_date,grn.grn_reference_no as grn_no,po.reference_no as po_no,po.hr_unit_id as unit_id,grn.purchase_order_id,p.depreciation_rate,po.cost_centre_id"
+         )
+        ->get();
+
+        $cwip_accounts = DB::table('pms.chart_of_accounts')
+        ->whereNotNull('cwip_coa_id')
+        ->selectRaw("id,cwip_coa_id,account_group_id,depreciation_rate,CONCAT_WS('_',account_group_id,cwip_coa_id) as group_key")
+        ->get()->keyBy('group_key');
+        
+        $product_data = [];
+        foreach ($products as $product) {
+            $dept_id = CostCentre::find($product->cost_centre_id);
+            $product_data[] = (object) [
+                'gris_id' => $product->id,
+                'po_id' => $product->purchase_order_id,
+                'unit_id' => $product->unit_id,
+                'product_id' => $product->product_id,
+                'sku' => $product->sku,
+                'product_unit_id' => $product->product_unit_id,
+                'cwip_account_id'   => $product->cwip_asset_account_id,
+                'asset_account_id'  => $cwip_accounts['137_'.$product->cwip_asset_account_id]->id ?? null,
+                'expense_account_id'  => $cwip_accounts['185_'.$product->cwip_asset_account_id]->id ?? null,
+                'accumulated_account_id'  => $cwip_accounts['138_'.$product->cwip_asset_account_id]->id ?? null,
+                'cost_center_id'    => $product->cost_centre_id,
+                'hr_location_id'    => null,
+                'subject_type'    => 'Department',
+                'subject_id'    => $dept_id ? $dept_id->hr_department_id : null,
+                'depreciation_rate'    => $cwip_accounts['138_'.$product->cwip_asset_account_id]->depreciation_rate ?? 0,
+                'qty'    => $product->qty,
+                'value'    => $product->value,
+                'assign_date'    => date('Y-m-d')
+            ];
+        }
+
+        // return $product_data;
+
         try {
             $title = $project->name . ' ' . 'Status';
             $deliverables = $project->deliverables;
             $percentageData = json_encode(array_values(getChartColors($project, $project->start_date, $project->end_date, 'project')));
 
-            return view('my_project.backend.pages.project-status', compact('title', 'project', 'deliverables', 'percentageData'));
+            return view('my_project.backend.pages.project-status', compact('title', 'project', 'deliverables', 'percentageData', 'id', 'product_data'));
         } catch (\Throwable $th) {
             return $this->backWithError($th->getMessage());
         }

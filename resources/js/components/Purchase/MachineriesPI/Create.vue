@@ -442,7 +442,7 @@ export default {
         },
         totalCalculation(){
             this.fields.total_qty = this.items.reduce((acc, cur) => acc + parseInt(cur.qty||0), 0);
-            this.fields.total_value = this.items.reduce((acc, cur) => acc + parseFloat(cur.value||0), 0);
+            this.fields.total_value = this.items.reduce((acc, cur) => acc + parseFloat(cur.value||0), 0).toFixed(2);
         },
         savePi(){
             if(this.btnDisable === true){

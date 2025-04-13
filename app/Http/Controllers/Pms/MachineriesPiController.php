@@ -96,7 +96,9 @@ class MachineriesPiController extends Controller
                         if(isset($value['id']) && !empty($value['id'])){
                             CmPiDetail::findOrFail($value['id'])->update($item);
                         }else{
-                            CmPiDetail::create($item);
+                            CmPiDetail::create(collect($item)->merge([
+                                'pi_id' => $pi->id
+                            ])->all());
                         }
                     }
                     if(count($remove_ids) > 0){

@@ -118,7 +118,7 @@ class UDController extends Controller
                         ->merge(['ud_master_id'=>$ud_master->id,'ud_amend_id'=>$ud_amend->id,'created_at'=>date('Y-m-d H:i:s')])->all();
                     }
 
-                    if(count($ud_amend_pi) > 0)
+                    if(count($ud_amend_foc) > 0)
                     {
                         $import_foc_item_id = collect($request->foc_items)->pluck('import_foc_item_id')->unique()->all();
                         UdAmendFoc::insert($ud_amend_foc);
@@ -227,7 +227,7 @@ class UDController extends Controller
         $section->addTextBreak();
 
         $section->addText("We would like to inform you that, we have got an Export Order of " . number_format($udMaster->total_invoice_qty, 0, '.', ',') . " Pcs " . $udMaster->unique_items . " for export to Canada against Contract No. " . $udMaster->salesContracts->first()->lc_contract_no . " dated " . $udMaster->salesContracts->first()->contract_issue_date . " Value " . $udMaster->currency . number_format($udMaster->salesContracts->first()->initial_value, 2, '.', ',') . " Utilizing Amount " . $udMaster->currency . number_format($udMaster->salesContracts->first()->initial_value, 2, '.', ',') . ". We have opened the following Back-to-Back L/Cs for procurement the Raw Materials:", ['size' => $fontSize, 'lineHeight' => 1]);
-        
+
         $fancyTableStyleName = 'Fancy Table';
         $fancyTableStyle = ['borderSize' => 6, 'borderColor' => '000000', 'alignment' => JcTable::CENTER];
         $fancyTableFirstRowStyle = ['borderBottomSize' => 18, 'borderBottomColor' => '0000FF', 'bgColor' => '66BBFF'];
@@ -1135,7 +1135,7 @@ class UDController extends Controller
 
     /**
      * Summary of generateMainUdForwardingDocx
-     * 
+     *
      * @param \Illuminate\Http\Request $request
      * @return mixed|\Symfony\Component\HttpFoundation\StreamedResponse
      */
@@ -1221,7 +1221,7 @@ class UDController extends Controller
         $section->addTextBreak();
 
         $section->addText("We would like to inform you that, we have got " . $this->_getSalesContractInfo($data) . ". We have opened the following Back-to-Back L/C for procurement the Raw Materials:", ['size' => $fontSize, 'lineHeight' => 1]);
-        
+
         $fancyTableStyleName = 'Fancy Table';
         $fancyTableStyle = ['borderSize' => 6, 'borderColor' => '000000', 'alignment' => JcTable::CENTER];
         $fancyTableFirstRowStyle = ['borderBottomSize' => 18, 'borderBottomColor' => '0000FF', 'bgColor' => '66BBFF'];
@@ -1290,36 +1290,36 @@ class UDController extends Controller
 
     /**
      * Summary of _getSalesContractInfo
-     * 
+     *
      * @param mixed $data
      * @return string
      */
     private function _getSalesContractInfo($data) {
         $string = '';
-    
+
         if (count($data['sales_contract']) === 1) {
             $string .= "an ";
         }
-    
+
         $contracts = array_map(function($contract) {
             $currencyName = ($contract['currency_name'] === null || $contract['currency_name'] === '') ? 'US' : ($contract['currency_name'] === 'USD' ? 'US' : $contract['currency_name']);
             $currencySymbol = ($contract['currency_symbol'] === null || $contract['currency_symbol'] === '') ? '$' : $contract['currency_symbol'];
-    
-            return 
-                $contract['total_invoice_sum'] . " Pcs " . 
-                $contract['unique_items'] . " for export to " . 
-                $contract['b_country'] . " against Contract No. " . 
-                $contract['lc_contract_no'] . " dated " . 
-                $contract['contract_issue_date'] . " Value " . 
-                $currencyName . $currencySymbol . " " . 
-                number_format((float)$contract['contract_value'], 2, '.', '`') . 
-                " Utilizing Amount " . 
-                $currencyName . $currencySymbol . " " . 
+
+            return
+                $contract['total_invoice_sum'] . " Pcs " .
+                $contract['unique_items'] . " for export to " .
+                $contract['b_country'] . " against Contract No. " .
+                $contract['lc_contract_no'] . " dated " .
+                $contract['contract_issue_date'] . " Value " .
+                $currencyName . $currencySymbol . " " .
+                number_format((float)$contract['contract_value'], 2, '.', '`') .
+                " Utilizing Amount " .
+                $currencyName . $currencySymbol . " " .
                 number_format((float)$contract['contract_value'], 2, '.', '`');
         }, $data['sales_contract']);
-    
+
         $string .= implode(", ", $contracts);
-    
+
         return str_replace("`", ",", $string);
     }
 
@@ -1363,9 +1363,9 @@ class UDController extends Controller
 
             // First line with File No., Unit Name, and Bank Code
             $section->addText(
-                $data['file']['file_no'] . '/' . 
-                $data['file']['unit']['hr_unit_short_name'] . '/' . 
-                (!empty($data['file']['bank']) ? $data['file']['bank']['short_code'] . '/' : '/') . 
+                $data['file']['file_no'] . '/' .
+                $data['file']['unit']['hr_unit_short_name'] . '/' .
+                (!empty($data['file']['bank']) ? $data['file']['bank']['short_code'] . '/' : '/') .
                 $lastTwoDigits,
                 ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1, 'lineHeight' => 1],
                 ['alignment' => Jc::LEFT]
@@ -1429,9 +1429,9 @@ class UDController extends Controller
             // Add "Subject:" without underline
             $textrun->addText('Subject: ', ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1]);
 
-            $textrun->addText("Amendment of UD No. " . $data['ud_no'] . " dated " . $data['ud_date'] . " against Contract no. " . 
-            $this->_getSalesContractInfoForAmendment($data) . " Value " . $data['currency'] . " " . 
-            number_format($data['sales_contract_value'], 2, '.', ',') . " of " . 
+            $textrun->addText("Amendment of UD No. " . $data['ud_no'] . " dated " . $data['ud_date'] . " against Contract no. " .
+            $this->_getSalesContractInfoForAmendment($data) . " Value " . $data['currency'] . " " .
+            number_format($data['sales_contract_value'], 2, '.', ',') . " of " .
             $data['buyer']['b_name'] . ", " . $data['buyer']['country']['cnt_name'], ['size' => $fontSize, 'lineHeight' => 1, 'underline' => 'single']);
 
             $section->addTextBreak();
@@ -1447,9 +1447,9 @@ class UDController extends Controller
 
             // Request Paragraph
             $section->addText(
-                "These L/C are against form contract No. " . $this->_getSalesContractInfoForAmendment($data) . 
-                " Value " . $data['currency'] . " " . number_format($data['sales_contract_value'], 2, '.', ',') . 
-                " of " . $data['buyer']['b_name'] . ", " . $data['buyer']['country']['cnt_name'] . 
+                "These L/C are against form contract No. " . $this->_getSalesContractInfoForAmendment($data) .
+                " Value " . $data['currency'] . " " . number_format($data['sales_contract_value'], 2, '.', ',') .
+                " of " . $data['buyer']['b_name'] . ", " . $data['buyer']['country']['cnt_name'] .
                 ". We request you incorporate the aforesaid change in the subject UD.",
                 ['size' => $fontSize, 'lineHeight' => 1],
                 ['alignment' => Jc::LEFT]
@@ -1491,8 +1491,8 @@ class UDController extends Controller
 
             // First line with File No., Unit Name, and Bank Code
             $section->addText(
-                htmlspecialchars($data['sales_contracts'][0]['file_no']) . '/' . 
-                htmlspecialchars($data['sales_contracts'][0]['unit']) . '/' . 
+                htmlspecialchars($data['sales_contracts'][0]['file_no']) . '/' .
+                htmlspecialchars($data['sales_contracts'][0]['unit']) . '/' .
                 htmlspecialchars($data['sales_contracts'][0]['short_code']) . '/' .
                 $lastTwoDigits,
                 ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1],
@@ -1557,9 +1557,9 @@ class UDController extends Controller
             // Add "Subject:" without underline
             $textrun->addText('Subject: ', ['bold' => true, 'size' => $fontSize,  'lineHeight' => 1]);
 
-            $textrun->addText("Amendment of UD No. " . htmlspecialchars($fields['custom_ud_no']) . " dated " . htmlspecialchars($fields['custom_ud_date']) . " against " . 
-            htmlspecialchars($data['sales_contracts_in_string']) . " Value " . htmlspecialchars($data['currency_symbol']) . " " . 
-            number_format($data['total_sales_contract_value'], 2, '.', ',') . " of " . 
+            $textrun->addText("Amendment of UD No. " . htmlspecialchars($fields['custom_ud_no']) . " dated " . htmlspecialchars($fields['custom_ud_date']) . " against " .
+            htmlspecialchars($data['sales_contracts_in_string']) . " Value " . htmlspecialchars($data['currency_symbol']) . " " .
+            number_format($data['total_sales_contract_value'], 2, '.', ',') . " of " .
             htmlspecialchars($data['sales_contracts'][0]['b_name']) . ", " . htmlspecialchars($data['sales_contracts'][0]['b_country']), ['size' => $fontSize, 'lineHeight' => 1, 'underline' => 'single']);
 
             $section->addTextBreak();
@@ -1575,9 +1575,9 @@ class UDController extends Controller
 
             // Request Paragraph
             $section->addText(
-                "These L/C are against form " . htmlspecialchars($data['sales_contracts_in_string']) . 
-                " Value " . htmlspecialchars($data['currency_symbol']) . " " . number_format($data['total_sales_contract_value'], 2, '.', ',') . 
-                " of " . htmlspecialchars($data['sales_contracts'][0]['b_name']) . ", " . htmlspecialchars($data['sales_contracts'][0]['b_country']) . 
+                "These L/C are against form " . htmlspecialchars($data['sales_contracts_in_string']) .
+                " Value " . htmlspecialchars($data['currency_symbol']) . " " . number_format($data['total_sales_contract_value'], 2, '.', ',') .
+                " of " . htmlspecialchars($data['sales_contracts'][0]['b_name']) . ", " . htmlspecialchars($data['sales_contracts'][0]['b_country']) .
                 ". We request you incorporate the aforesaid change in the subject UD.",
                 ['size' => $fontSize, 'lineHeight' => 1],
                 ['alignment' => Jc::LEFT]
@@ -1624,7 +1624,7 @@ class UDController extends Controller
         $contractInfo = array_map(function ($item) {
             return $item['lc_contract_no'] . " dated: " . $item['lsd'];
         }, $data['sales_contracts']);
-    
+
         return implode(", ", $contractInfo);
     }
 }

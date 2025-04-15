@@ -37,13 +37,15 @@ class AssetController extends Controller
 
     public function assetCategorySave(Request $e){
         $data = $e->params;
+        dd($data);
+
         $dt = $data['id'] ? MajorCategory::find($data['id']) : new MajorCategory;
         $dt->name = $data['name'];
         if($dt->save()){
-            return response()->json(['error' => false, 'msg' => 'Major Category Successfully Saved']);
+            return response()->json(['status' => 'success', 'message' => 'Major Category Successfully Saved']);
         }
 
-        return response()->json(['error' => true, 'msg' => 'Unable to Save Major Category']);
+        return response()->json(['status' => 'error', 'message' => 'Unable to Save Major Category']);
     }
 
     public function dataTable(Request $request)

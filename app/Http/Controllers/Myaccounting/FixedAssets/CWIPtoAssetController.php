@@ -18,14 +18,16 @@ use App\Models\MyProject\Project;
 class CWIPtoAssetController extends Controller
 {
 
-    public function index()
+    public function index($type = null)
     {
-
-        return auth()->user()->canany(['CWIP To Asset']) ? view('accounting.backend.pages.fixedAssets.CWIPtoAsset.index') :  $this->backWithError('Unauthorized');
+        if($type == 'report'){
+            return auth()->user()->canany(['CWIP To Asset']) ? view('accounting.backend.pages.fixedAssets.CWIPtoAsset.report', compact('type')) :  $this->backWithError('Unauthorized');
+        }
+        return auth()->user()->canany(['CWIP To Asset']) ? view('accounting.backend.pages.fixedAssets.CWIPtoAsset.index', compact('type')) :  $this->backWithError('Unauthorized');
     }
 
-    public function dataTable(Request $request)
-    {
+    public function dataTable(Request $request, $type = null)
+    {        
         $products = DB::table('pms.goods_received_items_stock_in as gris')
         ->join('pms.goods_received_items as gri', 'gris.goods_received_item_id', '=', 'gri.id')
         ->join('pms.goods_received_notes as grn', 'gri.goods_received_note_id', '=', 'grn.id')
@@ -36,13 +38,26 @@ class CWIPtoAssetController extends Controller
         })
         ->join('pms.products as p', 'gri.product_id', '=', 'p.id')
         ->leftJoin('pms.projects as pr', 'pr.id', 'po.project_id')
-        ->leftJoin('pms.chart_of_accounts as coa', 'coa.id', 'poi.cwip_asset_account_id')
-        ->where('gris.depreciation_status', '<>', 1)
+        ->leftJoin('pms.chart_of_accounts as coa', 'coa.id', 'poi.cwip_asset_account_id');
+        if($type){
+            $products = $products->leftJoin('hr_location as hrl', 'gris.hr_location_id', 'hrl.hr_location_id')
+            ->leftJoin('pms.cost_centres as ccs', 'ccs.id', 'gris.cost_centre_id');
+        }
+        $products = $products->where('gris.depreciation_status', '<>', 1)
         ->where('gris.is_grn_complete', 'yes')
         ->where('poi.cwip_asset_account_id','>',0)
+        ->when(isset($request->from_date) && isset($request->to_date),function($q) use ($request){
+            $fromDate = date('Y-m-d', strtotime($request->from_date)) .' 00:00:01';
+            $toDate = date('Y-m-d', strtotime($request->to_date)) .' 23:59:59';
+            // dd($fromDate, $toDate);
+            $q->whereBetween('gris.created_at', [$fromDate, $toDate]);
+        })
+        ->when(isset($request->project_id),function($q) use ($request){
+            $q->where('po.project_id', $request->project_id);
+        })
         ->selectRaw(
             "gris.subject_type,gris.subject_id,gris.hr_location_id,gris.assign_date,gris.cost_centre_id,gris.id, gris.received_qty as qty, gris.total_amount as value,gri.product_id, p.name, p.sku, p.category_id, p.product_unit_id,
-         poi.cwip_asset_account_id,grn.grn_date,grn.grn_reference_no as grn_no,po.reference_no as po_no,po.hr_unit_id as unit_id,grn.purchase_order_id,p.depreciation_rate,po.project_id,pr.is_closed,coa.name as coa_name,coa.code as coa_code"
+         poi.cwip_asset_account_id,grn.grn_date,grn.grn_reference_no as grn_no,po.reference_no as po_no,po.hr_unit_id as unit_id,grn.purchase_order_id,p.depreciation_rate,po.project_id,pr.is_closed,pr.indent_no,pr.name as prj_name,coa.name as coa_name,coa.code as coa_code,hrl.hr_location_name,ccs.name as costCenterName"
          )
         ->orderBy('gris.created_at', 'desc')
         ->get();
@@ -122,10 +137,14 @@ class CWIPtoAssetController extends Controller
                 'subject_id'    => $product->subject_id ? (int) $product->subject_id : null,                
                 'qty'    => $product->qty,
                 'value'    => $product->value,
-                'assign_date'    => $product->assign_date ? $product->assign_date : $date,
+                'assign_date'    => $product->assign_date || $type ? $product->assign_date : $date,
                 'project'    => $product->project_id,
+                'prj_name' => $product->prj_name,
+                'indent_no' => $product->indent_no,
                 'is_closed'    => $product->is_closed,
                 'cwip_acc' => '['.$product->coa_code.'] '.$product->coa_name,
+                'hr_location' => $product->hr_location_name,
+                'costCenterName' => $product->costCenterName
             ];
 
         }
@@ -420,5 +439,10 @@ class CWIPtoAssetController extends Controller
     {
         $data = location_by_id();
         return response()->json($data);
+    }
+
+    public function projectList(){
+        $qry = Project::where('is_closed', 0)->selectRaw("id,CONCAT_WS(' | ',indent_no,name) as indent_no")->get();
+        return $qry;
     }
 }

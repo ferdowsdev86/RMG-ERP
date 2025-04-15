@@ -48,7 +48,7 @@
                     <div class="card-body">
                         <div class="form-group row">
                             <div class="col-lg-5">
-                                <v-select v-model="major_category_id">
+                                <v-select v-model="minorFields.major_category_id">
 
                                 </v-select>
                             </div>

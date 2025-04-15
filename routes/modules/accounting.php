@@ -335,16 +335,21 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     Route::resource('asset','Myaccounting\FixedAssets\AssetController');
     Route::get('asset-data','Myaccounting\FixedAssets\AssetController@dataTable');
+    Route::post('asset-category-save','Myaccounting\FixedAssets\AssetController@assetCategorySave');
+    Route::get('asset-category','Myaccounting\FixedAssets\AssetController@assetCategory');
+    Route::get('asset-category-list','Myaccounting\FixedAssets\AssetController@assetCategoryList');
     Route::get('asset-depreciations/{id}','Myaccounting\FixedAssets\AssetController@assetDepreciations');
-
-
+    
     Route::get('cwip-to-asset','Myaccounting\FixedAssets\CWIPtoAssetController@index');
+    Route::get('cwip-to-asset/{report}','Myaccounting\FixedAssets\CWIPtoAssetController@index');
     Route::get('cwip-to-asset-data','Myaccounting\FixedAssets\CWIPtoAssetController@dataTable');
+    Route::get('cwip-to-asset-data/{report}','Myaccounting\FixedAssets\CWIPtoAssetController@dataTable');
     Route::post('cwip-to-asset-booking','Myaccounting\FixedAssets\CWIPtoAssetController@store');
     Route::get('cost-center-list','Myaccounting\FixedAssets\CWIPtoAssetController@costCenterList');
     Route::get('department-list','Myaccounting\FixedAssets\CWIPtoAssetController@departmentList');
     Route::get('employee-list','Myaccounting\FixedAssets\CWIPtoAssetController@employeeList');
     Route::get('line-list','Myaccounting\FixedAssets\CWIPtoAssetController@lines');
+    Route::get('project-list','Myaccounting\FixedAssets\CWIPtoAssetController@projectList');
     Route::get('asset-ledger-list','Myaccounting\FixedAssets\CWIPtoAssetController@assetLedgers');
     Route::get('unit-list','Myaccounting\FixedAssets\CWIPtoAssetController@unit_list');
     Route::get('cwip-asset-ledger-list','Myaccounting\FixedAssets\CWIPtoAssetController@cwip_asset_account_list');

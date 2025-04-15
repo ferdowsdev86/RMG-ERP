@@ -1158,11 +1158,10 @@ import BillCardAudit from "./BillCardAudit.vue";
                 this.getListData();
             },
             "options.request.search": function () {
-
                 clearTimeout(this.delayTimeout);
-                    this.delayTimeout = setTimeout(() => {
-                        this.getListData();
-                    }, 700);
+                this.delayTimeout = setTimeout(() => {
+                    this.getListData();
+                }, 700);
             },
             "options.filter.bill_type_id": function () {
                 this.getListData();

@@ -258,6 +258,7 @@ export default {
         {
             this.fields.to_date =  moment().format('YYYY-MM') === this.month ? moment().format('YYYY-MM-DD') : moment(this.month, 'YYYY-MM').endOf('month').format('YYYY-MM-DD');
             this.fields.from_date = moment(this.fields.to_date).startOf('month').format('YYYY-MM-DD');
+            this.fetchAll();
         },
         fetchAll()
         {

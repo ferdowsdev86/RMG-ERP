@@ -301,13 +301,11 @@ class EntryController extends Controller
                     );
                 })
                 ->addColumn('source', function($entry){
-                    $entry_notes = "";
+                    $entry_notes = $entry->notes;
                     if($entry->purchaseOrder){
-                        $entry_notes = ucwords(str_replace('-', ' ', $entry->purchaseOrder->type));
-                    } else if($entry->notes){
-                        $entry_notes = $entry->notes;
+                        $entry_notes .= ' | '. ucwords(str_replace('-', ' ', $entry->purchaseOrder->type));
                     } else if($entry->items->first() && $entry->items->first()->narration){
-                        $entry_notes = $entry->items->first()->narration;
+                        $entry_notes .= ' | '. $entry->items->first()->narration;
                     }
                     return $entry_notes;
                 })

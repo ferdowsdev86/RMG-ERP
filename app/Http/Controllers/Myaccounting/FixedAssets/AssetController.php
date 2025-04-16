@@ -15,12 +15,37 @@ use App\Models\FixedAssets\FixedAssetBatchItem;
 use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\FixedAssets\FixedAssetBatchItemDepreciation;
+use App\Models\FixedAssets\MajorCategory;
+use App\Models\FixedAssets\MinorCategory;
 
 class AssetController extends Controller
 {
     public function index()
     {
         return auth()->user()->canany(['CWIP To Asset']) ? view('accounting.backend.pages.fixedAssets.asset.index') : $this->backWithError('Unauthorized');
+    }
+
+    public function assetCategory(){
+        return auth()->user()->canany(['Asset Category']) ? view('accounting.backend.pages.fixedAssets.asset.category') : $this->backWithError('Unauthorized');
+    }
+
+    public function assetCategoryList(Request $request){
+        $data['major'] = MajorCategory::orderBy('name', 'asc')->get();
+        $data['minor'] = MinorCategory::with(['major'])->orderBy('name', 'asc')->get();
+        return $data;
+    }
+
+    public function assetCategorySave(Request $e){
+        $data = $e->params;
+        dd($data);
+
+        $dt = $data['id'] ? MajorCategory::find($data['id']) : new MajorCategory;
+        $dt->name = $data['name'];
+        if($dt->save()){
+            return response()->json(['status' => 'success', 'message' => 'Major Category Successfully Saved']);
+        }
+
+        return response()->json(['status' => 'error', 'message' => 'Unable to Save Major Category']);
     }
 
     public function dataTable(Request $request)

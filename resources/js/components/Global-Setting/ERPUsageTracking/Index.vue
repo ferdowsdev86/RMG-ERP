@@ -40,17 +40,54 @@
                         </div>
                         <div class="col-md-12">
                             <div class="row">
-                                <div class="col-md-3">
+                                <div class="col-md-5">
                                     <div class="card border">
                                         <div class="card-header bg-white text-center">
-                                            <h5 class="font-weight-bold">Operation Usage Breakdown</h5>
+                                            <h5 class="font-weight-bold">ERP Usage Breakdown</h5>
                                         </div>
                                         <div class="card-body pt-0" style="align-items: center;display: flex;justify-content: center;position: relative;">
                                             <div ref="usageBreakdownPieChart" style="width: 100%; height: 230px;"></div>
                                         </div>
+                                        <div class="col-md-12">
+                                            <table class="table table-borderless table-sm">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Module</th>
+                                                        <th class="text-center">Core</th>
+                                                        <th class="text-center">Advance</th>
+                                                        <th class="text-center">Unused</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr><td colspan="4" style="height: 2px;border-top: 2px solid #dee2e6 !important;"></td></tr>
+                                                    <tr v-for="(item,i) in dashboardData.modules" :key="i">
+                                                        <td :style="{borderLeft:'4px solid '+item.bg,borderBottom:'5px solid white',borderTop:'5px solid white', }">{{ i.toUpperCase() }}</td>
+                                                        <td class="text-center" :style="{borderTop:'5px solid white',borderBottom:'5px solid white',width:'100px'}">
+                                                            <div class="progress-bar-wrapper">
+                                                                <div class="progress-label text-white">{{ (parseFloat(item.total_core_operation) > 0 && parseFloat(item.total_operation) > 0 ? (((parseFloat(item.total_core_operation)-parseFloat(item.total_unused_operation)) / parseFloat(item.total_operation))*100).toFixed(2) : 0) }}%</div>
+                                                                <div class="progress-bar" :style="{ width: (parseFloat(item.total_core_operation) > 0 && parseFloat(item.total_operation) > 0 ? (((parseFloat(item.total_core_operation)-parseFloat(item.total_unused_operation)) / parseFloat(item.total_operation))*100).toFixed(2) : 0) + '%',backgroundColor: '#5470c6' }"></div>
+                                                            </div>
+                                                        </td>
+                                                        <td class="text-center" :style="{borderTop:'5px solid white',borderBottom:'5px solid white',width:'100px'}">
+                                                            <div class="progress-bar-wrapper">
+                                                                <div class="progress-label">{{ (parseFloat(item.total_advance_operation) > 0 && parseFloat(item.total_operation) > 0 ? ((parseFloat(item.total_advance_operation) / parseFloat(item.total_operation))*100).toFixed(2) : 0) }}%</div>
+                                                                <div class="progress-bar" :style="{ width: (parseFloat(item.total_advance_operation) > 0 && parseFloat(item.total_operation) > 0 ? ((parseFloat(item.total_advance_operation) / parseFloat(item.total_operation))*100).toFixed(2) : 0) + '%',backgroundColor: '#91cc75' }"></div>
+                                                            </div>
+                                                        </td>
+                                                        <td class="text-center" :style="{borderTop:'5px solid white',borderBottom:'5px solid white',width:'100px'}">
+                                                            <div class="progress-bar-wrapper">
+                                                                <div class="progress-label">{{ (parseFloat(item.total_unused_operation) > 0 && parseFloat(item.total_operation) > 0 ? ((parseFloat(item.total_unused_operation) / parseFloat(item.total_operation))*100).toFixed(2) : 0) }}%</div>
+                                                                <div class="progress-bar" :style="{ width: (parseFloat(item.total_unused_operation) > 0 && parseFloat(item.total_operation) > 0 ? ((parseFloat(item.total_unused_operation) / parseFloat(item.total_operation))*100).toFixed(2) : 0) + '%',backgroundColor: '#ee6666' }"></div>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
                                     </div>
+
                                 </div>
-                                <div class="col-md-5">
+                                <div class="col-md-7">
                                     <div class="card border">
                                         <div class="card-header bg-white text-center">
                                             <h5 class="font-weight-bold">Module Wise Usage</h5>
@@ -58,41 +95,43 @@
                                         <div class="card-body pt-0" style="align-items: center;display: flex;justify-content: center;position: relative;">
                                             <div ref="moduleWiseUsagePieChart" style="width: 100%; height: 230px;"></div>
                                         </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-4">
-                                    <div class="row">
-                                        <template v-for="(item,i) in dashboardData.modules">
-                                            <div class="col-xl-6 col-md-6 col-sm-12 col-12" :key="i" @click="operationModal = true; module_name = i; module_data = item;">
-                                                <div class="card shadow border-0">
-                                                    <div class="card-body">
-                                                        <div class="row">
-                                                            <div class="col-auto pr-0 pb-0">
-                                                                <div class="icon icon-shape text-lg rounded-circle">
-                                                                    <img :src="`${image_src}/assets/images/modules-icon/${i}.png`" :alt="`${i}`" style="width:100%;">
-                                                                </div>
-                                                            </div>
-                                                            <div class="col text-right pl-0 pb-0">
-                                                                <span class="font-weight-bold text-muted text-sm d-block mb-2 text-uppercase">{{ i }}</span>
-                                                            </div>
-                                                            <div class="col-12 p-1">
-                                                                <div><b>Operation</b></div>
-                                                                <div class="d-flex justify-content-between">
-                                                                    <div class="text-bold"><b>Total / Unused</b></div>
-                                                                    <div class="text-bold"><b><span class="text-success">{{item.total_operation}}</span> / <span class="text-danger">{{ item.total_unused_operation }}</span></b></div>
-                                                                </div>
-                                                                <div class="progress-bar-wrapper">
-                                                                    <div class="progress-label">{{ item.usage_pct }}%</div>
-                                                                    <div class="progress-bar" :style="{ width: item.usage_pct + '%',backgroundColor: item.bg }"></div>
+
+                                        <div class="col-md-12">
+                                            <div class="row">
+                                                <template v-for="(item,i) in dashboardData.modules">
+                                                    <div class="col-xl-3 col-md-3 col-sm-12 col-12" style="cursor: pointer;" :key="i" @click="operationModal = true; module_name = i; module_data = item;">
+                                                        <div class="card shadow border-0">
+                                                            <div class="card-body">
+                                                                <div class="row">
+                                                                    <div class="col-auto pr-0 pb-0">
+                                                                        <div class="icon icon-shape text-lg rounded-circle">
+                                                                            <img :src="`${image_src}/assets/images/modules-icon/${i}.png`" :alt="`${i}`" style="width:100%;">
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col text-right pl-0 pb-0">
+                                                                        <span class="font-weight-bold text-muted text-sm d-block mb-2 text-uppercase">{{ i }}</span>
+                                                                    </div>
+                                                                    <div class="col-12 p-1">
+                                                                        <div><b>Operation</b></div>
+                                                                        <div class="d-flex justify-content-between">
+                                                                            <div class="text-bold"><b>Total / Unused</b></div>
+                                                                            <div class="text-bold"><b><span class="text-success">{{item.total_operation}}</span> / <span class="text-danger">{{ item.total_unused_operation }}</span></b></div>
+                                                                        </div>
+                                                                        <div class="progress-bar-wrapper">
+                                                                            <div class="progress-label">{{ item.usage_pct }}%</div>
+                                                                            <div class="progress-bar" :style="{ width: item.usage_pct + '%',backgroundColor: item.bg }"></div>
+                                                                        </div>
+                                                                    </div>
                                                                 </div>
                                                             </div>
                                                         </div>
                                                     </div>
-                                                </div>
+                                                </template>
                                             </div>
-                                        </template>
+                                        </div>
                                     </div>
                                 </div>
+
                                 <!-- <div class="col-md-12">
                                     <ul class="nav nav-pills mb-2 mt-2" id="pills-tab" role="tablist">
                                         <li v-for="(item,i) in dashboardData.modules" :key="i" class="nav-item" style="position:relative;margin-right: 20px;">
@@ -359,7 +398,7 @@ export default {
                     {
                         name: 'Data',
                         type: 'pie',
-                        radius: ['40%', '60%'],
+                        radius: ['40%', '70%'],
                         center: ['50%', '50%'], // Adjust position to create space for legend
                         avoidLabelOverlap: false,
                         padAngle: 5,
@@ -400,7 +439,7 @@ export default {
                                 shadowColor: 'rgba(0, 0, 0, 0.5)',
                             },
                         },
-                        // color: this.moduleWiseUsagePiChartData.map(item => item.color),
+                        color: ['#5470c6','#91cc75','#ee6666'],
                          // Add animation properties
                         animation: true, // Enable animation
                         animationDuration: 1000, // Animation duration in milliseconds

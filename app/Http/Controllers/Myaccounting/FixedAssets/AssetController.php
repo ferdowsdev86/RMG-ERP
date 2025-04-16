@@ -63,8 +63,13 @@ class AssetController extends Controller
     }
 
     public function assetCategoryList(Request $request){
+        // dd($request->all());
         $data['major'] = MajorCategory::orderBy('name', 'asc')->get();
-        $data['minor'] = MinorCategory::with(['major'])->orderBy('name', 'asc')->orderBy('major_category_id', 'asc')->get();
+        $minor = MinorCategory::with(['major']);
+        if($request->major_category_id){
+            $minor = $minor->where('major_category_id', $request->major_category_id);
+        }
+        $data['minor'] = $minor->orderBy('name', 'asc')->orderBy('major_category_id', 'asc')->get();
         return $data;
     }
 
@@ -72,6 +77,7 @@ class AssetController extends Controller
         $data = $e->params;
         $dt = $data['id'] ? MajorCategory::find($data['id']) : new MajorCategory;
         $dt->name = $data['name'];
+        $dt->depreciation_rate = $data['depreciation_rate'];
         if($dt->save()){
             return response()->json(['status' => 'success', 'message' => 'Major Category Successfully Saved']);
         }

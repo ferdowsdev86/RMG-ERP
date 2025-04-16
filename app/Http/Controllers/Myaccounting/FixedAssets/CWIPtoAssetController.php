@@ -38,19 +38,20 @@ class CWIPtoAssetController extends Controller
         })
         ->join('pms.products as p', 'gri.product_id', '=', 'p.id')
         ->leftJoin('pms.projects as pr', 'pr.id', 'po.project_id')
-        ->leftJoin('pms.chart_of_accounts as coa', 'coa.id', 'poi.cwip_asset_account_id');
-        if($type){
-            $products = $products->leftJoin('hr_location as hrl', 'gris.hr_location_id', 'hrl.hr_location_id')
-            ->leftJoin('pms.cost_centres as ccs', 'ccs.id', 'gris.cost_centre_id');
+        ->leftJoin('pms.chart_of_accounts as coa', 'coa.id', 'poi.cwip_asset_account_id')
+        ->leftJoin('hr_location as hrl', 'gris.hr_location_id', 'hrl.hr_location_id')
+        ->leftJoin('pms.cost_centres as ccs', 'ccs.id', 'gris.cost_centre_id');
+        if($type == null){
+            $products = $products->where('gris.depreciation_status', '<>', 1);
         }
-        $products = $products->where('gris.depreciation_status', '<>', 1)
-        ->where('gris.is_grn_complete', 'yes')
+        
+        $products = $products->where('gris.is_grn_complete', 'yes')
         ->where('poi.cwip_asset_account_id','>',0)
+        ->when(isset($request->from_date),function($q) use ($request){
+            $q->where('gris.assign_date', '>', $request->from_date);
+        })
         ->when(isset($request->from_date) && isset($request->to_date),function($q) use ($request){
-            $fromDate = date('Y-m-d', strtotime($request->from_date)) .' 00:00:01';
-            $toDate = date('Y-m-d', strtotime($request->to_date)) .' 23:59:59';
-            // dd($fromDate, $toDate);
-            $q->whereBetween('gris.created_at', [$fromDate, $toDate]);
+            $q->whereBetween('gris.assign_date', [$request->from_date, $request->to_date]);
         })
         ->when(isset($request->project_id),function($q) use ($request){
             $q->where('po.project_id', $request->project_id);
@@ -189,6 +190,7 @@ class CWIPtoAssetController extends Controller
             } else {
                 $products = $request->products;
             }
+            // dd($products);
 
             // return $products;
             // "gris_id" => "2047"
@@ -222,7 +224,7 @@ class CWIPtoAssetController extends Controller
                 $items = [];
                 $costCenterCompanies = CostCentre::whereIn('id',collect($products)->pluck('cost_center_id')->unique()->all())->pluck('company_id','id')->toArray();
                 foreach ($products as $key => $product) {
-                    if(isset($product['project']) && (int) $product['project'] > 0){
+                    // if(isset($product['project']) && (int) $product['project'] > 0){
                         $gris_upd = GoodsReceivedItemStockIn::find($product['gris_id']);
                         $gris_upd->subject_type = $product['subject_type'];
                         $gris_upd->subject_id = $product['subject_id'];
@@ -231,7 +233,7 @@ class CWIPtoAssetController extends Controller
                         $gris_upd->cost_centre_id = $product['cost_center_id'];
                         $gris_upd->save();
                         $assign_only++;
-                    } else {
+                    // } else {
                         $count_batch = FixedAssetBatch::where('batch','LIKE',"%".$product['sku']."%")->count();
                         $batchStartNo = ($count_batch+1);
                         $batchNo =  $product['sku'].'-'.$batchStartNo;
@@ -298,7 +300,7 @@ class CWIPtoAssetController extends Controller
                                 'exchange_rate_id' => $purchaseOrder->relQuotation->exchangeRate->id
                             ];
                         }
-                    }
+                    // }
                 }
 
                 if($counter == count($products)){
@@ -323,20 +325,22 @@ class CWIPtoAssetController extends Controller
 
                     //update project status
                     $project_id = $request->project_id;
-                    $remarks = $request->remarks;
-                    $prj = Project::find($project_id);
-                    $prj->remarks = $remarks;
-                    if($request->hasFile('general_certificate')) {
-                        $general_certificate = $request->file('general_certificate');
-                        $general_certificate_path = $general_certificate->store('uploads', 'public');
-                        $prj->general_certificate = $general_certificate_path;
-                    }
-                    if($request->hasFile('commissioner_certificate')) {
-                        $commissioner_certificate = $request->file('commissioner_certificate');
-                        $commissioner_certificate_path = $commissioner_certificate->store('uploads', 'public');
-                        $prj->commissioner_certificate = $commissioner_certificate_path;
-                    }
-                    $prj->save();
+                    if($project_id){
+                        $remarks = $request->remarks;
+                        $prj = Project::find($project_id);
+                        $prj->remarks = $remarks;
+                        if($request->hasFile('general_certificate')) {
+                            $general_certificate = $request->file('general_certificate');
+                            $general_certificate_path = $general_certificate->store('uploads', 'public');
+                            $prj->general_certificate = $general_certificate_path;
+                        }
+                        if($request->hasFile('commissioner_certificate')) {
+                            $commissioner_certificate = $request->file('commissioner_certificate');
+                            $commissioner_certificate_path = $commissioner_certificate->store('uploads', 'public');
+                            $prj->commissioner_certificate = $commissioner_certificate_path;
+                        }
+                        $prj->save();    
+                    }                    
 
                     DB::commit();
                     $data['status'] = 'success';

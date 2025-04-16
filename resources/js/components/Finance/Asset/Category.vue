@@ -1,21 +1,25 @@
 <template>
     <div>
         <div class="row">
-            <div class="col-md-5">
+            <div class="col-md-6">
                 <div class="card card-info">
-                    <div class="card-header">
+                    <div class="card-header d-flex align-items-center justify-content-between">
                         <h3 class="card-title mb-0">Major Category</h3>
                         <div class="card-tools">
-                            <!-- <button class="btn btn-sm btn-primary" @click="newMajorCategory"><i class="fa fa-plus-circle"></i> Add New</button> -->
+                            <button class="btn btn-sm btn-primary" @click="newMajorCategory"><i class="fa fa-plus-circle"></i> Add New</button>
                         </div>
                     </div>
                     <div class="card-body">
-                        <div class="form-group row">
-                            <div class="col-lg-10">
+                        <div class="form-group row" v-if="addMajorCategory">
+                            <div class="col-lg-5">
                                 <input type="text" v-model="majorFields.name" class="form-control" placeholder="Major Category Name">
                             </div>
-                            <div class="col-lg-2">
-                                <button type="button" class="btn btn-primary btn-block" @click="majorCategorySave" :disabled="majorBtnDisable"><i v-if="majorBtnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-save"></i>Save</button>
+                            <div class="col-lg-4">
+                                <input type="text" v-model="majorFields.depreciation_rate" class="form-control" placeholder="Depreciation Rate">
+                            </div>
+                            <div class="col-lg-3">
+                                <button type="button" class="btn btn-primary" @click="majorCategorySave" :disabled="majorBtnDisable"><i v-if="majorBtnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-save"></i> Save</button>
+                                <button class="btn btn-danger" @click="addMajorCategory = false">Cancel</button>
                             </div>
                         </div>
                         <div class="form-group row mb-0">
@@ -25,6 +29,7 @@
                                         <tr class="text-center">
                                             <th>Sl</th>
                                             <th>Category Name</th>
+                                            <th>Deprciation Rate</th>
                                             <th>#</th>
                                         </tr>
                                     </thead>
@@ -32,6 +37,7 @@
                                         <tr v-for="(mjr, k) in majorData" :key="k">
                                             <td class="text-center">{{ k+1 }}</td>
                                             <td>{{ mjr.name }}</td>
+                                            <td>{{ mjr.depreciation_rate }}</td>
                                             <td class="text-center">
                                                 <a class="btn btn-xs btn-primary" @click="editMajor(mjr)"><i class="fa fa-edit"></i></a>
                                             </td>
@@ -43,24 +49,31 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-7">
+            <div class="col-md-6">
                 <div class="card card-info">
-                    <div class="card-header">
+                    <div class="card-header d-flex align-items-center justify-content-between">
                         <h3 class="card-title mb-0">Minor Category</h3>
+                        <div class="card-tools">
+                            <button class="btn btn-sm btn-primary" @click="newMinorCategory"><i class="fa fa-plus-circle"></i> Add New</button>
+                        </div>
                     </div>
                     <div class="card-body">
-                        <div class="form-group row">
-                            <div class="col-lg-5">
+                        <div class="form-group row" v-if="addMinorCategory">
+                            <div class="col-lg-4">
                                 <v-select v-model="minorFields.major_category_id" :options="majorData" :reduce="(m) => m.id" label="name" placeholder="Select Please..."></v-select>
                             </div>
                             <div class="col-lg-5">
                                 <input type="text" v-model="minorFields.name" class="form-control" placeholder="Minor Category Name">
                             </div>
-                            <div class="col-lg-2">
-                                <button type="button" class="btn btn-primary btn-block" @click="minorCategorySave" :disabled="minorBtnDisable"><i v-if="minorBtnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-save"></i>Save</button>
+                            <div class="col-lg-3">
+                                <button type="button" class="btn btn-primary" @click="minorCategorySave" :disabled="minorBtnDisable"><i v-if="minorBtnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-save"></i>Save</button>
+                                <button class="btn btn-danger" @click="addMinorCategory = false">Cancel</button>
                             </div>
                         </div>
                         <div class="form-group row mb-0">
+                            <div class="col-lg-4 mb-2">
+                                <v-select v-model="dataFilter.major_category_id" :options="majorData" :reduce="(m) => m.id" label="name" placeholder="Select Please..."></v-select>
+                            </div>
                             <div class="col-lg-12">
                                 <table class="table table-bordered mb-0">
                                     <thead>
@@ -95,6 +108,8 @@ export default {
     name: "AssetCategory",
     data() {
         return {
+            addMajorCategory: false,
+            addMinorCategory: false,
             majorLoader: false,
             minorLoader: false,
             majorBtnDisable: false,
@@ -105,13 +120,17 @@ export default {
             minorData: [],
             majorFields:{
                 name: null,
-                id: null
+                id: null,
+                depreciation_rate: null
             },
             minorFields:{
                 major_category_id: null,
                 name: null,
                 id: null
             },
+            dataFilter:{
+                major_category_id: null,
+            }
         };
     },
     created() {
@@ -120,14 +139,38 @@ export default {
     computed: {
 
     },
+    watch: {
+        "dataFilter.major_category_id": function () {
+            this.assetCateogryList('minor');
+        },
+    },
     methods: {
+        newMajorCategory(){
+            this.addMajorCategory = true;
+            this.majorFields = {
+                id: null,
+                name: null,
+                depreciation_rate: null
+            };
+        },
+        newMinorCategory(){
+            this.addMinorCategory = true;
+            this.minorFields = {
+                major_category_id: null,
+                id: null,
+                name: null
+            };
+        },
         editMajor(data){
+            this.addMajorCategory = true;
             this.majorFields = {
                 id: data.id,
-                name: data.name
-            }
+                name: data.name,
+                depreciation_rate: data.depreciation_rate
+            }            
         },
         editMinor(data){
+            this.addMinorCategory = true;
             this.minorFields = {
                 id: parseInt(data.id),
                 name: data.name,
@@ -145,8 +188,10 @@ export default {
                         this.assetCateogryList('major');
                         this.majorFields = {
                             id: null,
-                            name: null
-                        }
+                            name: null,
+                            depreciation_rate: null
+                        };
+                        this.addMajorCategory = false;
                     }
                 })
                 .catch((err) => {
@@ -166,7 +211,8 @@ export default {
                             major_category_id: null,
                             id: null,
                             name: null
-                        }
+                        };
+                        this.addMinorCategory = false;
                     }
                 })
                 .catch((err) => {
@@ -183,7 +229,7 @@ export default {
                 this.minorData = [];
             }
             
-            await axios.get(`/accounting/asset-category-list`, {param: type})
+            await axios.get(`/accounting/asset-category-list`, { params: Object.assign({type}, this.dataFilter) })
             .then((rsp) => {
                 console.log(rsp);
                 if(type && type == 'major'){

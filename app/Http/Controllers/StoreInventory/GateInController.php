@@ -665,10 +665,18 @@ class GateInController extends Controller
 
                                     $importOrderData = DB::table('mbmcomm.import_child_pi as icp')
                                         ->join('mbmcomm.import_child as ic', 'icp.import_child_id', 'ic.id')
+                                        ->join('cm_pi_master as pi', 'icp.cm_pi_master_id', 'pi.id')
+                                        ->leftJoin('cm_pi_details as pid', 'pid.pi_id', 'pi.id')
                                         ->join('mr_order_entry as o', 'icp.order_id', 'o.order_id')
                                         ->where('ic.import_id', $id)
                                         ->selectRaw("icp.order_id,icp.clr_id,o.order_delivery_date,ic.cm_pi_master_id as pi_id,SUM(icp.pi_qty) as pi_qty,SUM(icp.qty) as import_qty,
-                                        CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id,icp.clr_id) as order_color")
+                                        CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id,icp.clr_id) as order_color,
+                                        CASE WHEN pid.uom = 3 THEN 'Mtr' WHEN pid.uom = 6 THEN 'Yds' WHEN pid.uom = 11 THEN 'Kg' END as uom_name,
+                                        CASE WHEN pid.uom = 3 THEN ROUND(SUM(icp.qty) * 1.09361, 2) WHEN pid.uom = 6 THEN SUM(icp.qty) WHEN pid.uom = 11 THEN ROUND(((SUM(icp.qty) * 1000)/pid.gsm) * (1/(COALESCE(pid.size, 0) * 0.0254)) * 1.196, 2) END as pi_qty_in_yds,
+                                        pid.uom,
+                                        pid.size,
+                                        pid.gsm,
+                                        ROUND(COALESCE(pid.size, 0) * 0.0254, 2) as cw_mtr")
                                         ->groupBy('ic.cm_pi_master_id','icp.order_id','icp.clr_id')
                                         ->orderBy('o.order_delivery_date','asc')
                                         ->orderByRaw('SUM(icp.qty) asc')
@@ -684,17 +692,18 @@ class GateInController extends Controller
                                     $orderData = collect($importOrderData)->map(function($q) use ($order_store_received){
                                         $q->received_qty = isset($order_store_received[$q->order_color]) ? $order_store_received[$q->order_color]->received_qty : 0;
                                         $q->remaining_qty = $q->import_qty;
+                                        $q->remaining_qty_in_yds = $q->pi_qty_in_yds;
                                         return collect($q)->all();
                                     })->where('remaining_qty','>',0)
                                     ->whereIn('clr_id',collect($color_pi_clr)->pluck('clr_id')->unique()->all())
                                     ->values()->all();
 
-                                    if(collect($orderData)->sum('remaining_qty') > 0)
+                                    if(collect($orderData)->sum('remaining_qty_in_yds') > 0)
                                     {
-                                        if((collect($orderData)->sum('remaining_qty')+100) < collect($value->rolls)->sum('inv_yds'))
+                                        if((collect($orderData)->sum('remaining_qty_in_yds')+100) < collect($value->rolls)->sum('inv_yds'))
                                         {
                                             $data['type'] = 'error';
-                                            $data['message'] = $color['pm_clr_name']." total challan receivable qty ".collect($orderData)->sum('remaining_qty')." is less then total roll qty ".collect($value->rolls)->sum('inv_yds');
+                                            $data['message'] = $color['pm_clr_name']." total challan receivable qty ".collect($orderData)->sum('remaining_qty_in_yds')." yds is less then total roll qty ".collect($value->rolls)->sum('inv_yds') . ' yds.';
                                             return $data;
                                         }
                                     }

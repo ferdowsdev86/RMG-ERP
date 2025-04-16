@@ -244,7 +244,7 @@ class QualityEnsureController extends Controller
     {
         $data['status'] = 'error';
         DB::beginTransaction();
-        try{
+        try{            
             if($request->status == 1)
             {
                 $quality_ensure = 'approved';
@@ -253,14 +253,14 @@ class QualityEnsureController extends Controller
             }else{
                 $quality_ensure = 'return-change';
             }
-            $ids = collect($request->products)->whereNotNull('id')->pluck('id');
-            $received_items = collect($request->products)->whereNotNull('id')->keyBy('id');
+            $ids = collect($request->products)->whereNotNull('id')->pluck('id');            
+            $received_items = collect($request->products)->whereNotNull('id')->keyBy('id');            
             $counter = 0;
             $goodsReceivedNoteID = '';
             foreach ($ids as $id) {
                 $model = GoodsReceivedItem::with('relGoodsReceivedNote.relPurchaseOrder')->findOrFail($id);
-                $goodsReceivedNoteID = $model->goods_received_note_id;
-                if($model && $quality_ensure ==='approved' && $received_items[$id]['qty'] > 0){
+                $goodsReceivedNoteID = $model->goods_received_note_id;                
+                if($model && $quality_ensure ==='approved' && $received_items[$id]['qty'] > 0){                    
                         $model->quality_ensure = $quality_ensure;
                         $model->qty =  $received_items[$id]['qty'];
                         $model->received_qty =  $received_items[$id]['qty'];
@@ -270,12 +270,10 @@ class QualityEnsureController extends Controller
                         $model->total_amount = ($model->sub_total - $model->discount) +  $model->vat;
                         $model->is_material =  $received_items[$id]['is_material'];
                         $model->updated_at = date('Y-m-d H:i:s');
-
                         if($model->update() && $model->received_qty > 0 && $model->quality_ensure == 'approved')
-                        {
+                        {                            
                             $prefix='QE-AP-'.date('y', strtotime(date('Y-m-d'))).'-'.(auth()->user()->employee->unit->hr_unit_short_name).'-';
-                            $refNo=uniqueCode(22,$prefix,'pms.goods_received_items_stock_in','id');
-
+                            $refNo=uniqueCode(22,$prefix,'pms.goods_received_items_stock_in','id');                            
                             $GRItemsStockIn = GoodsReceivedItemStockIn::create([
                                 'purchase_order_id' => $model->relGoodsReceivedNote->purchase_order_id,
                                 'goods_received_item_id' => $model->id,
@@ -294,7 +292,7 @@ class QualityEnsureController extends Controller
                             ]);
 
                             if($GRItemsStockIn)
-                            {
+                            {                                
                                 $this->updateQCQuantity($model->id, $model->qty);
                                 $counter++;
                             }else{
@@ -309,7 +307,6 @@ class QualityEnsureController extends Controller
                         }
 
                 }elseif(isset($model->id) && $quality_ensure ==='return-change' || $quality_ensure ==='return'){
-
                     if (($model->qty) < $request->return_qty) {
                         return $this->backWithWarning('Your return qty is greater then maximum qty');
                     }
@@ -408,7 +405,7 @@ class QualityEnsureController extends Controller
                     $this->updateQCQuantity($model->id, $receivedQty);
 
                 }
-            }
+            }            
             if($counter == count($ids))
             {
                 $goodsReceivedNote = GoodsReceivedNote::with(['relPurchaseOrder','relGoodsReceivedItems'])->find($goodsReceivedNoteID);
@@ -417,7 +414,7 @@ class QualityEnsureController extends Controller
                     'discount' => number_format($goodsReceivedNote->relGoodsReceivedItems->sum('discount'),2,'.',''),
                     'vat' => number_format($goodsReceivedNote->relGoodsReceivedItems->sum('vat'),2,'.',''),
                     'gross_price' => number_format($goodsReceivedNote->relGoodsReceivedItems->sum('total_amount'),2,'.','')
-                ]);
+                ]);                
                 $message = '<span class="notification-links" data-src="'.route('pms.grn.grn-process.show',$goodsReceivedNote->id).'?view" data-title="Gate-In Details">Reference No:'.$goodsReceivedNote->reference_no.'. Waiting for the GRN.</span>';
                 CreateOrUpdateNotification('',getManagerInfo('Store-Manager',$goodsReceivedNote->relPurchaseOrder->hr_unit_id),$message,'unread','send-to-store');
                 CreateOrUpdateNotification('',getManagerInfo('Purchase-Department'),$message,'unread','sent-to-purchase','');

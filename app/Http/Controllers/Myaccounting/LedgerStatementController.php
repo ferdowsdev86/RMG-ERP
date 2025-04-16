@@ -550,12 +550,19 @@ class LedgerStatementController extends Controller{
                         $total_debit += $debit;
                         $total_credit += $credit;
 
+                        $entry_notes = $entry->notes;
+                        if($entry->purchaseOrder){
+                            $entry_notes .= ucwords(str_replace('-', ' ', $entry->purchaseOrder->type));
+                        } else if($entry->items->first() && $entry->items->first()->narration){
+                            $entry_notes .= $entry->items->first()->narration;
+                        }
+
                         $unit_entries[] = (object) [
                             'id' => $entry->id,
                             'date' => $entry->date,
                             'number' => $entry->number,
                             'code' => $entry->code,
-                            'notes' => $entry->purchaseOrder ? ucwords(str_replace('-', ' ', $entry->purchaseOrder->type)) : ($entry->items->first() && $entry->items->first()->narration ? $entry->items->first()->narration : $entry->notes),
+                            'notes' => $entry_notes,
                             'entry_type' => $entry->entryType->name,
                             'cost_center' => $cost_center,
                             'cost_center_code' => $cost_center_code,

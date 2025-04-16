@@ -448,6 +448,7 @@ class DailyProductionListService extends BaseService
             // if (($oprId == Line::OPR_FINISHING) && $status == 'Out') {
             //     dd($poIds);
             // }
+
             if (in_array((int)$oprId, [Line::OPR_SEWING, Line::OPR_WASH]) && $status == 'Out') {
                 // total in till date
                 // DB::enableQueryLog();
@@ -578,25 +579,31 @@ class DailyProductionListService extends BaseService
                 ->bulkup($update);
             }
 
+            $errs = [];
+
             // Data protection
             if ((int)$request->input['opr_id'] == LINE::OPR_CUTTING) {
                 $errs = $this->_checkTotalCurrentOperationIsLowerThanTotalNextProduction($request, [LINE::OPR_CUTTING, LINE::OPR_SEWING]);
 
                 // dd($errs);
-                if (count($errs) > 0) {
-                    DB::rollBack();
-
-                    $data['type'] = 'error';
-                    $data['message'] = 'Production Count Error. Please See the Error Bag.';
-                    $data['data'] = $errs;
-
-                    return response()->json($data, 400);
-                }
+                
             }
 
-            // if ((int)$request->input['opr_id'] == LINE::OPR_SEWING) {
-            //     $this->_checkTotalCurrentOperationIsLowerThanTotalNextProduction($request, [LINE::OPR_SEWING, LINE::OPR_SEWING]);
-            // }
+            if ((int)$request->input['opr_id'] == LINE::OPR_SEWING) {
+                $errs = $this->_checkTotalCurrentOperationIsLowerThanTotalNextProduction($request, [LINE::OPR_CUTTING, LINE::OPR_SEWING], ['Out', 'In']);
+
+                // dd($errs);
+            }
+
+            if (count($errs) > 0) {
+                DB::rollBack();
+
+                $data['type'] = 'error';
+                $data['message'] = 'Production Count Error. Please See the Error Bag.';
+                $data['data'] = $errs;
+
+                return response()->json($data, 400);
+            }
 
             DB::commit();
             
@@ -618,8 +625,11 @@ class DailyProductionListService extends BaseService
     * @param Request $request
     * @return mixed
     */
-    private function _checkTotalCurrentOperationIsLowerThanTotalNextProduction(Request $request, array $operation) 
+    private function _checkTotalCurrentOperationIsLowerThanTotalNextProduction(Request $request, array $operation, array $status = []) 
     {
+        if (count($status) == 0) {
+            $status = ['Out', 'Out'];
+        }
         if (gettype($operation) != 'array' || count($operation) != 2) {
             throw new UserDisplayableException("Something went wrong!");
         }
@@ -637,7 +647,7 @@ class DailyProductionListService extends BaseService
             // ->where("prod_date", "<=", $request->input['production_date'])
             ->where("prod_unit_id", $request->input['unit_id'])
             ->where("mr_operation_type_id", $operation[0])
-            ->where("status", "Out")
+            ->where("status", $status[0])
             ->whereIn("po_id", $poIds)
             ->groupBy('po_id')
             ->get()->keyBy("po_id");
@@ -648,7 +658,7 @@ class DailyProductionListService extends BaseService
             // ->where("prod_date", ">=", $request->input['production_date'])
             ->where("prod_unit_id", $request->input['unit_id'])
             ->where("mr_operation_type_id", $operation[1])
-            ->where("status", "Out")
+            ->where("status", $status[1])
             ->whereIn("po_id", $poIds)
             ->groupBy('po_id')
             ->get()->keyBy("po_id");

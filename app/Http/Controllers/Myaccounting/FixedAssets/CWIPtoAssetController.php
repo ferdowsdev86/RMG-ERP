@@ -14,17 +14,20 @@ use App\Models\PmsModels\Accounts\CostCentre;
 use App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
 use App\Models\PmsModels\ProductAttribute;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
+use App\Models\MyProject\Project;
 class CWIPtoAssetController extends Controller
 {
 
-    public function index()
+    public function index($type = null)
     {
-
-        return auth()->user()->canany(['CWIP To Asset']) ? view('accounting.backend.pages.fixedAssets.CWIPtoAsset.index') :  $this->backWithError('Unauthorized');
+        if($type == 'report'){
+            return auth()->user()->canany(['CWIP To Asset']) ? view('accounting.backend.pages.fixedAssets.CWIPtoAsset.report', compact('type')) :  $this->backWithError('Unauthorized');
+        }
+        return auth()->user()->canany(['CWIP To Asset']) ? view('accounting.backend.pages.fixedAssets.CWIPtoAsset.index', compact('type')) :  $this->backWithError('Unauthorized');
     }
 
-    public function dataTable(Request $request)
-    {
+    public function dataTable(Request $request, $type = null)
+    {        
         $products = DB::table('pms.goods_received_items_stock_in as gris')
         ->join('pms.goods_received_items as gri', 'gris.goods_received_item_id', '=', 'gri.id')
         ->join('pms.goods_received_notes as grn', 'gri.goods_received_note_id', '=', 'grn.id')
@@ -34,11 +37,30 @@ class CWIPtoAssetController extends Controller
                  ->on('gri.product_id', '=', 'poi.product_id');
         })
         ->join('pms.products as p', 'gri.product_id', '=', 'p.id')
-        ->where('gris.depreciation_status', '<>', 1)
-        ->where('gris.is_grn_complete', 'yes')
+        ->leftJoin('pms.projects as pr', 'pr.id', 'po.project_id')
+        ->leftJoin('pms.chart_of_accounts as coa', 'coa.id', 'poi.cwip_asset_account_id')
+        ->leftJoin('hr_location as hrl', 'gris.hr_location_id', 'hrl.hr_location_id')
+        ->leftJoin('pms.cost_centres as ccs', 'ccs.id', 'gris.cost_centre_id');
+        if($type == null){
+            $products = $products->where('gris.depreciation_status', '<>', 1);
+        }
+        
+        $products = $products->where('gris.is_grn_complete', 'yes')
         ->where('poi.cwip_asset_account_id','>',0)
-        ->selectRaw("gris.id, gris.received_qty as qty, gris.total_amount as value,gri.product_id, p.name, p.sku, p.category_id, p.product_unit_id,
-         poi.cwip_asset_account_id,grn.grn_date,grn.grn_reference_no as grn_no,po.reference_no as po_no,po.hr_unit_id as unit_id,grn.purchase_order_id,p.depreciation_rate")
+        ->when(isset($request->from_date),function($q) use ($request){
+            $q->where('gris.assign_date', '>', $request->from_date);
+        })
+        ->when(isset($request->from_date) && isset($request->to_date),function($q) use ($request){
+            $q->whereBetween('gris.assign_date', [$request->from_date, $request->to_date]);
+        })
+        ->when(isset($request->project_id),function($q) use ($request){
+            $q->where('po.project_id', $request->project_id);
+        })
+        ->selectRaw(
+            "gris.subject_type,gris.subject_id,gris.hr_location_id,gris.assign_date,gris.cost_centre_id,gris.id, gris.received_qty as qty, gris.total_amount as value,gri.product_id, p.name, p.sku, p.category_id, p.product_unit_id,
+         poi.cwip_asset_account_id,grn.grn_date,grn.grn_reference_no as grn_no,po.reference_no as po_no,po.hr_unit_id as unit_id,grn.purchase_order_id,p.depreciation_rate,po.project_id,pr.is_closed,pr.indent_no,pr.name as prj_name,coa.name as coa_name,coa.code as coa_code,hrl.hr_location_name,ccs.name as costCenterName"
+         )
+        ->orderBy('gris.created_at', 'desc')
         ->get();
 
         $categories = DB::table('pms.categories')->select('id','name','parent_id')->get()->keyBy('id');
@@ -103,18 +125,27 @@ class CWIPtoAssetController extends Controller
                 'product_unit_id' => $product->product_unit_id,
                 'category_name' => $category,
                 'sub_category_name' => $sub_categoery,
+                
                 'cwip_account_id'   => $product->cwip_asset_account_id,
                 'asset_account_id'  => $cwip_accounts['137_'.$product->cwip_asset_account_id]->id ?? null,
                 'expense_account_id'  => $cwip_accounts['185_'.$product->cwip_asset_account_id]->id ?? null,
                 'accumulated_account_id'  => $cwip_accounts['138_'.$product->cwip_asset_account_id]->id ?? null,
-                'cost_center_id'    => null,
-                'hr_location_id'    => null,
-                'subject_type'    => null,
-                'subject_id'    => null,
-                'depreciation_rate'    => $cwip_accounts['138_'.$product->cwip_asset_account_id]->depreciation_rate ?? 0,
+                'depreciation_rate' => $cwip_accounts['138_'.$product->cwip_asset_account_id]->depreciation_rate ?? 0,
+
+                'cost_center_id'    => $product->cost_centre_id ? (int) $product->cost_centre_id : null,
+                'hr_location_id'    => $product->hr_location_id ? (int) $product->hr_location_id : null,
+                'subject_type'    => $product->subject_type,
+                'subject_id'    => $product->subject_id ? (int) $product->subject_id : null,                
                 'qty'    => $product->qty,
                 'value'    => $product->value,
-                'assign_date'    => $date,
+                'assign_date'    => $product->assign_date || $type ? $product->assign_date : $date,
+                'project'    => $product->project_id,
+                'prj_name' => $product->prj_name,
+                'indent_no' => $product->indent_no,
+                'is_closed'    => $product->is_closed,
+                'cwip_acc' => '['.$product->coa_code.'] '.$product->coa_name,
+                'hr_location' => $product->hr_location_name,
+                'costCenterName' => $product->costCenterName
             ];
 
         }
@@ -125,90 +156,155 @@ class CWIPtoAssetController extends Controller
     public function store(Request $request)
     {
         $data['status']= 'error';
+        $data['msg'] = 'journal';
         DB::beginTransaction();
-        try {
+        try {            
             // dd($request->products);
+            $project_status_completion = $request['project_status_completion'];
+            $products = [];
+            if(isset($project_status_completion)){
+                if(count($request->product_id) > 0){
+                    for($i = 0; $i < count($request->product_id); $i++){
+                        $products[] = [
+                            "gris_id" => $request->gris_id[$i],
+                            "po_id" => $request->po_id[$i],
+                            "unit_id" => $request->unit_id[$i],
+                            "product_id" => $request->product_id[$i],
+                            "sku" => $request->sku[$i],
+                            "product_unit_id" => $request->product_unit_id[$i],
+                            "cwip_account_id" => $request->cwip_account_id[$i],
+                            "asset_account_id" => $request->asset_account_id[$i],
+                            "expense_account_id" => $request->expense_account_id[$i],
+                            "accumulated_account_id" => $request->accumulated_account_id[$i],
+                            "cost_center_id" => $request->cost_center_id[$i],
+                            "hr_location_id" => $request->hr_location_id[$i],
+                            "subject_type" => $request->subject_type[$i],
+                            "subject_id" => $request->subject_id[$i],
+                            "depreciation_rate" => $request->depreciation_rate[$i],
+                            "qty" => $request->qty[$i],
+                            "value" => $request->value[$i],
+                            "assign_date" => $request->assign_date[$i]
+                        ];
+                    }
+                }
+            } else {
+                $products = $request->products;
+            }
+            // dd($products);
+
+            // return $products;
+            // "gris_id" => "2047"
+            // "po_id" => "899"
+            // "unit_id" => "2"
+            // "product_id" => "8276"
+            // "sku" => "P-24-MBM-08276"
+            // "product_unit_id" => "4"
+            // "cwip_account_id" => "270"
+            // "asset_account_id" => "207"
+            // "expense_account_id" => "429"
+            // "accumulated_account_id" => "260"
+            // "cost_center_id" => 22
+            // "hr_location_id" => 7
+            // "subject_type" => "Employee"
+            // "subject_id" => "33882"
+            // "depreciation_rate" => "0.15"
+            // "qty" => "300"
+            // "value" => "3000"
+            // "assign_date" => "2025-04-12"
+
             $subject = [
                'Department' => 'App\Models\Hr\Department',
                'Employee'   => 'App\Models\Employee',
                'Line'       => 'App\Models\Hr\Line'
             ];
             $counter = 0;
-            if(count($request->products) > 0)
+            $assign_only = 0;
+            if(count($products) > 0)
             {
                 $items = [];
-                $costCenterCompanies = CostCentre::whereIn('id',collect($request->products)->pluck('cost_center_id')->unique()->all())->pluck('company_id','id')->toArray();
-                foreach ($request->products as $key => $product) {
-                    $count_batch = FixedAssetBatch::where('batch','LIKE',"%".$product['sku']."%")->count();
-                    $batchStartNo = ($count_batch+1);
-                    $batchNo =  $product['sku'].'-'.$batchStartNo;
-                    $createdBy = auth()->user()->id;
-                    $purchaseOrder = PurchaseOrder::with('relQuotation.exchangeRate')->findOrFail($product['po_id']);
-                    $fixedAssetbatch = FixedAssetBatch::create(collect($product)->only([
-                        'unit_id','product_id','product_unit_id','cwip_account_id','asset_account_id','hr_location_id',
-                        'subject_id','depreciation_rate','qty','value','expense_account_id','accumulated_account_id'
-                    ])->merge([
-                        'goods_received_items_stock_in_id' => $product['gris_id'],
-                        'cost_centre_id' => $product['cost_center_id'],
-                        'depreciation_start_date' => $product['assign_date'],
-                        'depreciation_method_id' => 1,//Declining Balance
-                        'subject_type' => $subject[$product['subject_type']],
-                        'price' => $product['value']/$product['qty'],
-                        'batch' => $batchNo,
-                        'created_by' => $createdBy
-                    ])->all());
-                    $assetBatchItems = [];
+                $costCenterCompanies = CostCentre::whereIn('id',collect($products)->pluck('cost_center_id')->unique()->all())->pluck('company_id','id')->toArray();
+                foreach ($products as $key => $product) {
+                    // if(isset($product['project']) && (int) $product['project'] > 0){
+                        $gris_upd = GoodsReceivedItemStockIn::find($product['gris_id']);
+                        $gris_upd->subject_type = $product['subject_type'];
+                        $gris_upd->subject_id = $product['subject_id'];
+                        $gris_upd->hr_location_id = $product['hr_location_id'];
+                        $gris_upd->assign_date = $product['assign_date'];
+                        $gris_upd->cost_centre_id = $product['cost_center_id'];
+                        $gris_upd->save();
+                        $assign_only++;
+                    // } else {
+                        $count_batch = FixedAssetBatch::where('batch','LIKE',"%".$product['sku']."%")->count();
+                        $batchStartNo = ($count_batch+1);
+                        $batchNo =  $product['sku'].'-'.$batchStartNo;
+                        $createdBy = auth()->user()->id;
+                        $purchaseOrder = PurchaseOrder::with('relQuotation.exchangeRate')->findOrFail($product['po_id']);
+                        $fixedAssetbatch = FixedAssetBatch::create(collect($product)->only([
+                            'unit_id','product_id','product_unit_id','cwip_account_id','asset_account_id','hr_location_id',
+                            'subject_id','depreciation_rate','qty','value','expense_account_id','accumulated_account_id'
+                        ])->merge([
+                            'goods_received_items_stock_in_id' => $product['gris_id'],
+                            'cost_centre_id' => $product['cost_center_id'],
+                            'depreciation_start_date' => $product['assign_date'],
+                            'depreciation_method_id' => 1,//Declining Balance
+                            'subject_type' => $subject[$product['subject_type']],
+                            'price' => $product['value']/$product['qty'],
+                            'batch' => $batchNo,
+                            'created_by' => $createdBy
+                        ])->all());
+                        $assetBatchItems = [];
 
-                    if (in_array($product['product_unit_id'], [4, 6, 10])) {
-                        for ($i = 1; $i <= $product['qty']; $i++) {
-                            $code = $batchStartNo.str_pad($i, 5, '0', STR_PAD_LEFT);
+                        if (in_array($product['product_unit_id'], [4, 6, 10])) {
+                            for ($i = 1; $i <= $product['qty']; $i++) {
+                                $code = $batchStartNo.str_pad($i, 5, '0', STR_PAD_LEFT);
+                                $assetBatchItems[] = [
+                                    'fixed_asset_batch_id' => $fixedAssetbatch->id,
+                                    'asset_code' => $product['sku'] . '-' . $code,
+                                    'asset_value' => $product['value']/$product['qty'],
+                                    'created_by' => $createdBy
+                                ];
+                            }
+                        }else{
                             $assetBatchItems[] = [
                                 'fixed_asset_batch_id' => $fixedAssetbatch->id,
-                                'asset_code' => $product['sku'] . '-' . $code,
+                                'asset_code' => $product['sku'] . '-' .$batchStartNo.str_pad(1, 5, '0', STR_PAD_LEFT),
                                 'asset_value' => $product['value']/$product['qty'],
                                 'created_by' => $createdBy
                             ];
                         }
-                    }else{
-                        $assetBatchItems[] = [
-                            'fixed_asset_batch_id' => $fixedAssetbatch->id,
-                            'asset_code' => $product['sku'] . '-' .$batchStartNo.str_pad(1, 5, '0', STR_PAD_LEFT),
-                            'asset_value' => $product['value']/$product['qty'],
-                            'created_by' => $createdBy
-                        ];
-                    }
-                    $fixedAssetbatchItem = FixedAssetBatchItem::insert($assetBatchItems);
-                    if($fixedAssetbatch && $fixedAssetbatchItem)
-                    {
-                        $counter++;
-                        $items[$key][] = [
-                            'cost_centre_id' => $product['cost_center_id'],
-                            'chart_of_account_id' => $product['asset_account_id'],
-                            'debit' => $product['value'],
-                            'credit' => 0,
-                            'narration' => 'Asset Booking :: Asset Inventory Debit',
-                            'type' => 'cwip-to-asset',
-                            'source' => $fixedAssetbatch->id,
-                            'date' => $product['assign_date'],
-                            'exchange_rate_id' => $purchaseOrder->relQuotation->exchangeRate->id
-                        ];
+                        $fixedAssetbatchItem = FixedAssetBatchItem::insert($assetBatchItems);
+                        if($fixedAssetbatch && $fixedAssetbatchItem)
+                        {
+                            $counter++;
+                            $items[$key][] = [
+                                'cost_centre_id' => $product['cost_center_id'],
+                                'chart_of_account_id' => $product['asset_account_id'],
+                                'debit' => $product['value'],
+                                'credit' => 0,
+                                'narration' => 'Asset Booking :: Asset Inventory Debit',
+                                'type' => 'cwip-to-asset',
+                                'source' => $fixedAssetbatch->id,
+                                'date' => $product['assign_date'],
+                                'exchange_rate_id' => $purchaseOrder->relQuotation->exchangeRate->id
+                            ];
 
-                        $items[$key][] =  [
-                            'cost_centre_id' => $product['cost_center_id'],
-                            'chart_of_account_id' => $product['cwip_account_id'],
-                            'debit' => 0,
-                            'credit' => $product['value'],
-                            'narration' => 'Asset Booking :: CWIP Credit',
-                            'type' => 'cwip-to-asset',
-                            'source' => $fixedAssetbatch->id,
-                            'date' => $product['assign_date'],
-                            'exchange_rate_id' => $purchaseOrder->relQuotation->exchangeRate->id
-                        ];
-                    }
+                            $items[$key][] =  [
+                                'cost_centre_id' => $product['cost_center_id'],
+                                'chart_of_account_id' => $product['cwip_account_id'],
+                                'debit' => 0,
+                                'credit' => $product['value'],
+                                'narration' => 'Asset Booking :: CWIP Credit',
+                                'type' => 'cwip-to-asset',
+                                'source' => $fixedAssetbatch->id,
+                                'date' => $product['assign_date'],
+                                'exchange_rate_id' => $purchaseOrder->relQuotation->exchangeRate->id
+                            ];
+                        }
+                    // }
                 }
-                if($counter == count($request->products))
-                {
-                    GoodsReceivedItemStockIn::whereIn('id',collect($request->products)->pluck('gris_id')->all())->update(['depreciation_status' => 1]);
+
+                if($counter == count($products)){
+                    GoodsReceivedItemStockIn::whereIn('id',collect($products)->pluck('gris_id')->all())->update(['depreciation_status' => 1]);
                     foreach ($items as $key => $item) {
 
                         $json_data = (object)[
@@ -226,12 +322,39 @@ class CWIPtoAssetController extends Controller
                             $data['entry'][] = $ledger['entry']->id;
                         }
                     }
+
+                    //update project status
+                    $project_id = $request->project_id;
+                    if($project_id){
+                        $remarks = $request->remarks;
+                        $prj = Project::find($project_id);
+                        $prj->remarks = $remarks;
+                        if($request->hasFile('general_certificate')) {
+                            $general_certificate = $request->file('general_certificate');
+                            $general_certificate_path = $general_certificate->store('uploads', 'public');
+                            $prj->general_certificate = $general_certificate_path;
+                        }
+                        if($request->hasFile('commissioner_certificate')) {
+                            $commissioner_certificate = $request->file('commissioner_certificate');
+                            $commissioner_certificate_path = $commissioner_certificate->store('uploads', 'public');
+                            $prj->commissioner_certificate = $commissioner_certificate_path;
+                        }
+                        $prj->save();    
+                    }                    
+
                     DB::commit();
                     $data['status'] = 'success';
                     $data['message'] = 'Data has been saved';
                 }else{
-                    DB::rollBack();
-                    $data['message'] = 'Failed to save data';
+                    if($assign_only > 0){
+                        DB::commit();
+                        $data['status'] = 'success';
+                        $data['msg'] = 'assign_only';
+                        $data['message'] = 'Data has been saved';
+                    } else {
+                        DB::rollBack();
+                        $data['message'] = 'Failed to save data';    
+                    }
                 }
             }else{
                 $data['message'] = 'Please select product';
@@ -320,5 +443,10 @@ class CWIPtoAssetController extends Controller
     {
         $data = location_by_id();
         return response()->json($data);
+    }
+
+    public function projectList(){
+        $qry = Project::where('is_closed', 0)->selectRaw("id,CONCAT_WS(' | ',indent_no,name) as indent_no")->get();
+        return $qry;
     }
 }

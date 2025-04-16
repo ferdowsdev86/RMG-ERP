@@ -301,13 +301,11 @@ class EntryController extends Controller
                     );
                 })
                 ->addColumn('source', function($entry){
-                    $entry_notes = "";
+                    $entry_notes = $entry->notes;
                     if($entry->purchaseOrder){
-                        $entry_notes = ucwords(str_replace('-', ' ', $entry->purchaseOrder->type));
-                    } else if($entry->notes){
-                        $entry_notes = $entry->notes;
+                        $entry_notes .= ' | '. ucwords(str_replace('-', ' ', $entry->purchaseOrder->type));
                     } else if($entry->items->first() && $entry->items->first()->narration){
-                        $entry_notes = $entry->items->first()->narration;
+                        $entry_notes .= ' | '. $entry->items->first()->narration;
                     }
                     return $entry_notes;
                 })
@@ -824,8 +822,10 @@ class EntryController extends Controller
                     'message' => "Debit & Credit amount must be same"
                 ]);
             }
-
-            $entry = saveLedgerEntries($entryType->id, $request->datetime, 1, $request->number, $request->notes, $items, getExchangeRates($request->currency_id, date('Y-m-d', strtotime($request->datetime)), date('H:i:s', strtotime($request->datetime)))['rate']->id, 1, $request->advance_category_id, $is_manual, $company->id,$optional_data);
+            
+            $exc_rate = getExchangeRates($request->currency_id, date('Y-m-d', strtotime($request->datetime)), date('H:i:s', strtotime($request->datetime)))['rate']->id;
+            $entry = saveLedgerEntries($entryType->id, $request->datetime, 1, $request->number, $request->notes, $items, $exc_rate, 1, $request->advance_category_id, $is_manual, $company->id,$optional_data);
+            // dd($entry);
 
             if(isset($entry['success']) && $entry['success']){
                 if(isset($request->form_type) && $request->form_type == 'with_po'){

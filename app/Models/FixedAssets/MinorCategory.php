@@ -4,7 +4,7 @@ namespace App\Models\FixedAssets;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-
+use App\Models\PmsModels\Product;
 class MinorCategory extends Model
 {
     use SoftDeletes;
@@ -25,6 +25,11 @@ class MinorCategory extends Model
     public function major()
     {
         return $this->belongsTo(MajorCategory::class, 'major_category_id', 'id');
+    }
+
+    public function items()
+    {
+        return $this->hasMany(Product::class, 'asset_category_code', 'id');
     }
 
     public static function boot(){

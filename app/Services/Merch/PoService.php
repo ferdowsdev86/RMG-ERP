@@ -560,7 +560,7 @@ class PoService
                 $summery['country_address'] = 'LEVI STRAUSS DO ' . preg_replace('/([\r\n\t])/', ' ', $getRegularInfo);
                 $getCountryName = explode(' ', $getRegularInfo, 2);
                 $countryName = $getCountryName[0];
-                if(in_array(strtolower($countryName), ['kingdom', 'pohorelice', 'africa', 'emir.'])){
+                if(in_array(strtolower($countryName), ['kingdom', 'pohorelice', 'africa', 'emir.', 'uay', 'kong', 'gebze', 'arabia'])){
                     if(strtolower($countryName) == 'kingdom'){
                         $countryName = 'United Kingdom';
                     }elseif(strtolower($countryName) == 'pohorelice'){
@@ -569,6 +569,14 @@ class PoService
                         $countryName = 'SOUTH AFRICA';
                     }elseif(strtolower($countryName) == 'emir.'){
                         $countryName = 'U.A.E.';
+                    }elseif(strtolower($countryName) == 'uay'){
+                        $countryName = 'URUGUAY';
+                    }elseif(strtolower($countryName) == 'kong'){
+                        $countryName = 'Hong Kong';
+                    }elseif(strtolower($countryName) == 'gebze'){
+                        $countryName = 'Turkey';
+                    }elseif(strtolower($countryName) == 'arabia'){
+                        $countryName = 'Saudi Arabia';
                     }
                 }
                 $countryId = collect(country_by_id())->where('cnt_name', $countryName)->pluck('cnt_id')->first() ?? '';
@@ -823,7 +831,7 @@ class PoService
                     array_pop($getCodeExp);
                 }
             }
-            if(in_array(strtolower($getCodeSplic[0]), ['kingdom', 'pohorelice', 'africa', 'emir.'])){
+            if(in_array(strtolower($getCodeSplic[0]), ['kingdom', 'pohorelice', 'africa', 'emir.', 'uay', 'kong', 'gebze', 'arabia'])){
                 if(strtolower($getCodeSplic[0]) == 'kingdom'){
                     $getCodeSplic[0] = 'United Kingdom';
                 }elseif(strtolower($getCodeSplic[0]) == 'pohorelice'){
@@ -832,6 +840,14 @@ class PoService
                     $getCodeSplic[0] = 'SOUTH AFRICA';
                 }elseif(strtolower($getCodeSplic[0]) == 'emir.'){
                     $getCodeSplic[0] = 'U.A.E.';
+                }elseif(strtolower($getCodeSplic[0]) == 'uay'){
+                    $getCodeSplic[0] = 'URUGUAY';
+                }elseif(strtolower($getCodeSplic[0]) == 'kong'){
+                    $getCodeSplic[0] = 'Hong Kong';
+                }elseif(strtolower($getCodeSplic[0]) == 'gebze'){
+                    $getCodeSplic[0] = 'Turkey';
+                }elseif(strtolower($getCodeSplic[0]) == 'arabia'){
+                    $getCodeSplic[0] = 'Saudi Arabia';
                 }
             }
             $countryAddress = implode(' ', $getCodeExp);

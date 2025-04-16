@@ -22,6 +22,11 @@ class MajorCategory extends Model
         'created_at', 'updated_at'
     ];
 
+    public function minor()
+    {
+        return $this->hasMany(MinorCategory::class, 'major_category_id', 'id');
+    }
+
     public static function boot(){
         parent::boot();
         static::creating(function($query){

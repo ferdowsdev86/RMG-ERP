@@ -25,20 +25,51 @@ class AssetController extends Controller
         return auth()->user()->canany(['CWIP To Asset']) ? view('accounting.backend.pages.fixedAssets.asset.index') : $this->backWithError('Unauthorized');
     }
 
+    public function assetCategoryItems(Request $request){
+        $major_category_id = (int) $request->major_category_id;
+        $minor_category_id = (int) $request->minor_category_id;
+        // dd($major_category_id, $minor_category_id);
+        $qry = DB::table('pms.asset_major_category as amc')
+        ->join('pms.asset_minor_category as amic', 'amic.major_category_id', 'amc.id')
+        ->join('pms.products as p', 'p.asset_category_code', 'amic.id')
+        ->select(
+            'amc.name as major',
+            'amic.name as minor',
+            'p.name as item_name',
+            'p.sku as item_sku'
+        )
+        ->when($major_category_id, function($q) use($major_category_id){
+            $q->where('amic.major_category_id', $major_category_id);
+        })
+        ->when($minor_category_id, function($q) use($minor_category_id){
+            $q->where('amic.id', $minor_category_id)->where('p.asset_category_code', $minor_category_id);
+        })
+        ->get();
+
+        return $qry;
+    }
+
+    public function getMinorCategoryList($major_category_id){
+        $data['minor'] = MinorCategory::where('major_category_id', $major_category_id)->orderBy('name', 'asc')->get();
+        return $data;
+    }
+
     public function assetCategory(){
         return auth()->user()->canany(['Asset Category']) ? view('accounting.backend.pages.fixedAssets.asset.category') : $this->backWithError('Unauthorized');
     }
 
+    public function assetCategoryReport(){
+        return auth()->user()->canany(['asset category report']) ? view('accounting.backend.pages.fixedAssets.asset.category-report') : $this->backWithError('Unauthorized');
+    }
+
     public function assetCategoryList(Request $request){
         $data['major'] = MajorCategory::orderBy('name', 'asc')->get();
-        $data['minor'] = MinorCategory::with(['major'])->orderBy('name', 'asc')->get();
+        $data['minor'] = MinorCategory::with(['major'])->orderBy('name', 'asc')->orderBy('major_category_id', 'asc')->get();
         return $data;
     }
 
-    public function assetCategorySave(Request $e){
+    public function majorCategorySave(Request $e){
         $data = $e->params;
-        dd($data);
-
         $dt = $data['id'] ? MajorCategory::find($data['id']) : new MajorCategory;
         $dt->name = $data['name'];
         if($dt->save()){
@@ -46,6 +77,18 @@ class AssetController extends Controller
         }
 
         return response()->json(['status' => 'error', 'message' => 'Unable to Save Major Category']);
+    }
+
+    public function minorCategorySave(Request $e){
+        $data = $e->params;
+        $dt = $data['id'] ? MinorCategory::find($data['id']) : new MinorCategory;
+        $dt->major_category_id = $data['major_category_id'];
+        $dt->name = $data['name'];
+        if($dt->save()){
+            return response()->json(['status' => 'success', 'message' => 'Minor Category Successfully Saved']);
+        }
+
+        return response()->json(['status' => 'error', 'message' => 'Unable to Save Minor Category']);
     }
 
     public function dataTable(Request $request)

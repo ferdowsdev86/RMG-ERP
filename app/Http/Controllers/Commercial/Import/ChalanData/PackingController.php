@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Commercial\Import\ChalanData;
 
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\FabricColor;
-use App\Models\Commercial\FabricColorRoll;
-use Illuminate\Http\Request;
 use App\Models\Commercial\ImportMaster;
-use DB;
+use App\Models\Commercial\FabricColorRoll;
 
 class PackingController extends Controller
 {
@@ -17,16 +17,25 @@ class PackingController extends Controller
         try {
             $data['import_master'] = DB::table("mbmcomm.import_master")->where('id', $request->import_id)->first();
             $orders = DB::table('mbmcomm.import_child_pi as icp')
-            ->join('cm_pi_master as pi','icp.cm_pi_master_id','pi.id')
-            ->join('mbmcomm.import_child as ic', 'icp.import_child_id', 'ic.id')
-            ->join('mr_order_entry as o', 'icp.order_id', 'o.order_id')
-            ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-            ->leftJoin('mr_material_color as c','icp.clr_id','c.clr_id')
-            ->where('ic.import_id', $request->import_id)
-            ->select('icp.order_id','o.order_code','ic.cm_pi_master_id','pi.pi_no','icp.cm_pi_details_id as details_id','icp.clr_id','icp.qty','icp.pi_qty','s.stl_no','icp.garment_qty','icp.consumption',
-            DB::raw("CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id,icp.clr_id) as order_color"),DB::raw("CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id) as order_pi"),
-            DB::raw("CONCAT_WS(' | ',REPLACE(REPLACE(c.clr_name, ',', ''),'+',''),REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','')) as clr_combine_name"))
-            ->get();
+                ->join('cm_pi_master as pi','icp.cm_pi_master_id','pi.id')
+                ->join('cm_pi_details as pid', 'pid.id', 'icp.cm_pi_details_id')
+                ->join('mbmcomm.import_child as ic', 'icp.import_child_id', 'ic.id')
+                ->join('mr_order_entry as o', 'icp.order_id', 'o.order_id')
+                ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                ->leftJoin('mr_material_color as c','icp.clr_id','c.clr_id')
+                ->where('ic.import_id', $request->import_id)
+                ->select('icp.order_id','o.order_code',
+                    'ic.cm_pi_master_id','pi.pi_no','icp.cm_pi_details_id as details_id','icp.clr_id','icp.qty','icp.pi_qty','s.stl_no','icp.garment_qty','icp.consumption',
+                    DB::raw("CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id,icp.clr_id) as order_color"),DB::raw("CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id) as order_pi"),
+                    DB::raw("CONCAT_WS(' | ',REPLACE(REPLACE(c.clr_name, ',', ''),'+',''),REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','')) as clr_combine_name"),
+                    DB::raw("CASE WHEN pid.uom = 3 THEN 'Mtr' WHEN pid.uom = 6 THEN 'Yds' WHEN pid.uom = 11 THEN 'Kg' END as uom_name"),
+                    DB::raw("CASE WHEN pid.uom = 3 THEN ROUND(pid.pi_qty * 1.09361, 2) WHEN pid.uom = 6 THEN pid.pi_qty WHEN pid.uom = 11 THEN ROUND(((pid.pi_qty * 1000)/pid.gsm) * (1/(COALESCE(pid.cw, 0) * 0.0254)) * 1.196, 2) END as pi_qty_in_yds"),
+                    "pid.cw",
+                    "pid.gsm",
+                    DB::raw("ROUND(COALESCE(pid.cw, 0) * 0.0254, 2) as cw_mtr"),
+                    DB::raw("0 as gsm_edit_mode"),
+                    DB::raw("0 as cw_edit_mode"))
+                ->get();
             $piIds = collect($orders)->pluck('cm_pi_master_id')->unique()->toArray();
             $orderIds = collect($orders)->pluck('order_id')->unique()->toArray();
             if($request->color_source == 1)
@@ -135,6 +144,7 @@ class PackingController extends Controller
             $data['pi_info'] = collect($orders)->groupBy('order_color')->map(function($q){
                 return $q->first();
             })->values();
+            // dd($data['pi_info']);
             $data['pi_clr_order']  = collect($orders)->groupBy('clr_id')->map(function($q) use ($order_store_received){
                 $clr = (Object)[];
                 $clr->clr_id = $q->first()->clr_id;

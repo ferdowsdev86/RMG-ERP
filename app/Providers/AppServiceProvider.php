@@ -165,5 +165,13 @@ class AppServiceProvider extends ServiceProvider
             ['store_inventory.inspection.fabric.shade_shrinkage_create'],
             PermissionComposer::class
         );
+        View::composer(
+            ['commercial.import.local_chalan.local_chalan_list'],
+            RoleComposer::class
+        );
+        View::composer(
+            ['commercial.import.local_chalan.local_chalan_list'],
+            PermissionComposer::class
+        );
     }
 }

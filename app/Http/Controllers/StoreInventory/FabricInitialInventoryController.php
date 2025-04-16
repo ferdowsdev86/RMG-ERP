@@ -720,7 +720,7 @@ class FabricInitialInventoryController extends Controller
                                         // ->groupBy('pd.order_id','cs.clr_id')
                                         ->get()->groupBy('id');
 
-                                    dd($pi_size_clr_order);
+                                    // dd($pi_size_clr_order);
 
                                     if (count($pi_size_clr_order) > 0) {
                                         foreach ($orders as $pi_order) {

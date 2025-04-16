@@ -9,7 +9,7 @@
                             data-placement="top" title="" data-original-title="Back to List">
                             <i class="las la-chevron-left"></i>
                         </a>
-                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right" style="text-transform: capitalize;">{{ $parent.module_name }}</h5>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right" style="text-transform: capitalize;">{{ $parent.module_name }} Operation Wise User ERP Usage Percentage</h5>
 
                     </div>
                     <div class="col-md-6 text-right py-0">
@@ -22,58 +22,50 @@
                 </div>
                 <div class="modal-body p-3">
                     <div class="row">
-                        <div class="col-md-2">
-                            <ul class="nav nav-pills mb-2 mt-2" id="pills-tab" role="tablist" style="display: flex;flex-direction: column;">
-                                <li v-for="(item,i) in operations.user_records" :key="i" class="nav-item" style="position:relative;margin-right: 20px;">
-                                    <a @click="activeOperationTab = i" data-toggle="tab" class="amend-active-tav nav-link font-weight-bold" role="tab" aria-controls="home" aria-selected="true"
-                                        :href="'#tab_' + i" :class="i === activeOperationTab ? 'active' : ''">
-                                        {{ operationName(i) }}
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                        <div class="col-md-10">
-                            <div class="tabbable">
-                                <div class="tab-content no-border">
-                                    <div v-for="(item, i) in operations.user_records" :key="i" :id="'tab_' + i" class="tab-pane" :class="i === activeOperationTab ? ' in active' : ''">
-                                        <div class="panel-body p-0"  :id="`report-section_${i}`">
-                                            <table class="table table-bordered table-sm custom-table" border="1"  style="width: 100%;">
-                                                <thead class="bg-primary">
-                                                    <tr class="text-center">
-                                                        <th>SL</th>
-                                                        <th>Photo</th>
-                                                        <th>Employee Name</th>
-                                                        <th>Employee ID</th>
-                                                        <th>Designation</th>
-                                                        <th>Department</th>
-                                                        <th>Percentage</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <!-- <template v-if="item.user_records.length > 0"> -->
-                                                        <tr v-for="(record,j) in item.user_records" :key="i+'_'+j" class="text-center">
-                                                            <td>{{ j+1 }}</td>
-                                                            <td>
-                                                                <img @error="handleImageError" :alt="`${$parent.dashboardData.all_users[record[0]]?.name}`" :src="`${$parent.image_src}${$parent.dashboardData.all_users[record[0]]?.as_pic || '/assets/images/modules-icon/user.png'}`" class="rounded-circle" style="width: 30px; height: 30px;">
-                                                            </td>
-                                                            <td>{{ $parent.dashboardData.all_users[record[0]]?.name }}</td>
-                                                            <td>{{ $parent.dashboardData.all_users[record[0]]?.associate_id }}</td>
-                                                            <td>{{ $parent.designations[$parent.dashboardData.all_users[record[0]]?.as_designation_id] }}</td>
-                                                            <td>{{ $parent.dashboardData.all_users[record[0]]?.as_department_id === '55' ? ($parent.dashboardData.all_users[record[0]]?.associate_id !== '19H025009D' ? 'MIS' : 'ICT') : $parent.departments[$parent.dashboardData.all_users[record[0]]?.as_department_id] }}</td>
-                                                            <td>
-                                                                <div class="progress-bar-wrapper">
-                                                                    <div class="progress-label">{{ record[1] }}%</div>
-                                                                    <div class="progress-bar" :style="{ width: record[1] + '%',backgroundColor: operations.bg }"></div>
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                    <!-- </template> -->
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
+
+                        <div class="col-md-12">
+                            <div v-for="(item, i) in operations.user_records" :key="i">
+                                <h4 class="font-weight-bold"><i class="fa fa-angle-double-right" aria-hidden="true"></i> {{operationName(i)}}</h4>
+                                <div class="panel-body p-0"  :id="`report-section_${i}`">
+                                    <table class="table table-bordered table-sm custom-table" border="1"  style="width: 100%;">
+                                        <thead class="bg-primary">
+                                            <tr class="text-center">
+                                                <th>SL</th>
+                                                <th>Photo</th>
+                                                <th>Employee Name</th>
+                                                <th>Employee ID</th>
+                                                <th>Designation</th>
+                                                <th>Department</th>
+                                                <th>Percentage</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template v-if="item.user_records.length > 0">
+                                                <tr v-for="(record,j) in item.user_records" :key="i+'_'+j" class="text-center">
+                                                    <td>{{ j+1 }}</td>
+                                                    <td>
+                                                        <img @error="handleImageError" :alt="`${$parent.dashboardData.all_users[record[0]]?.name}`" :src="`${$parent.image_src}${$parent.dashboardData.all_users[record[0]]?.as_pic || '/assets/images/modules-icon/user.png'}`" class="rounded-circle" style="width: 30px; height: 30px;">
+                                                    </td>
+                                                    <td>{{ $parent.dashboardData.all_users[record[0]]?.name }}</td>
+                                                    <td>{{ $parent.dashboardData.all_users[record[0]]?.associate_id }}</td>
+                                                    <td>{{ $parent.designations[$parent.dashboardData.all_users[record[0]]?.as_designation_id] }}</td>
+                                                    <td>{{ $parent.dashboardData.all_users[record[0]]?.as_department_id === '55' ? ($parent.dashboardData.all_users[record[0]]?.associate_id !== '19H025009D' ? 'MIS' : 'ICT') : $parent.departments[$parent.dashboardData.all_users[record[0]]?.as_department_id] }}</td>
+                                                    <td>
+                                                        <div class="progress-bar-wrapper">
+                                                            <div class="progress-label">{{ record[1] }}%</div>
+                                                            <div class="progress-bar" :style="{ width: record[1] + '%',backgroundColor: operations.bg }"></div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </template>
+                                            <template v-else>
+                                                <tr><td colspan="7" class="text-center text-danger"><b>No Records Available</b></td></tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
+
                         </div>
                     </div>
 
@@ -133,7 +125,13 @@ export default {
 </script>
 
 <style scoped>
-    .progress-bar-wrapper {
+.modal-header {
+    position: sticky;
+    top: 0;
+    background-color: inherit;
+    z-index: 1055;
+}
+.progress-bar-wrapper {
   width: 100%;
   background-color: #e0e0e0;
   border-radius: 20px;

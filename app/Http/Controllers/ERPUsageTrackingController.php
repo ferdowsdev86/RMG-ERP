@@ -91,6 +91,7 @@ class ERPUsageTrackingController extends Controller
 
         foreach ($data as $key => $query) {
             $TotalOperation++;
+            $TotalCoreOperation++;
             $TotalRecords += $query->count();
             $TotalUnusedOperation = $TotalUnusedOperation + ($query->count() > 0 ? 0 : 1);
             // foreach ($query as $record) {
@@ -472,6 +473,7 @@ class ERPUsageTrackingController extends Controller
             if(!in_array($key,['service_bill_audit','purchase_bill_audit','iou_paid']))
             {
                 $TotalOperation++;
+                $TotalCoreOperation++;
                 $TotalUnusedOperation = $TotalUnusedOperation + ($query->count() > 0 ? 0 : 1);
             }
             $TotalRecords += $query->count();
@@ -523,6 +525,7 @@ class ERPUsageTrackingController extends Controller
 
         foreach ($data as $key => $query) {
             $TotalOperation++;
+            $TotalCoreOperation++;
             $TotalRecords += $query->count();
             $TotalUnusedOperation = $TotalUnusedOperation + ($query->count() > 0 ? 0 : 1);
             // foreach ($query as $record) {

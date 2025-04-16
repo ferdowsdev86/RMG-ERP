@@ -46,13 +46,13 @@
                                     <div class="col-md-2">
                                         <div class="form-group has-float-label">
                                             <input type="date" v-model="getFilter.from_date" id="fromDate" class="form-control">
-                                            <label for="fromDate">From Date</label>
+                                            <label for="fromDate">From Assign Date</label>
                                         </div>
                                     </div>
                                     <div class="col-md-2">
                                         <div class="form-group has-float-label">
                                             <input type="date" v-model="getFilter.to_date" id="toDate" class="form-control">
-                                            <label for="toDate">To Date</label>
+                                            <label for="toDate">To Assign Date</label>
                                         </div>
                                     </div>
                                     <div class="col-md-2">

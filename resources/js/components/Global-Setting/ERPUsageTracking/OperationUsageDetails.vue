@@ -52,9 +52,14 @@
                                                         <td>{{ $parent.designations[$parent.dashboardData.all_users[record[0]]?.as_designation_id] }}</td>
                                                         <td>{{ $parent.dashboardData.all_users[record[0]]?.as_department_id === '55' ? ($parent.dashboardData.all_users[record[0]]?.associate_id !== '19H025009D' ? 'MIS' : 'ICT') : $parent.departments[$parent.dashboardData.all_users[record[0]]?.as_department_id] }}</td>
                                                         <td>
-                                                            <div class="progress-bar-wrapper">
+                                                            <!-- <div class="progress-bar-wrapper">
                                                                 <div class="progress-label">{{ record[1] }}%</div>
                                                                 <div class="progress-bar" :style="{ width: record[1] + '%',backgroundColor: operations.bg }"></div>
+                                                            </div> -->
+                                                            <div
+                                                            class="circular-progress"
+                                                            :style="`--value: ${record[1]}; --color: ${operations.bg};--size:40px;--border:5px;`">
+                                                            <span>{{record[1]}}%</span>
                                                             </div>
                                                         </td>
                                                     </tr>
@@ -174,5 +179,39 @@ export default {
     padding-bottom: 10px;
     overflow: auto;
     top: 0;
+}
+
+.circular-progress {
+  --size: 120px;
+  --border: 12px;
+  --value: 0;
+  --color: #4caf50;
+
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: conic-gradient(var(--color) calc(var(--value) * 1%), #e0e0e0 0%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: background 0.4s ease;
+  margin: 0 auto;
+}
+
+.circular-progress::before {
+  content: "";
+  position: absolute;
+  width: calc(100% - var(--border) * 2);
+  height: calc(100% - var(--border) * 2);
+  background: #fff;
+  border-radius: 50%;
+}
+
+.circular-progress span {
+  position: relative;
+  font-weight: bold;
+  color: black;
+  font-size: 0.6em;
 }
 </style>

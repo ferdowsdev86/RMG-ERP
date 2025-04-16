@@ -335,9 +335,13 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     Route::resource('asset','Myaccounting\FixedAssets\AssetController');
     Route::get('asset-data','Myaccounting\FixedAssets\AssetController@dataTable');
-    Route::post('asset-category-save','Myaccounting\FixedAssets\AssetController@assetCategorySave');
+    Route::post('major-category-save','Myaccounting\FixedAssets\AssetController@majorCategorySave');
+    Route::post('minor-category-save','Myaccounting\FixedAssets\AssetController@minorCategorySave');
     Route::get('asset-category','Myaccounting\FixedAssets\AssetController@assetCategory');
     Route::get('asset-category-list','Myaccounting\FixedAssets\AssetController@assetCategoryList');
+    Route::get('get-minor-category-list/{major_category_id}','Myaccounting\FixedAssets\AssetController@getMinorCategoryList');
+    Route::get('asset-category/report','Myaccounting\FixedAssets\AssetController@assetCategoryReport');
+    Route::get('asset-category-items','Myaccounting\FixedAssets\AssetController@assetCategoryItems');
     Route::get('asset-depreciations/{id}','Myaccounting\FixedAssets\AssetController@assetDepreciations');
     
     Route::get('cwip-to-asset','Myaccounting\FixedAssets\CWIPtoAssetController@index');

@@ -31,6 +31,10 @@ $('#pdfProcess').submit(function(e) {
             }else{
                 $("#alert-message").html(response.message);
                 $("#alert-section").show();
+                if(response.diff_table !== undefined && response.diff_table !== ''){
+                    $("#differences-table").html(response.diff_table);
+                    $("#differences-area").show();
+                }
             }
             
         },

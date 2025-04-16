@@ -9,7 +9,7 @@
                             data-placement="top" title="" data-original-title="Back to List">
                             <i class="las la-chevron-left"></i>
                         </a>
-                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right" style="text-transform: capitalize;">{{ $parent.module_name }} Operation Wise User ERP Usage Percentage</h5>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right" style="text-transform: capitalize;">{{ $parent.module_name.toUpperCase() }} Operation Wise User ERP Usage Percentage</h5>
 
                     </div>
                     <div class="col-md-6 text-right py-0">
@@ -24,12 +24,11 @@
                     <div class="row">
 
                         <div class="col-md-12">
-                            <div v-for="(item, i) in operations.user_records" :key="i">
-                                <h4 class="font-weight-bold"><i class="fa fa-angle-double-right" aria-hidden="true"></i> {{operationName(i)}}</h4>
-                                <div class="panel-body p-0"  :id="`report-section_${i}`">
+
+                                <div class="panel-body p-0"  id="report-section-fixed">
                                     <table class="table table-bordered table-sm custom-table" border="1"  style="width: 100%;">
                                         <thead class="bg-primary">
-                                            <tr class="text-center">
+                                            <tr class="text-center sticky-head">
                                                 <th>SL</th>
                                                 <th>Photo</th>
                                                 <th>Employee Name</th>
@@ -40,30 +39,33 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <template v-if="item.user_records.length > 0">
-                                                <tr v-for="(record,j) in item.user_records" :key="i+'_'+j" class="text-center">
-                                                    <td>{{ j+1 }}</td>
-                                                    <td>
-                                                        <img @error="handleImageError" :alt="`${$parent.dashboardData.all_users[record[0]]?.name}`" :src="`${$parent.image_src}${$parent.dashboardData.all_users[record[0]]?.as_pic || '/assets/images/modules-icon/user.png'}`" class="rounded-circle" style="width: 30px; height: 30px;">
-                                                    </td>
-                                                    <td>{{ $parent.dashboardData.all_users[record[0]]?.name }}</td>
-                                                    <td>{{ $parent.dashboardData.all_users[record[0]]?.associate_id }}</td>
-                                                    <td>{{ $parent.designations[$parent.dashboardData.all_users[record[0]]?.as_designation_id] }}</td>
-                                                    <td>{{ $parent.dashboardData.all_users[record[0]]?.as_department_id === '55' ? ($parent.dashboardData.all_users[record[0]]?.associate_id !== '19H025009D' ? 'MIS' : 'ICT') : $parent.departments[$parent.dashboardData.all_users[record[0]]?.as_department_id] }}</td>
-                                                    <td>
-                                                        <div class="progress-bar-wrapper">
-                                                            <div class="progress-label">{{ record[1] }}%</div>
-                                                            <div class="progress-bar" :style="{ width: record[1] + '%',backgroundColor: operations.bg }"></div>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            </template>
-                                            <template v-else>
-                                                <tr><td colspan="7" class="text-center text-danger"><b>No Records Available</b></td></tr>
+                                            <template v-for="(item, i) in operations.user_records">
+                                                <tr class="table-success sticky-head2" :key="i"><td colspan="7"><b>{{operationName(i)}}</b></td></tr>
+                                                <template v-if="item.user_records.length > 0">
+                                                    <tr v-for="(record,j) in item.user_records" :key="i+'_'+j" class="text-center">
+                                                        <td>{{ j+1 }}</td>
+                                                        <td>
+                                                            <img @error="handleImageError" :alt="`${$parent.dashboardData.all_users[record[0]]?.name}`" :src="`${$parent.image_src}${$parent.dashboardData.all_users[record[0]]?.as_pic || '/assets/images/modules-icon/user.png'}`" class="rounded-circle" style="width: 30px; height: 30px;">
+                                                        </td>
+                                                        <td>{{ $parent.dashboardData.all_users[record[0]]?.name }}</td>
+                                                        <td>{{ $parent.dashboardData.all_users[record[0]]?.associate_id }}</td>
+                                                        <td>{{ $parent.designations[$parent.dashboardData.all_users[record[0]]?.as_designation_id] }}</td>
+                                                        <td>{{ $parent.dashboardData.all_users[record[0]]?.as_department_id === '55' ? ($parent.dashboardData.all_users[record[0]]?.associate_id !== '19H025009D' ? 'MIS' : 'ICT') : $parent.departments[$parent.dashboardData.all_users[record[0]]?.as_department_id] }}</td>
+                                                        <td>
+                                                            <div class="progress-bar-wrapper">
+                                                                <div class="progress-label">{{ record[1] }}%</div>
+                                                                <div class="progress-bar" :style="{ width: record[1] + '%',backgroundColor: operations.bg }"></div>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                                <template v-else>
+                                                    <tr :key="i"><td colspan="7" class="text-center text-danger"><b>No Records Available</b></td></tr>
+                                                </template>
                                             </template>
                                         </tbody>
                                     </table>
-                                </div>
+
                             </div>
 
                         </div>
@@ -154,5 +156,23 @@ export default {
   color: #000;
   z-index: 1;
   pointer-events: none;
+}
+.sticky-head{
+    position: sticky;
+    top: 0;
+    background: #089bab;
+    z-index: 999;
+}
+.sticky-head2{
+    position: sticky;
+    top: 31px;
+    background: #fff;
+    z-index: 999;
+}
+#report-section-fixed {
+    height: calc(100vh - 185px);
+    padding-bottom: 10px;
+    overflow: auto;
+    top: 0;
 }
 </style>

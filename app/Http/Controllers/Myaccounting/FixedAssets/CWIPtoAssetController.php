@@ -39,10 +39,10 @@ class CWIPtoAssetController extends Controller
         ->join('pms.products as p', 'gri.product_id', '=', 'p.id')
         ->leftJoin('pms.projects as pr', 'pr.id', 'po.project_id')
         ->leftJoin('pms.chart_of_accounts as coa', 'coa.id', 'poi.cwip_asset_account_id');
-        if($type){
+        // if($type){
             $products = $products->leftJoin('hr_location as hrl', 'gris.hr_location_id', 'hrl.hr_location_id')
             ->leftJoin('pms.cost_centres as ccs', 'ccs.id', 'gris.cost_centre_id');
-        }
+        // }
         $products = $products->where('gris.depreciation_status', '<>', 1)
         ->where('gris.is_grn_complete', 'yes')
         ->where('poi.cwip_asset_account_id','>',0)

@@ -5,6 +5,9 @@
                 <div class="card card-info">
                     <div class="card-header">
                         <h3 class="card-title mb-0">Major Category</h3>
+                        <div class="card-tools">
+                            <!-- <button class="btn btn-sm btn-primary" @click="newMajorCategory"><i class="fa fa-plus-circle"></i> Add New</button> -->
+                        </div>
                     </div>
                     <div class="card-body">
                         <div class="form-group row">

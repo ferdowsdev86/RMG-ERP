@@ -2,7 +2,6 @@
 @php
     $i = 1;
     $column_show = in_array($pIMaster[0]->pi_type,[2,3]) ? false : true;
-
 @endphp
 <div class="row fs-10">
     <div class="col-sm-12 table-responsive">

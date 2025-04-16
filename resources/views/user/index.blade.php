@@ -313,7 +313,7 @@
                                 </div>
                               @endif
 
-                              
+
                               @if(auth()->user()->module_permission('Finance'))
                                 <div class="col-md-3 pr-0">
                                   <a href="{{ url('/accounting') }}">
@@ -425,7 +425,7 @@
                                   </a>
                                 </div>
                               @endif
-                              
+
                             </div>
                         </div>
                         <!-- @if($user->canany(['Salary Report', 'Manage Search Report', 'Commercial Reports', 'Store Search Reports', 'Manage Production Dashboard',
@@ -436,7 +436,7 @@
                                  <div class="iq-header-title">
                                     <h4 class="card-title text-primary border-left-heading"><a class="btn btn-xs"><i class="toggle-icon-accordion fa fa-plus"></i> </a> Search Shortcut Link </h4>
                                  </div>
-                                </div>  
+                                </div>
                                 <div class="accordion-details iq-card-body p-0">
                                     <div class="hr-section">
                                       <section id="features">
@@ -595,7 +595,7 @@
                                                 </a>
                                               </div>
                                               @endif
-                                              
+
                                               <div class="col-md-4 col-sm-25 ml-4 mr-0">
                                                 <a href="{{ url('accounting/monthly-financial-analysis') }}">
                                                     <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
@@ -608,7 +608,7 @@
                                                     </div>
                                                 </a>
                                                </div>
-                                            
+
 
                                             </div>
                                           </div>
@@ -626,7 +626,7 @@
                                 <div class="iq-header-title">
                                     <h4 class="card-title text-primary border-left-heading"><a class="btn btn-xs"><i class="toggle-icon-accordion fa fa-plus"></i> </a> HOT Link</h4>
                                 </div>
-                                
+
                               </div>
                               <div class="accordion-details iq-card-body p-0">
                                 <div class="hr-section">
@@ -901,6 +901,18 @@
                                                 </div>
                                                   <div class="feature-icon-small">
                                                       <h5>Bill Approve</h5>
+                                                  </div>
+                                              </div>
+                                            </a>
+                                        </div>
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                            <a href="{{ url('/erp-usage-tracking') }}">
+                                              <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                <div class="feature-i-small iq-bg-warning d-block mauto custom-menu-item-mobile">
+                                                  <i class="fa fa-tachometer"></i>
+                                                </div>
+                                                  <div class="feature-icon-small">
+                                                      <h5>ERP Usage Tracking</h5>
                                                   </div>
                                               </div>
                                             </a>

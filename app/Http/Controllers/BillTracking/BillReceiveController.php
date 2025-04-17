@@ -640,6 +640,11 @@ class BillReceiveController extends Controller
                 $supplierType = $vehicle_model_type;
             }else{
                 $supplierType = empty($input->supplier_name) ? self::SUPPLIER_TYPE[$billType->supplier_type] : '';
+
+                if($input->bill_receive_type == 23){
+                    $input['supplier_id'] = 8;
+                    $supplierType = 'App\Models\Commercial\Setup\CnfAgent';
+                }
             }
             $cost_center = CostCentre::where(['hr_unit_id'=>$input->unit_id,'hr_department_id'=>$departmentId])->first();
             $billReceive = [

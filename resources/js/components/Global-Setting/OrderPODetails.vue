@@ -28,6 +28,7 @@
                                        <tr class="text-center sticky-head">
                                         <th style="text-align: center;">SL</th>
                                             <th style="text-align: center;">Unit</th>
+                                            <th style="text-align: center;">Buyer</th>
                                             <th style="text-align: center;">Style</th>
                                             <th style="text-align: center;">Order</th>
                                             <th style="text-align: center;">Order Qty</th>
@@ -46,6 +47,7 @@
                                             <tr v-for="(po,j) in order.po_list" :key="i">
                                                 <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;">{{ i+1 }}</td>
                                                 <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;">{{ $parent.attributes.units[order.unit_id] }} </td>
+                                                <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;">{{ $parent.attributes.buyers[order.buyer_id] }} </td>
                                                 <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: left;white-space: nowrap;">{{ order.stl_no }}</td>
                                                 <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;white-space: nowrap;">{{ order.order_code }}</td>
                                                 <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;">{{ order.order_qty }}</td>

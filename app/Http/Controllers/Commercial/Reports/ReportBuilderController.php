@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use App\Models\Commercial\UdMaster;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\Setup\Epz;
+use Maatwebsite\Excel\Facades\Excel;
 use Rap2hpoutre\FastExcel\FastExcel;
 use App\Models\Commercial\Bank\CmFile;
 use App\Models\Commercial\ImportMaster;
@@ -23,12 +24,13 @@ use App\Models\Commercial\BudgetForcasting;
 use App\Exports\Commercial\ReportBuilderExport;
 use App\Exports\Commercial\BFOrderDetailsExport;
 use App\Exports\Commercial\CanadaCustomsInvoice;
+use App\Exports\Commercial\ImportVatReportExport;
 use App\Models\Commercial\BudgetForcastingDetail;
 use App\Models\Commercial\Setup\SetupShippingMode;
 use App\Models\Commercial\Bank\BankAcceptanceImport;
 use Maatwebsite\Excel\Facades\Excel as FacadesExcel;
+use DateTime, DatePeriod, DateInterval, stdClass, PDF;
 use App\Exports\Commercial\ConsignmentMonitoringFocReport;
-use Excel, DateTime, DatePeriod, DateInterval, stdClass, PDF;
 
 // use Box\Spout\Writer\Style\Style as DesignStyle;
 
@@ -129,8 +131,27 @@ class ReportBuilderController extends Controller
                 if (isset($input['export']) && $input['export'] == 'excel') {
                     $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
                     $filename .= '.xlsx';
-                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+
+                    return Excel::download(new ImportVatReportExport($data), $filename);
+                    // return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
+                return response()->json($result);
+            } elseif ($input['report_type'] == 'import_vat_report') {
+                // dd(isset($input['export']) && $input['export'] == 'excel');
+                $data = $this->_importVatReport($input);
+                
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])));
+                    $filename .= '.xlsx';
+
+                    return Excel::download(new ImportVatReportExport($result, 'report_builder'), $filename);
+                }
+
                 return response()->json($result);
             } elseif ($input['report_type'] == 'export_apparel_payment_monitoring') {
                 $data = $this->export_apparel_payment_monitoring($input);
@@ -799,6 +820,97 @@ class ReportBuilderController extends Controller
             $result['message'] = $e->getMessage();
         }
         return response()->json($result);
+    }
+
+    public function _importVatReport($input)
+    {
+        $formDate = $input['from_date'];
+        $toDate = $input['to_date'];
+        $unit = $input['unit'];
+
+        $unitData = DB::table('hr_unit')->select('hr_unit_name', 'hr_unit_address')->where('hr_unit_id', $unit)->get()->first();
+        $data = [];
+        $data['unit_title'] = $unitData->hr_unit_name;  
+        $data['unit_address'] = $unitData->hr_unit_address;
+
+        // $data['unit_title'] = '';
+        $data['bin_number'] = '';
+
+        switch ($unit) {
+            case 1: 
+                $data['bin_number'] = '000450295-0401';
+                break;
+            
+            case 2: 
+                $data['bin_number'] = '000449599-0103';
+                break;
+            
+            case 3: 
+                $data['bin_number'] = '000450735-0103';
+                break;
+
+            case 4:
+                $data['bin_number'] = '000450392-0401';
+                break;
+
+            case 9:
+            case 10:
+                $data['bin_number'] = '003016256-0401';
+                break;
+
+            case 19:
+                $data['bin_number'] = '005864597-0401';
+                break;
+
+            case 20:
+                $data['bin_number'] = '006277217-0401';
+                break;
+        }
+
+        $results = DB::table('mbmcomm.import_master as im')
+            ->join('mbmcomm.btb_master as bm', 'im.btb_master_id', '=', 'bm.id')
+            ->join('cm_file as f', 'f.id', 'bm.file_id')
+            ->select('im.hscode', DB::raw('SUM(im.pkg_value) as total_pkg_value'), 
+                DB::raw("CASE WHEN bm.mr_cat_id = '2,3' OR bm.mr_cat_id = '3,2' THEN 'accessories'
+                WHEN bm.mr_cat_id = '1' THEN 'fabric'
+                WHEN bm.mr_cat_id = '2' THEN 'accessories'
+                WHEN bm.mr_cat_id = '3' THEN 'accessories'
+                WHEN bm.mr_cat_id = '4' THEN 'machinery'
+                WHEN bm.mr_cat_id = '5' THEN 'chemical'
+                ELSE 'fabric & accessories' END AS item"))
+            ->where('f.hr_unit', $unit)
+            ->where('im.hscode', '<>', '')
+            ->whereBetween('im.transp_doc_date', [$formDate, $toDate])
+            ->groupBy('im.hscode', 'bm.mr_cat_id')
+            ->orderBy('item', 'asc')
+            ->orderBy('im.transp_doc_date', 'asc')
+            ->get();
+
+        $itemWiseGrp = $results->groupBy('item')->map(function ($d) {
+            return round($d->sum('total_pkg_value'), 2);
+        });
+
+        $total = round($results->sum('total_pkg_value'), 2);
+
+        $serial = 0;
+        $data['data'] = $results->map(function ($d) use (&$serial) {
+            $serial++;
+            
+            return [
+                'serial' => $serial,
+                'item' => $d->item,
+                'hs_code' => $d->hscode,
+                'name' => '',
+                'value' => $d->total_pkg_value,
+                'sd' => '',
+                'vat' => '',
+                'notes' => ''
+            ];
+        });
+        $data['item_wise_total'] = $itemWiseGrp;
+        $data['item_total'] = $total;
+        
+        return $data;
     }
 
     public function import_bank_charge_monitoring($input)

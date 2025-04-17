@@ -577,7 +577,7 @@
                 {
                     this.type = type;
                     this.btndisable = this.btnLoader = true;
-                    axios.post("/production/cut-complete",{order_colors:this.order_colors.map(item => ({order_id:item.order_id,clr_id:item.clr_id})),type:type})
+                    axios.post("/production/cut-complete",{order_colors:this.order_colors.map(item => ({order_id:item.order_id,clr_id:item.clr_id, unit_id: item.unit_id})),type:type})
                         .then((res) => {
                             this.btndisable = this.btnLoader = false;
                             $.notify(res.data.message,res.data.status);

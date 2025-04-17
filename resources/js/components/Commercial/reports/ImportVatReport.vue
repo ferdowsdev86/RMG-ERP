@@ -9,6 +9,7 @@
                     <div class="panel-body" id="report-section" style="z-index: -1;">
                         <div class="headline">
                             <div class="row">
+                                <h1>Import VAT Report</h1>
                                 <table class="table table-sm table-bordered">
                                     <thead>
                                         <tr>

@@ -24,6 +24,7 @@ use App\Models\Commercial\BudgetForcasting;
 use App\Exports\Commercial\ReportBuilderExport;
 use App\Exports\Commercial\BFOrderDetailsExport;
 use App\Exports\Commercial\CanadaCustomsInvoice;
+use App\Exports\Commercial\ExportVatReportExport;
 use App\Exports\Commercial\ImportVatReportExport;
 use App\Models\Commercial\BudgetForcastingDetail;
 use App\Models\Commercial\Setup\SetupShippingMode;
@@ -150,6 +151,23 @@ class ReportBuilderController extends Controller
                     $filename .= '.xlsx';
 
                     return Excel::download(new ImportVatReportExport($result, 'report_builder'), $filename);
+                }
+
+                return response()->json($result);
+            } elseif ($input['report_type'] == 'export_vat_report') {
+                // dd(isset($input['export']) && $input['export'] == 'excel');
+                $data = $this->_exportVatReport($input);
+                
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])));
+                    $filename .= '.xlsx';
+
+                    return Excel::download(new ExportVatReportExport($result, 'report_builder'), $filename);
                 }
 
                 return response()->json($result);
@@ -909,6 +927,132 @@ class ReportBuilderController extends Controller
         });
         $data['item_wise_total'] = $itemWiseGrp;
         $data['item_total'] = $total;
+        
+        return $data;
+    }
+
+    public function _exportVatReport($input)
+    {
+        $formDate = $input['from_date'];
+        $toDate = $input['to_date'];
+        $unit = $input['unit'];
+
+        $unitData = DB::table('hr_unit')->select('hr_unit_short_name', 'hr_unit_name', 'hr_unit_address')->where('hr_unit_id', $unit)->get()->first();
+        $data = [];
+        $data['unit_title'] = $unitData->hr_unit_name;  
+        $data['unit_address'] = $unitData->hr_unit_address;
+
+        // $data['unit_title'] = '';
+        $data['bin_number'] = '';
+
+        switch ($unit) {
+            case 1: 
+                $data['bin_number'] = '000450295-0401';
+                break;
+            
+            case 2: 
+                $data['bin_number'] = '000449599-0103';
+                break;
+            
+            case 3: 
+                $data['bin_number'] = '000450735-0103';
+                break;
+
+            case 4:
+                $data['bin_number'] = '000450392-0401';
+                break;
+
+            case 9:
+            case 10:
+                $data['bin_number'] = '003016256-0401';
+                break;
+
+            case 19:
+                $data['bin_number'] = '005864597-0401';
+                break;
+
+            case 20:
+                $data['bin_number'] = '006277217-0401';
+                break;
+        }
+
+        $hs_codes = collect(DB::table('mbmcomm.garment_hs_code')->select('hs_code','id')->orderBy('id','asc')->get())->all();
+        
+        $po_list = DB::table('mbmcomm.export_child_po_info as a')
+            ->join('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
+            ->join('cm_file as f', 'e.file_id', '=', 'f.id')
+            ->join("mr_order_entry as o", "o.order_id", "a.mr_order_entry_order_id")
+            ->join("mr_style as s", "s.stl_id", "o.mr_style_stl_id")
+            ->join("mr_product_type as pt", "pt.prd_type_id", "s.prd_type_id")
+            ->selectRaw("a.id,a.value,a.inv_qty,a.hs_code_id,a.garment_description,e.inspection_charge,e.pli_discount,e.spl_discount,e.transport_charge,e.total_discount_amount,e.invoice_value, e.buyer_id, CONCAT_WS(' ', s.stl_description, pt.prd_type_name) as sd")
+            ->when($formDate && $toDate,function($q) use ($formDate, $toDate){
+                $q->whereBetween('e.ex_factory_date',[$formDate, $toDate]);
+            })
+            ->when($unit,function($q) use ($unit){
+                $q->where('f.hr_unit', $unit);
+            })
+            ->get();
+
+            // dd($po_list);
+
+        $serial = 0;
+        $data['data'] = collect($po_list)->map(function($q) use ($hs_codes){
+            // dd($q);
+            $q->ship_value = $q->value;
+            if($q->buyer_id == 51) {
+                $q->ship_value = number_format($q->value - ($q->inspection_charge/100 * $q->value),2,'.','');
+            } elseif ($q->buyer_id == 44) {
+                $q->ship_value = number_format($q->value - ((($q->pli_discount ?? 0)+($q->spl_discount ?? 0))/100 * $q->value) + ($q->inv_qty * ($q->transport_charge??0)),2,'.','');
+            } elseif ($q->buyer_id == 167) {
+                // dd($q->total_discount_amount/$q->invoice_value);
+                $q->ship_value = number_format($q->value - ($q->value * (($q->total_discount_amount??0)/$q->invoice_value)),2,'.','');
+            } elseif ($q->buyer_id == 171) {
+                $q->ship_value = number_format($q->value - (($q->value*0.05)+($q->value*0.011)),2,'.','');
+            }
+
+            if($q->hs_code_id) {
+                $hscodes = explode(',',$q->hs_code_id);
+                $filteredData = array_filter($hs_codes, function ($item) use ($hscodes) {
+                    return in_array($item->id, $hscodes);
+                });
+                $q->hs_code = implode(', ', array_column($filteredData, 'hs_code'));
+            } else {
+                $q->hs_code = '';
+            }
+
+            return $q->hs_code ? $q : null;
+        })->filter()->groupBy('hs_code')->map(function($q,$code) use (&$serial, $unitData) {
+            $_des = [];
+            $descriptions = $q->pluck('sd')
+            ->map(function ($item) use (&$_des) {
+                $x = explode(' ', $item);
+                unset($x[0]);
+                foreach($x as $_x) {
+                    $_x = strtolower($_x);
+
+                    array_push($_des, $_x);
+                }
+            });
+
+            $serial++;
+            $des = implode(' ', collect($_des)->unique()->toArray());
+
+            return [
+                'serial' => $serial,
+                'unit' => $unitData->hr_unit_short_name,
+                'garment_description' => $des,
+                'hs_code' => $code,
+                'name' => $des,
+                'value' => number_format($q->sum('ship_value'),2,'.',''),
+                'sd' => '',
+                'vat' => '',
+                'notes' => ''
+            ];
+        })->values();
+
+        $data['item_total'] = round($po_list->sum('value'), 2);
+
+        // dd($data);
         
         return $data;
     }

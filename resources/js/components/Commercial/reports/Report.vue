@@ -3894,6 +3894,14 @@
             </div>
             <!-- End :: ldc Report -->
 
+            <div v-else-if="fields.report_type === 'import_vat_report'">
+                <ImportVatReport
+                    :data="getData.data"
+                    :excelDownloadLink="getData.url_data"
+                    :fields="fields"
+                ></ImportVatReport>
+            </div>
+
             <!-- Start :: btb certificate Report -->
             <div v-else-if="fields.report_type === 'btb_certificate'">
                 <BtbReport
@@ -4289,6 +4297,7 @@ import ImportPaymentMonitoring from "./ImportPaymentMonitoring.vue";
 import ImportExportPerformance from "./ImportExportPerformance.vue";
 import ExportApparelPaymentMonitoring from "./ExportApparelPaymentMonitoring.vue";
 import ImportBankChargeMonitoring from "./ImportBankChargeMonitoring.vue";
+import ImportVatReport from "./ImportVatReport.vue";
 // import { xhrReq } from "../../../http";
 
 export default {
@@ -4315,7 +4324,8 @@ export default {
         ExportMonitoringDetailsReport,
         ExportElcDetailsReport,
         ExportPRCDetailsReport,ImportPaymentMonitoring,ImportExportPerformance,
-        ExportApparelPaymentMonitoring,ImportBankChargeMonitoring
+        ExportApparelPaymentMonitoring,ImportBankChargeMonitoring,
+        ImportVatReport
     },
     data() {
         return {
@@ -4388,7 +4398,8 @@ export default {
                 'import_payment_monitoring',
                 'import_export_performance',
                 'export_apparel_payment_monitoring',
-                'import_bank_charge_monitoring'
+                'import_bank_charge_monitoring',
+                'import_vat_report'
             ],
             previous_balance: 0,
             current_balance: 0,
@@ -4493,6 +4504,7 @@ export default {
                             self.focData = response.data.foc_data;
                             self.isBuyerWise = response.data.input.monitoring_type == 'buyer_wise_report'
                             // console.log(response.data.foc_data);
+                            this.loader = false;
                             self.loader = false;
                             self.dataCount = self.dataLimit;
 

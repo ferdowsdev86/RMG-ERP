@@ -91,7 +91,7 @@
             </a>
         </td>
         <td style="word-wrap: break-word;">
-            <div style="width: 500px;">
+            <div class="w-50-px">
                 {{ $item->notes }}
                 @if($item->supplier_info)
                 Supplier: {{ $item->supplier_info }}

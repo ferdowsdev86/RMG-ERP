@@ -3261,6 +3261,7 @@ class ReportBuilderController extends Controller
             DB::raw("(REPLACE(FORMAT(IFNULL(ba.rate,0),2),',','')) as ex_rate"),
             )
             ->whereIn('e.lc_type',[1,2])//1=Sales Contract,2=ELC
+            ->where('e.is_hub','<>',1)
             ->when(isset($input['export_invoices']) && !empty($input['export_invoices']),function($q) use ($input){
                 $q->whereIn('e.invoice_no',preg_split("/,|:| |;/", $input['export_invoices']));
             })

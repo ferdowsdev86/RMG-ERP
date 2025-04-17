@@ -3914,6 +3914,14 @@
                 ></ImportVatReport>
             </div>
 
+            <div v-else-if="fields.report_type === 'export_vat_report'">
+                <ExportVatReport
+                    :data="getData.data"
+                    :excelDownloadLink="getData.url_data"
+                    :fields="fields"
+                ></ExportVatReport>
+            </div>
+
             <!-- Start :: btb certificate Report -->
             <div v-else-if="fields.report_type === 'btb_certificate'">
                 <BtbReport
@@ -4310,6 +4318,7 @@ import ImportExportPerformance from "./ImportExportPerformance.vue";
 import ExportApparelPaymentMonitoring from "./ExportApparelPaymentMonitoring.vue";
 import ImportBankChargeMonitoring from "./ImportBankChargeMonitoring.vue";
 import ImportVatReport from "./ImportVatReport.vue";
+import ExportVatReport from "./ExportVatReport.vue";
 import ExportHubMonitoring from "./ExportHubMonitoring.vue";
 // import { xhrReq } from "../../../http";
 
@@ -4339,6 +4348,7 @@ export default {
         ExportPRCDetailsReport,ImportPaymentMonitoring,ImportExportPerformance,
         ExportApparelPaymentMonitoring,ImportBankChargeMonitoring,
         ImportVatReport,
+        ExportVatReport,
         ExportHubMonitoring
     },
     data() {
@@ -4414,6 +4424,7 @@ export default {
                 'export_apparel_payment_monitoring',
                 'import_bank_charge_monitoring',
                 'import_vat_report',
+                'export_vat_report',
                 'export_hub_monitoring'
             ],
             previous_balance: 0,

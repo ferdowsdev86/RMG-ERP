@@ -19,6 +19,18 @@
                         </div>
                         <div class="col-md-2 pb-0 ">
                             <div class="form-group mb-0 m-0 has-float-label select-search-group">
+                                <v-select v-model="fields.buyer_id"
+                                    :options="buyer_list" label="name" :reduce="b=>b.id" id="buyer_id"
+                                    placeholder="Type to search style ...">
+                                    <template slot="no-options">
+                                        Type to search buyer ...
+                                    </template>
+                                </v-select>
+                                <label for="buyer_id">Buyer</label>
+                            </div>
+                        </div>
+                        <div class="col-md-2 pb-0 ">
+                            <div class="form-group mb-0 m-0 has-float-label select-search-group">
                                 <v-select v-model="fields.stl_id" @search="onStyleSearch" :filterable="true"
                                     :options="styleList" label="stl_no" :reduce="style=>style.stl_id" id="ind_style_id"
                                     placeholder="Type to search style ...">
@@ -210,6 +222,7 @@
                                                         <tr class="bg-primary sticky-head">
                                                             <th style="text-align: center;" rowspan="2">SL</th>
                                                             <th style="text-align: center;" rowspan="2">Unit</th>
+                                                            <th style="text-align: center;" rowspan="2">Buyer</th>
                                                             <th style="text-align: center;" rowspan="2">Style</th>
                                                             <th style="text-align: center;" rowspan="2">Order</th>
                                                             <th style="text-align: center;" rowspan="2">Order Qty</th>
@@ -264,6 +277,8 @@
                                                                 <td style="text-align: center;">
                                                                     {{ units.find(u => parseInt(u.hr_unit_id) === parseInt(oc.unit_id))?.hr_unit_short_name }}
                                                                 </td>
+                                                                <td style="text-align: left;white-space: nowrap;">
+                                                                    {{ buyers[oc.buyer_id] }}</td>
                                                                 <td style="text-align: left;white-space: nowrap;">
                                                                     {{ oc.stl_no }}</td>
                                                                 <td style="text-align: center;white-space: nowrap;">
@@ -354,7 +369,7 @@
                                                         </template>
                                                         <template v-else>
                                                             <tr>
-                                                                <td colspan="25" style="text-align: center;color: red;">
+                                                                <td colspan="26" style="text-align: center;color: red;">
                                                                     No Data Available</td>
                                                             </tr>
                                                         </template>
@@ -391,6 +406,7 @@ export default {
             report_data:{},
             fields:{
                 unit_id:null,
+                buyer_id:null,
                 cut_from_start_date:null,
                 cut_to_start_date:null,
                 cut_from_end_date:null,
@@ -403,9 +419,16 @@ export default {
             },
             styleList:[],
             order_list:[],
+            buyer_list:[],
         };
     },
-    props: ['units','default_unit'],
+    props: ['units','default_unit','buyers'],
+    created() {
+        this.buyer_list = Object.entries(this.buyers).map(([key, value]) => ({
+            name: value,
+            id: key
+        }));
+    },
     mounted() {
         this.refreshTable();
         this.getData();

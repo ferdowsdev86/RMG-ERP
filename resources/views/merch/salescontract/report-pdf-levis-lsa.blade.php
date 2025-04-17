@@ -23,7 +23,7 @@
         table tr{
             page-break-inside: avoid;
             page-break-after: auto;
-            }
+        }
         .table-heading th,.table-heading td{
             font-size: 11px;
             padding: 0 !important;
@@ -89,9 +89,23 @@
         margin-top: 15px !important;
         
       }
-
-
-      
+      .pagebreak-1 {
+            page-break-after: always !important;
+        }
+        .pagebreak-2 {
+            page-break-after: always !important;
+        }
+        .pagebreak-3 {
+            page-break-after: always !important;
+        }
+        .pagebreak-4 {
+            page-break-after: always !important;
+        }
+        .pagebreak-5 {
+            page-break-after: always !important;
+        }
+        
+        
     </style>
 </head>
 <body>
@@ -312,7 +326,7 @@
 
    
         <h6 style="text-align: center;">TERMS & CONDITIONS OF THIS CONTRACT ARE SPECIFIED HEREUNDER</h6>
-        <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:0;margin-bottom:5px;">
+        <div class="terms_conditions" style="width:100%; text-align:justify;margin-top:0;margin-bottom:5px;">
             {!! $sales->buyer_terms_conditions_three !!}
         </div>
 

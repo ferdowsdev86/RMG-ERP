@@ -84,7 +84,9 @@ tr td{
                     <input type="hidden" name="random_code" id="random_code" value="{{ auth()->user()->id . '-'. date('ymdHis') . '-'. rand(1000, 9999) . '-'. uniqid() }}">
                     <input type="hidden" name="unit_id" value="{{ $unit->hr_unit_id }}">
                     <input type="hidden" name="journal_type" value="{{ request()->get('type') }}">
+                    <input type="hidden" name="form_type" value="without_po">
                     @if(request()->get('type') == "payment")
+                        {{-- 
                         <div class="row pr-3">
                             <div class="col-md-2">
                                 <label for="form_type"><strong>{{ ucwords(request()->get('type')) }} Type:<span class="text-danger">&nbsp;*</span></strong></label>
@@ -98,10 +100,6 @@ tr td{
                             <div class="col-md-3 with-po">
                                 <label for="purchase_order_id"><strong>Purchase Order:<span class="text-danger">&nbsp;*</span></strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
-                                    <!-- <input type="text" class="form-control rounded" id="p_order_id" placeholder="Input Purchase Order Number">
-                                    <div class="get-po-lists d-none">
-                                        <ul></ul>
-                                    </div> -->
                                     <select name="purchase_order_id" id="purchase_order_id" class="form-control rounded" onchange="printAmount()">
                                         <option value="0" data-advance-account="{{ $accountDefaultSettings['supplier_advance_account'] }}" data-payable-account="{{ $accountDefaultSettings['supplier_payable_account'] }}" data-credit-account="{{ $accountDefaultSettings['bank_account'] }}" data-due-amount="{{ systemDoubleValue(0, 2) }}" data-supplier-id="{{ null }}" data-currency="{{ $systemCurrency->id }}" data-currency-text="{{ $systemCurrency->symbol }}">Choose Purchase order</option>
                                         @if(isset($purchaseOrders[0]))
@@ -142,16 +140,6 @@ tr td{
                                         <input type="number" name="pay_amount" id="pay_amount" step="any" value="0.00" class="form-control text-right" onchange="printPOAmount()" onkeyup="printPOAmount()">
                                     </div>
 
-                                    {{-- <div class="col-md-3">
-                                        <label for="is_advance"><strong>Advance:<span class="text-danger">&nbsp;*</span></strong></label>
-                                        <div class="input-group input-group-md mb-3 d-">
-                                            <select name="is_advance" id="is_advance" class="form-control rounded" onchange="checkAdvance()">
-                                                <option value="1">Yes</option>
-                                                <option value="0">No</option>
-                                            </select>
-                                        </div>
-                                    </div> --}}
-
                                     <div class="col-md-7 is-advance">
                                         <label for="advance_category_id"><strong>Advance Category:<span class="text-danger">&nbsp;*</span></strong></label>
                                         <div class="input-group input-group-md mb-3 d-">
@@ -167,7 +155,7 @@ tr td{
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </div> --}}
                     @endif
 
                         <div class="row pr-3">
@@ -867,19 +855,19 @@ tr td{
         printPOAmount();
     }
 
-    function getPurchaseOrders() {
-        $.ajax({
-            url: "{{ url('accounting/entries') }}/"+$('#supplier_id').val()+"?get-purchase-orders",
-            type: 'GET',
-            dataType: 'json',
-            data: {},
-        })
-        .done(function(response) {
-            $('#purchase_order_id').html(response.orders).select2();
+    // function getPurchaseOrders() {
+    //     $.ajax({
+    //         url: "{{ url('accounting/entries') }}/"+$('#supplier_id').val()+"?get-purchase-orders",
+    //         type: 'GET',
+    //         dataType: 'json',
+    //         data: {},
+    //     })
+    //     .done(function(response) {
+    //         $('#purchase_order_id').html(response.orders).select2();
 
-            printAmount();
-        });
-    }
+    //         printAmount();
+    //     });
+    // }
 
     checkAdvance();
     function checkAdvance() {

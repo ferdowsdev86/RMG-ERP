@@ -136,7 +136,7 @@ class BillingMasterController extends BaseController
                 'Bill Date' => $q->bill_date,
                 'Bill Amount' => $q->bill_amount,
                 'Submitted By' => optional($q->creator)->name,
-                'Department' => isset($q->creator->employee->as_department_id) ? $departmens[$q->creator->employee->as_department_id] : '',
+                'Department' => isset($q->creator->employee->as_department_id) ? $departmens[$q->creator->employee->as_department_id]['hr_department_name'] : null,
                 'Audited By' => optional($q->auditor)->name,
                 'Audit Date' => $q->audit_date,
                 'Status' => $q->status == '2' ? 'Approve' : ($q->status == 3 ? 'Rejected' : 'Snet to Audit Head'),
@@ -856,7 +856,7 @@ class BillingMasterController extends BaseController
                         ]
                     );
 
-                    $payable_account_id = (isset($bill->supplier->payable_account_id) && $bill->supplier->payable_account_id > 0 ? $bill->supplier->payable_account_id : accountDefaultSettings()['supplier_payable_account']);                    
+                    $payable_account_id = (isset($bill->supplier->payable_account_id) && $bill->supplier->payable_account_id > 0 ? $bill->supplier->payable_account_id : accountDefaultSettings()['supplier_payable_account']);
                     if($po['project_id'] > 0){
                         $payable_account_id = (isset($bill->supplier->payable_account_id_project) && $bill->supplier->payable_account_id_project > 0 ? $bill->supplier->payable_account_id_project : accountDefaultSettings()['tpp_acc_id']);
                     }

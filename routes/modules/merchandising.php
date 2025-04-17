@@ -61,6 +61,7 @@ Route::group(['prefix' => 'merch/style', 'namespace' => 'Merch\Style'], function
     Route::get('style_list_new', 'StyleController@showList')->middleware(['permission:Manage Style|Style List']);
     Route::get('style_list_attributes', 'StyleController@attributes')->middleware(['permission:Manage Style|Style List']);
     Route::get('style_list', 'StyleController@showListNew')->middleware(['permission:Manage Style|Style List']);
+    Route::get('send-ie-to-thread-library-update/{stl_id}', 'StyleController@updateThreadLibraryStatus');
     // Route::get('style_list', function () {
     //     return view('merch.index');
     // })->middleware(['permission:Manage Style|Style List']);
@@ -307,7 +308,9 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::post('po-all-delete', 'POController@allPoDelete');
     // activity
     Route::get('/po-activity', 'POController@activityIndex');
+    Route::get('/po-activity-list-old', 'POController@activityListOld');
     Route::get('/po-activity-list', 'POController@activityList');
+
     // po manual update
     Route::post('po-manual-update/{id}', 'POController@manualUpdate');
     //PO Profile
@@ -926,6 +929,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::get('order-booking-get-item', 'OrderBookingController@getItem');
     Route::post('thread-stock-data', 'OrderBookingController@threadStockData');
     Route::post('thread-all-stock-data', 'OrderBookingController@threadAllStockData');
+    Route::post('thread-details-stock-data', 'OrderBookingController@threadDetailsStockData');
     Route::post('thread-library-data', 'OrderBookingController@fetchThreadLibraryData');
     Route::get('thread-tex-data/{id}', 'OrderBookingController@fetchThreadTexData');
     Route::post('selected-order-item-booking', 'OrderBookingController@seletedItem');

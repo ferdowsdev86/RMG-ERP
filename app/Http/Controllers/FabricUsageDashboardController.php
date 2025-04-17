@@ -157,7 +157,7 @@ class FabricUsageDashboardController extends Controller
             // dd($query->where('gate_in_code','250316090143206'));
             $supplier = supplier_by_id();
             $colors = material_color_by_id();
-            
+
             $buyers = DB::table('mr_buyer')->pluck('b_shortname', 'b_id');
             $uoms = uom_by_id();
             $seasons = DB::table('mr_season')->pluck('se_name', 'se_id');
@@ -243,7 +243,7 @@ class FabricUsageDashboardController extends Controller
             CONCAT_WS('_',o.order_id,c.clr_id) as order_color,
             CONCAT_WS('_',o.order_id,c.clr_id,cpm.id) as gkey,
             bcm.id as first_bundle_id,
-            bcm.created_at as start_date
+            bcm.created_at as start_date,o.mr_buyer_b_id as buyer_id
         ")
         ->when($unit_id,function($q) use ($unit_id){
             $q->where('cpm.unit_id',$unit_id);
@@ -378,10 +378,13 @@ class FabricUsageDashboardController extends Controller
 
         $summary = (Object)[];
         $closed_orders = collect($order_colors)->whereNotNull('close_date')->whereBetween('close_date',[$from_date,$to_date]);
+        $pending_orders = collect($order_colors)->whereNull('close_date');
 
         $summary->total_style = $order_colors->pluck('stl_id')->unique()->filter()->count();
         $summary->total_order = $order_colors->pluck('order_id')->unique()->filter()->count();
         $summary->closed_order = $closed_orders->count();
+        $data['closed_order_data'] = $closed_orders->values();
+        $data['pending_order_data'] = $pending_orders->values();
         $summary->total_po = count($po_data);
         $summary->closed_po = $closed_orders->sum('total_po');
         $summary->po_close_pending = $summary->total_po -  $summary->closed_po;
@@ -438,7 +441,7 @@ class FabricUsageDashboardController extends Controller
             return $q->consumption > $q->achieve_consumption;
         })->sortBy(fn($q) => (float) $q->achieve_consumption)->values();
         $data['cut_complete'] = $closed_orders->values();
-
+        $data['cutting_laysheets'] = $cutting_laysheets;
         return $data;
     }
 }

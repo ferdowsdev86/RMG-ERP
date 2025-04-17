@@ -245,6 +245,9 @@ Route::group(['middleware' => 'auth'], function(){
     Route::get('export-challan-invoice-tracking-report','ExportChallanInvoiceReportController@index');
     Route::get('export-challan-invoice-tracking-report-data','ExportChallanInvoiceReportController@dashboardData');
 
+    Route::get('erp-usage-tracking','ERPUsageTrackingController@index');
+    Route::get('erp-usage-tracking-data','ERPUsageTrackingController@dashboardData');
+
 	include('modules/hr.php');
 	include('modules/merchandising.php');
 	include('modules/commercial.php');

@@ -282,7 +282,7 @@ class PoModifyController extends Controller
                 // check mail eligible or not
                 if(isset($input['po_plan']) && $input['po_plan'] != 0){
                     $logActivity = 2;
-                    $orderInfo = DB::table('mr_order_entry as o')->select('order_code', 'mr_buyer_b_id', 'b_name', 'pcd')->leftJoin('mr_buyer as b', 'o.mr_buyer_b_id', 'b.b_id')->where('order_id', $input['order_id'])->first();
+                    $orderInfo = DB::table('mr_order_entry as o')->select('o.order_code', 'o.mr_buyer_b_id', 'b.b_name', 'o.pcd', 's.stl_no')->leftJoin('mr_buyer as b', 'o.mr_buyer_b_id', 'b.b_id')->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')->where('order_id', $input['order_id'])->first();
                     $poPcdSet = date('Y-m-d', strtotime('+21 days', strtotime($orderInfo->pcd)));
                     if($input['po_ex_fty'] != null && $poPcdSet > $input['po_ex_fty']){
                         $data['message'] = "PO No - ".$input['po_no'].", PO Ex-factory date(".$input['po_ex_fty'].") PCD date (".$orderInfo->pcd.") must be at least 21 days(".$poPcdSet.")";
@@ -298,9 +298,9 @@ class PoModifyController extends Controller
                     }else{
                         $mailHead = 'PO Information';
                     }
-                    $mailHeadLine = $mailHead.' Changed Of PO-'.$getPo->po_no;
+                    $mailHeadLine = $mailHead.' Changed Of PO-'.$getPo->po_no.', stl no- '.$orderInfo->stl_no;
                     $mail["subject"] = $mailHeadLine;
-                    $body = 'This is to inform you that PO No -'.$getPo->po_no.',<br>Order No -'.$orderInfo->order_code.'  information updated by '.auth()->user()->name.'('.auth()->user()->associate_id.'). <br> Here are the details:';
+                    $body = 'This is to inform you that PO No -'.$getPo->po_no.',<br>Order No -'.$orderInfo->order_code.',<br>Style No -'.$orderInfo->stl_no.'  information updated by '.auth()->user()->name.'('.auth()->user()->associate_id.'). <br> Here are the details:';
                     $body .= '<table style="width: 100%; border-collapse: collapse; font-size: 12px;">';
                     $body .= '<thead><tr><th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Factors</th><th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Previous Information</th><th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Current/Updated Information</th></tr></thead>';
                     $body .= '<tbody><tr>';
@@ -423,8 +423,8 @@ class PoModifyController extends Controller
             $poSum = (int)$getOrdPo + (int)$input['po_qty'];
 
             if((int)$poSum > (int)$getOrd->order_qty){
-                $result['message'] = "Total PO Qty Can't be exists Order Qty! Order Qty - $getOrd->order_qty, Total PO Qty - $poSum";
-                return $result;
+                $data['message'] = "Total PO Qty Can't be exists Order Qty! Order Qty - $getOrd->order_qty, Total PO Qty - $poSum";
+                return $data;
             }
             // Order BOM other costing
             $orderOtherCosting = OrderBomOtherCosting::getOrderIdWiseOrderOtherCosting(
@@ -434,8 +434,8 @@ class PoModifyController extends Controller
 
             $poPcdSet = date('Y-m-d', strtotime('+21 days', strtotime($getOrd->pcd)));
             if($input['po_ex_fty'] != null && $poPcdSet > $input['po_ex_fty']){
-                $result['message'] = "PO No - ".$input['po_no'].", PO Ex-factory date(".$input['po_ex_fty'].") PCD date (".$getOrd->pcd.") must be at least 21 days(".$poPcdSet.")";
-                return $result; 
+                $data['message'] = "PO No - ".$input['po_no'].", PO Ex-factory date(".$input['po_ex_fty'].") PCD date (".$getOrd->pcd.") must be at least 21 days(".$poPcdSet.")";
+                return $data; 
             }
             // PO create
             $input["country_fob"] = $orderOtherCosting->agent_fob;
@@ -601,7 +601,7 @@ class PoModifyController extends Controller
                 ->all();
             
             $splitPo = $this->updateSplitPo($getPo, $updatePoInfo, 'modify_po_file', $request, $splitInfo);
-            // dd($splitPo);
+            
             if($splitPo['type'] == 'error'){
                 DB::rollback();
                 return $splitPo;

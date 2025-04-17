@@ -251,7 +251,7 @@
                                             <div class="row">
                                                 <!-- Start :: PO Close -->
                                                 <div class="col">
-                                                    <div class="card shadow border-0">
+                                                    <div class="card shadow border-0" @click="orderPoDetailsModal=true;order_po_flag=1;" style="cursor: pointer;">
                                                         <div class="card-body">
                                                             <div class="row">
                                                                 <div class="col-auto pr-0">
@@ -271,7 +271,7 @@
                                                 <!-- End :: PO Close -->
                                                 <!-- Start :: PO Pending -->
                                                 <div class="col">
-                                                    <div class="card shadow border-0">
+                                                    <div class="card shadow border-0" @click="orderPoDetailsModal=true;order_po_flag=2;" style="cursor: pointer;">
                                                         <div class="card-body">
                                                             <div class="row">
                                                                 <div class="col-auto pr-0">
@@ -921,6 +921,7 @@
                                         <tr class="bg-primary sticky-head">
                                             <th style="text-align: center;" rowspan="2">SL</th>
                                             <th style="text-align: center;" rowspan="2">Unit</th>
+                                            <th style="text-align: center;" rowspan="2">Buyer</th>
                                             <th style="text-align: center;" rowspan="2">Style</th>
                                             <th style="text-align: center;" rowspan="2">Order</th>
                                             <th style="text-align: center;" rowspan="2">Order Qty</th>
@@ -974,6 +975,9 @@
                                                 <td style="text-align: center;">{{ i+1 }}</td>
                                                 <td style="text-align: center;">
                                                     {{ attributes.units[oc.unit_id] }}
+                                                </td>
+                                                <td style="text-align: center;">
+                                                    {{ attributes.buyers[oc.buyer_id] }}
                                                 </td>
                                                 <td style="text-align: left;white-space: nowrap;">
                                                     {{ oc.stl_no }}</td>
@@ -1079,6 +1083,8 @@
             </div>
         </div>
         <!-- End:: Details Modal-->
+        <LaysheetDetails v-if="actualQtyModal" :item="actualQtyData" @hideModal="actualQtyModal = false" />
+        <OrderPODetails v-if="orderPoDetailsModal" :item="order_po_flag === 1 ? closed_order_data : pending_order_data" @hideModal="orderPoDetailsModal = false" />
     </div>
 </template>
 
@@ -1088,28 +1094,18 @@ import { BarChart, PieChart, LineChart } from 'echarts/charts';
 import { TooltipComponent, GridComponent, TitleComponent, LegendComponent, DataZoomComponent, ToolboxComponent, VisualMapComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
 echarts.use([BarChart, PieChart, LineChart, TooltipComponent, GridComponent, CanvasRenderer, TitleComponent, LegendComponent, DataZoomComponent, ToolboxComponent, VisualMapComponent ]);
-
-function makeFabricDashboardTablesResponsive() {
-        const tables = document.querySelectorAll('.fabric-dashboard-table-responsive'); // Select all tables
-        console.log(tables);
-        tables.forEach(table => {
-            if (table.offsetWidth > (window.innerWidth - 30) || table.offsetWidth > (table.parentElement.offsetWidth - 20)) {
-
-                table.classList.add('table-responsive');
-            }
-            // else {
-            //     table.classList.remove('table-responsive');
-            // }
-        });
-    }
-
-    window.onload = makeFabricDashboardTablesResponsive;
+import LaysheetDetails from './LaysheetDetails.vue';
+import OrderPODetails from './OrderPODetails.vue';
 
 export default {
     name:"FabricDashboard",
+    components:{LaysheetDetails,OrderPODetails},
     data() {
         return {
             image_src:null,
+            actualQtyModal:false,
+            orderPoDetailsModal:false,
+            actualQtyData:{},
             fields:{
                 unit_id:null,
                 summary_month:null,
@@ -1121,6 +1117,8 @@ export default {
             stock_summary_data:[],
             cut_start_data:[],
             cut_complete_data:[],
+            closed_order_data:[],
+            pending_order_data:[],
             cut_summary_data:[],
             low_cut_percent:[],
             high_wastage:[],
@@ -1179,7 +1177,9 @@ export default {
                 to_order_delivery_date:null,
                 from_date:null,
                 to_date:null
-            }
+            },
+            cutting_laysheets:[],
+            order_po_flag:null
         }
     },
     props:['attributes'],
@@ -1237,7 +1237,7 @@ export default {
                             (!this.other_filter.stl_no || order.stl_no.includes(this.other_filter.stl_no)) &&
                             (!this.other_filter.order_code || order.order_code.includes(this.other_filter.order_code)) &&
                             (!this.other_filter.clr_name || order.clr_name.includes(this.other_filter.clr_name)) &&
-                           
+
                             (!this.other_filter.from_date || new Date(order.date) >= new Date(this.other_filter.from_date)) &&
                             (!this.other_filter.to_date || new Date(order.date) <= new Date(this.other_filter.to_date)) &&
                             (!this.other_filter.from_order_delivery_date || new Date(order.order_delivery_date) >= new Date(this.other_filter.from_order_delivery_date)) &&
@@ -1256,6 +1256,11 @@ export default {
         }
     },
     methods:{
+        showActualQtyDetails(oc)
+        {
+            this.actualQtyModal = true;
+            this.actualQtyData = {...oc,cutting_laysheets:this.cutting_laysheets[oc.order_color],laysheet_data:[]};
+        },
         resetFilter()
         {
             this.receive_filter={
@@ -1289,7 +1294,8 @@ export default {
                 to_order_delivery_date:null,
                 from_date:null,
                 to_date:null
-            }
+            };
+
         },
         fetchAll()
         {
@@ -1403,8 +1409,11 @@ export default {
                     this.low_cut_percent = response.data.low_cut_percent;
                     this.high_wastage = response.data.high_wastage;
                     this.cut_complete_data = response.data.cut_complete;
+                    this.closed_order_data = response.data.closed_order_data;
+                    this.pending_order_data = response.data.pending_order_data;
                     this.increase_in_consumption = response.data.increase_in_consumption;
                     this.decrease_in_consumption = response.data.decrease_in_consumption;
+                    this.cutting_laysheets = response.data.cutting_laysheets;
                     //Cutting Bar Chart Data Assign
                     // this.fabricUtilizedPieChartData[0].value = this.cut_summary_data.closed_order > 0 ?  (100 - parseFloat(this.cut_summary_data.wastage_pct || 0)) : 0;
                     // this.fabricUtilizedPieChartData[1].value = parseFloat(this.cut_summary_data.wastage_pct || 0);

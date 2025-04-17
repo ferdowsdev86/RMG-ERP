@@ -91,21 +91,21 @@ class GateIn2InventoryController extends Controller
                     ];
                 }
             });
-            // $buyers = [];
-            // buyer_by_id()->map(function ($buyer) use (&$buyers) {
-            //         $buyers[] = [
-            //             'label' => $buyer->b_shortname,
-            //             'value' => $buyer->b_id,
-            //         ];
-            // });
-            // $supplier = collect(supplier_by_id())->pluck('sup_name', 'sup_id');
+            $buyers = [];
+            buyer_by_id()->map(function ($buyer) use (&$buyers) {
+                    $buyers[] = [
+                        'label' => $buyer->b_shortname,
+                        'value' => $buyer->b_id,
+                    ];
+            });
+            $supplier = collect(supplier_by_id())->pluck('sup_name', 'sup_id');
 
-            // $suppliers = $supplier->map(function ($name, $id) {
-            //     return [
-            //         'label' => $name,
-            //         'value' => $id,
-            //     ];
-            // })->values()->all();
+            $suppliers = $supplier->map(function ($name, $id) {
+                return [
+                    'label' => $name,
+                    'value' => $id,
+                ];
+            })->values()->all();
 
             // dd(collect(buyer_by_id())->toArray());
 
@@ -140,8 +140,8 @@ class GateIn2InventoryController extends Controller
                     ]
                 ],
                 'inventory_modify' => auth()->user()->can('Store Inventory Modify'),
-                'buyers' => [],
-                'suppliers' => [],
+                'buyers' => $buyers,
+                'suppliers' => $suppliers,
             ];
             $data['request'] = $request->all();
             $result['values'] = $data;
@@ -1479,7 +1479,7 @@ class GateIn2InventoryController extends Controller
     public function getReport(Request $request)
     {
 
-        // dd($request->report_type);
+        // dd($request->all());
 
         try {
             if (!$request->has('unit')) {
@@ -1522,16 +1522,24 @@ class GateIn2InventoryController extends Controller
             if ($request->report_type == 3) {
                 $reportType = 1;
                 $orderIds = DB::table("cm_pi_master as pi")
-                    ->leftJoin('cm_pi_details as pid', 'pid.pi_id', 'pi.id')
-                    ->where('pi.foc_type', 1)
-                    ->where('pi.unit_id', $request->unit)
-                    ->pluck('order_id')->toArray();
+                            ->leftJoin('cm_pi_details as pid', 'pid.pi_id', 'pi.id')
+                            ->where('pi.foc_type', 1)
+                            ->where('pi.unit_id', $request->unit)
+                            ->when($request->buyer, function ($query, $buyer) {
+                                return $query->where('pi.mr_buyer_b_id', $buyer);
+                            })
+                            ->pluck('order_id')
+                            ->toArray();
+
             } else if ($request->report_type == 4) {
                 $reportType = 2;
                 $orderIds = DB::table("cm_pi_master as pi")
                     ->leftJoin('cm_pi_details as pid', 'pid.pi_id', 'pi.id')
                     ->where('pi.foc_type', 2)
                     ->where('pi.unit_id', $request->unit)
+                    ->when($request->buyer, function ($query, $buyer) {
+                        return $query->where('pi.mr_buyer_b_id', $buyer);
+                    })
                     ->pluck('order_id')->toArray();
             } else if ($request->report_type == 2) {
                 $reportType = 0;
@@ -1539,6 +1547,9 @@ class GateIn2InventoryController extends Controller
                     ->leftJoin('cm_pi_details as pid', 'pid.pi_id', 'pi.id')
                     ->whereIn('pi.foc_type', [1, 2])
                     ->where('pi.unit_id', $request->unit)
+                    ->when($request->buyer, function ($query, $buyer) {
+                        return $query->where('pi.mr_buyer_b_id', $buyer);
+                    })
                     ->pluck('order_id')->toArray();
             }
 
@@ -1595,6 +1606,9 @@ class GateIn2InventoryController extends Controller
                     ->leftJoin('mr_buyer as b', 'b.b_id', 'gi.mr_buyer_b_id')
                     ->leftJoin('mr_supplier as sup', 'sup.sup_id', 'gi.mr_supplier_id')
                     ->where('inv.qty', NULL)
+                    ->when($request->buyer, function ($query, $buyer) {
+                        return $query->where('gi.mr_buyer_b_id', $buyer);
+                    })
                     ->whereIn('f.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_CLAIMED, FabricColorRoll::FABRIC_REPLACE])
                     ->where('f.unit_id', $request->unit);
                 if (is_string($request->search)) {
@@ -1685,6 +1699,9 @@ class GateIn2InventoryController extends Controller
                     ->leftJoin('mr_cat_item as i', 'i.id', 's.item_id')
                     ->leftJoin('mr_article as a', 'a.id', 's.art_id')
                     ->where("s.item_type", StStocks::ITEM_TYPE_FABRIC)
+                    ->when($request->buyer, function ($query, $buyer) {
+                        return $query->where('o.mr_buyer_b_id', $buyer);
+                    })
                     ->where('s.unit_id', $request->unit);
 
                 if (in_array($request->report_type, [3, 4]) && isset($reportType)) {
@@ -1724,6 +1741,9 @@ class GateIn2InventoryController extends Controller
                     ->where('si.unit_id', $request->unit)
                     ->where('remaining_qty', '>', 0)
                     ->where('roll_stage',1)
+                    ->when($request->buyer, function ($query, $buyer) {
+                        return $query->where('si.buyer_id', $buyer);
+                    })
                     // ->where('si.buyer_id', '!=',68)
                     // ->where('buyer_id',49)
                     // ->where('si.order_id', 13236)
@@ -1778,6 +1798,9 @@ class GateIn2InventoryController extends Controller
                                 ")
                     ->where('si.inspection_type', 'Fabric')
                     ->where('si.unit_id', $request->unit)
+                    ->when($request->buyer, function ($query, $buyer) {
+                        return $query->where('si.buyer_id', $buyer);
+                    })
                     // ->where('si.order_id', 13236)
                     // ->where('si.clr_id', 4070)
                     // ->where('si.art_id', 4278)
@@ -1854,6 +1877,7 @@ class GateIn2InventoryController extends Controller
                 // d
 
                 // dd(collect($s)->sum('remaining_qty'));
+
                 $data = collect($_data)->map(function ($item) use ($buyers, $units, &$s, $minRcvDateOfStockItems, &$serial, $colors, $maxDate, $supplier) {
                     if (isset($s[$item->grp_key])) {
                         $s[$item->grp_key]->used = true;
@@ -1887,7 +1911,15 @@ class GateIn2InventoryController extends Controller
                         $item->booking_qty = 0;
                     }
                     $item->stock_qty = 0;
-                    $item->incomplete_stock_qty = (float)$item->total_yds - $item->bin_qty;
+                    // dd($item);
+                    $item->incomplete_stock_qty = 0;
+                    if($item->roll_type != 2){
+                        $item->incomplete_stock_qty = (float)$item->total_yds - $item->bin_qty;
+                    }
+
+
+
+                    // $item->incomplete_stock_qty = (float) collect($item)->whereNotIn('roll_type', [2])->sum('total_yds') - $item->bin_qty;
 
                     if ($item->incomplete_stock_qty < 0) {
                         $item->incomplete_stock_qty = 0;
@@ -1909,7 +1941,6 @@ class GateIn2InventoryController extends Controller
 
                     return $item;
                 })->filter()->keyBy('grp_key');
-                // dump($data);
                 // dd(collect($s)->sum('remaining_qty'));
                 // $data =
                 // dd(collect($s)->where('mr_buyer_b_id',49)->sum('remaining_qty'));
@@ -1931,19 +1962,19 @@ class GateIn2InventoryController extends Controller
                         // dd( $data[$a->grp_key]->incomplete_stock_qty);
 
                         //This condition for CEIL, Instruction by Zinnah vai & sir
-                        if($request->unit == 2){
+                        if($request->unit == 2 || $request->unit == 3 || $request->unit == 1){
                             $receive = 0;
                             $totalIssue = 0;
                             if(!empty($a->receive)){
-                                if($a->receive > 0){// dd('ddd');
-                                $receive = (float)$data[$a->grp_key]->incomplete_stock_qty + (float)$a->remaining_qty + (float)$a->stock +
-                                (float)$a->leftover + (float)(!empty($a->issue) ? $a->issue : 0);
-                                // !empty($a->receive) ? $a->receive : 0;
-                                $totalStock = ((float)$data[$a->grp_key]->incomplete_stock_qty)
-                                + (float)$a->remaining_qty
-                                + (float)$a->stock
-                                + (float)$a->leftover;
-                                $totalIssue = (float)$receive - $totalStock;
+                                if($a->receive > 0){
+                                    $receive = (float)$data[$a->grp_key]->incomplete_stock_qty + (float)$a->remaining_qty + (float)$a->stock +
+                                    (float)$a->leftover + (float)(!empty($a->issue) ? $a->issue : 0);
+                                    // !empty($a->receive) ? $a->receive : 0;
+                                    $totalStock = ((float)$data[$a->grp_key]->incomplete_stock_qty)
+                                    + (float)$a->remaining_qty
+                                    + (float)$a->stock
+                                    + (float)$a->leftover;
+                                    $totalIssue = (float)$receive - $totalStock;
                                     // $receive = !empty($a->receive) ? $a->receive : 0;
                                 }else{
                                     // dd('ddd1');
@@ -1983,13 +2014,23 @@ class GateIn2InventoryController extends Controller
                         // dd($a);
 
                         //This condition for CEIL, Instruction by Zinnah vai & sir
-                        if($request->unit == 2){
+                        if($request->unit == 2 || $request->unit == 3 || $request->unit == 1){
                             if(!empty($a->receive) ? $a->receive : 0 > 0 ){
-                                $receive = !empty($a->receive) ? $a->receive : 0;
+                                // $receive = !empty($a->receive) ? $a->receive : 0;
+                                $receive =  (float)$a->remaining_qty + (float)$a->stock +
+                                (float)$a->leftover + (float)(!empty($a->issue) ? $a->issue : 0);
+
+                                $totalIssue =  (float)$receive -((float)$a->remaining_qty + (float)$a->stock +
+                                (float)$a->leftover);
                             }else{
-                                $receive = ($a->remaining_qty + $a->stock +$a->leftover + !empty($a->issue) ? $a->issue : 0);
+                                $receive =  (float)$a->remaining_qty + (float)$a->stock +
+                                (float)$a->leftover + (float)(!empty($a->issue) ? $a->issue : 0);
+                                $totalIssue = (float)$receive - (float)$a->remaining_qty + (float)$a->stock +
+                                (float)$a->leftover;
+                                // ($a->remaining_qty + $a->stock +$a->leftover + !empty($a->issue) ? $a->issue : 0);
                             }
-                            $totalIssue = $receive - ($a->remaining_qty + $a->stock + $a->leftover);
+
+                            // $receive - ($a->remaining_qty + $a->stock + $a->leftover);
                             $receives = $receive;
                             $issues = $totalIssue;
                         }else{
@@ -2142,7 +2183,7 @@ class GateIn2InventoryController extends Controller
                 });
                 // dd(collect($finalData)->sum('inventory_qty'));
                 $data = collect($finalData)->keyBy('serial')->unique('serial');
-                $buyerIds = collect($finalData)->pluck('buyer_id');
+                $buyerIds = collect($finalData)->pluck('mr_buyer_b_id');
                 $supIds = collect($finalData)->pluck('sup_id');
 
                 $buyers = [];
@@ -2164,7 +2205,22 @@ class GateIn2InventoryController extends Controller
                 })->values()->all();
                 // dd($finalData);
 
-                // dd(collect($finalData), $data);
+                $summary_by_buyer = [];
+                $uniqueBuyerIds = $buyerIds->unique()->values()->all();
+                $alBuyers = buyer_by_id();
+                foreach ($uniqueBuyerIds as $key => $value) {
+                    $summary_by_buyer[] = [
+                        'name' => isset($alBuyers[$value]) ? $alBuyers[$value]->b_shortname : 'N/A',
+                        'in_process' => round(collect($data)->where('mr_buyer_b_id', $value)->sum('incomplete_stock_qty')),
+                        'inventory' =>  round(collect($data)->where('mr_buyer_b_id', $value)->sum('inventory_qty')),
+                        'stock' =>  round(collect($data)->where('mr_buyer_b_id', $value)->sum('stock_qty')),
+                        'leftover' =>  round(collect($data)->where('mr_buyer_b_id', $value)->sum('leftover')),
+                        'receive' =>  round(collect($data)->where('mr_buyer_b_id', $value)->sum('receive')),
+                        'issue' =>  round(collect($data)->where('mr_buyer_b_id', $value)->sum('issue')),
+                    ];
+                }
+
+
                 if ($request->has('action')) {
                     $data = $data->toArray();
 
@@ -2219,6 +2275,7 @@ class GateIn2InventoryController extends Controller
                     'summary' => $total,
                     'buyers' => $buyers,
                     'suppliers' => $suppliers,
+                    'summary_by_buyer' => $summary_by_buyer,
                     'prev_request' => $request->all()
                 ];
 
@@ -2276,6 +2333,9 @@ class GateIn2InventoryController extends Controller
                         DB::raw("CONCAT_WS('-', 'po:', sad.po_id,'i:', sad.mr_cat_item_id, 'o:', sad.order_id, 'a:', sad.art_id, 'sz:', sad.size_id, 'szl:', sad.size_length, 'tp:', sad.tape_id, 's:', sad.shade_id, 'tx:', sad.tex_id, 'tb:', sad.brand) as grp_key"),
                     )
                     ->where('sad.unit_id', $request->unit)
+                    ->when($request->buyer, function ($query, $buyer) {
+                        return $query->where('o.mr_buyer_b_id', $buyer);
+                    })
                     //   ->where('sad.order_id',5387)
                     //   ->where('sti.inspection_type', 'Accessories')
                     ->get()->keyBy('grp_key');
@@ -2305,6 +2365,9 @@ class GateIn2InventoryController extends Controller
                     )
                     ->where('st.unit_id', $request->unit)
                     ->where('st.item_type', 2)
+                    // ->when($request->buyer, function ($query, $buyer) {
+                    //     return $query->where('o.mr_buyer_b_id', $buyer);
+                    // })
                     //   ->where('id',8850)
                     ->get()->keyBy('grp_key');
 
@@ -2324,6 +2387,9 @@ class GateIn2InventoryController extends Controller
                         DB::raw("CONCAT_WS('-', 'po:', st.po_id,'i:', st.item_id, 'o:', st.order_id, 'a:', st.art_id, 'sz:', st.size_id, 'szl:', st.size_length, 'tp:', st.tape_id, 's:', st.shade_id, 'tx:', st.tex_id, 'tb:', st.thread_brand) as grp_key"),
                     )
                     ->where('st.unit_id', $request->unit)
+                    // ->when($request->buyer, function ($query, $buyer) {
+                    //     return $query->where('o.mr_buyer_b_id', $buyer);
+                    // })
                     ->groupBy('grp_key')
                     ->get()
                     ->keyBy('grp_key');
@@ -2498,10 +2564,27 @@ class GateIn2InventoryController extends Controller
                         'value' => $buyer->b_id,
                     ];
                 });
-                // dd($data);
+                // $summary_by_buyer = [];
+                // foreach ($buyerIds as $key => $value) {
+                //     $
+                //     $summary_by_buyer[] = [
+                //         'name' => isset($buyers[$value]) ? $buyers[$value]->b_shortname : 'n/a',
+                //         'in_process' => collect($data)->where('buyer_id', $value)->sum('incomplete_stock_qty'),
+                //         'in_process' => collect($data)->where('buyer_id', $value)->sum('incomplete_stock_qty'),
+                //         'in_process' => collect($data)->where('buyer_id', $value)->sum('incomplete_stock_qty'),
+                //         'in_process' => collect($data)->where('buyer_id', $value)->sum('incomplete_stock_qty'),
+                //         'in_process' => collect($data)->where('buyer_id', $value)->sum('incomplete_stock_qty'),
+                //         'in_process' => collect($data)->where('buyer_id', $value)->sum('incomplete_stock_qty'),
+                //     ];
+
+                // }
+                // dd($summary_by_buyer);
                 $supIds = collect($data)->pluck('supplier_id');
                 // ->whereIn('sup_id',$supIds)
                 $supplier = collect(supplier_by_id())->pluck('sup_name', 'sup_id');
+
+
+
 
                 $suppliers = $supplier->map(function ($name, $id) {
                     return [
@@ -3191,6 +3274,8 @@ class GateIn2InventoryController extends Controller
     {
         $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
             ->select(
+                "f.id",
+                "f.roll_no",
                 "f.shrinkage_group",
                 "f.avg_point",
                 "i.qty",
@@ -3229,6 +3314,7 @@ class GateIn2InventoryController extends Controller
         // ->where('a.id', $request->art_id)
         // ->where('im.id', $request->item_id)
         $data = $data->whereIn('roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE])->get();
+
 
         if ($data->count() == 0) {
             throw new UserDisplayableException('No result found!');
@@ -4025,6 +4111,7 @@ class GateIn2InventoryController extends Controller
 
     public function transferToBinWithoutStock(Request $request)
     {
+        // dd('ss1');
         DB::beginTransaction();
         try {
             $operationId = Str::uuid();
@@ -4299,6 +4386,7 @@ class GateIn2InventoryController extends Controller
 
     public function ordRollUpdate(Request $request)
     {
+        // dd($request->all());
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -4319,6 +4407,8 @@ class GateIn2InventoryController extends Controller
             if (is_null($color)) {
                 throw new UserDisplayableException("Color not found!");
             }
+            // dd($fields['inventory_qty']);
+
 
             $newRolls = [];
 
@@ -4340,7 +4430,9 @@ class GateIn2InventoryController extends Controller
                 if (count($nwRoll) > 0) {
                     $newRolls = array_filter(array_merge($newRolls, $nwRoll));
                 }
+
             }
+            // dd($qtyFieldMapping);
 
             if (count($newRolls) > 0) {
                 $checkRollExsist = DB::table('mbm_store_inventory.fabric_color_rolls')
@@ -4390,10 +4482,20 @@ class GateIn2InventoryController extends Controller
             ];
 
             $fabClrRollIds = [];
+            // dd();
+            $stockQty = 0;
+            $remainingQty  = 0;
+            $totalQty =0;
+            $invRemainQty = 0;
+            $leftoverQty = 0;
+            $leftRemainQty = 0;
+            $stage_name = null;
 
             foreach ($stData as $stKey => $storeData) {
                 $stage = $stageMap[$stKey] ?? 1; // Default to 1 if key is not found
                 foreach ($storeData as $value) {
+                    // dd([$storeData,$stage,$value]);
+
                     // Inspection Fabric
                     $insFab = $getFabIns[$value['fab_id']] ?? null;
 
@@ -4565,7 +4667,26 @@ class GateIn2InventoryController extends Controller
                     // Inventory
                     $inv = $getInvs[$value['id']] ?? null;
 
+                    // for Stock update
+                     $stage_name = $stage;
+                     if($value['stage_name'] == 'stock'){
+                        $stockQty += $value['qty'];
+                        $remainingQty += $value['remaining_qty'];
+                     }
+                     if($value['stage_name'] == 'inventory'){
+                        $totalQty += $value['qty'];
+                        $invRemainQty += $value['remaining_qty'];
+                     }
+                     if($value['stage_name'] == 'leftover'){
+                        $leftoverQty += $value['qty'];
+                        $leftRemainQty += $value['remaining_qty'];
+                     }
+
+                     // for Stock update
+
+
                     if (is_null($value['id']) || is_null($inv)) {
+
                         $invData = [
                             'roll' => $value['roll'],
                             'inspection_type' => 'Fabric',
@@ -4592,6 +4713,7 @@ class GateIn2InventoryController extends Controller
                             'depends_on' => 1,
                             'created_by' => auth()->user()->id,
                         ];
+
                         $invInsert[] = $invData;
                         $insertInvLogdata[] = [
                             'key' => $operationId,
@@ -4607,6 +4729,7 @@ class GateIn2InventoryController extends Controller
                             'acted_at' => Carbon::now(),
                         ];
                     } else {
+                        // $stockQty += $value['qty'];
                         $inventoryUpdates = [];
                         if ($value['qty'] !== $inv->qty) {
                             $inventoryUpdates['qty'] = $value['qty'];
@@ -4626,6 +4749,25 @@ class GateIn2InventoryController extends Controller
                     }
                 }
             }
+
+
+            $stockId = null;
+            if(isset($fields['stock_id'])){    //Stock Update
+                $stockId = $fields['stock_id'];
+                // $updateQty = ($fields['inventory_qty'] - $stockQty)+ $totalQty;
+                // ($fields['inventory_qty'] - $stockQty)+ $totalQty;
+                // $stockInfo = DB::table('mbm_store_inventory.st_stocks')->where('id', $stockId)->first();
+                // $stockQtys = ($stockInfo->stock + $stockQty);
+                // $stockQtys = ($stockInfo->stock + $remainingQty)-$totalQty;
+                // ($updateQty > 0) ? $updateQty : 0
+                // dd([$stockQty, $remainingQty]);
+                DB::table('mbm_store_inventory.st_stocks')->where('id', $stockId)->update([
+                    "qty" => $invRemainQty,
+                    "stock" => $remainingQty,
+                    'leftover_qty' => $leftRemainQty,
+                ]);
+            }
+
 
             // insert inspection
             if (count($fabInsert) > 0) {
@@ -4698,6 +4840,7 @@ class GateIn2InventoryController extends Controller
             }
 
             // dd('--');
+            // dd('sss');
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Successfully updated!';

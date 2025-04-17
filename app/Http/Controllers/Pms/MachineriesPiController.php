@@ -34,7 +34,17 @@ class MachineriesPiController extends Controller
         $data['ship_modes'] = DB::table('mbmcomm.setup_shipping_mode')->get();
         $data['date'] = date('Y-m-d');
         $otherItems = DB::table('mr_cat_item')
-            ->select('id as mr_cat_item_id', 'item_name', 'mcat_id as item_cat_id')
+            ->select(
+                'id as mr_cat_item_id', 
+                'item_name', 
+                'mcat_id as item_cat_id',
+                'inventory_account_id as inv_acc',
+                'expense_account_id as exp_acc',
+                'cwip_asset_account_id as cwip_acc',
+                'asset_account_id as asset_acc',
+                'asset_acc_dep_account_id as asset_acc_acc',
+                'asset_dep_exp_account_id as asset_dep_exp_acc'
+            )
             ->whereIn('mcat_id', [4])
             ->get()
             ->toArray();
@@ -96,7 +106,9 @@ class MachineriesPiController extends Controller
                         if(isset($value['id']) && !empty($value['id'])){
                             CmPiDetail::findOrFail($value['id'])->update($item);
                         }else{
-                            CmPiDetail::create($item);
+                            CmPiDetail::create(collect($item)->merge([
+                                'pi_id' => $pi->id
+                            ])->all());
                         }
                     }
                     if(count($remove_ids) > 0){

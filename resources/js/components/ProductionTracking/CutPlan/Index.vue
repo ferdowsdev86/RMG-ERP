@@ -449,7 +449,14 @@
                                                     <template v-if="Object.values(fields.po_sizes).length > 0">
                                                         <tr v-for="(item,i) in Object.values(fields.po_sizes)" :key="i" class="drag-handle" :class="{ 'no-drag': item.fixed }" style="cursor:move;">
                                                             <td colspan="2" class="text-center">{{ i+1 }}</td>
-                                                            <td>{{ item.ref_po_no != null?item.ref_po_no:item.po_no }}</td>
+                                                            <td>
+                                                                {{ item.ref_po_no != null?item.ref_po_no:item.po_no }}
+                                                                <span v-if="fields.order_id.length > 1">- {{ item.order_code }}</span>
+                                                                <span v-if="item.ref_po_no != null" class="text-red">
+                                                                    <br>
+                                                                    Split-{{ item.po_no }}
+                                                                </span>
+                                                            </td>
                                                             <td v-for="(size,j) in item.sizes" :key="i+'_'+j" class="text-center" :style="parseInt(size.size_qty) === 0 ? 'background:#ffbaba;' : ''">{{ size.size_qty }}</td>
                                                             <td class="text-center" style="font-weight:bold;">{{ item.ref_po_qty > 0?item.ref_po_qty:item.total_qty }}</td>
                                                             <td class="text-center" style="white-space: nowrap;">{{ item.delivery_dt }}</td>
@@ -464,9 +471,15 @@
                                                         <template v-if="po_expand">
                                                             <tr  v-for="(item,i) in Object.values(fields.po_sizes)" :key="i+'_extra'">
                                                                 <td colspan="2" class="text-center" style="background:#ffd68b;">{{ i+1 }}</td>
-                                                                <td  style="background:#ffd68b;">{{ item.ref_po_no != null?item.ref_po_no:item.po_no }}</td>
+                                                                <td  style="background:#ffd68b;">
+                                                                    {{ item.ref_po_no != null?item.ref_po_no:item.po_no }}
+                                                                    <span v-if="item.ref_po_no != null" class="text-red">
+                                                                        <br>
+                                                                        Split-{{ item.po_no }}
+                                                                    </span>
+                                                                </td>
                                                                 <td v-for="(size,j) in item.sizes" :key="i+'_'+j" class="text-center p-0" style="background:#ffebc7;">
-                                                                    <template v-if="parseInt(size.size_extra_qty) > 0 || size.size_extra_qty == ''">
+                                                                    <template v-if="parseInt(size.size_extra_qty) >= 0 || size.size_extra_qty == ''">
                                                                         <input type="number" @focus="selectAll" v-model="size.size_extra_qty" @input="poExtraQtyUpdate(item,i)" min="0" :id="`size_extra_qty_${i}_${j}`" class="text-center custom-input bg-white" />
                                                                     </template>
                                                                     <template v-else>{{size.size_extra_qty}}</template>

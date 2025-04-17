@@ -6,7 +6,7 @@
 @section('main-content')
 <div class="main-content">
     <div class="main-content-inner">
-        <cutting-reconciliation-report  :units="{{ json_encode($units) }}" :default_unit="{{json_encode($default_unit_id)}}" />
+        <cutting-reconciliation-report  :units="{{ json_encode($units) }}" :default_unit="{{json_encode($default_unit_id)}}" :buyers="{{json_encode($buyers)}}" />
     </div>
 </div>
 @push('js')

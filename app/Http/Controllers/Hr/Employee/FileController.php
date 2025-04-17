@@ -26,17 +26,20 @@ class FileController extends Controller
 	            'night_concern'=> 'Night Concern',
 	            'rocket_requisition'=> 'Rocket Account Requisition',
 	            'performance_appraisal_form'=> 'Performance Appraisal',
-	            'leave_register'=> 'Leave Register'
+	            'leave_register'=> 'Leave Register',
 	        ];
 	    if(auth()->user()->can('Increment List')){
         	$type['wages_adjustment'] = 'Wages Adjustment';
         	$type['increment'] = 'Increment';
         }
+        
         $data['files'] = $type;
         if(auth()->user()->can('Increment List')){
         	$data['files']['increment'] = 'Increment';
         }
-
+        if(auth()->user()->can('Salary Certificate')){
+        	$type['salary_certificate'] = 'Salary Certificate';
+        }
         $data['singleFiles'] = $type;
         return view('hr.employee.files.index', $data);
 	}
@@ -67,6 +70,11 @@ class FileController extends Controller
             		'bn.hr_bn_associate_name',
             		'be.ben_joining_salary', 'be.ben_current_salary', 'be.ben_basic', 'be.ben_house_rent', 'be.ben_medical', 'be.ben_transport', 'be.ben_food'
             	);
+        	}else if(in_array($input['files'], ['salary_certificate'])){
+        		$emp->select(
+            		'b.as_id', 'b.as_emp_type_id', 'b.as_designation_id', 'b.as_unit_id', 'b.as_location', 'b.as_department_id', 'b.as_section_id', 'b.as_subsection_id', 'b.as_doj', 'b.associate_id', 'b.temp_id', 'b.as_name', 'b.as_gender', 'b.as_ot', 'b.as_oracle_sl',
+            		'bn.hr_bn_associate_name', 'be.ben_current_salary', 'be.ben_basic', 'be.ben_house_rent', 'be.ben_medical', 'be.ben_transport', 'be.ben_food', 'be.bank_no', 'be.bank_name', 'be.ben_cash_amount', 'be.ben_bank_amount', 'be.ben_tds_amount'
+            	)->where('be.ben_bank_amount', '>', 0);
         	}else{
             	$emp->select(
             		'b.*','a.*','bn.*','be.*',
@@ -154,7 +162,7 @@ class FileController extends Controller
 		    }
             
 		    $data['employees'] = $emp->get();
-		    
+
 			// dd($increment_details);
 			$data['unit'] = Unit::get()->keyBy('hr_unit_id')->toArray();
 	        // $data['unit'] = unit_by_id();
@@ -167,11 +175,27 @@ class FileController extends Controller
             $data['area'] = area_by_id();
             $data['location'] = location_by_id();
             $data['emp_type'] = emp_type_by_id();
-			
+			$data['print_date'] = isset($input['report_print_date'])?date('Y-m-d', strtotime($input['report_print_date'])):date('Y-m-d');
 			// dd($data['emp_type']);
             $view = '';
             if($input['files'] == 'increment'){
             	$view = $this->getMultiIncrement($data, $input);
+            }
+            if($input['files'] == 'salary_certificate'){
+            	if(!empty($input['authorize_id'])){
+            		$authorized = DB::table('hr_as_basic_info')
+            			->select('as_name', 'as_designation_id', 'as_department_id', 'as_contact')
+	            		->where('associate_id', $input['authorize_id'])
+	            		->first();
+            	}else{
+            		$authorized = collect([]);
+            	}
+            	$data['structure'] = DB::table('hr_salary_structure')
+                    ->where('status', 1)
+                    ->first();
+            	$data['authorized'] = $authorized;
+            	// dd($data);
+            	$view = view('hr.employee.files.salary_certificate', $data)->render();
             }
             if($input['files'] == 'night_concern'){
 		        $view = view('hr.employee.files.night_concern', $data)->render();
@@ -241,7 +265,6 @@ class FileController extends Controller
                 $designa = collect($data['designation'])->pluck('hr_designation_name', 'hr_designation_name_bn')->toArray();
                 $designa = array_map(function($val) { return strtolower(str_replace(["\n", ' ', '-', "'", '"'], '', $val)); }, $designa);
                 $data['designation_name'] = array_flip($designa);
-                $data['print_date'] = isset($input['report_print_date'])?date('Y-m-d', strtotime($input['report_print_date'])):date('Y-m-d');
                 // dd($data['employees']);
                 $view = view('hr.common.wages_adjustment', $data)->render();
 		    }else if($input['files'] == 'leave_register'){

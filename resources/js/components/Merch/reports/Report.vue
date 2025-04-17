@@ -208,7 +208,7 @@
         </div>
         <!-- End :: Po Cutting Sheet Report -->
 
-      
+
 
         <!-- Start :: Capacity Utilization Report ()-->
         <div v-else-if="fields.report_type === 'capacity_utilization' || fields.report_type === 'capacity_utilization_prod_unit_base'">
@@ -3316,7 +3316,7 @@
             </div>
             <div v-else class="row">
                 <div class="col-sm-12" id="printarea">
-                    <div class="panel">
+                    <div class="panel" id="exportDiv">
                         <div class="panel-body table-responsive" id="report-section">
                             <div class="headline">
                                 <div class="row">
@@ -3388,8 +3388,12 @@
                                         <th class="sticky-head bg-primary" style="text-align:center;">Order Qty</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Total&nbsp;PO Qty</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">No&nbsp;of PO</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;" v-if="resultData.category === '1'">Man Hours</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;" v-if="resultData.category === '1'">Pr SMV</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;" v-if="resultData.category === '2'">PO No.</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;" v-if="resultData.category === '2'">PO Ex-Fty Date</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;" v-if="resultData.category === '2'">Man Hours</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;" v-if="resultData.category === '2'">Pr SMV</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;" v-if="resultData.category === '2'">PO Qty</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Cutting</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Sewing</th>
@@ -3414,6 +3418,9 @@
                                                     <td style="text-align:center;">{{ order.order_qty }}</td>
                                                     <td style="text-align:center;">{{ order.po_qty }}</td>
                                                     <td style="text-align:center;">{{ order.po_count }}</td>
+                                                    <td style="text-align:center;" >{{ order.single_order_man_hrs }}</td>
+                                                    <td style="text-align:center;" >{{ order.order_production_smv }}</td>
+
                                                     <td style="text-align:center;">{{ order.order_cutting > 0 ? order.order_cutting : 0 }}</td>
                                                     <td style="text-align:center;">{{ order.order_sewing > 0 ? order.order_sewing : 0 }}</td>
                                                     <td style="text-align:center;">{{ order.order_wash > 0 ? order.order_wash : 0 }}</td>
@@ -3442,6 +3449,8 @@
                                                         {{ po.po_ex_fty }}
                                                         <!-- <br>BF1-{{ po.before_one_day }}<br>PD-{{ po.po_packing_date }} -->
                                                     </td>
+                                                    <td style="text-align:center;" :style="po.bg_color">{{ po.single_item_man_hrs }}</td>
+                                                    <td style="text-align:center;" :style="po.bg_color">{{ po.production_smv }}</td>
                                                     <td style="text-align:center;" :style="po.bg_color">{{ po.po_qty }}</td>
                                                     <td style="text-align:center;" :style="po.bg_color">{{ po.po_cutting > 0 ? po.po_cutting : 0 }}</td>
                                                     <td style="text-align:center;" :style="po.bg_color">{{ po.po_sewing > 0 ? po.po_sewing : 0 }}</td>
@@ -6130,6 +6139,8 @@ export default {
 
             return true;
         },
+
+
         excelDownload() {
             // step-1
             // var result =

@@ -24,8 +24,8 @@ class CuttingReconciliationReportController extends Controller
             $units = collect(DB::table('hr_unit')->whereIn('hr_unit_id',auth()->user()->unit_permissions())->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get())->whereIn('hr_unit_id',[1,2,3])->toArray();
             $default_unit_id = count($units) > 0 ? collect($units)->first()->hr_unit_id : null;
         }
-
-        return view('general_setting.cutting-reconciliation-report', compact('units','default_unit_id'));
+        $buyers = DB::table("mr_buyer")->pluck('b_shortname','b_id')->toArray();
+        return view('general_setting.cutting-reconciliation-report', compact('units','default_unit_id','buyers'));
     }
 
    public function dashboardData(Request $request)
@@ -34,6 +34,7 @@ class CuttingReconciliationReportController extends Controller
         $min_usable_end_bit_limit = 10;
         $unit_id = $request->unit_id ?? null;
         $stl_id = $request->stl_id ?? null;
+        $buyer_id = $request->buyer_id ?? null;
         $order_id = $request->order_id ?? null;
         $from_shipment_date = $request->from_shipment_date ?? null;
         $to_shipment_date = $request->to_shipment_date ?? null;
@@ -70,10 +71,13 @@ class CuttingReconciliationReportController extends Controller
             CONCAT_WS('_',o.order_id,c.clr_id) as order_color,
             CONCAT_WS('_',o.order_id,c.clr_id,cpm.id) as gkey,
             bcm.id as first_bundle_id,
-            bcm.created_at as start_date
+            bcm.created_at as start_date,o.mr_buyer_b_id as buyer_id
         ")
         ->when($unit_id != -1,function($q) use ($unit_id){
             $q->where('cpm.unit_id',$unit_id);
+        })
+        ->when($buyer_id,function($q) use ($buyer_id){
+            $q->where('o.mr_buyer_b_id',$buyer_id);
         })
         ->when($stl_id,function($q) use ($stl_id){
             $q->where('o.mr_style_stl_id',$stl_id);

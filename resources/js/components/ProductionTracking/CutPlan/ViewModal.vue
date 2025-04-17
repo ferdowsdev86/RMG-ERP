@@ -129,7 +129,13 @@
                                             <template v-if="Object.values(item.po_sizes).length > 0">
                                                 <tr v-for="(pitem,i) in Object.values(item.po_sizes)" :key="i">
                                                     <td class="text-center">{{ i+1 }}</td>
-                                                    <td>{{ pitem.ref_po_no != null?pitem.ref_po_no:pitem.po_no }}</td>
+                                                    <td>
+                                                        {{ pitem.ref_po_no != null?pitem.ref_po_no:pitem.po_no }}
+                                                        <span v-if="pitem.ref_po_no != null" class="text-red nowrap">
+                                                            <br>
+                                                            Split-{{ pitem.po_no }}
+                                                        </span>
+                                                    </td>
                                                     <td v-for="(size,j) in pitem.sizes" :key="i+'_'+j" class="text-center" :style="parseInt(size.size_qty) === 0 ? 'background:#ffbaba;' : ''">{{ size.size_qty }}</td>
                                                     <td class="text-center">{{ pitem.ref_po_qty > 0?pitem.ref_po_qty:pitem.total_qty }}</td>
                                                     <td class="text-center">{{ pitem.delivery_dt }}</td>

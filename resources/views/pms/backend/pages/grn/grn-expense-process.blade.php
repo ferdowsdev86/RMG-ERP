@@ -222,7 +222,7 @@ input::placeholder {
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                        <form method="post" action="{{ url('accounting/grn-expense-process') }}" id="<?= uniqid();?>">@csrf
+                                                        <form method="post" action="{{ url('accounting/grn-expense-process') }}" id="<?= uniqid();?>" style="height: 500px; overflow: scroll">@csrf
                                                             <input type="hidden" name="grn_reference_no" value="{{ $ftc->grn_ref }}">
                                                             <input type="hidden" name="grn_id" value="{{ $ftc->grn_id }}">
                                                             <input type="hidden" name="po_id" value="{{ $ftc->po_id }}">
@@ -313,7 +313,7 @@ input::placeholder {
 
                                                             <div class="form-group row mb-0 mt-4">
                                                                 <div class="col-md-12 text-right">
-                                                                    <button class="btn btn-primary submit-btn">Submit</button>
+                                                                    <button class="btn btn-primary submit-btn mb-4 mr-4">Submit</button>
                                                                 </div>
                                                             </div>
                                                         </form>

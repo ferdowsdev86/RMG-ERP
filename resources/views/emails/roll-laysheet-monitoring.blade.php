@@ -3,7 +3,7 @@
 ## Dear Sir,
 
 @component('mail::panel')
-This is to inform you that the attached rolls have not had their laysheets completed, even after 27 hours since issuance.
+This is to inform you that the attached rolls have not had their laysheets completed, even after 72 hours since issuance.
 @endcomponent
 
 <br>

@@ -15,7 +15,10 @@ Vue.component('vat-tax-payment', require('./../components/Finance/VatTax/Index.v
 Vue.component('product-coa-setup', require('./../components/Finance/ProductCOA/Index.vue').default);
 Vue.component('monthly-budget-report', require('./../components/Finance/MonthlyBudgetReport/Index.vue').default);
 Vue.component('cwip-to-asset-list', require('./../components/Finance/CWIPToAsset/Index.vue').default);
+Vue.component('cwip-to-asset-report', require('./../components/Finance/CWIPToAsset/Report.vue').default);
 Vue.component('asset-list', require('./../components/Finance/Asset/Index.vue').default);
+Vue.component('asset-category', require('./../components/Finance/Asset/Category.vue').default);
+Vue.component('asset-category-report', require('./../components/Finance/Asset/CategoryReport.vue').default);
 Vue.component('cwip-grn-list', require('./../components/Finance/GRN/Index.vue').default);
 Vue.component('cash-requisition', require('./../components/Finance/CashRequisition/Index.vue').default);
 Vue.component('group-ledger', require('./../components/Finance/Ledger/Index.vue').default);
@@ -28,4 +31,6 @@ Vue.component('profit-loss-report', require('./../components/Finance/MonthlyBudg
 Vue.component('monthly-financial-analysis', require('./../components/Finance/MonthlyFinancialAnalysis/Index.vue').default);
 Vue.component('monthly-dollar-rate', require('./../components/Finance/Setup/MonthlyDollarRate.vue').default);
 Vue.component('entry-edit', require('./../components/Finance/Entry/Edit.vue').default);
-Vue.component('daily-transaction-summary', require('./../components/Finance/reports/DailyTransactionSummary.vue').default)
+Vue.component('daily-transaction-summary', require('./../components/Finance/reports/DailyTransactionSummary.vue').default);
+Vue.component('supplier-cash-ledger-report', require('./../components/Finance/reports/SupplierCashLedger.vue').default);
+Vue.component('finance-monthly-common-salary', require('./../components/Finance/CommonSalary/Index.vue').default);

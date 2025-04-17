@@ -64,7 +64,7 @@
                                             <table class="table table-bordered table-sm" style="width: 100%;">
                                                 <tbody>
                                                     <tr>
-                                                        <td colspan="6" class="text-center" style="border-top: 1px solid white;border-left: 1px solid white;border-right: 1px solid white;"><h5 class="font-weight-bold">{{ batchDetails.unit.hr_unit_name }}</h5></td>
+                                                        <td colspan="6" class="text-center" style="border-top: 1px solid white;border-left: 1px solid white;border-right: 1px solid white;"><h5 class="font-weight-bold">{{ batchDetails.unit?.hr_unit_name }}</h5></td>
                                                     </tr>
                                                     <tr>
                                                         <td><b>Batch No.</b></td>
@@ -76,7 +76,7 @@
                                                     </tr>
                                                     <tr>
                                                         <td><b>Quantity</b></td>
-                                                        <td>{{ batchDetails.qty+' '+batchDetails.uom.unit_name }}</td>
+                                                        <td>{{ batchDetails.qty+' '+batchDetails.uom?.unit_name }}</td>
                                                         <td><b>Asset Value (BDT)</b></td>
                                                         <td>{{ batchDetails.value }}</td>
                                                         <td><b>Depreciation Rate (%)</b></td>
@@ -85,9 +85,9 @@
                                                     <tr>
                                                         <td><b>Assign Type</b></td>
                                                         <td>
-                                                            <span v-if="(batchDetails.subject_type).replace(/\\/g, '-') == 'App-Models-Hr-Department'">Department</span>
-                                                            <span v-else-if="(batchDetails.subject_type).replace(/\\/g, '-') == 'App-Models-Employee'">Employee</span>
-                                                            <span v-else-if="(batchDetails.subject_type).replace(/\\/g, '-') == 'App-Models-Hr-Line'">Line</span>
+                                                            <span v-if="batchDetails.subject_type ? (batchDetails.subject_type).replace(/\\/g, '-') == 'App-Models-Hr-Department' : ''">Department</span>
+                                                            <span v-else-if="batchDetails.subject_type ? (batchDetails.subject_type).replace(/\\/g, '-') == 'App-Models-Employee' : ''">Employee</span>
+                                                            <span v-else-if="batchDetails.subject_type ? (batchDetails.subject_type).replace(/\\/g, '-') == 'App-Models-Hr-Line' : ''">Line</span>
                                                         </td>
                                                         <td><b>Assign To</b></td>
                                                         <td>
@@ -336,7 +336,7 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     width: '100px',
-                    render: row => row.unit.hr_unit_short_name
+                    render: row => row.unit?.hr_unit_short_name
                 },
                 {
                     title: "Location",
@@ -381,7 +381,7 @@ export default {
                     orderable: true,
                     textAlign: 'right',
                     width: '100px',
-                    render: row => row.qty+' '+row.uom.unit_name
+                    render: row => row.qty+' '+row.uom?.unit_name
                 },
                 {
                     title: "Depreciation Rate (%)",

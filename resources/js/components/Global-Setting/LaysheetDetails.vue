@@ -21,7 +21,7 @@
                         </div>
                     </div>
                     <div class="modal-body p-3">
-                        <div id="report-section-fixed" style="height: 85vh;overflow: scroll;width: 100% Im !important;">
+                        <div id="report-section-fixed" style="height: 85vh;overflow: scroll;width: 100% !important;">
 
                                 <table class="table fabric-dashboard-table-responsive table-striped table-sm table-bordered w-100 custom-modal-table mb-0 w-100 erp-received"  border="1">
                                     <thead class="bg-primary">
@@ -93,7 +93,7 @@
                                                         <b>{{ laysheet_data.laysheet.flatMap(l => l.rolls).reduce((total,{replaced_qty}) => parseFloat(total)+parseFloat(replaced_qty||0),0) }}</b>
                                                     </td>
                                                     <td style="text-align: center;" class="table-success">
-                                                        <b>{{ Object.values(laysheet_data.rolls).reduce((total,{roll_final_end_bit}) => parseFloat(total)+(parseFloat(roll_final_end_bit||0)+parseFloat(extra_roll_final_end_bit||0)),0) }}</b>
+                                                        <b>{{ Object.values(laysheet_data.rolls).reduce((total,{roll_final_end_bit,extra_roll_final_end_bit}) => parseFloat(total)+(parseFloat(roll_final_end_bit||0)+parseFloat(extra_roll_final_end_bit||0)),0) }}</b>
                                                     </td>
                                                 </tr>
                                                 <template v-for="(laysheet,i) in laysheet_data.laysheet">

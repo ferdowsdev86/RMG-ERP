@@ -30,7 +30,7 @@ class ElcController extends Controller
     {
         $data = DB::table('mbmcomm.elc AS a')
             ->select( 'a.*','f.file_no','b.b_shortname','bb.bank_name as buyer_bank','lb.bank_name as lean_bank',
-            DB::raw("CASE 
+            DB::raw("CASE
                 WHEN DATE_ADD(a.expiry_date, INTERVAL 2 MONTH) < CURDATE() THEN 'Initial File Closed'
                 ELSE 'Open'
             END AS file_closing_status"))
@@ -441,7 +441,7 @@ class ElcController extends Controller
         ->join('mr_buyer as byr','e.buyer_id','byr.b_id')
         ->join('cm_file as f','e.file_id','f.id')
         ->join('hr_unit as u','f.hr_unit','u.hr_unit_id')
-        ->selectRaw("e.id,e.elc_no,DATE_FORMAT(e.elc_date,'%d-%b-%Y') as elc_date,f.file_no,byr.b_name,
+        ->selectRaw("e.id,e.elc_no,DATE_FORMAT(e.elc_date,'%d-%b-%Y') as elc_date,f.file_no,byr.b_name,e.file_id,e.buyer_id,
         byr.b_shortname,b.bank_name,b.short_code,STRIP_TAGS(bb.address) as bank_address,e.sc_id,u.hr_unit_name,u.hr_unit_short_name,u.hr_unit_logo,u.hr_unit_address,u.hr_unit_telephone")
         ->where('e.id',$elc_id)
         ->first();
@@ -481,6 +481,34 @@ class ElcController extends Controller
             $elc->elc_value = number_format(ELCAmend::where('elc_id',$elc_id)->whereBetween('amend_no',['0',$amend->amend_no])->sum('total_value'),2,'.',',');
         }
 
+
+        $file_previous_all_elc = collect(DB::table('mbmcomm.elc as e')
+        ->join('mr_buyer as b','e.buyer_id','b.b_id')
+        ->join('mbmcomm.elc_amends as ea','e.id','ea.elc_id')
+        ->select(
+            'e.id',
+            'e.elc_no',
+            'b.b_name',
+            'b.b_shortname',
+            'ea.amend_no',
+            'ea.total_value'
+        )
+        ->where([['e.file_id', $elc->file_id],['e.buyer_id',$elc->buyer_id]])
+        ->where('e.id','<>',$elc->id)
+        ->whereIn('ea.amend_no', function($query) {
+            $query->select(DB::raw('MAX(amend_no)'))
+                ->from('mbmcomm.elc_amends')
+                ->whereColumn('elc_id', 'e.id')
+                ->groupBy('elc_id');
+        })
+        ->orderBy('ea.amend_no', 'desc')
+        ->orderBy('e.elc_date','asc')
+        ->get())->sortBy('amend_no')->map(function($q){
+            $q->amend_no = $q->amend_no != '0' ? sprintf("%02d", $q->amend_no) : 'MAIN';
+            $q->total_value = number_format($q->total_value,2,'.',',');
+            return $q;
+        });
+        $elc->file_previous_all_elc = $file_previous_all_elc;
         return response()->json($elc);
 
     }

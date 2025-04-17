@@ -269,6 +269,9 @@ class CutPlanController extends Controller
         moe.order_code,moe.order_qty,mmc.clr_name,mb.b_name,mse.se_name,u.hr_unit_name,moe.unit_id, CONCAT(mmc.clr_name, ' | ', mmc.clr_addt_name) as clr_code_name")
         ->where('id',$id)
         ->first();
+        $orderData = collect($master_data->order_data)->isNotEmpty() ? collect(json_decode($master_data->order_data)) : collect([]);
+        $orderData = $orderData->keyBy('order_id');
+
         $sizes = collect(DB::table('mbm_production.cut_plan_size')->where('cpm_id',$id)->select(
             "id","cpm_id", "inseam","size_index","size_no","size_order_qty","size_exc_cut_qty",
             "size_plan_cut_qty","size_balance_qty","size_actual_cut_qty","size_cut_prctg", 'ins_group', 'size_category'
@@ -337,7 +340,7 @@ class CutPlanController extends Controller
         $po_sizes = DB::table('mbm_production.cut_plan_po_size as cps')
         ->join('mr_purchase_order as po','cps.po_id','po.po_id')
         ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
-        ->select('cps.*', DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"), DB::raw('CASE WHEN po.ref_po_no != "" THEN CASE WHEN po.po_type = "ppk" THEN CONCAT(po.ref_po_no, " (PPK)") ELSE po.ref_po_no END ELSE po.ref_po_no END AS ref_po_no'),'po.ref_po_qty',
+        ->select('cps.*', DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"), DB::raw('CASE WHEN po.ref_po_no != "" THEN CASE WHEN po.po_type = "ppk" THEN CONCAT(po.ref_po_no, " (PPK)") ELSE po.ref_po_no END ELSE po.ref_po_no END AS ref_po_no'),'po.ref_po_qty', 'po.mr_order_entry_order_id as order_id',
         'po.po_qty as total_qty',DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) as delivery_dt"),'c.cnt_name as country')
         ->where('cps.cpm_id',$id)
         ->orderBy('cps.serial','asc')
@@ -357,11 +360,11 @@ class CutPlanController extends Controller
             });
         }
 
-        $po = collect($po_sizes)->groupBy('po_id')->map(function($q) use ($po_sizes, $excelCategory, $poIds){
+        $po = collect($po_sizes)->groupBy('po_id')->map(function($q) use ($po_sizes, $excelCategory, $poIds, $orderData){
             $po_data = collect($q)->first();
             $po = (Object)[];
             $po->po_id = $po_data->po_id;
-
+            $po->order_code = isset($orderData[$po_data->order_id])?$orderData[$po_data->order_id]->order_code:null;
             $po->serial = $po_data->serial;
             $po->fixed = count($poIds) > 0 && in_array($po->po_id, $poIds)?true:false;
             $po->po_no = $po_data->po_no;
@@ -518,6 +521,7 @@ class CutPlanController extends Controller
                 ];
             }
         })->filter();
+        $master_data->multi_ord = count($orderData)??1;
         $data['master'] = $master_data;
         $data['excelCategory'] = $excelCategory;
         $data['inseams'] = $inseam;
@@ -593,7 +597,7 @@ class CutPlanController extends Controller
         $styles = DB::table('mr_style as s')
             ->leftJoin('mr_season as ms','s.mr_season_se_id','ms.se_id')
             ->where('s.stl_no','LIKE',"%{$request->search_text}%")
-            ->selectRaw("s.stl_id, CONCAT_WS(' ',s.stl_no,ms.se_name) as stl_no")
+            ->selectRaw("s.stl_id, CONCAT_WS(' ',s.stl_no,ms.se_name) as stl_no,s.mr_buyer_b_id as buyer_id")
             ->orderBy('s.stl_id', 'asc')
             ->get();
         return response()->json($styles);

@@ -22,6 +22,7 @@ use App\Models\Merch\MrMaterialSubCategory;
 use App\Models\PmsModels\Accounts\AccountGroup;
 use App\Http\Controllers\Merch\ShortCodeLib as ShortCodeLib;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use Rap2hpoutre\FastExcel\FastExcel;
 
 class MaterialController extends Controller
 {
@@ -54,6 +55,44 @@ class MaterialController extends Controller
     }
     public function itemForm()
     {
+        // $account_groups = DB::table('pms.account_groups')->selectRaw("id,CONCAT(CONCAT(name,' [',code),']') as name,parent_id")->orderBy('code','asc')->get()->keyBy('id');
+        // $data['coas'] = '';
+        if(request()->has('xl')){
+            $qry = McatItem::with([
+                'inventoryAccount', 
+                'CWIPAccount', 
+                'expenseAccount', 
+                'assetAccount', 
+                'assetAccDepAccount', 
+                'assetDepExpAccount',
+                'mr_material_category',
+                'mr_material_sub_category'
+            ])->orderBy('item_name', 'asc')->get();
+
+            $d = [];
+            foreach ($qry as $k => $ftc) {
+                $d[] = array(
+                    'Sl' => $k+1,
+                    'Item ID' => $ftc->id,
+                    'Item Name' => $ftc->item_name,                    
+                    'Category' => $ftc->mr_material_category ? $ftc->mr_material_category->mcat_name : '',
+                    'Sub Category' => $ftc->mr_material_sub_category ? $ftc->mr_material_sub_category->msubcat_name : '',
+                    'Inventory ACC Code' => $ftc->inventoryAccount ? $ftc->inventoryAccount->code : '',
+                    'Inventory ACC' => $ftc->inventoryAccount ? $ftc->inventoryAccount->name : '',
+                    'Expense ACC Code' => $ftc->expenseAccount ? $ftc->expenseAccount->code : '',
+                    'Expense ACC' => $ftc->expenseAccount ? $ftc->expenseAccount->name : '',
+                    'CWIP ACC Code' => $ftc->CWIPAccount ? $ftc->CWIPAccount->code : '',
+                    'CWIP ACC' => $ftc->CWIPAccount ? $ftc->CWIPAccount->name : '',
+                    'Asset ACC Code' => $ftc->assetAccount ? $ftc->assetAccount->code : '',
+                    'Asset ACC' => $ftc->assetAccount ? $ftc->assetAccount->name : '',
+                    'Asset Accumulated ACC Code' => $ftc->assetAccDepAccount ? $ftc->assetAccDepAccount->code : '',
+                    'Asset Accumulated ACC' => $ftc->assetAccDepAccount ? $ftc->assetAccDepAccount->name : '',
+                    'Asset Depreciation Expense ACC Code' => $ftc->assetDepExpAccount ? $ftc->assetDepExpAccount->code : '',
+                    'Asset Depreciation Expense ACC' => $ftc->assetDepExpAccount ? $ftc->assetDepExpAccount->name : '',
+                );
+            }
+            return (new FastExcel(collect($d)))->download('material-items.xlsx');
+        }
         return view('merch.setup.items');
     }
 
@@ -64,47 +103,58 @@ class MaterialController extends Controller
         // where('status',1)->
         $data['subCategoryList'] = SubCategory::where('status',1)->orderBy('subcat_index', 'asc')->get()->groupBy('mcat_id')->all();
         $data['itemList'] = DB::table('mr_cat_item AS mi')
-            ->select([
-                'mi.*',
-                'mc.*',
-                'msub.msubcat_id as mr_material_sub_cat_id',
-                'msub.msubcat_name'
-            ])
-            ->leftJoin('mr_material_category AS mc', 'mc.mcat_id', 'mi.mcat_id')
-            ->leftJoin('mr_material_sub_cat AS msub', 'msub.msubcat_id', 'mi.mr_material_sub_cat_id')
-            ->get();
+        ->select([
+            'mi.*',
+            'mc.*',
+            'msub.msubcat_id as mr_material_sub_cat_id',
+            'msub.msubcat_name'
+        ])
+        ->leftJoin('mr_material_category AS mc', 'mc.mcat_id', 'mi.mcat_id')
+        ->leftJoin('mr_material_sub_cat AS msub', 'msub.msubcat_id', 'mi.mr_material_sub_cat_id')
+        ->get();
+        
+        // McatItem::with([
+        //     'inventoryAccount', 
+        //     'CWIPAccount', 
+        //     'expenseAccount', 
+        //     'assetAccount', 
+        //     'assetAccDepAccount', 
+        //     'assetDepExpAccount',
+        //     'mr_material_category',
+        //     'mr_material_sub_category'
+        // ])->get();
 
         $data['uom'] = DB::table('uom')->get();
         $data['dependsOn'] = [
-                                [
-                                    'id' => 1,
-                                    'name' => 'Color',
-                                ],
-                                [
-                                    'id' => 2,
-                                    'name' => 'Size',
-                                ],
-                                [
-                                    'id' => 3,
-                                    'name' => 'Size & Color',
-                                ],
-                                [
-                                    'id' => 4,
-                                    'name' => 'Country',
-                                ],
-                                [
-                                    'id' => 5,
-                                    'name' => 'PO',
-                                ],
-                                [
-                                    'id' => 6,
-                                    'name' => 'Waist Wise',
-                                ],
-                                [
-                                    'id' => 0,
-                                    'name' => 'None',
-                                ],
-                            ];
+            [
+                'id' => 1,
+                'name' => 'Color',
+            ],
+            [
+                'id' => 2,
+                'name' => 'Size',
+            ],
+            [
+                'id' => 3,
+                'name' => 'Size & Color',
+            ],
+            [
+                'id' => 4,
+                'name' => 'Country',
+            ],
+            [
+                'id' => 5,
+                'name' => 'PO',
+            ],
+            [
+                'id' => 6,
+                'name' => 'Waist Wise',
+            ],
+            [
+                'id' => 0,
+                'name' => 'None',
+            ],
+        ];
 
         $data['buyerList'] = Buyer::pluck("b_name", "b_id");
 
@@ -120,6 +170,14 @@ class MaterialController extends Controller
                 'mi.id',
                 'msub.msubcat_id as mr_material_sub_cat_id',
                 'msub.msubcat_name',
+
+                DB::raw("CONCAT('[', inv_acc.code, '] ', inv_acc.name) AS inv_acc"),
+                DB::raw("CONCAT('[', exp_acc.code, '] ', exp_acc.name) AS exp_acc"),
+                DB::raw("CONCAT('[', cwip_acc.code, '] ', cwip_acc.name) AS cwip_acc"),
+                DB::raw("CONCAT('[', asset_acc.code, '] ', asset_acc.name) AS asset_acc"),
+                DB::raw("CONCAT('[', asset_acc_acc.code, '] ', asset_acc_acc.name) AS asset_acc_acc"),
+                DB::raw("CONCAT('[', asset_dep_exp_acc.code, '] ', asset_dep_exp_acc.name) AS asset_dep_exp_acc"),
+
                 // 'uom.measurement_name',
                 DB::raw("
                         CASE
@@ -133,6 +191,14 @@ class MaterialController extends Controller
                         END as dependent
                     ")
             ])
+
+            ->leftJoin('pms.chart_of_accounts AS inv_acc', 'inv_acc.id', 'mi.inventory_account_id')
+            ->leftJoin('pms.chart_of_accounts AS exp_acc', 'exp_acc.id', 'mi.expense_account_id')
+            ->leftJoin('pms.chart_of_accounts AS cwip_acc', 'cwip_acc.id', 'mi.cwip_asset_account_id')
+            ->leftJoin('pms.chart_of_accounts AS asset_acc', 'asset_acc.id', 'mi.asset_account_id')
+            ->leftJoin('pms.chart_of_accounts AS asset_acc_acc', 'asset_acc_acc.id', 'mi.asset_acc_dep_account_id')
+            ->leftJoin('pms.chart_of_accounts AS asset_dep_exp_acc', 'asset_dep_exp_acc.id', 'mi.asset_dep_exp_account_id')
+
             ->leftJoin('mr_material_category AS mc', 'mc.mcat_id', 'mi.mcat_id')
             ->leftJoin('mr_material_sub_cat AS msub', 'msub.msubcat_id', 'mi.mr_material_sub_cat_id')
             // ->leftJoin('mr_cat_item_uom AS iu', 'iu.mr_cat_item_id', 'mi.id')
@@ -333,7 +399,7 @@ class MaterialController extends Controller
 
     public function itemStoreNew(Request $request)
     {
-
+        // dd($request->all());
         $status = 'error';
         try {
             $validator = Validator::make($request->all(), [
@@ -353,13 +419,21 @@ class MaterialController extends Controller
                 McatItem::where('id', $request->id)->update([
                     'mcat_id' => $request->mcat_id,
                     'mr_material_sub_cat_id' => $request->msubcat_id,
-                    'item_name' => $this->quoteReplaceHtmlEntry($request->item_name),
+                    //'item_name' => $this->quoteReplaceHtmlEntry($request->item_name),
+                    'item_name' => $request->item_name,
                     //'item_code'    => $item_code,
                     'description' => $request->description,
                     'dependent_on' => $request->depends,
-                    'inventory_account_id' => $request->inventory_account_id,
-                    'cogs_account_id' => $request->cogs_account_id,
-                    'debit_account' => $request->debit_account,
+
+                    'inventory_account_id'      => $request->inventory_account_id,
+                    'cwip_asset_account_id'     => $request->cwip_asset_account_id,
+                    'expense_account_id'        => $request->expense_account_id,
+                    'asset_account_id'          => $request->asset_account_id,
+                    'asset_acc_dep_account_id'  => $request->asset_acc_dep_account_id,
+                    'asset_dep_exp_account_id'  => $request->asset_dep_exp_account_id,
+
+                    // 'cogs_account_id' => $request->cogs_account_id,
+                    // 'debit_account' => $request->debit_account,
                 ]);
                 CatItemUom::where('mr_cat_item_id', $request->id)->update([
                     'uom_id' => $request->uom,
@@ -376,13 +450,21 @@ class MaterialController extends Controller
                 McatItem::insert([
                     'mcat_id' => $request->mcat_id,
                     'mr_material_sub_cat_id' => $request->msubcat_id,
-                    'item_name' => $this->quoteReplaceHtmlEntry($request->item_name),
+                    //'item_name' => $this->quoteReplaceHtmlEntry($request->item_name),
+                    'item_name' => $request->item_name,
                     //'item_code'    => $item_code,
                     'description' => $request->description,
                     'dependent_on' => $request->depends,
-                    'inventory_account_id' => $request->inventory_account_id,
-                    'cogs_account_id' => $request->cogs_account_id,
-                    'debit_account' => $request->debit_account,
+
+                    'inventory_account_id'      => $request->inventory_account_id,
+                    'cwip_asset_account_id'     => $request->cwip_asset_account_id,
+                    'expense_account_id'        => $request->expense_account_id,
+                    'asset_account_id'          => $request->asset_account_id,
+                    'asset_acc_dep_account_id'  => $request->asset_acc_dep_account_id,
+                    'asset_dep_exp_account_id'  => $request->asset_dep_exp_account_id,
+
+                    // 'cogs_account_id' => $request->cogs_account_id,
+                    // 'debit_account' => $request->debit_account,
                 ]);
 
                 $id = DB::getPdo()->lastInsertId();
@@ -440,7 +522,8 @@ class MaterialController extends Controller
                     // dd("if", $sub_cat_exists);
                     $new = new MrMaterialSubCategory();
                     $new->mcat_id = $request->mcat_name;
-                    $new->msubcat_name = $this->quoteReplaceHtmlEntry($request->subcategory_name);
+                    //$new->msubcat_name = $this->quoteReplaceHtmlEntry($request->subcategory_name);
+                    $new->msubcat_name = $request->subcategory_name;
                     $new->save();
                     $msub_cat_id = $new->id;
 
@@ -455,7 +538,8 @@ class MaterialController extends Controller
                 McatItem::insert([
                     'mcat_id' => $request->mcat_name,
                     'mr_material_sub_cat_id' => $msub_cat_id,
-                    'item_name' => $this->quoteReplaceHtmlEntry($value),
+                    //'item_name' => $this->quoteReplaceHtmlEntry($value),
+                    'item_name' => $value,
                     //'item_code'    => $item_code,
                     'description' => $request->description[$i++],
                     'dependent_on' => $request->depends[$key]
@@ -527,7 +611,8 @@ class MaterialController extends Controller
 
                     $new = new MrMaterialSubCategory();
                     $new->mcat_id = $request->mcat_id;
-                    $new->msubcat_name = $this->quoteReplaceHtmlEntry($request->subcategory_name);
+                    //$new->msubcat_name = $this->quoteReplaceHtmlEntry($request->subcategory_name);
+                    $new->msubcat_name = $request->subcategory_name;
                     $new->save();
                     $msub_cat_id = $new->id;
 
@@ -546,7 +631,8 @@ class MaterialController extends Controller
             $id = McatItem::insertGetId([
                 'mcat_id' => $request->mcat_id,
                 'mr_material_sub_cat_id' => $msub_cat_id,
-                'item_name' => $this->quoteReplaceHtmlEntry($input['item_name']),
+                //'item_name' => $this->quoteReplaceHtmlEntry($input['item_name']),
+                'item_name' => $input['item_name'],
                 'description' => $request->description,
                 'dependent_on' => $request->depends,
                 'inventory_account_id' => $request->inventory_account_id,
@@ -695,7 +781,8 @@ class MaterialController extends Controller
 
                     $new = new MrMaterialSubCategory();
                     $new->mcat_id = $request->mcat_id;
-                    $new->msubcat_name = $this->quoteReplaceHtmlEntry($request->subcategory_name);
+                    //$new->msubcat_name = $this->quoteReplaceHtmlEntry($request->subcategory_name);
+                    $new->msubcat_name = $request->subcategory_name;
                     $new->save();
                     $msub_cat_id = $new->id;
 
@@ -745,7 +832,8 @@ class MaterialController extends Controller
 
             McatItem::where('id', $request->id)->update([
                 'mcat_id' => $request->mcat_id,
-                'item_name' => $this->quoteReplaceHtmlEntry($request->item_name),
+                //'item_name' => $this->quoteReplaceHtmlEntry($request->item_name),
+                'item_name' => $request->item_name,
                 'mr_material_sub_cat_id' => $msub_cat_id,
                 // 'item_code'    => $request->item_code,
                 'description' => $request->description,
@@ -991,11 +1079,16 @@ class MaterialController extends Controller
             try {
 
                 $data = new MaterialColor();
-                $data->clr_name = $this->quoteReplaceHtmlEntry($request->march_color);
-                $data->clr_code = $this->quoteReplaceHtmlEntry($request->march_color_code);
-                $data->clr_addt_name = $this->quoteReplaceHtmlEntry($request->march_additional_name);
-                $data->article = $this->quoteReplaceHtmlEntry($request->art_name);
-                $data->tape_clr_id = $this->quoteReplaceHtmlEntry($request->tape_color);
+                // $data->clr_name = $this->quoteReplaceHtmlEntry($request->march_color);
+                // $data->clr_code = $this->quoteReplaceHtmlEntry($request->march_color_code);
+                // $data->clr_addt_name = $this->quoteReplaceHtmlEntry($request->march_additional_name);
+                // $data->article = $this->quoteReplaceHtmlEntry($request->art_name);
+                // $data->tape_clr_id = $this->quoteReplaceHtmlEntry($request->tape_color);
+                $data->clr_name = $request->march_color;
+                $data->clr_code = $request->march_color_code;
+                $data->clr_addt_name = $request->march_additional_name;
+                $data->article = $request->art_name;
+                $data->tape_clr_id = $request->tape_color;
                 $data->created_by = auth()->user()->id;
 
                 $data->save();
@@ -1107,11 +1200,18 @@ class MaterialController extends Controller
             } else {
 
                 $datas = [
-                    'clr_name' => $this->quoteReplaceHtmlEntry($request->march_color),
-                    'clr_code' => $this->quoteReplaceHtmlEntry($request->march_color_code),
-                    'clr_addt_name' => $this->quoteReplaceHtmlEntry($request->march_additional_name),
-                    'article' => $this->quoteReplaceHtmlEntry($request->art_name),
-                    'tape_clr_id' => $this->quoteReplaceHtmlEntry($request->tape_color),
+                    // 'clr_name' => $this->quoteReplaceHtmlEntry($request->march_color),
+                    // 'clr_code' => $this->quoteReplaceHtmlEntry($request->march_color_code),
+                    // 'clr_addt_name' => $this->quoteReplaceHtmlEntry($request->march_additional_name),
+                    // 'article' => $this->quoteReplaceHtmlEntry($request->art_name),
+                    // 'tape_clr_id' => $this->quoteReplaceHtmlEntry($request->tape_color),
+
+                    'clr_name' => $request->march_color,
+                    'clr_code' => $request->march_color_code,
+                    'clr_addt_name' => $request->march_additional_name,
+                    'article' => $request->art_name,
+                    'tape_clr_id' => $request->tape_color,
+
                     'updated_by' => auth()->user()->id,
                 ];
                 $color = MaterialColor::where('clr_id', $request->id)->update($datas);
@@ -1237,12 +1337,19 @@ class MaterialController extends Controller
             return response()->json(['errors' => $validator->errors()->all()], 400);
         }
         $data['type'] = 'error';
-        $id = $this->quoteReplaceHtmlEntry($input['clr_id']);
-        $input2['clr_name'] = $this->quoteReplaceHtmlEntry($input['main_reference']);
-        $input2['clr_code'] = $this->quoteReplaceHtmlEntry($input['second_reference']);
-        $input2['tape_clr_id'] = $this->quoteReplaceHtmlEntry($input['tape_color']);
-        $input2['clr_addt_name'] = $this->quoteReplaceHtmlEntry($input['additional_reference']);
-        $input2['article'] = $this->quoteReplaceHtmlEntry($input['march_article']);
+        // $id = $this->quoteReplaceHtmlEntry($input['clr_id']);
+        // $input2['clr_name'] = $this->quoteReplaceHtmlEntry($input['main_reference']);
+        // $input2['clr_code'] = $this->quoteReplaceHtmlEntry($input['second_reference']);
+        // $input2['tape_clr_id'] = $this->quoteReplaceHtmlEntry($input['tape_color']);
+        // $input2['clr_addt_name'] = $this->quoteReplaceHtmlEntry($input['additional_reference']);
+        // $input2['article'] = $this->quoteReplaceHtmlEntry($input['march_article']);
+
+        $id = $input['clr_id'];
+        $input2['clr_name'] = $input['main_reference'];
+        $input2['clr_code'] = $input['second_reference'];
+        $input2['tape_clr_id'] = $input['tape_color'];
+        $input2['clr_addt_name'] = $input['additional_reference'];
+        $input2['article'] = $input['march_article'];
         $input2['updated_by'] = auth()->user()->id;
         try {
             $hasColor = DB::table('mr_material_color')->where('clr_name', $input2['clr_name'])->where('clr_id', '!=', $id)->count();

@@ -219,7 +219,8 @@
                                 style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">
                                 {{ number_format($row->precost_unit_price ?? 0, 2, '.', ',') ?? '' }}</td>
                         @else
-                            <td colspan="20">Total</td>
+
+                            <td colspan="21">Total</td>
                             <th
                                 style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9; font-weight: bold;">
                                 {{ $attrs['prev_request']['has_incomplete'] == 'true' && $row->incomplete_stock_qty ? number_format($row->incomplete_stock_qty, 0, '.', ',') : '' }}

@@ -879,29 +879,32 @@ class ChallanController extends Controller
             $data['master_data']->factory_information =$units[$data['master_data']->unit_id] ?? null;
             $data['master_data']->b_name = $buyers[$data['master_data']->mr_buyer_b_id]->label ?? null;
             $data['master_data']->shipping_mode_name = $ship_modes[$data['master_data']->ship_mode_id]->label ?? null;
-            $po_orders = $this->_getPoOrder($data['master_data']->unit_id, $data['master_data']->mr_buyer_b_id)['value'] ?? null;
+            // $po_orders = $this->_getPoOrder($data['master_data']->unit_id, $data['master_data']->mr_buyer_b_id)['value'] ?? null;
             $data['child_data'] = DB::table('mbm_production.pr_challan_child as c')
-                ->select("c.*", "br.br_name as brand")
+                ->select("c.*", "br.br_name as brand", 's.stl_no', 's.stl_description', 'd.clr_name', 'po.po_delivery_country', 'po.po_no', 'po.po_qty', 'o.order_code')
                 ->leftJoin('mr_purchase_order as po', 'po.po_id','c.po_id')
                 ->leftJoin('mr_order_entry as o', 'o.order_id','po.mr_order_entry_order_id')
                 ->leftJoin('mr_brand as br', 'br.br_id', 'o.mr_brand_br_id')
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                ->leftJoin('mr_material_color as d', 'po.clr_id', 'd.clr_id')
+                // ->leftJoin('mr_country as e', 'po.po_delivery_country', 'e.cnt_id')
                 ->where('pr_challan_master_id', $id)->get();
 
             if ($data['child_data']->count() != 0) {
-                collect($data['child_data'])->map(function ($q, $k) use ($data, $uoms, $countries, $po_orders) {
-                    $po_order = $po_orders->where('po_id', $q->po_id)->first();
-                    if ($po_order) {
-                        $po_order->check = true;
+                collect($data['child_data'])->map(function ($q, $k) use ($data, $uoms, $countries) {
+                    // $po_order = $po_orders->where('po_id', $q->po_id)->first();
+                    if (!empty($q->po_no)) {
+                        // $po_order->check = true;
                     }
                     $q->shift_uom_name = $uoms[$q->shift_uom_id]->label ?? null;
                     $q->carton_uom_name = $uoms[$q->uom_id]->label ?? null;
 
-                    $q->po_no = $po_order->po_no ?? null;
-                    $q->order_code = $po_order->order_code ?? null;
-                    $q->stl_no = $po_order->stl_no ?? null;
-                    $q->stl_description = $po_order->stl_description ?? null;
-                    $q->clr_name = $po_order->clr_name ?? null;
-                    $q->po_qty = $po_order->po_qty ?? null;
+                    // $q->po_no = $po_order->po_no ?? null;
+                    // $q->order_code = $po_order->order_code ?? null;
+                    // $q->stl_no = $po_order->stl_no ?? null;
+                    // $q->stl_description = $po_order->stl_description ?? null;
+                    // $q->clr_name = $po_order->clr_name ?? null;
+                    // $q->po_qty = $po_order->po_qty ?? null;
                     // $q->cnt_name = $po_order->cnt_name ?? null;
                     $q->cnt_name = $countries[$q->po_delivery_country]->label ?? null;
 
@@ -941,15 +944,15 @@ class ChallanController extends Controller
                 return $q;
             });
 
-
             $data['value'] = $data;
             $data['type'] = 'success';
 
             return response()->json($data);
         } catch (\Exception $e) {
-            dd($e->getMessage());
+            // dd($e->getMessage());
             $data['value'] = [];
             $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
 
             return response()->json($data, 400);
         }
@@ -1182,7 +1185,11 @@ class ChallanController extends Controller
                 ->join('mbmcomm.export_child_po_info as epo', 'a.po_id', 'epo.mr_purchase_order_id')
                 ->join('mbmcomm.export_master as em', 'epo.export_master_id', 'em.id')
                 // ->where('a.sent_commercial', 1)
-                ->where('b.prod_unit', $unit_id)
+                // ->where('b.prod_unit', $unit_id)
+                ->where(function($c)use($unit_id){
+                    $c->where('b.prod_unit', $unit_id)
+                    ->orWhere('b.prod_unit', 16);
+                })
                 ->where('b.mr_buyer_b_id', $buyer_id);
 
             if (request()->has('po_no')) {

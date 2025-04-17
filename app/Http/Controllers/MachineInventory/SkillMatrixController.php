@@ -56,8 +56,8 @@ class SkillMatrixController extends Controller
 
         $data['machines'] = DB::table('mbm_ie.machine_library')->select('id', 'machine_short_name')->get();
         $data['operations'] = DB::table('mbm_ie.operation_list')->select('id', 'operation_name')->get();
-        $data['hr_designation'] = DB::table('hr_designation')->select('hr_designation_id', 'hr_designation_name')->whereIn('hr_designation_id', [298, 374, 398, 414])->get();
-        $data['designation'] = DB::table('hr_designation')->select('hr_designation_id', 'hr_designation_name')->whereIn('hr_designation_id', [298, 374, 398, 414])->pluck('hr_designation_name', 'hr_designation_id');
+        $data['hr_designation'] = DB::table('hr_designation')->select('hr_designation_id', 'hr_designation_name')->whereIn('hr_designation_id', [298, 374, 398])->get();
+        $data['designation'] = DB::table('hr_designation')->select('hr_designation_id', 'hr_designation_name')->whereIn('hr_designation_id', [298, 374, 398])->pluck('hr_designation_name', 'hr_designation_id');
         $data['hr_section'] = DB::table('hr_section')->select('hr_section_id', 'hr_section_name')->get();
         $data['hr_subsection'] = DB::table('hr_subsection')->select('hr_subsec_id', 'hr_subsec_name')->get();
         $data['hr_units'] = DB::table('hr_unit')->select('hr_unit_id', 'hr_unit_short_name')->whereIn('hr_unit_id', auth()->user()->unit_permissions())->whereNotIn('hr_unit_id', [4, 5, 8, 9, 16])->get();
@@ -154,9 +154,11 @@ class SkillMatrixController extends Controller
             ->when($request->filled('filter'), function ($q) use ($request, $section) {
                 $filter = json_decode($request->filter, true);
                 if ($filter) {
+                    // dd($filter);
                     foreach ($filter as $name => $value) {
                         $value = trim($value);
                         // 16081
+
                         if (!empty($value)) {
                             switch ($name) {
                                 case 'employee_id':
@@ -257,7 +259,7 @@ class SkillMatrixController extends Controller
                                     break;
 
                                 case 'pg_id':
-                                    $q->where('pg.grade_name', $value);
+                                    $q->where('sm.pg_id', $value);
                                     break;
 
                                 case 'line_id':
@@ -652,8 +654,8 @@ class SkillMatrixController extends Controller
 
         $data['machines'] = DB::table('mbm_ie.machine_library')->select('id', 'machine_short_name')->get();
         $data['operations'] = DB::table('mbm_ie.operation_list')->select('id', 'operation_name')->get();
-        $data['hr_designation'] = DB::table('hr_designation')->select('hr_designation_id', 'hr_designation_name')->whereIn('hr_designation_id', [298, 374, 398, 414])->get();
-        $data['designation'] = DB::table('hr_designation')->select('hr_designation_id', 'hr_designation_name')->whereIn('hr_designation_id', [298, 374, 398, 414])->pluck('hr_designation_name', 'hr_designation_id');
+        $data['hr_designation'] = DB::table('hr_designation')->select('hr_designation_id', 'hr_designation_name')->whereIn('hr_designation_id', [298, 374, 398])->get();
+        $data['designation'] = DB::table('hr_designation')->select('hr_designation_id', 'hr_designation_name')->whereIn('hr_designation_id', [298, 374, 398])->pluck('hr_designation_name', 'hr_designation_id');
         $data['hr_section'] = DB::table('hr_section')->select('hr_section_id', 'hr_section_name')->get();
         $data['hr_subsection'] = DB::table('hr_subsection')->select('hr_subsec_id', 'hr_subsec_name')->get();
         $data['hr_units'] = DB::table('hr_unit')->select('hr_unit_id', 'hr_unit_short_name')->whereIn('hr_unit_id', auth()->user()->unit_permissions())->whereNotIn('hr_unit_id', [4, 5, 8, 9, 16])->get();
@@ -1531,7 +1533,7 @@ class SkillMatrixController extends Controller
             $data['designation'] = DB::table('hr_designation')
                 ->select('hr_designation_id', 'hr_designation_name')
                 //->where('hr_designation_grade', $point->grade_point)
-                ->whereIn('hr_designation_id', [298, 374, 398, 414])
+                ->whereIn('hr_designation_id', [298, 374, 398])
                 ->get();
 
 

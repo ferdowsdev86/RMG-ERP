@@ -250,8 +250,10 @@ class PoRepository implements PoInterface
             $poNo = $po->po_no;
             // mr_po_size_qty create & check
             $getSize = collect(size_by_id())->pluck('id', 'mr_product_pallete_name');
-            $poSize = DB::table('mr_po_size_qty')
-                ->where('po_id', $po->po_id)
+            $poSize = DB::table('mr_po_size_qty as psq')
+                ->select('psq.id', 'psq.mr_product_size_id', 'ps.mr_product_pallete_name', 'psq.qty')
+                ->leftJoin('mr_product_size as ps', 'psq.mr_product_size_id', 'ps.id')
+                ->where('psq.po_id', $po->po_id)
                 ->get()
                 ->keyBy('mr_product_size_id');
             
@@ -317,6 +319,22 @@ class PoRepository implements PoInterface
                     return $result;
                 }
             }
+            if(!isset($params['input']['diff_message']) || $params['input']['diff_message'] == ''){
+                // check old po and new po information
+                $oldPoSize = collect($poSize)->where('qty', '>', 0)->pluck('qty', 'mr_product_pallete_name');
+                $sizeDiff = $this->checkPoSizeDiff($oldPoSize, $params['value']);
+                $diffFlag = 0;
+                $sizeDiffView = '';
+                if(count($sizeDiff) > 0){
+                    $diffFlag = 1;
+                    $sizeDiffView = view("merch.po.size_diff", compact('sizeDiff'))->render();
+                    DB::rollback();
+                    $result['message'] = 'Previous PO Size Qty and New Upload PO Size Qty Mismatch, please write a comment if you want to override it and let us know why you want to override it.';
+                    $result['diff_table'] = $sizeDiffView;
+                    return $result;
+
+                }
+            }
 
             $oldPoSizeId = array_column($poSize->toArray(), 'id');
             
@@ -358,7 +376,8 @@ class PoRepository implements PoInterface
                 'season_code' => $params['summery']['season_code']??'',
                 'inco_term' => $params['summery']['inco_term']??'',
                 'ship_mode' => $params['summery']['ship_mode']??'',
-                'seller' => $params['summery']['seller']??''
+                'seller' => $params['summery']['seller']??'',
+                'diff_comment' => $params['input']['diff_message']??''
             ]);
 
             // purchase file update
@@ -395,6 +414,7 @@ class PoRepository implements PoInterface
             if($po->po_qty != $totalPoQty || $po->po_no != $params['summery']['po_no'] || $po->po_ex_fty != $params['summery']['po_ex_fty']){
                 $this->poUpdateMail($po, $params, $totalPoQty);
             }
+            
             DB::commit();
 
             $result['type'] = 'success';
@@ -407,6 +427,26 @@ class PoRepository implements PoInterface
             $result['message'] = $e->getMessage();
             return $result;
         }
+    }
+
+    public function checkPoSizeDiff($oldPo, $newPo)
+    {
+        $diff = [];
+
+        foreach ($newPo as $name => $qty) {
+            if (!isset($oldPo[$name])) {
+                $diff[] = ['type' => 'Added', 'name' => $name, 'from' => '-', 'to' => $qty];
+            } elseif ($oldPo[$name] !== $qty) {
+                $diff[] = ['type' => 'Changed', 'name' => $name, 'from' => $oldPo[$name], 'to' => $qty];
+            }
+        }
+
+        foreach ($oldPo as $name => $qty) {
+            if (!isset($newPo[$name])) {
+                $diff[] = ['type' => 'Removed', 'name' => $name, 'from' => $qty, 'to' => '-'];
+            }
+        }
+        return $diff;
     }
 
     public function sizeQtyDetails($params)
@@ -718,6 +758,7 @@ class PoRepository implements PoInterface
             }
         }
         if($flag == 1){
+            $orderInfo = DB::table('mr_order_entry as o')->select('o.order_code', 'o.mr_buyer_b_id', 'b.b_name', 's.stl_no')->leftJoin('mr_buyer as b', 'o.mr_buyer_b_id', 'b.b_id')->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')->where('order_id', $params['summery']['order_id'])->first();
             // $mail["btn_link"] = url('/');
             // $mail["subject"] = "PO(".$po->po_no.") Information update";
             // $mail['body'] = 'This is to inform you that <b>PO('.$po->po_no.')</b>, PO No/PO qty/PO Ex-factory changed by '.auth()->user()->name.'('.auth()->user()->associate_id.')<br></br>PO NO - '.$po->po_no.' - '.$params['summery']['po_no'].'<br> PO Qty - '.$po->po_qty.' - '.$totalPoQty.'<br> PO Ex-factory - '.$po->po_ex_fty.' - '.$params['summery']['po_ex_fty'];
@@ -730,9 +771,9 @@ class PoRepository implements PoInterface
             }else{
                 $mailHead = 'PO Information';
             }
-            $mailHeadLine = $mailHead.' Changed Of PO-'.$po->po_no;
+            $mailHeadLine = $mailHead.' Changed Of PO-'.$po->po_no.', stl no- '.$orderInfo->stl_no;
             $mail["subject"] = $mailHeadLine;
-            $body = 'This is to inform you that PO No -'.$po->po_no.' information updated by '.auth()->user()->name.'('.auth()->user()->associate_id.'). <br> Here are the details:';
+            $body = 'This is to inform you that PO No -'.$po->po_no.',<br>Order No -'.$orderInfo->order_code.',<br>Style No -'.$orderInfo->stl_no.' information updated by '.auth()->user()->name.'('.auth()->user()->associate_id.'). <br> Here are the details:';
             $body .= '<table style="width: 100%; border-collapse: collapse; font-size: 12px;">';
             $body .= '<thead><tr><th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Factors</th><th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Previous Information</th><th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Current/Updated Information</th></tr></thead>';
             $body .= '<tbody><tr>';
@@ -750,7 +791,6 @@ class PoRepository implements PoInterface
             $body .= '</tr>';
             $body .= '</tbody></table>';
             $mail['body'] = $body;
-
             $users = User::whereIn('email',['ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com', 'cutting.section@cuttingedgebd.com', 'cutting@mbmdhaka.com'])->get();
             // dd($users);
             foreach ($users as $user) {

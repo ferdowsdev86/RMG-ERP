@@ -1748,7 +1748,7 @@ class BillTrackingService
         $data['message'] = 'Failed!';
         try {
             if ($billReceive->subject->type == 'Internal') {
-                if ($billReceive->subject->bill_type == 1) { //Import Master
+                // if ($billReceive->subject->bill_type == 1) { //Import Master
                     $qry = DB::table('mbmcomm.cf_import_bill_child as cibc')
                     ->join('mbmcomm.import_bill_category_types as ibct', 'ibct.id', 'cibc.imp_bill_type_id')
                     ->select(
@@ -2013,9 +2013,9 @@ class BillTrackingService
                     //     //     # code...
                     //     // }
                     // }
-                } else { //FOC
+                // } else { //FOC
 
-                }
+                // }
             }
         } catch (Exception $exception) {
             $data['message'] = $exception->getMessage();
@@ -2878,9 +2878,9 @@ class BillTrackingService
                     $json_data->details[] =  ['key'=> 'EXCHANGE RATE','value'=> $exchange_rate];
                 }
 
-                //dd($json_data);
+                // dd($item_data);
                 $journal = $this->financeService->saveLedgerEntries(4, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement :: Bill No - '.$invoice_no. ', Bank :: '. $bank_name . $cqn . ', Supplier :: '. $request->supplier, $item_data,  $exchange_rate_id , 0, 0, 0, 0, $json_data);
-                //dd($journal);
+                // dd($journal);
 
                 if($journal['success'] == true){
                     $entry_ids[] = $journal['entry']->id;
@@ -2893,6 +2893,7 @@ class BillTrackingService
                     $last_random_code = $journal['random_code'];
 
                     $supplier_explode = explode('_',$request->supplier_id);
+                    // dd($request->supplier_id);
                     $supplier_ledger = (object)[
                         'supplier_id' => $supplier_explode[0],
                         'date' => date('Y-m-d'),

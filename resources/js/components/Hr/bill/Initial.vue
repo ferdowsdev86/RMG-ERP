@@ -37,7 +37,13 @@
                           <label for="bill_type">Bill Type</label>
                         </div>
                     </div>
-                    
+                    <div class="col-2 pr-0" v-if="fields.unit_id == 2 || fields.unit_id == 1 || fields.unit_id == 3">
+                        <div class="form-group has-float-label has-required">
+                            <v-select v-model="fields.billing_time" :options="billing_time" placeholder="Choose..." label="label" :reduce="(report_type) => report_type.key" required id="billing-time">
+                            </v-select>
+                            <label for="billing-time">Category</label>
+                        </div>
+                    </div>
                     <div class="col-2">
                         <div class="form-group">
                           <button @click="generate()" class="btn btn-primary nextBtn btn-lg pull-right" type="button" id="unitFromBtn"><i class="fa fa-search"></i> Process</button>
@@ -93,11 +99,17 @@
                 process:[],
                 setBill:{},
                 resultMsg: '',
+                billing_time: [
+                    { key: 0, label: "Regular" },
+                    { key: 1, label: "Ramadan" },
+                    { key: 2, label: "Ramadan General" },
+                ],
 				fields:{
 					unit_id: '',
 					bill_type: '',
 					from_date: '',
 					to_date: '',
+                    billing_time: 0
 				}
 			}
 		},
@@ -130,6 +142,8 @@
                         this.process = [
                             {'flag':true, 'name': 'Initial', 'status':'info', 'value':1, 'message':'Processing'},
                             {'flag':false, 'name': 'Remove if already generate Bill', 'status':'warning', 'value':2, 'message':'Processing'},
+                            {'flag':false, 'name': 'Generate Bill - 05:30:00', 'status':'warning', 'value':3, 'time':'05:30:00', 'message':'Processing'},
+                            {'flag':false, 'name': 'Generate Bill - 06:30:00', 'status':'warning', 'value':3, 'time':'06:30:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 07:00:00', 'status':'warning', 'value':3, 'time':'07:00:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 08:00:00', 'status':'warning', 'value':3, 'time':'08:00:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 09:00:00', 'status':'warning', 'value':3, 'time':'09:00:00', 'message':'Processing'},
@@ -145,8 +159,11 @@
                             {'flag':true, 'name': 'Initial', 'status':'info', 'value':1, 'message':'Processing'},
                             {'flag':false, 'name': 'Remove if already generate Bill', 'status':'warning', 'value':2, 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 06:00:00', 'status':'warning', 'value':3, 'time':'06:00:00', 'message':'Processing'},
+                            {'flag':false, 'name': 'Generate Bill - 06:30:00', 'status':'warning', 'value':3, 'time':'06:30:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 07:00:00', 'status':'warning', 'value':3,'time':'07:00:00', 'message':'Processing'},
+                            {'flag':false, 'name': 'Generate Bill - 07:30:00', 'status':'warning', 'value':3,'time':'07:30:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 08:00:00', 'status':'warning', 'value':3,'time':'08:00:00', 'message':'Processing'},
+                            {'flag':false, 'name': 'Generate Bill - 08:00:00', 'status':'warning', 'value':3,'time':'09:00:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 11:00:00', 'status':'warning', 'value':3,'time':'11:00:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 14:00:00', 'status':'warning', 'value':3,'time':'14:00:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Updated Special Category Bill', 'value':4,'status':'warning', 'message':'Processing'},
@@ -156,8 +173,11 @@
                             {'flag':true, 'name': 'Initial', 'status':'info', 'value':1, 'message':'Processing'},
                             {'flag':false, 'name': 'Remove if already generate Bill', 'status':'warning', 'value':2, 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 06:00:00', 'status':'warning', 'value':3, 'time':'06:00:00', 'message':'Processing'},
+                            {'flag':false, 'name': 'Generate Bill - 06:30:00', 'status':'warning', 'value':3, 'time':'06:30:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 07:00:00', 'status':'warning', 'value':3,'time':'07:00:00', 'message':'Processing'},
+                            {'flag':false, 'name': 'Generate Bill - 07:00:00', 'status':'warning', 'value':3,'time':'07:30:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 08:00:00', 'status':'warning', 'value':3,'time':'08:00:00', 'message':'Processing'},
+                            {'flag':false, 'name': 'Generate Bill - 08:00:00', 'status':'warning', 'value':3,'time':'09:00:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 11:00:00', 'status':'warning', 'value':3,'time':'11:00:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 14:00:00', 'status':'warning', 'value':3,'time':'14:00:00', 'message':'Processing'},
                         ];

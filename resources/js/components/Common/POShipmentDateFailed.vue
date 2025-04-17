@@ -159,7 +159,7 @@
                                                 <th class="text-center font-weight-bold">Price ($)</th>
                                                 <th class="text-center font-weight-bold">Value ($)</th>
                                                 <th class="text-center font-weight-bold" v-if="subject === 'po'">Status</th>
-                                                <th class="text-center font-weight-bold" v-if="action_perform">Action</th>
+                                                <th class="text-center font-weight-bold" v-if="action_perform && !excel">Action</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -170,7 +170,7 @@
                                                 <td></td>
                                                 <td class="text-right"><b>{{ totalValue }}</b></td>
                                                 <td></td>
-                                                <td v-if="action_perform"></td>
+                                                <td v-if="action_perform && !excel"></td>
                                             </tr>
                                             <template v-if="poList.length > 0">
                                                 <tr v-for="(po,i) in poList" :key="i">
@@ -183,13 +183,16 @@
                                                     <td class="text-center" v-if="subject === 'po'">{{po.cnt_name}}</td>
                                                     <td class="text-center" v-if="subject === 'po'">{{po.clr_name}}</td>
                                                     <td class="text-center">
-                                                        <input type="date" v-model="po.ex_fty_dt" :id="`ex_fty_dt_${i}`" class="form-control">
+                                                        <template v-if="excel">{{ po.ex_fty_dt }}</template>
+                                                        <template v-else>
+                                                            <input type="date" v-model="po.ex_fty_dt" :id="`ex_fty_dt_${i}`" class="form-control">
+                                                        </template>
                                                     </td>
                                                     <td class="text-center">{{po.qty}}</td>
                                                     <td class="text-right">{{po.selling_fob}}</td>
                                                     <td class="text-right">{{po.value}}</td>
                                                     <td class="text-center font-weight-bold" v-if="subject === 'po'">{{buyerData.challan_po_list.includes(po.id) ? 'HUB' : ''}}</td>
-                                                    <td class="text-center" v-if="action_perform">
+                                                    <td class="text-center" v-if="action_perform && !excel">
                                                         <button type="button" class="btn btn-sm btn-outline-primary mr-2" @click="updateData(po,i)"><i :class="i === update_index ? 'fa fa-spinner fa-spin' : 'fa fa-save'"></i>Save</button>
                                                         <button type="button" class="btn btn-sm btn-outline-danger" @click="closeData(po,i)"><i :class="i === close_index ? 'fa fa-spinner fa-spin' : 'fa fa-check-circle'"></i>Close</button>
                                                     </td>
@@ -236,7 +239,8 @@ export default {
                 clr_name:'',
                 po_from_ex_fty:'',
                 po_to_ex_fty:'',
-            }
+            },
+            excel:false,
         }
     },
     props:['action_perform'],
@@ -308,6 +312,7 @@ export default {
             this.subject = type;
             this.buyerDetails =  full === 'no' ? buyer.months[month.month_year][`${this.subject}_list`] : Object.values(buyer.months).flatMap(item => item[`${this.subject}_list`]);
             this.detailsModal = true;
+            this.excel = false;
         },
         async closeData(po,index)
         {
@@ -370,14 +375,21 @@ export default {
             return new Intl.NumberFormat('en-IN').format(value);
         },
         excelDownload() {
-            var myBlob =  new Blob( [$("#printArea").html()] , {type:'application/vnd.ms-excel'});
-            var url = window.URL.createObjectURL(myBlob);
-            var a = document.createElement("a");
-            document.body.appendChild(a);
-            a.href = url;
-            a.download = subject+"-shipment-date-failed-report.xls";
-            a.click();
-            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+            this.excel = true;
+            this.$nextTick(() => {
+                const htmlContent = $("#printArea").html();
+                const myBlob = new Blob([htmlContent], { type: 'application/vnd.ms-excel' });
+                const url = window.URL.createObjectURL(myBlob);
+                const a = document.createElement("a");
+                document.body.appendChild(a);
+                a.href = url;
+                a.download = this.subject + "-shipment-date-failed-report.xls";
+                a.click();
+                setTimeout(() => {
+                    window.URL.revokeObjectURL(url);
+                    this.excel = false;
+                }, 100);
+            });
         },
     },
 }

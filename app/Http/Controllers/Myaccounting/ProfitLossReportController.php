@@ -905,7 +905,7 @@ class ProfitLossReportController extends Controller
         ->whereIn('s.location_id', $locationIds)
         ->whereNotIn('s.as_id', array_merge(config('base.ignore_salary'),$specificAsIds,$excludeEmployeeIds))
         ->selectRaw("
-            s.unit_id,u.hr_unit_short_name,hb.as_name,s.salary_payable,(s.total_payable+IFNULL(s.stamp,0)) as total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hs.hr_department_name,
+            s.unit_id,u.hr_unit_short_name,hb.as_name,(s.salary_payable+IFNULL(s.partial_amount,0)) as salary_payable,(s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)) as total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hs.hr_department_name,
             DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
             CONCAT_WS('_',s.as_id,DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
         ")
@@ -925,7 +925,7 @@ class ProfitLossReportController extends Controller
         ->whereIn('s.location_id', $locationIds)
         ->whereNotIn('s.as_id', array_merge(config('base.ignore_salary'),$specificAsIds,$excludeEmployeeIds))
         ->selectRaw("
-            s.unit_id,u.hr_unit_short_name,hb.as_name,s.salary_payable,(s.total_payable+IFNULL(s.stamp,0)) as total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hs.hr_department_name,
+            s.unit_id,u.hr_unit_short_name,hb.as_name,(s.salary_payable+IFNULL(s.partial_amount,0)) as salary_payable,(s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)) as total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hs.hr_department_name,
             DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
             CONCAT_WS('_',s.as_id,DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
         ")
@@ -945,7 +945,7 @@ class ProfitLossReportController extends Controller
         ->whereNotIn('s.location_id', $locationIds)
         ->whereNotIn('s.as_id', array_merge(config('base.ignore_salary'),$specificAsIds,$excludeEmployeeIds))
         ->selectRaw("
-            s.unit_id,u.hr_unit_short_name,hb.as_name,s.salary_payable,(s.total_payable+IFNULL(s.stamp,0)) as total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hs.hr_department_name,
+            s.unit_id,u.hr_unit_short_name,hb.as_name,(s.salary_payable+IFNULL(s.partial_amount,0)) as salary_payable,(s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)) as total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hs.hr_department_name,
             DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
             CONCAT_WS('_',s.as_id,DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
         ")
@@ -966,7 +966,7 @@ class ProfitLossReportController extends Controller
         ->whereNotIn('s.location_id', $locationIds)
         ->whereNotIn('s.as_id', array_merge(config('base.ignore_salary'),$specificAsIds,$excludeEmployeeIds))
         ->selectRaw("
-            s.unit_id,u.hr_unit_short_name,hb.as_name,s.salary_payable,(s.total_payable+IFNULL(s.stamp,0)) as total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hs.hr_department_name,
+            s.unit_id,u.hr_unit_short_name,hb.as_name,(s.salary_payable+IFNULL(s.partial_amount,0)) as salary_payable,(s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)) as total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hs.hr_department_name,
             DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
             CONCAT_WS('_',s.as_id,DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
         ")
@@ -992,7 +992,7 @@ class ProfitLossReportController extends Controller
         // </thead>
         // <tbody>";
 
-        // foreach ($salary->groupBy('month_year')['Feb-25'] as $value) {
+        // foreach ($salary->groupBy('month_year')['Mar-25'] as $value) {
         //         $table .= "<tr>
         //         <td>{$value->hr_unit_short_name}</td>
         //         <td>{$value->hr_department_name}</td>
@@ -1000,7 +1000,7 @@ class ProfitLossReportController extends Controller
         //         <td>{$value->as_id}</td>
         //         <td>".($value->ot_status ? 'OT' : 'NON OT')."</td>
         //         <td>".($value->ot_status ? $value->salary_payable : $value->total_payable)."</td>
-        //         <td>{$value->coa}</td>
+        //         <td>".($value->ot_status ? 'Wages (501010201)' : $value->coa)."</td>
         //         </tr>";
         // }
         // $table .= "</tbody>

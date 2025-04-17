@@ -1271,6 +1271,7 @@
             </router-view>
         </div>
     </div>
+    </div>
 </template>
 <script>
 import VueRouter from "vue-router";

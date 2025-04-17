@@ -2573,7 +2573,7 @@
                                         <th style="text-align: left;">INVOICE #</th>
                                         <td style="text-align: left;" colspan="2">
                                             <!-- <input v-if="gslEditMode" v-model="gsl_invoice_no" class="form-control"> -->
-                                            <span>{{ item.gs_invoice_no }}</span>
+                                            <span>{{ item.gs_invoice_no ?? item.apparel_inv_no }}</span>
                                         </td>
                                         <th style="text-align: left;" colspan="2">CEIL REF #</th>
                                         <td>{{ item.invoice_no }}</td>

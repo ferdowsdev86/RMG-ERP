@@ -29,6 +29,7 @@
                                     && fields.report_type !== 'sales_contract_monitoring'
                                     && fields.report_type !== 'export_prc'
                                     && fields.report_type !== 'export_apparel_payment_monitoring'
+                                    && fields.report_type !== 'import_vat_report'
                                 "
                             >
                                 <div class="col-sm-3">
@@ -209,6 +210,7 @@
                                     && fields.report_type !== 'sales_contract_monitoring'
                                     && fields.report_type !== 'import_export_performance'
                                     && fields.report_type !== 'export_apparel_payment_monitoring'
+                                    && fields.report_type !== 'import_vat_report'
                                 "
                             >
                                 <div class="col-sm-3">
@@ -443,10 +445,7 @@
                             </template>
                             <div
                                 class="form-group has-float-label select-search-group"
-                                v-if="
-                                    fields.report_type ===
-                                    'fund_position_summary'
-                                "
+                                v-if="fields.report_type === 'fund_position_summary'"
                             >
                                 <v-select
                                     v-model="fields.unit"
@@ -472,7 +471,7 @@
                                  || fields.report_type === 'export_hub_monitoring'
                                  || fields.report_type === 'export_outstanding'
                                  || fields.report_type === 'export_sms_and_photo_sample_history'
-                                 || fields.report_type === 'export_epp_charge'
+                                 || fields.report_type === 'export_epp_charge' || fields.report_type === 'import_vat_report'
                                   "
                             >
                                 <v-select
@@ -1088,6 +1087,7 @@
                                     </div>
                                 </template>
                             </div>
+                            <div class="column_section" v-if="columnSection && fields.report_type != 'import_vat_report'">
                             <div class="form-group has-float-label has-required" v-if="['po_wise_ex_fty','po_wise_ex_bd'].includes(fields.report_type)">
                                 <input type="radio" id="commercial" v-model="fields.factory_commercial" value="1" class="" /> Commercial
                                 <input type="radio" id="factory" v-model="fields.factory_commercial" value="2" class="ml-3" /> Factory
@@ -1260,6 +1260,7 @@
             </v-dialog>
             <!-- end BTB modal -->
         </v-app>
+        </div>
         <div class="report-section" id="report-section-container">
             <router-view
                 :key="$route.path"
@@ -1271,6 +1272,7 @@
             </router-view>
         </div>
     </div>
+    <!-- </div> -->
 </template>
 <script>
 import VueRouter from "vue-router";
@@ -1503,6 +1505,7 @@ export default {
                 { key: "File Wise Import Monitoring", value: "file_wise_import_monitoring" },
                 { key: "Import Payment Monitoring", value: "import_payment_monitoring" },
                 { key: "Import Bank Charge Monitoring", value: "import_bank_charge_monitoring" },
+                { key: "Import VAT Report", value: "import_vat_report" },
                 // { key: "Import Bill Due Monitoring", value: "import_bill_due_monitoring" },
                 // { key: "Import Bill Due Summary", value: "import_bill_due_summary" },
                 // { key: "Export Bill Receive", value: "export_bill_receive" },

@@ -423,8 +423,8 @@ class PoModifyController extends Controller
             $poSum = (int)$getOrdPo + (int)$input['po_qty'];
 
             if((int)$poSum > (int)$getOrd->order_qty){
-                $result['message'] = "Total PO Qty Can't be exists Order Qty! Order Qty - $getOrd->order_qty, Total PO Qty - $poSum";
-                return $result;
+                $data['message'] = "Total PO Qty Can't be exists Order Qty! Order Qty - $getOrd->order_qty, Total PO Qty - $poSum";
+                return $data;
             }
             // Order BOM other costing
             $orderOtherCosting = OrderBomOtherCosting::getOrderIdWiseOrderOtherCosting(
@@ -434,8 +434,8 @@ class PoModifyController extends Controller
 
             $poPcdSet = date('Y-m-d', strtotime('+21 days', strtotime($getOrd->pcd)));
             if($input['po_ex_fty'] != null && $poPcdSet > $input['po_ex_fty']){
-                $result['message'] = "PO No - ".$input['po_no'].", PO Ex-factory date(".$input['po_ex_fty'].") PCD date (".$getOrd->pcd.") must be at least 21 days(".$poPcdSet.")";
-                return $result; 
+                $data['message'] = "PO No - ".$input['po_no'].", PO Ex-factory date(".$input['po_ex_fty'].") PCD date (".$getOrd->pcd.") must be at least 21 days(".$poPcdSet.")";
+                return $data; 
             }
             // PO create
             $input["country_fob"] = $orderOtherCosting->agent_fob;

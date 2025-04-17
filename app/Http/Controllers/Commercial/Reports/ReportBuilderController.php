@@ -3050,7 +3050,8 @@ class ReportBuilderController extends Controller
             'c.cnt_name as destination','d.selling_fob as actual_fob','a.unit_price as discount_fob','unit.hr_unit_short_name as production_unit',
             DB::raw("(CASE WHEN d.po_type= 'regular' THEN clr.clr_name ELSE d.remarks END) as pc9"),
             'br.br_name as brand','a.fabric_description','a.garment_description',
-            'e.inspection_charge','e.pli_discount','e.spl_discount','a.hs_code_id','a.gs_value','a.gs_unit_price as gs_fob','e.gs_invoice_no'
+            'e.inspection_charge','e.pli_discount','e.spl_discount','a.hs_code_id','a.gs_value','a.gs_unit_price as gs_fob',
+            'e.gs_invoice_no','e.transport_charge','e.total_discount_amount','e.total_invoice_value','e.invoice_value'
         )
         ->when(isset($input['file_no']) && count($input['file_no']) > 0,function($q) use ($input){
             $q->whereIn('e.file_id',$input['file_no']);
@@ -3114,7 +3115,12 @@ class ReportBuilderController extends Controller
                 })->all()) : $q->garment_description;
                 $q->after_discount_ship_value = number_format($q->ship_value - ($q->inspection_charge/100 * $q->ship_value),2,'.','');
             }elseif ($q->buyer_id == 44) {
-                $q->after_discount_ship_value = number_format($q->ship_value - ((($q->pli_discount ?? 0)+($q->spl_discount ?? 0))/100 * $q->ship_value),2,'.','');
+                $q->after_discount_ship_value = number_format($q->ship_value - ((($q->pli_discount ?? 0)+($q->spl_discount ?? 0))/100 * $q->ship_value) + ($q->ship_qty*($q->transport_charge??0)),2,'.','');
+            }elseif ($q->buyer_id == 167) {
+                // dd($q->total_discount_amount/$q->invoice_value);
+                $q->after_discount_ship_value = number_format($q->ship_value - ($q->ship_value * (($q->total_discount_amount??0)/$q->invoice_value)),2,'.','');
+            }elseif ($q->buyer_id == 171) {
+                $q->after_discount_ship_value = number_format($q->ship_value - (($q->ship_value*0.05)+($q->ship_value*0.011)),2,'.','');
             }else{
                 $q->after_discount_ship_value = $q->ship_value;
             }

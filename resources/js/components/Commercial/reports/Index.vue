@@ -1260,6 +1260,7 @@
             </v-dialog>
             <!-- end BTB modal -->
         </v-app>
+        </div>
         <div class="report-section" id="report-section-container">
             <router-view
                 :key="$route.path"
@@ -1271,7 +1272,7 @@
             </router-view>
         </div>
     </div>
-    </div>
+    <!-- </div> -->
 </template>
 <script>
 import VueRouter from "vue-router";

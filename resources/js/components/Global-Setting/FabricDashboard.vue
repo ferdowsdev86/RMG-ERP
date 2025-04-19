@@ -921,6 +921,7 @@
                                         <tr class="bg-primary sticky-head">
                                             <th style="text-align: center;" rowspan="2">SL</th>
                                             <th style="text-align: center;" rowspan="2">Unit</th>
+                                            <th style="text-align: center;" rowspan="2">Buyer</th>
                                             <th style="text-align: center;" rowspan="2">Style</th>
                                             <th style="text-align: center;" rowspan="2">Order</th>
                                             <th style="text-align: center;" rowspan="2">Order Qty</th>
@@ -974,6 +975,9 @@
                                                 <td style="text-align: center;">{{ i+1 }}</td>
                                                 <td style="text-align: center;">
                                                     {{ attributes.units[oc.unit_id] }}
+                                                </td>
+                                                <td style="text-align: center;">
+                                                    {{ attributes.buyers[oc.buyer_id] }}
                                                 </td>
                                                 <td style="text-align: left;white-space: nowrap;">
                                                     {{ oc.stl_no }}</td>

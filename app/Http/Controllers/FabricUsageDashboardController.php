@@ -243,7 +243,7 @@ class FabricUsageDashboardController extends Controller
             CONCAT_WS('_',o.order_id,c.clr_id) as order_color,
             CONCAT_WS('_',o.order_id,c.clr_id,cpm.id) as gkey,
             bcm.id as first_bundle_id,
-            bcm.created_at as start_date
+            bcm.created_at as start_date,o.mr_buyer_b_id as buyer_id
         ")
         ->when($unit_id,function($q) use ($unit_id){
             $q->where('cpm.unit_id',$unit_id);

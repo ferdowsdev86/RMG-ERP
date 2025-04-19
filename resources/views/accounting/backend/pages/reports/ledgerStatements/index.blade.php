@@ -133,6 +133,17 @@
     padding: 0 5px;
     color: #777d74;
 }
+.w-50-px{
+    width: 500px;
+}
+@media print{
+    .iq-sidebar, #breadcrumbs, #report-form, footer{
+        display: none;
+    }
+    .w-50-px{
+        width: 150px !important;
+    }
+}
 </style>
 <script type="text/javascript" src="https://unpkg.com/xlsx@0.15.1/dist/xlsx.full.min.js"></script>
 <script src="{{ asset('assets/js/simple-print.min.js') }}"></script>

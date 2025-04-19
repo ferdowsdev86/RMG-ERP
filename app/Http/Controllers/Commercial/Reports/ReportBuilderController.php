@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use App\Models\Commercial\UdMaster;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\Setup\Epz;
+use Maatwebsite\Excel\Facades\Excel;
 use Rap2hpoutre\FastExcel\FastExcel;
 use App\Models\Commercial\Bank\CmFile;
 use App\Models\Commercial\ImportMaster;
@@ -23,12 +24,14 @@ use App\Models\Commercial\BudgetForcasting;
 use App\Exports\Commercial\ReportBuilderExport;
 use App\Exports\Commercial\BFOrderDetailsExport;
 use App\Exports\Commercial\CanadaCustomsInvoice;
+use App\Exports\Commercial\ExportVatReportExport;
+use App\Exports\Commercial\ImportVatReportExport;
 use App\Models\Commercial\BudgetForcastingDetail;
 use App\Models\Commercial\Setup\SetupShippingMode;
 use App\Models\Commercial\Bank\BankAcceptanceImport;
 use Maatwebsite\Excel\Facades\Excel as FacadesExcel;
+use DateTime, DatePeriod, DateInterval, stdClass, PDF;
 use App\Exports\Commercial\ConsignmentMonitoringFocReport;
-use Excel, DateTime, DatePeriod, DateInterval, stdClass, PDF;
 
 // use Box\Spout\Writer\Style\Style as DesignStyle;
 
@@ -129,8 +132,44 @@ class ReportBuilderController extends Controller
                 if (isset($input['export']) && $input['export'] == 'excel') {
                     $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
                     $filename .= '.xlsx';
-                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+
+                    return Excel::download(new ImportVatReportExport($data), $filename);
+                    // return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
+                return response()->json($result);
+            } elseif ($input['report_type'] == 'import_vat_report') {
+                // dd(isset($input['export']) && $input['export'] == 'excel');
+                $data = $this->_importVatReport($input);
+                
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])));
+                    $filename .= '.xlsx';
+
+                    return Excel::download(new ImportVatReportExport($result, 'report_builder'), $filename);
+                }
+
+                return response()->json($result);
+            } elseif ($input['report_type'] == 'export_vat_report') {
+                // dd(isset($input['export']) && $input['export'] == 'excel');
+                $data = $this->_exportVatReport($input);
+                
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])));
+                    $filename .= '.xlsx';
+
+                    return Excel::download(new ExportVatReportExport($result, 'report_builder'), $filename);
+                }
+
                 return response()->json($result);
             } elseif ($input['report_type'] == 'export_apparel_payment_monitoring') {
                 $data = $this->export_apparel_payment_monitoring($input);
@@ -799,6 +838,223 @@ class ReportBuilderController extends Controller
             $result['message'] = $e->getMessage();
         }
         return response()->json($result);
+    }
+
+    public function _importVatReport($input)
+    {
+        $formDate = $input['from_date'];
+        $toDate = $input['to_date'];
+        $unit = $input['unit'];
+
+        $unitData = DB::table('hr_unit')->select('hr_unit_name', 'hr_unit_address')->where('hr_unit_id', $unit)->get()->first();
+        $data = [];
+        $data['unit_title'] = $unitData->hr_unit_name;  
+        $data['unit_address'] = $unitData->hr_unit_address;
+
+        // $data['unit_title'] = '';
+        $data['bin_number'] = '';
+
+        switch ($unit) {
+            case 1: 
+                $data['bin_number'] = '000450295-0401';
+                break;
+            
+            case 2: 
+                $data['bin_number'] = '000449599-0103';
+                break;
+            
+            case 3: 
+                $data['bin_number'] = '000450735-0103';
+                break;
+
+            case 4:
+                $data['bin_number'] = '000450392-0401';
+                break;
+
+            case 9:
+            case 10:
+                $data['bin_number'] = '003016256-0401';
+                break;
+
+            case 19:
+                $data['bin_number'] = '005864597-0401';
+                break;
+
+            case 20:
+                $data['bin_number'] = '006277217-0401';
+                break;
+        }
+
+        $results = DB::table('mbmcomm.import_master as im')
+            ->join('mbmcomm.btb_master as bm', 'im.btb_master_id', '=', 'bm.id')
+            ->join('cm_file as f', 'f.id', 'bm.file_id')
+            ->select('im.hscode', DB::raw('SUM(im.pkg_value) as total_pkg_value'), 
+                DB::raw("CASE WHEN bm.mr_cat_id = '2,3' OR bm.mr_cat_id = '3,2' THEN 'accessories'
+                WHEN bm.mr_cat_id = '1' THEN 'fabric'
+                WHEN bm.mr_cat_id = '2' THEN 'accessories'
+                WHEN bm.mr_cat_id = '3' THEN 'accessories'
+                WHEN bm.mr_cat_id = '4' THEN 'machinery'
+                WHEN bm.mr_cat_id = '5' THEN 'chemical'
+                ELSE 'fabric & accessories' END AS item"))
+            ->where('f.hr_unit', $unit)
+            ->where('im.hscode', '<>', '')
+            ->whereBetween('im.transp_doc_date', [$formDate, $toDate])
+            ->groupBy('im.hscode', 'bm.mr_cat_id')
+            ->orderBy('item', 'asc')
+            ->orderBy('im.transp_doc_date', 'asc')
+            ->get();
+
+        $itemWiseGrp = $results->groupBy('item')->map(function ($d) {
+            return round($d->sum('total_pkg_value'), 2);
+        });
+
+        $total = round($results->sum('total_pkg_value'), 2);
+
+        $serial = 0;
+        $data['data'] = $results->map(function ($d) use (&$serial) {
+            $serial++;
+            
+            return [
+                'serial' => $serial,
+                'item' => $d->item,
+                'hs_code' => $d->hscode,
+                'name' => '',
+                'value' => $d->total_pkg_value,
+                'sd' => '',
+                'vat' => '',
+                'notes' => ''
+            ];
+        });
+        $data['item_wise_total'] = $itemWiseGrp;
+        $data['item_total'] = $total;
+        
+        return $data;
+    }
+
+    public function _exportVatReport($input)
+    {
+        $formDate = $input['from_date'];
+        $toDate = $input['to_date'];
+        $unit = $input['unit'];
+
+        $unitData = DB::table('hr_unit')->select('hr_unit_short_name', 'hr_unit_name', 'hr_unit_address')->where('hr_unit_id', $unit)->get()->first();
+        $data = [];
+        $data['unit_title'] = $unitData->hr_unit_name;  
+        $data['unit_address'] = $unitData->hr_unit_address;
+
+        // $data['unit_title'] = '';
+        $data['bin_number'] = '';
+
+        switch ($unit) {
+            case 1: 
+                $data['bin_number'] = '000450295-0401';
+                break;
+            
+            case 2: 
+                $data['bin_number'] = '000449599-0103';
+                break;
+            
+            case 3: 
+                $data['bin_number'] = '000450735-0103';
+                break;
+
+            case 4:
+                $data['bin_number'] = '000450392-0401';
+                break;
+
+            case 9:
+            case 10:
+                $data['bin_number'] = '003016256-0401';
+                break;
+
+            case 19:
+                $data['bin_number'] = '005864597-0401';
+                break;
+
+            case 20:
+                $data['bin_number'] = '006277217-0401';
+                break;
+        }
+
+        $hs_codes = collect(DB::table('mbmcomm.garment_hs_code')->select('hs_code','id')->orderBy('id','asc')->get())->all();
+        
+        $po_list = DB::table('mbmcomm.export_child_po_info as a')
+            ->join('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
+            ->join('cm_file as f', 'e.file_id', '=', 'f.id')
+            ->join("mr_order_entry as o", "o.order_id", "a.mr_order_entry_order_id")
+            ->join("mr_style as s", "s.stl_id", "o.mr_style_stl_id")
+            ->join("mr_product_type as pt", "pt.prd_type_id", "s.prd_type_id")
+            ->selectRaw("a.id,a.value,a.inv_qty,a.hs_code_id,a.garment_description,e.inspection_charge,e.pli_discount,e.spl_discount,e.transport_charge,e.total_discount_amount,e.invoice_value, e.buyer_id, CONCAT_WS(' ', s.stl_description, pt.prd_type_name) as sd")
+            ->when($formDate && $toDate,function($q) use ($formDate, $toDate){
+                $q->whereBetween('e.ex_factory_date',[$formDate, $toDate]);
+            })
+            ->when($unit,function($q) use ($unit){
+                $q->where('f.hr_unit', $unit);
+            })
+            ->get();
+
+            // dd($po_list);
+
+        $serial = 0;
+        $data['data'] = collect($po_list)->map(function($q) use ($hs_codes){
+            // dd($q);
+            $q->ship_value = $q->value;
+            if($q->buyer_id == 51) {
+                $q->ship_value = number_format($q->value - ($q->inspection_charge/100 * $q->value),2,'.','');
+            } elseif ($q->buyer_id == 44) {
+                $q->ship_value = number_format($q->value - ((($q->pli_discount ?? 0)+($q->spl_discount ?? 0))/100 * $q->value) + ($q->inv_qty * ($q->transport_charge??0)),2,'.','');
+            } elseif ($q->buyer_id == 167) {
+                // dd($q->total_discount_amount/$q->invoice_value);
+                $q->ship_value = number_format($q->value - ($q->value * (($q->total_discount_amount??0)/$q->invoice_value)),2,'.','');
+            } elseif ($q->buyer_id == 171) {
+                $q->ship_value = number_format($q->value - (($q->value*0.05)+($q->value*0.011)),2,'.','');
+            }
+
+            if($q->hs_code_id) {
+                $hscodes = explode(',',$q->hs_code_id);
+                $filteredData = array_filter($hs_codes, function ($item) use ($hscodes) {
+                    return in_array($item->id, $hscodes);
+                });
+                $q->hs_code = implode(', ', array_column($filteredData, 'hs_code'));
+            } else {
+                $q->hs_code = '';
+            }
+
+            return $q->hs_code ? $q : null;
+        })->filter()->groupBy('hs_code')->map(function($q,$code) use (&$serial, $unitData) {
+            $_des = [];
+            $descriptions = $q->pluck('sd')
+            ->map(function ($item) use (&$_des) {
+                $x = explode(' ', $item);
+                unset($x[0]);
+                foreach($x as $_x) {
+                    $_x = strtolower($_x);
+
+                    array_push($_des, $_x);
+                }
+            });
+
+            $serial++;
+            $des = implode(' ', collect($_des)->unique()->toArray());
+
+            return [
+                'serial' => $serial,
+                'unit' => $unitData->hr_unit_short_name,
+                'garment_description' => $des,
+                'hs_code' => $code,
+                'name' => $des,
+                'value' => number_format($q->sum('ship_value'),2,'.',''),
+                'sd' => '',
+                'vat' => '',
+                'notes' => ''
+            ];
+        })->values();
+
+        $data['item_total'] = round($po_list->sum('value'), 2);
+
+        // dd($data);
+        
+        return $data;
     }
 
     public function import_bank_charge_monitoring($input)
@@ -3050,7 +3306,8 @@ class ReportBuilderController extends Controller
             'c.cnt_name as destination','d.selling_fob as actual_fob','a.unit_price as discount_fob','unit.hr_unit_short_name as production_unit',
             DB::raw("(CASE WHEN d.po_type= 'regular' THEN clr.clr_name ELSE d.remarks END) as pc9"),
             'br.br_name as brand','a.fabric_description','a.garment_description',
-            'e.inspection_charge','e.pli_discount','e.spl_discount','a.hs_code_id','a.gs_value','a.gs_unit_price as gs_fob','e.gs_invoice_no'
+            'e.inspection_charge','e.pli_discount','e.spl_discount','a.hs_code_id','a.gs_value','a.gs_unit_price as gs_fob',
+            'e.gs_invoice_no','e.transport_charge','e.total_discount_amount','e.total_invoice_value','e.invoice_value'
         )
         ->when(isset($input['file_no']) && count($input['file_no']) > 0,function($q) use ($input){
             $q->whereIn('e.file_id',$input['file_no']);
@@ -3114,7 +3371,12 @@ class ReportBuilderController extends Controller
                 })->all()) : $q->garment_description;
                 $q->after_discount_ship_value = number_format($q->ship_value - ($q->inspection_charge/100 * $q->ship_value),2,'.','');
             }elseif ($q->buyer_id == 44) {
-                $q->after_discount_ship_value = number_format($q->ship_value - ((($q->pli_discount ?? 0)+($q->spl_discount ?? 0))/100 * $q->ship_value),2,'.','');
+                $q->after_discount_ship_value = number_format($q->ship_value - ((($q->pli_discount ?? 0)+($q->spl_discount ?? 0))/100 * $q->ship_value) + ($q->ship_qty*($q->transport_charge??0)),2,'.','');
+            }elseif ($q->buyer_id == 167) {
+                // dd($q->total_discount_amount/$q->invoice_value);
+                $q->after_discount_ship_value = number_format($q->ship_value - ($q->ship_value * (($q->total_discount_amount??0)/$q->invoice_value)),2,'.','');
+            }elseif ($q->buyer_id == 171) {
+                $q->after_discount_ship_value = number_format($q->ship_value - (($q->ship_value*0.05)+($q->ship_value*0.011)),2,'.','');
             }else{
                 $q->after_discount_ship_value = $q->ship_value;
             }
@@ -3261,6 +3523,7 @@ class ReportBuilderController extends Controller
             DB::raw("(REPLACE(FORMAT(IFNULL(ba.rate,0),2),',','')) as ex_rate"),
             )
             ->whereIn('e.lc_type',[1,2])//1=Sales Contract,2=ELC
+            ->where('e.is_hub','<>',1)
             ->when(isset($input['export_invoices']) && !empty($input['export_invoices']),function($q) use ($input){
                 $q->whereIn('e.invoice_no',preg_split("/,|:| |;/", $input['export_invoices']));
             })

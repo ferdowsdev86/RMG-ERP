@@ -666,7 +666,7 @@
                                         <div class="col-md-12  col-lg-12 table-responsive pt-0" style="height: 500px;">
                                             <table class="table table-bordered table-sm roll-table" style="width:100%;">
                                                 <thead>
-                                                    <tr class="sticky-1">
+                                                    <!-- <tr class="sticky-1">
                                                         <td class="text-center"><i class="search-icon fa"
                                                                 :class="roll_loader ? 'fa-spin fa-spinner' : 'fa-search'"></i>
                                                         </td>
@@ -675,12 +675,12 @@
                                                                 v-model="rolls" @keyup="searchRoll"
                                                                 placeholder="Search Roll No." />
                                                         </td>
-                                                    </tr>
-                                                    <tr class="sticky-2">
+                                                    </tr> -->
+                                                    <tr class="sticky-1">
                                                         <td class="text-center">
                                                             <button type="button" class="btn btn-sm btn-outline-success" @click="rollListModalShow()" title="Show Rolls"><i class="fa fa-th-list"></i></button>
                                                         </td>
-                                                        <td colspan="3" class="text-center"><b>Total</b></td>
+                                                        <td colspan="4" class="text-center"><b>Total</b></td>
                                                         <td class="text-center"><b>{{ fields.total_fabric_qty }}</b></td>
                                                         <td class="text-center"><b>{{ fields.total_lay }}</b></td>
                                                         <td class="text-center"><b>Planned Plys: {{ fields.marker_total_plies }}</b></td>
@@ -689,7 +689,7 @@
                                                         <td class="text-center"><b>{{ fields.total_fabric_short_qty }}</b></td>
                                                         <td></td>
                                                     </tr>
-                                                    <tr class="text-center sticky-3">
+                                                    <tr class="text-center sticky-2">
                                                         <th><button class="btn btn-sm btn-outline-danger" type="button"
                                                                 @click="removeAllRolls()"><i
                                                                     class="fa fa-trash"></i></button></th>
@@ -702,7 +702,7 @@
                                                         <th>Total Lay</th>
                                                         <th>Fabric Use In Lay (Yds)</th>
                                                         <th style="width:150px;">Balance End Bit (Yds)</th>
-                                                        <th style="width: 110px;">Roll Short (Yds)</th>
+                                                        <th style="width: 110px;white-space: nowrap;">Access(+)/Short(-) (Yds)</th>
                                                         <th>Remarks</th>
                                                     </tr>
                                                 </thead>
@@ -710,13 +710,15 @@
                                                     <template v-if="fields.rolls.length > 0">
                                                         <tr v-for="(roll,i) in fields.rolls" :key="i">
                                                             <td class="text-center">
-                                                                <button type="button"
+                                                                <div class="d-flex justify-content-between">
+                                                                    <button type="button"
                                                                     class="btn btn-sm btn-outline-warning mr-2" title="Reuse Roll"
                                                                     @click="reuseRoll(roll,i)"><i class="fa fa-arrow-circle-o-down"></i></button>
                                                                 <button type="button" title="Remove Roll"
                                                                     class="btn btn-sm btn-outline-danger"
                                                                     @click="removeRoll(roll,i)"><i
                                                                         class="fa fa-trash"></i></button>
+                                                                </div>
                                                             </td>
                                                             <td class="text-center">{{ i+1 }}</td>
                                                             <td class="text-center">{{ roll.roll_no }}</td>
@@ -747,15 +749,12 @@
                                                                 <input type="number" v-model="roll.remaining_qty"
                                                                         class="form-control text-center"
                                                                         @input="calculateRollUsedData(roll)"
-                                                                        :id="`remaining_qty_${i}`"
+                                                                        :id="`remaining_qty_${i}`" min="0"
                                                                         style="width: 150px;margin:0 3px;">
 
                                                             </td>
                                                             <td class="text-center">
-                                                                <input type="number" v-model="roll.short_qty"
-                                                                    class="form-control text-center w-100"
-                                                                    @input="rollRemainingQty(roll)" style="width: 110px;"
-                                                                    :id="`short_qty_${i}`">
+                                                               {{ roll.short_qty }}
                                                             </td>
                                                             <td>
                                                                 <input type="text" v-model="roll.remarks"
@@ -1367,9 +1366,10 @@ export default {
                     if(parseInt(roll.lay) === 0 || roll.lay === null)
                     {
                         roll.lay = parseFloat(this.fields.lay_length) > 0 ? Math.floor(parseFloat(roll.qty)/parseFloat(this.fields.lay_length)) : null;
-                        roll.used_qty = Math.ceil(parseFloat(this.fields.lay_length||0) * parseFloat(roll.lay||0));
+                        roll.used_qty = (parseFloat(this.fields.lay_length||0) * parseFloat(roll.lay||0)).toFixed(2);
                         roll.remaining_qty = parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0);
-                        roll.short_qty = (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0)) - parseFloat(roll.remaining_qty||0);
+                        const short_qty = parseFloat(roll.qty||0) - (parseFloat(roll.used_qty||0) + parseFloat(roll.remaining_qty||0));
+                        roll.short_qty = parseFloat(short_qty) > 0 ? -short_qty : Math.abs(short_qty);
                     }
 
                 });
@@ -1593,7 +1593,7 @@ export default {
             this.fields.marker_length = 0;
             this.fields.marker_length = parseFloat(this.fields.marker_length_yds||0) + parseFloat(parseFloat(this.fields.marker_length_inch||0) * 0.02777778);
             this.fields.lay_length_yds = parseFloat(this.fields.marker_length_yds||0);
-            this.fields.lay_length_inch = parseFloat(this.fields.marker_length_inch) > 0 ? (parseFloat(this.fields.marker_length_inch) + 1) : 0;
+            this.fields.lay_length_inch = parseFloat(this.fields.marker_length_inch||0) + 1;
             this.fields.lay_length = parseFloat(this.fields.lay_length_yds||0) + parseFloat(parseFloat(this.fields.lay_length_inch||0) * 0.02777778);
             // this.calculateLay();
         },
@@ -1662,37 +1662,22 @@ export default {
 
         calculateRollUsedData(roll)
         {
-            // roll.used_qty = parseFloat(roll.qty) - parseFloat(roll.remaining_qty||0);
-            roll.used_qty = parseFloat(roll.qty) - (parseFloat(roll.remaining_qty||0)+parseFloat(roll.short_qty||0));
-            // roll.short_qty = (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0)) - parseFloat(roll.remaining_qty||0);
-        },
+            if(parseFloat(roll.remaining_qty) < 0)
+            {
+                roll.remaining_qty = null;
 
-        rollRemainingQty(roll)
-        {
-            // if(parseFloat(roll.short_qty) >= 0)
-            // {
-                roll.remaining_qty = (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0));
-                if(parseFloat(roll.remaining_qty) > parseFloat(roll.short_qty||0))
-                {
-                    roll.remaining_qty = parseFloat(roll.remaining_qty) - parseFloat(roll.short_qty||0);
-                }else{
-                    roll.short_qty = 0;
-                    $.notify("Short qty must be less then the remaining qty","error");
-                }
-
-
-            // }else{
-            //     roll.short_qty = 0;
-            //     $.notify("Short qty must be greater then zero","error");
-            // }
-
+            }
+            const short_qty = (parseFloat(roll.qty||0) - (parseFloat(roll.used_qty||0) + parseFloat(roll.remaining_qty||0))).toFixed(2);
+            roll.short_qty = parseFloat(short_qty) > 0 ? -short_qty : Math.abs(short_qty);
             this.calculateTotal();
         },
 
         calculateRollData(roll)
         {
-            roll.used_qty = Math.ceil(parseFloat(this.fields.lay_length||0) * parseFloat(roll.lay||0));
-            roll.remaining_qty = (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0)) - parseFloat(roll.short_qty||0);
+            roll.used_qty = (parseFloat(this.fields.lay_length||0) * parseFloat(roll.lay||0)).toFixed(2);
+            roll.remaining_qty = (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0)).toFixed(2);
+            const short_qty = (parseFloat(roll.qty||0) - (parseFloat(roll.used_qty||0) + parseFloat(roll.remaining_qty||0))).toFixed(2);
+            roll.short_qty = parseFloat(short_qty) > 0 ? -short_qty : Math.abs(short_qty);
             let ttl_lay = 0;
             this.fields.rolls.forEach(roll => {
                 ttl_lay += parseInt(roll.lay||0);
@@ -1702,11 +1687,11 @@ export default {
         },
         calculateTotal()
         {
-            this.fields.total_fabric_qty = this.fields.rolls.reduce((total,item) => parseFloat(total) + parseFloat(item.qty||0),0);
+            this.fields.total_fabric_qty = (this.fields.rolls.reduce((total,item) => parseFloat(total) + parseFloat(item.qty||0),0)).toFixed(2);
             this.fields.total_lay = this.fields.rolls.reduce((total,item) => parseFloat(total) + parseFloat(item.lay||0),0);
-            this.fields.total_fabric_used_qty = this.fields.rolls.reduce((total,item) => parseFloat(total) + parseFloat(item.used_qty||0),0);
-            this.fields.total_fabric_remaining_qty = this.fields.rolls.reduce((total,item) => parseFloat(total) + parseFloat(item.remaining_qty||0),0);
-            this.fields.total_fabric_short_qty = this.fields.rolls.reduce((total,item) => parseFloat(total) + parseFloat(item.short_qty||0),0);
+            this.fields.total_fabric_used_qty = (this.fields.rolls.reduce((total,item) => parseFloat(total) + parseFloat(item.used_qty||0),0)).toFixed(2);
+            this.fields.total_fabric_remaining_qty = (this.fields.rolls.reduce((total,item) => parseFloat(total) + parseFloat(item.remaining_qty||0),0)).toFixed(2);
+            this.fields.total_fabric_short_qty = (this.fields.rolls.reduce((total,item) => parseFloat(total) + parseFloat(item.short_qty||0),0)).toFixed(2);
         },
 
         save()
@@ -2551,7 +2536,7 @@ table.c-table thead th span{
 }
 .sticky-2{
     position: sticky;
-    top: 41px;
+    top: 36px;
     z-index: 999;
     background: #fff;
     border: 1px solid #dee2e6;

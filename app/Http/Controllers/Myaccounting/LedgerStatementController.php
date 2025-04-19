@@ -134,7 +134,7 @@ class LedgerStatementController extends Controller{
             })
             ->whereBetween('date', [$fdt, $tdt]);
             if($unit){
-                $qry = $qry->where('unit_id', $unit);
+                $qry = $qry->whereIn('unit_id', $unit);
             }
 
             $qry = $qry->groupBy('date')->get();

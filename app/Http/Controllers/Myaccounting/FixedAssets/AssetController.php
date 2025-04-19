@@ -17,6 +17,7 @@ use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\FixedAssets\FixedAssetBatchItemDepreciation;
 use App\Models\FixedAssets\MajorCategory;
 use App\Models\FixedAssets\MinorCategory;
+use App\Models\PmsModels\Product;
 
 class AssetController extends Controller
 {
@@ -31,18 +32,21 @@ class AssetController extends Controller
         // dd($major_category_id, $minor_category_id);
         $qry = DB::table('pms.asset_major_category as amc')
         ->join('pms.asset_minor_category as amic', 'amic.major_category_id', 'amc.id')
-        ->join('pms.products as p', 'p.asset_category_code', 'amic.id')
+        ->join('pms.products as p', 'p.asset_category_id', 'amic.id')
         ->select(
             'amc.name as major',
+            'amc.code as major_code',
             'amic.name as minor',
+            'amic.code as minor_code',
             'p.name as item_name',
-            'p.sku as item_sku'
+            'p.sku as item_sku',
+            'p.asset_category_code as item_asset_category_code'
         )
         ->when($major_category_id, function($q) use($major_category_id){
             $q->where('amic.major_category_id', $major_category_id);
         })
         ->when($minor_category_id, function($q) use($minor_category_id){
-            $q->where('amic.id', $minor_category_id)->where('p.asset_category_code', $minor_category_id);
+            $q->where('amic.id', $minor_category_id)->where('p.asset_category_id', $minor_category_id);
         })
         ->get();
 
@@ -75,9 +79,22 @@ class AssetController extends Controller
 
     public function majorCategorySave(Request $e){
         $data = $e->params;
+        // $e->validate([
+        //     'name' => 'unique::asset_major_category,name',
+        //     'code' => 'unique::asset_major_category,code'
+        // ]);
+        $code_cq = MajorCategory::where('code', $data['code']);
+        if($data['id']){
+            $code_cq = $code_cq->where('id', '<>', $data['id']);
+        }
+        if($code_cq->exists()){
+            return response()->json(['status' => 'error', 'message' => 'Duplicate code not alowed!']);
+        }
+
         $dt = $data['id'] ? MajorCategory::find($data['id']) : new MajorCategory;
-        $dt->name = $data['name'];
-        $dt->depreciation_rate = $data['depreciation_rate'];
+        $dt->name = ucwords($data['name']);
+        $dt->code = strtoupper($data['code']);
+        $dt->depreciation_rate = $data['depreciation_rate'];        
         if($dt->save()){
             return response()->json(['status' => 'success', 'message' => 'Major Category Successfully Saved']);
         }
@@ -87,10 +104,26 @@ class AssetController extends Controller
 
     public function minorCategorySave(Request $e){
         $data = $e->params;
+        $code_cq = MinorCategory::where('code', $data['code']);
+        if($data['id']){
+            $code_cq = $code_cq->where('id', '<>', $data['id']);
+        }
+        if($code_cq->exists()){
+            return response()->json(['status' => 'error', 'message' => 'Duplicate code not alowed!']);
+        }
+
         $dt = $data['id'] ? MinorCategory::find($data['id']) : new MinorCategory;
         $dt->major_category_id = $data['major_category_id'];
-        $dt->name = $data['name'];
+        $dt->name = ucwords($data['name']);
+        $dt->code = strtoupper($data['code']);
         if($dt->save()){
+            $major_info = MajorCategory::find($dt->major_category_id);
+            $asset_category_code = $major_info->code.$dt->code;
+            $depreciation_rate = $major_info->depreciation_rate;
+            Product::where('asset_category_id', $dt->id)->update([
+                'asset_category_code' => $asset_category_code,
+                'depreciation_rate' => $depreciation_rate
+            ]);
             return response()->json(['status' => 'success', 'message' => 'Minor Category Successfully Saved']);
         }
 

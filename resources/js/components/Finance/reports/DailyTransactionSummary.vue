@@ -31,6 +31,7 @@
                     </div>
                     <div class="col-lg-2">
                         <button class="btn btn-primary" @click="get_summary_data"><i class="fa fa-search"></i></button>
+                        <button class="btn btn-primary" @click="exportToExcel">Excel</button>
                     </div>
                 </div>
 
@@ -57,7 +58,7 @@
                 <template v-else>
                     <div class="form-group row mb-0 mt-4">
                         <div class="col-lg-12">
-                            <table class="table table-bordered mb-0" v-if="rspData.length > 0">
+                            <table class="table table-bordered mb-0" ref="exportTable">
                                 <thead>
                                     <tr class="text-center bg-primary">
                                         <th class="py-1">Date</th>
@@ -128,9 +129,9 @@
                                                     <a @click="getJournalDetails(dt.id)" class="text-primary">{{ dt.code }}</a>
                                                 </td>
                                                 <td>
-                                                    {{ dt.unit.hr_unit_short_name }}<br>
-                                                    [{{ dt.items[0].cost_centre.code }}] 
-                                                    {{ dt.items[0].cost_centre.name }}
+                                                    {{ dt.unit?.hr_unit_short_name }}<br>
+                                                    <!-- [{{ dt.items[0].cost_centre.code }}] 
+                                                    {{ dt.items[0].cost_centre.name }} -->
                                                 </td>
                                                 <td colspan="3" class="p-0">
                                                     <table class="w-100">
@@ -183,6 +184,7 @@
 
 <script>
 import PaymentJournal from "./../../Bill-Booking/PaymentJournal.vue";
+import * as XLSX from 'xlsx';
 export default {
     name: "DailyTransactionSummary",
     components: {PaymentJournal},
@@ -215,6 +217,11 @@ export default {
     },
     props: ['attributes'],
     methods: {
+        async exportToExcel(){
+            const table = this.$refs.exportTable;
+            const wb = XLSX.utils.table_to_book(table, { sheet: "Sheet 1" });
+            XLSX.writeFile(wb, 'export.xlsx');
+        },
         async get_summary_data(){
             this.rspData = [];
             this.loader = true;
@@ -223,7 +230,7 @@ export default {
                 params: this.filters,
             })
             .then((rsp) => {
-                console.log(rsp);
+                console.log(rsp.data.qry);
                 this.rspData = rsp.data.qry;
                 this.loader = false;
                 this.totalDr = rsp.data.dr;
@@ -233,7 +240,6 @@ export default {
         async get_details_summary(date){
             let unit_id = this.filters.unit;
             let opt = this.filters.opt;
-            console.log(opt);
             this.detailsViewModal = true;
             this.detailsData = [];
             this.modalLoader = true;
@@ -244,9 +250,10 @@ export default {
                 params: this.filters,
             })
             .then((rsp) => {
-                console.log(rsp);
+                console.log(1);
                 this.modalLoader = false;
-                this.detailsData = rsp.data.qry;                
+                this.detailsData = rsp.data.qry;
+                console.log(this.detailsData);
                 this.detailsDr = rsp.data.dr;
                 this.detailsCr = rsp.data.cr;
             });

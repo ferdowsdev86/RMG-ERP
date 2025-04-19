@@ -88,10 +88,8 @@ class LedgerStatementController extends Controller{
         )
         ->when($opt, function($q) use($opt){
             if($opt == 'Cash in Hand'){
-                $q->whereHas('items', function($qr){
-                    $qr->whereHas('chartOfAccount', function($p){
-                        $p->whereIn('account_group_id', [221, 222]);
-                    });
+                $q->whereHas('items', function($q){
+                    $q->whereIn('chart_of_account_id', [647,913,914,915,916,919,920,921,1011,1012,1016]);
                 });
             }
 
@@ -130,7 +128,7 @@ class LedgerStatementController extends Controller{
         $opt  = request()->has('opt') ? request()->opt : '';
         
         if($fdt && $tdt){
-            $entry_items = EntryItem::with(['entry', 'chartOfAccount'])->whereIn('unit_id', $unit)
+            $entry_items = EntryItem::with(['entry', 'chartOfAccount'])
             ->where('amount', '>', 0)
             ->when($opt, function($q) use($opt){
                 if($opt == 'Cash in Hand'){
@@ -153,7 +151,10 @@ class LedgerStatementController extends Controller{
                 });
             });
 
-            if($unit){
+            if(in_array('-1', $unit)){
+                $all_units = Unit::where('hr_unit_id', '<>', 5)->pluck('hr_unit_id')->toArray();
+                $entry_items = $entry_items->whereIn('unit_id', $all_units);
+            } elseif(!empty($unit)) {
                 $entry_items = $entry_items->whereIn('unit_id', $unit);
             }
 
@@ -178,9 +179,22 @@ class LedgerStatementController extends Controller{
 
             return $data;
         }
-
+        
+        $units1 = Unit::where('hr_unit_id', '<>', 5)->get(['hr_unit_id', 'hr_unit_short_name']);
+        $get_units = [];
+        $get_units[] = [
+            'hr_unit_id' => -1,
+            'hr_unit_short_name' => 'All'
+        ];
+        foreach($units1 as $unit){
+            $get_units[] = [
+                'hr_unit_id' => $unit->hr_unit_id,
+                'hr_unit_short_name' => $unit->hr_unit_short_name
+            ];
+        }
+        
         $dt['data'] = [
-            'units' => Unit::where('hr_unit_id', '<>', 5)->get(),
+            'units' => $get_units, //Unit::where('hr_unit_id', '<>', 5)->get(),
             'options' => ['Cash in Hand','Cash at Bank','Advance to Employee']
         ];
         return view('accounting.backend.pages.reports.daily-trasaction-summary', $dt);
@@ -219,7 +233,7 @@ class LedgerStatementController extends Controller{
 
             if($report_type == 'pdf'){
                 $unit_ids = explode(",", $get_unit_ids);
-                dd($unit_ids);
+                // dd($unit_ids);
             }
 
             //dd($unit_ids);
@@ -322,6 +336,8 @@ class LedgerStatementController extends Controller{
                     $acps[] = $coa->id;
                 }
             }
+
+            // dd($acps);
 
             $data['date'] = 'From '. date('M d, Y', strtotime($fdt)).' to '.date('M d, Y', strtotime($tdt));
             $data['from'] = $fdt;

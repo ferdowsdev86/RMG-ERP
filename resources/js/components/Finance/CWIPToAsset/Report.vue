@@ -103,10 +103,12 @@
                                                             <strong style="font-size: 11px;">PO NO.: </strong>{{ item.po_no }}<br>
                                                             <strong style="font-size: 11px;">GRN NO.: </strong>{{ item.grn_no }}<br>
                                                             <strong style="font-size: 11px;">GRN Date.: </strong>{{ item.grn_date }}<br>
-                                                            <strong style="font-size: 11px;">IsProject: </strong>{{ item.project > 0 ? 'Yes' : 'No' }}<br>
-                                                            <strong style="font-size: 11px;">ProjectStatus: </strong>{{ item.project > 0 && item.is_closed == 1 ?  'Closed' : (item.project == 0 ? 'N/A' : 'Running') }}<br>
-                                                            <strong>Indent No: </strong>{{ item.indent_no }}<br>
-                                                            <strong>Project: </strong>{{ item.prj_name }}
+                                                            <template v-if="item.indent_no">
+                                                                <h4 class="font-weight-bold">Project Info</h4>
+                                                                <strong>Project: </strong>[{{ item.indent_no }}] {{ item.prj_name }}<br>
+                                                                <strong style="font-size: 11px;">Status: </strong>
+                                                                {{ item.project > 0 && item.is_closed == 1 ?  'Closed' : (item.project == 0 || item.project == '' || item.project == null ? 'N/A' : 'Running') }}<br>
+                                                            </template>
                                                         </td>
                                                         <td style="font-size: 11px;" class="text-left">
                                                             {{ item.name }}
@@ -215,6 +217,7 @@ export default {
     created() {
         this.fetchCostCenters();
         this.fetchDepartments();
+        this.fetchEmployees();
         this.fetchLines();
         this.fetchLocations();
         this.fetchProjects();
@@ -334,23 +337,19 @@ export default {
                     this.errors = true;
                 });
         },
-        onSearch(search, loading) {
-            if (search.length) {
-                loading(true);
-                this.employees = [];
-                axios
-                    .get(`/accounting/employee-list?search_text=${search}`)
-                    .then((response) => {
-                        this.employees = response.data;
-                    })
-                    .catch((error) => {
-                        console.log(error);
-                        this.errors = true;
-                    })
-                    .finally(() => {
-                        loading(false);
-                    });
-            }
+        fetchEmployees() {
+            this.employees = [];
+            axios .get(`/accounting/employee-list`)
+                .then((response) => {
+                    this.employees = response.data;
+                })
+                .catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                })
+                .finally(() => {
+
+                });
         },
 
         resetSerach()
@@ -420,7 +419,7 @@ export default {
                     this.btnDisable = this.btnLoader = false;
                     $.notify(res.data.message,res.data.status);
                     if (res.data.status === 'success') {
-                        if(rsp.msg == 'journal'){
+                        if(res.msg == 'journal'){
                             this.journal_data = res.data.entry;
                             this.journalModal = true;    
                         }                        

@@ -1273,7 +1273,7 @@ function getPoGrnList(po_id)
                     if(service_po_appends.length > 0){
                         Object.values(service_po_appends).forEach(function(item){
                             var append_bill_status = "<input type='radio' name='append_bill' class='append_bill' value='"+item.id+"'>";
-                            if(item.bill_status === 1){
+                            if(item.bill_status == 1){
                                 append_bill_status = 'Bill Submitted';
                             }
                             table_append_data += 

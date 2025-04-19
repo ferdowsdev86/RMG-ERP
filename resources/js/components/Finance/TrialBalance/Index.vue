@@ -7,9 +7,9 @@
                         <div class="col-md-4">
                             <div class="form-group has-float-label select-search-group has-required">
                                 <v-select
-                                    v-model="fields.unit_id"
+                                    v-model="fields.unit_id" multiple 
                                     :options="units"
-                                    label="hr_unit_name"
+                                    label="hr_unit_short_name"
                                     :reduce="(unit) => unit.hr_unit_id"
                                     placeholder="Choose Unit..."
                                 ></v-select>
@@ -69,7 +69,8 @@
                                                                 <!-- <button type="button" class="btn btn-md text-white hidden-print" style="background: darkred;"><i class="fa fa-file-pdf-o"></i></button> -->
                                                             </td>
                                                             <td style="text-align: center;padding: 0;width: 50%;">
-                                                                <h4 class="unit_name" style="font-weight:bold;margin: 0;">{{ report_data.unit_id ? units.find(item => item.hr_unit_id == report_data.unit_id).hr_unit_name : '' }}</h4>
+                                                                <!-- <h4 class="unit_name" style="font-weight:bold;margin: 0;">{{ report_data.unit_id ? units.find(item => item.hr_unit_id == report_data.unit_id).hr_unit_name : '' }}</h4> -->
+                                                                <h4 class="unit_name" style="font-weight:bold;margin: 0;">{{ report_data.unit_id }}</h4>
                                                             </td>
                                                             <td style="width: 22%;"></td>
                                                         </tr>
@@ -181,7 +182,7 @@ export default {
                 genrated_at:''
             },
             fields:{
-                unit_id:'',
+                unit_id:[],
                 from_date:'',
                 to_date:''
             },

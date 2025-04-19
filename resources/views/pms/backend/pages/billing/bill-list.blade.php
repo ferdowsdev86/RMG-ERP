@@ -161,6 +161,7 @@
 
             <form id="billAttachmentForm" enctype="multipart/form-data">
                 @csrf
+                <input type="hidden" value="" name="append_id" class="append_id">
                 <div class="modal-body">
                     <div class="row">
                         <div class="col-md-4">
@@ -202,7 +203,7 @@
                             <i class="fa fa-spinner fa-spin fa-2x text-primary"></i>
                         </div>
                         <div class="col-md-12 fornTable">
-                            <table class="table table-bordered table-head table-sm" cellspacing="0" width="100%" id="dataTable">
+                            <table class="table table-bordered table-head table-sm bill-modal" cellspacing="0" width="100%" id="dataTable">
                                 <thead>
                                     <tr class="text-center">
                                         <th class="text-center type_regular">GATE Reference No.</th>
@@ -273,7 +274,20 @@
                                 </div>
                             </div>
                         </div>
-
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <table class="table table-bordered d-none" id="service_po_appends">
+                                    <thead>
+                                        <tr class="text-center">
+                                            <th>Append No</th>
+                                            <th>Amount</th>
+                                            <th>#</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
                         <div class="col-md-12">
                             <div class="form-group">
                                 <div class="form-line">
@@ -1195,6 +1209,8 @@ function getPoGrnList(po_id)
         url: "{{url('pms/billing-audit/grn_list')}}/"+po_id+(amend_id >= 0 ? '?amend_id='+amend_id : ''),
         type: "GET",
         beforeSend: function(){
+            $(".append_id").val("");
+            $("#service_po_appends").addClass("d-none");
             $('.formLoader').removeClass('d-none');
             $('.fornTable').addClass('d-none');
         },
@@ -1252,12 +1268,12 @@ function getPoGrnList(po_id)
                     $('#bill_amount').val(parseFloat(data.po.gross_price||0).toFixed(2));
 
                     //append code
-                    var appends = data.po.appends;
+                    var service_po_appends = data.po.appends;
                     var table_append_data = '';
-                    if(appends.length > 0){
-                        Object.values(appends).forEach(function(item){
-                            var append_bill_status = "<input type='radio' name='append_bill'>";
-                            if(item.bill_status){
+                    if(service_po_appends.length > 0){
+                        Object.values(service_po_appends).forEach(function(item){
+                            var append_bill_status = "<input type='radio' name='append_bill' class='append_bill' value='"+item.id+"'>";
+                            if(item.bill_status === 1){
                                 append_bill_status = 'Bill Submitted';
                             }
                             table_append_data += 
@@ -1267,11 +1283,16 @@ function getPoGrnList(po_id)
                                 <td class="text-center">'+append_bill_status+'</td>\
                             </tr>';
                         });
+                        console.log(table_append_data);
+                        $("#service_po_appends tbody").html(table_append_data);
+                        $("#service_po_appends").removeClass("d-none");
+                    } else {
+                        $("#service_po_appends").addClass("d-none");
                     }
-                    console.log(appends);
+                    console.log(service_po_appends);
                 }
 
-                $('#billModal table tbody').html(table_data);
+                $('#billModal table.bill-modal tbody').html(table_data);
             }else{
                 $.notify('No GRN data found','error');
             }
@@ -1280,8 +1301,16 @@ function getPoGrnList(po_id)
             console.log(thrownError + '\r\n' + xhr.statusText + '\r\n' + xhr.responseText);
         }
     });
-
 }
+
+$(document).on("click", ".append_bill", function(){
+    if($(this).is(":checked")){
+        var append_bill_id = $(".append_bill:checked").val();
+        $(".append_id").val(append_bill_id);
+    } else {
+        $(".append_id").val("");
+    }    
+});
 
 function selectAllGrn() {
     if($('#select_all').is(":checked")){

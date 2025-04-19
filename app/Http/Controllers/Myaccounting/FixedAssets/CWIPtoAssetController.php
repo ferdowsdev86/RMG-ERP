@@ -93,7 +93,7 @@ class CWIPtoAssetController extends Controller
         ->get()->keyBy('group_key');
 
         $hr_units = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->get()->keyBy('hr_unit_id');
-
+        
         $date = date('Y-m-d');
         $product_data = [];
         foreach ($products as $product) {
@@ -205,7 +205,10 @@ class CWIPtoAssetController extends Controller
             {
                 $items = [];
                 $costCenterCompanies = CostCentre::whereIn('id',collect($products)->pluck('cost_center_id')->unique()->all())->pluck('company_id','id')->toArray();
+
+                $hr_units = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->get()->keyBy('hr_unit_id');
                 foreach ($products as $key => $product) {
+                        $unit = $hr_units[$product['unit_id']]->hr_unit_short_name;
                     // if(isset($product['project']) && (int) $product['project'] > 0){
                         $gris_upd = GoodsReceivedItemStockIn::find($product['gris_id']);
                         $gris_upd->subject_type = $product['subject_type'];
@@ -218,7 +221,7 @@ class CWIPtoAssetController extends Controller
                     // } else {
                         $count_batch = FixedAssetBatch::where('batch','LIKE',"%".$product['asset_category_code']."%")->count();
                         $batchStartNo = ($count_batch+1);
-                        $batchNo =  $product['asset_category_code'].'-'.$batchStartNo;
+                        $batchNo =  $unit.'-'.$product['asset_category_code'].'-'.date('ymd').'-'.$batchStartNo;
                         $createdBy = auth()->user()->id;
                         $purchaseOrder = PurchaseOrder::with('relQuotation.exchangeRate')->findOrFail($product['po_id']);
                         $fixedAssetbatch = FixedAssetBatch::create(collect($product)->only([

@@ -217,6 +217,7 @@ export default {
     created() {
         this.fetchCostCenters();
         this.fetchDepartments();
+        this.fetchEmployees();
         this.fetchLines();
         this.fetchLocations();
         this.fetchProjects();
@@ -336,23 +337,19 @@ export default {
                     this.errors = true;
                 });
         },
-        onSearch(search, loading) {
-            if (search.length) {
-                loading(true);
-                this.employees = [];
-                axios
-                    .get(`/accounting/employee-list?search_text=${search}`)
-                    .then((response) => {
-                        this.employees = response.data;
-                    })
-                    .catch((error) => {
-                        console.log(error);
-                        this.errors = true;
-                    })
-                    .finally(() => {
-                        loading(false);
-                    });
-            }
+        fetchEmployees() {
+            this.employees = [];
+            axios .get(`/accounting/employee-list`)
+                .then((response) => {
+                    this.employees = response.data;
+                })
+                .catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                })
+                .finally(() => {
+
+                });
         },
 
         resetSerach()

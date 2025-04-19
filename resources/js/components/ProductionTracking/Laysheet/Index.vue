@@ -1,6 +1,6 @@
 <template>
     <div class="row">
-
+        <!-- <div v-show="isScanning" id="scanner" style="width: 500px; margin-top: 10px;"></div> -->
         <div class="col-md-12">
             <div class="panel panel-info">
                 <div class="panel panel-info">
@@ -905,13 +905,13 @@
                                 </button>
                             </div>
                             <div class="col-md-9 text-right p-0" style="display: flex;justify-content: end;">
-
+                                <button @click="toggleCamera" type="button" class="btn btn-sm btn-success">{{ this.currentFacingMode === 'user' ? 'Show Back Camera' : 'Show Front Camera' }}</button>
                             </div>
                         </div>
 
                     </div>
                     <div class="modal-body" style="padding-top: 0;">
-                        <div v-show="isScanning" id="scanner" style="width: 100%; margin-top: 10px;height: 100vh;"></div>
+                        <div v-show="isScanning" id="scanner" style="width: 700px; margin: 10px auto;"></div>
                     </div>
                 </div>
             </div>
@@ -1173,7 +1173,8 @@ export default {
             marker_types:[{key:'Regular',value:1},{key:'Salvage',value:2},{key:'Block',value:3}],
             barcode:'',
             html5QrCode: null,
-      isScanning: false
+            currentFacingMode: 'user',
+            isScanning: false
         };
     },
     created(){
@@ -1274,11 +1275,17 @@ export default {
         startScanner() {
             const scannerId = "scanner";
             this.html5QrCode = new Html5Qrcode(scannerId);
-            const config = { fps: 10, qrbox: 250 };
+            const config = {
+                fps: 10,
+                qrbox: { width: 400, height: 400 },
+                videoConstraints: {
+                    facingMode: this.currentFacingMode // Use "environment" for back camera
+                }
+            };
 
             this.html5QrCode
                 .start(
-                { facingMode: "environment" },
+                { facingMode: this.currentFacingMode },
                 config,
                 (decodedText) => {
                     this.barcode = decodedText;
@@ -1302,7 +1309,16 @@ export default {
                 });
             }
         },
-        getLaysheetSearch()
+        async toggleCamera() {
+            try {
+                await this.stopScanner();
+                this.currentFacingMode = this.currentFacingMode === 'user' ? 'environment' : 'user';
+                await this.startScanner();
+            } catch (err) {
+                console.error("Error toggling camera:", err);
+            }
+        },
+                getLaysheetSearch()
         {
             if(this.barcode.length >= 3)
             {

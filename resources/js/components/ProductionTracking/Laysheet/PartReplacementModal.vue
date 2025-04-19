@@ -144,13 +144,13 @@
                                             <label for="part">End</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-1 col-lg-1 col-sm-2">
+                                    <div class="col-md-2 col-lg-2 col-sm-2">
                                         <div class="form-group has-float-label has-required">
                                             <input type="number" v-model="fields.total_panel" class="form-control">
                                             <label for="shade">Total Panel</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-1 col-lg-1 col-sm-2">
+                                    <div class="col-md-2 col-lg-2 col-sm-2">
                                         <div class="form-group has-float-label has-required">
                                             <input type="number" v-model="fields.defect_panel" class="form-control">
                                             <label for="shade">Defect Panel</label>

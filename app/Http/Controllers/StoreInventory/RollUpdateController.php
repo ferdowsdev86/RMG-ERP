@@ -524,7 +524,12 @@ class RollUpdateController extends Controller
             $layInfos = null;
             $rollInfos = null;
             if (count($rollNos) > 0) {
-                $rollInfos = DB::table("mbm_store_inventory.st_inventory")->select('roll', DB::raw("CASE WHEN roll_stage = 1 THEN 'Inventory' WHEN roll_stage = 2 THEN 'Stock' WHEN roll_stage = 3 THEN 'Leftover' END as roll_stage"))->whereIn("roll", $rollNos)->get()->keyBy('roll');
+                $rollInfos = DB::table("mbm_store_inventory.st_inventory as i")
+                                ->select('u.hr_unit_short_name as unit', 'roll', DB::raw("CASE WHEN roll_stage = 1 THEN 'Inventory' WHEN roll_stage = 2 THEN 'Stock' WHEN roll_stage = 3 THEN 'Leftover' END as roll_stage"))
+                                ->leftJoin('hr_unit as u', 'u.hr_unit_id', 'i.unit_id')
+                                ->whereIn("roll", $rollNos)
+                                ->get()->keyBy('roll');
+                // dd($rollInfos);
 
                 $query = DB::table('mbm_production.laysheet_rolls as lr')
                     ->select(
@@ -585,9 +590,9 @@ class RollUpdateController extends Controller
 
             $data = [];
             $rolls->map(function ($roll) use (&$data, $rollOnInventories, $requisition, $issue, $styles, $orders, $articles, $colors, $layInfos, $rollInfos) {
-
                 $data[$roll->roll_no] = collect($roll)->toArray();
 
+                $data[$roll->roll_no]['unit'] = isset($rollInfos[$roll->roll_no]) && isset($rollInfos[$roll->roll_no]->unit) ? $rollInfos[$roll->roll_no]->unit : $data[$roll->roll_no]['unit'];
                 $data[$roll->roll_no]['style'] = !is_null($roll->stl_id) && isset($styles[$roll->stl_id]) ? $styles[$roll->stl_id]['stl_no'] : 'N/a';
                 $data[$roll->roll_no]['order'] = !is_null($roll->order_id) && isset($orders[$roll->order_id]) ? $orders[$roll->order_id]['order_code'] : 'N/a';
                 $data[$roll->roll_no]['gi_order'] = !is_null($roll->gi_order_id) && isset($orders[$roll->gi_order_id]) ? $orders[$roll->gi_order_id]['order_code'] : 'N/a';
@@ -613,7 +618,7 @@ class RollUpdateController extends Controller
                 $data[$roll->roll_no]['lay_infos'] = !is_null($layInfos) && isset($layInfos[$roll->roll_no]) ? $layInfos[$roll->roll_no] : [];
                 $data[$roll->roll_no]['roll_stage'] = !is_null($rollInfos) && isset($rollInfos[$roll->roll_no]) ? $rollInfos[$roll->roll_no]->roll_stage : '';
             });
-            // dd($data);
+            
             unset($rolls);
             unset($layInfos);
 

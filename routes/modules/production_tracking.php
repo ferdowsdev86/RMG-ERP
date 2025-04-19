@@ -238,6 +238,7 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::get('laysheet-po-size-breakdown/{cpm_id}/{cpms_id}','LaysheetController@po_size_wise_cutting');
     Route::get('laysheet-marker-statement/{id}','LaysheetController@marker_statement');
     Route::post('laysheet-marker-statement-update','LaysheetController@marker_statement_update');
+    Route::post('laysheet-barcode-scan','LaysheetController@barcodeScan');
 
     Route::get('cut-cad-marker-requisition','CutCadMarkerRequisitionController@index');
     Route::get('cut-cad-marker-requisition-data','CutCadMarkerRequisitionController@dataTable');
@@ -248,7 +249,7 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
         return response()->json(['status' => 'alive']);
     })->name('keep-alive');
 });
-// reports 
+// reports
 // Route::get('production/plan-vs-shipment', 'ProductionTracking\PlanVsShipmentController@index');
 Route::get('production/plan-vs-shipment', function () {
     return view('production.report.plan-shipment');

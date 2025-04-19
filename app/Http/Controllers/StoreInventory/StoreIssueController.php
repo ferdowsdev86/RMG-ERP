@@ -776,11 +776,19 @@ class StoreIssueController extends Controller
             });
             $totalRolls = [];
             $rollInfo = array_column($details->toArray(), 'roll_data');
-
             foreach ($rollInfo as $key => $rolls) {
                 $totalRolls = array_merge($totalRolls, $rolls);
             }
-
+            $getRollNo = collect($totalRolls)->pluck('roll');
+            if(count($getRollNo) > 0){
+                $rollWiseSupRoll = DB::table('mbm_store_inventory.fabric_color_rolls')
+                    ->select('sup_roll_no', 'roll_no')
+                    ->whereIn('roll_no', $getRollNo)
+                    ->pluck('sup_roll_no', 'roll_no');
+            }else{
+                $rollWiseSupRoll = collect([]);
+            }
+            $issue->roll_wise_sup_roll = $rollWiseSupRoll;
             $issue->roll_data = $totalRolls;
             $issue->total_rolls = count($totalRolls)??0;
             $issue->total_require_qty = collect($details)->sum('issue_req_qty')??0;

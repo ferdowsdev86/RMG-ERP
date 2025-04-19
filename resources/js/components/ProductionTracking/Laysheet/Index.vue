@@ -911,7 +911,7 @@
 
                     </div>
                     <div class="modal-body" style="padding-top: 0;">
-                        <div v-show="isScanning" id="scanner" style="width: 700px; margin: 0 auto;"></div>
+                        <div v-show="isScanning" id="scanner" style="width: 75%; margin: 0 auto;"></div>
                     </div>
                 </div>
             </div>
@@ -1276,8 +1276,17 @@ export default {
             const scannerId = "scanner";
             this.html5QrCode = new Html5Qrcode(scannerId);
             const config = {
-                fps: 10,
-                qrbox: { width: 500, height: 500 },
+                fps: 30, // Adjusted for optimal performance
+                qrbox: (viewfinderWidth, viewfinderHeight) => {
+                const minEdgePercentage = 1; // 70% of the smaller edge
+                const minEdgeSize = Math.min(viewfinderWidth, viewfinderHeight);
+                const qrboxSize = Math.floor(minEdgeSize * minEdgePercentage);
+                return {
+                    width: qrboxSize,
+                    height: qrboxSize
+                };
+                },
+                aspectRatio: 16 / 9,
                 videoConstraints: {
                     facingMode: this.currentFacingMode // Use "environment" for back camera
                 }

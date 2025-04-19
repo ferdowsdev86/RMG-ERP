@@ -1,6 +1,6 @@
 <template>
     <div class="row">
-
+        <!-- <div v-show="isScanning" id="scanner" style="width: 500px; margin-top: 10px;"></div> -->
         <div class="col-md-12">
             <div class="panel panel-info">
                 <div class="panel panel-info">
@@ -911,7 +911,7 @@
 
                     </div>
                     <div class="modal-body" style="padding-top: 0;">
-                        <div v-show="isScanning" id="scanner" style="width: 100%; margin-top: 10px;height: 100vh;"></div>
+                        <div v-show="isScanning" id="scanner" style="width: 500px; margin: 10px auto;"></div>
                     </div>
                 </div>
             </div>
@@ -1274,7 +1274,7 @@ export default {
         startScanner() {
             const scannerId = "scanner";
             this.html5QrCode = new Html5Qrcode(scannerId);
-            const config = { fps: 10, qrbox: 250 };
+            const config = { fps: 10, qrbox: { width: 400, height: 400 } };
 
             this.html5QrCode
                 .start(

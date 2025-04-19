@@ -7,7 +7,7 @@
                         <div class="col">
                             <button type="button"
                                 class="btn btn-sm btn-primary hidden-print float-right"
-                                @click="printFunction()"
+                                @click="printFunction('printArea')"
                                 data-toggle="tooltip"
                                 data-placement="top"
                                 title=""
@@ -225,15 +225,15 @@
 
                                             </tr>
                                             <tr v-if="table_length > 1">
-                                                <td colspan="4" class="text-center"><b>Total</b></td>
+                                                <td colspan="7" class="text-center"><b>Total</b></td>
                                                 <td class="text-center"><b>{{ items.reduce((total,{issue_req_qty}) => parseFloat(total)+parseFloat(issue_req_qty||0),0) }}</b></td>
-                                                <td class="text-center"><b>{{ items.reduce((total,{qty}) => parseFloat(total)+parseFloat(qty||0),0) }}</b></td>
+                                                <td class="text-center"><b>{{ items.reduce((total,{qty}) => parseFloat(parseFloat(total)+parseFloat(qty||0)).toFixed(2),0) }}</b></td>
                                                 <td class="text-center"><b>{{ items.reduce((total,{stock}) => parseFloat(total)+parseFloat(stock||0),0) }}</b></td>
                                                 <td class="text-center"><b>{{ items.reduce((total,{booking_qty}) => parseFloat(total)+parseFloat(booking_qty||0),0) }}</b></td>
                                                 <td class="text-center"><b>{{ items.reduce((total,{balance_qty}) => parseFloat(total)+parseFloat(balance_qty||0),0) }}</b></td>
                                                 <td class="text-center"><b>{{ items.reduce((total,{balance_stock}) => parseFloat(total)+parseFloat(balance_stock||0),0) }}</b></td>
                                                 <td class="text-center"><b>{{ items.reduce((total,{balance_booking}) => parseFloat(total)+parseFloat(balance_booking||0),0) }}</b></td>
-                                                <td  v-if="tableData.type== 1" class="text-center"></td>
+                                                <!-- <td  v-if="tableData.type== 1" class="text-center"></td> -->
                                             </tr>
                                         </tbody>
                                     </table>
@@ -323,14 +323,18 @@
                 <div class="modal-content" style="height:auto;left:5%;width: 55%; border-radius: 10px;min-height: 400px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
                     <div class="content-area p-4">
-                        <h4 class="font-weight-bold text-center"> Roll Info</h4>
+                        <h4 class="font-weight-bold text-center">
+                         Roll Info
+                        <a class="btn btn-sm btn-outline-primary" @click="printFunction('roll-details-data')"><i class="las la-print"></i></a>
+                        </h4>
                         <hr>
-                        <div class="item_section row">
+                        <div class="item_section row" id="roll-details-data">
                             <div class='col quick-bom-table table-custom-scrollbar' id="po-list-section">
                                 <table class="table table-bordered table-hover table-fixed modal-table" id="itemList">
                                     <thead>
                                         <tr>
                                             <th>Roll</th>
+                                            <th>Sup Roll</th>
                                             <th>Shrinkage</th>
                                             <th>Width</th>
                                             <th>Shade</th>
@@ -340,19 +344,20 @@
                                     <tbody>
                                         <tr v-for="roll in dbdata.roll_data">
                                             <td>{{ roll.roll }}</td>
+                                            <td>{{ dbdata.roll_wise_sup_roll[roll.roll] | - }}</td>
                                             <td>{{ roll.shrinkage_group }}</td>
                                             <td>{{ roll.fab_width }}</td>
                                             <td>{{ roll.shade }}</td>
                                             <td>{{ roll.qty }}</td>
                                         </tr>
                                         <tr v-if="dbdata.roll_data.length === 0">
-                                            <td colspan="5" class="text-center">No roll found!</td>
+                                            <td colspan="6" class="text-center">No roll found!</td>
                                         </tr>
                                         <tr v-else>
-                                            <td class="text-center">Total Rolls</td>
+                                            <td class="text-center" colspan="2">Total Rolls</td>
                                             <td class="text-center">{{ dbdata.total_rolls }}</td>
                                             <td colspan="2" class="text-center">Total Yds</td>
-                                            <td class="text-center">{{ dbdata.total_yds }}</td>
+                                            <td>{{ parseFloat(dbdata.total_qty).toFixed(2) }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -416,14 +421,14 @@ import SimplePrint from "simple-print";
                 const date = `${current.getDate()}-${current.getMonth() + 1}-${current.getFullYear()}`;
                 return date;
             },
-            printFunction() {
+            printFunction(printArea) {
                 var base_url = window.location.origin;
-                console.log(base_url + "/assets/css/your.css");
+                // console.log(base_url + "/assets/css/your.css");
                 var print = new SimplePrint({
                     styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/store_inventory/requisitionview.css"],
                 });
 
-                print.render(document.getElementById("printArea"));
+                print.render(document.getElementById(printArea));
             },
             onClickShowRoll(){
                 $('#sizeQtyModal').modal('show');

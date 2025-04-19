@@ -44,6 +44,16 @@
                                         </div>
                                     </div>
                                     <div class="col-md-2">
+                                        <div class="form-group has-float-label">
+                                            <v-select v-model="getFilter.project_id"
+                                                :options="Object.values(projects)" label="indent_no"
+                                                :reduce="(prj) => parseInt(prj.id)"
+                                                placeholder="Select Please...">
+                                            </v-select>
+                                            <label for="indent_no">Project Indent</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
                                         <div class="form-group">
                                             <button class="btn btn-outline-danger btn-sm" @click="resetSerach()"><i class="fa fa-undo"></i></button>
                                         </div>
@@ -55,6 +65,7 @@
                                     <thead>
                                         <tr>
                                             <th class="sticky-head bg-primary text-center">Choose</th>
+                                            <th class="sticky-head bg-primary text-center" width="200"></th>
                                             <th class="sticky-head bg-primary text-center">SL</th>
                                             <th class="sticky-head bg-primary text-center" style="width:80px;">Unit</th>
                                             <th class="sticky-head bg-primary text-center" style="width:160px;">Reference No</th>
@@ -81,14 +92,26 @@
                                                             <input type="checkbox" :disabled="item.asset_account_id && parseFloat(item.depreciation_rate) > 0 ? false : true" :id="`id_${item.gris_id}`" v-model="selected_products" :value="item">
                                                             <!-- :disabled="item.asset_account_id && item.expense_account_id && item.accumulated_account_id && parseFloat(item.depreciation_rate) > 0 ? false : true" -->
                                                         </td>
+                                                        <td>
+                                                            Ast Acc ID: 
+                                                            <span v-if="item.asset_account_id">{{ item.asset_account_id }}</span>
+                                                            <span v-else class="fa fa-times-circle text-danger"></span>  <br>
+                                                            Dep. Rate: 
+                                                            <span v-if="item.depreciation_rate > 0">{{ item.depreciation_rate }}</span>
+                                                            <span v-else class="fa fa-times-circle text-danger"></span>
+                                                        </td>
                                                         <td class="text-center" style="font-size: 11px;width:20px;">{{ parseInt(current_page*per_page)+parseInt(i+1) }}</td>
                                                         <td class="text-center" style="font-size: 11px;width:20px;">{{ item.unit_name }}</td>
                                                         <td style="font-size: 11px;" class="text-left">
                                                             <strong style="font-size: 11px;">PO NO.: </strong>{{ item.po_no }}<br>
                                                             <strong style="font-size: 11px;">GRN NO.: </strong>{{ item.grn_no }}<br>
                                                             <strong style="font-size: 11px;">GRN Date.: </strong>{{ item.grn_date }}<br>
-                                                            <strong style="font-size: 11px;">IsProject: </strong>{{ item.project > 0 ? 'Yes' : 'No' }}<br>
-                                                            <strong style="font-size: 11px;">ProjectStatus: </strong>{{ item.project > 0 && item.is_closed == 1 ?  'Closed' : (item.project == 0 ? 'N/A' : 'Running') }}
+                                                            <template v-if="item.indent_no">
+                                                                <h4 class="font-weight-bold">Project Info</h4>
+                                                                <strong>Project: </strong>[{{ item.indent_no }}] {{ item.prj_name }}<br>
+                                                                <strong style="font-size: 11px;">Status: </strong>
+                                                                {{ item.project > 0 && item.is_closed == 1 ?  'Closed' : (item.project == 0 || item.project == '' || item.project == null ? 'N/A' : 'Running') }}<br>
+                                                            </template>
                                                         </td>
                                                         <td style="font-size: 11px;" class="text-left">
                                                             {{ item.name }}
@@ -189,6 +212,11 @@ export default {
             inventory_account_id:null,
             cwip_asset_account_id:null,
             product_list:[],
+            getFilter:{
+                from_date:null,
+                to_date:null,
+                project_id:null
+            },
             search_params:{
                 unit_name:null,
                 grn_no:null,
@@ -210,7 +238,7 @@ export default {
             journalModal: false,
             journal_data:{},
             locations:[],
-
+            projects:[]
         };
     },
     created() {
@@ -218,6 +246,7 @@ export default {
         this.fetchDepartments();
         this.fetchLines();
         this.fetchLocations();
+        this.fetchProjects();
     },
     mounted() {
         this.fetchProducts();
@@ -258,9 +287,28 @@ export default {
         }
     },
 
-
+    watch: {
+        "getFilter.from_date": function () {
+            this.fetchProducts();
+        },
+        "getFilter.to_date": function () {
+            this.fetchProducts();
+        },
+        "getFilter.project_id": function () {
+            this.fetchProducts();
+        },
+    },
     methods: {
-
+        async fetchProjects(){
+            this.projects = [];
+            await axios.get(`/accounting/project-list`)
+            .then((res) => {
+                this.projects = res.data;
+            })
+            .catch((error) => {
+                this.errors = true;
+            });
+        },
         async fetchCostCenters() {
             this.cost_centers      = [];
             await axios.get(`/accounting/cost-center-list`)
@@ -305,7 +353,7 @@ export default {
         async fetchProducts() {
             this.product_list      = [];
             this.searchBtnLoader   = true;
-            await axios.get(`/accounting/cwip-to-asset-data`)
+            await axios.get(`/accounting/cwip-to-asset-data`, {params: Object.assign(this.getFilter)})
                 .then((res) => {
                     this.searchBtnLoader  = false;
                     this.product_list = res.data;
@@ -401,7 +449,7 @@ export default {
                     this.btnDisable = this.btnLoader = false;
                     $.notify(res.data.message,res.data.status);
                     if (res.data.status === 'success') {
-                        if(rsp.msg == 'journal'){
+                        if(res.msg == 'journal'){
                             this.journal_data = res.data.entry;
                             this.journalModal = true;    
                         }                        

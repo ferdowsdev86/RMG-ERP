@@ -72,7 +72,7 @@ class LedgerStatementController extends Controller{
         });
 
         if($unit){
-            $qry = $qry->where('unit_id', $unit);
+            $qry = $qry->whereIn('unit_id', $unit);
         }
         
         $qry = $qry->whereDate('date', $date)->get();

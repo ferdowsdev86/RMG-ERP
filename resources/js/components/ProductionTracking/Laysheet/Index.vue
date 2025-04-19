@@ -693,30 +693,32 @@
                                                         <th><button class="btn btn-sm btn-outline-danger" type="button"
                                                                 @click="removeAllRolls()"><i
                                                                     class="fa fa-trash"></i></button></th>
-                                                        <th class="bg-primary">SL</th>
-                                                        <th class="bg-primary">Roll No</th>
-                                                        <th class="bg-primary">Shade</th>
-                                                        <th class="bg-primary">Shrinkage</th>
-                                                        <th class="bg-primary">Yard Qty</th>
-                                                        <th class="bg-primary" style="width: 175px;">No. Of Lay</th>
-                                                        <th class="bg-primary">Total Lay</th>
-                                                        <th class="bg-primary">Fabric Use In Lay (Yds)</th>
-                                                        <th class="bg-primary" style="width:150px;">Balance End Bit (Yds)</th>
-                                                        <th class="bg-primary" style="width: 110px;white-space: nowrap;">Access(+)/Short(-) (Yds)</th>
-                                                        <th class="bg-primary">Remarks</th>
+                                                        <th>SL</th>
+                                                        <th>Roll No</th>
+                                                        <th>Shade</th>
+                                                        <th>Shrinkage</th>
+                                                        <th>Yard Qty</th>
+                                                        <th style="width: 175px;">No. Of Lay</th>
+                                                        <th>Total Lay</th>
+                                                        <th>Fabric Use In Lay (Yds)</th>
+                                                        <th style="width:150px;">Balance End Bit (Yds)</th>
+                                                        <th style="width: 110px;white-space: nowrap;">Access(+)/Short(-) (Yds)</th>
+                                                        <th>Remarks</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
                                                     <template v-if="fields.rolls.length > 0">
                                                         <tr v-for="(roll,i) in fields.rolls" :key="i">
                                                             <td class="text-center">
-                                                                <button type="button"
+                                                                <div class="d-flex justify-content-between">
+                                                                    <button type="button"
                                                                     class="btn btn-sm btn-outline-warning mr-2" title="Reuse Roll"
                                                                     @click="reuseRoll(roll,i)"><i class="fa fa-arrow-circle-o-down"></i></button>
                                                                 <button type="button" title="Remove Roll"
                                                                     class="btn btn-sm btn-outline-danger"
                                                                     @click="removeRoll(roll,i)"><i
                                                                         class="fa fa-trash"></i></button>
+                                                                </div>
                                                             </td>
                                                             <td class="text-center">{{ i+1 }}</td>
                                                             <td class="text-center">{{ roll.roll_no }}</td>
@@ -747,7 +749,7 @@
                                                                 <input type="number" v-model="roll.remaining_qty"
                                                                         class="form-control text-center"
                                                                         @input="calculateRollUsedData(roll)"
-                                                                        :id="`remaining_qty_${i}`"
+                                                                        :id="`remaining_qty_${i}`" min="0"
                                                                         style="width: 150px;margin:0 3px;">
 
                                                             </td>
@@ -1660,6 +1662,11 @@ export default {
 
         calculateRollUsedData(roll)
         {
+            if(parseFloat(roll.remaining_qty) < 0)
+            {
+                roll.remaining_qty = null;
+
+            }
             const short_qty = (parseFloat(roll.qty||0) - (parseFloat(roll.used_qty||0) + parseFloat(roll.remaining_qty||0))).toFixed(2);
             roll.short_qty = parseFloat(short_qty) > 0 ? -short_qty : Math.abs(short_qty);
             this.calculateTotal();
@@ -1680,11 +1687,11 @@ export default {
         },
         calculateTotal()
         {
-            this.fields.total_fabric_qty = this.fields.rolls.reduce((total,item) => parseFloat(total) + parseFloat(item.qty||0),0);
+            this.fields.total_fabric_qty = (this.fields.rolls.reduce((total,item) => parseFloat(total) + parseFloat(item.qty||0),0)).toFixed(2);
             this.fields.total_lay = this.fields.rolls.reduce((total,item) => parseFloat(total) + parseFloat(item.lay||0),0);
-            this.fields.total_fabric_used_qty = this.fields.rolls.reduce((total,item) => parseFloat(total) + parseFloat(item.used_qty||0),0);
-            this.fields.total_fabric_remaining_qty = this.fields.rolls.reduce((total,item) => parseFloat(total) + parseFloat(item.remaining_qty||0),0);
-            this.fields.total_fabric_short_qty = this.fields.rolls.reduce((total,item) => parseFloat(total) + parseFloat(item.short_qty||0),0);
+            this.fields.total_fabric_used_qty = (this.fields.rolls.reduce((total,item) => parseFloat(total) + parseFloat(item.used_qty||0),0)).toFixed(2);
+            this.fields.total_fabric_remaining_qty = (this.fields.rolls.reduce((total,item) => parseFloat(total) + parseFloat(item.remaining_qty||0),0)).toFixed(2);
+            this.fields.total_fabric_short_qty = (this.fields.rolls.reduce((total,item) => parseFloat(total) + parseFloat(item.short_qty||0),0)).toFixed(2);
         },
 
         save()
@@ -2529,7 +2536,7 @@ table.c-table thead th span{
 }
 .sticky-2{
     position: sticky;
-    top: 38px;
+    top: 36px;
     z-index: 999;
     background: #fff;
     border: 1px solid #dee2e6;

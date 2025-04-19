@@ -492,13 +492,13 @@ class ShadeShrinkageController extends Controller
             && (int)$rollsBuyer->first() == MrBuyer::LEVIS // the only one buyer is levis
             && (int)$rollsUnit->first() == Unit::CEIL) { // the only one unit is ceil
             DB::table('mbm_store_inventory.fabric_color_rolls AS fcr')->whereIn('id', $data['inspection_data']->pluck('id')->toArray())->update(['fcr.wash_type' => 1]);
+
+            $data['inspection_data'] = $data['inspection_data']->map(function ($_data) use ($washBiStretch) {
+                $_data->wash_type = $washBiStretch;
+    
+                return $_data;
+            });
         }
-
-        $data['inspection_data'] = $data['inspection_data']->map(function ($_data) use ($washBiStretch) {
-            $_data->wash_type = $washBiStretch;
-
-            return $_data;
-        });
 
         $data['rolls'] = $data['inspection_data']->pluck('roll_no')->unique()->toArray();
 

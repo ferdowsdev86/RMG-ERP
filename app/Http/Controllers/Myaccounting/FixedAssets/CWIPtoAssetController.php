@@ -57,7 +57,7 @@ class CWIPtoAssetController extends Controller
             $q->where('po.project_id', $request->project_id);
         })
         ->selectRaw(
-            "gris.subject_type,gris.subject_id,gris.hr_location_id,gris.assign_date,gris.cost_centre_id,gris.id, gris.received_qty as qty, gris.total_amount as value,gri.product_id, p.name, p.sku, p.category_id, p.product_unit_id,
+            "gris.subject_type,gris.subject_id,gris.hr_location_id,gris.assign_date,gris.cost_centre_id,gris.id, gris.received_qty as qty, gris.total_amount as value,gri.product_id, p.name, p.sku,p.asset_category_code, p.category_id, p.product_unit_id,
          poi.cwip_asset_account_id,grn.grn_date,grn.grn_reference_no as grn_no,po.reference_no as po_no,po.hr_unit_id as unit_id,grn.purchase_order_id,p.depreciation_rate,po.project_id,pr.is_closed,pr.indent_no,pr.name as prj_name,coa.name as coa_name,coa.code as coa_code,hrl.hr_location_name,ccs.name as costCenterName"
          )
         ->orderBy('gris.created_at', 'desc')
@@ -120,6 +120,7 @@ class CWIPtoAssetController extends Controller
                 'grn_date' => date('d-M-y',strtotime($product->grn_date)),
                 'product_id' => $product->product_id,
                 'sku' => $product->sku,
+                'asset_category_code' => $product->asset_category_code,
                 'name' => $product->name.(isset($productAttributes[$product->product_id]) ? ' '.$productAttributes[$product->product_id] : null),
                 'uom'  => $product_units[$product->product_unit_id] ?? null,
                 'product_unit_id' => $product->product_unit_id,
@@ -130,7 +131,7 @@ class CWIPtoAssetController extends Controller
                 'asset_account_id'  => $cwip_accounts['137_'.$product->cwip_asset_account_id]->id ?? null,
                 'expense_account_id'  => $cwip_accounts['185_'.$product->cwip_asset_account_id]->id ?? null,
                 'accumulated_account_id'  => $cwip_accounts['138_'.$product->cwip_asset_account_id]->id ?? null,
-                'depreciation_rate' => $cwip_accounts['138_'.$product->cwip_asset_account_id]->depreciation_rate ?? 0,
+                'depreciation_rate' => $product->depreciation_rate, //$cwip_accounts['138_'.$product->cwip_asset_account_id]->depreciation_rate ?? 0,
 
                 'cost_center_id'    => $product->cost_centre_id ? (int) $product->cost_centre_id : null,
                 'hr_location_id'    => $product->hr_location_id ? (int) $product->hr_location_id : null,
@@ -171,6 +172,7 @@ class CWIPtoAssetController extends Controller
                             "unit_id" => $request->unit_id[$i],
                             "product_id" => $request->product_id[$i],
                             "sku" => $request->sku[$i],
+                            "asset_category_code" => $request->asset_category_code[$i],
                             "product_unit_id" => $request->product_unit_id[$i],
                             "cwip_account_id" => $request->cwip_account_id[$i],
                             "asset_account_id" => $request->asset_account_id[$i],
@@ -191,26 +193,6 @@ class CWIPtoAssetController extends Controller
                 $products = $request->products;
             }
             // dd($products);
-
-            // return $products;
-            // "gris_id" => "2047"
-            // "po_id" => "899"
-            // "unit_id" => "2"
-            // "product_id" => "8276"
-            // "sku" => "P-24-MBM-08276"
-            // "product_unit_id" => "4"
-            // "cwip_account_id" => "270"
-            // "asset_account_id" => "207"
-            // "expense_account_id" => "429"
-            // "accumulated_account_id" => "260"
-            // "cost_center_id" => 22
-            // "hr_location_id" => 7
-            // "subject_type" => "Employee"
-            // "subject_id" => "33882"
-            // "depreciation_rate" => "0.15"
-            // "qty" => "300"
-            // "value" => "3000"
-            // "assign_date" => "2025-04-12"
 
             $subject = [
                'Department' => 'App\Models\Hr\Department',
@@ -234,9 +216,9 @@ class CWIPtoAssetController extends Controller
                         $gris_upd->save();
                         $assign_only++;
                     // } else {
-                        $count_batch = FixedAssetBatch::where('batch','LIKE',"%".$product['sku']."%")->count();
+                        $count_batch = FixedAssetBatch::where('batch','LIKE',"%".$product['asset_category_code']."%")->count();
                         $batchStartNo = ($count_batch+1);
-                        $batchNo =  $product['sku'].'-'.$batchStartNo;
+                        $batchNo =  $product['asset_category_code'].'-'.$batchStartNo;
                         $createdBy = auth()->user()->id;
                         $purchaseOrder = PurchaseOrder::with('relQuotation.exchangeRate')->findOrFail($product['po_id']);
                         $fixedAssetbatch = FixedAssetBatch::create(collect($product)->only([
@@ -259,7 +241,7 @@ class CWIPtoAssetController extends Controller
                                 $code = $batchStartNo.str_pad($i, 5, '0', STR_PAD_LEFT);
                                 $assetBatchItems[] = [
                                     'fixed_asset_batch_id' => $fixedAssetbatch->id,
-                                    'asset_code' => $product['sku'] . '-' . $code,
+                                    'asset_code' => $product['asset_category_code'] . '-' . $code,
                                     'asset_value' => $product['value']/$product['qty'],
                                     'created_by' => $createdBy
                                 ];
@@ -267,7 +249,7 @@ class CWIPtoAssetController extends Controller
                         }else{
                             $assetBatchItems[] = [
                                 'fixed_asset_batch_id' => $fixedAssetbatch->id,
-                                'asset_code' => $product['sku'] . '-' .$batchStartNo.str_pad(1, 5, '0', STR_PAD_LEFT),
+                                'asset_code' => $product['asset_category_code'] . '-' .$batchStartNo.str_pad(1, 5, '0', STR_PAD_LEFT),
                                 'asset_value' => $product['value']/$product['qty'],
                                 'created_by' => $createdBy
                             ];

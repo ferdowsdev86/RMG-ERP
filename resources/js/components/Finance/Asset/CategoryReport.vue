@@ -48,6 +48,7 @@
                                             <th>Sl</th>
                                             <th>Major Category</th>
                                             <th>Minor Category</th>
+                                            <th>Asset Category Code</th>
                                             <th>Item Sku/Name</th>
                                         </tr>
                                     </thead>
@@ -55,14 +56,15 @@
                                         <template v-if="assetCategoryItems.length > 0">
                                             <tr v-for="(mnr, k) in assetCategoryItems" :key="k">
                                                 <td class="text-center">{{ k+1 }}</td>
-                                                <td>{{ mnr.major }}</td>
-                                                <td>{{ mnr.minor }}</td>
+                                                <td>[{{ mnr.major_code }}] {{ mnr.major }}</td>
+                                                <td>[{{ mnr.minor_code }}] {{ mnr.minor }}</td>
+                                                <td class="text-center">{{ mnr.item_asset_category_code }}</td>
                                                 <td>[{{ mnr.item_sku }}] {{ mnr.item_name }}</td>
                                             </tr>
                                         </template>
                                         <template v-else>
                                             <tr>
-                                                <td colspan="4" class="text-center">No Records Found!</td>
+                                                <td colspan="5" class="text-center">No Records Found!</td>
                                             </tr>
                                         </template>                                        
                                     </tbody>

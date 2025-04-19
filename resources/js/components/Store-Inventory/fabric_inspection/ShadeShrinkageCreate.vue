@@ -930,6 +930,20 @@
 
             this.loader = false;
 
+            const rollsBuyer = [...new Set(this.inspection_data.map(item => item.b_id))];
+            const rollsUnit = [...new Set(this.inspection_data.map(item => item.unit_id))];
+
+            if (
+                rollsBuyer.length === 1 &&
+                rollsUnit.length === 1 &&
+                parseInt(rollsBuyer[0]) === 68 &&
+                parseInt(rollsUnit[0]) === 2
+            ) {
+                this.shrinkage_sheets = [
+                    {'id':'1','name':'Bi-stretch'},
+                ];
+            }
+            
             this.shrinkage_sheet = this.inspection_data[0].wash_type;
             this.shrinkage_group = this.attributes.shrinkage_group;
             this.shrinkage_group_data = this.attributes.shrinkage_group;

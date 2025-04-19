@@ -15,7 +15,7 @@
                         <input type="date" class="form-control" id="tdt" v-model="filters.tdt" placeholder="To Date">
                     </div>
                     <div class="col-md-2 pb-0">
-                        <v-select v-model="filters.unit" label="hr_unit_short_name" 
+                        <v-select v-model="filters.unit" multiple label="hr_unit_short_name" 
                             :options="attributes.units"
                             :reduce="unit=>unit.hr_unit_id"
                             :id="'unit_id'"></v-select>
@@ -208,7 +208,7 @@ export default {
                 fdt: '',
                 tdt: '',
                 coa: '',
-                unit: '',
+                unit: [],
                 opt: ''
             }
         }

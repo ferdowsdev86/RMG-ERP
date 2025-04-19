@@ -911,7 +911,7 @@
 
                     </div>
                     <div class="modal-body" style="padding-top: 0;">
-                        <div v-show="isScanning" id="scanner" style="width: 700px; margin: 0 auto;"></div>
+                        <div v-show="isScanning" id="scanner" style="width: 950px; margin: 0 auto;"></div>
                     </div>
                 </div>
             </div>
@@ -1276,8 +1276,8 @@ export default {
             const scannerId = "scanner";
             this.html5QrCode = new Html5Qrcode(scannerId);
             const config = {
-                fps: 10,
-                qrbox: { width: 500, height: 500 },
+                fps: 60,
+                qrbox: { width: 900, height: 500 },
                 videoConstraints: {
                     facingMode: this.currentFacingMode // Use "environment" for back camera
                 }

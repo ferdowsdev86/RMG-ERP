@@ -905,13 +905,13 @@
                                 </button>
                             </div>
                             <div class="col-md-9 text-right p-0" style="display: flex;justify-content: end;">
-                                <button @click="toggleCamera" type="button" class="btn btn-sm btn-success">{{ this.currentFacingMode === 'user' ? 'Front Camera' : 'Back Camera' }}</button>
+                                <button @click="toggleCamera" type="button" class="btn btn-sm btn-success">{{ this.currentFacingMode === 'user' ? 'Show Back Camera' : 'Show Front Camera' }}</button>
                             </div>
                         </div>
 
                     </div>
                     <div class="modal-body" style="padding-top: 0;">
-                        <div v-show="isScanning" id="scanner" style="width: 500px; margin: 10px auto;"></div>
+                        <div v-show="isScanning" id="scanner" style="width: 700px; margin: 10px auto;"></div>
                     </div>
                 </div>
             </div>

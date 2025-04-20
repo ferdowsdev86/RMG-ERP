@@ -196,7 +196,7 @@
                                                     <button  v-else  @click="getReport('excel')" target="_blank" class="btn btn-sm btn-primary hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                                                         <i class="fa fa-file-excel-o" style="font-size: larger;"></i>
                                                     </button>
-                                                    <button  class="btn btn-sm btn-success mt-5"  @click="syncTotalTest(tableData)"><i class="las la-sync"></i> Sync</button>
+                                                    <!-- <button  class="btn btn-sm btn-success mt-5"  @click="syncTotalTest(tableData)"><i class="las la-sync"></i> Sync</button> -->
                                                 </div>
                                             </div>
 

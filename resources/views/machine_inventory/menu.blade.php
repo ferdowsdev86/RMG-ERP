@@ -88,6 +88,16 @@ $segment4 = request()->segment(4);
                     <a href="{{ url('ind_eng/man_power_requirements') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Man Power Requirements</a>
                 </li>
                 @endif
+                @if (auth()->user()->canany(['Operation Config']))
+                    <li class="@if ($segment2 == 'operation_config' && $segment3 == 'defect_point') active @endif">
+                        <a href="{{ url('industrial_engineering/operation-config') }}"><i class="las la-folder-plus" aria-hidden="true"></i>Operations Configuration</a>
+                    </li>
+                @endif
+                @if (auth()->user()->canany(['Operation Breakdown']))
+                    <li class="@if ($segment2 == 'operation_breakdown' && $segment3 == 'defect_point') active @endif">
+                        <a href="{{ url('industrial_engineering/operation-breakdown') }}"><i class="las la-folder-plus" aria-hidden="true"></i>Operation Breakdown</a>
+                    </li>
+                @endif
                 @if (auth()->user()->canany(['Thread Tex Consumption IE']))
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'thread-tex-consumption') active @endif">
                     <a href="{{ url('ind_eng/thread-tex-consumption') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Thread Tex Consumption</a>

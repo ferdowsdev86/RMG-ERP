@@ -357,7 +357,7 @@ export default {
             var a = document.createElement("a");
             document.body.appendChild(a);
             a.href = url;
-            a.download = (this.report_data.unit_id ? this.units.find(item => item.hr_unit_id == this.report_data.unit_id).hr_unit_name.replace(/\s+/g, '-') : '')+"-Trial-Balance-("+(this.dateFormat(this.report_data.start_date)+'-To-'+this.dateFormat(this.report_data.end_date))+").xls";
+            a.download = this.report_data.unit_id+"-Trial-Balance-("+(this.dateFormat(this.report_data.start_date)+'-To-'+this.dateFormat(this.report_data.end_date))+").xls";
             a.click();
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },

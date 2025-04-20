@@ -283,6 +283,7 @@
     <script src="{{ asset('assets/js/custom.js') }}"></script>
     <script src="{{ asset('assets/js/bootstrap-datepicker-1-9-0.min.js') }}"></script>
     <script src="{{ asset('js/custom.js') }}"></script>
+
     <script>
         $(document).on('select2:open', (e) => {
             const selectId = e.target.id

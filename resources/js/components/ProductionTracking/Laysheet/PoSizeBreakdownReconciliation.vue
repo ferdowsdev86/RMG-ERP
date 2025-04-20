@@ -5,8 +5,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <div class="col-md-6 d-flex py-0">
-                        <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal"
-                            data-placement="top" title="" data-original-title="Back to List">
+                        <a class="view prev_btn-job" @click="$emit('hideModal')" >
                             <i class="las la-chevron-left"></i>
                         </a>
                         <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right" style="text-transform: capitalize;">LS-{{this.item.id}} Po Size Cutting Breakdown</h5>

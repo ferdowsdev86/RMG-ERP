@@ -1,11 +1,12 @@
 <template>
     <div class="row">
+        <!-- <div v-show="isScanning" id="scanner" style="width: 500px; margin-top: 10px;"></div> -->
         <div class="col-md-12">
             <div class="panel panel-info">
                 <div class="panel panel-info">
                     <div class="panel-body">
                         <div class="row">
-                            <div class="col-sm-12 col-md-5 col-lg-6">
+                            <div class="col-sm-12 col-md-3 col-lg-3">
                                 <div class="btn-group" role="group">
                                     <button id="per-page-dropdown" type="button"
                                         class="btn btn-outline-primary btn-sm  dropdown-toggle" data-toggle="dropdown"
@@ -19,10 +20,23 @@
                                     </div>
                                 </div>
                                 <a href="javascript:void(0)" @click.prevent="refreshTable"
-                                    class="btn btn-primary btn-sm  ml-2"> <i class="la la-refresh"></i> Refresh </a>
+                                    class="btn btn-primary btn-sm  ml-2"> <i class="la la-refresh"></i> Refresh
+                                </a>
+
+
+                            </div>
+                            <div class="col-md-4 col-lg-4 d-flex justify-content-center">
+                                <div class="camera-icon" @click="toggleScanner">
+                                <i class="fa" :class="isScanning ? 'fa-times' : 'fa-camera'"></i>
+                                </div>
+                                <div class="icon-input p-0 float-right">
+                                    <input autofocus ref="barcode" class="form-control float-right" style="width: 300px" type="text"
+                                        v-model="barcode" @input="getLaysheetSearch" placeholder="Search By Barcode For Part Replacement" />
+                                    <i class="fa fa-barcode"></i>
+                                </div>
                             </div>
 
-                            <div class="col-sm-12 col-md-7 col-lg-6 d-flex" style="    justify-content: end;">
+                            <div class="col-sm-12 col-md-5 col-lg-5 d-flex" style="    justify-content: end;">
                                 <button class="btn btn-primary btn-sm mr-3" @click="addItem"><i
                                         class="las la-plus-circle"></i> Add New</button>
                                 <div class="form-group has-search">
@@ -338,9 +352,7 @@
                     <div class="modal-header">
                         <div class="col-md-12 d-flex p-0 m-0">
                             <div class="col-md-3 text-left d-flex p-0">
-                                <a class="view prev_btn-job" @click="hideEntryModal()" data-toggle="tooltip"
-                                    data-dismiss="modal" data-placement="top" title=""
-                                    data-original-title="Back to BTB List">
+                                <a class="view prev_btn-job" @click="hideEntryModal()" >
                                     <i class="las la-chevron-left"></i>
                                 </a>
                                 <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
@@ -795,9 +807,7 @@
                     <div class="modal-header">
                         <div class="col-md-12 d-flex p-0 m-0">
                             <div class="col-md-3 text-left d-flex p-0">
-                                <a class="view prev_btn-job" @click="rollListModal = false" data-toggle="tooltip"
-                                    data-dismiss="modal" data-placement="top" title=""
-                                    data-original-title="Back to BTB List">
+                                <a class="view prev_btn-job" @click="rollListModal = false" >
                                     <i class="las la-chevron-left"></i>
                                 </a>
                                 <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Roll List</h5>
@@ -828,6 +838,7 @@
                                                         </th>
                                                         <th>SL</th>
                                                         <th>Roll No</th>
+                                                        <th>Supplier Roll No</th>
                                                         <th>Shade</th>
                                                         <th>Shrinkage Group</th>
                                                         <th>Qty (Yds)</th>
@@ -839,6 +850,7 @@
                                                         <td></td>
                                                         <td></td>
                                                         <td><input type="text" v-model="rollSearch.roll_no" class="form-control" placeholder="Search Roll No"/></td>
+                                                        <td><input type="text" v-model="rollSearch.sup_roll_no" class="form-control" placeholder="Search Supplier Roll No"/></td>
                                                         <td><input type="text" v-model="rollSearch.shade" class="form-control" placeholder="Search Shade"/></td>
                                                         <td><input type="text" v-model="rollSearch.shrinkage_group" class="form-control" placeholder="Search Shrinkage Group"/></td>
                                                         <td colspan="2" class="text-right"><button type="button" class="btn btn-sm btn-outline-danger" @click="resetRollSearch"><i class="fa fa-undo" aria-hidden="true"></i> Reset</button></td>
@@ -853,6 +865,7 @@
                                                             </td>
                                                             <td class="text-center">{{ i+1 }}</td>
                                                             <td class="text-center">{{ roll.roll_no }}</td>
+                                                            <td class="text-center">{{ roll.sup_roll_no }}</td>
                                                             <td class="text-center">{{ roll.shade }}</td>
                                                             <td class="text-center">{{ roll.shrinkage_group }}</td>
                                                             <td class="text-center">{{ roll.qty }}</td>
@@ -861,7 +874,7 @@
                                                     </template>
                                                     <template v-else>
                                                         <tr>
-                                                            <td colspan="7" class="text-center text-danger">No Roll Data Found</td>
+                                                            <td colspan="8" class="text-center text-danger">No Roll Data Found</td>
                                                         </tr>
                                                     </template>
                                                 </tbody>
@@ -876,6 +889,33 @@
                 </div>
             </div>
         </div>
+        <div id="right_modal_item" v-if="isScanning" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="col-md-12 d-flex p-0 m-0">
+                            <div class="col-md-3 text-left d-flex p-0">
+                                <a class="view prev_btn-job" @click="isScanning = false;stopScanner();" >
+                                    <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Scan Barcode For Part Replacement</h5>
+                                <button type="button" class="close  text-white" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="col-md-9 text-right p-0" style="display: flex;justify-content: end;">
+                                <button @click="toggleCamera" type="button" class="btn btn-sm btn-success">{{ this.currentFacingMode === 'user' ? 'Show Back Camera' : 'Show Front Camera' }}</button>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <div v-show="isScanning" id="scanner" style="width: 75%; margin: 0 auto;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
 
 
@@ -885,11 +925,14 @@
         <BundleEntryModal  v-if="statementModal" :item="statementData" @hideModal="statementModal = false" />
         <BundleGenerateModal v-if="bundleGenerateModal" :item="statementData"  @hideModal="bundleGenerateModal = false" />
         <PoSizeBreakdownReconciliation v-if="poSizeBreakdownModal" :item="view_data" @hideModal="poSizeBreakdownModal = false" />
+
+
     </div>
 </template>
 
 <script>
 import moment from 'moment-timezone';
+import { Html5Qrcode } from "html5-qrcode";
 import ViewModal from './ViewModal.vue';
 import PanelReplacementModal from './PanelReplacementModal.vue';
 import PartReplacementModal from './PartReplacementModal.vue';
@@ -1121,12 +1164,17 @@ export default {
             partModal:false,
             rollSearch:{
                 roll_no:null,
+                sup_roll_no:null,
                 shade:null,
                 shrinkage_group:null
             },
             poSizeData:[],
             laysheet_status:[{key:'Sent For Approval',value:1},{key:'Approved',value:2},{key:'Reject',value:3},{key:'Pending',value:4}],
-            marker_types:[{key:'Regular',value:1},{key:'Salvage',value:2},{key:'Block',value:3}]
+            marker_types:[{key:'Regular',value:1},{key:'Salvage',value:2},{key:'Block',value:3}],
+            barcode:'',
+            html5QrCode: null,
+            currentFacingMode: 'user',
+            isScanning: false
         };
     },
     created(){
@@ -1214,6 +1262,88 @@ export default {
     },
 
     methods: {
+        toggleScanner() {
+            this.isScanning = !this.isScanning;
+            if (this.isScanning) {
+                this.$nextTick(() => {
+                    this.startScanner();
+                });
+            } else {
+                this.stopScanner();
+            }
+        },
+        startScanner() {
+            const scannerId = "scanner";
+            this.html5QrCode = new Html5Qrcode(scannerId);
+            const config = {
+                fps: 30, // Adjusted for optimal performance
+                qrbox: (viewfinderWidth, viewfinderHeight) => {
+                const minEdgePercentage = 1; // 70% of the smaller edge
+                const minEdgeSize = Math.min(viewfinderWidth, viewfinderHeight);
+                const qrboxSize = Math.floor(minEdgeSize * minEdgePercentage);
+                return {
+                    width: qrboxSize,
+                    height: qrboxSize
+                };
+                },
+                aspectRatio: 16 / 9,
+                videoConstraints: {
+                    facingMode: this.currentFacingMode // Use "environment" for back camera
+                }
+            };
+
+            this.html5QrCode
+                .start(
+                { facingMode: this.currentFacingMode },
+                config,
+                (decodedText) => {
+                    this.barcode = decodedText;
+                    this.getLaysheetSearch(); // Invoke the search method after scanning
+                    this.toggleScanner(); // Auto-close after scan
+                },
+                (error) => {
+                    // console.warn("QR Scan Error:", error);
+                }
+                )
+                .catch((err) => {
+                    console.error("Scanner start failed:", err);
+                });
+        },
+        stopScanner() {
+            if (this.html5QrCode) {
+                this.html5QrCode.stop().then(() => {
+                this.html5QrCode.clear();
+                }).catch((err) => {
+                console.error("Failed to stop scanner", err);
+                });
+            }
+        },
+        async toggleCamera() {
+            try {
+                await this.stopScanner();
+                this.currentFacingMode = this.currentFacingMode === 'user' ? 'environment' : 'user';
+                await this.startScanner();
+            } catch (err) {
+                console.error("Error toggling camera:", err);
+            }
+        },
+                getLaysheetSearch()
+        {
+            if(this.barcode.length >= 3)
+            {
+                axios.post(`/production/laysheet-barcode-scan`,{barcode:this.barcode})
+                    .then((res) => {
+
+                        if(res.data.status === 'success')
+                        {
+                            this.view_data = res.data.value;
+                            this.partModal = true;
+                        }else{
+                            $.notify(res.data.message,res.data.status);
+                        }
+                    });
+            }
+        },
         changeLaysheetDate(row)
         {
             if(confirm(`Are you sure to change laysheet date Order ${JSON.parse(row.order_data).length > 0 ? JSON.parse(row.order_data).map(item => item.order_code).join(', ') : ''} Color ${JSON.parse(row.clr_data).length > 0 ? JSON.parse(row.clr_data).map(item => item.clr_name+' | '+item.clr_addt_name).join(', ') : ''} Color Qty: ${row.clr_qty} Cut No. ${row.cut_no}`))
@@ -1840,6 +1970,7 @@ export default {
             this.view_data = row;
             this.panelModal = true;
         },
+
         partReplacement(row)
         {
             this.view_data = row;
@@ -2077,8 +2208,7 @@ export default {
 
     },
     beforeDestroy() {
-        // Clear the interval when the component is destroyed to avoid memory leaks
-
+        this.stopScanner();
     }
 }
 </script>
@@ -2570,4 +2700,34 @@ tr.sticky-1 td,tr.sticky-2 td,tr.sticky-3 td,tr.sticky-4 td,tr.sticky-1 th,tr.st
 .text-chocolate{
     color: #8D6E63;
   }
+  .icon-input {
+    position: relative;
+}
+.icon-input i {
+    position: absolute;
+    top: 0;
+    right: 0px;
+    width: 30px;
+    height: 35px;
+    background: #0796a5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 0 6px 6px 0;
+    color: white;
+}
+.camera-icon{
+    width: 35px;
+    height: 35px;
+    background: #0796a5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 5px;
+    color: white;
+    margin-right: 5px;
+}
+.camera-icon:hover{
+    background: #333;
+}
 </style>

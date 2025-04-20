@@ -396,7 +396,7 @@ class LaysheetController extends Controller
         ->join('mr_material_color as c', 'si.clr_id', '=', 'c.clr_id')
         ->join('mr_order_entry as o', 'si.order_id', '=', 'o.order_id')
         ->selectRaw("
-            si.roll as roll_no,
+            si.roll as roll_no,f.sup_roll_no,
             f.shade,
             f.shrinkage_group,
             COALESCE(si.laysheet_remaining_qty, si.qty) as qty,
@@ -1049,48 +1049,110 @@ class LaysheetController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-            $extra_roll = collect($request->rolls)->first();
-            $roll = LaysheetRoll::findOrFail($extra_roll['id']);
-            if($roll)
+            $laysheet = Laysheet::findOrFail($request->id);
+            $laysheet->defect_panel = $request->defect_panel;
+            $laysheet->part = implode(', ',$request->part);
+            $laysheet->save();
+            $rolls = collect($request->rolls)->where('replaced_qty' ,'>',0);
+            $roll_update = 0;
+            if(count($rolls) > 0)
             {
-                $result = $roll->update([
-                    'part' => implode(', ',$request->part),
-                    'extra_roll_no' => $extra_roll['extra_roll_no'],
-                    'extra_roll_qty' => $extra_roll['extra_roll_qty'],
-                    'extra_roll_remaining_qty' => !empty($extra_roll['extra_roll_no']) ? ($extra_roll['extra_roll_qty'] - $extra_roll['replaced_qty']) : null,
-                    'defect_panel' => $extra_roll['defect_panel'],
-                    'replaced_qty' => $extra_roll['replaced_qty'],
-                    'stock_qty' => $extra_roll['stock_qty'],
-                    'stock_remaining_qty' => !$extra_roll['extra_roll_no'] ? ($extra_roll['stock_qty'] - $extra_roll['replaced_qty']) : null,
-                    'replaced_by' => auth()->user()->id,
-                    'replace_date' => date('Y-m-d H:i:s'),
-                    'size_data' => json_encode($extra_roll['sizes'])
-                ]);
-                if($result)
-                {
-                    if(!empty($extra_roll['extra_roll_no']))
+                foreach ($rolls as $key => $value) {
+                    $roll = LaysheetRoll::findOrFail($value['id']);
+                    if($roll)
                     {
-                        $updateRoll = StInventory::where('roll',$extra_roll['extra_roll_no'])->first();
-                        if($updateRoll)
+                        $result = $roll->update([
+                            'extra_roll_no' => $value['extra_roll_no'],
+                            'extra_roll_qty' => $value['extra_roll_qty'],
+                            'extra_roll_remaining_qty' => !empty($value['extra_roll_no']) ? ($value['extra_roll_qty'] - $value['replaced_qty']) : null,
+                            'replaced_qty' => $value['replaced_qty'],
+                            'stock_qty' => $value['stock_qty'],
+                            'stock_remaining_qty' => !$value['extra_roll_no'] ? ($value['stock_qty'] - $value['replaced_qty']) : null,
+                            'replaced_by' => auth()->user()->id,
+                            'replace_date' => date('Y-m-d H:i:s'),
+                            'size_data' => json_encode($value['sizes'])
+                        ]);
+                        if($result)
                         {
-                            $updateRoll->update(['laysheet_remaining_qty' => $extra_roll['extra_roll_qty'] - $extra_roll['replaced_qty']]);
-                        }
-                    }else{
-                        $updateRoll = StInventory::where('roll',$extra_roll['roll_no'])->first();
-                        if($updateRoll)
-                        {
-                            $updateRoll->update(['laysheet_remaining_qty' => $extra_roll['stock_qty'] - $extra_roll['replaced_qty']]);
+                            if(!empty($value['extra_roll_no']))
+                            {
+                                $updateRoll = StInventory::where('roll',$value['extra_roll_no'])->first();
+                                if($updateRoll)
+                                {
+                                    $updateRoll->laysheet_remaining_qty =  $value['extra_roll_qty'] - $value['replaced_qty'];
+                                    $updateRoll->save();
+                                    $roll_update++;
+                                }
+                            }else{
+                                $updateRoll = StInventory::where('roll',$value['roll_no'])->first();
+                                if($updateRoll)
+                                {
+                                    $updateRoll->laysheet_remaining_qty =  $value['stock_qty'] - $value['replaced_qty'];
+                                    $updateRoll->laysheet_status = 1;
+                                    $updateRoll->save();
+                                    $roll_update++;
+                                }
+                            }
                         }
                     }
-
-                    $data['status'] = 'success';
-                    $data['message'] = 'Part replaced succussfully';
-                }else{
-                    $data['message'] = 'Failed to replace part';
                 }
+            }else{
+                DB::rollBack();
+                $data['message'] = 'Rolls reqpalced qty is required';
             }
 
-            DB::commit();
+            if(count($rolls) == $roll_update)
+            {
+                DB::commit();
+                $data['status'] = 'success';
+                $data['message'] = 'Part replaced succussfully';
+            }else{
+                DB::rollBack();
+                $data['message'] = 'Failed to replace part';
+            }
+            // dd($request->all());
+            // $extra_roll = collect($request->rolls)->first();
+            // $roll = LaysheetRoll::findOrFail($extra_roll['id']);
+            // if($roll)
+            // {
+            //     $result = $roll->update([
+            //         'part' => implode(', ',$request->part),
+            //         'extra_roll_no' => $extra_roll['extra_roll_no'],
+            //         'extra_roll_qty' => $extra_roll['extra_roll_qty'],
+            //         'extra_roll_remaining_qty' => !empty($extra_roll['extra_roll_no']) ? ($extra_roll['extra_roll_qty'] - $extra_roll['replaced_qty']) : null,
+            //         'defect_panel' => $extra_roll['defect_panel'],
+            //         'replaced_qty' => $extra_roll['replaced_qty'],
+            //         'stock_qty' => $extra_roll['stock_qty'],
+            //         'stock_remaining_qty' => !$extra_roll['extra_roll_no'] ? ($extra_roll['stock_qty'] - $extra_roll['replaced_qty']) : null,
+            //         'replaced_by' => auth()->user()->id,
+            //         'replace_date' => date('Y-m-d H:i:s'),
+            //         'size_data' => json_encode($extra_roll['sizes'])
+            //     ]);
+            //     if($result)
+            //     {
+            //         if(!empty($extra_roll['extra_roll_no']))
+            //         {
+            //             $updateRoll = StInventory::where('roll',$extra_roll['extra_roll_no'])->first();
+            //             if($updateRoll)
+            //             {
+            //                 $updateRoll->update(['laysheet_remaining_qty' => $extra_roll['extra_roll_qty'] - $extra_roll['replaced_qty']]);
+            //             }
+            //         }else{
+            //             $updateRoll = StInventory::where('roll',$extra_roll['roll_no'])->first();
+            //             if($updateRoll)
+            //             {
+            //                 $updateRoll->update(['laysheet_remaining_qty' => $extra_roll['stock_qty'] - $extra_roll['replaced_qty']]);
+            //             }
+            //         }
+
+            //         $data['status'] = 'success';
+            //         $data['message'] = 'Part replaced succussfully';
+            //     }else{
+            //         $data['message'] = 'Failed to replace part';
+            //     }
+            // }
+
+
         } catch (\Throwable $th) {
             DB::rollBack();
             $data['message'] = $th->getMessage();
@@ -1394,6 +1456,70 @@ class LaysheetController extends Controller
             }
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function barcodeScan(Request $request)
+    {
+        $barcode = $request->barcode;
+        if (strpos($barcode, 'LS') !== false)
+        {
+            $barcode = str_replace("LS-", "", $barcode);
+            $query = DB::table('mbm_production.laysheet as l')
+            ->join('mbm_production.cut_plan_master as cpm','l.cpm_id','cpm.id')
+            ->join('mbm_production.cut_plan_marker_statement as cpms','l.cpms_id','cpms.id')
+            ->join('mbm_production.cut_plan_marker as cpmr','cpms.cp_marker_id','cpmr.id')
+            ->join('mr_style as ms','cpm.stl_id','ms.stl_id')
+            ->join('mr_season as mse','ms.mr_season_se_id','mse.se_id')
+            ->leftJoin('hr_unit as u','l.unit_id','u.hr_unit_id')
+            ->leftJoin('users as c','l.created_by','c.id')
+            ->leftJoin('users as cc','l.causer_id','cc.id')
+            ->selectRaw("cpm.order_data,cpm.clr_data,cpm.stl_id,ms.stl_no,mse.se_name,cpm.clr_qty,cpmr.marker_no,
+            CONCAT_WS('',cpmr.cut_no,cpms.st_marker_no) as cut_no,u.hr_unit_short_name,u.hr_unit_name,u.hr_unit_logo,
+            ms.mr_buyer_b_id,cpm.stl_description,cpm.cp_table_id,l.marker_type,
+            l.id, l.unit_id, l.cpm_id,l.cp_marker_id, l.cpms_id, l.laysheet_date, l.start_time, l.end_time,
+            l.marker_width, l.marker_efficiency, l.marker_length_yds, l.marker_length_inch,
+            l.marker_length, l.lay_length_yds, l.lay_length_inch, l.lay_length, l.consumption,
+            l.total_fabric_qty, l.total_lay, l.total_fabric_used_qty, l.total_fabric_remaining_qty,
+            l.total_fabric_short_qty, l.pattern_group, l.sg_group, l.status, l.created_by,l.causer_id,c.name as creator,
+            cc.name as approver,l.parimeter,l.total_cut_qty,l.total_fabric_cutting_qty,cpms.st_total_plies,l.parimeter,cpms.lock_status,l.shade_type,l.remarks")
+            ->where('l.id',$barcode)
+            ->first();
+        }else{
+            $query = DB::table('mbm_production.bundle_cut_slips as bcs')
+            ->join('mbm_production.bundle_cut_master as bcm','bcs.bcm_id','bcm.id')
+            ->join('mbm_production.laysheet as l',function($join){
+                $join->on('l.cpm_id','=','bcm.cpm_id')->on('l.cpms_id','=','bcm.st_marker_id');
+            })
+            ->join('mbm_production.cut_plan_master as cpm','l.cpm_id','cpm.id')
+            ->join('mbm_production.cut_plan_marker_statement as cpms','l.cpms_id','cpms.id')
+            ->join('mbm_production.cut_plan_marker as cpmr','cpms.cp_marker_id','cpmr.id')
+            ->join('mr_style as ms','cpm.stl_id','ms.stl_id')
+            ->join('mr_season as mse','ms.mr_season_se_id','mse.se_id')
+            ->leftJoin('hr_unit as u','l.unit_id','u.hr_unit_id')
+            ->leftJoin('users as c','l.created_by','c.id')
+            ->leftJoin('users as cc','l.causer_id','cc.id')
+            ->selectRaw("cpm.order_data,cpm.clr_data,cpm.stl_id,ms.stl_no,mse.se_name,cpm.clr_qty,cpmr.marker_no,
+            CONCAT_WS('',cpmr.cut_no,cpms.st_marker_no) as cut_no,u.hr_unit_short_name,u.hr_unit_name,u.hr_unit_logo,
+            ms.mr_buyer_b_id,cpm.stl_description,cpm.cp_table_id,l.marker_type,
+            l.id, l.unit_id, l.cpm_id,l.cp_marker_id, l.cpms_id, l.laysheet_date, l.start_time, l.end_time,
+            l.marker_width, l.marker_efficiency, l.marker_length_yds, l.marker_length_inch,
+            l.marker_length, l.lay_length_yds, l.lay_length_inch, l.lay_length, l.consumption,
+            l.total_fabric_qty, l.total_lay, l.total_fabric_used_qty, l.total_fabric_remaining_qty,
+            l.total_fabric_short_qty, l.pattern_group, l.sg_group, l.status, l.created_by,l.causer_id,c.name as creator,
+            cc.name as approver,l.parimeter,l.total_cut_qty,l.total_fabric_cutting_qty,cpms.st_total_plies,l.parimeter,cpms.lock_status,l.shade_type,l.remarks")
+            ->where('bcs.barcode',$barcode)
+            ->first();
+        }
+        if($query)
+        {
+            $data['status'] = 'success';
+            $data['value'] = $query;
+        }else{
+            $data['status'] = 'error';
+            $data['message'] = 'No Data Found';
+            $data['value'] = [];
         }
         return response()->json($data);
     }

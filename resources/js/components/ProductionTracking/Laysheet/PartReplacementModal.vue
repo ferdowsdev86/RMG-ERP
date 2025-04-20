@@ -6,8 +6,7 @@
                 <div class="modal-header">
                     <div class="row">
                         <div class="col-md-8 text-left d-flex">
-                            <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip"
-                                data-dismiss="modal" data-placement="top" title="" data-original-title="Back to List">
+                            <a class="view prev_btn-job" @click="$emit('hideModal')" >
                                 <i class="las la-chevron-left"></i>
                             </a>
                             <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
@@ -131,39 +130,45 @@
                                             <label for="part">Part</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2 col-sm-2">
-                                        <div class="form-group has-float-label has-required">
-                                            <input type="number" v-model="fields.start" @input="searchRolls" class="form-control"
+                                    <div class="col-md-1 col-lg-1 col-sm-2">
+                                        <div class="form-group has-float-label">
+                                            <input type="number" v-model="fields.start" class="form-control"
                                                 id="start_fly" />
                                             <label for="part">Start</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2 col-sm-2">
-                                        <div class="form-group has-float-label has-required">
-                                            <input type="number" v-model="fields.end" @input="searchRolls" class="form-control"
+                                    <div class="col-md-1 col-lg-1 col-sm-2">
+                                        <div class="form-group has-float-label">
+                                            <input type="number" v-model="fields.end" class="form-control"
                                                 id="end_fly" />
                                             <label for="part">End</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2 col-sm-2">
-                                        <div class="form-group has-float-label">
-                                            <v-select v-model="fields.shade" :options="shades" @input="searchRolls" id="shade"
-                                                placeholder="Search Shade ..."></v-select>
-                                            <label for="shade">Shade</label>
+                                    <div class="col-md-2 col-lg-2 col-sm-2">
+                                        <div class="form-group has-float-label has-required">
+                                            <input type="number" v-model="fields.total_panel" class="form-control">
+                                            <label for="shade">Total Panel</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2 col-sm-2">
-                                        <div class="form-group has-float-label">
-                                            <!-- <button type="button" class="btn btn-sm btn-outline-success mr-2" @click="searchRoll()"><i class="fa fa-search"></i></button>
-                                            <button type="button" class="btn btn-sm btn-outline-danger" @click="resetAll()"><i class="fa fa-undo"></i></button> -->
+                                    <div class="col-md-2 col-lg-2 col-sm-2">
+                                        <div class="form-group has-float-label has-required">
+                                            <input type="number" v-model="fields.defect_panel" class="form-control">
+                                            <label for="shade">Defect Panel</label>
                                         </div>
                                     </div>
+                                    <div class="col-md-1 col-lg-1 col-sm-2">
+                                        <div class="form-group has-float-label">
+                                            <input type="number" :value="(parseFloat(fields.total_panel) > 0 ? ((parseFloat(fields.defect_panel)/parseFloat(fields.total_panel))*100).toFixed(2) : 0)"  class="form-control">
+                                            <label for="shade">Defect (%)</label>
+                                        </div>
+                                    </div>
+
                                 </div>
                                 <table class="table table-bordered table-sm" id="cut-table" border="1"
                                     style="width: 100%;">
                                     <thead>
                                         <tr>
-                                            <th colspan="11" style="text-align: center;"><b>Size</b></th>
+                                            <th colspan="8" style="text-align: center;"><b>Size</b></th>
                                             <th colspan="2" v-for="(size,i) in sizes" :key="i"
                                                 style="text-align: center;"><b>{{ size }}</b></th>
                                         </tr>
@@ -174,9 +179,6 @@
                                             <th style="text-align: center;text-transform: uppercase;"><b>Used Qty</b></th>
                                             <th style="text-align: center;text-transform: uppercase;"><b>End Bit</b></th>
                                             <th style="text-align: center;text-transform: uppercase;"><b>No Of Lay</b></th>
-                                            <th style="text-align: center;text-transform: uppercase;"><b>Total Panel</b> </th>
-                                            <th style="text-align: center;text-transform: uppercase;"><b>Defect Panel</b> </th>
-                                            <th style="text-align: center;text-transform: uppercase;"><b>Defect Percentage</b> </th>
                                             <th style="text-align: center;text-transform: uppercase;"><b>New Roll</b></th>
                                             <th style="text-align: center;text-transform: uppercase;width:85px;"><b>Replaced Qty</b></th>
 
@@ -191,20 +193,15 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <template v-for="(roll,i) in fields.rolls">
-                                            <tr :key="i">
+                                        <template v-for="(roll,i) in filteredRolls">
+                                            <tr :key="i" >
                                                 <td style="text-align: center;">{{ roll.roll_no }}</td>
                                                 <td style="text-align: center;">{{ roll.shade }}</td>
                                                 <td style="text-align: center;">{{ roll.shrinkage }}</td>
                                                 <td style="text-align: center;">{{ roll.used_qty }}</td>
                                                 <td style="text-align: center;">{{ roll.stock_qty }}</td>
                                                 <td style="text-align: center;">{{ roll.lay }}</td>
-                                                <td style="text-align: center;">{{ total_panel }}</td>
-                                                <td style="text-align: center;">
-                                                    <input type="number" v-model="roll.defect_panel"
-                                                         class="form-control text-center" />
-                                                </td>
-                                                <td style="text-align: center;">{{ parseFloat(total_panel) > 0 ? ((parseFloat(roll.defect_panel)/parseFloat(total_panel))*100).toFixed(2) : 0 }}%</td>
+
                                                 <td style="text-align: center;white-space: nowrap;">
                                                     <span v-if="!roll.extra_roll_no" @click="showRollModal(roll,i)"><i
                                                             class="fa fa-plus-square text-primary"></i> Use New Roll</span>
@@ -220,10 +217,10 @@
                                                 </td>
 
                                                 <template v-for="(size,j) in sizes">
-                                                    <td style="text-align: center;" :key="i+'_start_'+j">
+                                                    <td style="text-align: center;" :key="i+'_start_'+j" :class="parseInt(fields.start) === parseInt(roll.sizes.find(s => parseInt(s.size_index) === parseInt(j))?.start || 0) ? 'bg-success' : ''">
                                                         {{ roll.sizes.find(s => parseInt(s.size_index) === parseInt(j))?.start || null }}
                                                     </td>
-                                                    <td style="text-align: center;" :key="i+'_end_'+j">
+                                                    <td style="text-align: center;" :key="i+'_end_'+j" :class="parseInt(fields.end) === parseInt(roll.sizes.find(s => parseInt(s.size_index) === parseInt(j))?.end || 0) ? 'bg-success' : ''">
                                                         {{ roll.sizes.find(s => parseInt(s.size_index) === parseInt(j))?.end || null }}
                                                     </td>
                                                 </template>
@@ -267,6 +264,7 @@
                                                         <th>Confirm</th>
                                                         <th>SL</th>
                                                         <th>Roll No</th>
+                                                        <th>Supplier Roll No</th>
                                                         <th>Shade</th>
                                                         <th>Shrinkage Group</th>
                                                         <th>Qty (Yds)</th>
@@ -277,6 +275,7 @@
                                                     <tr class="sticky-4">
                                                             <td colspan="2"></td>
                                                             <td><input type="text" v-model="rollSearch.roll_no" class="form-control" placeholder="Search Roll No"/></td>
+                                                            <td><input type="text" v-model="rollSearch.sup_roll_no" class="form-control" placeholder="Search Supplier Roll No"/></td>
                                                             <td><input type="text" v-model="rollSearch.shade" class="form-control" placeholder="Search Shade"/></td>
                                                             <td><input type="text" v-model="rollSearch.shrinkage_group" class="form-control" placeholder="Search Shrinkage Group"/></td>
                                                             <td colspan="2" class="text-right"><button type="button" class="btn btn-sm btn-outline-danger" @click="resetRollSearch"><i class="fa fa-undo" aria-hidden="true"></i> Reset</button></td>
@@ -289,6 +288,7 @@
                                                             </td>
                                                             <td class="text-center">{{ i+1 }}</td>
                                                             <td class="text-center">{{ roll.roll_no }}</td>
+                                                            <td class="text-center">{{ roll.sup_roll_no }}</td>
                                                             <td class="text-center">{{ roll.shade }}</td>
                                                             <td class="text-center">{{ roll.shrinkage_group }}</td>
                                                             <td class="text-center">{{ roll.qty }}</td>
@@ -297,7 +297,7 @@
                                                     </template>
                                                     <template v-else>
                                                         <tr>
-                                                            <td colspan="7" class="text-center text-danger">No Roll Data Found</td>
+                                                            <td colspan="8" class="text-center text-danger">No Roll Data Found</td>
                                                         </tr>
                                                     </template>
                                                 </tbody>
@@ -326,10 +326,12 @@ export default {
             btnDisable:false,
             btnLoader:false,
             fields:{
+                id:'',
                 part:[],
                 start:null,
                 end:null,
-                shade:null,
+                total_panel:null,
+                defect_panel:null,
                 rolls:[]
             },
             parts:[],
@@ -340,16 +342,20 @@ export default {
             rollModal:false,
             rollSearch:{
                 roll_no:null,
+                sup_roll_no:null,
                 shade:null,
                 shrinkage_group:null
             },
             roll_index:null,
-            total_panel:0
         }
     },
     created(){
         this.partReplacementData();
         this.orderRolls();
+        this.fields.id = this.item.id;
+    },
+    mounted() {
+        this.$parent.startKeepAlive();
     },
     computed:{
         orderColorExtraRollList()
@@ -373,37 +379,47 @@ export default {
                 return rollData;
             }
             return [];
+        },
+        filteredRolls() {
+            if (!this.fields.start || !this.fields.end) {
+            return this.fields.rolls;
+            }
+            return this.fields.rolls.filter(roll =>
+            roll.sizes.some(size =>
+                size.start >= this.fields.start && size.end <= this.fields.end
+            )
+            );
         }
     },
     methods: {
         searchRolls() {
-            if(this.fields.start && this.fields.end)
-            {
-                let roll_size = JSON.parse(JSON.stringify(this.roll_size));
-                this.fields.rolls = roll_size
-                    .filter(roll =>
-                        (!this.fields.roll_no || roll.roll_no === this.fields.roll_no) &&
-                        (!this.fields.shade || roll.shade === this.fields.shade) &&
-                        (!this.fields.shrinkage || roll.shrinkage === this.fields.shrinkage)
-                    )
-                    .map(roll => {
-                        if (this.fields.start !== null && this.fields.end !== null) {
-                            const filteredSizes = roll.sizes.filter(size =>
-                                size.start >= this.fields.start  &&  size.end <= this.fields.end
-                            );
+            // if(this.fields.start && this.fields.end)
+            // {
+            //     let roll_size = JSON.parse(JSON.stringify(this.roll_size));
+            //     this.fields.rolls = roll_size
+            //         .filter(roll =>
+            //             (!this.fields.roll_no || roll.roll_no === this.fields.roll_no) &&
+            //             (!this.fields.shade || roll.shade === this.fields.shade) &&
+            //             (!this.fields.shrinkage || roll.shrinkage === this.fields.shrinkage)
+            //         )
+            //         .map(roll => {
+            //             if (this.fields.start !== null && this.fields.end !== null) {
+            //                 const filteredSizes = roll.sizes.filter(size =>
+            //                     size.start >= this.fields.start  &&  size.end <= this.fields.end
+            //                 );
 
-                            if (filteredSizes.length > 0) {
-                                return { ...roll, sizes: filteredSizes };
-                            }
-                            return null;
-                        }
-                        return roll;
-                    })
-                    .filter(roll => roll !== null);
+            //                 if (filteredSizes.length > 0) {
+            //                     return { ...roll, sizes: filteredSizes };
+            //                 }
+            //                 return null;
+            //             }
+            //             return roll;
+            //         })
+            //         .filter(roll => roll !== null);
 
-                return this.fields.rolls;
-            }
-            return [];
+            //     return this.fields.rolls;
+            // }
+            // return [];
 
         },
         resetAll(){
@@ -411,7 +427,8 @@ export default {
                 part:[],
                 start:null,
                 end:null,
-                shade:null,
+                total_panel:null,
+                defect_panel:null,
                 rolls:[]
             };
         },
@@ -444,9 +461,9 @@ export default {
         {
             if(!roll.extra_roll_no)
             {
-                roll.replaced_qty = parseFloat(roll.replaced_qty) <= parseFloat(roll.stock_qty) ? roll.replaced_qty : 0;
+                roll.replaced_qty = parseFloat(roll.replaced_qty||0) <= parseFloat(roll.stock_qty) ? roll.replaced_qty : null;
             }else{
-                roll.replaced_qty = parseFloat(roll.replaced_qty) <= parseFloat(roll.extra_roll_qty) ? roll.replaced_qty : 0;
+                roll.replaced_qty = parseFloat(roll.replaced_qty||0) <= parseFloat(roll.extra_roll_qty) ? roll.replaced_qty : null;
             }
         },
         async orderRolls()
@@ -470,8 +487,8 @@ export default {
                     this.parts = res.data.parts;
                     this.shades = res.data.shades;
                     this.sizes = res.data.panelSheet.sizes;
-                    this.roll_size = res.data.panelSheet.roll_size;
-                    this.total_panel = res.data.total_panel;
+                    this.fields.rolls = res.data.panelSheet.roll_size;
+                    this.fields.total_panel = res.data.total_panel;
                     this.loading = false;
                 })
                 .catch(err => console.log(err));
@@ -488,31 +505,20 @@ export default {
                 error++;
                 $.notify("Please select part no",'error');
             }
-            if(!this.fields.start)
+            if(!this.fields.defect_panel)
             {
                 error++;
-                $.notify("Please enter start fly",'error');
-            }
-            if(!this.fields.end)
-            {
-                error++;
-                $.notify("Please enter end fly",'error');
+                $.notify("Defect panel is required",'error');
             }
 
             if(this.fields.rolls.length > 0)
             {
-                this.fields.rolls.forEach(roll => {
-                    if(!roll.defect_panel)
-                    {
-                        error++;
-                        $.notify("Defect panel is required",'error');
-                    }
-                    if(!roll.replaced_qty)
-                    {
-                        error++;
-                        $.notify("Replaced qty is required",'error');
-                    }
-                });
+                const replaced_qty = this.fields.rolls.reduce((total,{replaced_qty}) => parseFloat(total) + parseFloat(replaced_qty||0),0);
+                if(parseFloat(replaced_qty) <= 0)
+                {
+                    error++;
+                    $.notify("Replaced qty is required",'error');
+                }
             }
 
             if(error === 0)
@@ -525,6 +531,7 @@ export default {
                     if(res.data.status === 'success')
                     {
                         this.resetAll();
+                        this.$parent.barcode = null;
                         this.$emit('hideModal');
                     }
                 })

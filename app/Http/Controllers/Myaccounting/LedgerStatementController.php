@@ -16,7 +16,7 @@ use \App\Models\PmsModels\Accounts\CurrencyType;
 use \App\Models\PmsModels\Accounts\Currency;
 use \App\Models\PmsModels\Accounts\ExchangeRate;
 use \App\Models\PmsModels\Accounts\FiscalYearClosingLedger;
-
+use Rap2hpoutre\FastExcel\FastExcel;
 use App, DB;
 use App\Models\Hr\Unit;
 use App\User;
@@ -32,6 +32,45 @@ class LedgerStatementController extends Controller{
     public function dailyTransactionDetails($date){
         $unit  = request()->has('unit') ? request()->unit : '';
         $opt  = request()->has('opt') ? request()->opt : '';
+
+        // $entry_items = EntryItem::with(['entry', 'chartOfAccount'])->whereIn('unit_id', $unit)
+        // ->where('amount', '>', 0)
+        // ->when($opt, function($q) use($opt){
+        //     if($opt == 'Cash in Hand'){
+        //         $q->whereIn('chart_of_account_id', [647,913,914,915,916,919,920,921,1011,1012,1016]);
+        //     }
+
+        //     if($opt == 'Cash at Bank'){
+        //         $q->whereHas('chartOfAccount', function($p){
+        //             $p->whereIn('account_group_id', [156, 157]);
+        //         });
+        //     }
+
+        //     if($opt == 'Advance to Employee'){
+        //         $q->whereIn('chart_of_account_id', [229]);
+        //     }
+        // })
+        // ->when($date, function($q) use ($date){
+        //     $q->whereHas('entry', function($p) use ($date){
+        //         $p->where('date', $date);
+        //     });
+        // });
+
+        // if($unit){
+        //     $entry_items = $entry_items->whereIn('unit_id', $unit);
+        // }
+        // $getQuery = $entry_items->get();
+
+        // $debitCredit = collect($getQuery)->groupBy('debit_credit', true)->map(function($d){
+        //     return $d->sum('amount')??0;
+        // });
+        
+        // $data['dr'] = number_format($debitCredit['D'], 2)??0;
+        // $data['cr'] = number_format($debitCredit['C'], 2)??0;
+        // $data['qry'] = $getQuery;
+        // $data['date'] = $date;
+        // return $data;
+
         $qry = Entry::with([
             'unit',
             'items',
@@ -49,10 +88,8 @@ class LedgerStatementController extends Controller{
         )
         ->when($opt, function($q) use($opt){
             if($opt == 'Cash in Hand'){
-                $q->whereHas('items', function($qr){
-                    $qr->whereHas('chartOfAccount', function($p){
-                        $p->whereIn('account_group_id', [221, 222]);
-                    });
+                $q->whereHas('items', function($q){
+                    $q->whereIn('chart_of_account_id', [647,913,914,915,916,919,920,921,1011,1012,1016]);
                 });
             }
 
@@ -72,7 +109,7 @@ class LedgerStatementController extends Controller{
         });
 
         if($unit){
-            $qry = $qry->where('unit_id', $unit);
+            $qry = $qry->whereIn('unit_id', $unit);
         }
         
         $qry = $qry->whereDate('date', $date)->get();
@@ -91,63 +128,73 @@ class LedgerStatementController extends Controller{
         $opt  = request()->has('opt') ? request()->opt : '';
         
         if($fdt && $tdt){
-            //cash in hand ledger
-            //647,913,914,915,916,919,920,921,1011,1012,1016
-            // if($opt){
-            //     return $opt;
-            // }
-
-            //account group - 221, 222 (cash)
-            //account group - 156, 157 (bank)
-            //coa id - 229
-            $qry = Entry::with([
-                'items',
-                'items.chartOfAccount'
-            ])->select(
-                'id',
-                'date',
-                DB::raw('sum(debit) as dr'),
-                DB::raw('sum(credit) as cr')
-            )
+            $entry_items = EntryItem::with(['entry', 'chartOfAccount'])
+            ->where('amount', '>', 0)
             ->when($opt, function($q) use($opt){
                 if($opt == 'Cash in Hand'){
-                    $q->whereHas('items', function($qr){
-                        $qr->whereHas('chartOfAccount', function($p){
-                            $p->whereIn('account_group_id', [221, 222]);
-                        });
-                    });
+                    $q->whereIn('chart_of_account_id', [647,913,914,915,916,919,920,921,1011,1012,1016]);
                 }
 
                 if($opt == 'Cash at Bank'){
-                    $q->whereHas('items', function($qr){
-                        $qr->whereHas('chartOfAccount', function($p){
-                            $p->whereIn('account_group_id', [156, 157]);
-                        });
+                    $q->whereHas('chartOfAccount', function($p){
+                        $p->whereIn('account_group_id', [156, 157]);
                     });
                 }
 
                 if($opt == 'Advance to Employee'){
-                    $q->whereHas('items', function($qr){
-                        $qr->whereIn('chart_of_account_id', [229]);
-                    });
+                    $q->whereIn('chart_of_account_id', [229]);
                 }
             })
-            ->whereBetween('date', [$fdt, $tdt]);
-            if($unit){
-                $qry = $qry->where('unit_id', $unit);
+            ->when($fdt, function($q) use ($fdt, $tdt){
+                $q->whereHas('entry', function($p) use ($fdt, $tdt){
+                    $p->whereBetween('date', [$fdt, $tdt]);
+                });
+            });
+
+            if(in_array('-1', $unit)){
+                $all_units = Unit::where('hr_unit_id', '<>', 5)->pluck('hr_unit_id')->toArray();
+                $entry_items = $entry_items->whereIn('unit_id', $all_units);
+            } elseif(!empty($unit)) {
+                $entry_items = $entry_items->whereIn('unit_id', $unit);
             }
 
-            $qry = $qry->groupBy('date')->get();
-            $total = collect($qry);
+            $qry = $entry_items->get()->groupBy(function($item) {
+                return $item->entry->date;
+            });
+            $qryDate = collect($qry)->map(function($q, $k){
+                $debitCredit = collect($q)->groupBy('debit_credit', true)->map(function($d){
+                    return $d->sum('amount')??0;
+                });
+                return [
+                    'id' => '',
+                    'date' => $k,
+                    'dr' => $debitCredit['D'] ?? 0,
+                    'cr' => $debitCredit['C'] ?? 0,
+                ];
+            });
             
-            $data['dr'] = number_format($total->sum('dr'));
-            $data['cr'] = number_format($total->sum('cr'));
-            $data['qry'] = $qry;
+            $data['dr'] = number_format($qryDate->sum("dr"), 2)??0;
+            $data['cr'] = number_format($qryDate->sum("cr"), 2)??0;
+            $data['qry'] = $qryDate;
+
             return $data;
         }
-
+        
+        $units1 = Unit::where('hr_unit_id', '<>', 5)->get(['hr_unit_id', 'hr_unit_short_name']);
+        $get_units = [];
+        $get_units[] = [
+            'hr_unit_id' => -1,
+            'hr_unit_short_name' => 'All'
+        ];
+        foreach($units1 as $unit){
+            $get_units[] = [
+                'hr_unit_id' => $unit->hr_unit_id,
+                'hr_unit_short_name' => $unit->hr_unit_short_name
+            ];
+        }
+        
         $dt['data'] = [
-            'units' => Unit::where('hr_unit_id', '<>', 5)->get(),
+            'units' => $get_units, //Unit::where('hr_unit_id', '<>', 5)->get(),
             'options' => ['Cash in Hand','Cash at Bank','Advance to Employee']
         ];
         return view('accounting.backend.pages.reports.daily-trasaction-summary', $dt);
@@ -186,7 +233,7 @@ class LedgerStatementController extends Controller{
 
             if($report_type == 'pdf'){
                 $unit_ids = explode(",", $get_unit_ids);
-                dd($unit_ids);
+                // dd($unit_ids);
             }
 
             //dd($unit_ids);
@@ -289,6 +336,8 @@ class LedgerStatementController extends Controller{
                     $acps[] = $coa->id;
                 }
             }
+
+            // dd($acps);
 
             $data['date'] = 'From '. date('M d, Y', strtotime($fdt)).' to '.date('M d, Y', strtotime($tdt));
             $data['from'] = $fdt;

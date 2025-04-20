@@ -17,6 +17,7 @@ use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\PmsModels\Purchase\PurchaseOrderEntry;
 use App\Models\PmsModels\PurchaseOrderAmend;
 use Rap2hpoutre\FastExcel\FastExcel;
+use App\Models\PmsModels\Purchase\PurchaseOrderAppend;
 class BillingMasterController extends BaseController
 {
     protected $model;
@@ -481,7 +482,7 @@ class BillingMasterController extends BaseController
 
     public function store(Request $request)
     {
-        //dd($request->all());
+        // dd($request->all());
         $data['status'] = 'error';
         $rules = [
             'bill_no'  => "required",
@@ -511,7 +512,16 @@ class BillingMasterController extends BaseController
             if ($request->hasFile('vat_challan_file')) {
                 $vat_challan_file = $this->fileUpload($request->file('vat_challan_file'), 'upload/purchase-order/vat-chalan');
             }
-            $collection = collect($request->all())->only(["po_id", "bill_no","bill_date","sub_total_amount","vat_amount","bill_amount","supplier_id", "remarks","transport_cost"])->merge([
+            if($request->append_id){
+                // $po_info = PurchaseOrder::find($request->po_id);
+                $append_info = PurchaseOrderAppend::find($request->append_id);
+                $request['bill_amount'] = $append_info->amount;
+                $request['vat_amount'] = 0;
+                $request['sub_total_amount'] = $append_info->amount;
+                $append_info->bill_status = 1;
+                $append_info->save();
+            }
+            $collection = collect($request->all())->only(["po_id", "bill_no","bill_date","sub_total_amount","vat_amount","bill_amount","supplier_id","remarks","transport_cost","append_id"])->merge([
                 'created_by' => auth()->user()->id,
                 'invoice_file' => $invoice_file,
                 'vat_file' => $vat_challan_file,
@@ -576,16 +586,14 @@ class BillingMasterController extends BaseController
 
                     }
                 }else{
-                    $purchase_order->bill_status = 1;
+                    $purchase_order->bill_status = $request->append_id ? 0 : 1;
                     $purchase_order->update();
                     if(!empty($request->amend_id))
                     if($request->amend_id && (int) $request->amend_id > 0)
                     {
                         PurchaseOrderAmend::find($request->amend_id)->update(['bill_status' => 1]);
                     }
-
                 }
-
                 $data['status'] = 'success';
                 $data['message'] = 'Bill data saved successfully';
             }else{

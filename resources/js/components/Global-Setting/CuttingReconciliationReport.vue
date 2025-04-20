@@ -176,7 +176,12 @@
                                                                 </template>
 
                                                             </td>
-                                                            <td style="width: 22%;"></td>
+                                                            <td style="width: 22%;text-align: right;">
+                                                                <button v-if="cutting_permission" type="button"
+                                                                    class="btn btn-sm mr-2 hidden-print" :class="partReplaceUpdate ? 'btn-danger' : 'btn-primary'"
+                                                                    @click="partReplaceUpdate = !partReplaceUpdate"><i
+                                                                        class="fa" :class="partReplaceUpdate ? 'fa-times' : 'fa-edit'"></i></button>
+                                                            </td>
                                                         </tr>
                                                         <tr>
                                                             <td></td>
@@ -326,10 +331,19 @@
                                                                     {{ (oc.fabric_used_qty).toFixed(2) }}
                                                                 </td>
                                                                 <td style="text-align: center;">
-                                                                    {{ (oc.replaced_qty).toFixed(2) }}
+                                                                    <template v-if="cutting_permission && partReplaceUpdate">
+                                                                        <div class="d-flex justify-content-between">
+                                                                            <input type="number" :min="0" style="width:100px;" v-model="oc.update_replaced_qty" class="form-control text-center">
+                                                                            <button v-if="parseFloat(oc.update_replaced_qty) >= 0" type="button" class="btn btn-sm btn-outline-success ml-3" :disabled="btnDisable && partReplacedIndex===i"
+                                                                            @click="partReplacedQty(oc,i)"><i class="fa" :class="btnLoader &&  partReplacedIndex===i ? 'fa-spinner fa-spin' : 'fa-save'"></i></button>
+                                                                        </div>
+                                                                    </template>
+                                                                    <template v-else>
+                                                                        {{ parseFloat(oc.replaced_qty).toFixed(2) }}
+                                                                    </template>
                                                                 </td>
                                                                 <td style="text-align: center;">
-                                                                    {{( oc.unused_end_bits).toFixed(2) }}
+                                                                    {{(oc.unused_end_bits).toFixed(2) }}
                                                                 </td>
                                                                 <td style="text-align: center;">
                                                                     {{ (oc.total_fabric_used_qty).toFixed(2) }}
@@ -364,7 +378,17 @@
                                                                 <td style="text-align: center; white-space: nowrap;">
                                                                     {{ dateFormat(oc.start_date) }}</td>
                                                                 <td style="text-align: center; white-space: nowrap;">
-                                                                    {{ dateFormat(oc.close_date) }}</td>
+                                                                    <template v-if="cutting_permission && !oc.close_date">
+                                                                        <div class="d-flex justify-content-between">
+                                                                            <input type="datetime-local" v-model="oc.update_colse_date" class="form-control">
+                                                                            <button type="button" class="btn btn-sm btn-outline-success ml-3" :disabled="btnDisable && cutRowIndex===i"
+                                                                            @click="cutComplete(oc,i)"><i class="fa" :class="btnLoader &&  cutRowIndex===i ? 'fa-spinner fa-spin' : 'fa-save'"></i></button>
+                                                                        </div>
+                                                                    </template>
+                                                                    <template v-else>
+                                                                        {{ dateFormat(oc.close_date) }}
+                                                                    </template>
+                                                                </td>
                                                             </tr>
                                                         </template>
                                                         <template v-else>
@@ -420,9 +444,14 @@ export default {
             styleList:[],
             order_list:[],
             buyer_list:[],
+            btnDisable:false,
+            btnLoader:false,
+            cutRowIndex:null,
+            partReplacedIndex:null,
+            partReplaceUpdate:false
         };
     },
-    props: ['units','default_unit','buyers'],
+    props: ['units','default_unit','buyers','cutting_permission'],
     created() {
         this.buyer_list = Object.entries(this.buyers).map(([key, value]) => ({
             name: value,
@@ -434,41 +463,57 @@ export default {
         this.getData();
     },
     methods: {
+        async partReplacedQty(row,index)
+        {
+            if(this.btnDisable) return;
 
-        // getTotal(field, orderColor) {
-        //     const laysheets = this.report_data?.cutting_laysheets?.[orderColor] || [];
-        //     return this.report_data?.laysheet_rolls
-        //         ?.filter(l => laysheets.includes(l.laysheet_id))
-        //         .reduce((total, item) => total + parseFloat(item?.[field] ?? 0), 0) || 0;
-        // },
+            this.partReplacedIndex = index;
+            this.btnDisable = this.btnLoader = true;
 
-        // getReqQty(orderColorIssue) {
-        //     if (!orderColorIssue?.consumption) return 0;
-        //     return Math.round((orderColorIssue.req_qty || 0) / orderColorIssue.consumption);
-        // },
+            await axios.post('/cutting-reconciliation-report/update-part-replaced-qty',
+            { cpm_id: row.cpm_id, replaced_qty: row.update_replaced_qty })
+            .then(response => {
+                this.btnDisable = this.btnLoader = false;
+                $.notify(response.data.message, response.data.status);
+                if(response.data.status === 'success')
+                {
+                    this.partReplacedIndex = null;
+                    row.replaced_qty = row.update_replaced_qty;
+                    this.getData();
+                }
 
-        // getEndBitsTotal(orderColor) {
-        //     const laysheets = this.report_data?.cutting_laysheets?.[orderColor] || [];
-        //     return this.report_data?.laysheet_unused_end_bits
-        //         ?.filter(l => laysheets.includes(l.laysheet_id) && +l.remaining_qty > (this.report_data?.order_color_issue?.[orderColor]?.consumption || 0) && +l.remaining_qty < 10)
-        //         .reduce((total, { remaining_qty }) => total + parseFloat(remaining_qty || 0), 0) || 0;
-        // },
+            })
+            .catch(error => {
+                console.error(error);
+            });
+        },
+        async cutComplete(row,index)
+        {
+            if(this.btnDisable) return;
+            if(!row.update_colse_date)
+            {
+                $.notify("Close date is required","error");
+            }
+            this.cutRowIndex = index;
+            this.btnDisable = this.btnLoader = true;
 
-        // getUnusedEndBitsTotal(orderColor) {
-        //     const laysheets = this.report_data?.cutting_laysheets?.[orderColor] || [];
-        //     return this.report_data?.laysheet_unused_end_bits
-        //         ?.filter(l => laysheets.includes(l.laysheet_id) && +l.remaining_qty < (this.report_data?.order_color_issue?.[orderColor]?.consumption || 0))
-        //         .reduce((total, { remaining_qty }) => total + parseFloat(remaining_qty || 0), 0) || 0;
-        // },
+            await axios.post('/cutting-reconciliation-report/cutting-closed',
+            { order_id: row.order_id,clr_id: row.clr_id, close_date: row.update_colse_date })
+            .then(response => {
+                this.btnDisable = this.btnLoader = false;
+                $.notify(response.data.message, response.data.status);
+                if(response.data.status === 'success')
+                {
+                    this.cutRowIndex = null;
+                    row.close_date = response.data.created_at;
+                    row.update_colse_date = null;
+                }
 
-        // calculateGrandTotal(orderColor) {
-        //     const laysheets = this.report_data?.cutting_laysheets?.[orderColor] || [];
-        //     return (
-        //         this.getTotal('total_fabric_used_qty', orderColor) +
-        //         this.getTotal('replaced_qty', orderColor) +
-        //         this.getUnusedEndBitsTotal(orderColor)
-        //     );
-        // },
+            })
+            .catch(error => {
+                console.error(error);
+            });
+        },
         clearOthersDate()
         {
             this.fields.cut_from_start_date = null;

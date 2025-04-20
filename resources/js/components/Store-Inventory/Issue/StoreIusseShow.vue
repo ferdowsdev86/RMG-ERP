@@ -64,7 +64,7 @@
                                                 <th class="text-center" style="width: 5% !important;">
                                                     SL&nbsp;No
                                                 </th>
-                                                <th class="text-center" style="width: 7% !important;">
+                                                <th class="text-center" :style="dbdata.requisition_item == 'Fabric'?'width: 7%':'width: 17%'">
                                                    Description
                                                 </th>
 
@@ -167,10 +167,12 @@
                                                 </td>
                                                 <td class="text-center">
                                                     {{ data.issue_req_qty}}
-                                                    <span v-if="tableData.requisition.requisition_type == 4 || tableData.requisition.requisition_type == 3">
-                                                        Roll
+                                                    <span v-if="dbdata.requisition_item == 'Fabric'">
+                                                        <span v-if="tableData.requisition.requisition_type == 4 || tableData.requisition.requisition_type == 3">
+                                                            Roll
+                                                        </span>
+                                                        <span v-else>Yds</span>
                                                     </span>
-                                                    <span v-else>Yds</span>
                                                 </td>
                                                 <td class="text-center">
                                                     {{data.qty}}
@@ -225,10 +227,11 @@
 
                                             </tr>
                                             <tr v-if="table_length > 1">
-                                                <td colspan="7" class="text-center"><b>Total</b></td>
+                                                <td v-if="dbdata.requisition_item == 'Fabric'" colspan="7" class="text-center"><b>Total</b></td>
+                                                <td v-else colspan="4" class="text-center"><b>Total</b></td>
                                                 <td class="text-center"><b>{{ items.reduce((total,{issue_req_qty}) => parseFloat(total)+parseFloat(issue_req_qty||0),0) }}</b></td>
                                                 <td class="text-center"><b>{{ items.reduce((total,{qty}) => parseFloat(parseFloat(total)+parseFloat(qty||0)).toFixed(2),0) }}</b></td>
-                                                <td class="text-center"><b>{{ items.reduce((total,{stock}) => parseFloat(total)+parseFloat(stock||0),0) }}</b></td>
+                                                <!-- <td class="text-center"><b>{{ items.reduce((total,{stock}) => parseFloat(total)+parseFloat(stock||0),0) }}</b></td> -->
                                                 <td class="text-center"><b>{{ items.reduce((total,{booking_qty}) => parseFloat(total)+parseFloat(booking_qty||0),0) }}</b></td>
                                                 <td class="text-center"><b>{{ items.reduce((total,{balance_qty}) => parseFloat(total)+parseFloat(balance_qty||0),0) }}</b></td>
                                                 <td class="text-center"><b>{{ items.reduce((total,{balance_stock}) => parseFloat(total)+parseFloat(balance_stock||0),0) }}</b></td>
@@ -250,7 +253,8 @@
                                                     {{ tableData.req_created_by }}
                                                 </div>
                                                 <br />
-                                                <b>Cutting In Charge</b>
+                                                <b v-if="dbdata.requisition_item == 'Fabric'">Cutting In Charge</b>
+                                                <b v-else>Prepared By</b>
                                             </div>
 
                                             <div class="col text-center">

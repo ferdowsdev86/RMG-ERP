@@ -97,7 +97,7 @@ class AttendacneSynRepository
                 ->select('id', 'punch_time', 'terminal_id as devid', 'emp_code as user_id', 'upload_time As entry_at');
                 // ->where('status', 0);
                 if($getlastSynId != ''){
-                    $query->where('id', '>=', $getlastSynId);
+                    $query->where('id', '>', $getlastSynId);
                 }
             $getData = $query->orderBy('id', 'asc')->limit(50)->get();
 
@@ -161,7 +161,7 @@ class AttendacneSynRepository
                 ->table('iclock_transaction')
                 ->select('id', 'punch_time', 'terminal_id as devid', 'emp_code as user_id', 'upload_time As entry_at', 'area_alias', 'terminal_alias');
                 if($getlastSynId != ''){
-                    $query->where('id', '>=', $getlastSynId);
+                    $query->where('id', '>', $getlastSynId);
                 }
             $getData = $query->orderBy('id', 'asc')->limit(30)->get();
             // dd($getData);
@@ -208,7 +208,7 @@ class AttendacneSynRepository
                 ->table('iclock_transaction')
                 ->select('id', 'punch_time', 'terminal_id as devid', 'emp_code as user_id', 'upload_time As entry_at', 'area_alias', 'terminal_alias');
                 if($getlastSynId != ''){
-                    $query->where('id', '>=', $getlastSynId);
+                    $query->where('id', '>', $getlastSynId);
                 }
             $getData = $query->orderBy('id', 'asc')->limit(30)->get();
             
@@ -252,7 +252,7 @@ class AttendacneSynRepository
                 ->table('iclock_transaction')
                 ->select('id', 'punch_time', 'terminal_id as devid', 'emp_code as user_id', 'upload_time As entry_at');
                 if($getlastSynTime != ''){
-                    $query->where('id', '>=', $getlastSynTime);
+                    $query->where('id', '>', $getlastSynTime);
                 }
             $getData = $query->limit(10)->get();
             // dd($getData);

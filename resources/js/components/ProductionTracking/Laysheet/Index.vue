@@ -1327,7 +1327,7 @@ export default {
                 console.error("Error toggling camera:", err);
             }
         },
-                getLaysheetSearch()
+        getLaysheetSearch()
         {
             if(this.barcode.length >= 3)
             {

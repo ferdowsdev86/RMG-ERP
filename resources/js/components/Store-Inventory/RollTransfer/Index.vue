@@ -49,6 +49,7 @@
                         <tr class="sticky-top" style="background: aliceblue;">
                             <th class="bg-primary sticky-head text-center">Check</th>
                             <th class="bg-primary sticky-head text-center">Sl</th>
+                            <th class="bg-primary sticky-head text-center">BIN</th>
                             <th class="bg-primary sticky-head text-center">Unit</th>
                             <th class="bg-primary sticky-head text-center">Roll No.</th>
                             <th class="bg-primary sticky-head text-center">Supplier Roll No.</th>
@@ -59,13 +60,13 @@
                             <th class="bg-primary sticky-head text-center">Qty (Yds)</th>
                             <th class="bg-primary sticky-head text-center">Four Point</th>
                             <th class="bg-primary sticky-head text-center">Fabric Inspection</th>
-                            <th class="bg-primary sticky-head text-center">BIN</th>
                             <th class="bg-primary sticky-head text-center">Roll Type</th>
+                            <th class="bg-primary sticky-head text-center">Roll Stage</th>
                         </tr>
                         <tr class="sticky-head2">
                             <td class="sticky-head2 text-center"><input type="checkbox" :checked="checkAll"
                                     @change="checkAllRolls" /></td>
-                            <td class="sticky-head2"></td>
+                            <td class="sticky-head2" colspan="2"></td>
                             <td class="sticky-head2">
                                 <input type="text" class="form-control bg-white" style="width:120px;" id="unit"
                                     v-model="search_params.unit" autocomplete="off" />
@@ -133,6 +134,8 @@
 
                                         </td>
                                         <td class="text-center">{{ (i*100) + (j+1) }}</td>
+                                        <td class="text-center" :class="roll.bin_id ? 'bg-success' : 'bg-danger'">
+                                            {{ roll.bin_id ? 'Yes' : 'No' }}</td>
                                         <td class="text-center">{{ roll.unit }}</td>
                                         <td class="text-center">{{ roll.roll_no }}</td>
                                         <td class="text-center">{{ roll.sup_roll_no }}</td>
@@ -147,10 +150,10 @@
                                         <td class="text-center"
                                             :class="parseInt(roll.wash_shrinkage_status) === 1 ? 'bg-success' : 'bg-danger'">
                                             {{ parseInt(roll.wash_shrinkage_status) === 1 ? 'Yes' : 'No' }}</td>
-                                        <td class="text-center" :class="roll.bin_id ? 'bg-success' : 'bg-danger'">
-                                            {{ roll.bin_id ? 'Yes' : 'No' }}</td>
                                         <td class="text-center">
                                             {{ roll.roll_type_name }}</td>
+                                        <td class="text-center">
+                                            {{ roll.roll_stage ?? 'N/a' }}</td>
                                     </tr>
                                 </template>
                             </template>
@@ -417,7 +420,7 @@
                 {
                     return;
                 }
-                let checkedRolls = this.roll_list.filter(roll => roll.checked).map(roll => ({id:roll.id,unit:roll.unit_id,disabled:roll.disabled,checked:roll.checked}));
+                let checkedRolls = this.roll_list.filter(roll => roll.checked).map(roll => ({id:roll.id,unit:roll.unit_id,disabled:roll.disabled,checked:roll.checked,is_bin: roll.is_bin}));
                 if (this.inputField.gi_id == null) {
                     $.notify("Transfer challan is required First!", "error");
                 } else if (checkedRolls.length == 0) {

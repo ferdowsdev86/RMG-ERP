@@ -138,6 +138,7 @@ END AS clr_name,o.order_code,s.stl_no,mc.cnt_name,b.b_name,po.po_ex_fty")
 
         $production_data = DB::table('daily_productions')
         ->where('po_id',$po_id)
+        ->where('prod_unit_id',$po_data->prod_unit)
         ->selectRaw("SUM(prod_qty) as qty,mr_operation_type_id")
         ->where('status','Out')
         ->groupBy('mr_operation_type_id')

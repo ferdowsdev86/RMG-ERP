@@ -23,7 +23,7 @@ class SkillMatrixController extends Controller
 
         $data['operationList'] = DB::table('mbm_ie.operation_list')->select('id', 'operation_name')->distinct()->orderBy('operation_name','ASC')->get();
 
-        $data['process_grade'] = DB::table('process_grades')->select('id', 'grade_name as name')->get();
+        $data['process_grade'] = DB::table('process_grades')->select('id', 'grade_name as name')->orderBy('id','ASC')->get();
 
         $data['employees'] = DB::table('hr_worker_recruitment as h')
             ->leftJoin('hr_section as s', 'h.worker_section_id', 's.hr_section_id')

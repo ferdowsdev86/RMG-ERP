@@ -9,6 +9,22 @@ Route::group(['prefix' => 'industrial_engineering', 'namespace' => 'IndustrialEn
         Route::get('style/get_operation_wise_smv', 'StyleController@get_operation_wise_smv');
         Route::post('style/store_operation_cost/{style_id}', 'StyleController@store_operation_cost');
     });
+
+    Route::resource('operation-config', 'OperationConfig\OperationConfigController');
+    Route::get('/operation-config-list', 'OperationConfig\OperationConfigController@indexList');
+    Route::post('/part-name-add', 'OperationConfig\OperationConfigController@partNamestore');
+    Route::get('/operation-attributes', 'OperationConfig\OperationConfigController@attributes');
+    Route::get('operation-config/by-part/{part}', 'OperationConfig\OperationConfigController@show');
+
+
+    Route::resource('operation-breakdown', 'OperationBreakdown\OperationBreakdownController');
+    Route::get('/operation-breakdown-list', 'OperationBreakdown\OperationBreakdownController@indexList');
+    Route::get('/operation-breakdown-attributes', 'OperationBreakdown\OperationBreakdownController@attributes');
+    Route::get('operation-breakdown/by-part/{part}', 'OperationBreakdown\OperationBreakdownController@show');
+
+
+
+
 });
 Route::get('industrial_engineering/style/style_profile/{styleId}', 'Merch\Style\StyleController@getStyleProfile');
 

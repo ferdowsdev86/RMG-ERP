@@ -410,6 +410,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('order-wise-roll-info', 'GateIn2InventoryController@ordRoll');
     Route::post('order-wise-roll-update', 'GateIn2InventoryController@ordRollUpdate');
     Route::patch('sync-total', 'GateIn2InventoryController@syncTotal');
+    Route::patch('sync-total-test', 'GateIn2InventoryController@syncTotalTest');
 
     Route::post('move-to-inprocess', 'GateIn2InventoryController@moveToInprocess');
 

@@ -11,20 +11,20 @@
             <div class="panel panel-info border-panel">
                 <div class="panel-body">
                     <div class="row">
-                        <div class="col-sm-2">
+                        <div class="col-sm-2 pr-0">
                             <div class="form-group has-float-label">
                                 <v-select v-model="fields.unit_id" :options="unitList" @input="getFloors" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="unit"></v-select>
                                 <label for="unit">Unit</label>
                             </div>
                         </div>
-                        <div class="col-sm-2">
+                        <div class="col-sm-2 pr-0">
                             <div class="form-group has-float-label">
                                 <v-select v-model="fields.buyer_id" :options="buyerList" label="b_shortname" :reduce="(buyer) => buyer.b_id" @input="dataChange(1)" placeholder="Choose buyer..." id="buyer"></v-select>
                                 <label for="buyer">Buyer</label>
                             </div>
                         </div>
 
-                        <div class="col-md-2">
+                        <div class="col-md-2 pr-0">
                             <div class="form-group has-float-label has-required">
                                 <vue-autosuggest
                                     v-model="fields.requisition.requisition_no"
@@ -42,21 +42,21 @@
                             </div>
                         </div>
 
-                        <div class="col-md-1">
+                        <div class="col-md-1 pr-0">
                             <div class="form-group has-float-label has-required">
                                 <input type="number" class="form-control" id="requisition_qty" v-model="fields.requisition.requisition_qty" autocomplete="off" />
                                 <label for="requisition_qty">Req. Qty.</label>
                                 <small v-if="errors.requisition_qty" class="text-danger">{{errors.requisition_qty[0]}}</small>
                             </div>
                         </div>
-                        <div class="col-md-1">
+                        <div class="col-md-1 pr-0">
                             <div class="form-group has-float-label">
                                 <input type="number" class="form-control" id="requisition_qty" v-model="fields.requisition.issue_qty" autocomplete="off" readonly />
                                 <label for="requisition_qty">Issue Qty.</label>
 
                             </div>
                         </div>
-                        <div class="col-md-2">
+                        <div class="col-md-2 pr-0">
                             <div class="form-group has-float-label has-required">
                                 <v-select v-model="fields.order" :filterable="false" :options="order_list" label="order_code"
                                     :reduce="(order) =>order" id="order_id" @search="onOrderSearch" @input="setData('manual')" placeholder="Search order No. ...">
@@ -68,21 +68,21 @@
                                 <small v-if="errors.order_id" class="text-danger">{{errors.order_id[0]}}</small>
                             </div>
                         </div>
-                        <div class="col-md-2 ">
+                        <div class="col-md-2">
                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                 <input type="text" class="form-control" id="order_qty" v-model="fields.order_qty" readonly autocomplete="off" />
                                 <label for="order_qty">Order Qty</label>
                                 <small v-if="errors.order_qty" class="text-danger">{{ errors.order_qty[0] }}</small>
                             </div>
                         </div>
-                        <div class="col-md-4 ">
+                        <div class="col-md-4 pr-0">
                             <div class="form-group has-float-label has-required">
                                 <input type="text" class="form-control" id="stl_id" v-model="fields.stl_no" readonly autocomplete="off" />
                                 <label for="stl_id">Style</label>
                             </div>
                         </div>
 
-                        <div class="col-sm-1">
+                        <div class="col-sm-2 pr-0">
                             <button type="button" class="btn btn-outline-success btn-sm" @click="onClickFilter('manual')"><i class="fa fa-search"></i></button>
                             <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="reset data" @click="resetData()" class="btn btn-sm btn-outline-danger ml-3"><i class="fa fa-refresh"></i></a>
                         </div>
@@ -91,7 +91,7 @@
             </div>
             <div class="panel panel-info border-panel" v-if="selectedItems.length > 0">
                 <div class="panel-heading">Issue Details</div>
-                <div class="panel-body">
+                <div class="panel-body p-1">
                     <div v-for="(details, i) in selectedItems" :key="i">
                         <div class="panel border-1">
                             <div class="panel-body pb-0" :class="details.t_count > 5?'fixed_making':''">
@@ -645,6 +645,7 @@
                 value.total_require_qty = 0;
                 if(parseFloat(value.approved_consumption) > 0 && parseFloat(value.order_qty) > 0){
                     value.required_qty = parseFloat((value.approved_consumption*value.order_qty)-value.issued_qty).toFixed(2);
+                    // console.log(value.required_qty)
                     value.total_require_qty = parseFloat(value.approved_consumption*value.order_qty).toFixed(2);
                     if(value.required_qty < 0){
                         value.required_qty = 0;

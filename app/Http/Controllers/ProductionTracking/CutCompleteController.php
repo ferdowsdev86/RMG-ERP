@@ -1,14 +1,17 @@
 <?php
 namespace App\Http\Controllers\ProductionTracking;
 
-use App\Exports\DailyProduction\CutCompleteExport;
+use App\Exceptions\UserDisplayableException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Maatwebsite\Excel\Facades\Excel;
-use App\Models\ProductionTracking\CutComplete;
-use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\Merch\MrPurchaseOrder;
+use App\Models\StoreInventory\StStocks;
+use App\Models\StoreInventory\StInventory;
+use App\Models\ProductionTracking\CutComplete;
+use App\Exports\DailyProduction\CutCompleteExport;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class CutCompleteController extends Controller
 {
@@ -111,40 +114,82 @@ class CutCompleteController extends Controller
         try {
             $userId = auth()->user()->id;
             $counter = 0;
-            if($request->type == 1)
-            {
+            if ($request->type == 1) {
                 foreach ($request->order_colors as $value) {
+                    // Move inventory to stock
+                    // Shared filters
+                    $filters = [
+                        'unit_id' => $value['unit_id'],
+                        'order_id' => $value['order_id'],
+                        'clr_id' => $value['clr_id'],
+                    ];
+                    $itemIds = [23, 227];
+
+                    // Get sum of StInventory.remaining_qty
+                    $inventorySum = StInventory::where($filters)
+                        ->whereIn('item_id', $itemIds)
+                        ->sum('remaining_qty');
+
+                    // Get sum of StStocks.qty
+                    $stockSum = StStocks::where($filters)
+                        ->whereIn('item_id', $itemIds)
+                        ->sum('qty');
+
+                    // Compare and update if they match
+                    if ((float) $stockSum === (float) $inventorySum) {
+                        throw new UserDisplayableException("Stock and inventory quantity does not match.");
+                    }
+                   
+                    // 1. Update StStocks: move qty → stock, reset qty
+                    StStocks::where($filters)
+                        ->whereIn('item_id', $itemIds)
+                        ->update([
+                            'stock' => DB::raw('qty'),
+                            'qty' => 0,
+                        ]);
+
+                    // 2. Update StInventory: update roll_stage where remaining_qty > 0
+                    StInventory::where($filters)
+                        ->whereIn('item_id', $itemIds)
+                        ->where('remaining_qty', '>', 0)
+                        ->update([
+                            'roll_stage' => StInventory::ROLL_STAGE_STOCK,
+                        ]);
+
                     $result = CutComplete::updateOrCreate(['order_id' => $value['order_id'],'clr_id' => $value['clr_id']],collect($value)->merge(['created_by' => $userId])->all());
-                    if($result)
-                    {
+                    if ($result) {
                         MrPurchaseOrder::where(['mr_order_entry_order_id' => $value['order_id'],'clr_id' => $value['clr_id']])->update(['cutting_close_status' => 1]);
                         $counter++;
                     }
                 }
-            }else{
+            } else {
                 foreach ($request->order_colors as $value) {
                     $result = CutComplete::where(['order_id' => $value['order_id'],'clr_id' => $value['clr_id']])->delete();
-                    if($result)
-                    {
+                    if ($result) {
                         MrPurchaseOrder::where(['mr_order_entry_order_id' => $value['order_id'],'clr_id' => $value['clr_id']])->update(['cutting_close_status' => 0]);
                         $counter++;
                     }
                 }
             }
-            if($counter == count($request->order_colors))
-            {
+
+            if ($counter == count($request->order_colors)) {
                 DB::commit();
                 $data['status'] = 'success';
                 $data['message'] = 'Status changed successfully';
-            }else{
+
+                return response()->json($data, 200);
+            } else {
                 DB::rollBack();
                 $data['message'] = 'Failed to change status';
+
+                return response()->json($data, 400);
             }
 
         } catch (\Exception $e) {
             DB::rollBack();
             $data['message'] = $e->getMessage();
+            
+            return response()->json($data, 400);
         }
-        return response()->json($data);
     }
 }

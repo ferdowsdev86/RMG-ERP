@@ -44,6 +44,16 @@
                                         </div>
                                     </div>
                                     <div class="col-md-2">
+                                        <div class="form-group has-float-label">
+                                            <v-select v-model="getFilter.project_id"
+                                                :options="Object.values(projects)" label="indent_no"
+                                                :reduce="(prj) => parseInt(prj.id)"
+                                                placeholder="Select Please...">
+                                            </v-select>
+                                            <label for="indent_no">Project Indent</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
                                         <div class="form-group">
                                             <button class="btn btn-outline-danger btn-sm" @click="resetSerach()"><i class="fa fa-undo"></i></button>
                                         </div>
@@ -55,6 +65,7 @@
                                     <thead>
                                         <tr>
                                             <th class="sticky-head bg-primary text-center">Choose</th>
+                                            <th class="sticky-head bg-primary text-center" width="200"></th>
                                             <th class="sticky-head bg-primary text-center">SL</th>
                                             <th class="sticky-head bg-primary text-center" style="width:80px;">Unit</th>
                                             <th class="sticky-head bg-primary text-center" style="width:160px;">Reference No</th>
@@ -76,21 +87,41 @@
                                             <template v-if="productList.length > 0">
                                                 <template v-for="(item,i) in productList">
                                                     <tr :key="i" >
-                                                        <td class="text-center" :class="item.asset_account_id && item.expense_account_id && item.accumulated_account_id && parseFloat(item.depreciation_rate) > 0 ? '' : 'bg-danger'">
-                                                            <input type="checkbox" :disabled="item.asset_account_id && item.expense_account_id && item.accumulated_account_id && parseFloat(item.depreciation_rate) > 0 ? false : true" :id="`id_${item.gris_id}`" v-model="selected_products" :value="item">
+                                                        <td class="text-center" :class="item.asset_account_id && parseFloat(item.depreciation_rate) > 0 ? '' : 'bg-danger'">
+                                                            <!-- :class="item.asset_account_id && item.expense_account_id && item.accumulated_account_id && parseFloat(item.depreciation_rate) > 0 ? '' : 'bg-danger'" -->
+                                                            <input type="checkbox" :disabled="item.asset_account_id && parseFloat(item.depreciation_rate) > 0 ? false : true" :id="`id_${item.gris_id}`" v-model="selected_products" :value="item">
+                                                            <!-- :disabled="item.asset_account_id && item.expense_account_id && item.accumulated_account_id && parseFloat(item.depreciation_rate) > 0 ? false : true" -->
+                                                        </td>
+                                                        <td>
+                                                            Ast Acc ID: 
+                                                            <span v-if="item.asset_account_id">{{ item.asset_account_id }}</span>
+                                                            <span v-else class="fa fa-times-circle text-danger"></span>  <br>
+                                                            Dep. Rate: 
+                                                            <span v-if="item.depreciation_rate > 0">{{ item.depreciation_rate }}</span>
+                                                            <span v-else class="fa fa-times-circle text-danger"></span>
                                                         </td>
                                                         <td class="text-center" style="font-size: 11px;width:20px;">{{ parseInt(current_page*per_page)+parseInt(i+1) }}</td>
                                                         <td class="text-center" style="font-size: 11px;width:20px;">{{ item.unit_name }}</td>
-                                                        <td style="font-size: 11px;" class="text-left"><strong style="font-size: 11px;">PO NO.:</strong>{{ item.po_no }}<br><strong style="font-size: 11px;">GRN NO.:</strong>{{ item.grn_no }}<br><strong style="font-size: 11px;">GRN Date.:</strong>{{ item.grn_date }}</td>
+                                                        <td style="font-size: 11px;" class="text-left">
+                                                            <strong style="font-size: 11px;">PO NO.: </strong>{{ item.po_no }}<br>
+                                                            <strong style="font-size: 11px;">GRN NO.: </strong>{{ item.grn_no }}<br>
+                                                            <strong style="font-size: 11px;">GRN Date.: </strong>{{ item.grn_date }}<br>
+                                                            <template v-if="item.indent_no">
+                                                                <h4 class="font-weight-bold">Project Info</h4>
+                                                                <strong>Project: </strong>[{{ item.indent_no }}] {{ item.prj_name }}<br>
+                                                                <strong style="font-size: 11px;">Status: </strong>
+                                                                {{ item.project > 0 && item.is_closed == 1 ?  'Closed' : (item.project == 0 || item.project == '' || item.project == null ? 'N/A' : 'Running') }}<br>
+                                                            </template>
+                                                        </td>
                                                         <td style="font-size: 11px;" class="text-left">
                                                             {{ item.name }}
                                                             <br><small><strong style="font-size: 11px;">SKU:</strong>{{ item.sku }}</small>
                                                             <br><small><strong style="font-size: 11px;">Category:</strong>{{ item.category_name }}</small>
                                                             <br><small><strong style="font-size: 11px;">Sub Category:</strong>{{ item.sub_category_name }}</small>
+                                                            <br><small><strong style="font-size: 11px;">CWIP:</strong> {{ item.cwip_acc }}</small>
                                                         </td>
                                                         <td style="font-size: 11px;text-align: center;">{{item.qty}} {{ item.uom }}</td>
                                                         <td style="font-size: 11px;text-align: right;">{{item.value}}</td>
-
                                                         <td class="text-center">
                                                             <v-select v-model="item.subject_type"
                                                                 :options="assign_types" :id="`assign_types_${i}`" style="width: 150px;" placeholder="Select Please...">
@@ -100,21 +131,20 @@
                                                             <template v-if="item.subject_type === 'Department'">
                                                                 <v-select v-model="item.subject_id"
                                                                     :options="Object.values(departments)" :id="`department_id_${i}`" label="name"
-                                                                    :reduce="(acc) => acc.id" style="width: 150px;"
-                                                                    placeholder="Select Please...">
+                                                                    :reduce="(dep) => parseInt(dep.id)" style="width: 150px;" placeholder="Select Please...">
                                                                 </v-select>
                                                             </template>
                                                             <template v-else-if="item.subject_type === 'Employee'">
                                                                 <v-select v-model="item.subject_id" @search="onSearch"
                                                                     :options="Object.values(employees)" :id="`employee_id_${i}`" label="name"
-                                                                    :reduce="(acc) => acc.id" style="width: 150px;"
+                                                                    :reduce="(dep) => parseInt(dep.id)" style="width: 150px;"
                                                                     placeholder="Select Please...">
                                                                 </v-select>
                                                             </template>
                                                             <template v-else-if="item.subject_type === 'Line'">
                                                                 <v-select v-model="item.subject_id"
                                                                     :options="Object.values(lines)" :id="`line_id_${i}`" label="name"
-                                                                    :reduce="(acc) => acc.id" style="width: 150px;"
+                                                                    :reduce="(dep) => parseInt(dep.id)" style="width: 150px;"
                                                                     placeholder="Select Please...">
                                                                 </v-select>
                                                             </template>
@@ -122,7 +152,7 @@
                                                         <td>
                                                             <v-select v-model="item.hr_location_id"
                                                                     :options="Object.values(locations).filter(l => parseInt(l.hr_location_unit_id) ===  parseInt(item.unit_id))" :id="`hr_location_id_${i}`" label="hr_location_name"
-                                                                    :reduce="(acc) => acc.hr_location_id" style="width: 150px;"
+                                                                    :reduce="(hrloc) => parseInt(hrloc.hr_location_id)" style="width: 150px;"
                                                                     placeholder="Select Please...">
                                                                 </v-select>
                                                         </td>
@@ -132,7 +162,7 @@
                                                         <td class="text-center">
                                                             <v-select v-model="item.cost_center_id"
                                                                 :options="Object.values(cost_centers).filter(cc => parseInt(cc.unit_id) === parseInt(item.unit_id))" :id="`cost_center_id_${i}`" label="value"
-                                                                :reduce="(acc) => acc.id" :selectable="acc => acc.selectable" style="width: 200px;"
+                                                                :reduce="(cc) => parseInt(cc.id)" :selectable="acc => acc.selectable" style="width: 200px;"
                                                                 placeholder="Select Please...">
                                                             </v-select>
                                                         </td>
@@ -182,6 +212,11 @@ export default {
             inventory_account_id:null,
             cwip_asset_account_id:null,
             product_list:[],
+            getFilter:{
+                from_date:null,
+                to_date:null,
+                project_id:null
+            },
             search_params:{
                 unit_name:null,
                 grn_no:null,
@@ -203,7 +238,7 @@ export default {
             journalModal: false,
             journal_data:{},
             locations:[],
-
+            projects:[]
         };
     },
     created() {
@@ -211,6 +246,7 @@ export default {
         this.fetchDepartments();
         this.fetchLines();
         this.fetchLocations();
+        this.fetchProjects();
     },
     mounted() {
         this.fetchProducts();
@@ -251,9 +287,28 @@ export default {
         }
     },
 
-
+    watch: {
+        "getFilter.from_date": function () {
+            this.fetchProducts();
+        },
+        "getFilter.to_date": function () {
+            this.fetchProducts();
+        },
+        "getFilter.project_id": function () {
+            this.fetchProducts();
+        },
+    },
     methods: {
-
+        async fetchProjects(){
+            this.projects = [];
+            await axios.get(`/accounting/project-list`)
+            .then((res) => {
+                this.projects = res.data;
+            })
+            .catch((error) => {
+                this.errors = true;
+            });
+        },
         async fetchCostCenters() {
             this.cost_centers      = [];
             await axios.get(`/accounting/cost-center-list`)
@@ -298,7 +353,7 @@ export default {
         async fetchProducts() {
             this.product_list      = [];
             this.searchBtnLoader   = true;
-            await axios.get(`/accounting/cwip-to-asset-data`)
+            await axios.get(`/accounting/cwip-to-asset-data`, {params: Object.assign(this.getFilter)})
                 .then((res) => {
                     this.searchBtnLoader  = false;
                     this.product_list = res.data;
@@ -394,8 +449,10 @@ export default {
                     this.btnDisable = this.btnLoader = false;
                     $.notify(res.data.message,res.data.status);
                     if (res.data.status === 'success') {
-                        this.journal_data = res.data.entry;
-                        this.journalModal = true;
+                        if(res.msg == 'journal'){
+                            this.journal_data = res.data.entry;
+                            this.journalModal = true;    
+                        }                        
                         this.selected_products = [];
                         this.resetSerach();
                         this.fetchProducts();

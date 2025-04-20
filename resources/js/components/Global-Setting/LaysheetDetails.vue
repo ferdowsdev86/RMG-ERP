@@ -21,7 +21,7 @@
                         </div>
                     </div>
                     <div class="modal-body p-3">
-                        <div id="report-section-fixed" style="height: 85vh;overflow: scroll;width: 100% Im !important;">
+                        <div id="report-section-fixed" style="height: 85vh;overflow: scroll;width: 100% !important;">
 
                                 <table class="table fabric-dashboard-table-responsive table-striped table-sm table-bordered w-100 custom-modal-table mb-0 w-100 erp-received"  border="1">
                                     <thead class="bg-primary">

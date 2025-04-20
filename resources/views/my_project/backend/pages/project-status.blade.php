@@ -368,7 +368,70 @@
 </div>
 
 </div>
-
+<div class="col-md-6">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title mb-0 font-weight-bold">Project Status/Completion Info</h3>
+        </div>
+        <div class="card-body">
+            <form method="post" id="project_status_update_btn" action="{{ url('accounting/cwip-to-asset-booking') }}">@csrf
+                <input type="hidden" name="project_id" value="{{ $id }}">
+                @foreach($product_data as $product_ftc)
+                    <input type="hidden" name="gris_id[]" value="{{ $product_ftc->gris_id }}">
+                    <input type="hidden" name="po_id[]" value="{{ $product_ftc->po_id }}">
+                    <input type="hidden" name="unit_id[]" value="{{ $product_ftc->unit_id }}">
+                    <input type="hidden" name="product_id[]" value="{{ $product_ftc->product_id }}">
+                    <input type="hidden" name="sku[]" value="{{ $product_ftc->sku }}">
+                    <input type="hidden" name="product_unit_id[]" value="{{ $product_ftc->product_unit_id }}">
+                    <input type="hidden" name="cwip_account_id[]" value="{{ $product_ftc->cwip_account_id }}">
+                    <input type="hidden" name="asset_account_id[]" value="{{ $product_ftc->asset_account_id }}">
+                    <input type="hidden" name="expense_account_id[]" value="{{ $product_ftc->expense_account_id }}">
+                    <input type="hidden" name="accumulated_account_id[]" value="{{ $product_ftc->accumulated_account_id }}">
+                    <input type="hidden" name="cost_center_id[]" value="{{ $product_ftc->cost_center_id }}">
+                    <input type="hidden" name="hr_location_id[]" value="{{ $product_ftc->hr_location_id }}">
+                    <input type="hidden" name="subject_type[]" value="{{ $product_ftc->subject_type }}">
+                    <input type="hidden" name="subject_id[]" value="{{ $product_ftc->subject_id }}">
+                    <input type="hidden" name="depreciation_rate[]" value="{{ $product_ftc->depreciation_rate }}">
+                    <input type="hidden" name="qty[]" value="{{ $product_ftc->qty }}">
+                    <input type="hidden" name="value[]" value="{{ $product_ftc->value }}">
+                    <input type="hidden" name="assign_date[]" value="{{ $product_ftc->assign_date }}">
+                @endforeach
+                <div class="form-group row">
+                    <div class="col-lg-12">
+                        <label><input type="checkbox" name="project_status_completion"> Mark as Complete</label>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-lg-6">
+                        <label>Upload Certificate</label>
+                        <div class="custom-file">
+                            <input type="file" name="general_certificate" class="custom-file-input" id="GeneralCertificate">
+                            <label class="custom-file-label" for="GeneralCertificate">Upload Certificate</label>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <label>Commissioner Certificate</label>
+                        <div class="custom-file">
+                            <input type="file" name="commissioner_certificate" class="custom-file-input" id="CommissionerCertificate">
+                            <label class="custom-file-label" for="CommissionerCertificate">Commissioner Certificate</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-lg-12">
+                        <label>Remarks</label>
+                        <input type="text" name="remarks" class="form-control" placeholder="Remarks">
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-lg-12">
+                        <button class="btn btn-sm btn-primary btn-submit">Update Status</button>
+                    </div>
+                </div>
+            </form>  
+        </div>
+    </div>                          
+</div>
 <div class="col-md-12 text-right mb-5">
     <a href="{{ route('my_project.my-project.show', $project->id) }}">
         <button type="button" class="btn btn-primary">Next&nbsp;<i
@@ -761,5 +824,34 @@ function projectStatus(stage, type) {
         modal.find('.modal-body').html(response.body);
     });
 }
+
+$(document).on("submit", "#project_status_update_btn", function(e){
+    e.preventDefault();
+    var url = $(this).attr('action');
+    var fData = new FormData($(this)[0]);
+    var ts = $(this);
+    $.ajax({
+        url: url,
+        data: fData,
+        processData: false,
+        contentType: false,
+        type: 'POST',
+        beforeSend: function(){
+            ts.find(".btn-submit").prop('disabled', true).html("<i class='fa fa-spin fa-spinner'></i>");
+        },
+        success: function(rsp){
+            console.log(rsp);
+            ts.find(".btn-submit").prop('disabled', false).html("Update Status");
+            if(rsp.status == 'success'){
+                location.reload();
+            }
+        },
+        error: function(err){
+            console.log(err);
+            ts.find(".btn-submit").prop('disabled', false).html("Update Status");
+        }
+    });
+});
+//
 </script>
 @endsection

@@ -1,11 +1,12 @@
 <template>
     <div class="row">
+        <!-- <div v-show="isScanning" id="scanner" style="width: 500px; margin-top: 10px;"></div> -->
         <div class="col-md-12">
             <div class="panel panel-info">
                 <div class="panel panel-info">
                     <div class="panel-body">
                         <div class="row">
-                            <div class="col-sm-12 col-md-5 col-lg-6">
+                            <div class="col-sm-12 col-md-3 col-lg-3">
                                 <div class="btn-group" role="group">
                                     <button id="per-page-dropdown" type="button"
                                         class="btn btn-outline-primary btn-sm  dropdown-toggle" data-toggle="dropdown"
@@ -19,10 +20,23 @@
                                     </div>
                                 </div>
                                 <a href="javascript:void(0)" @click.prevent="refreshTable"
-                                    class="btn btn-primary btn-sm  ml-2"> <i class="la la-refresh"></i> Refresh </a>
+                                    class="btn btn-primary btn-sm  ml-2"> <i class="la la-refresh"></i> Refresh
+                                </a>
+
+
+                            </div>
+                            <div class="col-md-4 col-lg-4 d-flex justify-content-center">
+                                <div class="camera-icon" @click="toggleScanner">
+                                <i class="fa" :class="isScanning ? 'fa-times' : 'fa-camera'"></i>
+                                </div>
+                                <div class="icon-input p-0 float-right">
+                                    <input autofocus ref="barcode" class="form-control float-right" style="width: 300px" type="text"
+                                        v-model="barcode" @input="getLaysheetSearch" placeholder="Search By Barcode For Part Replacement" />
+                                    <i class="fa fa-barcode"></i>
+                                </div>
                             </div>
 
-                            <div class="col-sm-12 col-md-7 col-lg-6 d-flex" style="    justify-content: end;">
+                            <div class="col-sm-12 col-md-5 col-lg-5 d-flex" style="    justify-content: end;">
                                 <button class="btn btn-primary btn-sm mr-3" @click="addItem"><i
                                         class="las la-plus-circle"></i> Add New</button>
                                 <div class="form-group has-search">
@@ -338,9 +352,7 @@
                     <div class="modal-header">
                         <div class="col-md-12 d-flex p-0 m-0">
                             <div class="col-md-3 text-left d-flex p-0">
-                                <a class="view prev_btn-job" @click="hideEntryModal()" data-toggle="tooltip"
-                                    data-dismiss="modal" data-placement="top" title=""
-                                    data-original-title="Back to BTB List">
+                                <a class="view prev_btn-job" @click="hideEntryModal()" >
                                     <i class="las la-chevron-left"></i>
                                 </a>
                                 <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
@@ -666,7 +678,7 @@
                                         <div class="col-md-12  col-lg-12 table-responsive pt-0" style="height: 500px;">
                                             <table class="table table-bordered table-sm roll-table" style="width:100%;">
                                                 <thead>
-                                                    <tr class="sticky-1">
+                                                    <!-- <tr class="sticky-1">
                                                         <td class="text-center"><i class="search-icon fa"
                                                                 :class="roll_loader ? 'fa-spin fa-spinner' : 'fa-search'"></i>
                                                         </td>
@@ -675,12 +687,12 @@
                                                                 v-model="rolls" @keyup="searchRoll"
                                                                 placeholder="Search Roll No." />
                                                         </td>
-                                                    </tr>
-                                                    <tr class="sticky-2">
+                                                    </tr> -->
+                                                    <tr class="sticky-1">
                                                         <td class="text-center">
                                                             <button type="button" class="btn btn-sm btn-outline-success" @click="rollListModalShow()" title="Show Rolls"><i class="fa fa-th-list"></i></button>
                                                         </td>
-                                                        <td colspan="3" class="text-center"><b>Total</b></td>
+                                                        <td colspan="4" class="text-center"><b>Total</b></td>
                                                         <td class="text-center"><b>{{ fields.total_fabric_qty }}</b></td>
                                                         <td class="text-center"><b>{{ fields.total_lay }}</b></td>
                                                         <td class="text-center"><b>Planned Plys: {{ fields.marker_total_plies }}</b></td>
@@ -689,7 +701,7 @@
                                                         <td class="text-center"><b>{{ fields.total_fabric_short_qty }}</b></td>
                                                         <td></td>
                                                     </tr>
-                                                    <tr class="text-center sticky-3">
+                                                    <tr class="text-center sticky-2">
                                                         <th><button class="btn btn-sm btn-outline-danger" type="button"
                                                                 @click="removeAllRolls()"><i
                                                                     class="fa fa-trash"></i></button></th>
@@ -702,7 +714,7 @@
                                                         <th>Total Lay</th>
                                                         <th>Fabric Use In Lay (Yds)</th>
                                                         <th style="width:150px;">Balance End Bit (Yds)</th>
-                                                        <th style="width: 110px;">Roll Short (Yds)</th>
+                                                        <th style="width: 110px;white-space: nowrap;">Access(+)/Short(-) (Yds)</th>
                                                         <th>Remarks</th>
                                                     </tr>
                                                 </thead>
@@ -710,13 +722,15 @@
                                                     <template v-if="fields.rolls.length > 0">
                                                         <tr v-for="(roll,i) in fields.rolls" :key="i">
                                                             <td class="text-center">
-                                                                <button type="button"
+                                                                <div class="d-flex justify-content-between">
+                                                                    <button type="button"
                                                                     class="btn btn-sm btn-outline-warning mr-2" title="Reuse Roll"
                                                                     @click="reuseRoll(roll,i)"><i class="fa fa-arrow-circle-o-down"></i></button>
                                                                 <button type="button" title="Remove Roll"
                                                                     class="btn btn-sm btn-outline-danger"
                                                                     @click="removeRoll(roll,i)"><i
                                                                         class="fa fa-trash"></i></button>
+                                                                </div>
                                                             </td>
                                                             <td class="text-center">{{ i+1 }}</td>
                                                             <td class="text-center">{{ roll.roll_no }}</td>
@@ -747,15 +761,12 @@
                                                                 <input type="number" v-model="roll.remaining_qty"
                                                                         class="form-control text-center"
                                                                         @input="calculateRollUsedData(roll)"
-                                                                        :id="`remaining_qty_${i}`"
+                                                                        :id="`remaining_qty_${i}`" min="0"
                                                                         style="width: 150px;margin:0 3px;">
 
                                                             </td>
                                                             <td class="text-center">
-                                                                <input type="number" v-model="roll.short_qty"
-                                                                    class="form-control text-center w-100"
-                                                                    @input="rollRemainingQty(roll)" style="width: 110px;"
-                                                                    :id="`short_qty_${i}`">
+                                                               {{ roll.short_qty }}
                                                             </td>
                                                             <td>
                                                                 <input type="text" v-model="roll.remarks"
@@ -796,9 +807,7 @@
                     <div class="modal-header">
                         <div class="col-md-12 d-flex p-0 m-0">
                             <div class="col-md-3 text-left d-flex p-0">
-                                <a class="view prev_btn-job" @click="rollListModal = false" data-toggle="tooltip"
-                                    data-dismiss="modal" data-placement="top" title=""
-                                    data-original-title="Back to BTB List">
+                                <a class="view prev_btn-job" @click="rollListModal = false" >
                                     <i class="las la-chevron-left"></i>
                                 </a>
                                 <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Roll List</h5>
@@ -829,6 +838,7 @@
                                                         </th>
                                                         <th>SL</th>
                                                         <th>Roll No</th>
+                                                        <th>Supplier Roll No</th>
                                                         <th>Shade</th>
                                                         <th>Shrinkage Group</th>
                                                         <th>Qty (Yds)</th>
@@ -840,6 +850,7 @@
                                                         <td></td>
                                                         <td></td>
                                                         <td><input type="text" v-model="rollSearch.roll_no" class="form-control" placeholder="Search Roll No"/></td>
+                                                        <td><input type="text" v-model="rollSearch.sup_roll_no" class="form-control" placeholder="Search Supplier Roll No"/></td>
                                                         <td><input type="text" v-model="rollSearch.shade" class="form-control" placeholder="Search Shade"/></td>
                                                         <td><input type="text" v-model="rollSearch.shrinkage_group" class="form-control" placeholder="Search Shrinkage Group"/></td>
                                                         <td colspan="2" class="text-right"><button type="button" class="btn btn-sm btn-outline-danger" @click="resetRollSearch"><i class="fa fa-undo" aria-hidden="true"></i> Reset</button></td>
@@ -854,6 +865,7 @@
                                                             </td>
                                                             <td class="text-center">{{ i+1 }}</td>
                                                             <td class="text-center">{{ roll.roll_no }}</td>
+                                                            <td class="text-center">{{ roll.sup_roll_no }}</td>
                                                             <td class="text-center">{{ roll.shade }}</td>
                                                             <td class="text-center">{{ roll.shrinkage_group }}</td>
                                                             <td class="text-center">{{ roll.qty }}</td>
@@ -862,7 +874,7 @@
                                                     </template>
                                                     <template v-else>
                                                         <tr>
-                                                            <td colspan="7" class="text-center text-danger">No Roll Data Found</td>
+                                                            <td colspan="8" class="text-center text-danger">No Roll Data Found</td>
                                                         </tr>
                                                     </template>
                                                 </tbody>
@@ -877,6 +889,33 @@
                 </div>
             </div>
         </div>
+        <div id="right_modal_item" v-if="isScanning" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="col-md-12 d-flex p-0 m-0">
+                            <div class="col-md-3 text-left d-flex p-0">
+                                <a class="view prev_btn-job" @click="isScanning = false;stopScanner();" >
+                                    <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Scan Barcode For Part Replacement</h5>
+                                <button type="button" class="close  text-white" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="col-md-9 text-right p-0" style="display: flex;justify-content: end;">
+                                <button @click="toggleCamera" type="button" class="btn btn-sm btn-success">{{ this.currentFacingMode === 'user' ? 'Show Back Camera' : 'Show Front Camera' }}</button>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <div v-show="isScanning" id="scanner" style="width: 75%; margin: 0 auto;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
 
 
@@ -886,11 +925,14 @@
         <BundleEntryModal  v-if="statementModal" :item="statementData" @hideModal="statementModal = false" />
         <BundleGenerateModal v-if="bundleGenerateModal" :item="statementData"  @hideModal="bundleGenerateModal = false" />
         <PoSizeBreakdownReconciliation v-if="poSizeBreakdownModal" :item="view_data" @hideModal="poSizeBreakdownModal = false" />
+
+
     </div>
 </template>
 
 <script>
 import moment from 'moment-timezone';
+import { Html5Qrcode } from "html5-qrcode";
 import ViewModal from './ViewModal.vue';
 import PanelReplacementModal from './PanelReplacementModal.vue';
 import PartReplacementModal from './PartReplacementModal.vue';
@@ -1122,12 +1164,17 @@ export default {
             partModal:false,
             rollSearch:{
                 roll_no:null,
+                sup_roll_no:null,
                 shade:null,
                 shrinkage_group:null
             },
             poSizeData:[],
             laysheet_status:[{key:'Sent For Approval',value:1},{key:'Approved',value:2},{key:'Reject',value:3},{key:'Pending',value:4}],
-            marker_types:[{key:'Regular',value:1},{key:'Salvage',value:2},{key:'Block',value:3}]
+            marker_types:[{key:'Regular',value:1},{key:'Salvage',value:2},{key:'Block',value:3}],
+            barcode:'',
+            html5QrCode: null,
+            currentFacingMode: 'user',
+            isScanning: false
         };
     },
     created(){
@@ -1215,6 +1262,88 @@ export default {
     },
 
     methods: {
+        toggleScanner() {
+            this.isScanning = !this.isScanning;
+            if (this.isScanning) {
+                this.$nextTick(() => {
+                    this.startScanner();
+                });
+            } else {
+                this.stopScanner();
+            }
+        },
+        startScanner() {
+            const scannerId = "scanner";
+            this.html5QrCode = new Html5Qrcode(scannerId);
+            const config = {
+                fps: 30, // Adjusted for optimal performance
+                qrbox: (viewfinderWidth, viewfinderHeight) => {
+                const minEdgePercentage = 1; // 70% of the smaller edge
+                const minEdgeSize = Math.min(viewfinderWidth, viewfinderHeight);
+                const qrboxSize = Math.floor(minEdgeSize * minEdgePercentage);
+                return {
+                    width: qrboxSize,
+                    height: qrboxSize
+                };
+                },
+                aspectRatio: 16 / 9,
+                videoConstraints: {
+                    facingMode: this.currentFacingMode // Use "environment" for back camera
+                }
+            };
+
+            this.html5QrCode
+                .start(
+                { facingMode: this.currentFacingMode },
+                config,
+                (decodedText) => {
+                    this.barcode = decodedText;
+                    this.getLaysheetSearch(); // Invoke the search method after scanning
+                    this.toggleScanner(); // Auto-close after scan
+                },
+                (error) => {
+                    // console.warn("QR Scan Error:", error);
+                }
+                )
+                .catch((err) => {
+                    console.error("Scanner start failed:", err);
+                });
+        },
+        stopScanner() {
+            if (this.html5QrCode) {
+                this.html5QrCode.stop().then(() => {
+                this.html5QrCode.clear();
+                }).catch((err) => {
+                console.error("Failed to stop scanner", err);
+                });
+            }
+        },
+        async toggleCamera() {
+            try {
+                await this.stopScanner();
+                this.currentFacingMode = this.currentFacingMode === 'user' ? 'environment' : 'user';
+                await this.startScanner();
+            } catch (err) {
+                console.error("Error toggling camera:", err);
+            }
+        },
+                getLaysheetSearch()
+        {
+            if(this.barcode.length >= 3)
+            {
+                axios.post(`/production/laysheet-barcode-scan`,{barcode:this.barcode})
+                    .then((res) => {
+
+                        if(res.data.status === 'success')
+                        {
+                            this.view_data = res.data.value;
+                            this.partModal = true;
+                        }else{
+                            $.notify(res.data.message,res.data.status);
+                        }
+                    });
+            }
+        },
         changeLaysheetDate(row)
         {
             if(confirm(`Are you sure to change laysheet date Order ${JSON.parse(row.order_data).length > 0 ? JSON.parse(row.order_data).map(item => item.order_code).join(', ') : ''} Color ${JSON.parse(row.clr_data).length > 0 ? JSON.parse(row.clr_data).map(item => item.clr_name+' | '+item.clr_addt_name).join(', ') : ''} Color Qty: ${row.clr_qty} Cut No. ${row.cut_no}`))
@@ -1367,9 +1496,10 @@ export default {
                     if(parseInt(roll.lay) === 0 || roll.lay === null)
                     {
                         roll.lay = parseFloat(this.fields.lay_length) > 0 ? Math.floor(parseFloat(roll.qty)/parseFloat(this.fields.lay_length)) : null;
-                        roll.used_qty = Math.ceil(parseFloat(this.fields.lay_length||0) * parseFloat(roll.lay||0));
+                        roll.used_qty = (parseFloat(this.fields.lay_length||0) * parseFloat(roll.lay||0)).toFixed(2);
                         roll.remaining_qty = parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0);
-                        roll.short_qty = (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0)) - parseFloat(roll.remaining_qty||0);
+                        const short_qty = parseFloat(roll.qty||0) - (parseFloat(roll.used_qty||0) + parseFloat(roll.remaining_qty||0));
+                        roll.short_qty = parseFloat(short_qty) > 0 ? -short_qty : Math.abs(short_qty);
                     }
 
                 });
@@ -1593,7 +1723,7 @@ export default {
             this.fields.marker_length = 0;
             this.fields.marker_length = parseFloat(this.fields.marker_length_yds||0) + parseFloat(parseFloat(this.fields.marker_length_inch||0) * 0.02777778);
             this.fields.lay_length_yds = parseFloat(this.fields.marker_length_yds||0);
-            this.fields.lay_length_inch = parseFloat(this.fields.marker_length_inch) > 0 ? (parseFloat(this.fields.marker_length_inch) + 1) : 0;
+            this.fields.lay_length_inch = parseFloat(this.fields.marker_length_inch||0) + 1;
             this.fields.lay_length = parseFloat(this.fields.lay_length_yds||0) + parseFloat(parseFloat(this.fields.lay_length_inch||0) * 0.02777778);
             // this.calculateLay();
         },
@@ -1662,37 +1792,22 @@ export default {
 
         calculateRollUsedData(roll)
         {
-            // roll.used_qty = parseFloat(roll.qty) - parseFloat(roll.remaining_qty||0);
-            roll.used_qty = parseFloat(roll.qty) - (parseFloat(roll.remaining_qty||0)+parseFloat(roll.short_qty||0));
-            // roll.short_qty = (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0)) - parseFloat(roll.remaining_qty||0);
-        },
+            if(parseFloat(roll.remaining_qty) < 0)
+            {
+                roll.remaining_qty = null;
 
-        rollRemainingQty(roll)
-        {
-            // if(parseFloat(roll.short_qty) >= 0)
-            // {
-                roll.remaining_qty = (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0));
-                if(parseFloat(roll.remaining_qty) > parseFloat(roll.short_qty||0))
-                {
-                    roll.remaining_qty = parseFloat(roll.remaining_qty) - parseFloat(roll.short_qty||0);
-                }else{
-                    roll.short_qty = 0;
-                    $.notify("Short qty must be less then the remaining qty","error");
-                }
-
-
-            // }else{
-            //     roll.short_qty = 0;
-            //     $.notify("Short qty must be greater then zero","error");
-            // }
-
+            }
+            const short_qty = (parseFloat(roll.qty||0) - (parseFloat(roll.used_qty||0) + parseFloat(roll.remaining_qty||0))).toFixed(2);
+            roll.short_qty = parseFloat(short_qty) > 0 ? -short_qty : Math.abs(short_qty);
             this.calculateTotal();
         },
 
         calculateRollData(roll)
         {
-            roll.used_qty = Math.ceil(parseFloat(this.fields.lay_length||0) * parseFloat(roll.lay||0));
-            roll.remaining_qty = (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0)) - parseFloat(roll.short_qty||0);
+            roll.used_qty = (parseFloat(this.fields.lay_length||0) * parseFloat(roll.lay||0)).toFixed(2);
+            roll.remaining_qty = (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0)).toFixed(2);
+            const short_qty = (parseFloat(roll.qty||0) - (parseFloat(roll.used_qty||0) + parseFloat(roll.remaining_qty||0))).toFixed(2);
+            roll.short_qty = parseFloat(short_qty) > 0 ? -short_qty : Math.abs(short_qty);
             let ttl_lay = 0;
             this.fields.rolls.forEach(roll => {
                 ttl_lay += parseInt(roll.lay||0);
@@ -1702,11 +1817,11 @@ export default {
         },
         calculateTotal()
         {
-            this.fields.total_fabric_qty = this.fields.rolls.reduce((total,item) => parseFloat(total) + parseFloat(item.qty||0),0);
+            this.fields.total_fabric_qty = (this.fields.rolls.reduce((total,item) => parseFloat(total) + parseFloat(item.qty||0),0)).toFixed(2);
             this.fields.total_lay = this.fields.rolls.reduce((total,item) => parseFloat(total) + parseFloat(item.lay||0),0);
-            this.fields.total_fabric_used_qty = this.fields.rolls.reduce((total,item) => parseFloat(total) + parseFloat(item.used_qty||0),0);
-            this.fields.total_fabric_remaining_qty = this.fields.rolls.reduce((total,item) => parseFloat(total) + parseFloat(item.remaining_qty||0),0);
-            this.fields.total_fabric_short_qty = this.fields.rolls.reduce((total,item) => parseFloat(total) + parseFloat(item.short_qty||0),0);
+            this.fields.total_fabric_used_qty = (this.fields.rolls.reduce((total,item) => parseFloat(total) + parseFloat(item.used_qty||0),0)).toFixed(2);
+            this.fields.total_fabric_remaining_qty = (this.fields.rolls.reduce((total,item) => parseFloat(total) + parseFloat(item.remaining_qty||0),0)).toFixed(2);
+            this.fields.total_fabric_short_qty = (this.fields.rolls.reduce((total,item) => parseFloat(total) + parseFloat(item.short_qty||0),0)).toFixed(2);
         },
 
         save()
@@ -1855,6 +1970,7 @@ export default {
             this.view_data = row;
             this.panelModal = true;
         },
+
         partReplacement(row)
         {
             this.view_data = row;
@@ -2092,8 +2208,7 @@ export default {
 
     },
     beforeDestroy() {
-        // Clear the interval when the component is destroyed to avoid memory leaks
-
+        this.stopScanner();
     }
 }
 </script>
@@ -2551,7 +2666,7 @@ table.c-table thead th span{
 }
 .sticky-2{
     position: sticky;
-    top: 41px;
+    top: 36px;
     z-index: 999;
     background: #fff;
     border: 1px solid #dee2e6;
@@ -2585,4 +2700,34 @@ tr.sticky-1 td,tr.sticky-2 td,tr.sticky-3 td,tr.sticky-4 td,tr.sticky-1 th,tr.st
 .text-chocolate{
     color: #8D6E63;
   }
+  .icon-input {
+    position: relative;
+}
+.icon-input i {
+    position: absolute;
+    top: 0;
+    right: 0px;
+    width: 30px;
+    height: 35px;
+    background: #0796a5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 0 6px 6px 0;
+    color: white;
+}
+.camera-icon{
+    width: 35px;
+    height: 35px;
+    background: #0796a5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 5px;
+    color: white;
+    margin-right: 5px;
+}
+.camera-icon:hover{
+    background: #333;
+}
 </style>

@@ -296,7 +296,11 @@ class FabricInitialInventoryController extends Controller
                     DB::raw("CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id,icp.clr_id) as order_color"),
                     DB::raw("CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id) as order_pi"),
                     DB::raw("CONCAT_WS(' | ',REPLACE(REPLACE(c.clr_name, ',', ''),'+',''),REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','')) as clr_combine_name"),
-                    'a.art_name'
+                    'a.art_name',
+                    DB::raw("CASE WHEN pid.uom = 3 THEN 'Mtr' WHEN pid.uom = 6 THEN 'Yds' WHEN pid.uom = 11 THEN 'Kg' END as uom_name"),
+                    DB::raw("CASE WHEN pid.uom = 3 THEN ROUND(icp.qty * 1.09361, 2) WHEN pid.uom = 6 THEN icp.qty WHEN pid.uom = 11 THEN ROUND(((icp.qty * 1000)/pid.gsm) * (1/(COALESCE(pid.cw, 0) * 0.0254)) * 1.196, 2) END as pi_qty_in_yds"),
+                    'pid.uom', 'pid.cw', 'pid.gsm', 
+                    DB::raw("ROUND(COALESCE(pid.cw, 0) * 0.0254, 2) as cw_mtr, 0 as cw_edit_mode, 0 as gsm_edit_mode")
                 )
                 ->get();
 
@@ -304,27 +308,33 @@ class FabricInitialInventoryController extends Controller
 
         } else {
             $orders = DB::table('mbm_store_inventory.direct_gate_in_child as dgi')
-                ->join('cm_pi_master as pi', 'dgi.pi_id', 'pi.id')
-                ->join('cm_pi_details as pd', 'pi.id', 'pd.pi_id')
-                ->join('mr_order_entry as o', 'pd.order_id', 'o.order_id')
-                ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                ->leftJoin('cm_pi_master as pi', 'dgi.pi_id', 'pi.id')
+                ->leftJoin('cm_pi_details as pd', 'pi.id', 'pd.pi_id')
+                ->leftJoin('mr_order_entry as o', 'pd.order_id', 'o.order_id')
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
                 ->where('dgi.gate_in_id', $request->id)
                 ->where('pd.mr_cat_item_mcat_id', 1)
                 ->select(
-                    DB::raw("null as import_id"),
+                    DB::raw("null as import_id"),/*  */
                     'pd.id as details_id',
                     'pd.order_id',
                     'o.order_code',
                     'dgi.pi_id',
                     'pd.clr_id',
                     'pd.pi_qty as qty',
+                    // 'pd.uom',
                     'pd.pi_qty',
                     'pi.pi_no',
                     's.stl_no',
                     DB::raw("CONCAT_WS('_',dgi.pi_id,pd.order_id,pd.clr_id) as order_color"),
-                    DB::raw("CONCAT_WS('_',dgi.pi_id,pd.order_id) as order_pi")
+                    DB::raw("CONCAT_WS('_',dgi.pi_id,pd.order_id) as order_pi"),
+                    DB::raw("CASE WHEN pd.uom = 3 THEN 'Mtr' WHEN pd.uom = 6 THEN 'Yds' WHEN pd.uom = 12 THEN 'Kg' END as uom_name"),
+                    DB::raw("CASE WHEN pd.uom = 3 THEN ROUND(pd.pi_qty * 1.09361, 2) WHEN pd.uom = 6 THEN pd.pi_qty WHEN pd.uom = 11 THEN ROUND(((pd.pi_qty * 1000)/pd.gsm) * (1/(COALESCE(pd.cw, 0) * 0.0254)) * 1.196, 2) END as pi_qty_in_yds"),
+                    "pd.uom", "pd.cw", "pd.gsm", 
+                    DB::raw("ROUND(COALESCE(pd.cw, 0) * 0.0254, 2) as cw_mtr, 0 as cw_edit_mode, 0 as gsm_edit_mode")
                 )->get();
         }
+        // dd($orders);
 
         // dd(collect($orders)->pluck('order_id')->unique()->toArray());
 
@@ -338,7 +348,6 @@ class FabricInitialInventoryController extends Controller
                 return !empty($q->clr_name);
             })->unique('clr_name')->all();
         } else {
-
             if (count($orderIds) > 0) {
                 $colors = DB::table('mr_purchase_order as po')
                     ->join('mr_material_color as c', 'po.clr_id', 'c.clr_id')
@@ -398,6 +407,7 @@ class FabricInitialInventoryController extends Controller
             ->get()
             ->keyBy('order_color');
 
+            // dd(empty($gateIn->import_master_id));
         if (empty($gateIn->import_master_id)) { // Direct Gate in
             $pi_clr_order = DB::table('cm_pi_details as pid')
                 ->join('cm_pi_master as pi', 'pid.pi_id', 'pi.id')
@@ -410,12 +420,19 @@ class FabricInitialInventoryController extends Controller
                                     CONCAT_WS('_',pid.pi_id,pid.order_id) as order_pi,
                                     pid.garments_qty as garment_qty,pid.consumption,
                                     CASE WHEN pid.clr_id = 0 THEN 'NO COLOR' ELSE CONCAT_WS(' | ',REPLACE(REPLACE(c.clr_name, ',', ''),'+',''),REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','')) END
-                                    as clr_combine_name")
+                                    as clr_combine_name,
+                                    CASE WHEN pid.uom = 3 THEN 'Mtr' WHEN pid.uom = 6 THEN 'Yds' WHEN pid.uom = 11 THEN 'Kg' END as uom_name,
+                                    CASE WHEN pid.uom = 3 THEN ROUND(pid.pi_qty * 1.09361, 2) WHEN pid.uom = 6 THEN pid.pi_qty WHEN pid.uom = 11 THEN ROUND(((pid.pi_qty * 1000)/pid.gsm) * (1/(COALESCE(pid.cw, 0) * 0.0254)) * 1.196, 2) END as pi_qty_in_yds,
+                                        pid.cw,
+                                        pid.gsm,
+                                        ROUND(COALESCE(pid.cw, 0) * 0.0254, 2) as cw_mtr,
+                                        0 as gsm_edit_mode, 0 as cw_edit_mode")
                 // ->whereIn('pid.order_id',$orderIds)
                 // ->whereIn('pid.pi_id',$piIds)
                 ->whereIn('pid.id', $detailIds)
                 ->where('pid.mr_cat_item_mcat_id', 1)
                 ->get();
+            // dd($pi_clr_order);
 
             $pi_size_clr_order = DB::table('cm_pi_details as pid')
                 ->join('cm_pi_master as pi', 'pid.pi_id', 'pi.id')
@@ -429,8 +446,14 @@ class FabricInitialInventoryController extends Controller
                                         CONCAT_WS('_',pid.pi_id,pid.order_id) as order_pi,
                                         cs.garment_qty,cs.pi_unit_consumption as consumption,
                                         CASE WHEN cs.clr_id = 0 THEN 'NO COLOR' ELSE CONCAT_WS(' | ',REPLACE(REPLACE(c.clr_name, ',', ''),'+',''),REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','')) END
-                                        as clr_combine_name")
-                // ->whereIn('pid.order_id',$orderIds)
+                                        as clr_combine_name,
+                                        CASE WHEN pid.uom = 3 THEN 'Mtr' WHEN pid.uom = 6 THEN 'Yds' WHEN pid.uom = 11 THEN 'Kg' END as uom_name,
+                                    CASE WHEN pid.uom = 3 THEN ROUND(pid.pi_qty * 1.09361, 2) WHEN pid.uom = 6 THEN pid.pi_qty WHEN pid.uom = 11 THEN ROUND(((pid.pi_qty * 1000)/pid.gsm) * (1/(COALESCE(pid.cw, 0) * 0.0254)) * 1.196, 2) END as pi_qty_in_yds,
+                                        pid.cw,
+                                        pid.gsm,
+                                        ROUND(COALESCE(pid.cw, 0) * 0.0254, 2) as cw_mtr,
+                                        0 as gsm_edit_mode, 0 as cw_edit_mode")
+                // ->whereIn('pid.order_id',$orderIds),
                 // ->whereIn('pid.pi_id',$piIds)
                 ->whereIn('pid.id', $detailIds)
                 ->where('pid.mr_cat_item_mcat_id', 1)
@@ -457,6 +480,7 @@ class FabricInitialInventoryController extends Controller
             })->values();
 
             $data['pi_clr_order']  = collect($pi_wise_order_color)->groupBy('clr_id')->map(function ($q) use ($order_store_received) {
+                // dd($q);
                 $clr = (object)[];
                 $clr->clr_id = $q->first()->clr_id;
                 $clr->clr_name = $q->first()->clr_combine_name;
@@ -472,15 +496,24 @@ class FabricInitialInventoryController extends Controller
                     $order->import_qty = $piOrder->pi_qty;
                     $order->received_qty = isset($order_store_received[$piOrder->pi_id . '_' . $piOrder->order_id . '_' . $piOrder->clr_id]) ? $order_store_received[$piOrder->pi_id . '_' . $piOrder->order_id . '_' . $piOrder->clr_id]->qty : 0;
                     $order->remaining_qty = $order->pi_qty - $order->received_qty > 0 ? ($order->pi_qty - $order->received_qty) : 0;
+                    $order->uom_name = $piOrder->uom_name;
+                    $order->pi_qty_in_yds = $piOrder->pi_qty_in_yds;
+                    $order->cw = $piOrder->cw;
+                    $order->gsm = $piOrder->gsm;
+                    
                     return $order;
                 });
                 $clr->import_qty = collect($clr->orders)->sum('import_qty');
                 $clr->received_qty = collect($clr->orders)->sum('received_qty');
                 $clr->remaining_qty = collect($clr->orders)->sum('remaining_qty');
+                $clr->pi_qty_in_yds = collect($clr->orders)->sum('pi_qty_in_yds');
+                $clr->uom_name = collect($clr->orders)->first()->uom_name;
+
                 return $clr;
             })->values();
         } else {
             $pi_wise_order_color = collect($pi_wise_order_color)->merge($orders);
+            // dd($orders);
             // dd($pi_wise_order_color);
             $data['pi_info'] = collect($pi_wise_order_color)->groupBy('order_color')->map(function ($q) {
                 return $q->first();
@@ -512,6 +545,44 @@ class FabricInitialInventoryController extends Controller
         }
 
         return response()->json($data);
+    }
+
+    public function updateGsmOnPi(Request $request)
+    {
+        try {
+            DB::beginTransaction();
+
+            if (!auth()->user()->canAny(['Store GSM Update'])) {
+                throw new UserDisplayableException("You don't have permission to change the gsm");
+            }
+
+            DB::table("cm_pi_details")->where("id", $request->pi_details_id)->update(["gsm" => $request->gsm]);
+
+            DB::commit();
+
+            return response()->json(['message' => 'GSM update successful', 'status' => 'success'], 200);
+        } catch (Exception $ex) {
+            return response()->json(['message' => $ex->getMessage(), 'status' => 'error'], 400);
+        }
+    }
+
+    public function updateCwOnPi(Request $request)
+    {
+        try {
+            DB::beginTransaction();
+
+            if (!auth()->user()->canAny(['Store CW Update'])) {
+                throw new UserDisplayableException("You don't have permission to change the CW");
+            }
+
+            DB::table("cm_pi_details")->where("id", $request->pi_details_id)->update(["cw" => $request->cw]);
+
+            DB::commit();
+
+            return response()->json(['message' => 'CW update successful', 'status' => 'success'], 200);
+        } catch (Exception $ex) {
+            return response()->json(['message' => $ex->getMessage(), 'status' => 'error'], 400);
+        }
     }
 
     public function packingDataStore(Request $request)
@@ -593,12 +664,20 @@ class FabricInitialInventoryController extends Controller
                             $pi_wise_order_color = collect([]);
                             if ($gateIn->import_master_id) {
                                 $orders = DB::table('mbmcomm.import_child_pi as icp')
+                                    ->join('cm_pi_master as pi', 'icp.cm_pi_master_id', 'pi.id')
+                                    ->leftJoin('cm_pi_details as pid', 'pid.pi_id', 'pi.id')
                                     ->leftJoin('mbmcomm.import_child as ic', 'icp.import_child_id', 'ic.id')
                                     ->leftJoin('mr_order_entry as o', 'icp.order_id', 'o.order_id')
                                     ->where('ic.import_id',  $gateIn->import_master_id)
                                     ->where('icp.mr_cat_item_mcat_id', 1)
                                     ->selectRaw("icp.order_id,o.order_code,o.order_delivery_date,ic.cm_pi_master_id as pi_id,icp.clr_id,icp.qty as import_qty,icp.pi_qty,icp.consumption as pi_consumption,
-                                CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id,icp.clr_id) as order_color")
+                                    CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id,icp.clr_id) as order_color,
+                                    pid.uom,
+                                    CASE WHEN pid.uom = 3 THEN 'Mtr' WHEN pid.uom = 6 THEN 'Yds' WHEN pid.uom = 11 THEN 'Kg' END as uom_name,
+                                    CASE WHEN pid.uom = 3 THEN ROUND(icp.qty * 1.09361, 2) WHEN pid.uom = 6 THEN icp.qty WHEN pid.uom = 11 THEN ROUND(((icp.qty * 1000)/pid.gsm) * (1/(COALESCE(pid.size, 0) * 0.0254)) * 1.196, 2) END as pi_qty_in_yds,
+                                        pid.size,
+                                        pid.gsm,
+                                        ROUND(COALESCE(pid.size, 0) * 0.0254, 2) as cw_mtr")
                                     // ->groupBy('icp.order_id','icp.clr_id')
                                     ->orderBy('o.order_delivery_date', 'asc')
                                     // ->orderByRaw('SUM(icp.qty) asc')
@@ -612,11 +691,17 @@ class FabricInitialInventoryController extends Controller
                                     ->where('dgi.gate_in_id', $request->gi_id)
                                     ->where('pd.mr_cat_item_mcat_id', 1)
                                     ->selectRaw("pd.id,pd.order_id,o.order_code,dgi.pi_id,pd.clr_id,o.order_delivery_date,pd.pi_qty as import_qty,pd.pi_qty,pd.consumption as pi_consumption,
-                                CONCAT_WS('_',dgi.pi_id,pd.order_id,pd.clr_id) as order_color")
+                                        CONCAT_WS('_',dgi.pi_id,pd.order_id,pd.clr_id) as order_color,
+                                        CASE WHEN pd.uom = 3 THEN 'Mtr' WHEN pd.uom = 6 THEN 'Yds' WHEN pd.uom = 11 THEN 'Kg' END as uom_name,
+                                        CASE WHEN pd.uom = 3 THEN ROUND(pd.pi_qty * 1.09361, 2) WHEN pd.uom = 6 THEN pd.pi_qty WHEN pd.uom = 11 THEN ROUND(((pd.pi_qty * 1000)/pd.gsm) * (1/(COALESCE(pd.size, 0) * 0.0254)) * 1.196, 2) END as pi_qty_in_yds,
+                                        pd.size,
+                                        pd.gsm,
+                                        ROUND(COALESCE(pd.size, 0) * 0.0254, 2) as cw_mtr")
                                     // ->groupBy('pd.order_id','pd.clr_id')
                                     ->orderBy('o.order_delivery_date', 'asc')
                                     // ->orderByRaw('SUM(pd.pi_qty) asc')
                                     ->get();
+                                // dd($orders);
 
                                 if (collect($orders)->where('clr_id', 0)->count() > 0) {
                                     $pi_size_clr_order =  DB::table('mbm_store_inventory.direct_gate_in_child as dgi')
@@ -626,9 +711,16 @@ class FabricInitialInventoryController extends Controller
                                         ->leftJoin('mr_order_entry as o', 'pd.order_id', 'o.order_id')
                                         ->where('dgi.gate_in_id', $request->gi_id)
                                         ->where('pd.mr_cat_item_mcat_id', 1)
-                                        ->selectRaw("pd.id,dgi.pi_id,pd.order_id,o.order_code,o.order_delivery_date,cs.clr_id,cs.pi_qty as import_qty,cs.pi_qty,cs.pi_unit_consumption as pi_consumption,CONCAT_WS('_',dgi.pi_id,pd.order_id,cs.clr_id) as order_color")
+                                        ->selectRaw("pd.id,dgi.pi_id,pd.order_id,o.order_code,o.order_delivery_date,cs.clr_id,cs.pi_qty as import_qty,cs.pi_qty,cs.pi_unit_consumption as pi_consumption,CONCAT_WS('_',dgi.pi_id,pd.order_id,cs.clr_id) as order_color,
+                                        CASE WHEN pd.uom = 3 THEN 'Mtr' WHEN pd.uom = 6 THEN 'Yds' WHEN pd.uom = 11 THEN 'Kg' END as uom_name,
+                                        CASE WHEN pd.uom = 3 THEN ROUND(pd.pi_qty * 1.09361, 2) WHEN pd.uom = 6 THEN pd.pi_qty WHEN pd.uom = 11 THEN ROUND(((pd.pi_qty * 1000)/pd.gsm) * (1/(COALESCE(pd.size, 0) * 0.0254)) * 1.196, 2) END as pi_qty_in_yds,
+                                        pd.size,
+                                        pd.gsm,
+                                        ROUND(COALESCE(pd.size, 0) * 0.0254, 2) as cw_mtr")
                                         // ->groupBy('pd.order_id','cs.clr_id')
                                         ->get()->groupBy('id');
+
+                                    // dd($pi_size_clr_order);
 
                                     if (count($pi_size_clr_order) > 0) {
                                         foreach ($orders as $pi_order) {
@@ -648,6 +740,7 @@ class FabricInitialInventoryController extends Controller
                                 }
                             }
 
+                            // dd($pi_wise_order_color);
                             $order_store_received = DB::table('mbm_store_inventory.fabric_color_rolls')
                                 ->whereIn('gi_order_id', collect($pi_wise_order_color)->pluck('order_id')->unique()->all())
                                 ->whereIn('gi_pi_id', collect($pi_wise_order_color)->pluck('pi_id')->unique()->all())
@@ -690,6 +783,7 @@ class FabricInitialInventoryController extends Controller
                                         }
                                     }
                                 }
+                                // dd($q);
 
                                 $ord_clr = (object)[];
                                 // $piId =
@@ -702,6 +796,7 @@ class FabricInitialInventoryController extends Controller
                                 $ord_clr->import_qty = $piQty;// collect($q)->sum('import_qty');
                                 $ord_clr->received_qty = isset($order_store_received[$ord_clr->order_color]) ? $order_store_received[$ord_clr->order_color]->received_qty : 0;
                                 $ord_clr->remaining_qty = $ord_clr->pi_qty - $ord_clr->received_qty;
+                                $ord_clr->pi_qty_in_yds = $q->sum('pi_qty_in_yds');
                                 $data_ord = [];
                                 $data_ord[] = collect($ord_clr)->all();
                                 if(count($addOrd) > 0){
@@ -747,13 +842,15 @@ class FabricInitialInventoryController extends Controller
 
                                 //     (collect($orderData)->sum('remaining_qty') * 1000) / ($gsm * $mtr);
                                 // } else {
-                                if (!auth()->user()->hasAnyRole(['Store Pro User', 'Super Admin'])) {
-                                    if ((collect($orderData)->sum('remaining_qty') + 100) < collect($value['rolls'])->sum('inv_yds')) {
+                                // dd(collect($orderData)->sum('pi_qty_in_yds'), collect($orderData)->sum('remaining_qty'), collect($value['rolls'])->sum('inv_yds'));
+                                // if (!auth()->user()->hasAnyRole(['Store Pro User', 'Super Admin'])) {
+                                    // if ((collect($orderData)->sum('remaining_qty') + 100) < collect($value['rolls'])->sum('inv_yds')) {
+                                    if ((collect($orderData)->sum('pi_qty_in_yds') + 100) < collect($value['rolls'])->sum('inv_yds')) {
                                         $data['status'] = 'error';
-                                        $data['message'] = $value['clr_name'] . " total challan receivable qty " . collect($orderData)->sum('remaining_qty') . " is less then total roll qty " . collect($value['rolls'])->sum('inv_yds');
+                                        $data['message'] = $value['clr_name'] . " total challan receivable qty " . collect($orderData)->sum('pi_qty_in_yds') . " yds which is less then total roll qty " . collect($value['rolls'])->sum('inv_yds') . " yds";
                                         return response()->json($data);
                                     }
-                                }
+                                // }
 
                                 // }
 

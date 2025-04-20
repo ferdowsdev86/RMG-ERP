@@ -5,6 +5,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('store_inventory/pi/view/{pi_id}', 'Merch\ProformaInvoice\ProformaInvoiceController@pIReport');
 Route::get('store_inventory/checking-info', 'Merch\ProformaInvoice\ProformaInvoiceController@showList');
 Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], function () {
+    Route::post('update-gsm-on-pi', 'FabricInitialInventoryController@updateGsmOnPi');
+    Route::post('update-cw-on-pi', 'FabricInitialInventoryController@updateCwOnPi');
     Route::get('/', 'DashboardController@index');
     Route::get('/attributes', 'DashboardController@attributes');
 

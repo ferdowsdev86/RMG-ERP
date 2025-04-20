@@ -116,7 +116,7 @@
                 </div>
             </div>
             @php
-                $existBuyer = [68, 47, 44, 49, 51, 159];
+                $existBuyer = [68, 47, 44, 49, 51, 159, 157, 134];
             @endphp
             @if(isset($order) && $order != null)
                 @if(auth()->user()->canany(['Manage Po']))
@@ -147,6 +147,14 @@
                                     <input type="hidden" name="month_year" id="month_year" value="{{ $order->order_year.'-'.$order->order_month }}">
                                     <div class="process w-100 mt-3" id="process-file">
                                         <div class="alert alert-danger alert-dismissible" role="alert" id="alert-section" style="display:none;"><button type="button" class="close text-black" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button> <p id="alert-message"></p></div>
+                                        <div id="differences-area" style="display:none;">
+                                            <div id="differences-table"></div>
+                                            <div class="form-group has-required has-float-label">
+                                                <input type="text" name="diff_message" class="form-control" id="diff_size" placeholder="type comment ...">
+                                                <label for="diff_size"> Comment </label> 
+                                            </div>
+                                            <br>
+                                        </div>
                                         @if(in_array($order->mr_buyer_b_id, [47]))
                                         <div class="multi-process-section inline-block">
                                             <div class="upload-first-section " id="first-section">

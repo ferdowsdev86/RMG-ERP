@@ -177,6 +177,12 @@
             </div>
             <!-- End :: Import Bank Charge Monitoring Report -->
 
+            <!-- Start :: Import Bank Charge Monitoring Report -->
+            <div v-else-if="fields.report_type === 'export_hub_monitoring'">
+                <ExportHubMonitoring  :item="getData.data" :fields="fields" />
+            </div>
+            <!-- End :: Import Bank Charge Monitoring Report -->
+
             <!-- Start :: Contract Monitoring Report -->
             <div v-else-if="fields.report_type === 'sales_contract_monitoring'">
                 <div class="row" v-if="loader">
@@ -2267,6 +2273,7 @@
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>FILE</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>INVOICE NO</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>INVOICE DATE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>GS INVOICE NO</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>EXP NO.</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>EXP DATE</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>ELC NO.</b></td>
@@ -2283,6 +2290,8 @@
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>INCENTIVE (%)</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>PO NO</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>PO SHIPPED QTY</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>GS FOB</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>GS VALUE</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>EX-FTY DATE</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>EXPECTED DATE</b></td>
                                             </tr>
@@ -2299,6 +2308,7 @@
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;">{{ invoice.file_no }}</td>
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;">{{ invoice.invoice_no }}</td>
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;text-transform:uppercase;">{{ invoice.invoice_date }}</td>
+                                                        <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;">{{ invoice.gs_invoice_no }}</td>
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;">{{ invoice.exp_no }}</td>
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;text-transform:uppercase;">{{ invoice.exp_date }}</td>
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;" v-html="invoice.elc_no"></td>
@@ -2315,13 +2325,15 @@
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;">{{ parseInt(invoice.pct) === 4 ? 4 : 1 }}</td>
                                                         <td style="white-space: nowrap;text-align:center;">{{ po.po_no }}</td>
                                                         <td style="white-space: nowrap;text-align:center;">{{ po.inv_qty }}</td>
+                                                        <td style="white-space: nowrap;text-align:right;">{{ po.gs_unit_price }}</td>
+                                                        <td style="white-space: nowrap;text-align:right;">{{ po.gs_value }}</td>
                                                         <td style="white-space: nowrap;text-align:center;">{{ po.po_ex_fty }}</td>
                                                         <td style="white-space: nowrap;text-align:center;">{{ po.expected_dt }}</td>
                                                     </tr>
                                                 </template>
                                             </template>
                                             <template v-else>
-                                                <td colspan="22" style="border:1px solid black;">
+                                                <td colspan="25" style="border:1px solid black;">
                                                     <p class="text-center">
                                                         No Data Found!
                                                     </p>
@@ -3894,6 +3906,22 @@
             </div>
             <!-- End :: ldc Report -->
 
+            <div v-else-if="fields.report_type === 'import_vat_report'">
+                <ImportVatReport
+                    :data="getData.data"
+                    :excelDownloadLink="getData.url_data"
+                    :fields="fields"
+                ></ImportVatReport>
+            </div>
+
+            <div v-else-if="fields.report_type === 'export_vat_report'">
+                <ExportVatReport
+                    :data="getData.data"
+                    :excelDownloadLink="getData.url_data"
+                    :fields="fields"
+                ></ExportVatReport>
+            </div>
+
             <!-- Start :: btb certificate Report -->
             <div v-else-if="fields.report_type === 'btb_certificate'">
                 <BtbReport
@@ -4289,6 +4317,9 @@ import ImportPaymentMonitoring from "./ImportPaymentMonitoring.vue";
 import ImportExportPerformance from "./ImportExportPerformance.vue";
 import ExportApparelPaymentMonitoring from "./ExportApparelPaymentMonitoring.vue";
 import ImportBankChargeMonitoring from "./ImportBankChargeMonitoring.vue";
+import ImportVatReport from "./ImportVatReport.vue";
+import ExportVatReport from "./ExportVatReport.vue";
+import ExportHubMonitoring from "./ExportHubMonitoring.vue";
 // import { xhrReq } from "../../../http";
 
 export default {
@@ -4315,7 +4346,10 @@ export default {
         ExportMonitoringDetailsReport,
         ExportElcDetailsReport,
         ExportPRCDetailsReport,ImportPaymentMonitoring,ImportExportPerformance,
-        ExportApparelPaymentMonitoring,ImportBankChargeMonitoring
+        ExportApparelPaymentMonitoring,ImportBankChargeMonitoring,
+        ImportVatReport,
+        ExportVatReport,
+        ExportHubMonitoring
     },
     data() {
         return {
@@ -4388,7 +4422,10 @@ export default {
                 'import_payment_monitoring',
                 'import_export_performance',
                 'export_apparel_payment_monitoring',
-                'import_bank_charge_monitoring'
+                'import_bank_charge_monitoring',
+                'import_vat_report',
+                'export_vat_report',
+                'export_hub_monitoring'
             ],
             previous_balance: 0,
             current_balance: 0,
@@ -4493,6 +4530,7 @@ export default {
                             self.focData = response.data.foc_data;
                             self.isBuyerWise = response.data.input.monitoring_type == 'buyer_wise_report'
                             // console.log(response.data.foc_data);
+                            this.loader = false;
                             self.loader = false;
                             self.dataCount = self.dataLimit;
 

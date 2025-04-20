@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\StoreInventory\Inspection;
 
-use TableActivityLog;
 use Exception;
 use Carbon\Carbon;
+use TableActivityLog;
+use App\Models\Hr\Unit;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
+use App\Models\Commercial\MrBuyer;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Maatwebsite\Excel\Facades\Excel;
@@ -478,9 +480,27 @@ class ShadeShrinkageController extends Controller
                 return $_data;
             });
 
+        $rollsBuyer = $data['inspection_data']->pluck('b_id')->unique();
+        $rollsUnit = $data['inspection_data']->pluck('unit_id')->unique();
+
+        $washBiStretch = "1";
+        $washAllConnton = "0";
+
+        // if all the roll is in cutting edge, buyer is levis then it is updated as bi stretch
+        if ($rollsBuyer->count() == 1 // roll buyer count 1 represent all the roll has same buyer
+            && $rollsUnit->count() == 1 // roll unit count 1 represent all the roll has same unit
+            && (int)$rollsBuyer->first() == MrBuyer::LEVIS // the only one buyer is levis
+            && (int)$rollsUnit->first() == Unit::CEIL) { // the only one unit is ceil
+            DB::table('mbm_store_inventory.fabric_color_rolls AS fcr')->whereIn('id', $data['inspection_data']->pluck('id')->toArray())->update(['fcr.wash_type' => 1]);
+
+            $data['inspection_data'] = $data['inspection_data']->map(function ($_data) use ($washBiStretch) {
+                $_data->wash_type = $washBiStretch;
+    
+                return $_data;
+            });
+        }
+
         $data['rolls'] = $data['inspection_data']->pluck('roll_no')->unique()->toArray();
-        // dd($data['rolls']);
-        // dd(DB::getQueryLog());
 
         $data['gca'] = $data['inspection_data']->groupBy('gca')->map(function($_d) {
             return ['gate_in_id' => $_d->first()->gate_in_id, 'ref_clr_id' => $_d->first()->aw_clr_id, 'art_id' => $_d->first()->art_id];
@@ -1235,6 +1255,7 @@ class ShadeShrinkageController extends Controller
 
     public function saveShadeShrinkage(Request $request, $response = 'http')
     {
+        // dd($request->all());
         DB::beginTransaction();
         try {
             $operationId = Str::uuid();

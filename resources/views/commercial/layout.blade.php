@@ -26,6 +26,12 @@
    <link rel="stylesheet" href="{{asset('assets/css/bootstrap-datepicker-1-9-0.min.css')}}" media="screen, print">
 
    @stack('head-script')
+   @if (isset($roles))
+   <meta name="roles" content="{{ json_encode($roles) }}">
+   @endif
+   @if (isset($permissions))
+   <meta name="permissions" content="{{ json_encode($permissions) }}">
+   @endif
    <style>
       .comma-separator::after {
          content: ", ";

@@ -962,10 +962,10 @@
                                                                     <th class="text-center" style="width: 100px;">Export Qty</th>
                                                                     <th></th>
                                                                     <th class="text-center" style="width: 100px;">Invoice Qty</th>
-                                                                    <th class="text-center" style="width: 100px;" v-if="fields.id && fields.is_hub">Prev. <br>Transfer Qty</th>
+                                                                    <th class="text-center" style="width: 100px;" v-if="fields.id && fields.is_hub">Remaining Qty</th>
                                                                     <th class="text-center" style="width: 100px;" v-if="fields.id && fields.is_hub">Transfer Qty</th>
                                                                     <th class="text-center" style="width:65px;">Cartons</th>
-                                                                    <th class="text-center" style="width: 100px;" v-if="fields.id && fields.is_hub">Prev. Transfer<br> Ctn Qty</th>
+                                                                    <th class="text-center" style="width: 100px;" v-if="fields.id && fields.is_hub">Remaining<br> Ctn Qty</th>
                                                                     <th class="text-center" style="width: 100px;" v-if="fields.id && fields.is_hub">Transfer Ctn <br>Qty</th>
                                                                     <th class="text-center" style="width: 105px;">Value $</th>
                                                                     <th class="text-center" style="width: 120px;">Action</th>
@@ -975,8 +975,8 @@
                                                                 <template v-if="fields.po_list.length > 0">
                                                                     <tr v-for="(po_list,i) in fields.po_list" :key="po_list.rand_code">
                                                                         <td class="text-center" :class="po_list.unit_id ? '' : 'table-danger'">
-                                                                            <template v-if="po_list.id && fields.is_hub">
-                                                                                <input v-if="parseFloat(po_list.invoice_qty) - parseFloat(po_list.prev_transfer_qty||0) > 0" type="checkbox" v-model="transferPo" :id="`po_no_${po_list.id}`" :value="po_list" />
+                                                                            <template v-if="po_list.id">
+                                                                                <input v-if="!ex_fty" type="checkbox" v-model="transferPo" :id="`po_no_${po_list.id}`" :value="po_list" />
                                                                             </template>
 
                                                                             {{ po_list.po_no }}
@@ -1132,9 +1132,9 @@
                                                                                     ][0]
                                                                                 }}</small>
                                                                         </td>
-                                                                        <td class="text-center" v-if="fields.id && fields.is_hub">{{ po_list.prev_transfer_qty }}</td>
+                                                                        <td class="text-center" v-if="fields.id && fields.is_hub">{{ parseInt(po_list.invoice_qty) - parseInt(po_list.prev_transfer_qty||0) }}</td>
                                                                         <td class="text-center" v-if="fields.id && fields.is_hub">
-                                                                            <input type="number" :disabled="parseFloat(po_list.invoice_qty) - parseFloat(po_list.prev_transfer_qty||0) > 0 ? false : true" v-model="po_list.transfer_qty" @input="checkTransferableQty(po_list)" :id="`transfer_qty_${i}`" class="form-control text-center">
+                                                                            <input type="number" :disabled="parseInt(po_list.invoice_qty) - parseInt(po_list.prev_transfer_qty||0) > 0 && move_type === 2 ? false : true" v-model="po_list.transfer_qty" @input="checkTransferableQty(po_list)" :id="`transfer_qty_${i}`" class="form-control text-center">
 
                                                                         </td>
                                                                         <td class="text-right">
@@ -1144,9 +1144,9 @@
                                                                                     po_list.carton_qty
                                                                                 " />
                                                                         </td>
-                                                                        <td class="text-center" v-if="fields.id && fields.is_hub">{{ po_list.prev_transfer_ctn_qty }}</td>
+                                                                        <td class="text-center" v-if="fields.id && fields.is_hub">{{ parseFloat(po_list.carton_qty) - parseFloat(po_list.prev_transfer_ctn_qty||0) > 0 ? (parseFloat(po_list.carton_qty) - parseFloat(po_list.prev_transfer_ctn_qty||0)) : 0 }}</td>
                                                                         <td class="text-center" v-if="fields.id && fields.is_hub">
-                                                                            <input type="number" :disabled="parseFloat(po_list.carton_qty) - parseFloat(po_list.prev_transfer_ctn_qty||0) > 0 ? false : true" v-model="po_list.transfer_ctn_qty" @input="checkTransferableCtnQty(po_list)" :id="`transfer_qty_${i}`" class="form-control text-center">
+                                                                            <input type="number" :disabled="parseFloat(po_list.carton_qty) - parseFloat(po_list.prev_transfer_ctn_qty||0) > 0  && move_type === 2 ? false : true" v-model="po_list.transfer_ctn_qty" @input="checkTransferableCtnQty(po_list)" :id="`transfer_qty_${i}`" class="form-control text-center">
 
                                                                         </td>
                                                                         <td class="text-right">
@@ -1198,15 +1198,27 @@
                                                                                 ">
                                                                                 <i class="ace-icon fa fa-pencil bigger-120"></i>
                                                                             </button>
-                                                                            <button v-if="!ex_fty" type="button" data-toggle="tooltip"
-                                                                                data-placement="top" title="Remove"
-                                                                                data-original-title="Remove"
-                                                                                class="btn btn-xs btn-danger mb-1" @click="
-                                                                                    removeRow(i,po_list.id)
-                                                                                ">
-                                                                                <i class="fa fa-spinner fa-spin" v-if="po_remove_loader && i === parseInt(po_remove_index)"></i>
-                                                                                <i class="ace-icon fa fa-trash" v-else></i>
-                                                                            </button>
+                                                                            <template v-if="fields.id">
+                                                                                <button v-if="parseFloat(po_list.prev_transfer_qty||0) <= 0" type="button" data-toggle="tooltip"
+                                                                                    data-placement="top" title="Remove"
+                                                                                    data-original-title="Remove"
+                                                                                    class="btn btn-xs btn-danger mb-1" @click="removeRow(i,po_list.id)">
+                                                                                    <i class="fa fa-spinner fa-spin" v-if="po_remove_loader && i === parseInt(po_remove_index)"></i>
+                                                                                    <i class="ace-icon fa fa-trash" v-else></i>
+                                                                                </button>
+                                                                            </template>
+                                                                            <template v-else>
+                                                                                <button v-if="!ex_fty" type="button" data-toggle="tooltip"
+                                                                                    data-placement="top" title="Remove"
+                                                                                    data-original-title="Remove"
+                                                                                    class="btn btn-xs btn-danger mb-1" @click="
+                                                                                        removeRow(i,po_list.id)
+                                                                                    ">
+                                                                                    <i class="fa fa-spinner fa-spin" v-if="po_remove_loader && i === parseInt(po_remove_index)"></i>
+                                                                                    <i class="ace-icon fa fa-trash" v-else></i>
+                                                                                </button>
+                                                                            </template>
+
                                                                             <button v-if="parseInt(po_list.lock_status) === 1" type="button" data-toggle="tooltip"
                                                                                 data-placement="top" title="Unlock PO"
                                                                                 data-original-title="Unlock PO"
@@ -1395,12 +1407,12 @@
                                                                                 fields.total_invoice_qty
                                                                             " readonly />
                                                                     </td>
-                                                                    <td class="text-center" v-if="fields.id && fields.is_hub">{{ fields.po_list.reduce((total,{prev_transfer_qty}) => parseFloat(total)+parseFloat(prev_transfer_qty||0),0) }}</td>
+                                                                    <td class="text-center" v-if="fields.id && fields.is_hub">{{ parseFloat(fields.po_list.reduce((total,{invoice_qty,prev_transfer_qty}) => parseFloat(total)+(parseFloat(invoice_qty||0) - parseFloat(prev_transfer_qty||0) > 0 ? (parseFloat(invoice_qty||0) - parseFloat(prev_transfer_qty||0)) : 0),0)) }}</td>
                                                                     <td class="text-center" v-if="fields.id && fields.is_hub">
                                                                         {{ fields.po_list.reduce((total,{transfer_qty}) => parseFloat(total)+parseFloat(transfer_qty||0),0) }}
                                                                     </td>
                                                                     <td class="text-center" > {{ fields.po_list.reduce((total,{carton_qty}) => parseFloat(total)+parseFloat(carton_qty||0),0) }}</td>
-                                                                    <td class="text-center" v-if="fields.id && fields.is_hub">{{ fields.po_list.reduce((total,{prev_transfer_ctn_qty}) => parseFloat(total)+parseFloat(prev_transfer_ctn_qty||0),0) }}</td>
+                                                                    <td class="text-center" v-if="fields.id && fields.is_hub">{{ parseFloat(fields.po_list.reduce((total,{carton_qty,prev_transfer_ctn_qty}) => parseFloat(total)+(parseFloat(carton_qty||0) - parseFloat(prev_transfer_ctn_qty||0) > 0 ? (parseFloat(carton_qty||0) - parseFloat(prev_transfer_ctn_qty||0)) : 0),0))}}</td>
                                                                     <td class="text-center" v-if="fields.id && fields.is_hub">
                                                                         {{ fields.po_list.reduce((total,{transfer_ctn_qty}) => parseFloat(total)+parseFloat(transfer_ctn_qty||0),0) }}
                                                                     </td>
@@ -1421,44 +1433,109 @@
                                 </div>
                             </div>
                             <div class="modal-footer">
-                                <div class="transfer-invoice-toggle" v-if="transferPo.length > 0">
-                                    <input type="checkbox" v-model="transerInvoiceToggle" class="mr-2"> Transfer to Existing Export Invoice
-                                </div>
-                                <div class="p-0" style="width:180px;" v-if="transerInvoiceToggle">
-                                    <div class="form-group has-required has-float-label m-0">
-                                        <v-select v-model="transfer_invoice_id" :filterable="false" :options="export_invoices" label="invoice_no"
-                                                :reduce="(invoice) =>invoice.id" @search="onSearchInvoice" id="transfer_invoice"
-                                                placeholder="Search Invoice No. ... ..."
-                                                @open="adjustDropdownPosition"
-                                                :append-to-body="false" ref="select"
-                                                @update:search="adjustDropdownPosition"
-                                                @update:options="adjustDropdownPosition"
-                                                :dropdown-should-open-upwards="true">
-                                        </v-select>
-                                        <label for="transfer_invoice">Invoice No.</label>
+
+                                <div class="row">
+                                    <div class="col-md-9">
+                                        <div class="row">
+                                            <div class="col-md-2"  v-if="transferPo.length > 0">
+                                                <template v-for="(type,i) in move_types">
+                                                    <input  type="radio" v-model="move_type" :id="`move_type_${i}`" :value="type.value" :key="i" :class="i === 1 ? 'ml-2' : ''"> {{ type.key }}
+                                                </template>
+
+                                            </div>
+                                            <div class="col-md-4" v-if="transferPo.length > 0">
+                                                <div class="form-group has-required has-float-label m-0">
+                                                    <v-select v-model="invoice_type" :options="fields.is_hub === true ? invoice_types : invoice_types.filter(inv => [1,3].includes(inv.value))" label="key"
+                                                            :reduce="(invoice) =>invoice.value" id="invoice_type"
+                                                            placeholder="Search Invoice No. ... ..."
+                                                            @open="adjustDropdownPosition"
+                                                            :append-to-body="false" ref="select"
+                                                            @update:search="adjustDropdownPosition"
+                                                            @update:options="adjustDropdownPosition"
+                                                            :dropdown-should-open-upwards="true">
+                                                    </v-select>
+                                                    <label for="invoice_type">Type</label>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-4" v-if="[3,4].includes(invoice_type)">
+                                                <div class="form-group has-required has-float-label m-0">
+                                                    <v-select v-model="transfer_invoice_id" :filterable="false" :options="export_invoices" label="invoice_no"
+                                                            :reduce="(invoice) =>invoice.id" @search="onSearchInvoice" id="transfer_invoice"
+                                                            placeholder="Search Invoice No. ... ..."
+                                                            @open="adjustDropdownPosition"
+                                                            :append-to-body="false" ref="select"
+                                                            @update:search="adjustDropdownPosition"
+                                                            @update:options="adjustDropdownPosition"
+                                                            :dropdown-should-open-upwards="true">
+                                                    </v-select>
+                                                    <label for="transfer_invoice">Invoice No.</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 text-left">
+
+                                                <button :disabled="invoiceBtnDisable" v-if="transferPo.length > 0" type="button" class="btn btn-success btn-sm text-white pull-left mr-2"
+                                                    @click="moveOrTransferPo()">
+                                                    <i v-if="invoiceBtnloader" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-check-circle"></i> Confirm
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <!-- <div class="transfer-hub-toggle mr-2" v-if="transferPo.length > 0">
+                                            <input type="checkbox" v-model="transerHubToggle" class="mr-2"> Transfer to HUB Invoice
+                                        </div>
+                                        <button :disabled="invoiceBtnDisable" v-if="transferPo.length > 0" type="button" class="btn btn-primary hub-btn btn-sm text-white pull-left mr-2"
+                                            @click="createNewHubInvoice()">
+                                            <i v-if="hubInvoiceBtnloader" class="fa fa-spinner fa-spin"></i> <i v-else class="las la-file"></i> Generate New Hub Invoice
+                                        </button>
+
+                                        <div class="transfer-invoice-toggle mr-2" v-if="transferPo.length > 0">
+                                            <input type="checkbox" v-model="transerInvoiceToggle" class="mr-2"> Transfer to Export Invoice
+                                        </div>
+                                        <button :disabled="invoiceBtnDisable" v-if="transferPo.length > 0" type="button" class="btn btn-success btn-sm text-white pull-left mr-2"
+                                            @click="createNewInvoice()">
+                                            <i v-if="invoiceBtnloader" class="fa fa-spinner fa-spin"></i> <i v-else class="las la-file"></i> Generate New Export Invoice
+                                        </button>
+                                        <div class="p-0" style="width:185px;" v-if="transerInvoiceToggle || transerHubToggle">
+                                            <div class="form-group has-required has-float-label m-0">
+                                                <v-select v-model="transfer_invoice_id" :filterable="false" :options="export_invoices" label="invoice_no"
+                                                        :reduce="(invoice) =>invoice.id" @search="onSearchInvoice" id="transfer_invoice" style="width:185px;"
+                                                        placeholder="Search Invoice No. ... ..."
+                                                        @open="adjustDropdownPosition"
+                                                        :append-to-body="false" ref="select"
+                                                        @update:search="adjustDropdownPosition"
+                                                        @update:options="adjustDropdownPosition"
+                                                        :dropdown-should-open-upwards="true">
+                                                </v-select>
+                                                <label for="transfer_invoice">Invoice No.</label>
+                                            </div>
+                                        </div>
+                                        <button :disabled="transferBtnDisable" v-if="transfer_invoice_id && transerHubToggle" type="button" class="btn btn-warning btn-sm text-white ml-2 pull-left"
+                                            @click="transferHubData()">
+                                            <i v-if="transferBtnloader" class="fa fa-spinner fa-spin"></i> <i v-else class="las la-exchange-alt"></i> Transfer
+                                        </button>
+                                        <button :disabled="transferBtnDisable" v-if="transfer_invoice_id && transerInvoiceToggle" type="button" class="btn btn-warning btn-sm text-white ml-2 pull-left"
+                                            @click="transferInvoiceData()">
+                                            <i v-if="transferBtnloader" class="fa fa-spinner fa-spin"></i> <i v-else class="las la-exchange-alt"></i> Transfer
+                                        </button> -->
+                                    </div>
+                                    <div class="col-md-3 text-right">
+                                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                            @click="dialog = false">
+                                            <i class="las la-times"></i> Close
+                                        </button>
+                                        <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                                            @click="
+                                                modalType === 'Add' ? save() : update()
+                                            ">
+                                            <i v-if="btnloader" class="fa fa-spinner fa-spin"></i> <i v-else class="las la-check"></i>
+                                            {{
+                                                modalType === "Add" ? "Save" : "Update"
+                                            }}
+                                        </button>
                                     </div>
                                 </div>
-                                <button :disabled="transferBtnDisable" v-if="transfer_invoice_id && transerInvoiceToggle" type="button" class="btn btn-warning btn-sm text-white mr-2 pull-left"
-                                     @click="transferInvoiceData()">
-                                    <i v-if="transferBtnloader" class="fa fa-spinner fa-spin"></i> <i v-else class="las la-exchange-alt"></i> Transfer
-                                </button>
-                                <button :disabled="invoiceBtnDisable" v-if="transferPo.length > 0" type="button" class="btn btn-success btn-sm text-white pull-left mr-2"
-                                    @click="createNewInvoice()">
-                                    <i v-if="invoiceBtnloader" class="fa fa-spinner fa-spin"></i> <i v-else class="las la-file"></i> Generate New Export Invoice
-                                </button>
-                                <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
-                                    @click="dialog = false">
-                                    <i class="las la-times"></i> Close
-                                </button>
-                                <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
-                                    @click="
-                                        modalType === 'Add' ? save() : update()
-                                    ">
-                                     <i v-if="btnloader" class="fa fa-spinner fa-spin"></i> <i v-else class="las la-check"></i>
-                                    {{
-                                        modalType === "Add" ? "Save" : "Update"
-                                    }}
-                                </button>
+
+
                             </div>
                         </form>
                     </div>
@@ -2559,7 +2636,10 @@ export default {
             invoiceBtnDisable:false,
             transferBtnloader:false,
             invoiceBtnloader:false,
+            hubInvoiceBtnloader:false,
+            hubInvoiceBtnDisable:false,
             transerInvoiceToggle:false,
+            transerHubToggle:false,
             transfer_invoice_id:'',
             searchValue: "",
             fields: {},
@@ -2804,7 +2884,19 @@ export default {
             sc_msg:'',
             sc_warning_msg:'',
             transferPo:[],
-            export_invoices:[]
+            export_invoices:[],
+            invoice_types:[
+                {value:1,key:'New Export Invoice'},
+                {value:2,key:'New Hub Invoice'},
+                {value:3,key:'Existing Export Invoice'},
+                {value:4,key:'Existing Hub Invoice'},
+            ],
+            invoice_type:null,
+            move_types:[
+                {value:1,key:'Move'},
+                {value:2,key:'Transfer'}
+            ],
+            move_type:1
         };
     },
     props: ["attributes"],
@@ -2904,7 +2996,7 @@ export default {
         },
         checkTransferableQty(po)
         {
-            const total_qty = parseFloat(po.invoice_qty||0)-parseFloat(po.prev_transfer_qty||0);
+            const total_qty = parseFloat(po.invoice_qty||0) - parseFloat(po.prev_transfer_qty||0);
             if(parseFloat(po.transfer_qty) > parseFloat(total_qty))
             {
                 $.notify(`You can transfer only ${total_qty}`,'error');
@@ -3236,6 +3328,7 @@ export default {
             this.transferPo = [];
             this.export_invoices = [];
             this.transerInvoiceToggle=false;
+            this.transerHubToggle=false;
             this.transfer_invoice_id='';
             this.fields = {
                 id: "",
@@ -3517,7 +3610,7 @@ export default {
             if (search.length >= 3) {
                 loading(true);
                 axios
-                    .get(`/commercial/export/export-entry/invoice_list/${this.fields.file_id}/${search}`)
+                    .get(`/commercial/export/export-entry/invoice_list/${this.fields.file_id}/${this.invoice_type == 4 ? 1 : 2}/${search}`)
                     .then((response) => {
                         this.export_invoices = response.data;
                         setTimeout(() => {
@@ -3600,6 +3693,7 @@ export default {
             this.transferPo = [];
             this.export_invoices = [];
             this.transerInvoiceToggle=false;
+            this.transerHubToggle=false;
             this.transfer_invoice_id='';
             this.sc_value=0;
             this.sc_export_value=0;
@@ -3982,15 +4076,18 @@ export default {
                 $.notify('Please select production unit!','error');
             }
         },
-        async createNewInvoice()
+
+        async moveOrTransferPo()
         {
             if(this.invoiceBtnDisable)
             {
                 return;
             }
-            if(confirm("Are you sure to create new export invoice for selected PO"))
+
+            if(confirm("Are you sure?"))
             {
-                const hasError = this.transferPo.some(po => {
+
+                const hasError = this.move_type === 1 ? false : this.transferPo.some(po => {
                     if (parseFloat(po.transfer_qty) <= 0) {
                         $.notify(`${po.po_no} transfer quantity is required`, 'error');
                         return true; // Stops further iterations
@@ -4001,6 +4098,9 @@ export default {
                 {
                     let newInvoiceData = JSON.parse(JSON.stringify(this.fields));
                     newInvoiceData.po_list = this.transferPo;
+                    newInvoiceData.total_po_qty = Object.values(this.transferPo).reduce((total,{po_qty}) => parseFloat(total)+parseFloat(po_qty||0),0);
+                    newInvoiceData.total_export_qty = Object.values(this.transferPo).reduce((total,{total_export_qty}) => parseFloat(total)+parseFloat(total_export_qty||0),0);
+                    newInvoiceData.total_invoice_qty = Object.values(this.transferPo).reduce((total,{invoice_qty}) => parseFloat(total)+parseFloat(invoice_qty||0),0);
                     newInvoiceData.total_invoice_value = Object.values(this.transferPo).reduce((total,{value}) => parseFloat(total)+parseFloat(value||0),0);
                     newInvoiceData.invoice_value = newInvoiceData.total_invoice_value;
                     newInvoiceData.total_discount_amount = 0;
@@ -4011,25 +4111,48 @@ export default {
                     newInvoiceData.spl_discount = 0;
                     newInvoiceData.transport_charge = 0;
                     newInvoiceData.transport_value = 0;
-                    newInvoiceData.hub_new_invoice = 'yes';
+                    newInvoiceData.hub_new_invoice = this.invoice_type === 1 ? 'yes' : 'no';
                     newInvoiceData.exp_no = '';
                     newInvoiceData.exp_date = '';
                     newInvoiceData.invoice_date = moment().format('YYYY-MM-DD');
+                    newInvoiceData.transfer_invoice_id = this.transfer_invoice_id;
+                    newInvoiceData.move_type = this.move_type;
+                    newInvoiceData.invoice_type = this.invoice_type;
                     this.invoiceBtnDisable = this.invoiceBtnloader = true;
                     await axios
                         .post(
-                            `/commercial/export/export-entry/store`,newInvoiceData
+                            `/commercial/export/export-entry/move-or-transfer-po`,newInvoiceData
                         )
                         .then((response) => {
                             this.invoiceBtnDisable = this.invoiceBtnloader = false;
-                            $.notify(response.data.message,response.data.type);
-                            if(response.data.type === 'success')
+                            $.notify(response.data.message,response.data.status);
+                            if(response.data.status === 'success')
                             {
+                                if(this.move_type === 1)
+                                {
+                                    this.fields.po_list = this.fields.po_list.filter(po => {
+                                        return !this.transferPo.some(tpo => tpo.rand_code === po.rand_code);
+                                    });
+                                    this.calculateTotalValue();
+                                }else{
+                                    this.fields.po_list.forEach(po => {
+                                        if(this.transferPo.some(tpo => tpo.rand_code === po.rand_code))
+                                        {
+                                            po.prev_transfer_qty = parseFloat(po.prev_transfer_qty) + parseFloat(po.transfer_qty||0);
+                                            po.prev_transfer_ctn_qty = parseFloat(po.prev_transfer_ctn_qty) + parseFloat(po.transfer_ctn_qty||0);
+                                            po.transfer_qty = 0;
+                                            po.transfer_ctn_qty = 0;
+                                        }
+                                    });
+                                }
                                 this.transferPo = [];
-                                this.invoice_no = response.data.invoice_no;
-                                this.options.request.search = response.data.invoice_no;
-                                this.invoiceModal = true;
-                                this.dialog = false;
+                                if([1,2].includes(this.invoice_type))
+                                {
+                                    this.invoice_no = response.data.invoice_no;
+                                    this.invoiceModal = true;
+                                }
+                                this.invoice_type = this.transfer_invoice_id = null;
+                                this.move_type = 1;
                                 this.getListData();
                             }
                         });
@@ -4037,37 +4160,7 @@ export default {
 
             }
         },
-        async transferInvoiceData()
-        {
-            if(this.transferBtnDisable)
-            {
-                return;
-            }
-            if(confirm(`Are you sure to transfer selected PO to invoice no ${this.export_invoices.find(inv => parseInt(inv.id) === parseInt(this.transfer_invoice_id))?.invoice_no}`))
-            {
-                const newInvoiceData = {
-                    id:this.transfer_invoice_id,
-                    po_list:this.transferPo
-                };
-                this.transferBtnDisable = this.transferBtnloader = true;
-                await axios
-                    .post(
-                        `/commercial/export/export-entry/transfer-po-to-other-invoice`,newInvoiceData
-                    )
-                    .then((response) => {
-                        this.transferBtnDisable = this.transferBtnloader = false;
-                        $.notify(response.data.message,response.data.status);
-                        if(response.data.status === 'success')
-                        {
-                            this.transferPo = [];
-                            this.transerInvoiceToggle = false;
-                            this.dialog = false;
-                            this.getListData();
-                        }
-                    });
 
-            }
-        },
         removeRow(index,id='') {
             if (confirm(`Are you sure for remove po - ${this.fields.po_list[index].po_no} from invoice permanently? You won't revert it.`)) {
                 this.po_remove_index = index;
@@ -5218,6 +5311,33 @@ table.c-table thead th{
 table.c-table thead th span{
     position: absolute;
     right: 0;
+}
+.transfer-hub-toggle{
+    background: #607D8B;
+    padding: 0.38rem 0.5rem;
+    font-size: 0.7875rem;
+    line-height: 1.5;
+    border-radius: 0.2rem;
+    font-weight: 400;
+    color: #fff;
+    text-align: center;
+    vertical-align: middle;
+    display: flex;
+    justify-content: center;
+}
+
+.hub-btn{
+    background: #5E35B1 !important;
+    padding: 0.38rem 0.5rem;
+    font-size: 0.7875rem;
+    line-height: 1.5;
+    border-radius: 0.2rem;
+    font-weight: 400;
+    color: #fff;
+    text-align: center;
+    vertical-align: middle;
+    display: flex;
+    justify-content: center;
 }
 .transfer-invoice-toggle{
     background: #893f00;

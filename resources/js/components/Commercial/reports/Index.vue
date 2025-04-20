@@ -29,6 +29,8 @@
                                     && fields.report_type !== 'sales_contract_monitoring'
                                     && fields.report_type !== 'export_prc'
                                     && fields.report_type !== 'export_apparel_payment_monitoring'
+                                    && fields.report_type !== 'import_vat_report'
+                                    && fields.report_type !== 'export_vat_report'
                                 "
                             >
                                 <div class="col-sm-3">
@@ -74,7 +76,7 @@
                                             v-else-if="
                                                 fields.report_type === 'btb_certificate' ||
                                                 fields.report_type === 'Shipping_Guarantee_Submission' ||
-                                                fields.report_type === 'main_ud_forwarding' || 
+                                                fields.report_type === 'main_ud_forwarding' ||
                                                 (fields.report_type === 'ud_amendment_certificate' && fields.ud_report_type == 'custom_amend')
                                             "
                                             v-model="fields.file_no"
@@ -209,6 +211,8 @@
                                     && fields.report_type !== 'sales_contract_monitoring'
                                     && fields.report_type !== 'import_export_performance'
                                     && fields.report_type !== 'export_apparel_payment_monitoring'
+                                    && fields.report_type !== 'import_vat_report'
+                                    && fields.report_type !== 'export_vat_report'
                                 "
                             >
                                 <div class="col-sm-3">
@@ -241,7 +245,7 @@
                                         ></v-select>
 
                                         <v-select
-                                            v-else-if="['import_monitoring','export_history','import_payment_monitoring','export_epp_charge','export_outstanding','erp_oracle_export_monitoring','export_prc','export_sms_and_photo_sample_history','export_elc_monitoring','import_bank_charge_monitoring'].includes(fields.report_type)"
+                                            v-else-if="['import_monitoring','export_commercial_history','export_history','export_hub_monitoring','import_payment_monitoring','export_epp_charge','export_outstanding','erp_oracle_export_monitoring','export_prc','export_sms_and_photo_sample_history','export_elc_monitoring','import_bank_charge_monitoring'].includes(fields.report_type)"
                                             v-model="fields.bank" multiple
                                             :options="attributes.erp_banks"
                                             label="bank_name"
@@ -264,7 +268,7 @@
                             <!-- End :: File No. Select Box -->
 
                             <!-- Start :: Invoice No. Select Box -->
-                            <div class="row" v-if="['export_history','export_epp_charge','export_outstanding','erp_oracle_export_monitoring','export_sms_and_photo_sample_history'].includes(fields.report_type)">
+                            <div class="row" v-if="['export_commercial_history','export_history','export_hub_monitoring','export_epp_charge','export_outstanding','erp_oracle_export_monitoring','export_sms_and_photo_sample_history'].includes(fields.report_type)">
                                 <div class="col-sm-3">
                                     <button
                                         class="btn btn-sm w-100p btn-outline-primary"
@@ -443,10 +447,7 @@
                             </template>
                             <div
                                 class="form-group has-float-label select-search-group"
-                                v-if="
-                                    fields.report_type ===
-                                    'fund_position_summary'
-                                "
+                                v-if="fields.report_type === 'fund_position_summary'"
                             >
                                 <v-select
                                     v-model="fields.unit"
@@ -467,10 +468,14 @@
                                  || fields.report_type === 'export_prc'
                                  || fields.report_type === 'import_payment_monitoring'
                                  || fields.report_type === 'import_monitoring'
+                                 || fields.report_type === 'export_commercial_history'
                                  || fields.report_type === 'export_history'
+                                 || fields.report_type === 'export_hub_monitoring'
                                  || fields.report_type === 'export_outstanding'
                                  || fields.report_type === 'export_sms_and_photo_sample_history'
-                                 || fields.report_type === 'export_epp_charge'
+                                 || fields.report_type === 'export_epp_charge' 
+                                 || fields.report_type === 'import_vat_report' 
+                                 || fields.report_type === 'export_vat_report'
                                   "
                             >
                                 <v-select
@@ -482,10 +487,19 @@
                                 ></v-select>
                                 <label for="unit"> Unit </label>
                             </div>
+                            <div class="form-group has-float-label has-required" v-if="['po_wise_ex_fty','po_wise_ex_bd'].includes(fields.report_type) && fields.unit.length">
+                                <label for="unit"> Unit Type</label>
+                                <div class="custom-input-div">
+                                    <input type="radio" id="unit_type_1" class="custom-input" v-model="fields.unit_type" value="1" /> Contract Unit
+                                    <input type="radio" id="unit_type_2" class="custom-input ml-3" v-model="fields.unit_type" value="2" /> Production Unit
+                                </div>
+                            </div>
                             <div class="form-group has-float-label select-search-group"
                                 v-if="fields.report_type === 'import_monitoring' || fields.report_type === 'po_wise_ex_fty'
                                  || fields.report_type === 'po_wise_ex_bd'
+                                  || fields.report_type === 'export_commercial_history'
                                   || fields.report_type === 'export_history'
+                                  || fields.report_type === 'export_hub_monitoring'
                                   || fields.report_type === 'export_epp_charge'
                                   || fields.report_type === 'export_outstanding'
                                   || fields.report_type === 'erp_oracle_export_monitoring'
@@ -772,7 +786,9 @@
                                 fields.report_type !== 'Shipping_Guarantee_Submission' &&  fields.report_type !== 'budgeting_and_forcasting' && fields.report_type != 'fund_position_summary' &&
                                 fields.report_type !== 'consignment_import_monitoring' && fields.report_type !== 'import_monitoring' && fields.report_type !== 'proceeds_realization_certificate'
                                 && fields.report_type !== 'export_monitoring' && fields.report_type !== 'file_wise_export_monitoring'
+                                 && fields.report_type !== 'export_commercial_history'
                                  && fields.report_type !== 'export_history'
+                                 && fields.report_type !== 'export_hub_monitoring'
                                  && fields.report_type !== 'export_epp_charge'
                                  && fields.report_type !== 'export_outstanding'
                                  && fields.report_type !== 'erp_oracle_export_monitoring'
@@ -958,6 +974,7 @@
                                 </div>
                             </div> -->
                             <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'file_wise_export_monitoring' ||
+                            fields.report_type === 'export_commercial_history' ||
                             fields.report_type === 'export_history' ||
                             fields.report_type === 'export_epp_charge' ||
                             fields.report_type === 'export_outstanding' ||
@@ -972,6 +989,7 @@
                                 <label for="dates">Dates</label>
                             </div>
                             <div class="row mt-2" id="range-form" v-if="fields.report_type === 'file_wise_export_monitoring' ||
+                            fields.report_type === 'export_commercial_history' ||
                             fields.report_type === 'export_history' ||
                             fields.report_type === 'export_epp_charge' ||
                             fields.report_type === 'export_outstanding' ||
@@ -1073,37 +1091,42 @@
                                     </div>
                                 </template>
                             </div>
-                            <div class="column_section" v-if="columnSection">
-                                <hr class="mt-2" />
-                                <v-expansion-panels>
-                                    <v-expansion-panel>
-                                        <v-expansion-panel-header>AvailableColumn</v-expansion-panel-header
-                                        >
-                                        <v-expansion-panel-content>
-                                            <div
-                                                class="custom-control custom-checkbox custom-checkbox-color-check pl-2"
-                                                v-for="column in availableColumn"
-                                                :key="column.sl"
+                            <div class="column_section" v-if="columnSection && (fields.report_type != 'import_vat_report' || fields.report_type != 'export_vat_report')">
+                                <div class="form-group has-float-label has-required" v-if="['po_wise_ex_fty','po_wise_ex_bd'].includes(fields.report_type)">
+                                    <input type="radio" id="commercial" v-model="fields.factory_commercial" value="1" class="" /> Commercial
+                                    <input type="radio" id="factory" v-model="fields.factory_commercial" value="2" class="ml-3" /> Factory
+                                </div>
+                                <div class="column_section" v-if="columnSection">
+                                    <hr class="mt-2" />
+                                    <v-expansion-panels>
+                                        <v-expansion-panel>
+                                            <v-expansion-panel-header>AvailableColumn</v-expansion-panel-header
                                             >
-                                                <input
-                                                    type="checkbox"
-                                                    v-model="fields.columns"
-                                                    :value="column"
-                                                    :id="'top-' + column.sl"
-                                                    checked="checked"
-                                                    class="custom-control-input bg-primary sta"
-                                                />
-                                                <label
-                                                    :for="'top-' + column.sl"
-                                                    class="custom-control-label capitalize"
-                                                    v-html="columnName(column)"
-                                                ></label>
-                                            </div>
-                                        </v-expansion-panel-content>
-                                    </v-expansion-panel>
-                                </v-expansion-panels>
+                                            <v-expansion-panel-content>
+                                                <div
+                                                    class="custom-control custom-checkbox custom-checkbox-color-check pl-2"
+                                                    v-for="column in availableColumn"
+                                                    :key="column.sl"
+                                                >
+                                                    <input
+                                                        type="checkbox"
+                                                        v-model="fields.columns"
+                                                        :value="column"
+                                                        :id="'top-' + column.sl"
+                                                        checked="checked"
+                                                        class="custom-control-input bg-primary sta"
+                                                    />
+                                                    <label
+                                                        :for="'top-' + column.sl"
+                                                        class="custom-control-label capitalize"
+                                                        v-html="columnName(column)"
+                                                    ></label>
+                                                </div>
+                                            </v-expansion-panel-content>
+                                        </v-expansion-panel>
+                                    </v-expansion-panels>
+                                </div>
                             </div>
-                        </div>
                         <!-- End :: Available Columns Checkbox -->
 
                         <div class="form-group text-center pull-right mt-5">
@@ -1241,6 +1264,7 @@
             </v-dialog>
             <!-- end BTB modal -->
         </v-app>
+        </div>
         <div class="report-section" id="report-section-container">
             <router-view
                 :key="$route.path"
@@ -1252,6 +1276,7 @@
             </router-view>
         </div>
     </div>
+    <!-- </div> -->
 </template>
 <script>
 import VueRouter from "vue-router";
@@ -1391,6 +1416,8 @@ export default {
                 ud_report_type: "",
                 custom_ud_no: "",
                 custom_ud_date: "",
+                factory_commercial: 1,
+                unit_type:1
             },
             export_dates_checked:[],
             export_search_dates:[
@@ -1482,14 +1509,18 @@ export default {
                 { key: "File Wise Import Monitoring", value: "file_wise_import_monitoring" },
                 { key: "Import Payment Monitoring", value: "import_payment_monitoring" },
                 { key: "Import Bank Charge Monitoring", value: "import_bank_charge_monitoring" },
+                { key: "Import VAT Report", value: "import_vat_report" },
+                { key: "Export VAT Report", value: "export_vat_report" },
                 // { key: "Import Bill Due Monitoring", value: "import_bill_due_monitoring" },
                 // { key: "Import Bill Due Summary", value: "import_bill_due_summary" },
                 // { key: "Export Bill Receive", value: "export_bill_receive" },
                 { key: "Export PRC", value: "export_prc" },
                 { key: "Export Monitoring", value: "export_monitoring" },
+                { key: "Export HUB Monitoring", value: "export_hub_monitoring" },
                 { key: "Export ELC Monitoring", value: "export_elc_monitoring" },
                 { key: "ERP & Oracle Export Monitoring", value: "erp_oracle_export_monitoring" },
                 { key: "Export History", value: "export_history" },
+                { key: "Export History (Commercial)", value: "export_commercial_history" },
                 { key: "Export Outstanding", value: "export_outstanding" },
                 { key: "Export SMS And Photo Sample History", value: "export_sms_and_photo_sample_history" },
                 { key: "File Wise Export Monitoring", value: "file_wise_export_monitoring" },
@@ -1741,7 +1772,7 @@ export default {
             if (
                 this.fields.report_type === "btb_certificate" ||
                 this.fields.report_type === "Shipping_Guarantee_Submission" ||
-                this.fields.report_type === "main_ud_forwarding" || 
+                this.fields.report_type === "main_ud_forwarding" ||
                 (this.fields.report_type === "ud_amendment_certificate" && this.fields.ud_report_type === 'custom_amend')
             ) {
                 this.fields.btb = this.btb_certificate_btb;
@@ -2278,6 +2309,10 @@ export default {
                 this.fields.export_invoice_type = 1;
                 this.columnSection = false;
             }
+            if(this.fields.report_type ==='export_hub_monitoring')
+            {
+                this.columnSection = false;
+            }
             if(this.fields.report_type ==='import_payment_monitoring')
             {
                 this.columnSection = false;
@@ -2312,7 +2347,7 @@ export default {
             {
                 this.columnSection = false;
             }
-            if(['export_history','export_sms_and_photo_sample_history','export_outstanding'].includes(this.fields.report_type))
+            if(['export_commercial_history','export_sms_and_photo_sample_history','export_outstanding'].includes(this.fields.report_type))
             {
                 this.columnSection = true;
                 this.availableColumn = [
@@ -2392,6 +2427,94 @@ export default {
                     ];
                 this.fields.columns = this.availableColumn.filter(column => [1,2,3,4,5,6,14,18,19,20,21,22,23,35,36,40,49,50,51,52,63,64,65,66,67,68,69,70,71,72,73].includes(column.sl));
             }
+            if(this.fields.report_type === 'export_history')
+            {
+                this.columnSection = true;
+                this.availableColumn = [
+                        { sl: 1, name: "unit" },
+                        { sl: 2, name: "file_no" },
+                        { sl: 3, name: "buyer" },
+                        { sl: 4, name: "bank" },
+                        { sl: 5, name: "invoice_no" },
+                        { sl: 6, name: "invoice_date" },
+                        { sl: 7, name: "gs_invoice_no" },
+                        { sl: 8, name: "exp_no" },
+                        { sl: 9, name: "exp_date" },
+                        { sl: 10, name: "elc_no" },
+                        { sl: 11, name: "item" },
+                        { sl: 12, name: "garment_description" },
+                        { sl: 13, name: "fabric_description" },
+                        { sl: 14, name: "hs_code" },
+                        { sl: 15, name: "pkg" },
+                        { sl: 16, name: "cbm" },
+                        { sl: 17, name: "gross_weight" },
+                        { sl: 18, name: "net_weight" },
+                        { sl: 19, name: "hub_qty" },
+                        { sl: 20, name: "export_qty" },
+                        { sl: 21, name: "hub_export_qty" },
+                        { sl: 22, name: "hub_remaining_qty" },
+                        { sl: 23, name: "hub_value" },
+                        { sl: 24, name: "export_value" },
+                        { sl: 25, name: "hub_export_value" },
+                        { sl: 26, name: "hub_remaining_value" },
+                        { sl: 27, name: "hub_invoice_no" },
+                        { sl: 28, name: "actual_value" },
+                        { sl: 29, name: "shipping_mode" },
+                        { sl: 30, name: "destination" },
+                        { sl: 31, name: "ex_factory_date" },
+                        { sl: 32, name: "vessel_sail" },
+                        { sl: 33, name: "staffing_date" },
+                        { sl: 34, name: "eta_bd" },
+                        { sl: 35, name: "etd_bd" },
+                        { sl: 36, name: "mother_voyage_no" },
+                        { sl: 37, name: "mother_vessel" },
+                        { sl: 38, name: "feeder_voyage_no" },
+                        { sl: 39, name: "feeder_vessel" },
+                        { sl: 40, name: "forwarder_name" },
+                        { sl: 41, name: "shipping_company" },
+                        { sl: 42, name: "examine_date" },
+                        { sl: 43, name: "assessment_date" },
+                        { sl: 44, name: "bl_no" },
+                        { sl: 45, name: "bl_date" },
+                        { sl: 46, name: "feeder_mode" },
+                        { sl: 47, name: "hub" },
+                        { sl: 48, name: "etd_hub" },
+                        { sl: 49, name: "eta_dest" },
+                        { sl: 50, name: "cus_noting" },
+                        { sl: 51, name: "vessel_berth" },
+                        { sl: 52, name: "ship_bill_no" },
+                        { sl: 53, name: "ship_bill_date" },
+                        { sl: 54, name: "fcr_no" },
+                        { sl: 55, name: "fcr_date" },
+                        { sl: 56, name: "courier_no" },
+                        { sl: 57, name: "courier_date" },
+                        { sl: 58, name: "doc_sub_to_buyer" },
+                        { sl: 59, name: "payment_sub_date" },
+                        { sl: 60, name: "bl_surrender_date" },
+                        { sl: 61, name: "bank_sub_date" },
+                        { sl: 62, name: "bank_bill_no" },
+                        { sl: 63, name: "payment_due_date" },
+                        { sl: 64, name: "statement_date" },
+                        { sl: 65, name: "freight_charge_bdt" },
+                        { sl: 66, name: "freight_exc_rate" },
+                        { sl: 67, name: "freight_charge_usd" },
+                        { sl: 68, name: "insurance_no" },
+                        { sl: 69, name: "insurance_charge_bdt" },
+                        { sl: 70, name: "insurance_exc_rate" },
+                        { sl: 71, name: "insurance_charge_usd" },
+                        { sl: 72, name: "ram" },
+                        { sl: 73, name: "fc_amount" },
+                        { sl: 74, name: "cd_amount" },
+                        { sl: 75, name: "fcy_amount" },
+                        { sl: 76, name: "fcc_charge" },
+                        { sl: 77, name: "tax_at_source" },
+                        { sl: 78, name: "rmg_fund" },
+                        { sl: 79, name: "dad" },
+                        { sl: 80, name: "ex_rate" },
+                        { sl: 81, name: "rdt" },
+                    ];
+                this.fields.columns = this.availableColumn.filter(column => [1,2,3,4,5,6,10,11,15,19,20,21,22,23,24,25,26,27,28,29,30,31,48,57,58,59,60,61,62,74,75,76,77,78,79,80,81].includes(column.sl));
+            }
             if(['export_epp_charge'].includes(this.fields.report_type))
             {
                 this.columnSection = true;
@@ -2419,36 +2542,39 @@ export default {
             {
                 this.columnSection = true;
                 this.availableColumn = [
-                        { sl: 1, name: "unit" },
-                        { sl: 2, name: "file_no" },
-                        { sl: 3, name: "buyer" },
-                        { sl: 4, name: "bank" },
-                        { sl: 5, name: "invoice_no" },
-                        { sl: 6, name: "actual_ex_fty" },
-                        { sl: 7, name: "ex_fty" },
-                        { sl: 8, name: "bl_date" },
-                        { sl: 9, name: "item" },
-                        { sl: 10, name: "style" },
-                        { sl: 10, name: "season" },
-                        { sl: 11, name: "brand" },
-                        { sl: 12, name: "pc9" },
-                        { sl: 13, name: "order_no" },
-                        { sl: 14, name: "po_no" },
-                        { sl: 15, name: "ship_qty" },
-                        { sl: 16, name: "ship_value" },
-                        { sl: 17, name: "po_qty" },
-                        { sl: 18, name: "po_value" },
-                        { sl: 19, name: "excess_short" },
-                        { sl: 20, name: "excess_short_value" },
-                        { sl: 21, name: "destination" },
-                        { sl: 22, name: "actual_fob" },
-                        { sl: 23, name: "discount_fob" },
-                        { sl: 24, name: "elc_no" },
-                        { sl: 25, name: "production_unit" },
-                        { sl: 26, name: "after_discount_ship_value" },
-                        { sl: 27, name: "fabric_description" },
-                        { sl: 28, name: "garment_description" },
-                        { sl: 29, name: "hs_code" },
+                        { sl: 1, name: "contract_unit" },
+                        { sl: 2, name: "production_unit" },
+                        { sl: 3, name: "file_no" },
+                        { sl: 4, name: "buyer" },
+                        { sl: 5, name: "bank" },
+                        { sl: 6, name: "elc_no" },
+                        { sl: 7, name: "invoice_no" },
+                        { sl: 8, name: "gs_invoice_no" },
+                        { sl: 9, name: "actual_ex_fty" },
+                        { sl: 10, name: "ex_fty" },
+                        { sl: 11, name: "bl_date" },
+                        { sl: 12, name: "item" },
+                        { sl: 13, name: "style" },
+                        { sl: 14, name: "season" },
+                        { sl: 15, name: "brand" },
+                        { sl: 16, name: "pc9" },
+                        { sl: 17, name: "order_no" },
+                        { sl: 18, name: "po_no" },
+                        { sl: 19, name: "ship_qty" },
+                        { sl: 20, name: "ship_value" },
+                        { sl: 21, name: "po_qty" },
+                        { sl: 22, name: "po_value" },
+                        { sl: 23, name: "excess_short" },
+                        { sl: 24, name: "excess_short_value" },
+                        { sl: 25, name: "destination" },
+                        { sl: 26, name: "actual_fob" },
+                        { sl: 27, name: "discount_fob" },
+                        { sl: 28, name: "gs_fob" },
+                        { sl: 29, name: "after_discount_ship_value" },
+                        { sl: 30, name: "gs_value" },
+                        { sl: 31, name: "fabric_description" },
+                        { sl: 32, name: "garment_description" },
+                        { sl: 33, name: "hs_code" },
                     ];
                 this.fields.columns = this.availableColumn;
             }
@@ -2793,5 +2919,12 @@ export default {
 .form-group.required label::after {
     content: "*";
     color: red;
+}
+.custom-input-div {
+    border: 1px solid #d7dbda;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    padding: 5px;
 }
 </style>

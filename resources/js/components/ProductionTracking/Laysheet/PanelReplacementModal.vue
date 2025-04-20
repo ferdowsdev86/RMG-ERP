@@ -6,8 +6,7 @@
                 <div class="modal-header">
                     <div class="row">
                         <div class="col-md-8 text-left d-flex">
-                            <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip"
-                                data-dismiss="modal" data-placement="top" title="" data-original-title="Back to List">
+                            <a class="view prev_btn-job" @click="$emit('hideModal')" >
                                 <i class="las la-chevron-left"></i>
                             </a>
                             <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
@@ -47,7 +46,13 @@
                     </div>
                     <div class="" id="printArea" v-else>
                         <div class="modal-body row" style="padding: 10px 0 0 0;">
-                            <div class="col-md-12 heading-table py-0">
+                            <div class="col-md-12 heading-table py-0" style="position: relative;">
+                                <div style="text-align: center;position: absolute;top: 0;right: 30px;">
+                                    <barcode :value="`LS-${item.id}`" tag="svg"
+                                        :options="{ height: 20, displayValue: true, }">
+                                    </barcode>
+                                </div>
+                                <br>
                                 <table class="table table-borderless table-sm mb-0 table-heading" style="width:100%;">
                                     <tbody>
                                         <tr>
@@ -55,10 +60,10 @@
                                                 <b style="text-transform: uppercase;font-size: 16px !important;">{{ item.hr_unit_name }}</b><br>
                                                 <b style="text-transform: uppercase;font-size: 14px !important;">Cut Plan Replacement Serial Sheet</b>
                                                 <br><br>
-                                                <b style="border: 2px solid black;padding: 0px 15px; border-radius: 5px;margin-top: 5px;">{{ parseInt(item.shade_type) === 1 ? 'TWILL' : 'COT' }}</b>
+                                                <b style="border: 2px solid black;padding: 0px 15px; border-radius: 5px;">{{ parseInt(item.shade_type) === 1 ? 'TWILL' : 'COT' }}</b>
                                             </td>
                                         </tr>
-                                        <tr><td colspan="8" style="height: 15px;"></td></tr>
+                                        <tr><td colspan="8" style="height: 5px;"></td></tr>
                                         <tr>
                                             <td><b>BUYER</b></td>
                                             <td><b>:</b>

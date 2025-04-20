@@ -54,7 +54,7 @@ class PoRepository implements PoInterface
         }
         $remark = $params['summery']['remarks']??'';
         if ($getPo != null) {
-            if(in_array((int)$buyerId, [68, 49, 51, 159])){
+            if(in_array((int)$buyerId, [68, 49, 51, 159, 157, 134])){
                 if($getPo->sent_commercial == 1 && $getPo->mr_order_entry_order_id == $params['summery']['order_id']){
                     $result['message'] = "This PO cannot be changed, because the PO has already been sent to Commercial - " . $params['summery']['po_no'] . '-' . $params['summery']['country_address'] . ' - ' . $remark;
                     return $result;
@@ -62,7 +62,7 @@ class PoRepository implements PoInterface
                 if($getPo->mr_order_entry_order_id == $params['summery']['order_id']){
                     if((int)$buyerId == 68){
                         return $this->poAutoUpdate($getPo, $params);
-                    }elseif(in_array((int)$buyerId, [49, 51, 159])){
+                    }elseif(in_array((int)$buyerId, [49, 51, 159, 157, 134])){
                         return $this->poAutoSummaryUpdate($getPo, $params);
                     }
                     /*elseif((int)$buyerId == 159){
@@ -88,7 +88,7 @@ class PoRepository implements PoInterface
             // PO create
             $params['summery']['mr_order_entry_order_id'] = $orderId;
             $params['summery']['country_fob'] = $orderOtherCosting->agent_fob;
-            if(in_array((int)$buyerId, [68, 159])){
+            if(in_array((int)$buyerId, [68, 159, 157, 134])){
                 $params['summery']['selling_fob'] = $params['summery']['selling_fob']??$orderOtherCosting->agent_fob;
             }elseif((int)$buyerId == 44){
                 $selling_fob = ($orderOtherCosting->agent_fob)-((6/100)*($orderOtherCosting->agent_fob));
@@ -250,8 +250,10 @@ class PoRepository implements PoInterface
             $poNo = $po->po_no;
             // mr_po_size_qty create & check
             $getSize = collect(size_by_id())->pluck('id', 'mr_product_pallete_name');
-            $poSize = DB::table('mr_po_size_qty')
-                ->where('po_id', $po->po_id)
+            $poSize = DB::table('mr_po_size_qty as psq')
+                ->select('psq.id', 'psq.mr_product_size_id', 'ps.mr_product_pallete_name', 'psq.qty')
+                ->leftJoin('mr_product_size as ps', 'psq.mr_product_size_id', 'ps.id')
+                ->where('psq.po_id', $po->po_id)
                 ->get()
                 ->keyBy('mr_product_size_id');
             
@@ -317,6 +319,22 @@ class PoRepository implements PoInterface
                     return $result;
                 }
             }
+            if(!isset($params['input']['diff_message']) || $params['input']['diff_message'] == ''){
+                // check old po and new po information
+                $oldPoSize = collect($poSize)->where('qty', '>', 0)->pluck('qty', 'mr_product_pallete_name');
+                $sizeDiff = $this->checkPoSizeDiff($oldPoSize, $params['value']);
+                $diffFlag = 0;
+                $sizeDiffView = '';
+                if(count($sizeDiff) > 0){
+                    $diffFlag = 1;
+                    $sizeDiffView = view("merch.po.size_diff", compact('sizeDiff'))->render();
+                    DB::rollback();
+                    $result['message'] = 'Previous PO Size Qty and New Upload PO Size Qty Mismatch, please write a comment if you want to override it and let us know why you want to override it.';
+                    $result['diff_table'] = $sizeDiffView;
+                    return $result;
+
+                }
+            }
 
             $oldPoSizeId = array_column($poSize->toArray(), 'id');
             
@@ -358,7 +376,8 @@ class PoRepository implements PoInterface
                 'season_code' => $params['summery']['season_code']??'',
                 'inco_term' => $params['summery']['inco_term']??'',
                 'ship_mode' => $params['summery']['ship_mode']??'',
-                'seller' => $params['summery']['seller']??''
+                'seller' => $params['summery']['seller']??'',
+                'diff_comment' => $params['input']['diff_message']??''
             ]);
 
             // purchase file update
@@ -408,6 +427,26 @@ class PoRepository implements PoInterface
             $result['message'] = $e->getMessage();
             return $result;
         }
+    }
+
+    public function checkPoSizeDiff($oldPo, $newPo)
+    {
+        $diff = [];
+
+        foreach ($newPo as $name => $qty) {
+            if (!isset($oldPo[$name])) {
+                $diff[] = ['type' => 'Added', 'name' => $name, 'from' => '-', 'to' => $qty];
+            } elseif ($oldPo[$name] !== $qty) {
+                $diff[] = ['type' => 'Changed', 'name' => $name, 'from' => $oldPo[$name], 'to' => $qty];
+            }
+        }
+
+        foreach ($oldPo as $name => $qty) {
+            if (!isset($newPo[$name])) {
+                $diff[] = ['type' => 'Removed', 'name' => $name, 'from' => $qty, 'to' => '-'];
+            }
+        }
+        return $diff;
     }
 
     public function sizeQtyDetails($params)

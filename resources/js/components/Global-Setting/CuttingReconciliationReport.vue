@@ -334,7 +334,7 @@
                                                                     <template v-if="cutting_permission && partReplaceUpdate">
                                                                         <div class="d-flex justify-content-between">
                                                                             <input type="number" :min="0" style="width:100px;" v-model="oc.update_replaced_qty" class="form-control text-center">
-                                                                            <button v-if="parseFloat(oc.update_replaced_qty) > 0" type="button" class="btn btn-sm btn-outline-success ml-3" :disabled="btnDisable && partReplacedIndex===i"
+                                                                            <button v-if="parseFloat(oc.update_replaced_qty) >= 0" type="button" class="btn btn-sm btn-outline-success ml-3" :disabled="btnDisable && partReplacedIndex===i"
                                                                             @click="partReplacedQty(oc,i)"><i class="fa" :class="btnLoader &&  partReplacedIndex===i ? 'fa-spinner fa-spin' : 'fa-save'"></i></button>
                                                                         </div>
                                                                     </template>

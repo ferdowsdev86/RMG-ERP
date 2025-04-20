@@ -466,11 +466,7 @@ export default {
         async partReplacedQty(row,index)
         {
             if(this.btnDisable) return;
-            if(parseFloat(row.update_replaced_qty) > 0)
-            {
-                $.notify("Replaced qty is required","error");
-                return;
-            }
+
             this.partReplacedIndex = index;
             this.btnDisable = this.btnLoader = true;
 

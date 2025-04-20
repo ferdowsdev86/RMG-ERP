@@ -1551,7 +1551,7 @@ class StoreIssueController extends Controller
                 ->leftJoin('mr_purchase_order as po', 's.po_id', 'po.po_id')
                 ->selectRaw("s.id, s.item_id, s.stock, s.qty, s.booking_qty, s.clr_id, s.pi_consumption, s.uom_id, s.size_length, s.art_id, s.shade_id, s.po_id,
                 s.thread_brand, s.tex_id, s.depends_on, s.tape_id, s.size_id, s.receive_qty, s.order_qty, s.issued_qty, s.issued_stock, s.approved_consumption,
-                $bulkCon as bulk_consumption,s.bom_id,po.po_no,s.po_id")
+                $bulkCon as bulk_consumption,s.bom_id,po.po_no,s.po_id, (COALESCE(s.qty,0) + COALESCE(s.booking_qty,0) + COALESCE(s.stock,0)) as item_qty")
                 ->where([['s.order_id', $request->order_id],['s.unit_id', $request->unit_id],['s.item_type',2]])
                 ->get();
                 // if(isset($request->type) && $request->type != null) {
@@ -1569,9 +1569,10 @@ class StoreIssueController extends Controller
             $thread_brands = thread_brand_by_id();
             $tapes = tape_color_by_id();
             $sizes = size_by_id();
-            // dd($items);
-            $getItems = collect($getStock)->map(function($q)use($items, $colors, $articles, $uoms, $shades, $texs, $tapes, $sizes, $thread_brands, $request){
+
+            $getItems = collect($getStock)->where('item_qty', '>', 0)->map(function($q)use($items, $colors, $articles, $uoms, $shades, $texs, $tapes, $sizes, $thread_brands, $request){
                 $q->item_name = $items[$q->item_id]->item_name;
+                $q->item_category = $items[$q->item_id]->mcat_id;
                 $clr_name = '';
                 if($q->clr_id != null && $q->clr_id != ''){
                     $clr = $colors[$q->clr_id]->clr_name??'';
@@ -1592,10 +1593,11 @@ class StoreIssueController extends Controller
                 $q->size_length = $q->size_length !=null?', #Length: '.$q->size_length:'';
                 $q->description = $q->clr_name.$q->size_name.$q->tape_name.$q->size_length.$q->shade_name.$q->thread_brand.$q->tex_name;
                 $q->description = ltrim($q->description, ', #');
-                $q->groupKey = implode('_', [
-                    $q->clr_id, $q->item_id, $q->uom_id, $q->size_id, $q->tape_id,
-                    $q->shade_id, $q->thread_brand, $q->tex_id, $q->po_id, $q->bom_id,$q->size_length_size
-                ]);
+                // $q->groupKey = implode('_', [
+                //     $q->clr_id, $q->item_id, $q->uom_id, $q->size_id, $q->tape_id,
+                //     $q->shade_id, $q->thread_brand, $q->tex_id, $q->po_id, $q->bom_id,$q->size_length_size
+                // ]);
+                $q->groupKey = $q->id;
                 $q->total_require_qty = 0;
                 if($q->order_qty > 0 && $q->approved_consumption > 0){
                     $q->required_qty = number_format(($q->order_qty*$q->approved_consumption)-($q->issued_qty + $q->issued_stock), 2, '.', '');
@@ -1614,6 +1616,7 @@ class StoreIssueController extends Controller
             })->sortBy('item_id')->groupBy('item_id', true)->map(function($q){
                 $item = (object)[];
                 $item->item_name = $q->first()->item_name;
+                $item->item_category = $q->first()->item_category;
                 $item->uom_name = $q->first()->uom_name;
                 $item->art_name = $q->first()->art_name;
                 $item->pi_consumption = $q->first()->pi_consumption;
@@ -1851,12 +1854,18 @@ class StoreIssueController extends Controller
         // dd($request->all());
         try {
             $reqFlag = 0;
+            $itemType = collect($request->items)->pluck('item_category')->countBy()
+                ->sortDesc()
+                ->keys()
+                ->first();
+            $itemType = $itemType == 1?1:2;
+
             // requisition
             if(isset($request->requisition['req_id'])){
                 // update requisition
                 $requisition = StoreInventoryRequisition::findOrFail($request->requisition['req_id']);
                 $reqFlag = 1;
-            }else if(isset($request->requisition['requisition_no'])){
+            }else if(isset($request->requisition['requisition_no']) && $request->requisition['requisition_no'] != null){
                 // check requisition exists
                 $checkRequisition = StoreInventoryRequisition::where('requisition_no', $request->requisition['requisition_no'])->where('unit_id', $request->unit_id)->exists();
                 if($checkRequisition){
@@ -1873,7 +1882,7 @@ class StoreIssueController extends Controller
                 $requisition = StoreInventoryRequisition::create(collect($request->all())->only(['style_id','order_id','unit_id', 'buyer_id','remarks'])->merge([
                     'requisition_no' => $requisition_no,
                     'requisition_date' => $request->issue_date,
-                    'item_type' => 2,
+                    'item_type' => $itemType,
                     'requisition_type' => 0,
                     'approve_by' => auth()->user()->id,
                     'created_by' => auth()->user()->id,
@@ -1895,7 +1904,7 @@ class StoreIssueController extends Controller
             ])->merge([
                 'issue_no' => 'M'.$issueNo,
                 'requisition_id' => $requisition->id,
-                'type' => 2,
+                'type' => $itemType,
                 'style_no' => $request->stl_no,
                 'order_no' => $request->order['order_code'],
                 'created_by' => auth()->user()->id
@@ -1910,7 +1919,7 @@ class StoreIssueController extends Controller
             foreach ($request->items as $items) {
                 foreach ($items['values'] as $key => $value) {
                     if($value['issue_qty'] > 0){
-
+                        // dd($value);
                         // re issue/ stock qty inventory not calculate
                         if(!isset($value['qty_inv_seg']) || count($value['qty_inv_seg']) == 0){
                             $getInv = $this->getInventoryRequestWise($value, $request);
@@ -1989,7 +1998,7 @@ class StoreIssueController extends Controller
                         }
                         $issueQty = (float)$value['issue_qty'];
                         $totalIssueQty += $issueQty;
-                        $avaQty = (float)$value['qty'] + (float)$value['stock']+ + (float)$value['issue_stock'];
+                        $avaQty = (float)$value['qty'] + (float)$value['stock'] + (float)$value['issue_stock'];
                         // dd($value);
                         // requisition details
                         // check requisition details exits
@@ -2075,7 +2084,6 @@ class StoreIssueController extends Controller
                                 ]);
                             if($bookingIssueQty > 0)
                             {
-
                                 $stockBookings = StockBooking::selectRaw("id,booking_qty-delivered_qty as remaining_qty,booking_qty,delivered_qty,delivery_status")
                                 ->where([['st_stock_id',$getStock->id],['delivery_status','<>',2]])
                                 ->orderBy('id','asc')
@@ -2130,6 +2138,7 @@ class StoreIssueController extends Controller
                     }
                 }
             }
+            // dd($details);
             // update total issue qty
             StoreInventoryIssue::where('id', $issueId)->update(['issue_qty' => $totalIssueQty]);
 
@@ -2148,7 +2157,7 @@ class StoreIssueController extends Controller
             // requisition update
 
             // create journal item wise
-            $inv_journal = collect($inv_details)->groupBy('group', true);
+            /*$inv_journal = collect($inv_details)->groupBy('group', true);
             foreach ($inv_journal as $key => $invJour) {
                 $itemJournal = (object)[];
                 $itemJournal = collect($invJour)->where('unit_price', '>', 0)->first()??'';
@@ -2161,8 +2170,8 @@ class StoreIssueController extends Controller
                         return $journal;
                     }
                 }
-            }
-            // dd('ok');
+            }*/
+            
             DB::commit();
             $data['type'] = 'success';
             $data['url'] = url("/store_inventory/store-issue/$issueId?send=issue");

@@ -185,6 +185,7 @@ class AccessoriesController extends Controller
 
     public function store(Request $request)
     {
+        // dd($request->all());
         $data["status"] = "error";
         DB::beginTransaction();
         try {
@@ -205,14 +206,14 @@ class AccessoriesController extends Controller
                 ->select('gd.id', 'gd.cm_pi_details_id', 'gd.pi_id')
                 ->where('gd.id', $request->gate_in_details_id)
                 ->first();
-
+            
             if ($getGid == null || $getGid->pi_id == null) {
                 $data["message"] = "PI Info not found!, Please contact IT Team";
                 return $data;
             }
             if ($getGid->cm_pi_details_id == null) {
                 $getPi = DB::table('cm_pi_details')
-                    ->select('id as pi_details_id', 'pi_qty', 'pi_value', 'depends_on')
+                    ->select('id as pi_details_id', 'pi_qty', 'pi_value', 'depends_on', 'mr_order_bom_costing_booking_id as bom_id', 'pi_unit_price', 'garments_qty', 'consumption')
                     ->where('pi_id', $getGid->pi_id)
                     ->first();
                 DB::table('mbm_store_inventory.gate_in_details')
@@ -220,7 +221,7 @@ class AccessoriesController extends Controller
                     ->update(['cm_pi_details_id' => $getPi->pi_details_id]);
             } else {
                 $getPi = DB::table('cm_pi_details')
-                    ->select('id as pi_details_id', 'pi_qty', 'pi_value', 'depends_on')
+                    ->select('id as pi_details_id', 'pi_qty', 'pi_value', 'depends_on', 'mr_order_bom_costing_booking_id as bom_id', 'pi_unit_price', 'garments_qty', 'consumption')
                     ->where('id', $getGid->cm_pi_details_id)
                     ->first();
             }
@@ -234,27 +235,36 @@ class AccessoriesController extends Controller
             }
 
             $accesories_detail_info = DB::table('mbm_store_inventory.st_accessories_details as sad')
-            ->leftJoin('cm_pi_size_details as psd', 'sad.cm_pi_size_details_id', 'psd.id')
-            ->leftJoin('cm_pi_zipper_details as pzd', 'sad.cm_pi_zipper_details_id', 'pzd.id')
-            ->leftJoin('mbmcomm.import_child_pi as icp', 'sad.import_child_pi_id', 'icp.id')
-            ->leftJoin('mbmcomm.import_child_item_details as icid', 'sad.import_child_details_id', 'icid.id')
-            ->leftJoin('cm_pi_details as cpd', 'icid.cm_pi_details_id', 'cpd.id')
-            ->selectRaw("sad.*,COALESCE(
-                CASE WHEN icp.qty > 0 THEN icp.imp_value/icp.qty END,
-                cpd.pi_unit_price,
-                psd.pi_price,
-                pzd.pi_price
-            ) as unit_price,COALESCE(pzd.qty,psd.garment_qty,icp.garment_qty,cpd.garments_qty) as garment_qty,
-             COALESCE(psd.pi_unit_consumption,pzd.pi_unit_consumption,icp.consumption,cpd.consumption) as pi_consumption,
-            COALESCE(icid.cm_pi_details_id,icp.cm_pi_details_id,psd.cm_pi_details_id,pzd.cm_pi_details_id) as cm_pi_details_id")
-            ->where('st_acc_inspection_sum_id', $request->id)
-            ->get();
+                ->leftJoin('cm_pi_size_details as psd', 'sad.cm_pi_size_details_id', 'psd.id')
+                ->leftJoin('cm_pi_zipper_details as pzd', 'sad.cm_pi_zipper_details_id', 'pzd.id')
+                ->leftJoin('mbmcomm.import_child_pi as icp', 'sad.import_child_pi_id', 'icp.id')
+                ->leftJoin('mbmcomm.import_child_item_details as icid', 'sad.import_child_details_id', 'icid.id')
+                ->leftJoin('cm_pi_details as cpd', 'icid.cm_pi_details_id', 'cpd.id')
+                ->selectRaw("sad.*,COALESCE(
+                    CASE WHEN icp.qty > 0 THEN icp.imp_value/icp.qty END,
+                    cpd.pi_unit_price,
+                    psd.pi_price,
+                    pzd.pi_price
+                ) as unit_price,COALESCE(pzd.qty,psd.garment_qty,icp.garment_qty,cpd.garments_qty) as garment_qty,
+                 COALESCE(psd.pi_unit_consumption,pzd.pi_unit_consumption,icp.consumption,cpd.consumption) as pi_consumption,
+                COALESCE(icid.cm_pi_details_id,icp.cm_pi_details_id,psd.cm_pi_details_id,pzd.cm_pi_details_id) as cm_pi_details_id")
+                ->where('st_acc_inspection_sum_id', $request->id)
+                ->get();
 
             $bom_ids = DB::table('cm_pi_details')->where('id', $accesories_detail_info->pluck('cm_pi_details_id')->unique()->all())->pluck('mr_order_bom_costing_booking_id','id')->toArray();
             $st_inventory = [];
             $st_stock     = [];
 
             foreach ($accesories_detail_info as $value) {
+                if($value->cm_pi_details_id == null){
+                    $value->cm_pi_details_id = $getPi->pi_details_id;
+                }
+                if($value->pi_consumption == null){
+                    $value->pi_consumption = $getPi->consumption;
+                }
+                if($value->garment_qty == null){
+                    $value->garment_qty = $getPi->garments_qty;
+                }
                 $size_length    = $value->size_length;
                 $size_id        = $value->size_id;
                 $po_id          = $value->po_id;
@@ -266,8 +276,8 @@ class AccessoriesController extends Controller
                 $art_id         = $value->art_id;
                 $thread_brand   = $value->brand;
                 $qty            = $value->receive_qty;
-                $unit_price     = $value->unit_price;
-                $bom_id         = $bom_ids[$value->cm_pi_details_id] ?? null;
+                $unit_price     = $value->unit_price??($getPi->pi_unit_price??null);
+                $bom_id         = $bom_ids[$value->cm_pi_details_id] ?? ($getPi->bom_id??null);
                 $order_id       = $request->order_id;
                 $item_id        = $request->mr_cat_item_id;
                 $clr_id         = $request->clr_id;
@@ -329,7 +339,7 @@ class AccessoriesController extends Controller
                     'inspection_type' => 'Accessories',
                     'created_by' => auth()->user()->id
                 ];
-                // dd($st_inventory);
+                
                 // Save inventory record
                 $stInventoryData = StInventory::where([
                     'item_inspection_id' => $request->id,
@@ -412,7 +422,7 @@ class AccessoriesController extends Controller
                     }
                 }
             }
-            // dd('ok');
+            
             $data["status"] = "success";
             $data["message"] = "Data Saved Successfully";
             DB::commit();
@@ -423,9 +433,6 @@ class AccessoriesController extends Controller
         }
         return response()->json($data);
     }
-
-
-
 
     /**
      * Display the specified resource.

@@ -2515,8 +2515,8 @@ class GateIn2InventoryController extends Controller
                     ->when($request->buyer, function ($query, $buyer) {
                         return $query->where('o.mr_buyer_b_id', $buyer);
                     })
-                    //   ->where('sad.order_id',11167)
-                    //   ->where('size_id',1795)
+                    //   ->where('sad.order_id',17474)
+                    //   ->where('mr_cat_item_id',167)
                     //   ->where('sti.inspection_type', 'Accessories')
                     ->get()->keyBy('grp_key');
                 //   dd($aid);
@@ -2538,6 +2538,7 @@ class GateIn2InventoryController extends Controller
                             "si.qty",
                             "si.roll_stage",
                             "si.id",
+                            "si.gate_in_id",
                             DB::raw("SUM(si.qty) as qty"),
                             DB::raw("SUM(si.stock_qty) as stock_qty"),
                             DB::raw("SUM(si.remaining_qty) as remaining_qty")
@@ -2797,10 +2798,10 @@ class GateIn2InventoryController extends Controller
                     if(isset($stks[$d->grp_key]) && $stks[$d->grp_key]->roll_stage == 5){
                         $d->booking_qty = (float)$stks[$d->grp_key]->remaining_qty ?? 0;
                     }
-
+                    $checkImcoplete = collect($stks)->firstWhere('gate_in_id', $d->gate_in_id) ?? null;
                     $d->incomplete_stock_qty = 0;
-                    if(isset($stks[$d->grp_key]) && $stks[$d->grp_key]->roll_stage == 0){
-                        $d->incomplete_stock_qty = (float)$stks[$d->grp_key]->remaining_qty ?? 0;
+                    if($checkImcoplete == null){
+                        $d->incomplete_stock_qty = (float)$d->receive_qty ?? 0;
                     }
                     $d->issue = isset($issue[$d->grp_key]) ? $issue[$d->grp_key]->issue_qty : 0;
                     $d->receive = $d->receive_qty ?? 0;
@@ -2850,7 +2851,7 @@ class GateIn2InventoryController extends Controller
                 if (isset($request->search)) {
                     $search = is_array($request->search) ? json_encode($request->search) : $request->search;
                     $searchData = json_decode($search);
-
+                    // dd($searchData);
                     if ($searchData) {
                         $data = collect($data)->filter(function ($item) use ($searchData) {
                             $buyer = strtolower($item->buyer_id ?? '');
@@ -3696,122 +3697,194 @@ class GateIn2InventoryController extends Controller
 
     public function openTimeLine(Request $request)
     {
-        $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
-            ->select(
-                "f.id",
-                "f.roll_no",
-                "f.shrinkage_group",
-                "f.avg_point",
-                "i.qty",
-                "i.bin_id",
-                DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"),
-                "f.fp_status",
-                "f.fp_date",
-                "f.created_at"
-            )
-            // ->leftJoin("mbm_store_inventory.st_inspection_master as m", "m.id", "f.inspection_id")
-            ->leftJoin("mbm_store_inventory.gate_in as gi", "gi.id", "f.gi_id")
-            ->leftJoin('mbm_store_inventory.gate_in_details as gid', "gid.id", "f.gi_details_id")
-            ->leftJoin("mbm_store_inventory.st_inventory as i", "i.roll", "f.roll_no")
-            ->leftJoin('mr_cat_item as im', 'im.id', 'gid.mr_cat_item_id')
-            ->leftJoin('mr_article as a', 'a.id', 'gid.art_id');
 
-        if ($request->has('clr_id') && strlen($request->clr_id) > 0) {
-            $data = $data->where('f.aw_clr_id', $request->clr_id);
+        // dd($request->all());
+        if($request->category == 1){
+                $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
+                    ->select(
+                        "f.id",
+                        "f.roll_no",
+                        "f.shrinkage_group",
+                        "f.avg_point",
+                        "i.qty",
+                        "i.bin_id",
+                        DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"),
+                        "f.fp_status",
+                        "f.fp_date",
+                        "f.created_at"
+                    )
+                    // ->leftJoin("mbm_store_inventory.st_inspection_master as m", "m.id", "f.inspection_id")
+                    ->leftJoin("mbm_store_inventory.gate_in as gi", "gi.id", "f.gi_id")
+                    ->leftJoin('mbm_store_inventory.gate_in_details as gid', "gid.id", "f.gi_details_id")
+                    ->leftJoin("mbm_store_inventory.st_inventory as i", "i.roll", "f.roll_no")
+                    ->leftJoin('mr_cat_item as im', 'im.id', 'gid.mr_cat_item_id')
+                    ->leftJoin('mr_article as a', 'a.id', 'gid.art_id');
+
+                if ($request->has('clr_id') && strlen($request->clr_id) > 0) {
+                    $data = $data->where('f.aw_clr_id', $request->clr_id);
+                }
+                if ($request->has('order_id') && strlen($request->order_id) > 0) {
+                    $data = $data->where('f.order_id', $request->order_id)->orWhere('f.gi_order_id', $request->order_id);
+                }
+                if ($request->has('art_id') && strlen($request->art_id) > 0) {
+                    $data = $data->where('f.art_id', $request->art_id);
+                }
+                if ($request->has('unit_id') && strlen($request->unit_id) > 0) {
+                    $data = $data->where('f.unit_id', $request->unit_id);
+                }
+                if ($request->has('gi_id') && strlen($request->gi_id) > 0) {
+                    $data = $data->where('gi.id', $request->gi_id);
+                }
+                // ->where("f.inspection_id", $request->inspection_id)
+                // ->where('f.gi_child_id', $request->gi_child_id)
+                // ->where('f.after_clr_group_id', $request->after_clr_group_id)
+                // ->where('f.order_id', $request->order_id)
+                // ->where('a.id', $request->art_id)
+                // ->where('im.id', $request->item_id)
+                $data = $data->whereIn('roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE])->get();
+
+
+                if ($data->count() == 0) {
+                    throw new UserDisplayableException('No result found!');
+                }
+
+                $fp_date = $data->where("fp_date", '!=', null)->min('fp_date') ?? Carbon::parse($data->min('created_at'))->format('Y-m-d');
+
+                $gateIn = DB::table("mbm_store_inventory.gate_in as gi")
+                    ->select("gi.total_roll_qty", "gi.receive_date")
+                    ->leftJoin("mbm_store_inventory.gate_in_details as gid", "gid.gate_in_id", "gi.id")
+                    // ->leftJoin("mbm_store_inventory.st_inspection_fabrics as f", "f.gi_child_id", "gid.id")
+                    ->where("gid.id", $request->gi_child_id)
+                    ->get()->first();
+
+                $shrinkageCount = 0;
+                $fourPointCount = 0;
+
+                $totalActYds = $data->sum('act_yds');
+                // $totalBinQty = $data->where('bin_id', "!=", null)->sum('qty');
+
+                $inspectionStatus = 0;
+                $inspectionEntryStatus = 0;
+                $numberOfRoll = $data->count();
+
+                $data->map(function ($item) use (&$shrinkageCount, &$fourPointCount, &$inspectionStatus, &$inspectionEntryStatus) {
+                    if (!is_null($item->shrinkage_group)) {
+                        $shrinkageCount++;
+                    }
+
+                    if ($item->avg_point != 0) {
+                        $fourPointCount++;
+                    }
+
+                    // if ($item->inspection_status == 1) {
+                    //     $inspectionStatus++;
+                    // }
+
+                    if ($item->fp_status == 1) {
+                        $inspectionEntryStatus++;
+                    }
+                });
+
+                $response = [];
+
+                $response['gate_in_date'] = $gateIn->receive_date ?? 0;
+
+                $response['gate_in_status'] = isset($request->gi_child_id) ? 'Yes' : 'No';
+
+                $response['gate_in_qty'] = $numberOfRoll ?? 0;
+
+                $response['gate_in_yds'] = $totalActYds;
+
+                $response['inspection_date'] = $fp_date;
+
+                $response['shade_shrinkage_status'] = $inspectionEntryStatus > 0 ? 'Yes' : 'No';
+
+                $response['shade_shrinkage_percent'] = $inspectionEntryStatus / $numberOfRoll * 100;
+
+                $response['shade_shrinkage_count'] = $inspectionEntryStatus;
+
+                $response['four_point_status'] = $inspectionStatus > 0 ? 'Yes' : 'No';
+
+                $response['four_point_percent'] = $inspectionStatus / $numberOfRoll * 100;
+
+                $response['four_point_count'] = $inspectionStatus;
+
+                $response['bin_status'] = $request->stock == 0 ? 'No' : 'Yes';
+
+                $response['bin_date'] = 'n/a';
+
+                $response['bin_percentages'] = $request->stock == 0 ? 0 : (int)$request->stock / $totalActYds * 100;
+
+                return response()->json($response);
         }
-        if ($request->has('order_id') && strlen($request->order_id) > 0) {
-            $data = $data->where('f.order_id', $request->order_id)->orWhere('f.gi_order_id', $request->order_id);
-        }
-        if ($request->has('art_id') && strlen($request->art_id) > 0) {
-            $data = $data->where('f.art_id', $request->art_id);
-        }
-        if ($request->has('unit_id') && strlen($request->unit_id) > 0) {
-            $data = $data->where('f.unit_id', $request->unit_id);
-        }
-        if ($request->has('gi_id') && strlen($request->gi_id) > 0) {
-            $data = $data->where('gi.id', $request->gi_id);
-        }
-        // ->where("f.inspection_id", $request->inspection_id)
-        // ->where('f.gi_child_id', $request->gi_child_id)
-        // ->where('f.after_clr_group_id', $request->after_clr_group_id)
-        // ->where('f.order_id', $request->order_id)
-        // ->where('a.id', $request->art_id)
-        // ->where('im.id', $request->item_id)
-        $data = $data->whereIn('roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE])->get();
+        // dd($request->all());
+        if($request->category == 2){
 
 
-        if ($data->count() == 0) {
-            throw new UserDisplayableException('No result found!');
-        }
+            $sads = DB::table('mbm_store_inventory.st_accessories_details as sad')
+                    ->select('receive_qty','created_at','gate_in_id','gate_in_details_id')
+                    ->where('id',$request->id)->first();
+            // dd($sads);
+            if (empty($sads)) {
+                throw new UserDisplayableException('No result found!');
+            }
+            $inspectionStatus = 0;
+            $fp_date = '';
+            $inspectioQty = 0;
+            if(!empty($sads)){
+                $inspection = DB::table('mbm_store_inventory.st_accessories_inspection_summary as sais')
+                ->select(
+                    'inspection_date as inspc_date',
+                    'nc_inspection_result',
+                    'inspection_result',
+                    'nc_inspection_stage',
+                    'checked_qty'
+                    )
+                ->where('gi_child_id',$sads->gate_in_details_id)->first();
+                // dd($sads->gate_in_details_id);
 
-        $fp_date = $data->where("fp_date", '!=', null)->min('fp_date') ?? Carbon::parse($data->min('created_at'))->format('Y-m-d');
-
-        $gateIn = DB::table("mbm_store_inventory.gate_in as gi")
-            ->select("gi.total_roll_qty", "gi.receive_date")
-            ->leftJoin("mbm_store_inventory.gate_in_details as gid", "gid.gate_in_id", "gi.id")
-            // ->leftJoin("mbm_store_inventory.st_inspection_fabrics as f", "f.gi_child_id", "gid.id")
-            ->where("gid.id", $request->gi_child_id)
-            ->get()->first();
-
-        $shrinkageCount = 0;
-        $fourPointCount = 0;
-
-        $totalActYds = $data->sum('act_yds');
-        // $totalBinQty = $data->where('bin_id', "!=", null)->sum('qty');
-
-        $inspectionStatus = 0;
-        $inspectionEntryStatus = 0;
-        $numberOfRoll = $data->count();
-
-        $data->map(function ($item) use (&$shrinkageCount, &$fourPointCount, &$inspectionStatus, &$inspectionEntryStatus) {
-            if (!is_null($item->shrinkage_group)) {
-                $shrinkageCount++;
+                if( (!empty($inspection)) & ($inspection->nc_inspection_result > 0 || $inspection->inspection_result > 0) ){
+                    $inspectionStatus = 1;
+                    $inspectioQty = $sads->receive_qty ?? 0;
+                    $fp_date =  date('d M, Y', strtotime($inspection->inspc_date));
+                }
             }
 
-            if ($item->avg_point != 0) {
-                $fourPointCount++;
-            }
 
-            // if ($item->inspection_status == 1) {
-            //     $inspectionStatus++;
-            // }
 
-            if ($item->fp_status == 1) {
-                $inspectionEntryStatus++;
-            }
-        });
 
-        $response = [];
 
-        $response['gate_in_date'] = $gateIn->receive_date ?? 0;
+            $totalActYds =  $sads->receive_qty ?? 0;
 
-        $response['gate_in_status'] = isset($request->gi_child_id) ? 'Yes' : 'No';
+            $gi_receive_date =  date('d M, Y', strtotime($sads->created_at));
+            $response = [];
 
-        $response['gate_in_qty'] = $numberOfRoll ?? 0;
+            $response['gate_in_date'] = $gi_receive_date;
 
-        $response['gate_in_yds'] = $totalActYds;
+            $response['gate_in_status'] = isset($sads->gate_in_details_id) ? 'Yes' : 'No';
 
-        $response['inspection_date'] = $fp_date;
+            $response['gate_in_qty'] = $sads->receive_qty ?? 0;
 
-        $response['shade_shrinkage_status'] = $inspectionEntryStatus > 0 ? 'Yes' : 'No';
+            $response['gate_in_yds'] = 0;
 
-        $response['shade_shrinkage_percent'] = $inspectionEntryStatus / $numberOfRoll * 100;
+            $response['inspection_date'] = $fp_date;
 
-        $response['shade_shrinkage_count'] = $inspectionEntryStatus;
+            $response['shade_shrinkage_status'] = $inspectionStatus > 0 ? 'Yes' : 'No';
 
-        $response['four_point_status'] = $inspectionStatus > 0 ? 'Yes' : 'No';
+            $response['shade_shrinkage_percent'] = 0;
 
-        $response['four_point_percent'] = $inspectionStatus / $numberOfRoll * 100;
+            $response['shade_shrinkage_count'] = $inspectioQty ?? 0;
 
-        $response['four_point_count'] = $inspectionStatus;
+            $response['bin_status'] = $request->stock == 0 ? 'No' : 'Yes';
 
-        $response['bin_status'] = $request->stock == 0 ? 'No' : 'Yes';
+            $response['bin_date'] = 'n/a';
 
-        $response['bin_date'] = 'n/a';
+            $response['bin_percentages'] = $request->stock == 0 ? 0 : (int)$request->stock / $totalActYds * 100;
 
-        $response['bin_percentages'] = $request->stock == 0 ? 0 : (int)$request->stock / $totalActYds * 100;
 
-        return response()->json($response);
+
+            return response()->json($response);
+        }
     }
 
     public function detailsFromInspection(Request $request)

@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\StoreInventory\GateIn;
+use App\Models\StoreInventory\StStocks;
+use App\Models\StoreInventory\StInventory;
 use App\Models\StoreInventory\FabricColorRoll;
 
 class RollTransferController extends Controller
@@ -27,7 +29,9 @@ class RollTransferController extends Controller
         DB::beginTransaction();
         try {
             $operationId = Str::uuid();
-            $rolls = collect($request->rolls)->where('disabled', false)->where('checked', true);
+            // dump($request->rolls);
+            $rolls = collect($request->rolls)->where('disabled', false)->where('is_bin', false)->where('checked', true);
+            // dd($rolls);
             if (count($rolls) > 0) {
                 if (collect($rolls)->pluck('unit')->unique()->filter()->count() == 1) {
                     if (collect($rolls)->pluck('unit')->unique()->filter()->first() != $request->to_unit_id) {
@@ -78,10 +82,243 @@ class RollTransferController extends Controller
                     $data['message'] = 'Multiple unit transfer not possible. Please select single unit rolls';
                 }
             }
+
+            $binnedRolls = collect($request->rolls)->where('disabled', false)->where('is_bin', true)->where('checked', true);
+
+            // dd($binnedRolls);
+            if ($binnedRolls->count() > 0) { // binned roll found
+                $uniqueUnits = $binnedRolls->pluck('unit')->unique()->filter();
+                if ($uniqueUnits->count() == 1) { // ensure only one unit
+                    // dump($uniqueUnits->first(), $request->to_unit_id);
+                    if ($uniqueUnits->first() != $request->to_unit_id) { // ensure transfer unit is different
+                        // Get inventory grouped by unit, order, color, article, item, stage
+                        $initialRollInfos = DB::table("mbm_store_inventory.fabric_color_rolls as f")
+                            ->select(
+                                DB::raw("SUM(i.remaining_qty) as qty"),
+                                "f.unit_id as fcr_unit_id",
+                                "i.unit_id",
+                                "i.order_id",
+                                "i.clr_id",
+                                "i.art_id",
+                                "i.item_id",
+                                "i.roll_stage",
+                                DB::raw("CONCAT_WS('-', i.unit_id, i.order_id, i.clr_id, i.art_id, i.item_id, i.roll_stage) as uocair")
+                            )
+                            ->leftJoin("mbm_store_inventory.st_inventory as i", "f.roll_no", "i.roll")
+                            ->whereIn('f.id', $binnedRolls->pluck('id')->all())
+                            ->whereIn("i.roll_stage", [
+                                StInventory::ROLL_STAGE_INVENTORY,
+                                StInventory::ROLL_STAGE_STOCK,
+                                StInventory::ROLL_STAGE_LEFTOVER
+                            ])
+                            ->groupBy("uocair")
+                            ->get()
+                            ->keyBy('uocair');
+
+                        // dd($initialRollInfos);
+
+                        if ($initialRollInfos->count() > 0) {
+                            $initialRollInfos->map(function ($_data) use ($request, $operationId) {
+                                // if ((int)$_data->fcr_unit_id != (int)$_data->unit_id) {
+
+                                // }
+                                $unit_id = $_data->unit_id; // st_inventory unit id
+
+                                $stock = DB::table("mbm_store_inventory.st_stocks")
+                                    ->select('*')
+                                    ->where("unit_id", $unit_id)
+                                    ->where("order_id", $_data->order_id)
+                                    ->where("clr_id", $_data->clr_id)
+                                    ->where("art_id", $_data->art_id)
+                                    ->where("item_id", $_data->item_id)
+                                    ->where('item_type', 1)
+                                    ->get();
+
+                                if ($stock->count() == 0) { // if no stock found for inventory unit id
+                                    $unit_id = $_data->fcr_unit_id;
+
+                                    $stock = DB::table("mbm_store_inventory.st_stocks")
+                                        ->select('*')
+                                        ->where("unit_id", $unit_id)
+                                        ->where("order_id", $_data->order_id)
+                                        ->where("clr_id", $_data->clr_id)
+                                        ->where("art_id", $_data->art_id)
+                                        ->where("item_id", $_data->item_id)
+                                        ->where('item_type', 1)
+                                        ->get();
+                                }
+
+                                // dd($unit_id, $stock);
+
+                                if ($stock->count() > 0) {
+                                    // Decrement from previous unit stock
+                                    DB::table("mbm_store_inventory.st_stocks")
+                                        ->where("unit_id", $unit_id)
+                                        ->where("order_id", $_data->order_id)
+                                        ->where("clr_id", $_data->clr_id)
+                                        ->where("art_id", $_data->art_id)
+                                        ->where("item_id", $_data->item_id)
+                                        ->where('item_type', 1)
+                                        ->update([
+                                            $_data->roll_stage == StInventory::ROLL_STAGE_INVENTORY ? 'qty' :
+                                            ($_data->roll_stage == StInventory::ROLL_STAGE_STOCK ? 'stock' : 'leftover_qty') 
+                                            => DB::raw(
+                                                ($_data->roll_stage == StInventory::ROLL_STAGE_INVENTORY ? 'qty' :
+                                                ($_data->roll_stage == StInventory::ROLL_STAGE_STOCK ? 'stock' : 'leftover_qty')) . " - {$_data->qty}"
+                                            ),
+                                            'updated_by' => auth()->user()->id,
+                                        ]);
+                                }
+
+                                $mutateStock = DB::table("mbm_store_inventory.st_stocks")
+                                    ->select('*')
+                                    ->where("unit_id", $unit_id)
+                                    ->where("order_id", $_data->order_id)
+                                    ->where("clr_id", $_data->clr_id)
+                                    ->where("art_id", $_data->art_id)
+                                    ->where("item_id", $_data->item_id)
+                                    ->where('item_type', 1)
+                                    ->get()->keyBy('id');
+
+                                // dd($stock, $mutateStock);
+
+                                TableActivityLog::createLog($operationId, StStocks::class, 'Stock', 'Roll', $mutateStock, $stock->keyBy('id'), 'id', ['description' => 'Stock updated due to Internal Roll Transfer']);
+
+                                // Add or update to new unit
+                                $column = $_data->roll_stage == StInventory::ROLL_STAGE_INVENTORY ? 'qty' :
+                                        ($_data->roll_stage == StInventory::ROLL_STAGE_STOCK ? 'stock' : 'leftover_qty');
+
+                                $binId = 0;
+                                if ((int)$request->to_unit_id == 1) {
+                                    $binId = 1;
+                                } 
+                                if ((int)$request->to_unit_id == 2) {
+                                    $binId = 15;
+                                }      
+                                if ((int)$request->to_unit_id == 3) {
+                                    $binId = 412;
+                                }
+                            
+                                $stock = $stock->first();
+
+                                $newStock = DB::table("mbm_store_inventory.st_stocks")
+                                    ->where(
+                                        [
+                                            'unit_id' => $request->to_unit_id,
+                                            'order_id' => $_data->order_id,
+                                            'clr_id' => $_data->clr_id,
+                                            'art_id' => $_data->art_id,
+                                            'item_id' => $_data->item_id,
+                                            'item_type' => $stock->item_type,
+                                            'uom_id' => $stock->uom_id
+                                        ]
+                                    )->get()->keyBy('id');
+
+
+                                DB::enableQueryLog();
+                                DB::table("mbm_store_inventory.st_stocks")
+                                    ->updateOrInsert(
+                                        [
+                                            'unit_id' => $request->to_unit_id,
+                                            'order_id' => $_data->order_id,
+                                            'clr_id' => $_data->clr_id,
+                                            'art_id' => $_data->art_id,
+                                            'item_id' => $_data->item_id,
+                                            'item_type' => $stock->item_type,
+                                            'uom_id' => $stock->uom_id,
+                                            'garment_qty' => $stock->garment_qty,
+                                            'pi_consumption' => $stock->pi_consumption, 
+                                            'order_qty' => $stock->order_qty, 
+                                            'bom_id' => $stock->bom_id
+                                        ],
+                                        [
+                                            $column => DB::raw("COALESCE($column, 0) + {$_data->qty}"),
+                                            'receive_qty' => DB::raw("COALESCE(receive_qty, 0) + {$_data->qty}"),
+                                            'created_by' => auth()->user()->id,
+                                            'bin_id' => $binId
+                                        ]
+                                    );
+
+                                $newMutateStock = DB::table("mbm_store_inventory.st_stocks")
+                                    ->where(
+                                        [
+                                            'unit_id' => $request->to_unit_id,
+                                            'order_id' => $_data->order_id,
+                                            'clr_id' => $_data->clr_id,
+                                            'art_id' => $_data->art_id,
+                                            'item_id' => $_data->item_id,
+                                            'item_type' => $stock->item_type,
+                                            'uom_id' => $stock->uom_id
+                                        ]
+                                    )->get()->keyBy('id');
+
+                                TableActivityLog::createLog($operationId, StStocks::class, 'Stock', 'Roll', $newMutateStock, $newStock, 'id', ['description' => 'Stock Create/Update due to Internal Roll Transfer']);
+                            });
+                        }
+
+                        $initialRolls = DB::table("mbm_store_inventory.fabric_color_rolls")->whereIn('id', $binnedRolls->pluck('id')->all())->get()->keyBy('roll_no');
+
+                        // Update fabric_color_rolls
+                        DB::table("mbm_store_inventory.fabric_color_rolls")
+                            ->whereIn('id', $binnedRolls->pluck('id')->all())
+                            ->update(['unit_id' => $request->to_unit_id]);
+
+                        $mutateRolls = DB::table("mbm_store_inventory.fabric_color_rolls")->whereIn('id', $binnedRolls->pluck('id')->all())->get()->keyBy('roll_no');
+
+                        TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutateRolls, $initialRolls, 'roll_no', ['description' => 'Unit change by Internal Roll Transfer']);
+
+
+                        $initialInventoryRolls = DB::table("mbm_store_inventory.fabric_color_rolls as f")
+                            ->select("i.*")
+                            ->leftJoin("mbm_store_inventory.st_inventory as i", "i.roll", "f.roll_no")
+                            ->whereIn('f.id', $binnedRolls->pluck('id')->all())->get()->keyBy('roll');
+                        // Update st_inventory
+                        DB::table("mbm_store_inventory.st_inventory")
+                            ->whereIn("roll", function ($query) use ($binnedRolls) {
+                                $query->select('roll_no')
+                                    ->from('mbm_store_inventory.fabric_color_rolls')
+                                    ->whereIn('id', $binnedRolls->pluck('id')->all());
+                            })
+                            ->whereIn("roll_stage", [
+                                StInventory::ROLL_STAGE_INVENTORY,
+                                StInventory::ROLL_STAGE_STOCK,
+                                StInventory::ROLL_STAGE_LEFTOVER
+                            ])
+                            ->update(['unit_id' => $request->to_unit_id]);
+
+                        $mutateInventoryRolls = DB::table("mbm_store_inventory.fabric_color_rolls as f")
+                            ->select("i.*")
+                            ->leftJoin("mbm_store_inventory.st_inventory as i", "i.roll", "f.roll_no")
+                            ->whereIn('f.id', $binnedRolls->pluck('id')->all())->get()->keyBy('roll');
+
+                        // dd($initialInventoryRolls, $mutateInventoryRolls);
+
+                        TableActivityLog::createLog($operationId, StInventory::class, 'Inventory', 'Roll', $mutateInventoryRolls, $initialInventoryRolls, 'roll', ['description' => 'Unit change by Internal Roll Transfer']);
+
+                    } else {
+                        DB::rollBack();
+                        $data['message'] = 'Can\'t transfer to same unit';
+
+                        return response()->json($data);
+                    }
+                    // dd('---END---');
+                } else {
+                    DB::rollBack();
+                    $data['message'] = 'Multiple unit transfer not possible. Please select single unit rolls';
+
+                    return response()->json($data);
+                }
+            }
         } catch (\Throwable $th) {
             DB::rollBack();
             $data['message'] = $th->getMessage();
         }
+
+        DB::commit();
+
+        $data['status'] = 'success';
+        $data['message'] = 'Transfer Successful!';
+
         return response()->json($data);
     }
 
@@ -101,11 +338,13 @@ class RollTransferController extends Controller
                     u.hr_unit_short_name as unit,
                     CASE WHEN c.pm_clr_addt_name IS NOT NULL THEN CONCAT(c.pm_clr_name, ' (', c.pm_clr_addt_name, ')') ELSE c.pm_clr_name END as clr_name,
                     CASE WHEN f.aw_clr_addt_name IS NOT NULL THEN CONCAT(f.aw_clr_name, ' (', f.aw_clr_addt_name, ')') ELSE f.aw_clr_name END as after_clr_group_name,
-                    f.roll_type, c.pm_clr_id as clr_id,inv.bin_id, CASE WHEN f.roll_type = 1 THEN 'Regular' WHEN f.roll_type = 2 THEN 'Claimed' WHEN f.roll_type = 3 THEN 'Replaced' WHEN f.roll_type = 4 THEN 'Deleted' END as roll_type_name")
+                    f.roll_type, c.pm_clr_id as clr_id,inv.bin_id, CASE WHEN f.roll_type = 1 THEN 'Regular' WHEN f.roll_type = 2 THEN 'Claimed' WHEN f.roll_type = 3 THEN 'Replaced' WHEN f.roll_type = 4 THEN 'Deleted' END as roll_type_name, CASE WHEN inv.roll_stage = 1 THEN 'Inventory' WHEN inv.roll_stage = 2 THEN 'Stock' WHEN inv.roll_stage = 3 THEN 'Leftover' ELSE inv.roll_stage END as roll_stage")
             ->orderBy('f.id', 'asc')
             ->get()->map(function ($row) {
                 $row->checked = false;
-                $row->disabled = $row->bin_id ? true : false;
+                $row->disabled = false;
+                $row->is_bin = $row->bin_id ? true : false;
+                // $row->disabled = $row->bin_id ? true : false;
 
                 // if ($row->roll_type == FabricColorRoll::FABRIC_CLAIMED) {
                 //     $row->disabled = true;

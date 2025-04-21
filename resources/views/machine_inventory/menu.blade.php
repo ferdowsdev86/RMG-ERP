@@ -98,6 +98,11 @@ $segment4 = request()->segment(4);
                         <a href="{{ url('industrial_engineering/operation-breakdown') }}"><i class="las la-folder-plus" aria-hidden="true"></i>Operation Breakdown</a>
                     </li>
                 @endif
+                @if (auth()->user()->canany(['Process Grades']))
+                    <li class="@if ($segment2 == 'process_grades' && $segment3 == 'defect_point') active @endif">
+                        <a href="{{ url('industrial_engineering/process-grades') }}"><i class="las la-folder-plus" aria-hidden="true"></i>Process Grades</a>
+                    </li>
+                @endif
                 @if (auth()->user()->canany(['Thread Tex Consumption IE']))
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'thread-tex-consumption') active @endif">
                     <a href="{{ url('ind_eng/thread-tex-consumption') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Thread Tex Consumption</a>

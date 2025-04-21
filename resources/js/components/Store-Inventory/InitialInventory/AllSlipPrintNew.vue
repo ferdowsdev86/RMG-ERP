@@ -163,12 +163,26 @@
                         </td>
                     </tr>
                     <tr>
-                        <td colspan="2" style="padding:2px; 5px;">
-                            <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 2;">
-                                Style/Color: {{ roll.stl_no }} {{ (roll.stl_no && roll.color) ? '/' : '' }} {{ roll.color }} <span v-if="roll.aw_clr_name || roll.aw_clr_addt_name">({{ roll.aw_clr_name || roll.aw_clr_addt_name }})</span>
+                        <td colspan="2" style="padding: 2px 5px;">
+                            <b style="display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; -webkit-line-clamp: 2;">
+                            Style/Color: {{ roll.stl_no }}<span v-if="roll.stl_no && roll.color"> / </span>{{ roll.color }}
+                            <span v-if="roll.aw_clr_name">
+                                (
+                                {{ roll.aw_clr_name }}
+                                <span v-if="roll.aw_clr_addt_name"> / {{ roll.aw_clr_addt_name }}</span>
+                                )
+                            </span>
                             </b>
                         </td>
                     </tr>
+
+                    <!-- <tr>
+                        <td colspan="2" style="padding:2px; 5px;">
+                            <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 2;">
+                                Style/Color: {{ roll.stl_no }} {{ (roll.stl_no && roll.color) ? '/' : '' }} {{ roll.color }} <span v-if="roll.aw_clr_name">({{ roll.aw_clr_name + roll.aw_clr_addt_name.length > 0 ? '/ ' + roll.aw_clr_addt_name : '' }})</span>
+                            </b>
+                        </td>
+                    </tr> -->
                     
                     <tr>
                         <td class="w-50" style="padding:2px; 5px;">

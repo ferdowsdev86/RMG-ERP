@@ -207,7 +207,8 @@ class EntryController extends Controller
         $data['data'] = [
             'title' => 'Entries',
             'entryTypes' => EntryType::all(),
-            'units' => Unit::where('hr_unit_id', '<>', 5)->get()
+            'units' => Unit::where('hr_unit_id', '<>', 5)->get(),
+            'entry_edit' => auth()->user()->can('Voucher Edit')
         ];
         return view('accounting.backend.pages.entries.index-new', $data);
     }
@@ -274,6 +275,7 @@ class EntryController extends Controller
 
     public function index()
     {
+        return redirect(url('accounting/entries-new'));
         try {
 
             $this->unit2entries();

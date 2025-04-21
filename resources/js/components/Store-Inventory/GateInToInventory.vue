@@ -1163,59 +1163,107 @@
                                             </div>
                                             <div class="col-12 timeline-area" v-else>
                                                 <!-- <template> -->
-                                                    <template v-if="dialogData">
-                                                        <div class="row">
-                                                            <div class="col-md-2">
-                                                                <div :style="`width: 62px; height: 62px; padding: 8px; border: 4px solid ${dialogData.gate_in_status == 'Yes' ? '#43a047' : '#ccc'}; border-radius: 42px; background-color: white;`">
-                                                                    <i class="las la-people-carry" style="font-size: 38px; color: #43a047c4;"></i>
-                                                                </div>
 
-                                                            </div>
-                                                            <div class="col-md-10" style="border-bottom: 1px solid #ccc;">
-                                                                <h5>Gate IN</h5>
-                                                                <small style="font-size: 12px;">{{ dialogData.gate_in_date }}</small>
-                                                                <p style="font-size: 14px;">Total Roll Qty: {{ dialogData.gate_in_qty }} Length: {{ numberFormat(dialogData.gate_in_yds, 2, '.', ',') }} Yds</p>
-                                                            </div>
-                                                        </div>
-                                                        <div class="row">
-                                                            <div class="col-md-2">
-                                                                <div :style="`width: 62px; height: 62px; padding: 8px; border: 4px solid ${dialogData.shade_shrinkage_status == 'Yes' ? '#089bab' : '#ccc'}; border-radius: 42px; background-color: white;`">
-                                                                    <i class="lab la-readme" style="font-size: 38px; color: #089babc4;"></i>
-                                                                </div>
+                                                    <template v-if="fields.category == 2">
+                                                        <template v-if="dialogData">
+                                                            <div class="row">
+                                                                <div class="col-md-2">
+                                                                    <div :style="`width: 62px; height: 62px; padding: 8px; border: 4px solid ${dialogData.gate_in_status == 'Yes' ? '#43a047' : '#ccc'}; border-radius: 42px; background-color: white;`">
+                                                                        <i class="las la-people-carry" style="font-size: 38px; color: #43a047c4;"></i>
+                                                                    </div>
 
-                                                            </div>
-                                                            <div class="col-md-10" style="border-bottom: 1px solid #ccc;">
-                                                                <h5>Shade Shrinkage</h5>
-                                                                <small style="font-size: 12px;">{{ dialogData.inspection_date }}</small>
-                                                                <p style="font-size: 14px;">{{ numberFormat(dialogData.shade_shrinkage_percent, 2, '.', ',') }}% for {{ dialogData.shade_shrinkage_count }} rolls</p>
-                                                            </div>
-                                                        </div>
-                                                        <div class="row">
-                                                            <div class="col-md-2">
-                                                                <div :style="`width: 62px; height: 62px; padding: 8px; border: 4px solid ${dialogData.four_point_status == 'Yes' ? '#7c43a0' : '#ccc'}; border-radius: 42px; background-color: white;`">
-                                                                    <i class="las la-border-all" style="font-size: 38px; color: #7c43a0c4;"></i>
                                                                 </div>
+                                                                <div class="col-md-10" style="border-bottom: 1px solid #ccc;">
+                                                                    <h5>Gate IN</h5>
+                                                                    <small style="font-size: 12px;">{{ dialogData.gate_in_date }}</small>
+                                                                    <p style="font-size: 14px;">Total Qty: {{ dialogData.gate_in_qty }}</p>
 
-                                                            </div>
-                                                            <div class="col-md-10" style="border-bottom: 1px solid #ccc;">
-                                                                <h5>Four Point</h5>
-                                                                <small style="font-size: 12px;">{{ dialogData.inspection_date }}</small>
-                                                                <p style="font-size: 14px;">{{ numberFormat(dialogData.four_point_percent, 2, '.', ',') }}% for {{ dialogData.four_point_count }} rolls</p>
-                                                            </div>
-                                                        </div>
-                                                        <div class="row">
-                                                            <div class="col-md-2">
-                                                                <div :style="`width: 62px; height: 62px; padding: 8px; border: 4px solid ${dialogData.bin_status == 'Yes' ? '#35b2e5' : '#ccc'}; border-radius: 42px; background-color: white;`">
-                                                                    <i class="las la-boxes" style="font-size: 38px; color: #35b2e5c4;"></i>
                                                                 </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="col-md-2">
+                                                                    <div :style="`width: 62px; height: 62px; padding: 8px; border: 4px solid ${dialogData.shade_shrinkage_status == 'Yes' ? '#089bab' : '#ccc'}; border-radius: 42px; background-color: white;`">
+                                                                        <i class="lab la-readme" style="font-size: 38px; color: #089babc4;"></i>
+                                                                    </div>
 
+                                                                </div>
+                                                                <div class="col-md-10" style="border-bottom: 1px solid #ccc;">
+                                                                    <h5>Accessories Inspection</h5>
+                                                                    <small style="font-size: 12px;">{{ dialogData.inspection_date }}</small>
+                                                                    <p style="font-size: 14px;">{{ dialogData.shade_shrinkage_status}} for {{ dialogData.shade_shrinkage_count }} Qty</p>
+                                                                </div>
                                                             </div>
-                                                            <div class="col-md-10" style="border-bottom: 1px solid #ccc;">
-                                                                <h5>Bin</h5>
-                                                                <small style="font-size: 12px;">{{ dialogData.bin_date }}</small>
-                                                                <p style="font-size: 14px;">{{ numberFormat(dialogData.bin_percentages, 2, '.', ',') }}%</p>
+
+                                                            <div class="row">
+                                                                <div class="col-md-2">
+                                                                    <div :style="`width: 62px; height: 62px; padding: 8px; border: 4px solid ${dialogData.bin_status == 'Yes' ? '#35b2e5' : '#ccc'}; border-radius: 42px; background-color: white;`">
+                                                                        <i class="las la-boxes" style="font-size: 38px; color: #35b2e5c4;"></i>
+                                                                    </div>
+
+                                                                </div>
+                                                                <div class="col-md-10" style="border-bottom: 1px solid #ccc;">
+                                                                    <h5>Bin</h5>
+                                                                    <small style="font-size: 12px;">{{ dialogData.bin_date }}</small>
+                                                                    <p style="font-size: 14px;">{{ numberFormat(dialogData.bin_percentages, 2, '.', ',') }}%</p>
+                                                                </div>
                                                             </div>
-                                                        </div>
+                                                        </template>
+                                                    </template>
+                                                    <template v-else>
+                                                        <template v-if="dialogData">
+                                                            <div class="row">
+                                                                <div class="col-md-2">
+                                                                    <div :style="`width: 62px; height: 62px; padding: 8px; border: 4px solid ${dialogData.gate_in_status == 'Yes' ? '#43a047' : '#ccc'}; border-radius: 42px; background-color: white;`">
+                                                                        <i class="las la-people-carry" style="font-size: 38px; color: #43a047c4;"></i>
+                                                                    </div>
+
+                                                                </div>
+                                                                <div class="col-md-10" style="border-bottom: 1px solid #ccc;">
+                                                                    <h5>Gate IN</h5>
+                                                                    <small style="font-size: 12px;">{{ dialogData.gate_in_date }}</small>
+                                                                    <p style="font-size: 14px;">Total Roll Qty: {{ dialogData.gate_in_qty }} Length: {{ numberFormat(dialogData.gate_in_yds, 2, '.', ',') }} Yds</p>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="col-md-2">
+                                                                    <div :style="`width: 62px; height: 62px; padding: 8px; border: 4px solid ${dialogData.shade_shrinkage_status == 'Yes' ? '#089bab' : '#ccc'}; border-radius: 42px; background-color: white;`">
+                                                                        <i class="lab la-readme" style="font-size: 38px; color: #089babc4;"></i>
+                                                                    </div>
+
+                                                                </div>
+                                                                <div class="col-md-10" style="border-bottom: 1px solid #ccc;">
+                                                                    <h5>Shade Shrinkage</h5>
+                                                                    <small style="font-size: 12px;">{{ dialogData.inspection_date }}</small>
+                                                                    <p style="font-size: 14px;">{{ numberFormat(dialogData.shade_shrinkage_percent, 2, '.', ',') }}% for {{ dialogData.shade_shrinkage_count }} rolls</p>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="col-md-2">
+                                                                    <div :style="`width: 62px; height: 62px; padding: 8px; border: 4px solid ${dialogData.four_point_status == 'Yes' ? '#7c43a0' : '#ccc'}; border-radius: 42px; background-color: white;`">
+                                                                        <i class="las la-border-all" style="font-size: 38px; color: #7c43a0c4;"></i>
+                                                                    </div>
+
+                                                                </div>
+                                                                <div class="col-md-10" style="border-bottom: 1px solid #ccc;">
+                                                                    <h5>Four Point</h5>
+                                                                    <small style="font-size: 12px;">{{ dialogData.inspection_date }}</small>
+                                                                    <p style="font-size: 14px;">{{ numberFormat(dialogData.four_point_percent, 2, '.', ',') }}% for {{ dialogData.four_point_count }} rolls</p>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="col-md-2">
+                                                                    <div :style="`width: 62px; height: 62px; padding: 8px; border: 4px solid ${dialogData.bin_status == 'Yes' ? '#35b2e5' : '#ccc'}; border-radius: 42px; background-color: white;`">
+                                                                        <i class="las la-boxes" style="font-size: 38px; color: #35b2e5c4;"></i>
+                                                                    </div>
+
+                                                                </div>
+                                                                <div class="col-md-10" style="border-bottom: 1px solid #ccc;">
+                                                                    <h5>Bin</h5>
+                                                                    <small style="font-size: 12px;">{{ dialogData.bin_date }}</small>
+                                                                    <p style="font-size: 14px;">{{ numberFormat(dialogData.bin_percentages, 2, '.', ',') }}%</p>
+                                                                </div>
+                                                            </div>
+                                                        </template>
                                                     </template>
 
 
@@ -1242,7 +1290,7 @@
                                 </v-card-text>
                                 <v-card-actions>
                                     <!-- <button class="btn btn-sm btn-info">Details</button> -->
-                                    <button type="button" class="btn btn-outline-success mb-3" @click="details(dialogOpenFor)">Details</button>
+                                    <button type="button" v-if="fields.category == 1" class="btn btn-outline-success mb-3" @click="details(dialogOpenFor)">Details</button>
                                     <!-- <v-btn color="green darken-1" elevated >
                                         Details
                                     </v-btn> -->
@@ -2251,22 +2299,26 @@
             },
 
             async openTimeLine(data) {
+
                 console.log(data);
                 if (data.incomplete_stock_qty) {
                     this.dialogOpenFor = data;
 
                     let _data = {
-                        "unit_id": data.roll_unit_id,
+                        "unit_id": data.roll_unit_id ?? data.receiver_unit_id,
                         "order_id": data.order_id,
-                        "gi_id": data.gi_id,
-                        "clr_id": data.aw_clr_id,
-                        "art_id": data.art_id,
+                        "gi_id": data.gi_id ?? data.gate_in_id,
+                        "clr_id": data.aw_clr_id ?? data.clr_id,
+                        "art_id": data.art_id ?? data.art_id,
+                        'category':this.fields.category,
                         // "inspection_id": data.inspection_id,
                         // "gi_child_id": data.gi_child_id,
                         // "after_clr_group_id": data.after_clr_group_id,
                         // "art_id": data.art_id,
                         "item_id": data.item_id,
-                        "stock": data.bin_qty ?? 0
+                        "stock": data.bin_qty ?? 0,
+                        "id":data.id,
+                        // 'data':data
                     }
 
                     this.dialog = true;

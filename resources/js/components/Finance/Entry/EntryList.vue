@@ -87,11 +87,12 @@
                                         <th width="500">Source</th>
                                         <th>Dr Amount</th>
                                         <th>Cr Amount</th>
+                                        <th>#</th>
                                     </tr>    
                                 </thead>
                                 <tbody>
                                     <tr class="text-center" v-if="dataLoading">
-                                        <th colspan="9">Data Loading. Please wait...</th>
+                                        <th colspan="10">Data Loading. Please wait...</th>
                                     </tr>
                                     <tr v-else v-for="(dt, i) in entryData" :key="i">
                                         <td class="text-center">{{ i+1 }}</td>
@@ -103,6 +104,9 @@
                                         <td>{{ dt.notes }}</td>
                                         <td class="text-right">{{ dt.debit }}</td>
                                         <td class="text-right">{{ dt.credit }}</td>
+                                        <td class="text-center">
+                                            <a v-if="attributes.entry_edit" @click="editJournal(dt.id)" class="btn btn-sm btn-outline-primary"><i class="fa fa-edit"></i></a>
+                                        </td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -166,7 +170,7 @@ export default {
                 meta: {},
                 links: {},
                 request: {
-                    per_page: 20,
+                    per_page: 100,
                     search: "",
                 },
                 filter: {
@@ -262,6 +266,9 @@ export default {
             },
             this.getEntryList();
         },
+        editJournal(id){
+            window.location = '/accounting/entries/'+id+'/edit?type=manual';
+        }
     }
 }
 </script>

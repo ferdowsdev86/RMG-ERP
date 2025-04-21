@@ -8,9 +8,8 @@
             <ul class="breadcrumb">
                 <li>
                     <i class="ace-icon fa fa-home home-icon"></i>
-                    <a href="{{  route('pms.dashboard') }}">{{ __('Home') }}</a>
+                    <a href="{{  route('pms.dashboard') }}">Home</a>
                 </li>
-                <li><a href="#">PMS</a></li>
                 <li class="active">Accounts</li>
                 <li class="active">{{ $data['title'] }}</li>
                 <li class="top-nav-btn">

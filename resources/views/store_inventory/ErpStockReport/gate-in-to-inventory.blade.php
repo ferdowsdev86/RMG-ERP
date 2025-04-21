@@ -303,6 +303,16 @@
                         style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
                         Order Qty.</th>
 
+                    <th
+                        style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
+                        Gate In</th>
+                    <th
+                        style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
+                        Challan</th>
+                    <th
+                        style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
+                        Package</th>
+
 
                     <th
                         style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
@@ -345,6 +355,10 @@
             <tbody>
                 @foreach ($data as $key => $row)
                     <tr data-key="{{ $key }}">
+
+
+
+
                         @if ($row->serial != -1)
                             <td
                                 style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">
@@ -368,6 +382,16 @@
                             <td
                                 style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">
                                 {{ number_format($row->order_qty, 0, '.', ',') ?? '' }}</td>
+
+                            <td
+                            style="border: 1px solid black; vertical-align: middle; text-align: left; background-color: #fde9d9;">
+                            {{ $row->gate_in_code ?? '' }}</td>
+                            <td
+                            style="border: 1px solid black; vertical-align: middle; text-align: left; background-color: #fde9d9;">
+                            {{ $row->challan_no ?? '' }}</td>
+                            <td
+                            style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">
+                            {{ $row->package ?? '' }}</td>
                             <td
                                 style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">
                                 {{ $row->item_name ?? '' }}</td>
@@ -409,7 +433,7 @@
                                 {{ number_format($row->total_claimed_yds ?? 0, 2, '.', ',') ?? '' }}</td>
 
                         @else
-                            <td colspan="8">Total</td>
+                            <td colspan="13">Total</td>
                             <th
                                 style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9; font-weight: bold;">
                                 {{ $attrs['prev_request']['has_incomplete'] == 'true' && $row->incomplete_stock_qty ? number_format($row->incomplete_stock_qty, 0, '.', ',') : '' }}
@@ -442,6 +466,7 @@
                             </th>
                         @endif
                     </tr>
+
                 @endforeach
             </tbody>
         </table>

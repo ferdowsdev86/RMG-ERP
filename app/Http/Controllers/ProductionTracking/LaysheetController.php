@@ -1049,11 +1049,16 @@ class LaysheetController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-            $laysheet = Laysheet::findOrFail($request->id);
-            $laysheet->defect_panel = $request->defect_panel;
-            $laysheet->part = implode(', ',$request->part);
-            $laysheet->save();
+
             $rolls = collect($request->rolls)->where('replaced_qty' ,'>',0);
+            $laysheet = Laysheet::findOrFail($request->id);
+            $laysheet->defect_panel = ($laysheet->defect_panel ?? 0) + $request->defect_panel;
+
+            $part_replace_history = $laysheet->part_replace_history ? json_decode($laysheet->part_replace_history) : [];
+            $part_replace_history[] = $rolls;
+            $laysheet->part_replace_history = json_encode($request->all());
+            $laysheet->save();
+
             $roll_update = 0;
             if(count($rolls) > 0)
             {
@@ -1065,7 +1070,7 @@ class LaysheetController extends Controller
                             'extra_roll_no' => $value['extra_roll_no'],
                             'extra_roll_qty' => $value['extra_roll_qty'],
                             'extra_roll_remaining_qty' => !empty($value['extra_roll_no']) ? ($value['extra_roll_qty'] - $value['replaced_qty']) : null,
-                            'replaced_qty' => $value['replaced_qty'],
+                            'replaced_qty' => ($roll->replaced_qty??0) + $value['replaced_qty'],
                             'stock_qty' => $value['stock_qty'],
                             'stock_remaining_qty' => !$value['extra_roll_no'] ? ($value['stock_qty'] - $value['replaced_qty']) : null,
                             'replaced_by' => auth()->user()->id,

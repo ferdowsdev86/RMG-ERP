@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\PmsModels\Accounts\ChartOfAccount;
-
+use App\Models\PmsModels\CoaOb;
 class TrialBalanceController extends Controller
 {
     public function __construct()
@@ -74,6 +74,16 @@ class TrialBalanceController extends Controller
         });
         // dd($leadger_heads);
         // Fetch opening balances
+        // $op_bal = unit_opening_balance($unit_id, '', date('Y-m-d', strtotime($startDate)), 197, 1)['opening_balance'];
+        $op_bal = CoaOb::whereIn('unit_id', $unit_id)
+        ->select(
+            'id', 
+            'coa_id', 
+            'balance_type',
+            DB::raw("sum(case when balance_type = 'D' then amount else -amount end) as amount")
+        )
+        ->groupBy('coa_id')->get()->keyBy('coa_id');
+        // return $op_bal;
         $openingBalances = DB::table('pms.chart_of_accounts as coa')
             ->select('coa.id', 'coa.name', 'coa.code')
             ->leftJoin('pms.entry_items as ei', 'coa.id', '=', 'ei.chart_of_account_id')
@@ -88,6 +98,7 @@ class TrialBalanceController extends Controller
             ->groupBy('coa.id', 'coa.name', 'coa.code')
             ->get()
             ->keyBy('id');
+        // dd($op_bal, $openingBalances);
 
         // Fetch transactions within the period
         $transactions = DB::table('pms.chart_of_accounts as coa')
@@ -120,6 +131,7 @@ class TrialBalanceController extends Controller
         }
         return response()->json([
             'accounts' => $leadger_heads,
+            'op_bal' => $op_bal,
             'openingBalances' => $openingBalances,
             'transactions' => $transactions,
             'unit_id'   => rtrim($units, ', '),//$request->unit_id,

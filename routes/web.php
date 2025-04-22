@@ -232,7 +232,9 @@ Route::group(['middleware' => 'auth'], function(){
     Route::get('cutting-reconciliation-report-data','CuttingReconciliationReportController@dashboardData');
     Route::post('cutting-reconciliation-laysheet-details','CuttingReconciliationReportController@laysheetDetails');
     Route::post('cutting-reconciliation-report/cutting-closed','CuttingReconciliationReportController@cut_complete');
+    Route::post('cutting-reconciliation-report/order-color-rolls','CuttingReconciliationReportController@orderColorRolls');
     Route::post('cutting-reconciliation-report/update-part-replaced-qty','CuttingReconciliationReportController@updatePartReplacedQty');
+    Route::post('cutting-reconciliation-laysheet-data-update','CuttingReconciliationReportController@updateLaysheetData');
 
     Route::get('order-reconciliation-report','OrderReconciliationReportController@index');
     Route::get('order-reconciliation-report-data','OrderReconciliationReportController@dashboardData');

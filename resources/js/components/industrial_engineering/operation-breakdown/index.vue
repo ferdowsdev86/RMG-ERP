@@ -107,18 +107,25 @@
                                                         <label for="efficiency">Efficiency %</label>
                                                     </div>
                                                 </div>
-                                                <div class="col-1">
+                                                <!-- <div class="col-1">
                                                     <div class="form-group has-required has-float-label mb-2">
                                                         <input type="number" v-model="fields.manpower" class="form-control text-center"
                                                         id="total_manpower" placeholder="Total Manpower" />
                                                         <label for="total_manpower">Manpower</label>
                                                     </div>
-                                                </div>
+                                                </div> -->
                                                 <div class="col-1">
                                                     <div class="form-group has-required has-float-label mb-2">
                                                         <input type="number" v-model="fields.planed_working_hour" class="form-control text-center"
                                                         id="planed_working_hour" placeholder="Planed Working Hour" />
                                                         <label for="planed_working_hour">P.Working Hour</label>
+                                                    </div>
+                                                </div>
+                                                 <div class="col-1">
+                                                    <div class="form-group has-required has-float-label mb-2">
+                                                        <!-- <input type="number" v-model="fields.manpower" class="form-control text-center"
+                                                        id="total_manpower" placeholder="Total Manpower" />
+                                                        <label for="total_manpower">Manpower</label> -->
                                                     </div>
                                                 </div>
 
@@ -155,11 +162,12 @@
                                                         <label for="no_of_operator" title="NO OF OPERATOR (PLANED)">Operator</label>
                                                     </div>
                                                 </div>
+
                                                 <div class="col-1" style="padding: 3px;margin: 0px;">
                                                     <div class="form-group has-required has-float-label mb-2">
                                                         <input type="number" v-model="fields.no_of_helper" class="form-control text-center"
                                                         id="no_of_helper" readonly placeholder="Helper(Planed)" title="NO OF HELPER (PLANED)"/>
-                                                        <label for="no_of_helper" title="NO OF HELPER (PLANED)">Operator</label>
+                                                        <label for="no_of_helper" title="NO OF HELPER (PLANED)">Helper</label>
                                                     </div>
                                                 </div>
                                                 <div class="col-1" style="padding: 3px;margin: 0px;">
@@ -295,7 +303,7 @@
                                                                                 <input type="text" :id="`reason_for_updating_${i}`" class="form-control" @input="allcalcation()" style="width:100%;" v-model="op.op"/>
                                                                             </td>
                                                                             <td style="text-align:center;">
-                                                                                <input type="text" :id="`reason_for_updating_${i}`" class="form-control" style="width:100%;" v-model="op.hp"/>
+                                                                                <input type="text" :id="`reason_for_updating_${i}`" class="form-control" @input="allcalcation()" style="width:100%;" v-model="op.hp"/>
                                                                             </td>
                                                                             <td style="text-align:center;">
                                                                                 <input type="text" :id="`reason_for_updating_${i}`" class="form-control" style="width:100%;" v-model="op.pressure_foots"/>
@@ -329,14 +337,14 @@
                                                                 </template>
                                                                 <tr>
                                                                     <th colspan="4" style="text-align:right;"> Total: </th>
-                                                                    <th style="text-align:center;"> {{totalSmv(operationListsFilter) }}</th>
-                                                                    <th style="text-align:center;"> {{totalTGTHR(operationListsFilter) }}</th>
-                                                                    <th style="text-align:center;"> {{totalTML(operationListsFilter) }} </th>
-                                                                    <th style="text-align:center;"> {{totalAML(operationListsFilter) }}</th>
-                                                                    <th style="text-align:center;"> {{totalOP(operationListsFilter) }}</th>
-                                                                    <th style="text-align:center;"> {{totalHP(operationListsFilter) }}</th>
+                                                                    <th style="text-align:center;"> {{totalSmv(operationListsFilter).toFixed(2) }}</th>
+                                                                    <th style="text-align:center;"> {{totalTGTHR(operationListsFilter).toFixed(2) }}</th>
+                                                                    <th style="text-align:center;"> {{totalTML(operationListsFilter).toFixed(2) }} </th>
+                                                                    <th style="text-align:center;"> {{totalAML(operationListsFilter).toFixed(2) }}</th>
+                                                                    <th style="text-align:center;"> {{totalOP(operationListsFilter).toFixed(2) }}</th>
+                                                                    <th style="text-align:center;"> {{totalHP(operationListsFilter).toFixed(2) }}</th>
                                                                     <th colspan="3" style="text-align:center;"> </th>
-                                                                    <th style="text-align:center;"> {{totalTackTime(operationListsFilter) }}</th>
+                                                                    <th style="text-align:center;"> {{totalTackTime(operationListsFilter).toFixed(2) }}</th>
                                                                 </tr>
 
                                                                 <tr v-show="!fields.operationLists.length">
@@ -790,7 +798,7 @@ methods: {
                     single.sl = index1 + 1;
                     let tgt_hr = (single.smv > 0) ? (60 / single.smv) : 0;
                     single.tgt_hr = parseFloat(tgt_hr).toFixed(2);
-                    let pitchTime = (this.fields.pitch_time > 0) ? this.fields.pitch_time : 1;
+                    let pitchTime = (this.fields.pitch_time > 0) ? this.fields.pitch_time : 0;
                     single.tml = parseFloat((single.smv > 0) ? (single.smv / pitchTime) : 0).toFixed(2);
                     single.op = 0;
                     single.hp = 0;
@@ -819,38 +827,39 @@ methods: {
         },
         totalTGTHR: function (data) {
             return data.reduce((i, val) => {
-                return i + parseFloat(val.tgt_hr);
+                return i + parseFloat(val.tgt_hr || 0);
             }, 0);
         },
         totalTML: function (data) {
             return data.reduce((i, val) => {
-                return i + parseFloat(val.tml);
+                return i + parseFloat(val.tml || 0);
             }, 0);
         },
         totalAML: function (data) {
             return data.reduce((i, val) => {
-                return i + parseFloat(val.aml);
+                return i + parseFloat(val.aml || 0);
             }, 0);
         },
         totalOP: function (data) {
-            this.fields.op = 0;
-            return this.fields.op = data.reduce((i, val) => {
-                return i + parseFloat(val.op);
+            this.fields.op = this.fields.no_of_operator = 0;
+            return this.fields.op = this.fields.no_of_operator = data.reduce((i, val) => {
+                return i + parseFloat(val.op || 0);
             }, 0);
         },
         totalHP: function (data) {
-            this.fields.hp = 0;
-            return this.fields.hp = data.reduce((i, val) => {
-                return i + parseFloat(val.hp);
+            this.fields.hp = this.fields.no_of_helper = 0;
+            return this.fields.hp = this.fields.no_of_helper = data.reduce((i, val) => {
+                return i + parseFloat(val.hp || 0);
             }, 0);
         },
         totalTackTime: function (data) {
             return data.reduce((i, val) => {
-                return i + parseFloat(val.tack_time);
+                return i + parseFloat(val.tack_time || 0);
             }, 0);
         },
 
         callAllDataFilter() {
+            this.operationListsFilter = [];
             this.fields.operationLists.forEach((operation, index) => {
                 operation.id = index + 1;
                 operation.name = operation.name;
@@ -871,12 +880,18 @@ methods: {
         },
 
         allcalcation(){
+            console.log();
             this.callAllDataFilter();
             // this.totalSmv(this.operationListsFilter);
-            // this.totalHP(this.operationListsFilter);
-            // this.totalOP(this.operationListsFilter);
+            this.totalHP(this.operationListsFilter);
+            this.totalOP(this.operationListsFilter);
+            this.totalTackTime(this.operationListsFilter);
             this.total_manpower();
             this.pitch_time();
+            this.target_100_ef_10_hrs();
+            this.target_75_ef_10_hrs();
+            this.target_75_ef_1_hrs();
+
         },
 
 

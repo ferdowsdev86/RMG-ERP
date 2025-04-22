@@ -215,6 +215,14 @@ class FocTrackingController extends Controller
             $data['items'] = collect(item_by_id())->whereNotIn('item_name', ['Thread', 'Zipper', 'Hidden Zipper', 'Drawcord', 'D-CORE']);
             $data['uom'] = uom_by_id();
             $data['color'] = material_color_by_id();
+            $data["productType"] = collect(product_type_by_id())->where('status', 1)->pluck(
+                "prd_type_name",
+                "prd_type_id"
+            );
+            $data["garmentsType"] = collect(garment_type_by_id())->where('status', 1)->pluck(
+                "gmt_name",
+                "gmt_id"
+            );
             $data['foc_type'] = [
                 '0'=>[
                     'id' => 1,

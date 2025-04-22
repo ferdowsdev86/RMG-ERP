@@ -654,7 +654,7 @@ export default {
         {
             this.fields.unit_id = this.default_unit;
             this.fields.cut_to_start_date =  moment().format('YYYY-MM-DD');
-            this.fields.cut_from_start_date =  moment(this.fields.cut_to_start_date).subtract(1, 'months').startOf('month').format('YYYY-MM-DD');
+            this.fields.cut_from_start_date =  moment(this.fields.cut_to_start_date).startOf('month').format('YYYY-MM-DD');
         },
         refreshTable()
         {

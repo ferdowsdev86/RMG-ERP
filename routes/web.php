@@ -239,6 +239,9 @@ Route::group(['middleware' => 'auth'], function(){
     Route::get('order-reconciliation-report','OrderReconciliationReportController@index');
     Route::get('order-reconciliation-report-data','OrderReconciliationReportController@dashboardData');
 
+    Route::get('po-short-cutting-monitoring-report','POShortCuttingMonitoringController@index');
+    Route::get('po-short-cutting-monitoring-report-data','POShortCuttingMonitoringController@dashboardData');
+
     Route::get('po-size-breakdown-reconciliation-report','PoSizeBreakdownReconciliationReportController@index');
     Route::get('po-size-breakdown-reconciliation-report-data','PoSizeBreakdownReconciliationReportController@dashboardData');
     Route::get('po-size-breakdown-reconciliation-report/po-list','PoSizeBreakdownReconciliationReportController@poList');

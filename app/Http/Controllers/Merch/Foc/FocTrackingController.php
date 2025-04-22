@@ -251,7 +251,7 @@ class FocTrackingController extends Controller
      */
     public function store(Request $request)
     {
-        // dd($request);
+        // dd($request->all());
         DB::beginTransaction();
         try {
             $item = item_by_id();
@@ -342,6 +342,10 @@ class FocTrackingController extends Controller
                 if (!isset($style)) {
                     $style = new Style();
                     $style->stl_no = $style_data["stl_no"];
+                    $style->mr_season_se_id = $style_data["season_id"];
+                    $style->mr_brand_br_id = $style_data["brand_id"];
+                    $style->prd_type_id = $style_data["product_type"];
+                    $style->gmt_id = $style_data["garments_type"];
                     $style->mr_buyer_b_id = $request->buyer;
                     $style->created_by = auth()->user()->id;
                     $style->save();

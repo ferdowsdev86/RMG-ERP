@@ -22,6 +22,13 @@ Route::group(['prefix' => 'industrial_engineering', 'namespace' => 'IndustrialEn
     Route::get('/operation-breakdown-attributes', 'OperationBreakdown\OperationBreakdownController@attributes');
     Route::get('operation-breakdown/by-part/{part}', 'OperationBreakdown\OperationBreakdownController@show');
 
+    Route::resource('process-grades', 'ProcessGrades\ProcessGradesController');
+    Route::get('/process-grades-list', 'ProcessGrades\ProcessGradesController@indexList');
+    // Route::get('operation-breakdown/by-part/{part}', 'OperationBreakdown\OperationBreakdownController@show');
+
+
+
+
 
 
 

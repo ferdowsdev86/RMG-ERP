@@ -1546,14 +1546,14 @@
                                             @endif
 
                                               @if($user->can('Po Size Breakdown Reconciliation Report'))
-                                              <div class="col-sm-25  ml-4 mr-0">
+                                              <div class="col-sm-25  ml-4">
                                                 <a href="{{ url('/po-size-breakdown-reconciliation-report') }}">
                                                   <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                                     <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
                                                       <i class="las la-file-invoice"></i>
                                                     </div>
                                                       <div class="feature-icon-small">
-                                                          <h5>PO Size Breakdown Reconciliation Report</h5>
+                                                          <h5>PO Size Breakdown Reconciliation</h5>
                                                       </div>
                                                   </div>
                                                 </a>
@@ -1582,7 +1582,7 @@
                                                       <i class="fa fa-file-o"></i>
                                                     </div>
                                                       <div class="feature-icon-small">
-                                                          <h5>Export Challan & Invoice Tracking Report</h5>
+                                                          <h5>Export Challan & Invoice Tracking</h5>
                                                       </div>
                                                   </div>
                                                 </a>
@@ -1599,6 +1599,18 @@
                                                   </div>
                                                   <div class="feature-icon-small">
                                                       <h5>Production Dashboard</h5>
+                                                  </div>
+                                                </div>
+                                              </a>
+                                            </div>
+                                            <div class="col-sm-25 ml-4 mr-0">
+                                              <a href="{{ url('production/reports/builder') }}">
+                                                <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                  <div class="feature-i-small iq-bg-success d-block mauto">
+                                                    <i class="las la-layer-group"></i>
+                                                  </div>
+                                                  <div class="feature-icon-small">
+                                                      <h5>Group Production</h5>
                                                   </div>
                                                 </div>
                                               </a>

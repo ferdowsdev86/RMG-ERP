@@ -85,14 +85,17 @@ class RollTransferController extends Controller
 
             $binnedRolls = collect($request->rolls)->where('disabled', false)->where('is_bin', true)->where('checked', true);
 
+            // dd($binnedRolls);
             if ($binnedRolls->count() > 0) { // binned roll found
                 $uniqueUnits = $binnedRolls->pluck('unit')->unique()->filter();
                 if ($uniqueUnits->count() == 1) { // ensure only one unit
+                    // dump($uniqueUnits->first(), $request->to_unit_id);
                     if ($uniqueUnits->first() != $request->to_unit_id) { // ensure transfer unit is different
                         // Get inventory grouped by unit, order, color, article, item, stage
                         $initialRollInfos = DB::table("mbm_store_inventory.fabric_color_rolls as f")
                             ->select(
                                 DB::raw("SUM(i.remaining_qty) as qty"),
+                                "f.unit_id as fcr_unit_id",
                                 "i.unit_id",
                                 "i.order_id",
                                 "i.clr_id",
@@ -112,12 +115,18 @@ class RollTransferController extends Controller
                             ->get()
                             ->keyBy('uocair');
 
+                        // dd($initialRollInfos);
+
                         if ($initialRollInfos->count() > 0) {
                             $initialRollInfos->map(function ($_data) use ($request, $operationId) {
+                                // if ((int)$_data->fcr_unit_id != (int)$_data->unit_id) {
+
+                                // }
+                                $unit_id = $_data->unit_id; // st_inventory unit id
 
                                 $stock = DB::table("mbm_store_inventory.st_stocks")
                                     ->select('*')
-                                    ->where("unit_id", $_data->unit_id)
+                                    ->where("unit_id", $unit_id)
                                     ->where("order_id", $_data->order_id)
                                     ->where("clr_id", $_data->clr_id)
                                     ->where("art_id", $_data->art_id)
@@ -125,35 +134,53 @@ class RollTransferController extends Controller
                                     ->where('item_type', 1)
                                     ->get();
 
-                                // dd($stock);
+                                if ($stock->count() == 0) { // if no stock found for inventory unit id
+                                    $unit_id = $_data->fcr_unit_id;
 
-                                // Decrement from previous unit stock
-                                DB::table("mbm_store_inventory.st_stocks")
-                                    ->where("unit_id", $_data->unit_id)
-                                    ->where("order_id", $_data->order_id)
-                                    ->where("clr_id", $_data->clr_id)
-                                    ->where("art_id", $_data->art_id)
-                                    ->where("item_id", $_data->item_id)
-                                    ->where('item_type', 1)
-                                    ->update([
-                                        $_data->roll_stage == StInventory::ROLL_STAGE_INVENTORY ? 'qty' :
-                                        ($_data->roll_stage == StInventory::ROLL_STAGE_STOCK ? 'stock' : 'leftover_qty') 
-                                        => DB::raw(
-                                            ($_data->roll_stage == StInventory::ROLL_STAGE_INVENTORY ? 'qty' :
-                                            ($_data->roll_stage == StInventory::ROLL_STAGE_STOCK ? 'stock' : 'leftover_qty')) . " - {$_data->qty}"
-                                        ),
-                                        'updated_by' => auth()->user()->id,
-                                    ]);
+                                    $stock = DB::table("mbm_store_inventory.st_stocks")
+                                        ->select('*')
+                                        ->where("unit_id", $unit_id)
+                                        ->where("order_id", $_data->order_id)
+                                        ->where("clr_id", $_data->clr_id)
+                                        ->where("art_id", $_data->art_id)
+                                        ->where("item_id", $_data->item_id)
+                                        ->where('item_type', 1)
+                                        ->get();
+                                }
+
+                                // dd($unit_id, $stock);
+
+                                if ($stock->count() > 0) {
+                                    // Decrement from previous unit stock
+                                    DB::table("mbm_store_inventory.st_stocks")
+                                        ->where("unit_id", $unit_id)
+                                        ->where("order_id", $_data->order_id)
+                                        ->where("clr_id", $_data->clr_id)
+                                        ->where("art_id", $_data->art_id)
+                                        ->where("item_id", $_data->item_id)
+                                        ->where('item_type', 1)
+                                        ->update([
+                                            $_data->roll_stage == StInventory::ROLL_STAGE_INVENTORY ? 'qty' :
+                                            ($_data->roll_stage == StInventory::ROLL_STAGE_STOCK ? 'stock' : 'leftover_qty') 
+                                            => DB::raw(
+                                                ($_data->roll_stage == StInventory::ROLL_STAGE_INVENTORY ? 'qty' :
+                                                ($_data->roll_stage == StInventory::ROLL_STAGE_STOCK ? 'stock' : 'leftover_qty')) . " - {$_data->qty}"
+                                            ),
+                                            'updated_by' => auth()->user()->id,
+                                        ]);
+                                }
 
                                 $mutateStock = DB::table("mbm_store_inventory.st_stocks")
                                     ->select('*')
-                                    ->where("unit_id", $_data->unit_id)
+                                    ->where("unit_id", $unit_id)
                                     ->where("order_id", $_data->order_id)
                                     ->where("clr_id", $_data->clr_id)
                                     ->where("art_id", $_data->art_id)
                                     ->where("item_id", $_data->item_id)
                                     ->where('item_type', 1)
                                     ->get()->keyBy('id');
+
+                                // dd($stock, $mutateStock);
 
                                 TableActivityLog::createLog($operationId, StStocks::class, 'Stock', 'Roll', $mutateStock, $stock->keyBy('id'), 'id', ['description' => 'Stock updated due to Internal Roll Transfer']);
 
@@ -187,6 +214,8 @@ class RollTransferController extends Controller
                                         ]
                                     )->get()->keyBy('id');
 
+
+                                DB::enableQueryLog();
                                 DB::table("mbm_store_inventory.st_stocks")
                                     ->updateOrInsert(
                                         [
@@ -272,6 +301,7 @@ class RollTransferController extends Controller
 
                         return response()->json($data);
                     }
+                    // dd('---END---');
                 } else {
                     DB::rollBack();
                     $data['message'] = 'Multiple unit transfer not possible. Please select single unit rolls';

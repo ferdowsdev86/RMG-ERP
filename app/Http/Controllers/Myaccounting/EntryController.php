@@ -51,7 +51,7 @@ use App\Models\Inventory\MrSupplier;
 use App\Models\Commercial\Setup\ExportForwarder;
 use App\Models\Commercial\MrBuyer;
 use App\Models\PmsModels\CoaOb;
-
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 class EntryController extends Controller
 {
     public $financeService;
@@ -203,8 +203,79 @@ class EntryController extends Controller
         return $effected_rows;
     }
 
+    public function new_index(){        
+        $data['data'] = [
+            'title' => 'Entries',
+            'entryTypes' => EntryType::all(),
+            'units' => Unit::where('hr_unit_id', '<>', 5)->get(),
+            'entry_edit' => auth()->user()->can('Voucher Edit')
+        ];
+        return view('accounting.backend.pages.entries.index-new', $data);
+    }
+
+    public function dataTable(Request $e){
+        // dd($e->unit_id);
+        $qry = Entry::with([
+            'unit',
+            'items',
+            'items.chartOfAccount'
+        ])
+        ->where(function($q){
+            $q->where('debit', '>', 0)
+            ->orWhere('credit', '>', 0);
+        })
+        ->when($e->code, function($q) use ($e){
+            $q->where(function($p) use ($e){
+                $p->where('code', 'like', '%'.$e->code.'%')
+                ->orWhere('number', 'like', '%'.$e->code.'%');
+            });
+        })
+        ->when($e->amount, function($q) use ($e){
+            $q->where('debit', 'like', '%'.$e->amount.'%')->orWhere('credit', 'like', '%'.$e->amount.'%');
+        })
+        ->when($e->ledger_code, function($q) use ($e){
+            $q->whereHas('items.chartOfAccount', function($r) use ($e){
+                $r->where('code', $e->ledger_code);
+            });
+        })
+        ->when($e->cheque_no, function($q) use ($e){
+            $q->where('notes', 'like', '%'.$e->cheque_no.'%');
+            $q->whereHas('items', function($r) use ($e){
+                $r->where('narration', 'like', '%'.$e->cheque_no.'%');
+            });
+        })
+        ->when($e->narration, function($q) use ($e){
+            $q->where('notes', 'like', '%'.$e->narration.'%');
+            $q->whereHas('items', function($r) use ($e){
+                $r->where('narration', 'like', '%'.$e->narration.'%');
+            });
+        })
+        ->when($e->unit_id, function($q) use ($e){
+            $q->whereIn('unit_id', $e->unit_id);
+        })
+        ->when($e->from_date, function($q) use ($e){
+            $q->where('date', $e->from_date.'%');
+        })
+        ->when($e->from_date && $e->date, function($q) use ($e){
+            $q->whereBetween('date', [$e->from_date, $e->to_date]);
+        })
+        ->orderBy('date', 'desc');
+
+        if($e->per_page == 'All' && $qry->count() > 0) {
+            $per_page = $qry->count();
+        } else if ($e->per_page == 'All' && $qry->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $e->per_page;
+        }
+        $qry = $qry->paginate($per_page);
+        
+        return new QueryBuilderBaseDataTableCollection($qry);
+    }
+
     public function index()
     {
+        return redirect(url('accounting/entries-new'));
         try {
 
             $this->unit2entries();

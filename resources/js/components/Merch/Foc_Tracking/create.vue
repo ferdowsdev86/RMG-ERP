@@ -183,13 +183,34 @@
                                                                     {{ suggestion.item.stl_no }}</div>
                                                             </div>
                                                         </vue-autosuggest>
-
                                                         <label for="autosuggest__input">Style No.</label>
                                                     </div>
-
                                                 </div>
-
-                                                <div class="p-2 col-md-4">
+                                                <!-- <div class="p-2 col-md-2">
+                                                    <div class="form-group has-float-label">
+                                                        <v-select v-model="style_item.season_id" :options="seasonList" label="se_name" :reduce="(item) => item.se_id"></v-select>
+                                                        <label for="hs_code">Season:</label>
+                                                    </div>
+                                                </div>
+                                                <div class="p-2 col-md-2">
+                                                    <div class="form-group has-float-label">
+                                                        <v-select v-model="style_item.brand" :options="garmentsType" label="gmt_name" :reduce="(item) => item.gmt_id"></v-select>
+                                                        <label for="hs_code">Brand:</label>
+                                                    </div>
+                                                </div>
+                                                <div class="p-2 col-md-2">
+                                                    <div class="form-group has-float-label">
+                                                        <v-select v-model="style_item.product_type" :options="productType" label="prd_type_name" :reduce="(item) => item.prd_type_id"></v-select>
+                                                        <label for="hs_code">Product Type:</label>
+                                                    </div>
+                                                </div>
+                                                <div class="p-2 col-md-2">
+                                                    <div class="form-group has-float-label">
+                                                        <v-select v-model="style_item.garments_type" :options="garmentsType" label="gmt_name" :reduce="(item) => item.gmt_id"></v-select>
+                                                        <label for="hs_code">Garment Type:</label>
+                                                    </div>
+                                                </div> -->
+                                                <div class="p-2 col-md-2">
                                                     <!-- <div class="form-group has-required has-float-label" style="width: 180px;">
                                                         <v-select class="select-data " v-model="inputField.foc_type"
                                                             :options="foc_type" label="name"
@@ -197,14 +218,14 @@
                                                              style="text-align: center;">
                                                         </v-select>
                                                         <label for="foc_type">FOC Type</label>
-                                                    </div> -->
-                                                    <div class="form-group  has-float-label" style="width: 180px;">
+                                                    </div> -->                                                    
+                                                    <div class="form-group has-float-label">
                                                         <input type="text" v-model="style_item.hs_code" class="form-control"
                                                             id="hs_code" placeholder="Courier No" />
                                                         <label for="hs_code">HS Code:</label>
                                                     </div>
                                                 </div>
-                                                <div class="p-2 col-md-5" style="text-align: end;">
+                                                <div class="px-0 py-2 col-md-1" style="text-align: end;">
                                                     <button class="btn btn-xs btn-outline-danger"
                                                         @click="remove_style_item(style_index)">
                                                         <i class="ace-icon fa fa-trash"></i>Remove
@@ -318,6 +339,8 @@
 </template>
 
 <script>
+import { reduce } from 'lodash';
+
 export default {
     name: "foc_create",
     data() {
@@ -331,6 +354,9 @@ export default {
             uom: null,
             article: [],
             contract: [],
+            productType: [],
+            garmentsType: [],
+            seasonList: [],
             color: null,
 
             inputField: {
@@ -395,6 +421,8 @@ export default {
                     this.uom = Object.values(response.data.uom);
                     this.color = Object.values(response.data.color);
                     this.foc_type = Object.values(response.data.foc_type);
+                    this.productType = Object.values(response.data.productType);
+                    this.garmentsType = Object.values(response.data.garmentsType);
                     this.loader = false;
                 }
             });
@@ -455,6 +483,13 @@ export default {
                             this.suggestions = Object.values(response.data.style);
                         }
                     });
+
+                this.seasonList = [];
+                axios.get("/merch/style/season", { params: { b_id: this.inputField.buyer, foc_tracking: 1 } })
+                .then((rsp) => {
+                    this.seasonList = rsp.data;
+                });
+
                 this.getSalesContractInfo();
             }
         },

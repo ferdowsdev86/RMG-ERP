@@ -16,7 +16,7 @@
                                     <table class="table table-bordered">
                                         <thead>
                                             <tr>
-                                                <td colspan="21">
+                                                <td colspan="22">
                                                     <input style="border-radius: 4px;" type="text" class="form-control my-2 text-center" placeholder="Roll No" @keyup.enter="searchRollDetails" v-model="roll_no">
                                                 </td>
                                             </tr>
@@ -25,16 +25,18 @@
                                             <thead>
                                                 <tr>
                                                     <th>Unit</th>
-                                                    <th>Roll No.</th>
-                                                    <th>Challan No.</th>
-                                                    <th>Gate IN</th>
-                                                    <th>Width</th>
-                                                    <th>Style/ <code>Article</code></th>
+                                                    <th style="min-width: 100px;">ERP Roll/ Sup Roll.</th>
+                                                    <th>Challan No./ Gate In</th>
+                                                    <!-- <th>Gate IN</th> -->
+                                                    <!-- <th>Cuttable Width</th> -->
+                                                    <th>Wdt./ C. W.</th>
+                                                    <th style="min-width: 140px;">Style/ <code>Article</code></th>
                                                     <th>Order</th>
-                                                    <th>Color</th>
+                                                    <th style="min-width: 100px;">Color</th>
+                                                    <th>Shade/ SG#</th>
                                                     <th>Inv. Qty.</th>
                                                     <th>Rem. Qty.</th>
-                                                    <th>Laysheet Rem. Qty.</th>
+                                                    <th style="min-width: 100px;">Laysheet Rem. Qty.</th>
                                                     <th>Req. No.</th>
                                                     <th>Req. Date</th>
                                                     <th>Req. Type</th>
@@ -50,11 +52,19 @@
                                             <tbody>
                                                 <tr v-for="(d, k) in data" :key="`${k}_1`">
                                                     <td>{{ d.unit }}</td>
-                                                    <td><span style="cursor: pointer;" @click="copyContent('roll_no', d)">{{ d.roll_no }}</span></td>
-                                                    <td><span style="cursor: pointer;" @click="copyContent('challan_no', d)">{{ d.challan_no }}</span></td>
-                                                    <td><span style="cursor: pointer;" @click="copyContent('gate_in_code', d)">{{ d.gate_in_code }}</span></td>
-                                                    <td>{{ d.act_width ?? d.inv_width }}</td>
-                                                    <td><span style="cursor: pointer;" @click="copyContent('style', d)">{{ d.style }}</span> <br /> <code>{{ d.article }}</code></td>
+                                                    <td style="min-width: 100px;">
+                                                        <span style="cursor: pointer;" @click="copyContent('roll_no', d)">{{ d.roll_no }} /</span>
+                                                        <br />
+                                                        <small style="cursor: pointer; color: #dd769a;" @click="copyContent('sup_roll_no', d)">{{ d.sup_roll_no }}</small>
+                                                    </td>
+                                                    <td>
+                                                        <span style="cursor: pointer;" @click="copyContent('challan_no', d)">{{ d.challan_no }} /</span>
+                                                        <br />
+                                                        <small style="cursor: pointer; color: #dd769a;" @click="copyContent('gate_in_code', d)">{{ d.gate_in_code }}</small>
+                                                    </td>
+                                                    <!-- <td></td> -->
+                                                    <br>{{ d.act_width ?? d.inv_width }} / <br /> <small style="color: #dd769a;">{{ d.cutable_width }}</small></td>
+                                                    <td style="min-width: 140px;"><span style="cursor: pointer;" @click="copyContent('style', d)">{{ d.style }}</span> <br /> <code>{{ d.article }}</code></td>
                                                     <td title="Gate in order to assigned order">
                                                         <span v-if="d.order == d.gi_order" style="cursor: pointer;" @click="copyContent('order', d)">{{ d.order }}</span>
                                                         <template v-else>
@@ -63,7 +73,7 @@
                                                             <span style="cursor: pointer;" @click="copyContent('order', d)">{{ d.order }}</span>
                                                         </template>
                                                     </td>
-                                                    <td title="Gate in color to assigned color">
+                                                    <td style="min-width: 100px;" title="Gate in color to assigned color">
                                                         <!-- <span style="cursor: pointer;" @click="copyContent('after_color_grp', d)">{{ d.after_color_grp ?? '-' }}</span> -->
                                                         <span v-if="d.after_color_grp == d.gi_color" style="cursor: pointer;" @click="copyContent('after_color_grp', d)">{{ d.after_color_grp }}</span>
                                                         <template v-else>
@@ -72,6 +82,7 @@
                                                             <span style="cursor: pointer;" @click="copyContent('after_color_grp', d)">{{ d.after_color_grp }}</span>
                                                         </template>
                                                     </td>
+                                                    <td><span style="font-size: 24px;">{{ d.shade }}</span> / <br /> <span class="color: #dd769a;">{{ d.shrinkage_group }}</span></td>
                                                     <td>{{ d.inv_qty }}</td>
                                                     <td>{{ d.inv_remaining_qty }}</td>
                                                     <td>{{ d.laysheet_remaining_qty ?? '-' }}</td>

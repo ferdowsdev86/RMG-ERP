@@ -792,10 +792,14 @@ class StyleController extends Controller
     {
         // Season List Query
         $seasonlist = "";
-        $seasons = Season::where("b_id", $request->b_id)->pluck(
-            "se_name",
-            "se_id"
-        );
+        $seasons = Season::where("b_id", $request->b_id);
+
+        if($request->foc_tracking){
+            $seasons = $seasons->get(["se_name", "se_id"]);
+            return $seasons;
+        }
+        
+        $seasons = $seasons->pluck("se_name", "se_id");
         foreach ($seasons as $key => $value) {
             $seasonlist .= "<option value=\"$key\">$value</option>";
         }

@@ -536,11 +536,11 @@ class CuttingReconciliationReportController extends Controller
             foreach ($request->laysheet_data as $lkey => $laysheet) {
                 foreach ($laysheet['rolls'] as $rkey => $roll) {
                     $rollCounter++;
-                    $laysheetUpdate = LaysheetRoll::findOrFail($roll['id'])->update(collect($roll)->only(['qty','lay','used_qty','remaining_qty','short_qty'])->all());
+                    $laysheetUpdate = LaysheetRoll::findOrFail($roll['id'])->update(collect($roll)->only(['qty','lay','used_qty','short_qty'])->merge(['remaining_qty' => $roll['remaining_qty'] > 0 ? $roll['remaining_qty'] : 0])->all());
                     if($laysheetUpdate)
                     {
                         $st_roll = StInventory::where('roll',$roll['roll_no'])->first();
-                        $updated = $st_roll->update(['laysheet_remaining_qty' => $roll['remaining_qty'],'laysheet_status' => 1]);
+                        $updated = $st_roll->update(['laysheet_remaining_qty' => $roll['remaining_qty'] > 0 ? $roll['remaining_qty'] : 0,'laysheet_status' => 1]);
                         if(!$updated)
                         {
                             $data['message'] = "Failed to update end bit data of roll no ".$roll['roll_no'];

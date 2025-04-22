@@ -289,8 +289,8 @@
                                                                 <td style="text-align: center;">{{ oc.order_qty }}</td>
                                                                 <td style="text-align: left;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;"
                                                                     :title="oc.clr_name">{{ oc.clr_name }}</td>
-                                                                <td style="text-align: center;">{{ oc.clr_qty }}</td>
-                                                                <td style="text-align: center;">
+                                                                <td style="text-align: center;background: #deffb8;">{{ oc.clr_qty }}</td>
+                                                                <td style="text-align: center;background: #d1f7ff;">
                                                                     {{ oc.total_plan_cut_qty }}
                                                                 </td>
                                                                 <td style="text-align: center;">
@@ -328,7 +328,7 @@
                                                                 <td style="text-align: center;">
                                                                     {{ (oc.fabric_used_qty).toFixed(2) }}
                                                                 </td>
-                                                                <td style="text-align: center;" @click="cutting_permission ? showPartReplaceRolls(oc,i) : null">
+                                                                <td style="text-align: center;" :style="cutting_permission ? 'cursor:pointer;color: #ff7916;' : ''" @click="cutting_permission ? showPartReplaceRolls(oc,i) : null">
 
                                                                         {{ parseFloat(oc.replaced_qty).toFixed(2) }}
 
@@ -342,10 +342,10 @@
                                                                 <td style="text-align: center;">
                                                                     {{ oc.unused_rolls_qty }}
                                                                 </td>
-                                                                <td style="text-align: center;">
+                                                                <td style="text-align: center;background: bisque;">
                                                                     {{ (oc.total_cutting_qty).toFixed(2) }}
                                                                 </td>
-                                                                <td style="text-align: center;">
+                                                                <td style="text-align: center;background: #faffda;">
                                                                     {{ oc.cut_qty_with_pct }}
                                                                 </td>
                                                                 <td style="text-align: center;">

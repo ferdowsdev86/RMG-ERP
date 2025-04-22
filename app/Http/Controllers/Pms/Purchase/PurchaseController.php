@@ -499,7 +499,7 @@ class PurchaseController extends BaseController
             $is_payment_term_changed = 0;
             $new_payment_terms = [];
             $notified_to = $new_payment_terms_status = $new_payment_terms_request_by = $new_payment_terms_requested_at = $new_payment_terms_id = $new_payment_terms_status = $new_payment_terms_approved_by = $new_payment_terms_approved_at = NULL;
-            if((int) $request->ex_payment_terms_id <> (int) $request->new_payment_terms_id){
+            if($request->new_payment_terms_id){
                 $is_payment_term_changed = 1;
                 $new_payment_terms_id = $request->new_payment_terms_id;
                 $notified_to = User::where('associate_id',auth()->user()->employee->reporting_to)->first();
@@ -509,6 +509,13 @@ class PurchaseController extends BaseController
                 $new_payment_terms_requested_at = now();                
                 $cq = SupplierPaymentTerm::with(['relPaymentTerm'])->where('id', $request->new_payment_terms_id)->orWhere('parent_id', $request->new_payment_terms_id)->get();
                 foreach($cq as $ftc){
+                    $notes = $ftc->relPaymentTerm->term . ' ('.$ftc->payment_percent;
+                    if($ftc->type == 'paid'){
+                        $notes .= ' Account Payee-cheque';
+                    } else {
+                        $notes .= ' Cash Cheque';
+                    }
+                    $notes .= ' in '.$ftc->day_duration.' Days)';
                     $new_payment_terms[] = [
                         'term' => $ftc->relPaymentTerm->term,
                         'parcent' => $ftc->payment_percent,
@@ -516,7 +523,7 @@ class PurchaseController extends BaseController
                         'supplier_payment_term_id' => $ftc->id,
                         'type' => $ftc->type,
                         'cheque_type' => $ftc->type == 'paid' ? 'Account Payee-cheque' : 'Cash Cheque',
-                        'notes' => makePaymentTermsString($ftc->id)
+                        'notes' => $notes, //makePaymentTermsString($ftc->id)
                     ];
                 }
             }

@@ -87,7 +87,17 @@
                                                 </tr>
                                             </template>
                                             <template v-else>
-                                                <tr class="sticky-head2 bg-white">
+                                                <tr class="sticky-head2">
+                                                    <td><input type="text" v-model="search.ls_code" style="width: 80px;" class="form-control"></td>
+                                                    <td><input type="text" v-model="search.marker_no" style="width: 80px;" class="form-control"></td>
+                                                    <td><input type="text" v-model="search.cut_no" style="width: 80px;" class="form-control"></td>
+                                                    <td colspan="5"></td>
+                                                    <td><input type="text" v-model="search.roll_no" class="form-control"></td>
+                                                    <td colspan="16">
+                                                        <button type="button" @click="resetSearch()" class="btn btn-sm btn-danger"><i class="fa fa-undo"></i>Reset</button>
+                                                    </td>
+                                                </tr>
+                                                <tr class="sticky-head3 bg-white">
                                                     <td style="text-align: center;" colspan="7"><b>Grand Total
                                                         <!-- ({{ laysheet_data.laysheet.flatMap(l => l.rolls).reduce((total,{used_qty}) => parseFloat(total)+parseFloat(used_qty||0),0) +
                                                         laysheet_data.laysheet.flatMap(l => l.rolls).reduce((total,{replaced_qty}) => parseFloat(total)+parseFloat(replaced_qty||0),0) +
@@ -131,7 +141,7 @@
                                                         <b>{{ Object.values(laysheet_data.rolls).reduce((total,{roll_final_end_bit,extra_roll_final_end_bit}) => parseFloat(total)+(parseFloat(roll_final_end_bit||0)+parseFloat(extra_roll_final_end_bit||0)),0) }}</b>
                                                     </td>
                                                 </tr>
-                                                <template v-for="(laysheet,i) in laysheet_data.laysheet">
+                                                <template v-for="(laysheet,i) in layshetData">
                                                     <tr v-for="(roll,j) in laysheet.rolls" :key="i+'_'+j">
                                                         <!-- <td style="text-align: center;">{{ i+1 }}</td> -->
                                                         <td style="text-align: center;">
@@ -269,7 +279,13 @@ export default {
         return {
             laysheet_data:[],
             detailsLodaer:false,
-            layRollUpdateBtnLoader:false
+            layRollUpdateBtnLoader:false,
+            search:{
+                roll_no:null,
+                ls_code:null,
+                marker_no:null,
+                cut_no:null
+            }
         }
     },
     props:['item'],
@@ -277,7 +293,36 @@ export default {
         this.detailsLodaer = true;
         this.fetchData();
     },
+    computed:{
+        layshetData() {
+                const hasSearch = this.search.cut_no || this.search.marker_no || this.search.roll_no || this.search.ls_code;
+                if (!hasSearch) return this.laysheet_data.laysheet;
+                return this.laysheet_data.laysheet
+                .map((laysheet) => {
+                    const filteredRolls = Object.values(laysheet.rolls).filter((roll) => {
+                    return (
+                        (!this.search.roll_no || roll.roll_no.includes(this.search.roll_no)) &&
+                        (!this.search.cut_no || laysheet.cut_no.includes(this.search.cut_no)) &&
+                        (!this.search.marker_no || laysheet.marker_no.includes(this.search.marker_no)) &&
+                        (!this.search.ls_code || laysheet.ls_code.includes(this.search.ls_code))
+                    );
+                    });
+
+                    return { ...laysheet, rolls: filteredRolls };
+                })
+                .filter((laysheet) => laysheet.rolls.length > 0);
+            }
+    },
     methods: {
+        resetSearch()
+        {
+            this.search = {
+                roll_no:null,
+                ls_code:null,
+                marker_no:null,
+                cut_no:null
+            };
+        },
         closeModal()
         {
             if(confirm("Are sure to close this window?"))
@@ -343,6 +388,20 @@ export default {
     top:0;
     color: #fff;
     background: #089bab;
+    z-index: 999;
+}
+.sticky-head2{
+    position:sticky;
+    top:96px;
+    color: #000;
+    background: #fff !important;
+    z-index: 999;
+}
+.sticky-head3{
+    position:sticky;
+    top:137px;
+    color: #000;
+    background: #fff !important;
     z-index: 999;
 }
 </style>

@@ -3787,6 +3787,34 @@ class StyleController extends Controller
         file_put_contents("assets/log.txt", $log_message);
     }
 
+    public function getStyleInfo(Request $e){
+        $stl_no = $e->stl_no;
+        $last = explode('-', $stl_no);
+        $part_3 = array_pop($last);
+        $part_1 = implode('-', $last);
+        $last = explode('-', $part_1);
+        $part_2 = array_pop($last);
+        $part_1 = implode('-', $last);
+
+        $one = Style::where('stl_no', $part_1)->where('mr_buyer_b_id', $e->b_id)->where('stl_year', $part_3)->select('mr_season_se_id','mr_brand_br_id','prd_type_id','gmt_id')->first();
+        if($one){
+            $rsp['mr_season_se_id'] = (int) $one->mr_season_se_id;
+            $rsp['mr_brand_br_id'] = (int) $one->mr_brand_br_id;
+            $rsp['prd_type_id'] = (int) $one->prd_type_id;
+            $rsp['gmt_id'] = (int) $one->gmt_id;
+            return $rsp;
+        }
+
+        $two = Style::where('stl_no', $part_1)->where('mr_buyer_b_id', $e->b_id)->select('mr_season_se_id','mr_brand_br_id','prd_type_id','gmt_id')->first();
+        if($two){
+            $rsp['mr_season_se_id'] = (int) $two->mr_season_se_id;
+            $rsp['mr_brand_br_id'] = (int) $two->mr_brand_br_id;
+            $rsp['prd_type_id'] = (int) $two->prd_type_id;
+            $rsp['gmt_id'] = (int) $two->gmt_id;
+            return $rsp;
+        }
+    }
+
     //check style no
     public function checkStlNo(Request $request)
     {
@@ -4786,11 +4814,17 @@ class StyleController extends Controller
 
     public function getBrandsData(Request $request)
     {
-        $brandList = Brand::where("b_id", $request->b_id)->pluck(
+        $brandList = Brand::where("b_id", $request->b_id);
+
+        if($request->foc_tracking){
+            $brandList = $brandList->get(["br_name", "br_id"]);
+            return $brandList;
+        }
+
+        $brandList = $brandList->pluck(
             "br_name",
             "br_id"
         );
-
         return json_encode($brandList);
     }
     public function styleNewCopySearchForm(Request $request)

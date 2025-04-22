@@ -25,15 +25,15 @@
                                             <thead>
                                                 <tr>
                                                     <th>Unit</th>
-                                                    <th style="min-width: 100px;">ERP Roll/ Sup Roll.</th>
-                                                    <th>Challan No./ Gate In</th>
+                                                    <th style="min-width: 100px;">ERP Roll/ <code>Sup Roll.</code></th>
+                                                    <th>Challan No./ <code>Gate In</code> / <span style="color: #020787;">Pkg.</span></th>
                                                     <!-- <th>Gate IN</th> -->
                                                     <!-- <th>Cuttable Width</th> -->
-                                                    <th>Wdt./ C. W.</th>
+                                                    <th>Wdt./ <code>C. W.</code></th>
                                                     <th style="min-width: 140px;">Style/ <code>Article</code></th>
                                                     <th>Order</th>
                                                     <th style="min-width: 100px;">Color</th>
-                                                    <th>Shade/ SG#</th>
+                                                    <th>Shade/ <code>SG#</code></th>
                                                     <th>Inv. Qty.</th>
                                                     <th>Rem. Qty.</th>
                                                     <th style="min-width: 100px;">Laysheet Rem. Qty.</th>
@@ -60,7 +60,7 @@
                                                     <td>
                                                         <span style="cursor: pointer;" @click="copyContent('challan_no', d)">{{ d.challan_no }} /</span>
                                                         <br />
-                                                        <small style="cursor: pointer; color: #dd769a;" @click="copyContent('gate_in_code', d)">{{ d.gate_in_code }}</small>
+                                                        <small style="cursor: pointer; color: #dd769a;" @click="copyContent('gate_in_code', d)">{{ d.gate_in_code }}</small> / <small style="color: #020787; font-weight: 700;">{{ d.package }}</small>
                                                     </td>
                                                     <!-- <td></td> -->
                                                     <br>{{ d.act_width ?? d.inv_width }} / <br /> <small style="color: #dd769a;">{{ d.cutable_width }}</small></td>
@@ -82,7 +82,7 @@
                                                             <span style="cursor: pointer;" @click="copyContent('after_color_grp', d)">{{ d.after_color_grp }}</span>
                                                         </template>
                                                     </td>
-                                                    <td><span style="font-size: 24px;">{{ d.shade }}</span> / <br /> <span class="color: #dd769a;">{{ d.shrinkage_group }}</span></td>
+                                                    <td><span style="font-size: 24px;">{{ d.shade }}</span> / <br /> <code>{{ d.shrinkage_group }}</code></td>
                                                     <td>{{ d.inv_qty }}</td>
                                                     <td>{{ d.inv_remaining_qty }}</td>
                                                     <td>{{ d.laysheet_remaining_qty ?? '-' }}</td>

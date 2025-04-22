@@ -457,6 +457,7 @@ class RollUpdateController extends Controller
                     'u.hr_unit_short_name as unit',
                     'g.challan_no',
                     'g.gate_in_code',
+                    'g.package',
                     'f.gi_child_id',
                     'f.sup_roll_no',
                     'f.shrinkage_group',
@@ -592,7 +593,7 @@ class RollUpdateController extends Controller
             $data = [];
             $rolls->map(function ($roll) use (&$data, $rollOnInventories, $requisition, $issue, $styles, $orders, $articles, $colors, $layInfos, $rollInfos) {
                 $data[$roll->roll_no] = collect($roll)->toArray();
-
+            
                 $data[$roll->roll_no]['unit'] = isset($rollInfos[$roll->roll_no]) && isset($rollInfos[$roll->roll_no]->unit) ? $rollInfos[$roll->roll_no]->unit : $data[$roll->roll_no]['unit'];
                 $data[$roll->roll_no]['style'] = !is_null($roll->stl_id) && isset($styles[$roll->stl_id]) ? $styles[$roll->stl_id]['stl_no'] : 'N/a';
                 $data[$roll->roll_no]['order'] = !is_null($roll->order_id) && isset($orders[$roll->order_id]) ? $orders[$roll->order_id]['order_code'] : 'N/a';

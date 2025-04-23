@@ -35,7 +35,7 @@
                                         </div>
                                     </center>
                                 </div>
-                                
+
                             </div>
                             <div class="col-md-5">
                                 <div class="d-flex justify-content-between align-items-center mx-5 my-2">
@@ -48,7 +48,7 @@
                                             @change.prevent="handleWeekChange" /></p>
                                     </div>
                                 </div>
-                                
+
                                 <div ref="barChart" style="width: 100%; height: 257px;"></div>
                                 <div v-if="secondLoading">
                                     <center>
@@ -57,7 +57,7 @@
                                         </div>
                                     </center>
                                 </div>
-                                
+
                             </div>
                             <!-- <div class="col-md-5">
                                 <div ref="lineChartMonthly" style="width: 100%; height: 257px;"></div>
@@ -82,7 +82,7 @@
                                         <input type="date" v-model="previous_date"  @change.prevent="dailyProductionReport" /></p>
                                     </div>
                                 </div>
-                                
+
                                 <!-- <table class="table table-borderless w-100 mb-0">
                                     <tbody>
                                         <tr>
@@ -155,7 +155,7 @@
                                         </div>
                                         <div>
                                             <button type="button" class="btn btn-sm btn-outline-primary ml-3" @click="getProductionMonthWiseWeeklyData(1)">
-                                                <i class="fa fa-calendar-o" aria-hidden="true"></i> 
+                                                <i class="fa fa-calendar-o" aria-hidden="true"></i>
                                                 This Week
                                             </button>
                                         </div>
@@ -401,9 +401,9 @@
                     </div>
                     <div class="panel-body">
                         <div class="row">
-                            
+
                             <div class="col-md-2">
-                                
+
                                 <div class="d-block justify-content-between align-items-center ml-3 my-2">
                                     <div class="text-center">
                                         <strong>Daily Plan vs Achieved Efficiency</strong>
@@ -414,7 +414,7 @@
                                         </p>
                                     </div>
                                 </div>
-                                
+
                                 <div v-if="thirdLoading">
                                     <center>
                                         <div class="spinner-border text-primary" role="status">
@@ -424,7 +424,7 @@
                                 </div>
 
                                 <div ref="EfficiencyPieChart" style="width: 100%; height: 257px;"></div>
-                                
+
                             </div>
                             <div class="col-md-10">
 
@@ -448,7 +448,7 @@
                                 </div>
 
                                 <div class= "m-1" ref="lineChartMonthlyEffi" style="width: 100%; height: 257px;"></div>
-                                
+
                             </div>
                         </div>
                     </div>
@@ -846,54 +846,56 @@
                                     </div>
                                 </div>
                             </div>
-                        <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100 custom-modal-table mb-0" :id="`daily_production_${opr_type ? operation[opr_type] : ''}`">
-                            <thead>
-                                <tr>
-                                    <th class="text-center bg-custom text-white sticky-head">SL</th>
-                                    <th class="text-center bg-custom text-white  sticky-head">Line No</th>
-                                    <th class="text-center bg-custom text-white  sticky-head">Buyer</th>
-                                    <th class="text-center bg-custom text-white  sticky-head">Style</th>
-                                    <th class="text-center bg-custom text-white  sticky-head">Order</th>
-                                    <th class="text-center bg-custom text-white  sticky-head">PO</th>
-                                    <th class="text-center bg-custom text-white  sticky-head">Color</th>
-                                    <th class="text-center bg-custom text-white  sticky-head">PO Qty</th>
-                                    <th class="text-center bg-custom text-white  sticky-head">{{ opr_type ? operation[opr_type] : ''}} Qty</th>
-                                    <th class="text-center bg-custom text-white  sticky-head">Ex-fty</th>
-                                </tr>
-                            </thead>
-                            <tbody v-if="modalLoading">
-                                <tr>
-                                    <td colspan="10">
-                                        <center>
-                                            <div class="spinner-border text-primary" role="status">
-                                                <span class="sr-only">Loading...</span>
-                                            </div>
-                                        </center>
-                                    </td>
-                                </tr>
-                            </tbody>
-                            <tbody v-else>
-                                <tr class="sticky-header2 bg-white">
-                                    <td colspan="7" class="text-right"><b>Total:</b></td>
-                                    <td class="text-center"><b>{{ dailyProductionData.reduce((total,item) => parseInt(total) + parseInt(item.qty),0) }}</b></td>
-                                    <td></td>
-                                </tr>
-                                <tr v-for="(item, i) in dailyProductionData" :key="i">
-                                    <td data-label="SL" class="text-center">{{ i + 1 }}</td>
-                                    <td data-label="Line No" class="text-center">{{ item.hr_line_name }}</td>
-                                    <td data-label="Buyer" class="text-center">{{ item.b_shortname }}</td>
-                                    <td data-label="Style" class="text-center">{{ item.stl_no || '-' }}</td>
-                                    <td data-label="Order" class="text-right">{{ item.order_code || '-'   }}</td>
-                                    <td data-label="PO" class="text-center">{{ item.po_no || '-' }}</td>
-                                    <td data-label="Color" class="text-center">{{ item.clr_name || '-' }}</td>
-                                    <td data-label="PO Qty" class="text-center">{{ item.po_qty || '-' }}</td>
-                                    <td :data-label="opr_type ? operation[opr_type] + ' Qty' : ''" class="text-center">{{ item.qty }}</td>
-                                    <!-- <td data-label="Qty" class="text-center">{{ item.qty }}</td> -->
-                                    <td data-label="Ex-fty" class="text-center">{{ item.po_ex_fty || '-' }}</td>
-                                </tr>
+                            <div class="col-md-12" :id="`daily_production_${opr_type ? operation[opr_type] : ''}`">
+                                <table border="1" class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100 custom-modal-table mb-0" >
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center bg-custom text-white sticky-head">SL</th>
+                                            <th class="text-center bg-custom text-white  sticky-head">Line No</th>
+                                            <th class="text-center bg-custom text-white  sticky-head">Buyer</th>
+                                            <th class="text-center bg-custom text-white  sticky-head">Style</th>
+                                            <th class="text-center bg-custom text-white  sticky-head">Order</th>
+                                            <th class="text-center bg-custom text-white  sticky-head">PO</th>
+                                            <th class="text-center bg-custom text-white  sticky-head">Color</th>
+                                            <th class="text-center bg-custom text-white  sticky-head">PO Qty</th>
+                                            <th class="text-center bg-custom text-white  sticky-head">{{ opr_type ? operation[opr_type] : ''}} Qty</th>
+                                            <th class="text-center bg-custom text-white  sticky-head">Ex-fty</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody v-if="modalLoading">
+                                        <tr>
+                                            <td colspan="10">
+                                                <center>
+                                                    <div class="spinner-border text-primary" role="status">
+                                                        <span class="sr-only">Loading...</span>
+                                                    </div>
+                                                </center>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                    <tbody v-else>
+                                        <tr class="sticky-header2 bg-white">
+                                            <td colspan="8" class="text-right"><b>Total:</b></td>
+                                            <td class="text-center"><b>{{ dailyProductionData.reduce((total,item) => parseInt(total) + parseInt(item.qty),0) }}</b></td>
+                                            <td></td>
+                                        </tr>
+                                        <tr v-for="(item, i) in dailyProductionData" :key="i">
+                                            <td data-label="SL" class="text-center">{{ i + 1 }}</td>
+                                            <td data-label="Line No" class="text-center">{{ item.hr_line_name }}</td>
+                                            <td data-label="Buyer" class="text-center">{{ item.b_shortname }}</td>
+                                            <td data-label="Style" class="text-center">{{ item.stl_no || '-' }}</td>
+                                            <td data-label="Order" class="text-right">{{ item.order_code || '-'   }}</td>
+                                            <td data-label="PO" class="text-center">{{ item.po_no || '-' }}</td>
+                                            <td data-label="Color" class="text-center">{{ item.clr_name || '-' }}</td>
+                                            <td data-label="PO Qty" class="text-center">{{ item.po_qty || '-' }}</td>
+                                            <td :data-label="opr_type ? operation[opr_type] + ' Qty' : ''" class="text-center">{{ item.qty }}</td>
+                                            <!-- <td data-label="Qty" class="text-center">{{ item.qty }}</td> -->
+                                            <td data-label="Ex-fty" class="text-center">{{ item.po_ex_fty || '-' }}</td>
+                                        </tr>
 
-                            </tbody>
-                        </table>
+                                    </tbody>
+                                </table>
+                            </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-danger btn-sm text-white mr-2"
@@ -1154,7 +1156,7 @@ function makeProductionDashboardTablesResponsive() {
         console.log(tables);
         tables.forEach(table => {
             if (table.offsetWidth > (window.innerWidth - 30) || table.offsetWidth > (table.parentElement.offsetWidth - 20)) {
-                
+
                 table.classList.add('table-responsive');
             }
             // else {
@@ -1168,7 +1170,7 @@ function makeProductionDashboardTablesResponsive() {
     // window.onresize = debounce(makeProductionDashboardTablesResponsive, 100);
 
 export default {
-    
+
     name: "ProductionMain",
     props: ['daily_block', 'weekly_data', 'monthly_effi_data', 'cunit', 'unit_wise_daily_production_target',
     'unit_wise_daily_production_achieved','units_shipment', 'date_wise_prod','current_month','date','previous_date','buyers'],
@@ -1526,7 +1528,7 @@ export default {
                 this.getFloorWiseEmp(idList, date1);
                 makeProductionDashboardTablesResponsive();
             }
-            
+
         },
         getFloorWiseEmp(idList) {
             this.showFloorWiseModalLoading = true;
@@ -1549,7 +1551,7 @@ export default {
                 this.showFloorWiseModalLoading = false;
                 makeProductionDashboardTablesResponsive();
             });
-            
+
         },
         tableDetails(param1, date1) {
             this.showFloorWiseModalLoading = false;
@@ -1558,7 +1560,7 @@ export default {
                 this.getAttnDetails(param1, date1);
                 makeProductionDashboardTablesResponsive();
             }
-            
+
         },
         getAttnDetails(idList, date1) {
             this.modalLoading = true;
@@ -1586,7 +1588,7 @@ export default {
                 this.modalLoading = false;
                 makeProductionDashboardTablesResponsive();
             });
-            
+
         },
         calculateAbsentPercentageTotal(data) {
             const total = data.t;
@@ -1992,9 +1994,9 @@ export default {
             const chartContainer = this.$refs.barChart;
             const chart = echarts.init(chartContainer);
             const options = {
-                
+
                 grid: {
-                    
+
                     bottom: '30%',
                     top: '20%',
                 },
@@ -2184,7 +2186,7 @@ export default {
                         query: {
                             maxWidth: 500, // Mobile screen size
                         },
-                        
+
                         option: {
                             grid: {
                                 top: '20%',
@@ -2283,7 +2285,7 @@ export default {
                         query: {
                             maxWidth: 500, // Mobile screen size
                         },
-                        
+
                         option: {
                             grid: {
                                 top: '20%',
@@ -2305,7 +2307,7 @@ export default {
                         },
                     },
                 ],
-                
+
             };
             chart.off('click').on('click', params => {
                 let list = [];
@@ -2620,7 +2622,7 @@ export default {
                     makeProductionDashboardTablesResponsive();
                 });
             }
-            
+
         },
         getBuyerWeeklyData(type) {
             this.buyerModalLoading = true;
@@ -2640,7 +2642,7 @@ export default {
                 console.error('API error:', error);
                 this.buyerModalLoading = false;
             });
-            
+
         },
         getBasedOnProductionMonthData() {
             if(this.production_month && this.selectedUnit)
@@ -2680,7 +2682,7 @@ export default {
                 console.error('API error:', error);
                 this.productionDetailsModalLoader = false;
             });
-            
+
         },
         getBasedOnShipmentDateData() {
             if(this.shipmentFromDate && this.shipmentToDate && this.selectedUnit)
@@ -2748,7 +2750,7 @@ export default {
                     this.productionDetailsModalLoader = false;
                 });
             }
-            
+
         },
         numberFormat(value)
         {
@@ -2937,7 +2939,7 @@ div#floor-wise-modal .sticky-head {
     }
 
     .modal-header{
-        position: relative!important; 
+        position: relative!important;
     }
 
     .table-responsive {
@@ -2956,7 +2958,7 @@ div#floor-wise-modal .sticky-head {
 }
 
 /* Unfold Table rows on mobile. This uses the data-label attribute */
-/* 
+/*
 @media (max-width: 768px) {
     table {
         border: 0;

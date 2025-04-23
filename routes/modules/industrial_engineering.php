@@ -24,7 +24,8 @@ Route::group(['prefix' => 'industrial_engineering', 'namespace' => 'IndustrialEn
 
     Route::resource('process-grades', 'ProcessGrades\ProcessGradesController');
     Route::get('/process-grades-list', 'ProcessGrades\ProcessGradesController@indexList');
-    // Route::get('operation-breakdown/by-part/{part}', 'OperationBreakdown\OperationBreakdownController@show');
+
+
 
 
 
@@ -33,6 +34,8 @@ Route::group(['prefix' => 'industrial_engineering', 'namespace' => 'IndustrialEn
 
 
 });
+Route::get('industrial_engineering/skill-matrices-new', 'MachineInventory\SkillMatrixController@newIndex');
+
 Route::get('industrial_engineering/style/style_profile/{styleId}', 'Merch\Style\StyleController@getStyleProfile');
 
 Route::get('download-bulletin-file/{folder}/{file}', 'IndustrialEngineering\Style\StyleController@downloadBulletinFile');

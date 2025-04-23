@@ -747,15 +747,14 @@ class DailyProductionController extends Controller
                     } else {
                         $getPo = $query->orderBy('p.po_ex_fty', 'asc')->get();
 
-                        
-                        
-                        // dd($getPo->first());
 
                         if (!is_null($request->search['po'])) {
                             $getPo = $getPo->filter(function($po) use ($request) {
                                 // dd($po->po_no_original, $po->po_no, $request->search['po']);
                                 return strpos($po->po_no, $request->search['po']) !== false;
                             });
+
+                            // dd($getPo);
 
                             $pos = $getPo->pluck('po_id')->unique()->toArray();
                             $refPos = $getPo->pluck('ref_po_id')->unique()->toArray();
@@ -767,9 +766,12 @@ class DailyProductionController extends Controller
                             });
 
                             // dd($onlyPoProductionData[1]);
-                            $onlyPoProductionData[1]->map(function ($data, $poId) use (&$poWiseCuttingOutData) {
-                                $poWiseCuttingOutData[$poId] = $data->sum('prod_qty');
-                            });
+                            if (isset($onlyPoProductionData[1])) {
+                                $onlyPoProductionData[1]->map(function ($data, $poId) use (&$poWiseCuttingOutData) {
+                                    $poWiseCuttingOutData[$poId] = $data->sum('prod_qty');
+                                });
+                            }
+                            
                             // dd($poWiseCuttingOutData);
 
                             // dd($getDailyProductionAllData);
@@ -1008,6 +1010,7 @@ class DailyProductionController extends Controller
                             }
 
                             if ($status === 'Out' && (int)$oprId == 2) {
+                                // dd($status, (int)$oprId, $q->total_cutting_out);
                                 if ($q->total_cutting_out == 0) {
                                     $msg = "The PO: " . $q->po_no . " you are searching has no cutting production";
 

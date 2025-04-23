@@ -2539,23 +2539,25 @@ class GateIn2InventoryController extends Controller
                     //   ->where('sti.inspection_type', 'Accessories')
                     ->get()->keyBy('grp_key');
 
-                $opRcvQty = DB::table('mbm_store_inventory.st_accessories_details as sad')
-                ->leftJoin('mbm_store_inventory.st_inventory as sti', "sti.item_inspection_id", "sad.st_acc_inspection_sum_id")
-                ->leftJoin('mbm_store_inventory.gate_in as gi', "gi.id", "sad.gate_in_id")
-                ->leftJoin('mr_order_entry as o', 'o.order_id', "sad.order_id")
-                ->select(
-                    DB::raw("SUM(CASE WHEN (sti.roll_stage = 1 OR sti.roll_stage = 2 OR sti.roll_stage = 3) THEN sti.qty ELSE 0 END) op_qty"),
-                    DB::raw("CONCAT_WS('-', 'po:', sad.po_id,'i:', sad.mr_cat_item_id, 'o:', sad.order_id, 'a:', sad.art_id, 'sz:', sad.size_id, 'szl:', sad.size_length, 'tp:', sad.tape_id, 's:', sad.shade_id, 'tx:', sad.tex_id, 'tb:', sad.brand) as grp_key"),
-                )
-                ->where('sad.unit_id', $request->unit)
-                ->whereDate('gi.receive_date', '<', $request->start_date)
-                ->when($request->buyer, function ($query, $buyer) {
-                    return $query->where('o.mr_buyer_b_id', $buyer);
-                })
-                ->groupBy('grp_key')
-                ->get()
-                ->keyBy('grp_key')
-                ->toArray();
+                if($request->nuk == 1){
+                    $opRcvQty = DB::table('mbm_store_inventory.st_accessories_details as sad')
+                    ->leftJoin('mbm_store_inventory.st_inventory as sti', "sti.item_inspection_id", "sad.st_acc_inspection_sum_id")
+                    ->leftJoin('mbm_store_inventory.gate_in as gi', "gi.id", "sad.gate_in_id")
+                    ->leftJoin('mr_order_entry as o', 'o.order_id', "sad.order_id")
+                    ->select(
+                        DB::raw("SUM(CASE WHEN (sti.roll_stage = 1 OR sti.roll_stage = 2 OR sti.roll_stage = 3) THEN sti.qty ELSE 0 END) op_qty"),
+                        DB::raw("CONCAT_WS('-', 'po:', sad.po_id,'i:', sad.mr_cat_item_id, 'o:', sad.order_id, 'a:', sad.art_id, 'sz:', sad.size_id, 'szl:', sad.size_length, 'tp:', sad.tape_id, 's:', sad.shade_id, 'tx:', sad.tex_id, 'tb:', sad.brand) as grp_key"),
+                    )
+                    ->where('sad.unit_id', $request->unit)
+                    ->whereDate('gi.receive_date', '<', $request->start_date)
+                    ->when($request->buyer, function ($query, $buyer) {
+                        return $query->where('o.mr_buyer_b_id', $buyer);
+                    })
+                    ->groupBy('grp_key')
+                    ->get()
+                    ->keyBy('grp_key')
+                    ->toArray();    
+                }                
                 // return $opRcvQty;
 
                 $aidKey = collect($aid)->pluck('grp_key')->toArray();

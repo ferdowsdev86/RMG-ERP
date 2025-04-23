@@ -563,18 +563,36 @@
                                         </div>
 
                                         <div class="row mt-4">
-
                                             <div class="col-md-2 p-1" v-if="modalType == 'Add'">
-                                                <div class="form-group has-required has-float-label">
-                                                    <v-select v-model="fields.employee_id" :filterable="false" @input="setEmployeeData" :options="employees" label="employee_name"
-                                                        :reduce="employee=>employee.associate_id" @search="onSearch" id="employee_id" placeholder="Type to search employee ...">
-                                                    <template slot="no-options">
-                                                    Type to search employee ...
-                                                    </template>
-                                                    </v-select>
-                                                    <label for="employee_id" >Employee</label>
-                                                    <small v-if="errors.employee_id" class="text-danger">{{ errors.employee_id[0] }}</small>
-                                                </div>
+                                                <template v-if="this.fields.employee_type">
+                                                    <div class="form-group has-required has-float-label">
+                                                        <v-select v-model="fields.employee_id" :filterable="false" @input="setEmployeeData" :options="employees" label="employee_name"
+                                                            :reduce="employee=>employee.associate_id" @search="onSearch" id="employee_id" placeholder="Type to search employee ...">
+                                                        <template slot="no-options">
+                                                        Type to search employee ...
+                                                        </template>
+                                                        </v-select>
+                                                        <label for="employee_id" >Employee</label>
+                                                        <small v-if="errors.employee_id" class="text-danger">{{ errors.employee_id[0] }}</small>
+                                                    </div>
+                                                </template>
+                                                <template v-else>
+                                                    <div class="form-group has-required has-float-label" style="float: left;width: 65%;">
+                                                        <v-select v-model="fields.employee_id" :filterable="false" @input="setEmployeeData" :options="employees" label="employee_name"
+                                                            :reduce="employee=>employee.associate_id" @search="onSearch" id="employee_id" placeholder="Type to search employee ...">
+                                                        <template slot="no-options">
+                                                        Type to search employee ...
+                                                        </template>
+                                                        </v-select>
+                                                        <label for="employee_id" >Employee</label>
+                                                        <small v-if="errors.employee_id" class="text-danger">{{ errors.employee_id[0] }}</small>
+                                                    </div>
+                                                    <div class="has-float-label" style="float: inline-start;width: 33%;margin-left: -8px;">
+                                                        <button @click="startScanning" type="button" class="btn btn-primary btn-sm text-white btn-sm ml-2">
+                                                            <i class="las la-qrcode"></i> Scan
+                                                        </button>
+                                                    </div>
+                                                </template>
                                             </div>
                                             <div class="col-md-2 p-1" v-if="modalType == 'Edit' && fields.employee_id">
                                                 <div class="form-group has-required has-float-label">
@@ -756,27 +774,27 @@
                                                 </div>
                                             </div> -->
                                         </div>
-                                        <div class="row" v-if="loader2">
-                        <div class="col">
-                            <div class="panel">
-                                <div class="panel-body pt-5">
-                                    <div class="pageload report-section-fixed">
-                                        <div class="animationLoading">
-                                            <div id="container-loader">
-                                                <div id="one"></div>
-                                                <div id="two"></div>
-                                                <div id="three"></div>
+                                <div class="row" v-if="loader2">
+                                        <div class="col">
+                                            <div class="panel">
+                                                <div class="panel-body pt-5">
+                                                    <div class="pageload report-section-fixed">
+                                                        <div class="animationLoading">
+                                                            <div id="container-loader">
+                                                                <div id="one"></div>
+                                                                <div id="two"></div>
+                                                                <div id="three"></div>
+                                                            </div>
+                                                            <div id="four"></div>
+                                                            <div id="five"></div>
+                                                            <div id="six"></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
                                             </div>
-                                            <div id="four"></div>
-                                            <div id="five"></div>
-                                            <div id="six"></div>
                                         </div>
                                     </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div v-else class="row" >
+                                    <div v-else class="row" >
 
                                             <table class="table table-bordered">
                                                 <tbody>
@@ -1021,6 +1039,24 @@
             <!-- end :: modal -->
 
 
+            <!-- QR Code Model  -->
+                    <div class="modal fade" id="qrScannerModal" tabindex="-1" role="dialog" aria-labelledby="qrScannerModalLabel" aria-hidden="true">
+                        <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header py-2">
+                                    <h5 class="modal-title" id="qrScannerModalLabel">📷 Scan QR/Barcode</h5>
+                                    <button type="button" class="close" @click="stopScanning">
+                                    <span>&times;</span>
+                                    </button>
+                                </div>
+                                <div v-show="isScanning" id="reader" class="scanner-frame"></div>
+                            </div>
+                        </div>
+                    </div>
+                <!-- end :: QR Code Model  -->
+
+
+
             <ViewModal v-if="viewModal" :item="viewData" @hideModal="viewModal = false" />
         </div>
 
@@ -1029,6 +1065,7 @@
 
 <script>
 import Pagination from '../../Pagination.vue';
+import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 import DataTable from '@/components/DataTable.vue';
 import ViewModal from './ViewModal.vue';
 export default {
@@ -1054,6 +1091,7 @@ data() {
         select_employee:[],
         activeTab: this.attributes.activeTab ?? 'skll-matrix',
         urldata:"",
+        isScanning:false,
         query: {
             employee_id: "",
             name: "",
@@ -1083,6 +1121,10 @@ data() {
         views:true,
         edits:true,
         hr_units:[],
+        unit_list:[],
+        process_grade_list:[],
+        designation_list:[],
+        lines_list:[],
         viewData:{},
         loader:false,
         loader2:false,
@@ -1142,13 +1184,16 @@ data() {
             },
             {
                 title: "Unit",
-                type: "text",
-                key: "hr_unit_short_name",
+                type: "select",
+                options: [],
+                key: "unit_id",
+                // key: "hr_unit_short_name",
                 isVisible: true,
                 isFilter: true,
                 orderable: true,
                 textAlign: 'left',
                 width: '100px',
+                render: row => this.unit_list[row.unit_id]
             },
             {
                 title: "Employee ID",
@@ -1192,23 +1237,29 @@ data() {
             },
             {
                 title: "Process Grade",
-                type: "text",
-                key: "pg_name",
+                // type: "text",
+                // key: "pg_id",
+                type: "select",
+                options: [],
+                key: "pg_id",
                 isVisible: true,
                 isFilter: true,
                 orderable: true,
                 textAlign: 'center',
                 width: '70px',
+                render: row => this.process_grade_list[row.pg_id]
             },
             {
                 title: "Designation",
-                type: "text",
-                key: "hr_designation_name",
+                type: "select",
+                options: [],
+                key: "designation_id",
                 isVisible: true,
                 isFilter: true,
                 orderable: true,
                 textAlign: 'left',
                 width: '100px',
+                render: row => this.designation_list[row.designation_id]
             },
             {
                 title: "Section",
@@ -1284,13 +1335,17 @@ data() {
 
             {
                 title: "Line No.",
-                type: "text",
-                key: "line_no",
+                // type: "text",
+                // key: "line_no",
+                type: "select",
+                options: [],
+                key: "line_id",
                 isVisible: true,
                 isFilter: true,
                 orderable: true,
                 textAlign: 'center',
                 width: '100px',
+                render: row => this.lines_list[row.line_id]
             },
             {
                 title: "Last Update Date",
@@ -1335,7 +1390,7 @@ data() {
 
         exports: {
                 csv: "",
-                excel: false,
+                excel: true,
                 pdf: "",
                 print: false,
             },
@@ -1365,8 +1420,9 @@ mounted() {
 created() {
     this.machines = this.attributes.machines;
     this.operations = this.attributes.operations;
-    this.designations = this.attributes.hr_designation;
-    this.proposedDesignations = this.attributes.hr_designation;
+    // this.designations = this.attributes.hr_designation;
+    // this.proposedDesignations = this.attributes.hr_designation;
+    this.designation_list = this.attributes.hr_designation;
     this.hr_units = this.attributes.hr_units;
     this.point = this.attributes.point;
     this.pgrades = this.attributes.process_grade;
@@ -1377,6 +1433,12 @@ created() {
     this.query.date =  this.attributes.date;
     this.activeTab = this.attributes.activeTab ?? 'skll-matrix';
     this.query.unit_id = this.attributes.auth_user_unit ?? 1;
+    this.unit_list = this.attributes.unitList;
+    this.process_grade_list = this.attributes.processGradeList;
+
+    // console.log(this.lines_list);
+
+    this.loadData();
 
 },
 
@@ -1384,6 +1446,142 @@ computed: {
 
 },
 methods: {
+    loadData(){
+            // this.tableData = this.data;
+            // this.fields.res_year_month = this.dates;
+            const unitOptions = Object.keys(this.unit_list).map(key => ({ value: key, label: this.unit_list[key] }));
+            this.units = unitOptions;
+            const unitColumn = this.columns.find(column => column.key === 'unit_id');
+            if (unitColumn) {
+                unitColumn.options = unitOptions;
+            }
+
+            const pgOptions = Object.keys(this.process_grade_list).map(key => ({ value: key, label: this.process_grade_list[key] }));
+            this.processGrade = pgOptions;
+            const pgColumn = this.columns.find(column => column.key === 'pg_id');
+            if (pgColumn) {
+                pgColumn.options = pgOptions;
+            }
+
+            const designationOptions = Object.keys(this.designation_list).map(key => ({
+                value: key, label: this.designation_list[key],
+                hr_designation_id: key, hr_designation_name: this.designation_list[key],
+            }));
+            this.proposedDesignations = this.designations = designationOptions;
+            const designationColumn = this.columns.find(column => column.key === 'designation_id');
+            if (designationColumn) {
+                designationColumn.options = designationOptions;
+            }
+
+            let lines = this.query.unit_id ? this.attributes.lines[this.hr_units.find(u => parseInt(u.hr_unit_id) === parseInt(this.query.unit_id)).hr_unit_short_name] : [];
+            this.lines_list = lines.reduce((acc, item) => {
+                acc[item.line_id] = item.line_name;
+                return acc;
+            }, {});
+
+
+            const lineOptions = Object.keys(this.lines_list).map(key => ({ value: key, label: this.lines_list[key] }));
+            this.lineGrade = lineOptions;
+            const lineColumn = this.columns.find(column => column.key === 'line_id');
+            if (lineColumn) {
+                lineColumn.options = lineOptions;
+            }
+
+
+
+            // this.lines_list[row.line_id]
+
+            // const prdtypListOptions = Object.keys(this.prdtyp_list).map(key => ({ value: key, label: this.prdtyp_list[key] }));
+            // this.prdtypList = prdtypListOptions;
+
+            // const prdtypListColumn = this.columns.find(column => column.key === 'prd_type_id');
+            // if (prdtypListColumn) {
+            //     prdtypListColumn.options = prdtypListOptions;
+            // }
+            // const buyerListColumn = Object.keys(this.buyer_list).map(key => ({
+            //     value: key, label:this.buyer_list[key]
+            //  }));
+            // this.buyerList = buyerListColumn;
+        },
+    async startScanning() {
+     $('#qrScannerModal').modal('show');
+      const qrRegionId = "reader";
+
+      if (this.qrScanner) {
+        await this.qrScanner.stop();
+        await this.qrScanner.clear();
+      }
+
+      this.isScanning = true;
+      this.qrScanner = new Html5Qrcode(qrRegionId);
+
+      try {
+        await this.qrScanner.start(
+          { facingMode: "environment" },
+          {
+            fps: 10,
+            qrbox: 250,
+            formatsToSupport: [
+              Html5QrcodeSupportedFormats.QR_CODE,
+              Html5QrcodeSupportedFormats.CODE_128,
+              Html5QrcodeSupportedFormats.EAN_13,
+              Html5QrcodeSupportedFormats.UPC_A,
+              Html5QrcodeSupportedFormats.CODE_39,
+            ],
+          },
+          (decodedText) => {
+            this.handleScannedCode(decodedText);
+          },
+          () => {} // optional error handler
+        );
+      } catch (err) {
+        console.error("Camera error:", err);
+      }
+    },
+    async handleScannedCode(scannedText) {
+      try {            // this.employees = [];
+            axios.post(`/skill-matrix-employee-list`,{search:scannedText,type:this.fields.employee_type, searchType:1})
+            .then(response => {
+                let employee_data = response.data[0];
+                 console.log(employee_data);
+                this.fields.employee_id = employee_data.associate_id;
+                this.fields.designation = employee_data.hr_designation_name;
+                this.fields.doj = employee_data.as_doj;
+                this.fields.total_experience = employee_data.emp_adv_info_work_exp;
+                this.fields.present_salary = employee_data.ben_current_salary;
+                this.fields.hr_unit_short_name = employee_data.hr_unit_short_name;
+                this.fields.hr_section_name = employee_data.hr_section_name;
+                this.fields.hr_subsec_name = employee_data.hr_subsec_name;
+                this.fields.line_no = employee_data.hr_line_name;
+                this.fields.unit_id = employee_data.as_unit_id;
+                this.fields.name = employee_data.as_name;
+                this.fields.designation_id = employee_data.as_designation_id;
+                this.fields.contract_no = employee_data.as_contact;
+                this.fields.old_grade = employee_data.hr_designation_grade;
+                this.stopScanning();
+            })
+            .catch(error => {
+                console.log(error)
+                this.errors = true
+            })
+
+      } catch (e) {
+        console.error("Invalid QR Code:", scannedText);
+      }
+
+    //   this.stopScanning();
+    },
+
+    async stopScanning() {
+     $('#qrScannerModal').modal('hide');
+      if (this.qrScanner) {
+        await this.qrScanner.stop();
+        await this.qrScanner.clear();
+        this.qrScanner = null;
+        this.isScanning = false;
+      }
+    },
+
     async exportData() {
         $(".app-loader").show();
         const query = $.param(this.query);
@@ -2273,6 +2471,75 @@ td.text-center {
     color: white;
     z-index: 1055;
 }
+/* .scanner-view { */
+  /* width: 100vw; */
+  /* width: 100%;
+  height: 150px;
+  padding: 0;
+  margin: 0 auto;
+  box-sizing: border-box;
+  background-color: #000; */
+    /* width: 149%;
+    height: 229px;
+    padding: 14px;
+    margin: 0 auto;
+    box-sizing: border-box;
+} */
+
+/* @media only screen and (max-width: 768px) {
+  .scanner-view {
+    height: 100vh;
+  }
+} */
+
+.scanner-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: #0796a5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+/* Scanner box */
+.scanner-container {
+  background: #fff;
+  border-radius: 6px;
+  padding: 10px;
+  box-shadow: 0 0 10px #0796a5;
+  width: auto;
+}
+
+/* Scanner header */
+.scanner-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+/* Close button */
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* QR scanner camera view */
+.scanner-frame {
+  width: 100%;
+  max-width: 400px;
+  height: 226px;
+  border: 5px solid #0796a5;
+  box-sizing: border-box;
+}
+
 .modal-header {
   position: sticky;
   top: 0;

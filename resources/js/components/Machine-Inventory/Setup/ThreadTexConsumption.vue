@@ -97,7 +97,7 @@
                                                             <template v-if="column.key == 'buyer_id'">
                                                                 {{ attributes.buyers[row.buyer_id]?.b_name }}
                                                             </template>
-                                                            <template v-if="column.key == 'thread_library_status'">
+                                                            <template v-else-if="column.key == 'thread_library_status'">
                                                                 <span class="badge badge-warning" v-if="parseInt(row.thread_library_status) === 1">Pending</span>
                                                                 <span class="badge badge-success" v-if="parseInt(row.thread_library_status) === 2">Complete</span>
                                                                 <span class="badge badge-danger" v-if="parseInt(row.thread_library_status) === 3">Resent By Merchandiser</span>
@@ -485,7 +485,7 @@
                                                                         <td class="text-center" :rowspan="shade.texes.length" v-if="l===0">{{ Object.values(attributes.shades[item.sup_id])?.find(s => parseInt(s.id) === parseInt(shade.shade_id))?.shade_name }}</td>
                                                                         <td class="text-center">{{ l+1 }}</td>
                                                                         <td class="text-center">{{ attributes.brands.find(b => parseInt(b.id) === parseInt(tex.brand_id))?.name }}</td>
-                                                                        <td class="text-center">{{ getTexOptions(item)?.find(t => parseInt(t.id) === parseInt(tex.id))?.label  }}</td>
+                                                                        <td class="text-center">{{ getTexOptions(item)?.find(t => parseInt(t.id) === parseInt(tex.tex_id))?.label  }}</td>
                                                                         <td class="text-center">{{ tex.net_consumption }}</td>
                                                                         <td>{{ tex.stitch_position }}</td>
                                                                     </tr>

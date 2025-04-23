@@ -599,7 +599,7 @@
                                                             @input="row.remarks = $event.target.value;"
                                                             v-model="row.remarks">
                                                     </td>
-                                                    <td @click="printSlipSingle(row.roll_no, row, row.ref_clr_name ? row.ref_clr_name : '' + row.clr_name ? row.clr_name : '');" class="text-center" style="min-width: 150px;max-width: 150px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
+                                                    <td @click="printSlipSingle(row.roll_no, row, [row.ref_clr_name, row.clr_name, row.aw_clr_addt_name])" class="text-center" style="min-width: 150px;max-width: 150px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
                                                         <barcode :value="row.roll_no" tag="svg"
                                                             :options="{ height: 15, width: 0.8, displayValue: false, }">
                                                         </barcode>
@@ -737,6 +737,7 @@
     import ShrinkageFileSaveDialog from './ShrinkageFileSaveDialog.vue';
     import Pagination from 'vue-pagination-2';
     import slip_print from "./../InitialInventory/SlipPrint.vue";
+import { defaultsDeep } from 'lodash';
 
     export default {
         name: "ShadeShrinkageCreate",
@@ -2165,7 +2166,11 @@
                 // $('.app-loader').hide();
             },
             printSlipSingle(roll_no, roll, color) {
-                // console.log(roll_no, roll, color);
+                let clr = color[0];
+
+                if (color[2].length > 0) {
+                    clr += ' (' + color[2] + ')';
+                }
                 this.printDialogSingle = false;
                 roll.barcode_status = '1';
                 // roll.article = article;
@@ -2178,7 +2183,7 @@
                     this.slip_data.inv_mtr = roll.inv_mtr;
                     this.slip_data.sup_roll_no = roll.sup_roll_no;
                     this.slip_data.article = roll.article;
-                    this.slip_data.color = color;
+                    this.slip_data.color = clr;
                     this.slip_data.gate_in_data = Object.assign({}, this.gate_in_data);
                     // console.log(this.slip_data);
                     // console.log(this.slip_data, roll);

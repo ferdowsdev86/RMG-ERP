@@ -55,6 +55,7 @@ Route::group(['prefix' => 'merch/style', 'namespace' => 'Merch\Style'], function
 
     // Route::get('style_new', 'StyleController@showForm');
     Route::post('check-style-no', 'StyleController@checkStlNo');
+    Route::get('get-style-info', 'StyleController@getStyleInfo');
     Route::get('sample_season', 'StyleController@getSampleByBuyer');
     Route::get('remove_image/', 'StyleController@removeGalleryImage');
     Route::post('style_store', 'StyleController@store');

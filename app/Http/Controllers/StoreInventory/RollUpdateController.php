@@ -457,6 +457,7 @@ class RollUpdateController extends Controller
                     'u.hr_unit_short_name as unit',
                     'g.challan_no',
                     'g.gate_in_code',
+                    'g.package',
                     'f.gi_child_id',
                     'f.sup_roll_no',
                     'f.shrinkage_group',
@@ -464,6 +465,7 @@ class RollUpdateController extends Controller
                     'f.roll_no',
                     'f.inv_width',
                     'f.act_width',
+                    'f.cutable_width',
                     'f.lot_no',
                     'f.inv_yds',
                     'f.inv_mtr',
@@ -591,7 +593,7 @@ class RollUpdateController extends Controller
             $data = [];
             $rolls->map(function ($roll) use (&$data, $rollOnInventories, $requisition, $issue, $styles, $orders, $articles, $colors, $layInfos, $rollInfos) {
                 $data[$roll->roll_no] = collect($roll)->toArray();
-
+            
                 $data[$roll->roll_no]['unit'] = isset($rollInfos[$roll->roll_no]) && isset($rollInfos[$roll->roll_no]->unit) ? $rollInfos[$roll->roll_no]->unit : $data[$roll->roll_no]['unit'];
                 $data[$roll->roll_no]['style'] = !is_null($roll->stl_id) && isset($styles[$roll->stl_id]) ? $styles[$roll->stl_id]['stl_no'] : 'N/a';
                 $data[$roll->roll_no]['order'] = !is_null($roll->order_id) && isset($orders[$roll->order_id]) ? $orders[$roll->order_id]['order_code'] : 'N/a';
@@ -601,6 +603,11 @@ class RollUpdateController extends Controller
                     ? $articles[$roll->art_id]->art_name : 'N/a';
                 $data[$roll->roll_no]['after_color_grp'] = !is_null($roll->aw_clr_id) && isset($colors[$roll->aw_clr_id]) ? $colors[$roll->aw_clr_id]->clr_name . '(' . $colors[$roll->aw_clr_id]->clr_addt_name . ')' : 'N/a';
                 $data[$roll->roll_no]['gi_color'] = !is_null($roll->gi_clr_id) && isset($colors[$roll->gi_clr_id]) ? $colors[$roll->gi_clr_id]->clr_name . '(' . $colors[$roll->gi_clr_id]->clr_addt_name . ')' : 'N/a';
+
+                $data[$roll->roll_no]['supplier_roll'] = isset($roll->sup_roll_no) ? $roll->sup_roll_no : '-';
+                $data[$roll->roll_no]['shade'] = isset($roll->shade) ? $roll->shade : '';
+                $data[$roll->roll_no]['shrinkage_group'] = isset($roll->shrinkage_group) ? $roll->shrinkage_group : '';
+                $data[$roll->roll_no]['cutable_width'] = isset($roll->cutable_width) ? $roll->cutable_width : '';
 
                 $data[$roll->roll_no]['inv_qty'] = isset($rollOnInventories[$roll->roll_no]) ? $rollOnInventories[$roll->roll_no]->qty : 0;
                 $data[$roll->roll_no]['inv_remaining_qty'] = isset($rollOnInventories[$roll->roll_no]) ? $rollOnInventories[$roll->roll_no]->remaining_qty : 0;

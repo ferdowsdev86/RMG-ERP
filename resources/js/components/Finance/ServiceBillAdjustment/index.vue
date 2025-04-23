@@ -1967,7 +1967,13 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                             console.log(this.cheque_number);
                             this.fieldsConfirm.cheque_number = this.inputFields.cheque_number = res.data;
                             console.log(this.fieldsConfirm.cheque_number);
-                            this.inputFields.remarks = this.inputFields.remarks+', CHQ# '+res.data;
+                            let cheque_no = res.data;
+                            if(this.fieldsConfirm.existing_cheque){
+                                cheque_no = this.fieldsConfirm.existing_cheque;
+                            } else if(this.inputFields.existing_cheque){
+                                cheque_no = this.inputFields.existing_cheque;
+                            }
+                            this.inputFields.remarks = this.inputFields.remarks+', CHQ# '+cheque_no;
                         })
                         .catch((err) => {
                             console.log(err);

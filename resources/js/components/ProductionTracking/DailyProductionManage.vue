@@ -983,6 +983,10 @@
                                                             <th width="250" class="vertical-align">Style</th>
                                                             <th width="150" class="vertical-align">Order </th>
                                                             <th width="100" class="vertical-align">PO </th>
+                                                            <template v-if="parseInt(fields.opr_id) == 2">
+                                                                <th width="80" class="vertical-align">Cutt Qty.</th>
+                                                                <th width="80" class="vertical-align">Ref Cutt Qty.</th>
+                                                            </template>
                                                             <th width="120" class="vertical-align">Color</th>
                                                             <th width="120" class="vertical-align">Country</th>
                                                             <th width="300" class="vertical-align">PDD</th>
@@ -1011,11 +1015,19 @@
                                                                 <div id="seven"></div>
                                                             </div>
                                                         </tr>
-
+                                                        <template v-if="po_data_error_message.length > 0">
+                                                            <tr v-for="(msg, m) in po_data_error_message" :key="m">
+                                                                <td colspan="9" style="text-align: center; color: crimson;" v-html="msg"></td>
+                                                            </tr>
+                                                        </template>
                                                         <tr v-else class="text-center" :class="po.selection_status == 'exported' ? 'bg-danger' : po.selection_status == 'closed' ? 'bg-warning' : ''" v-for="po in poList">
                                                             <td>{{ po.stl_no }}</td>
                                                             <td>{{ po.order_code }}</td>
-                                                            <td>{{ po.po_no }}</td>
+                                                            <td v-html="poNoWithRef(po)"></td>
+                                                            <template v-if="parseInt(fields.opr_id) == 2">
+                                                                <td>{{ po.total_cutting_out }}</td>
+                                                                <td style="color: #f66d9b">{{ po.total_cutting_out_on_ref_po }}</td>
+                                                            </template>
                                                             <td>{{ po.clr_name }}</td>
                                                             <td>{{ po.country_name }}</td>
                                                             <td>{{ po.po_ex_fty }}</td>
@@ -1658,7 +1670,8 @@ export default {
                 date:''
             },
             errorBag: [],
-            displayErrorBag: false
+            displayErrorBag: false,
+            po_data_error_message: [],
         }
     },
     computed: {
@@ -1687,6 +1700,22 @@ export default {
         this.fields.production_date = this.attributes.current_date;
     },
     methods: {
+        poNoWithRef(po) {
+            let poNo = po.po_no;
+            // console.log(po.po_no, po.ref_po_no)
+
+            if (po.ref_po_no != null) {
+                poNo += '<span style="color: #f66d9b">';
+                poNo += '<i class="las la-angle-double-left"></i>';
+                poNo += po.ref_po_no;
+                poNo += '</span>';
+            }
+
+            // let refPo= 
+            // poNo += po.ref_po_no != null || po.ref_po_no != '' ? '<i class="las la-angle-double-left"></i>' + po.ref_no_no : '';
+
+            return poNo;
+        },
         searchOnServer() {
 
             let searchParams = {
@@ -1709,6 +1738,7 @@ export default {
                         this.po_loading_in_table = false;
                         // console.log(response.data.value);
                         this.po_data = response.data.value;
+                        this.po_data_error_message = response.data.error_message;
                         // this.closed_po = response.data.closed;
                         // this.exported_po = response.data.exported;
                         this.po_loading = false;
@@ -1937,6 +1967,7 @@ export default {
 
         },
         addNewPo(data, fk, lk) {
+            // console.log(data)
             this.lineData = data;
             // console.log(this.lineData);
             if (this.attributes.save_flag == 0) {

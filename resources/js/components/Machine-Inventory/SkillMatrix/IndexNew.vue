@@ -381,7 +381,7 @@
                         <div class="row">
                             <div class="col-sm-4 col-md-2 px-1">
                                 <div class="form-group m-0 has-float-label select-search-group">
-                                    <v-select v-model="query.unit_id" :options="hr_units" label="hr_unit_short_name"
+                                    <v-select v-model="query.unit_id" :options="hr_units"  @input="unitChenge()" label="hr_unit_short_name"
                                                         :reduce="unit=>unit.hr_unit_id" id="unit_id" placeholder="Type to search unit ...">
                                                     <template slot="no-options">
                                                     Type to search unit ...
@@ -1390,7 +1390,8 @@ data() {
 
         exports: {
                 csv: "",
-                excel: true,
+                excel: false,
+                excelpro:true,
                 pdf: "",
                 print: false,
             },
@@ -1435,6 +1436,7 @@ created() {
     this.query.unit_id = this.attributes.auth_user_unit ?? 1;
     this.unit_list = this.attributes.unitList;
     this.process_grade_list = this.attributes.processGradeList;
+    this.lines_list =  this.attributes.linesList;
 
     // console.log(this.lines_list);
 
@@ -1473,12 +1475,11 @@ methods: {
                 designationColumn.options = designationOptions;
             }
 
-            let lines = this.query.unit_id ? this.attributes.lines[this.hr_units.find(u => parseInt(u.hr_unit_id) === parseInt(this.query.unit_id)).hr_unit_short_name] : [];
-            this.lines_list = lines.reduce((acc, item) => {
-                acc[item.line_id] = item.line_name;
-                return acc;
-            }, {});
-
+            // let lines = this.query.unit_id ? this.attributes.lines[this.hr_units.find(u => parseInt(u.hr_unit_id) === parseInt(this.query.unit_id)).hr_unit_short_name] : [];
+            // this.lines_list = lines.reduce((acc, item) => {
+            //     acc[item.line_id] = item.line_name;
+            //     return acc;
+            // }, {});
 
             const lineOptions = Object.keys(this.lines_list).map(key => ({ value: key, label: this.lines_list[key] }));
             this.lineGrade = lineOptions;
@@ -1503,6 +1504,22 @@ methods: {
             //  }));
             // this.buyerList = buyerListColumn;
         },
+
+        // unitChenge(){
+        //     alert('ss');
+        //     this.lines_list =  [];
+        //     let lines = this.query.unit_id ? this.attributes.lines[this.hr_units.find(u => parseInt(u.hr_unit_id) === parseInt(this.query.unit_id)).hr_unit_short_name] : [];
+        //     this.lines_list = lines.reduce((acc, item) => {
+        //         acc[item.line_id] = item.line_name;
+        //         return acc;
+        //     }, {});
+        //     const lineOptions = Object.keys(this.lines_list).map(key => ({ value: key, label: this.lines_list[key] }));
+        //     this.lineGrade = lineOptions;
+        //     const lineColumn = this.columns.find(column => column.key === 'line_id');
+        //     if (lineColumn) {
+        //         lineColumn.options = lineOptions;
+        //     }
+        // },
     async startScanning() {
      $('#qrScannerModal').modal('show');
       const qrRegionId = "reader";

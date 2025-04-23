@@ -1725,16 +1725,35 @@ class GateIn2InventoryController extends Controller
                     })
                     ->pluck('order_id')->toArray();
             } else if ($request->report_type == 2) {
-                $reportType = 0;
-                $orderIds = DB::table("cm_pi_master as pi")
-                    ->leftJoin('cm_pi_details as pid', 'pid.pi_id', 'pi.id')
-                    ->whereIn('pi.foc_type', [1, 2])
-                    ->where('pi.unit_id', $request->unit)
-                    ->when($request->buyer, function ($query, $buyer) {
-                        return $query->where('pi.mr_buyer_b_id', $buyer);
-                    })
-                    ->pluck('order_id')->toArray();
+                if(!isset($request->nuk)){
+                    $reportType = 0;
+                    $orderIds = DB::table("cm_pi_master as pi")
+                        ->leftJoin('cm_pi_details as pid', 'pid.pi_id', 'pi.id')
+                        ->whereIn('pi.foc_type', [1, 2])
+                        ->where('pi.unit_id', $request->unit)
+                        ->when($request->buyer, function ($query, $buyer) {
+                            return $query->where('pi.mr_buyer_b_id', $buyer);
+                        })
+                        ->pluck('order_id')->toArray();
+                }                
             }
+
+            if($request->nuk == 1){
+                $startDate = $request->start_date;
+                $endDate = $request->end_date;
+
+                if ($request->report_type == 1 || $request->report_type == 3) {
+                    $startDate = $request->start_date;
+                    $endDate = $request->start_date;
+                }
+
+                $startDate = $startDate . ' 00:00:00';
+                $endDate = $endDate . ' 23:59:59';
+            }
+
+            
+
+            // dd($request->report_type);
 
             if ($request->category == 1) {
 
@@ -2519,7 +2538,27 @@ class GateIn2InventoryController extends Controller
                     //   ->where('mr_cat_item_id',167)
                     //   ->where('sti.inspection_type', 'Accessories')
                     ->get()->keyBy('grp_key');
-                //   dd($aid);
+
+                if($request->nuk == 1){
+                    $opRcvQty = DB::table('mbm_store_inventory.st_accessories_details as sad')
+                    ->leftJoin('mbm_store_inventory.st_inventory as sti', "sti.item_inspection_id", "sad.st_acc_inspection_sum_id")
+                    ->leftJoin('mbm_store_inventory.gate_in as gi', "gi.id", "sad.gate_in_id")
+                    ->leftJoin('mr_order_entry as o', 'o.order_id', "sad.order_id")
+                    ->select(
+                        DB::raw("SUM(CASE WHEN (sti.roll_stage = 1 OR sti.roll_stage = 2 OR sti.roll_stage = 3) THEN sti.qty ELSE 0 END) op_qty"),
+                        DB::raw("CONCAT_WS('-', 'po:', sad.po_id,'i:', sad.mr_cat_item_id, 'o:', sad.order_id, 'a:', sad.art_id, 'sz:', sad.size_id, 'szl:', sad.size_length, 'tp:', sad.tape_id, 's:', sad.shade_id, 'tx:', sad.tex_id, 'tb:', sad.brand) as grp_key"),
+                    )
+                    ->where('sad.unit_id', $request->unit)
+                    ->whereDate('gi.receive_date', '<', $request->start_date)
+                    ->when($request->buyer, function ($query, $buyer) {
+                        return $query->where('o.mr_buyer_b_id', $buyer);
+                    })
+                    ->groupBy('grp_key')
+                    ->get()
+                    ->keyBy('grp_key')
+                    ->toArray();    
+                }                
+                // return $opRcvQty;
 
                 $aidKey = collect($aid)->pluck('grp_key')->toArray();
                 $stks = DB::table("mbm_store_inventory.st_inventory as si")
@@ -2628,6 +2667,31 @@ class GateIn2InventoryController extends Controller
                     ->groupBy('grp_key')
                     ->get()
                     ->keyBy('grp_key');
+                    
+                // dd($request->all());
+                // $opeinIssue = DB::table('mbm_store_inventory.st_issue_details as stid')
+                //     ->leftJoin('mbm_store_inventory.st_stocks as sts', 'stid.stock_id', '=', 'sts.id')
+                //     ->leftJoin('mbm_store_inventory.st_issue as si', 'si.id', '=', 'stid.issue_id')
+                //     ->when($request->unit, function ($query) use($request) {
+                //         return $query->where('sts.unit_id', $request->unit);
+                //     })
+                //     ->select("stid.id","sts.unit_id","sts.art_id","stid.order_id","stid.clr_id",DB::raw("SUM(stid.qty) as issueYds"),
+                //         DB::raw("CONCAT_WS('-', stid.order_id, CASE WHEN stid.clr_id > 0 THEN stid.clr_id ELSE 'n/a' END, sts.unit_id) as ocu_key"),
+                //     )
+                //     ->leftJoin("mr_order_entry as o", "o.order_id", "stid.order_id")
+                //     ->leftJoin("mr_style AS s", 's.stl_id', 'o.mr_style_stl_id')
+                //     ->leftJoin("mr_material_color as c", "c.clr_id", "stid.clr_id")
+                //     ->leftJoin("mr_cat_item as i", "i.id", "stid.item_id")
+                //     ->where('si.issue_date', '<', $startDate)
+                //     ->when($request->category, function ($query) use($request) {
+                //         return $query->where('i.mcat_id', $request->category);
+                //     })
+                //     ->when($request->item, function ($query) use($request) {
+                //         return $query->where('i.id', $request->item);
+                //     })
+                //     ->groupBy('ocu_key')
+                //     ->get();
+                // dd($opeinIssue);
 
                 $serial = 1;
 
@@ -2907,6 +2971,14 @@ class GateIn2InventoryController extends Controller
                     }
                 }
 
+                if($request->nuk == 1){
+                    $request['has_leftover'] = 'true';
+                    $request['has_incomplete'] = 'true';
+                    $request['has_stock'] = 'true';
+                    $request['has_inventory'] = 'true';
+                    $data = $data->toArray();
+                }
+
                 $finalData = [];
                 if (($request->has_leftover === 'true' && $request->has_incomplete === 'true' && $request->has_stock == 'true')) {
                     // $finalData = $data;
@@ -2948,7 +3020,7 @@ class GateIn2InventoryController extends Controller
                         }
                     }
                 }
-
+                
                 // dd($data);
                 if ($request->has('action')) {
                     $data = collect($finalData)->toArray();
@@ -2978,6 +3050,8 @@ class GateIn2InventoryController extends Controller
                     ), "gate-in-to-inventory.xlsx");
                 }
 
+                // $data = collect($finalData)->toArray();
+                // dd($data);
 
                 $buyerIds = collect($finalData)->pluck('buyer_id');
                 $buyers = [];

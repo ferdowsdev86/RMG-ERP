@@ -186,14 +186,34 @@
                                 </div>
 
                                 <div class="row" id="printArea">
-                                    <div class="col" style="height: calc(100vh - 200px); overflow: auto; margin-top: 5px; padding-top: 0px;">
+                                    <div class="col">
                                         <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick no-wrap-text">
-                                            <thead>
+                                            <thead v-if="fields.category == 1">
                                                 <tr v-if="headerData.length > 0">
                                                     <th v-for="(col, k) in headerData" :key="k" style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">{{ col.name }}</th>
                                                 </tr>
                                             </thead>
-                                            <tbody>
+                                            <thead v-if="fields.category == 2">
+                                                <tr class="bg-primary">
+                                                    <th class="vertical-align">SL</th>
+                                                    <th class="vertical-align">Unit</th>
+                                                    <th class="vertical-align">Category</th>
+                                                    <th class="vertical-align">Buyer</th>
+                                                    <th class="vertical-align">Order</th>
+                                                    <th class="vertical-align">Order Qty</th>
+                                                    <th class="vertical-align">Style</th>
+                                                    <th class="vertical-align">Color</th>
+                                                    <th class="vertical-align">Sub Category</th>
+                                                    <th class="vertical-align">Item</th>
+                                                    <th class="vertical-align">UOM</th>
+                                                    <th class="vertical-align">Op. Qty</th>
+                                                    <th class="vertical-align">RCV Qty</th>
+                                                    <th class="vertical-align">Issue Qty</th>
+                                                    <th class="vertical-align">RTN Qty</th>
+                                                    <th class="vertical-align">Cl. Qty</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody v-if="fields.category == 1">
                                                 <template v-if="tableData.length > 0">
                                                     <tr v-for="(data, d) in tableData" :key="d">
                                                         <td v-for="(col, e) in headerData" :key="e" :style="col.style && col.style.align ? 'text-align: ' + col.style.align + ';' : 'text-align: left;'">{{ data[col.key] }}</td>
@@ -205,11 +225,38 @@
                                                     </tr>
                                                 </template>
                                             </tbody>
+                                            <tbody v-if="fields.category == 2">
+                                                <template v-if="tableData.length > 0">
+                                                    <tr v-for="(data, key) in tableData" :key="key">
+                                                        <td>{{ (meta.current_page * meta.per_page) - meta.per_page + key + 1  }}</td>
+                                                        <td class="text-center">{{ data.unit }}</td>
+                                                        <td class="text-center">Accessories</td>
+                                                        <td class="text-center">{{ data.buyer }}</td>
+                                                        <td class="text-center">{{ data.order_code }}</td>
+                                                        <td class="text-right">{{ numberFormat(data.order_qty, 0, '.', ',') }}</td>
+                                                        <td class="text-center">{{ data.stl_no }}</td>
+                                                        <td class="text-center">{{ data.color }}</td>
+                                                        <td></td>
+                                                        <td class="text-center">{{ data.item_name }}</td>
+                                                        <td class="text-center">{{ data.uom ?? 'Yard' }}</td>
+                                                        <td>{{ data.inventory_qty + data.stock_qty + data.leftover }}</td>
+                                                        <td class="text-right">{{ numberFormat(data.receive, 2, '.', ',') }}</td>
+                                                        <td class="text-right">{{ numberFormat(data.issue, 2, '.', ',') }}</td>
+                                                        <td class="text-right"></td>
+                                                        <td class="text-right">
+                                                            {{ data.inventory_qty + data.stock_qty + data.leftover - data.receive - data.issue }}
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                                <template v-else>
+                                                    <tr>
+                                                        <td :colspan="headerData.length" class="text-center">No Record Found!</td>
+                                                    </tr>
+                                                </template>
+                                            </tbody>
                                         </table>
-
                                         <pagination v-model="page" :records="meta.total" :per-page="meta.per_page" @paginate="getPaginate"/>
                                     </div>
-
                                 </div>
                             </div>
                         </div>
@@ -274,7 +321,15 @@
                 renderHtml: "",
             };
         },
-        computed: {},
+        computed: {
+            fallbackMessge() {
+                if (this.tableData.length == 0) {
+                    return "No Data Found!";
+                }
+
+                return 'Please fill up the form and click on generate button to view report!'
+            },
+        },
         created() {
              this.fields.store_month = this.attributes.current_date;
         },
@@ -350,7 +405,6 @@
                 this.getReport('web');
             },
             getReport(action) {
-
                 let report_type = this.fields.report_type;
                 let start_date = this.fields.start_date;
                 let end_date = this.fields.end_date;
@@ -361,15 +415,25 @@
                                         {store_month: store_month, type: type, unit: this.fields.unit, category: this.fields.category, item: this.fields.item, report_type: report_type, start_date: start_date, end_date: end_date}
                 data.page = this.page;
                 data.search = this.search;
-
+                console.log(data);
                 if (action != 'web') {
                     const query = $.param(data);
                     window.open(`${this.url}/store_inventory/xhr-inventory-transaction?${query}`, '_blank');
                 } else {
                     this.loading = true;
-
-                    axios.post(this.url + "/store_inventory/xhr-inventory-transaction", data)
-                        .then((response) => {
+                    let src_url = "/store_inventory/xhr-inventory-transaction";
+                    let met = "";
+                    if(this.fields.category == 2){
+                        data.nuk = 1;
+                        src_url = "/store_inventory/gate-in-to-inventory-report";
+                        met = axios.get(this.url + src_url, {
+                            params: data
+                        });
+                    } else {
+                        met = axios.post(this.url + src_url, data);
+                    }
+                    
+                    met.then((response) => {
                             if (response.data.message) {
                                 $.notify(response.data.message, 'error');
                             }
@@ -378,16 +442,25 @@
                                 $.notify("Downloading...", 'success');
                                 window.open(response.data.download, '_blank');
                             }
-
-                            if (response.data.columns) {
-                                this.headerData = response.data.columns;
-                            }
-
-                            if (response.data.data) {
+                            
+                            if(this.fields.category == 2){
                                 this.tableData = response.data.data.data;
+                                let sumr = response.data.summary;
+                                this.summery.totalReceived = sumr.receive
+                                this.summery.totalIssue = sumr.issue;
+                                console.log(this.summery.totalReceived);
+                            } else {
+                                if (response.data.columns) {
+                                    this.headerData = response.data.columns;
+                                }
+
+                                if (response.data.data) {
+                                    this.tableData = response.data.data.data;
+                                }
                             }
 
                             this.tableData = Object.values(this.tableData);
+                            console.log(this.tableData);
                             this.links = response.data.data.links;
                             this.meta = response.data.data.meta;
 

@@ -411,6 +411,7 @@ class ShadeShrinkageController extends Controller
         DB::enableQueryLog();
         $query = DB::table('mbm_store_inventory.fabric_color_rolls AS fcr')
             ->select(
+                "fcr.unit_id",
                 "fcr.id",
                 "fcr.fc_id",
                 "fcr.sup_roll_no",
@@ -440,7 +441,7 @@ class ShadeShrinkageController extends Controller
                 'g.mr_buyer_b_id as b_id',
                 'g.package',
                 'g.challan_no',
-                'g.receiver_unit_id as unit_id',
+                // 'g.receiver_unit_id as unit_id',
                 'g.inv_no',
                 'g.mr_supplier_id',
                 'g.shrinkage_sheet',
@@ -859,6 +860,7 @@ class ShadeShrinkageController extends Controller
 
         $serial = 1;
         $data['inspection_data'] = $data['inspection_data']->map(function ($row) use ($inventory, &$serial, $_orders) {
+            // dump($row);
             $row->serial = $serial;
             $row->is_disabled = isset($inventory[$row->roll_no]);
 

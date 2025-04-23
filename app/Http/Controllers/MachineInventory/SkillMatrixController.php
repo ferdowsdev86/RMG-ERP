@@ -5,6 +5,7 @@ namespace App\Http\Controllers\MachineInventory;
 use File;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Facades\Excel;
 use App\Http\Controllers\Controller;
 use App\Models\MachineInventory\SkillMatrixDetail;
 use App\Models\MachineInventory\SkillMatrixMaster;
@@ -12,6 +13,7 @@ use App\Http\Resources\MachineInventory\SkillMatrixResource;
 use App\Models\Hr\ProcessGrade;
 use Rap2hpoutre\FastExcel\FastExcel;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Exports\StoreInventory\ErpStore\GateInToInventory;
 use App\Models\Hr\Line;
 
 
@@ -22,7 +24,6 @@ class SkillMatrixController extends Controller
     {
 
         $data['operationList'] = DB::table('mbm_ie.operation_list')->select('id', 'operation_name')->distinct()->orderBy('operation_name','ASC')->get();
-
         $data['process_grade'] = DB::table('process_grades')->select('id', 'grade_name as name')->orderBy('id','ASC')->get();
         $data['processGradeList'] = $data['process_grade']->pluck('name', 'id')->toArray();
         $data['employees'] = DB::table('hr_worker_recruitment as h')
@@ -77,12 +78,15 @@ class SkillMatrixController extends Controller
             ->join('hr_unit as u', 'l.hr_line_unit_id', 'u.hr_unit_id')
             ->selectRaw("l.hr_line_id as line_id,CONCAT(CONCAT(l.hr_line_name,' (',f.hr_floor_name),')')as line_name,u.hr_unit_short_name as unit")
             ->where('l.hr_line_unit_id', '<>', 5)
-            ->where('l.opr_id', 2)
+            // ->where('l.opr_id', 2)
             ->orderBy('l.hr_line_floor_id')
             ->orderBy('l.hr_line_id')
             ->get()
             ->groupBy('unit');
-        // $data['linesList'] = collect($data['lines']['MBM'])->pluck('line_name', 'line_id')->toArray();
+
+
+        $data['linesList'] = collect($data['lines'])->flatten(1)->pluck('line_name', 'line_id')->toArray();
+        // dd($data['linesList']);
         $data['section'] = collect($data['hr_section'])->pluck('hr_section_name', 'hr_section_id');
         //  section_by_id();
         $data['subSection'] = collect($data['hr_subsection'])->pluck('hr_subsec_name', 'hr_subsec_id');
@@ -98,11 +102,13 @@ class SkillMatrixController extends Controller
     public function indexList(Request $request)
     {
 
+        // dd($request->export);
+
         $section = collect(section_by_id())->pluck('hr_section_name', 'hr_section_id');
         $subSection = collect(subSection_by_id())->pluck('hr_subsec_name', 'hr_subsec_id');
         $filterData = json_decode($request->filter);
         $lines = Line::select('hr_line_id', 'hr_line_name as name')
-        ->where('opr_id', 2)
+        // ->where('opr_id', 2)
         ->whereIn('hr_line_unit_id', auth()->user()->unit_permissions())
         ->orderBy('hr_line_id', 'asc')
         ->get()
@@ -142,6 +148,7 @@ class SkillMatrixController extends Controller
             ->leftJoin('process_grades as pg', 'sm.pg_id', 'pg.id')
             ->leftJoin('mbm_ie.skill_matrix_details as smd', 'sm.id', 'smd.master_id')
             ->leftJoin('hr_unit as u', 'sm.unit_id', 'u.hr_unit_id')
+            // ->leftJoin('hr_as_basic_info as bi', 'bi.unit_id', 'u.hr_unit_id')
             ->where(function ($query) use ($after3day) {
                 $query->where(function ($q) {
                     $q->whereNotNull('employee_id')
@@ -169,10 +176,8 @@ class SkillMatrixController extends Controller
             ->when($request->filled('filter'), function ($q) use ($request, $section) {
                 $filter = json_decode($request->filter, true);
                 if ($filter) {
-                    // dd($filter);
                     foreach ($filter as $name => $value) {
                         $value = trim($value);
-                        // 16081
                         if (!empty($value)) {
                             switch ($name) {
                                 case 'employee_id':
@@ -216,7 +221,6 @@ class SkillMatrixController extends Controller
                                     break;
 
                                 case 'sub_section':
-
                                     $sid = collect(subSection_by_id())->Where('hr_subsec_name', 'like', "%{trim($value)}%")->first();
                                     if (!empty($sid)) {
                                         $id = DB::table('hr_as_basic_info')
@@ -278,6 +282,22 @@ class SkillMatrixController extends Controller
                                     break;
 
                                 case 'line_id':
+                                    // $sid = DB::table('hr_as_basic_info')
+                                    //     ->select('associate_id', 'worker_id')
+                                    //     ->Where('as_line_id', $value)->get();
+
+                                    // if (!empty($sid)) {
+                                    //     if (!empty($sid->worker_id)) {
+                                    //         $workerid = collect($sid)->pluck('worker_id');
+                                    //         $q->whereIn('sm.temp_id', $workerid);
+                                    //     } elseif (!empty($sid->associate_id)) {
+                                    //         $associateId = collect($sid)->pluck('associate_id');
+                                    //         $q->whereIn('sm.employee_id', $associateId);
+                                    //     }
+                                    // }else {
+                                    //     $q->where('sm.line_id', $value);
+                                    // }
+
                                     $q->where('sm.line_id', $value);
                                     break;
                                 case 'averageEfficiency':
@@ -411,6 +431,7 @@ class SkillMatrixController extends Controller
             $q->sub_section = $subSection[$q->sub_section_id] ?? null;
             $floor = $floorList[$q->hr_floor_id] ?? null;
             $q->lineNos = $lines[$q->lineNo]['name'] ?? null;
+            $q->line_id = $lines[$q->lineNo]['hr_line_id'] ?? null;
             if (!empty($floor)) {
                 $q->line_no = $q->lineNos . '(' .  $floor . ')';
             } else {
@@ -419,6 +440,17 @@ class SkillMatrixController extends Controller
 
             return $q;
         });
+
+        if ($request->input('export') === 'excelpro') {
+            $data = collect($results)->toArray();
+            return Excel::download(new GateInToInventory(
+                $data,
+                [
+                    'title' => "Skill Matrix List",
+                    'prev_request' => $request->all(),
+                ]
+            ), "skill-matrix-list.xlsx");
+        }
 
         return new QueryBuilderBaseDataTableCollection($results);
     }

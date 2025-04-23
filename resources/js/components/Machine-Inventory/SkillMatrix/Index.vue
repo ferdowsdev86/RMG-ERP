@@ -298,7 +298,26 @@
                                                 </v-select>
                                                 <label for="employee_id" >Employee</label>
                                                 <small v-if="errors.employee_id" class="text-danger">{{ errors.employee_id[0] }}</small>
+
                                             </div>
+                                            <template>
+                                                <div>
+                                                    {{ "assaasa" }}
+                                                    <!-- Scan QR Button -->
+                                                    <qrcode-stream @decode="onDecode" @init="onInit"></qrcode-stream>
+
+                                                    <!-- Display the scanned ID -->
+                                                    <p v-if="scannedId">Scanned ID: {{ scannedId }}</p>
+
+                                                    <!-- Select dropdown populated with options -->
+                                                    <select v-model="selectedId">
+                                                    <option disabled value="">Please select</option>
+                                                    <option v-for="option in options" :key="option.id" :value="option.id">
+                                                        {{ option.name }}
+                                                    </option>
+                                                    </select>
+                                                </div>
+                                            </template>
                                         </div>
                                         <div class="col-md-2 p-1" v-if="modalType == 'Edit' && fields.employee_id">
                                             <div class="form-group has-required has-float-label">
@@ -728,6 +747,7 @@ data() {
         tableData:[],
         select_employee:[],
         urldata:"",
+
         query: {
             employee_id: "",
             name: "",
@@ -837,6 +857,27 @@ computed: {
 
 },
 methods: {
+    onDecode(result) {
+      console.log("Scanned QR Code:", result);
+      this.scannedId = result;
+
+      // Auto-select if ID exists in options
+      const found = this.options.find(opt => opt.id === result);
+      if (found) {
+        this.selectedId = found.id;
+      } else {
+        alert("Scanned ID not found in options!");
+      }
+    },
+    onInit(promise) {
+      promise
+        .then(() => {
+          console.log("Camera permission granted.");
+        })
+        .catch(error => {
+          console.error("Camera permission denied:", error);
+        });
+    },
     async exportData() {
         $(".app-loader").show();
         const query = $.param(this.query);
@@ -1456,20 +1497,20 @@ methods: {
     {
                if(this.fields.new_emp_designation_id == '374')
                 {
-                 this.fields.grade = 3;
+                 this.fields.grade = 1; //3
                 }
                 else if (this.fields.new_emp_designation_id == '298')
                 {
-                 this.fields.grade = 4;
+                 this.fields.grade = 2;//4
                 }
                 else if (this.fields.new_emp_designation_id == '398')
                 {
-                 this.fields.grade = 5;
+                 this.fields.grade = 3; //5
                 }
-                else if (this.fields.new_emp_designation_id == '414')
-                {
-                 this.fields.grade = 6;
-                }
+                // else if (this.fields.new_emp_designation_id == '414')
+                // {
+                //  this.fields.grade = 6;
+                // }
                else
                {}
 
@@ -1479,20 +1520,20 @@ methods: {
 
             if(this.fields.proposed_grade_id == '374')
             {
-            this.fields.grade = 3;
+            this.fields.grade = 1; ///3
             }
             else if (this.fields.proposed_grade_id == '298')
             {
-            this.fields.grade = 4;
+            this.fields.grade = 2; //4
             }
             else if (this.fields.proposed_grade_id == '398')
             {
-            this.fields.grade = 5;
+            this.fields.grade = 3; //5
             }
-            else if (this.fields.proposed_grade_id == '414')
-            {
-            this.fields.grade = 6;
-            }
+            // else if (this.fields.proposed_grade_id == '414')
+            // {
+            // this.fields.grade = 6;
+            // }
             else
             {}
 

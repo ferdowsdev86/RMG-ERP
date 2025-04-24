@@ -207,7 +207,27 @@ class DailyProductionController extends Controller
                     }
                 }
 
-                $getDailyProductionAllData= $getDailyProductionAllData->get();
+                $getDailyProductionAllData = $getDailyProductionAllData->get();
+
+                $poIdsForFinishProduction = $getDailyProductionAllData->pluck('po_id')->unique()->toArray();
+
+                $dpsFinishProdByLine1 = DB::table("daily_productions as dp")
+                    ->select(
+                        // 'dp.id', "dp.pt_daily_line_target_id", "pt.hr_line_id", "dp.po_id", "dp.mr_operation_type_id", "dp.status", "dp.prod_qty", 
+                        // DB::raw("CONCAT_WS('-', dp.pt_daily_line_target_id, dp.po_id, dp.mr_operation_type_id, status) as grp_key"), 
+                        DB::raw("SUM(dp.prod_qty) as total"),
+                        DB::raw("CONCAT_WS('-', dp.prod_unit_id, pt.hr_line_id, dp.po_id, dp.mr_operation_type_id, dp.status) as gkey")
+                    )
+                    ->leftJoin("pt_sewing_daily_line_targets as pt", "pt.id", "dp.pt_daily_line_target_id")
+                    // ->whereIn('pt_daily_line_target_id', $pts)
+                    ->where("mr_operation_type_id", LINE::OPR_FINISHING)
+                    ->whereIn('dp.po_id', $poIdsForFinishProduction)
+                    // ->where('dp.po_id', [41059])
+                    ->groupBy('gkey')
+                    ->get()->keyBy('gkey');
+
+                // dd($dpsFinishProdByLine1);
+
                 // dd(collect($getDailyProductionAllData));
                 // $getDailyProductionAllData = DB::table('daily_productions as p')
                 //                                 ->leftJoin('pt_sewing_daily_line_targets as t','p.pt_daily_line_target_id', 't.id')
@@ -364,7 +384,7 @@ class DailyProductionController extends Controller
                     return $item->pt_daily_line_target_id.'-'.$item->po_id.'-'.$item->clr_id;
                 })->map(function($q) use ($floor, $line, $color, $productionData, $getTarget, $status, $poWiseProd, $productionDate, $operationId,
                 $getDailyProductionAllData, $groupProdSum,
-                $lineLoading, $maxProductionDates, $lockPo,$washableOrders,$sewing_wash_production_data,$request,$finishingData) {
+                $lineLoading, $maxProductionDates, $lockPo,$washableOrders,$sewing_wash_production_data,$request,$finishingData, $dpsFinishProdByLine1) {
                     $p = clone $q->first();
 
                     if (!is_null($maxProductionDates)) {
@@ -429,17 +449,24 @@ class DailyProductionController extends Controller
                     }
 
                     if($status === DailyProduction::STATUS_OUT && $operationId == Line::OPR_FINISHING ) {
-                        if(in_array($p->order_id,$washableOrders))
-                        {
-                            $p->wpInQty = isset($sewing_wash_production_data[$p->hr_unit_id.'-'.$p->po_id.'-'.$p->clr_id.'-'.Line::OPR_WASH])? (collect($sewing_wash_production_data[$p->hr_unit_id.'-'.$p->po_id.'-'.$p->clr_id.'-'.Line::OPR_WASH])->sum('prod_qty') - collect($sewing_wash_production_data[$p->hr_unit_id.'-'.$p->po_id.'-'.$p->clr_id.'-'.Line::OPR_WASH])->sum('rewash_qty')) : 0;
-                        }else{
-                            $p->wpInQty = isset($sewing_wash_production_data[$p->hr_unit_id.'-'.$p->po_id.'-'.$p->clr_id.'-'.Line::OPR_SEWING]) ? collect($sewing_wash_production_data[$p->hr_unit_id.'-'.$p->po_id.'-'.$p->clr_id.'-'.Line::OPR_SEWING])->sum('prod_qty') : 0;
-                        }
-                        $totalFinishQty = $finishingData->where('mr_operation_type_id',3)->where('prod_date','<=',$request->production_date)->where('status','Out')->where('po_id',$p->po_id)->sum('prod_qty');
+                        // dd($status);
+                        // if(in_array($p->order_id,$washableOrders)) {
+                        //     $p->wpInQty = isset($sewing_wash_production_data[$p->hr_unit_id.'-'.$p->po_id.'-'.$p->clr_id.'-'.Line::OPR_WASH])? (collect($sewing_wash_production_data[$p->hr_unit_id.'-'.$p->po_id.'-'.$p->clr_id.'-'.Line::OPR_WASH])->sum('prod_qty') - collect($sewing_wash_production_data[$p->hr_unit_id.'-'.$p->po_id.'-'.$p->clr_id.'-'.Line::OPR_WASH])->sum('rewash_qty')) : 0;
+                        // } else {
+                        //     $p->wpInQty = isset($sewing_wash_production_data[$p->hr_unit_id.'-'.$p->po_id.'-'.$p->clr_id.'-'.Line::OPR_SEWING]) ? collect($sewing_wash_production_data[$p->hr_unit_id.'-'.$p->po_id.'-'.$p->clr_id.'-'.Line::OPR_SEWING])->sum('prod_qty') : 0;
+                        // }
+                        // if ($p->po_id == 39167) {
+                        //     dd($p->prod_unit_id . '-' . $p->hr_line_id . '-' . $p->po_id . '-3-In', $p->prod_unit_id . '-' . $p->hr_line_id . '-' . $p->po_id . '-3-Out', $dpsFinishProdByLine1[$p->prod_unit_id . '-' . $p->hr_line_id . '-' . $p->po_id . '-3-In']??0, $dpsFinishProdByLine1[$p->prod_unit_id . '-' . $p->hr_line_id . '-' . $p->po_id . '-3-Out']??0, $p);
+                        // }
+                        
+                        // $p->wpInQty = $finishingData->where('mr_operation_type_id',3)->where('prod_date','<=',$request->production_date)->where('status','In')->where('po_id',$p->po_id)->sum('prod_qty');
+                        // $totalFinishQty = $finishingData->where('mr_operation_type_id',3)->where('prod_date','<=',$request->production_date)->where('status','Out')->where('po_id',$p->po_id)->sum('prod_qty');
                         // dd($p->wpInQty,$totalFinishQty,$p->out_qty,$finishingData->where('mr_operation_type_id',3));
-                        $p->in_qty = $p->wpInQty -  ($totalFinishQty - $p->out_qty);
-                        $p->wp = $p->wpInQty - $finishingData->where('mr_operation_type_id',3)->where('prod_date','<',$request->production_date)->where('status','Out')->where('po_id',$p->po_id)->sum('prod_qty');
-                        $p->totalQty = $totalFinishQty - $p->out_qty;
+                        // $p->in_qty = $p->wpInQty -  ($totalFinishQty - $p->out_qty);
+                        $p->wp = $p->in_qty - $p->totalQty;
+                        // $p->in_qty = $p->in_qty - $p->totalQty < 0 ? 0 : $p->in_qty - $p->totalQty;
+                        // $p->wp = $p->wpInQty - $finishingData->where('mr_operation_type_id',3)->where('prod_date','<',$request->production_date)->where('status','Out')->where('po_id',$p->po_id)->sum('prod_qty');
+                        // $p->totalQty = $totalFinishQty - $p->out_qty;
                         // dd($p->wpInQty,$totalFinishQty,$p->in_qty,$p->wp,$p->totalQty);
                     }
 
@@ -856,6 +883,32 @@ class DailyProductionController extends Controller
                         return $q->sum('prod_qty')??0;
                     });
 
+                    // dd($groupProdSum['In']);
+                    // $grouoProdSum['line_finish_id'] = collect($getDailyProductionAllData)->where('mr_operation_type_id',3)->where('status','In')->groupBy('group_key', true)->map(function($q) use ($request) {
+                    //     dump($q);
+                    //     return $q->sum(function ($_q) use ($request) {
+                    //         return $_q->hr_line_id == $request['data']->hr_line_id;
+                    //     })??0;
+                    // });
+// dd($request->data['hr_line_id']);
+                    $groupProdSum['line_finish_in'] = collect($getDailyProductionAllData)
+                        ->where('mr_operation_type_id', 3)
+                        ->where('status', 'In')
+                        ->groupBy('group_key')
+                        ->map(function ($group) use ($request) {
+                            return $group->where('hr_line_id', $request->data['hr_line_id'])->sum('prod_qty');
+                        });
+
+                    $groupProdSum['line_finish_out'] = collect($getDailyProductionAllData)
+                        ->where('mr_operation_type_id', 3)
+                        ->where('status', 'Out')
+                        ->groupBy('group_key')
+                        ->map(function ($group) use ($request) {
+                            return $group->where('hr_line_id', $request->data['hr_line_id'])->sum('prod_qty');
+                        });
+
+                    // dd($grouoProdSum['line_finish_id']);
+
                     $groupProdSum['sewing_out'] = collect($getDailyProdRec)->whereIn('po_id',collect($getPo)->pluck('po_id')->all())
                     ->where('mr_operation_type_id',Line::OPR_SEWING)->where('status','Out')->groupBy('group_key', true)->map(function($q){
                         return $q->sum('prod_qty')??0;
@@ -953,15 +1006,24 @@ class DailyProductionController extends Controller
                             if($status === 'Out' && $oprId != 1 ) {
                                 if($oprId == 3)
                                 {
-                                    if(in_array($q->order_id,$washableOrders))
-                                    {
-                                        $q->wpInQty = $groupProdSum['wash_out'][$q->hr_unit_id.'-'.$q->po_id.'-'.$q->clr_id.'-'.Line::OPR_WASH]??0;
-                                    }else{
-                                        $q->wpInQty = $groupProdSum['sewing_out'][$q->hr_unit_id.'-'.$q->po_id.'-'.$q->clr_id.'-'.Line::OPR_SEWING]??0;
-                                    }
-                                    $q->in_qty = (int) $q->wpInQty -  ($groupProdSum['Out'][$sum_key]??0);
+                                    $q->wpInQty = $groupProdSum['line_finish_in'][$sum_key] ?? 0;
 
-                                    $q->totalQty = $groupProdSum['Out'][$sum_key]??0;
+
+                                    
+                                    // if(in_array($q->order_id,$washableOrders))
+                                    // {
+                                    //     $q->wpInQty = $groupProdSum['wash_out'][$q->hr_unit_id.'-'.$q->po_id.'-'.$q->clr_id.'-'.Line::OPR_WASH]??0;
+                                    // }else{
+                                    //     $q->wpInQty = $groupProdSum['sewing_out'][$q->hr_unit_id.'-'.$q->po_id.'-'.$q->clr_id.'-'.Line::OPR_SEWING]??0;
+                                    // }
+
+                                    // dd($groupProdSum['line_finish_in'][$sum_key], $groupProdSum['line_finish_out'][$sum_key]);
+
+                                    // dd(in_array($q->order_id,$washableOrders), $q->wpInQty, $sum_key);
+                                    $q->totalQty = $groupProdSum['line_finish_out'][$sum_key] ?? 0;
+                                    $q->in_qty = (int) $q->wpInQty -  $q->totalQty;
+
+                                    // $q->totalQty = $groupProdSum['Out'][$sum_key]??0;
 
                                     $q->wp = $q->wpInQty -  $q->totalQty;
                                 } else {

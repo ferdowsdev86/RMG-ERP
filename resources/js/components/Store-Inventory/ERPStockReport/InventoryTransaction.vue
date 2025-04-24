@@ -228,7 +228,7 @@
                                             <tbody v-if="fields.category == 2">
                                                 <template v-if="tableData.length > 0">
                                                     <tr v-for="(data, key) in tableData" :key="key">
-                                                        <td>{{ (meta.current_page * meta.per_page) - meta.per_page + key + 1  }}</td>
+                                                        <td>{{ (meta?.current_page * meta?.per_page) - meta?.per_page + key + 1  }}</td>
                                                         <td class="text-center">{{ data.unit }}</td>
                                                         <td class="text-center">Accessories</td>
                                                         <td class="text-center">{{ data.buyer }}</td>
@@ -255,7 +255,7 @@
                                                 </template>
                                             </tbody>
                                         </table>
-                                        <pagination v-model="page" :records="meta.total" :per-page="meta.per_page" @paginate="getPaginate"/>
+                                        <pagination v-model="page" :records="meta?.total" :per-page="meta?.per_page" @paginate="getPaginate"/>
                                     </div>
                                 </div>
                             </div>
@@ -443,12 +443,12 @@
                                 window.open(response.data.download, '_blank');
                             }
                             
-                            if(this.fields.category == 2){
-                                this.tableData = response.data.data.data;
+                            if(this.fields.category == 2){                                
+                                this.tableData = response.data.data;
+                                console.log(this.tableData);
                                 let sumr = response.data.summary;
                                 this.summery.totalReceived = sumr.receive
                                 this.summery.totalIssue = sumr.issue;
-                                console.log(this.summery.totalReceived);
                             } else {
                                 if (response.data.columns) {
                                     this.headerData = response.data.columns;

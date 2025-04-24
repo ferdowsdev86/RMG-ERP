@@ -3213,6 +3213,7 @@ class GateIn2InventoryController extends Controller
                 
                 $data = [
                     'data' => $request->nuk == 1 ? $n2data : $nData,
+                    'data2' => $nData,
                     'summary' => $total,
                     'buyers' => $buyers,
                     'suppliers' => $suppliers,

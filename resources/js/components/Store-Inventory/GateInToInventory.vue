@@ -19,7 +19,7 @@
 
                                     <div class="panel-heading" style="position:relative;">
                                         <v-card-title class="custom-header">
-                                            Gate In To Inventory
+                                            Gate in to Inventory
                                         </v-card-title>
                                         <div class="btn-group column-hide-show" role="group" style="position:absolute; right:10px; top:10px;">
                                             <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm rounded-pill dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -2118,11 +2118,11 @@
                     if (page) {
                         this.page = page;
                     }
-
+                    console.log(this.fields.unit+', '+this.fields.category+', '+this.fields.report_type+', '+this.fields.buyer);
                     let data = action != 'web' ?
                                             {action: action, unit: this.fields.unit, category: this.fields.category,report_type: this.fields.report_type, buyer:this.fields.buyer} :
                                             {unit: this.fields.unit, category: this.fields.category, report_type: this.fields.report_type, buyer:this.fields.buyer}
-
+                    console.log(data);
                     data.page = this.page;
                     data.search = this.search;
                     data.has_incomplete = this.fields.has_incomplete;

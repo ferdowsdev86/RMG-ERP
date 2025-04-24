@@ -203,7 +203,6 @@
                                                     <th class="vertical-align">Order Qty</th>
                                                     <th class="vertical-align">Style</th>
                                                     <th class="vertical-align">Color</th>
-                                                    <th class="vertical-align">Sub Category</th>
                                                     <th class="vertical-align">Item</th>
                                                     <th class="vertical-align">UOM</th>
                                                     <th class="vertical-align">Op. Qty</th>
@@ -236,15 +235,14 @@
                                                         <td class="text-right">{{ numberFormat(data.order_qty, 0, '.', ',') }}</td>
                                                         <td class="text-center">{{ data.stl_no }}</td>
                                                         <td class="text-center">{{ data.color }}</td>
-                                                        <td></td>
                                                         <td class="text-center">{{ data.item_name }}</td>
                                                         <td class="text-center">{{ data.uom ?? 'Yard' }}</td>
-                                                        <td>{{ data.inventory_qty + data.stock_qty + data.leftover }}</td>
+                                                        <td class="text-right">{{ data.inventory_qty + data.stock_qty + data.leftover }}</td>
                                                         <td class="text-right">{{ numberFormat(data.receive, 2, '.', ',') }}</td>
                                                         <td class="text-right">{{ numberFormat(data.issue, 2, '.', ',') }}</td>
                                                         <td class="text-right"></td>
                                                         <td class="text-right">
-                                                            {{ data.inventory_qty + data.stock_qty + data.leftover - data.receive - data.issue }}
+                                                            {{ (data.inventory_qty + data.stock_qty + data.leftover - data.receive - data.issue) > 0 ? data.inventory_qty + data.stock_qty + data.leftover - data.receive - data.issue : 0 }}
                                                         </td>
                                                     </tr>
                                                 </template>
@@ -449,6 +447,9 @@
                                 let sumr = response.data.summary;
                                 this.summery.totalReceived = sumr.receive
                                 this.summery.totalIssue = sumr.issue;
+
+                                this.links = response.data.data2.links;
+                                this.meta = response.data.data2.meta;
                             } else {
                                 if (response.data.columns) {
                                     this.headerData = response.data.columns;
@@ -457,13 +458,12 @@
                                 if (response.data.data) {
                                     this.tableData = response.data.data.data;
                                 }
+
+                                this.links = response.data.data.links;
+                                this.meta = response.data.data.meta;
                             }
 
                             this.tableData = Object.values(this.tableData);
-                            console.log(this.tableData);
-                            this.links = response.data.data.links;
-                            this.meta = response.data.data.meta;
-
                             if (response.data.summery) {
                                 this.summery = response.data.summery;
                             }

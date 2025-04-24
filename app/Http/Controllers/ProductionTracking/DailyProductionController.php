@@ -714,11 +714,11 @@ class DailyProductionController extends Controller
                     $lineLoadingPlan = [];
                     // $getOrdIds = array_unique(array_column($getDailyProdRec->toArray(), 'order_id'));
                                                     // dd($getOrdIds);
-                    // DB::enableQueryLog();
+                    DB::enableQueryLog();
                     $query = DB::table('mr_purchase_order as p')
                                 ->select('p.po_id', 'p.mr_order_entry_order_id as order_id', 'o.order_code', 'stl.stl_no',
-                                        // DB::raw('CASE WHEN p.ref_po_no IS NOT NULL THEN p.ref_po_no ELSE p.po_no END as po_no'),
-                                        'p.po_no as po_no',
+                                        DB::raw('CASE WHEN p.ref_po_no IS NOT NULL THEN p.ref_po_no ELSE p.po_no END as po_no'),
+                                        'p.po_no as po_no_original',
                                         'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'p.po_ex_fty', 'p.remarks', 'p.created_at', 'p.ref_po_no', 'p.ref_po_id');
                                 // ->leftJoin('mbmcomm.export_child_po_info as expo', 'expo.mr_purchase_order_id', 'p.po_id')
                                 // ->leftJoin('mbmcomm.export_master as em', 'em.id', 'expo.export_master_id')
@@ -734,12 +734,24 @@ class DailyProductionController extends Controller
                     if($poIds != '') {
                         $query->whereNotIn('p.po_id', $poIds);
                     }
-                    $query = $query
+                    $query = $query->where(function ($q) use ($request) {
+                        $q->where("p.closing_date", NULL)->orWhere("p.closing_date", ">=", $request->input['production_date']);
+                    });
                         // ->where('po_id', 42926)
-                        ->where("p.closing_date", NULL)->orWhere("p.closing_date", ">=", $request->input['production_date']);
+                        
 
+                    if (isset($request->search) && isset($request->search['po']) && !is_null($request->search['po'])) {
+                        // dd("here i am");
+                        // $query->where(DB::raw("CONCAT_WS('-', p.po_no, p.ref_po_no)"), 'LIKE', '%' . $request->search['po'] . '%');
+                        $query->where(function ($q) use ($request) {
+                            $q->where('p.ref_po_no', 'LIKE', '%' . $request->search['po'] . '%')
+                              ->orWhere('p.po_no', 'LIKE', '%' . $request->search['po'] . '%');
+                        });
+                    }
+
+                    $getPo = $query->get();
                     // dd(DB::getQueryLog());
-                    // $getPo = $query->get();
+                    // dd($getPo);
                     // $poWiseCuttingOutData[] = [];
                     if (!$request->has('search') || $request->search['req_type'] == null) {
                         // $query = $query->whereBetween('p.po_ex_fty', [$start_date, $end_date]);
@@ -749,23 +761,23 @@ class DailyProductionController extends Controller
 
 
                         if (!is_null($request->search['po'])) {
-                            $getPo = $getPo->filter(function($po) use ($request) {
-                                // dd($po->po_no_original, $po->po_no, $request->search['po']);
-                                return strpos($po->po_no, $request->search['po']) !== false;
-                            });
+                            // $getPo = $getPo->filter(function($po) use ($request) {
+                            //     // dd($po->po_no_original, $po->po_no, $request->search['po']);
+                            //     return strpos($po->po_no, $request->search['po']) !== false;
+                            // });
 
                             // dd($getPo);
 
                             $pos = $getPo->pluck('po_id')->unique()->toArray();
                             $refPos = $getPo->pluck('ref_po_id')->unique()->toArray();
                             $poIds = array_merge($pos, $refPos);
+                            // dd($poIds);
                             $onlyPoProductionData = $dpData->filter(function ($data) use ($poIds) {
                                 return in_array($data->po_id, $poIds);
                             })->groupBy('mr_operation_type_id')->map(function ($_data) {
                                 return $_data->groupBy('po_id');
                             });
 
-                            // dd($onlyPoProductionData[1]);
                             if (isset($onlyPoProductionData[1])) {
                                 $onlyPoProductionData[1]->map(function ($data, $poId) use (&$poWiseCuttingOutData) {
                                     $poWiseCuttingOutData[$poId] = $data->sum('prod_qty');
@@ -1009,24 +1021,27 @@ class DailyProductionController extends Controller
                                 $q->selection_status = 'partial';
                             }
 
+                            $q->is_disable = false;
+
                             if ($status === 'Out' && (int)$oprId == 2) {
-                                // dd($status, (int)$oprId, $q->total_cutting_out);
+                            // //     // dd($status, (int)$oprId, $q->total_cutting_out);
                                 if ($q->total_cutting_out == 0) {
-                                    $msg = "The PO: " . $q->po_no . " you are searching has no cutting production";
+                                    $q->is_disable = true;
+                            //         $msg = "The PO: " . $q->po_no . " you are searching has no cutting production";
 
-                                    if (!is_null($q->ref_po_no)) {
-                                        $msg .= ", It has Master PO: " . $q->ref_po_no . " has cutting out production: " . $q->total_cutting_out_on_ref_po;
-                                    }
+                            //         if (!is_null($q->ref_po_no)) {
+                            //             $msg .= ", It has Master PO: " . $q->ref_po_no . " has cutting out production: " . $q->total_cutting_out_on_ref_po;
+                            //         }
 
-                                    $msg .= "<br />পিও " . $q->po_no . " এ কোন কাটিং প্রডাকশন নেই";
+                            //         $msg .= "<br />পিও " . $q->po_no . " এ কোন কাটিং প্রডাকশন নেই";
 
-                                    if (!is_null($q->ref_po_no)) {
-                                        $msg .= ", এর মাস্টার পিও " . $q->ref_po_no . " তে কাটিং প্ৰডাকশন " . $q->total_cutting_out_on_ref_po;
-                                    }
+                            //         if (!is_null($q->ref_po_no)) {
+                            //             $msg .= ", এর মাস্টার পিও " . $q->ref_po_no . " তে কাটিং প্ৰডাকশন " . $q->total_cutting_out_on_ref_po;
+                            //         }
 
-                                    $errorMessages[] = $msg;
-                                    return [];
-                                    // unset($q);
+                            //         $errorMessages[] = $msg;
+                            //         // return [];
+                            // //         // unset($q);
                                 }
                             }
 

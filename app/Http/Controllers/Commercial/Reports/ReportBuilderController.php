@@ -140,7 +140,7 @@ class ReportBuilderController extends Controller
             } elseif ($input['report_type'] == 'import_vat_report') {
                 // dd(isset($input['export']) && $input['export'] == 'excel');
                 $data = $this->_importVatReport($input);
-                
+
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
                 $result['data']     = $data;
@@ -157,7 +157,7 @@ class ReportBuilderController extends Controller
             } elseif ($input['report_type'] == 'export_vat_report') {
                 // dd(isset($input['export']) && $input['export'] == 'excel');
                 $data = $this->_exportVatReport($input);
-                
+
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
                 $result['data']     = $data;
@@ -398,6 +398,19 @@ class ReportBuilderController extends Controller
                 return response()->json($result);
             }elseif ($input['report_type'] == 'file_wise_sales_contract_monitoring') {
                 $data = $this->file_wise_sales_contract_monitoring_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
+            }elseif ($input['report_type'] == 'import_history') {
+                $data = $this->import_history_report($input);
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
                 $result['data']     = $data;
@@ -848,22 +861,22 @@ class ReportBuilderController extends Controller
 
         $unitData = DB::table('hr_unit')->select('hr_unit_name', 'hr_unit_address')->where('hr_unit_id', $unit)->get()->first();
         $data = [];
-        $data['unit_title'] = $unitData->hr_unit_name;  
+        $data['unit_title'] = $unitData->hr_unit_name;
         $data['unit_address'] = $unitData->hr_unit_address;
 
         // $data['unit_title'] = '';
         $data['bin_number'] = '';
 
         switch ($unit) {
-            case 1: 
+            case 1:
                 $data['bin_number'] = '000450295-0401';
                 break;
-            
-            case 2: 
+
+            case 2:
                 $data['bin_number'] = '000449599-0103';
                 break;
-            
-            case 3: 
+
+            case 3:
                 $data['bin_number'] = '000450735-0103';
                 break;
 
@@ -888,7 +901,7 @@ class ReportBuilderController extends Controller
         $results = DB::table('mbmcomm.import_master as im')
             ->join('mbmcomm.btb_master as bm', 'im.btb_master_id', '=', 'bm.id')
             ->join('cm_file as f', 'f.id', 'bm.file_id')
-            ->select('im.hscode', DB::raw('SUM(im.pkg_value) as total_pkg_value'), 
+            ->select('im.hscode', DB::raw('SUM(im.pkg_value) as total_pkg_value'),
                 DB::raw("CASE WHEN bm.mr_cat_id = '2,3' OR bm.mr_cat_id = '3,2' THEN 'accessories'
                 WHEN bm.mr_cat_id = '1' THEN 'fabric'
                 WHEN bm.mr_cat_id = '2' THEN 'accessories'
@@ -913,7 +926,7 @@ class ReportBuilderController extends Controller
         $serial = 0;
         $data['data'] = $results->map(function ($d) use (&$serial) {
             $serial++;
-            
+
             return [
                 'serial' => $serial,
                 'item' => $d->item,
@@ -927,7 +940,7 @@ class ReportBuilderController extends Controller
         });
         $data['item_wise_total'] = $itemWiseGrp;
         $data['item_total'] = $total;
-        
+
         return $data;
     }
 
@@ -939,22 +952,22 @@ class ReportBuilderController extends Controller
 
         $unitData = DB::table('hr_unit')->select('hr_unit_short_name', 'hr_unit_name', 'hr_unit_address')->where('hr_unit_id', $unit)->get()->first();
         $data = [];
-        $data['unit_title'] = $unitData->hr_unit_name;  
+        $data['unit_title'] = $unitData->hr_unit_name;
         $data['unit_address'] = $unitData->hr_unit_address;
 
         // $data['unit_title'] = '';
         $data['bin_number'] = '';
 
         switch ($unit) {
-            case 1: 
+            case 1:
                 $data['bin_number'] = '000450295-0401';
                 break;
-            
-            case 2: 
+
+            case 2:
                 $data['bin_number'] = '000449599-0103';
                 break;
-            
-            case 3: 
+
+            case 3:
                 $data['bin_number'] = '000450735-0103';
                 break;
 
@@ -977,7 +990,7 @@ class ReportBuilderController extends Controller
         }
 
         $hs_codes = collect(DB::table('mbmcomm.garment_hs_code')->select('hs_code','id')->orderBy('id','asc')->get())->all();
-        
+
         $po_list = DB::table('mbmcomm.export_child_po_info as a')
             ->join('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
             ->join('cm_file as f', 'e.file_id', '=', 'f.id')
@@ -1053,7 +1066,7 @@ class ReportBuilderController extends Controller
         $data['item_total'] = round($po_list->sum('value'), 2);
 
         // dd($data);
-        
+
         return $data;
     }
 
@@ -2576,6 +2589,60 @@ class ReportBuilderController extends Controller
             return $col->bl_date;
         })->values();
 
+    }
+
+    public function import_history_report($input)
+    {
+        $imports = DB::table('mbmcomm.import_master as im')
+        ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
+        ->leftJoin('bank as bnk','btb.bank_id','bnk.id')
+        ->leftJoin('mr_supplier as sup','btb.mr_supplier_id','sup.sup_id')
+        ->leftJoin('cm_file as f','btb.file_id','f.id')
+        ->leftJoin('hr_unit as u','f.hr_unit','u.hr_unit_id')
+        ->leftJoin('mbmcomm.setup_shipping_mode as sm','im.ship_mode_id','sm.id')
+        ->leftJoin('mbmcomm.bill_of_entries as be','im.id','be.import_master_id')
+        ->leftJoin('mbmcomm.setup_shipping_company_name as sc','im.ship_company_id','sc.id')
+        ->leftJoin('currencies as c','btb.lc_currency','c.id')
+        ->select('f.file_no','im.transp_doc_no1 as bl_no','im.transp_doc_date as bl_date','im.btb_master_id','btb.lc_number as ilc_number','btb.total_amend_amount as lc_value',
+        'u.hr_unit_short_name as unit','btb.lc_period as applicant_payment_term_at_bank',
+        'sm.shipping_mode_name as ship_mode','sup.sup_name as supplier_name','im.inv_no as invoice_no','im.inv_date as invoice_date',
+        'im.package as pkg','im.pkg_value as value','im.fab_qty as fabric_qty','sc.ship_company_name as company','be.entry_no as ben',
+        'be.entry_date as bed','be.hs_code','im.assessment as assesment_date','bnk.short_code as bank','c.currency_name as currency','im.delivery as delivery_date',
+        DB::raw("CASE WHEN btb.mr_cat_id = '2,3' OR btb.mr_cat_id = '3,2' THEN 'ACC'
+         WHEN btb.mr_cat_id = '1' THEN 'FAB'
+         WHEN btb.mr_cat_id = '2' THEN 'ACC'
+         WHEN btb.mr_cat_id = '3' THEN 'ACC'
+         WHEN btb.mr_cat_id = '4' THEN 'MACHINE'
+         WHEN btb.mr_cat_id = '5' THEN 'CHEMICAL'
+         ELSE 'FAB & ACC' END AS item"),)
+        ->when(isset($input['file_no']) && !empty($input['file_no']),function($q) use ($input){
+            $q->whereIn('btb.file_id',$input['file_no']);
+        })
+        ->when(isset($input['bank']) && !empty($input['bank']),function($q) use ($input){
+            $q->whereIn('btb.bank_id',$input['bank']);
+        })
+        ->when(isset($input['erp_suppliers']) && !empty($input['erp_suppliers']),function($q) use ($input){
+            $q->whereIn('btb.mr_supplier_id',$input['erp_suppliers']);
+        })
+        ->when(isset($input['unit_id']) && !empty($input['unit_id']),function($q) use ($input){
+            $q->whereIn('f.hr_unit',$input['unit_id']);
+        })
+        ->when(isset($input['import_date_type']) && !empty($input['import_date_type']) && !empty($input['from_date']) && !empty('to_data'),function($q) use ($input){
+            if($input['import_date_type'] == 1)
+            {
+                $q->whereBetween('im.transp_doc_date',[$input['from_date'],$input['to_date']]);
+            }elseif($input['import_date_type'] == 2)
+            {
+                $q->whereBetween('im.delivery',[$input['from_date'],$input['to_date']]);
+            }
+        })
+        ->orderBy('im.id')
+        ->get();
+
+        return [
+            'imports' => $imports,
+            'total_value' => $imports->sum('value'),
+        ];
     }
 
     public function import_monitoring_report($input)

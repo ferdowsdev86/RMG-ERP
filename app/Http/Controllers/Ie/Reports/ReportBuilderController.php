@@ -132,7 +132,7 @@ class ReportBuilderController extends Controller
             $data['lines'] = DB::table('hr_line as l')
                 ->join('hr_floor as f', 'l.hr_line_floor_id', 'f.hr_floor_id')
                 ->join('hr_unit as u', 'l.hr_line_unit_id', 'u.hr_unit_id')
-                ->selectRaw("l.hr_line_id as line_id,CONCAT(CONCAT(l.hr_line_name,' (',f.hr_floor_name),')')as line_name,u.hr_unit_short_name as unit")
+                ->selectRaw("l.hr_line_id as line_id,CONCAT(CONCAT(l.hr_line_name,' (',f.hr_floor_name),')')as line_name,u.hr_unit_short_name as unit, l.hr_line_floor_id")
                 ->where('l.hr_line_unit_id', '<>', 5)
                 // ->where('l.hr_line_unit_id',auth()->user()->employee->as_unit_id)
                 // ->where('l.opr_id', 2)
@@ -143,6 +143,12 @@ class ReportBuilderController extends Controller
                 ->groupBy('unit');
 
             $data['linesList'] = collect($data['lines'])->flatten(1)->pluck('line_name', 'line_id')->toArray();
+            $hrfloorId =  collect($data['lines'])->flatten(1)->pluck('hr_line_floor_id')->toArray();
+            $data['hrfloor'] = DB::table('hr_floor')
+                ->whereIn('hr_floor_id',$hrfloorId)
+                ->where('hr_floor_status',1)
+                ->select('hr_floor_id', 'hr_floor_name as name','hr_floor_unit_id')
+                ->orderBy('hr_floor_id','ASC')->get()->groupBy('hr_floor_unit_id');
             $data['section'] = collect($data['hr_section'])->pluck('hr_section_name', 'hr_section_id');
             //  section_by_id();
             $data['subSection'] = collect($data['hr_subsection'])->pluck('hr_subsec_name', 'hr_subsec_id');
@@ -490,6 +496,7 @@ class ReportBuilderController extends Controller
             "unit" => $unit_id,
             "from_date" => 'null',
             "to_date" => 'null',
+            "floor_id" => isset($request->floor_id) ? $request->floor_id : null,
             "line_no" => isset($request->line_no) ? $request->line_no : null,
             "grade_id" => null,
             "pg_id" => isset($request->pg_id) ? $request->pg_id : null,
@@ -535,6 +542,9 @@ class ReportBuilderController extends Controller
         $data['lines'] = Line::select('hr_line_id', 'hr_line_name as name')
         // ->where('opr_id', 2)
         ->whereIn('hr_line_id',$linId)
+        ->when(!empty($fields['floor_id']), function ($q) use ($fields) {
+            $q->where('hr_line_floor_id', $fields['floor_id']);
+        })
         ->whereIn('hr_line_unit_id', $fields['unit'])
         ->orderBy('hr_line_id', 'asc')
         ->get()
@@ -546,6 +556,9 @@ class ReportBuilderController extends Controller
         ->whereIn('as_unit_id', $fields['unit'])
         ->when(!empty($fields['line_id']), function ($q) use ($fields) {
             $q->where('as_line_id', $fields['line_id']);
+        })
+        ->when(!empty($fields['floor_id']), function ($q) use ($fields) {
+            $q->where('as_floor_id', $fields['floor_id']);
         })
 
         ->get()

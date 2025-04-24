@@ -71,16 +71,27 @@
                                     <label for="process_grade">Process Grade</label>
                                 </div>
                             </div>
-                            <!-- <div class="col-sm-3 col-md-2 px-1" style="flex: 0 0 11.666667%">
+                            <div class="col-sm-3 col-md-2 px-1" style="flex: 0 0 11.666667%">
                                 <div class="form-group m-0 has-float-label select-search-group">
-                                    <v-select v-model="query.op_id" :options="attributes.operationList" label="operation_name" :reduce="oper => oper.id" id="operation_name" placeholder="Type to search operation name ...">
+                                    <!-- <v-select v-model="query.floor_id" :options="attributes.hrfloor" label="hr_floor_name" :reduce="oper => oper.id" id="floor_name" placeholder="Type to search floor name ...">
                                         <template slot="no-options">
-                                            Type to search Operation ...
+                                            Type to search floor ...
                                         </template>
-                                    </v-select>
-                                    <label for="operation_name">Operation Name</label>
+                                    </v-select> -->
+                                    <!-- <v-select v-model="query.line_id" :options="query.unit_id ? attributes.hrfloor[query.unit_id] : []" label="line_name" :reduce="line => line.line_id" id="attributes." placeholder="Type to line ...">
+                                        <template slot="no-options">
+                                            Type to line ...
+                                        </template>
+                                    </v-select> -->
+                                        <v-select v-model="query.floor_id" :options="query.unit_id ? attributes.hrfloor[query.unit_id] : []" label="name"
+                                            :reduce="floor=>floor.hr_floor_id" id="floor_id" placeholder="Type to search floor ...">
+                                        <template slot="no-options">
+                                        Type to search floor ...
+                                        </template>
+                                        </v-select>
+                                    <label for="floor_id">Floor Name</label>
                                 </div>
-                            </div> -->
+                            </div>
 
                             <!-- <div class="col-sm-4 col-md-2 px-1" style="flex: 0 0 11.666667%">
                                 <div class="form-group m-0 has-float-label select-search-group">
@@ -1256,6 +1267,7 @@ data() {
         process_grade_list:[],
         designation_list:[],
         lines_list:[],
+        hrfloor_list:[],
         viewData:{},
         loader:false,
         loader2:false,
@@ -1568,6 +1580,7 @@ created() {
     this.unit_list = this.attributes.unitList;
     this.process_grade_list = this.attributes.processGradeList;
     this.lines_list =  this.attributes.linesList;
+    this.hrfloor_list =  this.attributes.hrfloor;
 
     // console.log(this.lines_list);
 

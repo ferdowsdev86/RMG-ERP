@@ -445,11 +445,6 @@ class StockController extends Controller
                         ->groupBy('ocu_key')
                         ->get()->toArray();
 
-
-
-
-
-
                 $opeingRetun  = DB::table('mbm_store_inventory.st_return_details as srd')
                                 ->leftJoin('mbm_store_inventory.st_return as sr','sr.id','srd.issue_id')
                                 ->where('srd.created_at', '<', $startDate)
@@ -497,8 +492,6 @@ class StockController extends Controller
                             ->groupBy('ocu_key')
                             ->get();
                             //   ->keyBy('ocu_key')->toArray();
-
-
 
                 $receivedFCR = DB::table('mbm_store_inventory.fabric_color_rolls as f')
                             ->leftJoin('mbm_store_inventory.gate_in as gi','f.gi_id','gi.id')
@@ -557,13 +550,7 @@ class StockController extends Controller
                         ->whereIn('f.roll_type', [1, 3])
                         ->groupBy('ocu_key')
                         ->get()->toArray();
-
                         // dd(collect($receivedFCR)->sum('inv_yds'));
-
-
-
-
-
 
                 $issue = DB::table('mbm_store_inventory.st_issue_details as stid')
                         ->leftJoin('mbm_store_inventory.st_stocks as sts', 'stid.stock_id', '=', 'sts.id')
@@ -589,6 +576,7 @@ class StockController extends Controller
                         ->groupBy('ocu_key')
                         ->get();
                 // dd(collect($issue)->sum('issueYds'));
+
                 $retunData  = DB::table('mbm_store_inventory.st_return_details as srd')
                         ->leftJoin('mbm_store_inventory.st_return as sr','sr.id','srd.issue_id')
                         ->whereBetween('srd.created_at', [$startDate, $endDate])
@@ -617,7 +605,6 @@ class StockController extends Controller
                 $orKeys = collect(array_merge($openingFCRs, $receivedFCRs))->unique()->values()->toArray();
                 $rollInfos = collect(array_merge($openingFCR, $receivedFCR))->unique('ocu_key')->values()->toArray();
             }else{
-
                 $openingFCR = DB::table('mbm_store_inventory.fabric_color_rolls as f')
                             ->leftJoin('mbm_store_inventory.gate_in as gi','f.gi_id','gi.id')
                             // ->whereNull('si.roll')
@@ -675,11 +662,6 @@ class StockController extends Controller
                         // ->where('f.order_id',16549)
                         ->groupBy('ocu_key')
                         ->get()->toArray();
-
-
-
-
-
 
                 $opeingRetun  = DB::table('mbm_store_inventory.st_return_details as srd')
                                 ->leftJoin('mbm_store_inventory.st_return as sr','sr.id','srd.issue_id')
@@ -739,23 +721,14 @@ class StockController extends Controller
                 $rollInfos = collect(array_merge($openingFCR))->unique('ocu_key')->values()->toArray();
             }
 
-
-
             // $opeingStIKeyBy =  collect($opeingStI)->keyBy('ocu_key')->toArray();
             // $receivedStIKeyBy =  collect($receivedStI)->keyBy('ocu_key')->toArray();
-
-
-
-
             // $opeingStIs = array_keys($opeingStIKeyBy);
-
             // $receivedStIs = array_keys($receivedStIKeyBy);
-
             // $allOpeningData = array_merge($openingFCR, $opeingStI);
             // $allReceiveddata = array_merge($receivedFCR, $receivedStI);
             // $allOpeningData = array_merge($openingFCR);
             // $allReceiveddata = array_merge($receivedFCR);
-
             // dd(collect($openingFCR)->where('order_id', '12006')->where('clr_id', '7173')->sum('openingYds'),
             // collect($opeingStI)->where('order_id', '12006')->where('clr_id', '7173')->sum('openingYds'),
             // collect($opeinIssue)->where('order_id', '12006')->where('clr_id', '7173')->sum('issueYds')
@@ -764,16 +737,12 @@ class StockController extends Controller
             // collect($receivedStI)->where('order_id', '12025')->where('clr_id', '4764')->sum('receivedYds'),
             // collect($issue)->where('order_id', '12025')->where('clr_id', '4764')->sum('issueYds')
             // );
-
             // dd(collect($opeingStI)->where('order_id', '11834')->where('clr_id', '4800')->sum('issueYds'));
             // dd(collect($allOpeningData)->where('order_id', '11834')->where('clr_id', '4800')->toArray());
-
             // $orKeys = collect(array_merge($openingFCRs, $opeingStIs,$receivedFCRs, $receivedStIs))->unique()->values()->toArray();
 
             $orderId = collect($rollInfos)->pluck('order_id')->toArray();
-
             $orderList = DB::table('mr_order_entry')->wherein('order_id',$orderId)->get();
-
 
             $data = [];
             $i = 0;
@@ -874,7 +843,6 @@ class StockController extends Controller
                         //
                         // ((($openingYds- $openingIssYds) + $receivedYds + $retunQty) - $issueYds);
                     // }
-
                 }
 
             }

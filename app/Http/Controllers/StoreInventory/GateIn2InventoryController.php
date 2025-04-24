@@ -3207,7 +3207,7 @@ class GateIn2InventoryController extends Controller
                         "supplier_id" => $nData2->supplier_id,
                         "claimed_roll_count" => $nData2->claimed_roll_count,
                         "aging" => $nData2->aging,
-                        "op_balance" => $ob ? $ob : 0
+                        "op_balance" => $ob ? $ob->op_qty : 0
                     ];
                 }
                 

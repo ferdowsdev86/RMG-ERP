@@ -36,10 +36,21 @@ class OperationConfigController extends Controller
                 $data['operationList'] = DB::table('mbm_ie.operation_list')->distinct()->orderBy('operation_name','ASC')->get();
                 $data['machineList'] = DB::table('mbm_ie.machine_library')->distinct()->orderBy('machine_full_name','ASC')->get();
                 $data['operationPartList'] = DB::table('mbm_ie.operation_part_list')->distinct()->orderBy('name','ASC')->get();
+                $linId =  DB::table('mbm_ie.skill_matrix_master')->pluck('line_id')->unique();
+                $data['lines'] = DB::table('hr_line as l')
+                ->join('hr_floor as f', 'l.hr_line_floor_id', 'f.hr_floor_id')
+                ->join('hr_unit as u', 'l.hr_line_unit_id', 'u.hr_unit_id')
+                ->selectRaw("l.hr_line_id as line_id,CONCAT(CONCAT(l.hr_line_name,' (',f.hr_floor_name),')')as line_name,u.hr_unit_short_name as unit")
+                ->where('l.hr_line_unit_id', '<>', 5)
+                ->whereIn('hr_line_id',$linId)
+                ->orderBy('l.hr_line_floor_id')
+                ->orderBy('l.hr_line_id')
+                ->get()
+                ->groupBy('unit');
+                // ->selectRaw("l.hr_line_id as line_id,CONCAT(CONCAT(l.hr_line_name,' (',f.hr_floor_name),')')as line_name,u.hr_unit_short_name as unit")
+                $data['linesList'] = collect($data['lines'])->flatten(1)->toArray();
                 $data['hr_units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->whereIn('hr_unit_id', auth()->user()->unit_permissions())->get();
                 // ->whereNotIn('hr_unit_id', [4,5,8,9,16])
-
-
 
                 $result['values'] = $data;
                 $result['type'] = 'success';

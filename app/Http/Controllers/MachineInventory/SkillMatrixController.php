@@ -26,6 +26,7 @@ class SkillMatrixController extends Controller
         // dd($linId);
         $data['operationList'] = DB::table('mbm_ie.operation_list')->select('id', 'operation_name')->distinct()->orderBy('operation_name','ASC')->get();
         $data['process_grade'] = DB::table('process_grades')->select('id', 'grade_name as name')->orderBy('id','ASC')->get();
+
         $data['processGradeList'] = $data['process_grade']->pluck('name', 'id')->toArray();
         $data['employees'] = DB::table('hr_worker_recruitment as h')
             ->leftJoin('hr_section as s', 'h.worker_section_id', 's.hr_section_id')
@@ -89,7 +90,7 @@ class SkillMatrixController extends Controller
         $data['lines'] = DB::table('hr_line as l')
             ->join('hr_floor as f', 'l.hr_line_floor_id', 'f.hr_floor_id')
             ->join('hr_unit as u', 'l.hr_line_unit_id', 'u.hr_unit_id')
-            ->selectRaw("l.hr_line_id as line_id,CONCAT(CONCAT(l.hr_line_name,' (',f.hr_floor_name),')')as line_name,u.hr_unit_short_name as unit")
+            ->selectRaw("l.hr_line_id as line_id,CONCAT(CONCAT(l.hr_line_name,' (',f.hr_floor_name),')')as line_name,u.hr_unit_short_name as unit, l.hr_line_floor_id")
             ->where('l.hr_line_unit_id', '<>', 5)
             ->whereIn('hr_line_id',$linId)
             // ->where('l.hr_line_unit_id',auth()->user()->employee->as_unit_id)
@@ -101,7 +102,13 @@ class SkillMatrixController extends Controller
         // dd($data['lines']);
 
         $data['linesList'] = collect($data['lines'])->flatten(1)->pluck('line_name', 'line_id')->toArray();
-        // dd($data['linesList']);
+        $hrfloorId =  collect($data['lines'])->flatten(1)->pluck('hr_line_floor_id')->toArray();
+        $data['hrfloor'] = DB::table('hr_floor')
+        ->whereIn('hr_floor_id',$hrfloorId)
+        ->where('hr_floor_status',1)
+        ->select('hr_floor_id', 'hr_floor_name as name','hr_floor_unit_id')
+        ->orderBy('hr_floor_id','ASC')->get()->groupBy('hr_floor_unit_id');
+
         $data['section'] = collect($data['hr_section'])->pluck('hr_section_name', 'hr_section_id');
         //  section_by_id();
         $data['subSection'] = collect($data['hr_subsection'])->pluck('hr_subsec_name', 'hr_subsec_id');
@@ -495,6 +502,18 @@ class SkillMatrixController extends Controller
         $date = $request->date;
         $op_id = $request->op_id;
 
+        if(isset($unit_id) && $unit_id == 0){
+            $unit_id = auth()->user()->unit_permissions();
+        }else{
+            $unit_id = [isset($unit_id) ? $unit_id : auth()->user()->employee->as_unit_id];
+        }
+
+
+        // auth()->user()->unit_permissions()
+        $linId =  DB::table('mbm_ie.skill_matrix_master')
+                  ->whereIn('unit_id',$unit_id)->pluck('line_id')->unique();
+
+
         $data = DB::table('mbm_ie.operation_list as op')
             ->select('op.id', 'op.operation_name')
             ->when($op_id, function ($q) use ($op_id) { // Use `$op_id` inside closure
@@ -504,10 +523,11 @@ class SkillMatrixController extends Controller
             ->get();
 
         $lines = Line::select('hr_line_id', 'hr_line_name as name')
-        ->where('opr_id', 2)
-        ->when($unit_id, function ($q) use ($unit_id) {
-            return $q->where('hr_line_unit_id', $unit_id);
-        })
+        // ->where('opr_id', 2)
+        ->whereIn('hr_line_unit_id',$linId)
+        // ->when($unit_id, function ($q) use ($unit_id) {
+        //     return $q->where('hr_line_unit_id', $unit_id);
+        // })
         ->orderBy('hr_line_id', 'asc')
         ->get()
         ->keyBy('hr_line_id') // keyBy should be used before toArray()
@@ -562,7 +582,6 @@ class SkillMatrixController extends Controller
             ->when($line_id, function ($q) use ($line_id) { // Use `$unit_id` inside closure
                 return $q->where('as_line_id', $line_id);
             })
-
             ->get()->keyBy('associate_id');
 
         $as_ids = collect($employeeQuery)
@@ -1151,7 +1170,6 @@ class SkillMatrixController extends Controller
 
     public function store(Request $request)
     {
-
         $data['type'] = 'error';
         DB::beginTransaction();
         try {

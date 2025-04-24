@@ -237,12 +237,12 @@
                                                         <td class="text-center">{{ data.color }}</td>
                                                         <td class="text-center">{{ data.item_name }}</td>
                                                         <td class="text-center">{{ data.uom ?? 'Yard' }}</td>
-                                                        <td class="text-right">{{ data.inventory_qty + data.stock_qty + data.leftover }}</td>
+                                                        <td class="text-right">{{ data.op_balance }}</td>
                                                         <td class="text-right">{{ numberFormat(data.receive, 2, '.', ',') }}</td>
                                                         <td class="text-right">{{ numberFormat(data.issue, 2, '.', ',') }}</td>
                                                         <td class="text-right"></td>
                                                         <td class="text-right">
-                                                            {{ (data.inventory_qty + data.stock_qty + data.leftover - data.receive - data.issue) > 0 ? data.inventory_qty + data.stock_qty + data.leftover - data.receive - data.issue : 0 }}
+                                                            {{ (data.op_balance - data.receive - data.issue) > 0 ? data.op_balance - data.receive - data.issue : 0 }}
                                                         </td>
                                                     </tr>
                                                 </template>

@@ -1015,11 +1015,6 @@
                                                                 <div id="seven"></div>
                                                             </div>
                                                         </tr>
-                                                        <template v-if="po_data_error_message.length > 0">
-                                                            <tr v-for="(msg, m) in po_data_error_message" :key="m">
-                                                                <td colspan="9" style="text-align: center; color: crimson;" v-html="msg"></td>
-                                                            </tr>
-                                                        </template>
                                                         <tr v-else class="text-center" :class="po.selection_status == 'exported' ? 'bg-danger' : po.selection_status == 'closed' ? 'bg-warning' : ''" v-for="po in poList">
                                                             <td>{{ po.stl_no }}</td>
                                                             <td>{{ po.order_code }}</td>
@@ -1036,7 +1031,7 @@
                                                             <td>
                                                                 <div
                                                                     class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                                    <input type="checkbox" class="custom-control-input"
+                                                                    <input :disabled="po.is_disable" type="checkbox" class="custom-control-input"
                                                                         :id="'item-' + po.po_id" v-model="selected_po" :value="po"
                                                                         @change="itemOnChange(po, $event)">
                                                                     <label class="custom-control-label control-labelbox"
@@ -1044,6 +1039,12 @@
                                                                 </div>
                                                             </td>
                                                         </tr>
+
+                                                        <template v-if="po_data_error_message.length > 0">
+                                                            <tr v-for="(msg, m) in po_data_error_message" :key="m">
+                                                                <td colspan="9" style="text-align: center; color: crimson;" v-html="msg"></td>
+                                                            </tr>
+                                                        </template>
                                                         <tr v-if="poList.length > 0 && this.reqType == null">
                                                             <td colspan="9" class="text-center">
                                                                 <div class="alert alert-primary" role="alert">

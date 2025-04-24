@@ -35,7 +35,7 @@
                         <div class="row">
                             <div class="col-sm-2 col-md-2 px-1" style="flex: 0 0 11.666667%">
                                 <div class="form-group m-0 has-float-label select-search-group">
-                                    <v-select v-model="query.unit_id" :options="hr_units" label="hr_unit_short_name"
+                                    <v-select v-model="query.unit_id" :options="hr_units" label="hr_unit_short_name" @input="unitChenge"
                                                         :reduce="unit=>unit.hr_unit_id" id="unit_id" placeholder="Type to search unit ...">
                                                     <template slot="no-options">
                                                     Type to search unit ...
@@ -1345,7 +1345,7 @@ data() {
                 orderable: true,
                 textAlign: 'center',
                 width: '100px',
-                render: row => this.lines_list[row.line_id]
+                render: row => this.attributes.linesList[row.line_id]
             },
             {
                 title: "Last Update Date",
@@ -1475,18 +1475,7 @@ methods: {
                 designationColumn.options = designationOptions;
             }
 
-            // let lines = this.query.unit_id ? this.attributes.lines[this.hr_units.find(u => parseInt(u.hr_unit_id) === parseInt(this.query.unit_id)).hr_unit_short_name] : [];
-            // this.lines_list = lines.reduce((acc, item) => {
-            //     acc[item.line_id] = item.line_name;
-            //     return acc;
-            // }, {});
-
-            const lineOptions = Object.keys(this.lines_list).map(key => ({ value: key, label: this.lines_list[key] }));
-            this.lineGrade = lineOptions;
-            const lineColumn = this.columns.find(column => column.key === 'line_id');
-            if (lineColumn) {
-                lineColumn.options = lineOptions;
-            }
+            this.lineLoad();
 
 
 
@@ -1504,22 +1493,26 @@ methods: {
             //  }));
             // this.buyerList = buyerListColumn;
         },
+        lineLoad(){
+            let lines = this.query.unit_id ? this.attributes.lines[this.hr_units.find(u => parseInt(u.hr_unit_id) === parseInt(this.query.unit_id)).hr_unit_short_name] : [];
+            this.lines_list = lines.reduce((acc, item) => {
+                acc[item.line_id] = item.line_name;
+                return acc;
+            }, {});
 
-        // unitChenge(){
-        //     alert('ss');
-        //     this.lines_list =  [];
-        //     let lines = this.query.unit_id ? this.attributes.lines[this.hr_units.find(u => parseInt(u.hr_unit_id) === parseInt(this.query.unit_id)).hr_unit_short_name] : [];
-        //     this.lines_list = lines.reduce((acc, item) => {
-        //         acc[item.line_id] = item.line_name;
-        //         return acc;
-        //     }, {});
-        //     const lineOptions = Object.keys(this.lines_list).map(key => ({ value: key, label: this.lines_list[key] }));
-        //     this.lineGrade = lineOptions;
-        //     const lineColumn = this.columns.find(column => column.key === 'line_id');
-        //     if (lineColumn) {
-        //         lineColumn.options = lineOptions;
-        //     }
-        // },
+            const lineOptions = Object.keys(this.lines_list).map(key => ({ value: key, label: this.lines_list[key] }));
+            this.lineGrade = lineOptions;
+            const lineColumn = this.columns.find(column => column.key === 'line_id');
+            if (lineColumn) {
+                lineColumn.options = lineOptions;
+            }
+            console.log(this.lines_list)
+            console.log(this.query.unit_id)
+            console.log(this.attributes.lines)
+        },
+        unitChenge(){
+            this.lineLoad();
+        },
     async startScanning() {
      $('#qrScannerModal').modal('show');
       const qrRegionId = "reader";

@@ -60,6 +60,9 @@ class SkillMatrixController extends Controller
         $data['hr_designation'] = DB::table('hr_designation')
         // // ->select('hr_designation_id', 'hr_designation_name')
         ->whereIn('hr_designation_id', [298, 374, 398])->pluck('hr_designation_name', 'hr_designation_id');
+        // $data['hr_designation'] = DB::table('hr_designation')
+        // // // ->select('hr_designation_id', 'hr_designation_name')
+        // ->whereIn('hr_designation_id', [298, 374, 398])->pluck('hr_designation_name', 'hr_designation_id');
         // ->get();
         // dd($data['hr_designation']);
         // $data['designation'] = DB::table('hr_designation')->select('hr_designation_id', 'hr_designation_name')->whereIn('hr_designation_id', [298, 374, 398])->pluck('hr_designation_name', 'hr_designation_id');
@@ -73,17 +76,18 @@ class SkillMatrixController extends Controller
             ->select('op.*', 'pep.*', 'op.id as op_id', 'pep.id as pep_id')
             ->leftJoin('mbm_ie.process_efficiency_point as pep', 'op.operation_type', 'pep.operation_type')
             ->get();
+
         $data['lines'] = DB::table('hr_line as l')
             ->join('hr_floor as f', 'l.hr_line_floor_id', 'f.hr_floor_id')
             ->join('hr_unit as u', 'l.hr_line_unit_id', 'u.hr_unit_id')
             ->selectRaw("l.hr_line_id as line_id,CONCAT(CONCAT(l.hr_line_name,' (',f.hr_floor_name),')')as line_name,u.hr_unit_short_name as unit")
             ->where('l.hr_line_unit_id', '<>', 5)
+            // ->where('l.hr_line_unit_id',auth()->user()->employee->as_unit_id)
             // ->where('l.opr_id', 2)
             ->orderBy('l.hr_line_floor_id')
             ->orderBy('l.hr_line_id')
             ->get()
             ->groupBy('unit');
-
 
         $data['linesList'] = collect($data['lines'])->flatten(1)->pluck('line_name', 'line_id')->toArray();
         // dd($data['linesList']);

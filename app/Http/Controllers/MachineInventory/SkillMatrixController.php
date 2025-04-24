@@ -495,6 +495,18 @@ class SkillMatrixController extends Controller
         $date = $request->date;
         $op_id = $request->op_id;
 
+        if(isset($unit_id) && $unit_id == 0){
+            $unit_id = auth()->user()->unit_permissions();
+        }else{
+            $unit_id = [isset($unit_id) ? $unit_id : auth()->user()->employee->as_unit_id];
+        }
+
+
+        // auth()->user()->unit_permissions()
+        $linId =  DB::table('mbm_ie.skill_matrix_master')
+                  ->whereIn('unit_id',$unit_id)->pluck('line_id')->unique();
+
+
         $data = DB::table('mbm_ie.operation_list as op')
             ->select('op.id', 'op.operation_name')
             ->when($op_id, function ($q) use ($op_id) { // Use `$op_id` inside closure
@@ -504,10 +516,11 @@ class SkillMatrixController extends Controller
             ->get();
 
         $lines = Line::select('hr_line_id', 'hr_line_name as name')
-        ->where('opr_id', 2)
-        ->when($unit_id, function ($q) use ($unit_id) {
-            return $q->where('hr_line_unit_id', $unit_id);
-        })
+        // ->where('opr_id', 2)
+        ->whereIn('hr_line_unit_id',$linId)
+        // ->when($unit_id, function ($q) use ($unit_id) {
+        //     return $q->where('hr_line_unit_id', $unit_id);
+        // })
         ->orderBy('hr_line_id', 'asc')
         ->get()
         ->keyBy('hr_line_id') // keyBy should be used before toArray()
@@ -562,7 +575,6 @@ class SkillMatrixController extends Controller
             ->when($line_id, function ($q) use ($line_id) { // Use `$unit_id` inside closure
                 return $q->where('as_line_id', $line_id);
             })
-
             ->get()->keyBy('associate_id');
 
         $as_ids = collect($employeeQuery)
@@ -1151,7 +1163,6 @@ class SkillMatrixController extends Controller
 
     public function store(Request $request)
     {
-
         $data['type'] = 'error';
         DB::beginTransaction();
         try {

@@ -43,17 +43,44 @@
                                 <i class="las la-qrcode mr-1"></i> Scan
                             </button>
                         </div>
-
-
                         <div class="form-group has-float-label">
-                            <input type="text" v-model="fields.line" class="form-control" required />
-                            <label>Line No</label>
+                            <v-select
+                            class="select-data flex-grow-1"
+                            id="operation"
+                            v-model="fields.operation"
+                            :options="operationList"
+                            label="operation_name"
+                            :reduce="(operation) => operation.id"
+                            placeholder="Select Operation Name"
+                        ></v-select>
+                            <label for="operation">Operation Name</label>
+                        </div>
+                        <div class="form-group has-float-label">
+                            <v-select
+                                class="select-data flex-grow-1"
+                                id="machine"
+                                v-model="fields.machine"
+                                :options="machineList"
+                                label="machine_short_name"
+                                :reduce="(machine) => machine.id"
+                                placeholder="Select Machine Name"
+                            ></v-select>
+                            <label for="machine">Machine</label>
                         </div>
 
                         <div class="form-group has-float-label">
-                            <input type="text" v-model="fields.machine" class="form-control" />
-                            <label>Machine</label>
+                            <v-select
+                                class="select-data flex-grow-1"
+                                id="machine"
+                                v-model="fields.line"
+                                :options="linesList"
+                                label="line_name"
+                                :reduce="(line) => line.hr_line_id"
+                                placeholder="Select Line Name"
+                            ></v-select>
+                            <label for="machine">Line No</label>
                         </div>
+
 
                         <div class="form-group has-float-label">
                             <input type="number" v-model="fields.allowance" class="form-control" required />
@@ -65,10 +92,7 @@
                             <label>No of Pcs/Cycle</label>
                         </div>
 
-                        <div class="form-group has-float-label">
-                            <input type="text" v-model="fields.operation" class="form-control" required />
-                            <label>Operation Name</label>
-                        </div>
+
 
                         <div class="form-group has-float-label">
                             <input type="number" step="0.01" v-model="fields.avgTime" readonly class="form-control" />
@@ -138,6 +162,10 @@ export default {
                 avgTime: '',
                 countId: '',
             },
+            operationList:[],
+            attributes:[],
+            machineList:[],
+            linesList:[],
             laps: [],
             timer: null,
             startTime: null,
@@ -145,7 +173,28 @@ export default {
             previousLap: 0,
         };
     },
+    created() {
+        this.loadAttributes();
+    },
     methods: {
+        loadAttributes() {
+            this.pageLoader = true;
+            axios.get(`/industrial_engineering/operation-attributes`)
+            .then((response) => {
+                if(response.data.type == 'success'){
+                    this.attributes = response.data.values;
+                    this.machineList = this.attributes.machineList;
+                    this.operationList = this.attributes.operationList;
+                    this.linesList = this.attributes.linesList;
+                    this.pageLoader = false;
+                }else{
+                    $.notify(response.data.message, response.data.type);
+                }
+            })
+            .catch((error) => {
+                console.log(error);
+            })
+        },
         async startScanning() {
             $('#qrScannerModal').modal('show');
             const qrRegionId = "reader";
@@ -186,7 +235,6 @@ export default {
                 axios.post(`/skill-matrix-employee-list`, { search: scannedText, type: this.fields.employee_type, searchType: 1 })
                     .then(response => {
                         let employee_data = response.data[0];
-                        // console.log(employee_data);
                         this.fields.workerId = employee_data.associate_id;
                         // this.fields.designation = employee_data.hr_designation_name;
                         // this.fields.doj = employee_data.as_doj;
@@ -195,7 +243,7 @@ export default {
                         // this.fields.hr_unit_short_name = employee_data.hr_unit_short_name;
                         // this.fields.hr_section_name = employee_data.hr_section_name;
                         // this.fields.hr_subsec_name = employee_data.hr_subsec_name;
-                        // this.fields.line_no = employee_data.hr_line_name;
+                        this.fields.line = employee_data.hr_line_name;
                         // this.fields.unit_id = employee_data.as_unit_id;
                         // this.fields.name = employee_data.as_name;
                         // this.fields.designation_id = employee_data.as_designation_id;

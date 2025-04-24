@@ -475,21 +475,66 @@ class ReportBuilderController extends Controller
 
     }
 
+    public function pgSkillMatrixReport(Request $request){
+        // dd($request->all());
+        if(isset($request->unit_id) && $request->unit_id == 0){
+            $unit_id = auth()->user()->unit_permissions();
+        }else{
+            $unit_id = [isset($request->unit_id) ? $request->unit_id : auth()->user()->employee->as_unit_id];
+        }
+        $input = [
+            "employee_id" => 'null',
+            "name" => 'null',
+            "contact_no" => 'null',
+            "designation_id" => 'null',
+            "unit" => $unit_id,
+            "from_date" => 'null',
+            "to_date" => 'null',
+            "line_no" => isset($request->line_no) ? $request->line_no : null,
+            "grade_id" => null,
+            "pg_id" => isset($request->pg_id) ? $request->pg_id : null,
+            "line_id" => isset($request->line_id) ? $request->line_id : null,
+            "date" => $request->date,
+        ];
+
+        $data = $this->pg_skill_matrix_report($input);
+        $urldata = http_build_query($input) . "\n";
+        $result['data']     = $data;
+        $result['input']    = $input;
+        return response()->json($result);
+    }
+
 
     private function pg_skill_matrix_report($fields)
     {
-
+        $linId =  DB::table('mbm_ie.skill_matrix_master')
+                    ->when(!empty($fields['unit']), function ($q) use ($fields) {
+                        $q->whereIn('unit_id', $fields['unit']);
+                    })
+                    ->when(!empty($fields['line_id']), function ($q) use ($fields) {
+                        $q->where('line_id', $fields['line_id']);
+                    })
+                    ->when(!empty($fields['pg_id']), function ($q) use ($fields) {
+                        $q->where('pg_id', $fields['pg_id']);
+                    })
+                  ->pluck('line_id')->unique();
         $data['pgData'] = ProcessGrade::select('id','grade_name as name','type',
         DB::raw("
             CASE
                 WHEN type = 1 THEN 'Top'
                 ELSE 'Bottom'
             END as type_name")
-        )->get()->toArray();
+        )
+        ->when(!empty($fields['pg_id']), function ($q) use ($fields) {
+            $q->where('id', $fields['pg_id']);
+        })
+        ->get()->toArray();
+
 
         // Step 2: Fetch lines
         $data['lines'] = Line::select('hr_line_id', 'hr_line_name as name')
-        ->where('opr_id', 2)
+        // ->where('opr_id', 2)
+        ->whereIn('hr_line_id',$linId)
         ->whereIn('hr_line_unit_id', $fields['unit'])
         ->orderBy('hr_line_id', 'asc')
         ->get()
@@ -499,6 +544,10 @@ class ReportBuilderController extends Controller
         $binfo = DB::table('hr_as_basic_info')
         ->where('as_status', 1)
         ->whereIn('as_unit_id', $fields['unit'])
+        ->when(!empty($fields['line_id']), function ($q) use ($fields) {
+            $q->where('as_line_id', $fields['line_id']);
+        })
+
         ->get()
         ->toArray();
 
@@ -508,6 +557,12 @@ class ReportBuilderController extends Controller
         // Step 4: Fetch aggregated skill matrix data
         $smmDataQery = DB::table('mbm_ie.skill_matrix_master as sm')
         ->whereIn('sm.unit_id', $fields['unit'])
+        ->when(!empty($fields['line_id']), function ($q) use ($fields) {
+            $q->where('sm.line_id', $fields['line_id']);
+        })
+        ->when(!empty($fields['pg_id']), function ($q) use ($fields) {
+            $q->where('sm.pg_id', $fields['pg_id']);
+        })
         ->where('sm.pg_id', '>', 0)
         ->where('sm.line_id', '>', 0)
         ->whereIn('sm.employee_id', $associate_id)
@@ -529,6 +584,7 @@ class ReportBuilderController extends Controller
         if(!empty($fields['from_date']) && !empty($fields['to_date'])){
             $date = [$fields['from_date'],$fields['to_date']];
             $mpr = DB::table('mbm_ie.man_power_requirements as mpr')
+                    ->whereIn('mpr.unit_id', $fields['unit'])
                     ->when($date,function($q) use ($date){
                         $q->whereBetween('date',$date);
                     })
@@ -536,6 +592,7 @@ class ReportBuilderController extends Controller
                     ->get()->keyBy('pg_id');
         }else{
             $mpr = DB::table('mbm_ie.man_power_requirements as mpr')
+                    ->whereIn('mpr.unit_id', $fields['unit'])
                     ->orderBy('date','DESC')
                     ->get()->keyBy('pg_id');
         }

@@ -21,11 +21,140 @@
                                         <i data-v-2edc8225="" class="las la-users"></i> Operation Wise Manpower
                                     </button>
                                 </li>
+                                <li data-v-2edc8225="" role="presentation" class="nav-item">
+                                    <button data-v-2edc8225="" id="pills-package-tab"
+                                        data-toggle="pill" data-target="#pills-head_cut" @click="activeTabChenge('Pg-skll-matrix')" type="button" role="tab" aria-controls="pills-pi"
+                                        aria-selected="true" class="nav-link">
+                                        <i data-v-2edc8225="" class="las la-users"></i> PG Skill Matrix
+                                    </button>
+                                </li>
                             </ul>
 
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+        <div class="col-md-12" style="margin:0px; padding:0px;" v-if="activeTab === 'Pg-skll-matrix'">
+            <div class="col-md-12">
+                <div class="panel panel-info">
+                    <div class="panel-body pb-0">
+                        <div class="row">
+                            <div class="col-sm-2 col-md-2 px-1" style="flex: 0 0 11.666667%">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <v-select v-model="query.unit_id" :options="hr_units" label="hr_unit_short_name" @input="unitChenge"
+                                                        :reduce="unit=>unit.hr_unit_id" id="unit_id" placeholder="Type to search unit ...">
+                                                    <template slot="no-options">
+                                                    Type to search unit ...
+                                                    </template>
+                                                    </v-select>
+                                    <label for="unit_id">Unit</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-3 col-md-2 px-1" style="flex: 0 0 11.666667%">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <v-select v-model="query.line_id" :options="query.unit_id ? attributes.lines[hr_units.find(u => parseInt(u.hr_unit_id) === parseInt(query.unit_id)).hr_unit_short_name] : []" label="line_name" :reduce="line => line.line_id" id="attributes." placeholder="Type to line ...">
+                                        <template slot="no-options">
+                                            Type to line ...
+                                        </template>
+                                    </v-select>
+                                    <label for="attributes.">Line No</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-3 col-md-2 px-1" style="flex: 0 0 11.666667%">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <v-select v-model="query.pg_id" :options="attributes.process_grade" label="name" :reduce="pg => pg.id" id="process_grade" placeholder="Type to search grade ...">
+                                        <template slot="no-options">
+                                            Type to search Grade ...
+                                        </template>
+                                    </v-select>
+                                    <label for="process_grade">Process Grade</label>
+                                </div>
+                            </div>
+                            <!-- <div class="col-sm-3 col-md-2 px-1" style="flex: 0 0 11.666667%">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <v-select v-model="query.op_id" :options="attributes.operationList" label="operation_name" :reduce="oper => oper.id" id="operation_name" placeholder="Type to search operation name ...">
+                                        <template slot="no-options">
+                                            Type to search Operation ...
+                                        </template>
+                                    </v-select>
+                                    <label for="operation_name">Operation Name</label>
+                                </div>
+                            </div> -->
+
+                            <!-- <div class="col-sm-4 col-md-2 px-1" style="flex: 0 0 11.666667%">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <v-select v-model="query.designation_id" :options="designations" label="hr_designation_name"
+                                                        :reduce="designation=>designation.hr_designation_id" id="designation_id" placeholder="Type to search designation ...">
+                                                    <template slot="no-options">
+                                                    Type to search designation ...
+                                                    </template>
+                                                    </v-select>
+                                    <label for="designation_id">Designation</label>
+                                </div>
+                            </div> -->
+
+                            <div class="col-sm-3 col-md-2 px-1" style="flex: 0 0 11.666667%">
+                                <div class="form-group m-0 has-float-label">
+                                    <input
+                                        type="date"
+                                        v-model="query.date"
+                                        class="report_date datepicker form-control"
+                                        id="from_date"
+                                        placeholder="Y-m-d"
+                                        autocomplete="off"
+                                    />
+                                    <label for="from_date">Date</label>
+                                </div>
+                            </div>
+
+
+                            <div class="col-sm-5 col-md-2" >
+                                <div class="form-group m-0 text-center" style="width: 50%;float: left;">
+                                    <button
+                                        type="button"
+                                        class="btn btn-success btn-sm mr-3 text-white" title="Search"
+                                        @click="getDataPGSkillMatrix()"
+                                    >
+                                        <i class="fa fa-search"></i>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="btn btn-danger btn-sm  text-white" title="Reset"
+                                        @click="reload()"
+                                    >
+                                        <i class="fa fa-refresh"></i>
+                                    </button>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row" v-if="loader">
+                <div class="col">
+                    <div class="panel">
+                        <div class="panel-body pt-5">
+                            <div class="pageload report-section-fixed">
+                                <div class="animationLoading">
+                                    <div id="container-loader">
+                                        <div id="one"></div>
+                                        <div id="two"></div>
+                                        <div id="three"></div>
+                                    </div>
+                                    <div id="four"></div>
+                                    <div id="five"></div>
+                                    <div id="six"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div v-else>
+                <PGSkillMatrix :item="PGSkillMatrixDataGet"/>
             </div>
         </div>
         <div class="col-md-12" style="margin:0px; padding:0px;" v-if="activeTab === 'operation-skll-matrix'">
@@ -652,7 +781,7 @@
                                             </div>
                                             <div class="col-md-2 p-1" v-if="this.fields.employee_type">
                                                 <div class="form-group  has-required has-float-label">
-                                                    <v-select v-model="fields.new_emp_designation_id" :options="proposedDesignations" @input="designationWiseGradeNew" label="hr_designation_name"
+                                                    <v-select v-model="fields.new_emp_designation_id" :options="designations" @input="designationWiseGradeNew" label="hr_designation_name"
                                                         :reduce="designation=>designation.hr_designation_id" id="new_emp_designation_id" placeholder="Type to search grade ...">
                                                     <template slot="no-options">
                                                     Type to search grade ...
@@ -1067,11 +1196,12 @@
 import Pagination from '../../Pagination.vue';
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 import DataTable from '@/components/DataTable.vue';
+import PGSkillMatrix from '../reports/PgSkillMatrix.vue';
 import ViewModal from './ViewModal.vue';
 export default {
 name: "SkillMatrix",
 props: ['attributes'],
-components: { ViewModal,Pagination,DataTable },
+components: { ViewModal,Pagination,DataTable,PGSkillMatrix },
 data() {
     return {
         url: window.location.origin,
@@ -1088,6 +1218,7 @@ data() {
         employeeDetelsData:[],
         operationData:[],
         operationDataGet:[],
+        PGSkillMatrixDataGet:[],
         select_employee:[],
         activeTab: this.attributes.activeTab ?? 'skll-matrix',
         urldata:"",
@@ -1469,7 +1600,8 @@ methods: {
                 value: key, label: this.designation_list[key],
                 hr_designation_id: key, hr_designation_name: this.designation_list[key],
             }));
-            this.proposedDesignations = this.designations = designationOptions;
+            this.proposedDesignations = designationOptions;
+            this.designations = designationOptions;
             const designationColumn = this.columns.find(column => column.key === 'designation_id');
             if (designationColumn) {
                 designationColumn.options = designationOptions;
@@ -1616,6 +1748,10 @@ methods: {
         activeTabChenge(row){
             if(row === 'skll-matrix' ){
                 this.activeTab = row;
+            }else if ((row === 'Pg-skll-matrix')){
+                this.query.unit_id =this.attributes.auth_user_unit;
+                this.activeTab = row;
+                this.getDataPGSkillMatrix();
             }else{
                 this.query.unit_id =this.attributes.auth_user_unit;
                 this.activeTab = row;
@@ -1661,6 +1797,21 @@ methods: {
                     // this.operation = true;
                 });
                 // this.$refs.inside.filter('', this.query);
+        },
+        getDataPGSkillMatrix(){
+            // console.log(this.query);
+            this.loader = true,
+            this.PGSkillMatrixDataGet = [];
+            axios
+                .get("/ie/reports/builder/pg-skill-matrix/",{params: Object.assign(this.query)})
+                .then((res) => {
+                this.PGSkillMatrixDataGet = res.data.data;
+                this.loader = false;
+            })
+            .catch(err=>{
+                console.log(err);
+                this.loader = false;
+            });
         },
         renderSentCommercial(row) {
                 return `<a class="text-success" data-type="Order View"
@@ -1915,6 +2066,7 @@ methods: {
         this.fields.hr_section_name = employee_data.hr_section_name;
         this.fields.hr_subsec_name = employee_data.hr_subsec_name;
         this.fields.line_no = employee_data.hr_line_name;
+        // this.fields.line_id = employee_data.hr_line_name;
 
         this.fields.unit_id = employee_data.as_unit_id;
         this.fields.name = employee_data.as_name;

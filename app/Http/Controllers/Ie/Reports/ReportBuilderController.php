@@ -113,6 +113,14 @@ class ReportBuilderController extends Controller
             $data['hr_subsection'] = DB::table('hr_subsection')->select('hr_subsec_id', 'hr_subsec_name')->get();
             $data['hr_units'] = DB::table('hr_unit')->select('hr_unit_id', 'hr_unit_short_name')
             ->whereIn('hr_unit_id', auth()->user()->unit_permissions())->whereNotIn('hr_unit_id', [4, 5, 8, 9, 16])->get();
+            if(count(auth()->user()->unit_permissions()) > 2){
+                $data['hr_units'] = collect([
+                    (object)[
+                        'hr_unit_id' => '0',
+                        'hr_unit_short_name' => 'All'
+                    ]
+                ])->merge(collect($data['hr_units']));
+            }
             $data['unitList'] = $data['hr_units']->pluck('hr_unit_short_name', 'hr_unit_id')->toArray();
 
             $data['current_date'] = date('Y-m-d');
@@ -120,6 +128,7 @@ class ReportBuilderController extends Controller
                 ->select('op.*', 'pep.*', 'op.id as op_id', 'pep.id as pep_id')
                 ->leftJoin('mbm_ie.process_efficiency_point as pep', 'op.operation_type', 'pep.operation_type')
                 ->get();
+            $linId =  DB::table('mbm_ie.skill_matrix_master')->pluck('line_id')->unique();
             $data['lines'] = DB::table('hr_line as l')
                 ->join('hr_floor as f', 'l.hr_line_floor_id', 'f.hr_floor_id')
                 ->join('hr_unit as u', 'l.hr_line_unit_id', 'u.hr_unit_id')
@@ -127,6 +136,7 @@ class ReportBuilderController extends Controller
                 ->where('l.hr_line_unit_id', '<>', 5)
                 // ->where('l.hr_line_unit_id',auth()->user()->employee->as_unit_id)
                 // ->where('l.opr_id', 2)
+                ->whereIn('hr_line_id',$linId)
                 ->orderBy('l.hr_line_floor_id')
                 ->orderBy('l.hr_line_id')
                 ->get()

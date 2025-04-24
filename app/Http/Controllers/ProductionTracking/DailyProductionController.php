@@ -714,7 +714,7 @@ class DailyProductionController extends Controller
                     $lineLoadingPlan = [];
                     // $getOrdIds = array_unique(array_column($getDailyProdRec->toArray(), 'order_id'));
                                                     // dd($getOrdIds);
-                    DB::enableQueryLog();
+                    // DB::enableQueryLog();
                     $query = DB::table('mr_purchase_order as p')
                                 ->select('p.po_id', 'p.mr_order_entry_order_id as order_id', 'o.order_code', 'stl.stl_no',
                                         DB::raw('CASE WHEN p.ref_po_no IS NOT NULL THEN p.ref_po_no ELSE p.po_no END as po_no'),

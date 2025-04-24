@@ -71,7 +71,7 @@ class SkillMatrixController extends Controller
         $data['hr_subsection'] = DB::table('hr_subsection')->select('hr_subsec_id', 'hr_subsec_name')->get();
         $data['hr_units'] = DB::table('hr_unit')->select('hr_unit_id', 'hr_unit_short_name')
         ->whereIn('hr_unit_id', auth()->user()->unit_permissions())->whereNotIn('hr_unit_id', [4, 5, 8, 9, 16])->get();
-        if(count(auth()->user()->unit_permissions()) > 1){
+        if(count(auth()->user()->unit_permissions()) > 2){
             $data['hr_units'] = collect([
                 (object)[
                     'hr_unit_id' => '0',

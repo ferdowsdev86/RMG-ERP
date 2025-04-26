@@ -46,6 +46,7 @@ class BillReceive extends Model
     protected static $bill_process = ['module'=>'Bill-Tracking', 'name'=>'Bill Approval'];
     protected static $sub_contract_bill_process = ['module'=>'Merchandising', 'name'=>'Sub Contract Bill'];
     protected static $tt_rtgs_process = ['module'=>'Bill-Tracking', 'name'=>'TT RTGS'];
+    protected static $tt_process = ['module'=>'Bill-Tracking', 'name'=>'TT'];
 
     protected $with = ['bill','tr_bill_type','ss_bill_type','unit','supplier', 'bill_receive_file', 'invoice', 'com_invoice','insurance_list','costcenter','department','currencyData','submitted_by','author'];
 
@@ -250,6 +251,17 @@ class BillReceive extends Model
     public function tt_rtgs_process()
     {
         return $this->hasMany(MrCommonApproval::class, 'subject_id', 'id')->where('approval_name','tt_rtgs_bill');
+    }
+
+    public static function getTTProcess()
+    {
+        $module = self::$tt_process;
+        return ApprovalProcess::getApprovalProcessByNameModule($module);
+    }
+
+    public function tt_process()
+    {
+        return $this->hasMany(MrCommonApproval::class, 'subject_id', 'id')->where('approval_name','tt_bill');
     }
 
 }

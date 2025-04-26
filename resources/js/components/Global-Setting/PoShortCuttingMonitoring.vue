@@ -204,9 +204,10 @@
                                                             <th style="text-align: center;">Country</th>
                                                             <th style="text-align: center;">Color</th>
                                                             <th style="text-align: center;">PO Qty (Pcs)</th>
-                                                            <th style="text-align: center;">Cutting Plan Qty (Pcs)(Pcs)</th>
+                                                            <th style="text-align: center;">Cutting <br>Plan Qty (Pcs)</th>
                                                             <th style="text-align: center;">Cutting Qty (Pcs)</th>
-                                                            <th style="text-align: center;">Percentage (%)</th>
+                                                            <th style="text-align: center;">Cut. Percentage (%)</th>
+                                                            <th style="text-align: center;">Sewing In Qty (Pcs)</th>
                                                         </tr>
 
                                                     </thead>
@@ -231,12 +232,13 @@
                                                                 <td style="text-align: center;background: #deffb8;">{{ oc.cut_plan_qty }}</td>
                                                                 <td style="text-align: center;background: #ffe1e1;">{{ oc.prod_qty }}</td>
                                                                 <td style="text-align: center;color: red;">{{ oc.pct }}%</td>
+                                                                <td style="text-align: center;cursor:pointer;" class="text-primary" @click="showSewingLines(oc)">{{ oc.sewing_in_qty }}</td>
 
                                                             </tr>
                                                         </template>
                                                         <template v-else>
                                                             <tr>
-                                                                <td colspan="12" style="text-align: center;color: red;">No Data Available</td>
+                                                                <td colspan="13" style="text-align: center;color: red;">No Data Available</td>
                                                             </tr>
                                                         </template>
 
@@ -249,6 +251,55 @@
                             </div>
                         </div>
 
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade show" v-if="sewingLineModal" id="sewingLineModal" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="sewingLineModalLabel">PO {{ report_data.po_data[sewingLinesData.po_id].po_no }} - Sewing Line Details</h5>
+                        <button type="button" class="close"  aria-label="Close" @click="sewingLineModal = false">
+                            <i class="fa fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <table class="table table-bordered table-hover table-sm custom-table"
+                                    border="1" style="width:100%;">
+                                    <thead>
+                                        <tr class="bg-primary sticky-head">
+                                            <th style="text-align: center;">SL</th>
+                                            <th style="text-align: center;">Floor</th>
+                                            <th style="text-align: center;">Line No.</th>
+                                            <th style="text-align: center;">Sewing In Qty (Pcs)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template v-if="sewingLinesData.sewing_in_lines.length > 0">
+                                            <tr v-for="(line,i) in sewingLinesData.sewing_in_lines" :key="i">
+                                                <td style="text-align: center;">{{ i+1 }}</td>
+                                                <td style="text-align: center;">{{ line.floor_name }}</td>
+                                                <td style="text-align: center;">{{ line.hr_line_name }}</td>
+                                                <td style="text-align: center;">{{ line.total_qty }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="3" style="text-align: right;font-weight: bold;">Total</td>
+                                                <td style="text-align: center;font-weight: bold;">{{ sewingLinesData.sewing_in_qty }}</td>
+                                            </tr>
+                                        </template>
+                                        <template v-else>
+                                            <tr>
+                                                <td colspan="4" style="text-align: center;color: red;">No Data Available</td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -276,7 +327,9 @@ export default {
             styleList:[],
             order_list:[],
             buyer_list:[],
-            po_list:[]
+            po_list:[],
+            sewingLinesData:{},
+            sewingLineModal:false
         };
     },
     props: ['units','default_unit','buyers'],
@@ -316,7 +369,11 @@ export default {
 
     },
     methods: {
-
+        showSewingLines(oc)
+        {
+            this.sewingLinesData = oc;
+            this.sewingLineModal = true;
+        },
         defaultValueSet()
         {
             this.fields.unit_id = this.default_unit;

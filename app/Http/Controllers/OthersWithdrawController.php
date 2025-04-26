@@ -38,10 +38,12 @@ class OthersWithdrawController extends Controller
     public function dataTable(Request $request)
     {
         $query = DB::table('mbmcomm.bank_others_withdraw as p')
-        ->select('p.*','b.bank_name','br.b_shortname','u.hr_unit_short_name','f.file_no','s.lc_contract_no')
+        ->select('p.*','b.bank_name','br.b_shortname','u.hr_unit_short_name','f.file_no','s.lc_contract_no','tf.file_no as to_file_no','tb.bank_name as to_bank_name')
         ->leftJoin('cm_file as f','p.file_id','=','f.id')
+        ->leftJoin('cm_file as tf','p.to_file_id','=','tf.id')
         ->leftJoin('cm_sales_contract as s','p.sales_contract_id','=','s.id')
         ->leftJoin('bank as b','p.bank_id','=','b.id')
+        ->leftJoin('bank as tb','p.to_bank_id','=','tb.id')
         ->leftJoin('mr_buyer as br','p.buyer_id','=','br.b_id')
         ->leftJoin('hr_unit as u','p.unit_id','=','u.hr_unit_id')
         ->when($request->filled('search'), function ($q) use ($request) {
@@ -80,7 +82,7 @@ class OthersWithdrawController extends Controller
             $result = BankOthersWithdraw::updateOrCreate([
                 'id' => $request->id,
             ],
-            collect($request->all())->except(['id','bank','file_no'])->merge([
+            collect($request->all())->except(['id','bank','file_no','to_bank'])->merge([
                 'created_by'=>auth()->user()->id,
                 'updated_by'=> $request->id ? auth()->user()->id : null,
                 'created_at' => date('Y-m-d H:i:s'),

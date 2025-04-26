@@ -37,12 +37,17 @@ class POShortCuttingMonitoringController extends Controller
         $from_date = $request->from_date ?? null;
         $to_date = $request->to_date ?? null;
 
+
+
+
         $porductionData = DB::table('daily_productions as dp')
         ->join('pt_sewing_daily_line_targets as lt','dp.pt_daily_line_target_id','lt.id')
         ->join('mr_order_entry as o','dp.order_id','o.order_id')
         ->selectRaw("dp.po_id,dp.prod_date,dp.prod_qty,lt.hr_line_id,dp.prod_unit_id")
         ->where(['dp.mr_operation_type_id'=>1,'status' => 'Out'])
-        ->whereBetween('dp.prod_date',[$from_date,$to_date])
+        ->when($from_date && $to_date,function($q) use ($from_date,$to_date){
+            $q->whereBetween('dp.prod_date',[$from_date,$to_date]);
+        })
         ->when($unit_id != -1,function($q) use ($unit_id){
             $q->where('dp.prod_unit_id',$unit_id);
         })
@@ -64,16 +69,45 @@ class POShortCuttingMonitoringController extends Controller
 
         $poIds = $porductionData->pluck('po_id')->unique()->all();
 
-        $prevPorductionData = DB::table('daily_productions as dp')
+        $prevPorductionData = $from_date ? DB::table('daily_productions as dp')
         ->join('pt_sewing_daily_line_targets as lt','dp.pt_daily_line_target_id','lt.id')
         ->join('mr_order_entry as o','dp.order_id','o.order_id')
         ->selectRaw("dp.po_id,dp.prod_date,SUM(dp.prod_qty) as total_prod_qty,lt.hr_line_id,CONCAT_WS('_',dp.po_id,lt.hr_line_id) as po_line_key")
         ->where(['dp.mr_operation_type_id'=>1,'status' => 'Out'])
-        ->where('dp.prod_date','<',$from_date)
+        ->when($from_date,function($q) use ($from_date){
+            $q->where('dp.prod_date','<',$from_date);
+        })
         ->whereIn('dp.po_id',$poIds)
         ->groupBy('dp.po_id', 'lt.hr_line_id')
         ->pluck('total_prod_qty','po_line_key')
-        ->toArray();
+        ->toArray() : [];
+
+        $hr_lines = DB::table('hr_line as hl')
+        ->leftJoin('hr_floor as hf','hl.hr_line_floor_id','hf.hr_floor_id')
+        ->select('hl.hr_line_id','hl.hr_line_name','hf.hr_floor_name')
+        ->where('hl.opr_id',2)
+        ->orderBy('hl.hr_line_id','asc')->get()->keyBy('hr_line_id')->toArray();
+
+        $sewingInProductionData = DB::table('daily_productions as dp')
+        ->join('pt_sewing_daily_line_targets as lt','dp.pt_daily_line_target_id','lt.id')
+        ->join('mr_order_entry as o','dp.order_id','o.order_id')
+        ->selectRaw("dp.po_id,dp.prod_date,SUM(dp.prod_qty) as total_prod_qty,lt.hr_line_id,CONCAT_WS('_',dp.po_id,lt.hr_line_id) as po_line_key")
+        ->where(['dp.mr_operation_type_id'=>2,'status' => 'In'])
+        ->whereIn('dp.po_id',$poIds)
+        ->groupBy('dp.po_id', 'lt.hr_line_id')
+        ->get()->groupBy('po_id')->map(function($q,$poId) use ($hr_lines){
+            return [
+                'total_qty' => $q->sum('total_prod_qty'),
+                'lines' => $q->map(function($l) use ($hr_lines){
+                    return [
+                        'hr_line_id' => $l->hr_line_id,
+                        'hr_line_name' => $hr_lines[$l->hr_line_id]->hr_line_name,
+                        'floor_name' => $hr_lines[$l->hr_line_id]->hr_floor_name,
+                        'total_qty' => $l->total_prod_qty
+                    ];
+                })->values(),
+            ];
+        })->all();
 
         $po_plan_qty = DB::table('mbm_production.cut_plan_po_size')
         ->selectRaw("po_id,SUM(size_extra_qty) as cut_plan_qty")
@@ -92,6 +126,7 @@ class POShortCuttingMonitoringController extends Controller
                 $po_list = collect($line)->groupBy('po_id')->map(function($p,$poId) use ($prevPorductionData,$line_id){
                     return (isset($prevPorductionData[$poId.'_'.$line_id]) ? $prevPorductionData[$poId.'_'.$line_id] : 0) + $p->sum('prod_qty');
                 })->all();
+
                 $last_po_id = array_key_last($po_list);
 
                 foreach ($po_list as $po_id => $prod_qty) {
@@ -99,6 +134,7 @@ class POShortCuttingMonitoringController extends Controller
                     if(isset($po_plan_qty[$po_id]))
                     {
                         $planQty = $po_plan_qty[$po_id];
+
                         if($planQty > $prod_qty)
                         {
                             $short_cutting_po[] = [
@@ -107,7 +143,9 @@ class POShortCuttingMonitoringController extends Controller
                                 'po_id' => $po_id,
                                 'cut_plan_qty' => $planQty,
                                 'prod_qty' => $prod_qty,
-                                'pct' => number_format(($prod_qty/$planQty)*100,2,'.','')
+                                'pct' => number_format(($prod_qty/$planQty)*100,2,'.',''),
+                                'sewing_in_qty' => isset($sewingInProductionData[$po_id]) ? $sewingInProductionData[$po_id]['total_qty'] : 0,
+                                'sewing_in_lines' => isset($sewingInProductionData[$po_id]) ? $sewingInProductionData[$po_id]['lines'] : [],
                             ];
                         }
                     }
@@ -116,8 +154,8 @@ class POShortCuttingMonitoringController extends Controller
                 if($line->pluck('po_id')->unique()->count() > 1)
                 {
                     $prod_unit_id = collect($line)->first()->prod_unit_id;
-                    $po_list = collect($line)->groupBy('po_id')->map(function($p){
-                        return $p->sum('prod_qty');
+                    $po_list = collect($line)->groupBy('po_id')->map(function($p,$poId) use ($prevPorductionData,$line_id){
+                        return (isset($prevPorductionData[$poId.'_'.$line_id]) ? $prevPorductionData[$poId.'_'.$line_id] : 0) + $p->sum('prod_qty');
                     })->all();
                     $last_po_id = array_key_last($po_list);
 
@@ -134,7 +172,9 @@ class POShortCuttingMonitoringController extends Controller
                                     'po_id' => $po_id,
                                     'cut_plan_qty' => $planQty,
                                     'prod_qty' => $prod_qty,
-                                    'pct' => number_format(($prod_qty/$planQty)*100,2,'.','')
+                                    'pct' => number_format(($prod_qty/$planQty)*100,2,'.',''),
+                                    'sewing_in_qty' => isset($sewingInProductionData[$po_id]) ? $sewingInProductionData[$po_id]['total_qty'] : 0,
+                                    'sewing_in_lines' => isset($sewingInProductionData[$po_id]) ? $sewingInProductionData[$po_id]['lines'] : [],
                                 ];
                             }
                         }

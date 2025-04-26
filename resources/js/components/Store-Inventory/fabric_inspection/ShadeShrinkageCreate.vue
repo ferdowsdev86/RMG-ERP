@@ -41,9 +41,10 @@
                                                 <div class="col-4" style="position: relative; padding-bottom: 0;">
                                                     <button v-if="canAny(['Clear Shade Shrinkage'])" class="btn btn-sm btn-outline-danger" @click="clearShadeShrinkage"><i class="las la-eraser"></i> Clear Shade Shrinkage</button>
                                                     <button v-if="checkedCount > 0" @click="openShadeShrinkageSaveAsFileModal = true" type="button" class="btn btn-info"><i class="las la-save"></i> Save as File</button>
+                                                    <button v-if="hasBinRollSSBlank || hasBinRollSS" type="button" class="btn btn-danger btn-sm" @click="enableSSInput">Enable Bin Roll SS</button>
                                                 </div>
                                                 <div class="col-md-1">
-                                                <button type="button" class="btn bg-success btn-sm" @click="additional_info_modal()">
+                                                    <button type="button" class="btn bg-success btn-sm" @click="additional_info_modal()">
                                                         <i class="fa fa-clipboard" aria-hidden="true"></i>
                                                     </button>
                                                 </div>
@@ -898,6 +899,8 @@ import { defaultsDeep } from 'lodash';
                 colorList: null,
                 expand_summary: true,
                 attentionMsg: null,
+                isBinRollSSBlankFieldEnabled: false,
+                isBinRollSSFieldEnabled: false,
             };
         },
         mounted(){
@@ -973,6 +976,13 @@ import { defaultsDeep } from 'lodash';
             // this.getFabricRollData();
         },
         computed: {
+            hasBinRollSSBlank() {
+                return this.canAny(['Shade Shrinkage On Bin Roll [If Blank]'])
+            },
+            hasBinRollSS() {
+                return this.canAny(['Shade Shrinkage On Bin Roll'])
+            },
+
             currentUrl() {
                 // console.log(window.location.search.replace('?', '').split("&")[0].split("=")[1]);
                 let x = window.location.href.split('?')[0];
@@ -1579,6 +1589,10 @@ import { defaultsDeep } from 'lodash';
             }
         },
         methods: {
+            enableSSInput() {
+
+            },
+
             clearShadeShrinkage() {
                 if (confirm("Are you sure you want to clear shade shrinkage?")) {
                     this.inspection_data.map((row) => {

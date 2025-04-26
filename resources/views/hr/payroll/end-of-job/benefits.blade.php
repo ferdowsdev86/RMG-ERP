@@ -340,7 +340,7 @@
         var renderProfile = $("#employee-profile-render").html();
         $("#preview-profile").html(renderProfile);
         $.ajax({
-            url: '{{url('hr/payroll/preview_benefit_data')}}',
+            url: '{{url("hr/payroll/preview_benefit_data")}}',
             type: 'get',
             dataType: 'json',
             data:{

@@ -1725,16 +1725,35 @@ class GateIn2InventoryController extends Controller
                     })
                     ->pluck('order_id')->toArray();
             } else if ($request->report_type == 2) {
-                $reportType = 0;
-                $orderIds = DB::table("cm_pi_master as pi")
-                    ->leftJoin('cm_pi_details as pid', 'pid.pi_id', 'pi.id')
-                    ->whereIn('pi.foc_type', [1, 2])
-                    ->where('pi.unit_id', $request->unit)
-                    ->when($request->buyer, function ($query, $buyer) {
-                        return $query->where('pi.mr_buyer_b_id', $buyer);
-                    })
-                    ->pluck('order_id')->toArray();
+                if(!isset($request->nuk)){
+                    $reportType = 0;
+                    $orderIds = DB::table("cm_pi_master as pi")
+                        ->leftJoin('cm_pi_details as pid', 'pid.pi_id', 'pi.id')
+                        ->whereIn('pi.foc_type', [1, 2])
+                        ->where('pi.unit_id', $request->unit)
+                        ->when($request->buyer, function ($query, $buyer) {
+                            return $query->where('pi.mr_buyer_b_id', $buyer);
+                        })
+                        ->pluck('order_id')->toArray();
+                }                
             }
+
+            if($request->nuk == 1){
+                $startDate = $request->start_date;
+                $endDate = $request->end_date;
+
+                if ($request->report_type == 1 || $request->report_type == 3) {
+                    $startDate = $request->start_date;
+                    $endDate = $request->start_date;
+                }
+
+                $startDate = $startDate . ' 00:00:00';
+                $endDate = $endDate . ' 23:59:59';
+            }
+
+            
+
+            // dd($request->report_type);
 
             if ($request->category == 1) {
 
@@ -2519,7 +2538,28 @@ class GateIn2InventoryController extends Controller
                     //   ->where('mr_cat_item_id',167)
                     //   ->where('sti.inspection_type', 'Accessories')
                     ->get()->keyBy('grp_key');
-                //   dd($aid);
+                
+                $opRcvQty = [];
+                if($request->nuk == 1){
+                    $opRcvQty = DB::table('mbm_store_inventory.st_accessories_details as sad')
+                    ->leftJoin('mbm_store_inventory.st_inventory as sti', "sti.item_inspection_id", "sad.st_acc_inspection_sum_id")
+                    ->leftJoin('mbm_store_inventory.gate_in as gi', "gi.id", "sad.gate_in_id")
+                    ->leftJoin('mr_order_entry as o', 'o.order_id', "sad.order_id")
+                    ->select(
+                        DB::raw("SUM(CASE WHEN (sti.roll_stage = 1 OR sti.roll_stage = 2 OR sti.roll_stage = 3) THEN sti.qty ELSE 0 END) op_qty"),
+                        DB::raw("CONCAT_WS('-', 'po:', sad.po_id,'i:', sad.mr_cat_item_id, 'o:', sad.order_id, 'a:', sad.art_id, 'sz:', sad.size_id, 'szl:', sad.size_length, 'tp:', sad.tape_id, 's:', sad.shade_id, 'tx:', sad.tex_id, 'tb:', sad.brand) as grp_key"),
+                    )
+                    ->where('sad.unit_id', $request->unit)
+                    ->whereDate('gi.receive_date', '<', $request->start_date)
+                    ->when($request->buyer, function ($query, $buyer) {
+                        return $query->where('o.mr_buyer_b_id', $buyer);
+                    })
+                    ->groupBy('grp_key')
+                    ->get()
+                    ->keyBy('grp_key')
+                    ->toArray();    
+                }
+                // return $opRcvQty;
 
                 $aidKey = collect($aid)->pluck('grp_key')->toArray();
                 $stks = DB::table("mbm_store_inventory.st_inventory as si")
@@ -2628,6 +2668,31 @@ class GateIn2InventoryController extends Controller
                     ->groupBy('grp_key')
                     ->get()
                     ->keyBy('grp_key');
+                    
+                // dd($request->all());
+                // $opeinIssue = DB::table('mbm_store_inventory.st_issue_details as stid')
+                //     ->leftJoin('mbm_store_inventory.st_stocks as sts', 'stid.stock_id', '=', 'sts.id')
+                //     ->leftJoin('mbm_store_inventory.st_issue as si', 'si.id', '=', 'stid.issue_id')
+                //     ->when($request->unit, function ($query) use($request) {
+                //         return $query->where('sts.unit_id', $request->unit);
+                //     })
+                //     ->select("stid.id","sts.unit_id","sts.art_id","stid.order_id","stid.clr_id",DB::raw("SUM(stid.qty) as issueYds"),
+                //         DB::raw("CONCAT_WS('-', stid.order_id, CASE WHEN stid.clr_id > 0 THEN stid.clr_id ELSE 'n/a' END, sts.unit_id) as ocu_key"),
+                //     )
+                //     ->leftJoin("mr_order_entry as o", "o.order_id", "stid.order_id")
+                //     ->leftJoin("mr_style AS s", 's.stl_id', 'o.mr_style_stl_id')
+                //     ->leftJoin("mr_material_color as c", "c.clr_id", "stid.clr_id")
+                //     ->leftJoin("mr_cat_item as i", "i.id", "stid.item_id")
+                //     ->where('si.issue_date', '<', $startDate)
+                //     ->when($request->category, function ($query) use($request) {
+                //         return $query->where('i.mcat_id', $request->category);
+                //     })
+                //     ->when($request->item, function ($query) use($request) {
+                //         return $query->where('i.id', $request->item);
+                //     })
+                //     ->groupBy('ocu_key')
+                //     ->get();
+                // dd($opeinIssue);
 
                 $serial = 1;
 
@@ -2907,6 +2972,14 @@ class GateIn2InventoryController extends Controller
                     }
                 }
 
+                if($request->nuk == 1){
+                    $request['has_leftover'] = 'true';
+                    $request['has_incomplete'] = 'true';
+                    $request['has_stock'] = 'true';
+                    $request['has_inventory'] = 'true';
+                    $data = $data->toArray();
+                }
+
                 $finalData = [];
                 if (($request->has_leftover === 'true' && $request->has_incomplete === 'true' && $request->has_stock == 'true')) {
                     // $finalData = $data;
@@ -2948,7 +3021,7 @@ class GateIn2InventoryController extends Controller
                         }
                     }
                 }
-
+                
                 // dd($data);
                 if ($request->has('action')) {
                     $data = collect($finalData)->toArray();
@@ -2978,6 +3051,8 @@ class GateIn2InventoryController extends Controller
                     ), "gate-in-to-inventory.xlsx");
                 }
 
+                // $data = collect($finalData)->toArray();
+                // dd($data);
 
                 $buyerIds = collect($finalData)->pluck('buyer_id');
                 $buyers = [];
@@ -2988,7 +3063,6 @@ class GateIn2InventoryController extends Controller
                         'value' => $buyer->b_id,
                     ];
                 });
-
 
                 $summary_by_buyer = [];
                 $uniqueBuyerIds = $buyerIds->unique()->values()->all();
@@ -3036,21 +3110,116 @@ class GateIn2InventoryController extends Controller
 
                 $offset = max(0, ($page - 1) * $perPage);
                 // return $data->toArray();
-                $resultArray = array_slice($finalData, $offset, $perPage);
+                $resultArray = array_slice($finalData, $offset, $perPage);                
                 $paginator = new LengthAwarePaginator($resultArray, count($finalData), $perPage, $page);
                 $paginator->setPath(url()->current());
                 $paginator->appends(['per_page' => $perPage]);
-
+                $nData = extract_paginated_response($paginator->toArray());
+                // dd($nData['data']);
+                $n2data = [];
+                foreach($nData['data'] as $key => $nData2){
+                    $ob = 0;
+                    if(count($opRcvQty) > 0){
+                        $ob = collect($opRcvQty)->where('ocu_key', $nData2->grp_key)->first();
+                    }
+                    $n2data[] = [
+                        "id" => $nData2->id,
+                        "gate_in_id" => $nData2->gate_in_id,
+                        "gate_in_details_id" => $nData2->gate_in_details_id,
+                        "booking_id" => $nData2->booking_id,
+                        "booking_details_id" => $nData2->booking_details_id,
+                        "cm_pi_details_id" => $nData2->cm_pi_details_id,
+                        "type" => $nData2->type,
+                        "clr_id" => $nData2->clr_id,
+                        "pi_uom_id" => $nData2->pi_uom_id,
+                        "qty" => $nData2->qty,
+                        "size" => $nData2->size,
+                        "receive_qty" => $nData2->receive_qty,
+                        "mr_cat_item_id" => $nData2->mr_cat_item_id,
+                        "art_id" => $nData2->art_id,
+                        "order_id" => $nData2->order_id,
+                        "tape_id" => $nData2->tape_id,
+                        "shade_id" => $nData2->shade_id,
+                        "tex_id" => $nData2->tex_id,
+                        "barcode" => $nData2->barcode,
+                        "created_at" => $nData2->created_at,
+                        "updated_at" => $nData2->updated_at,
+                        "cm_pi_size_details_id" => $nData2->cm_pi_size_details_id,
+                        "cm_pi_zipper_details_id" => $nData2->cm_pi_zipper_details_id,
+                        "st_acc_inspection_id" => $nData2->st_acc_inspection_id,
+                        "st_acc_inspection_sum_id" => $nData2->st_acc_inspection_sum_id,
+                        "size_length" => $nData2->size_length,
+                        "remarks" => $nData2->remarks,
+                        "brand" => $nData2->brand,
+                        "depends_on" => $nData2->depends_on,
+                        "garments_qty" => $nData2->garments_qty,
+                        "import_child_pi_id" => $nData2->import_child_pi_id,
+                        "import_child_details_id" => $nData2->import_child_details_id,
+                        "consumption" => $nData2->consumption,
+                        "stl_id" => $nData2->stl_id,
+                        "po_id" => $nData2->po_id,
+                        "size_id" => $nData2->size_id,
+                        "unit_id" => $nData2->unit_id,
+                        "receiver_unit_id" => $nData2->receiver_unit_id,
+                        "order_code" => $nData2->order_code,
+                        "order_qty" => $nData2->order_qty,
+                        "buyer_id" => $nData2->buyer_id,
+                        "uom_id" => $nData2->uom_id,
+                        "mr_supplier_id" => $nData2->mr_supplier_id,
+                        "gate_in_code" => $nData2->gate_in_code,
+                        "challan_no" => $nData2->challan_no,
+                        "package" => $nData2->package,
+                        "re_date" => $nData2->re_date,
+                        "receive_date" => $nData2->receive_date,
+                        "grp_key" => $nData2->grp_key,
+                        "serial" => $nData2->serial,
+                        "clr_name_id" => $nData2->clr_name_id,
+                        "clr_name" => $nData2->clr_name,
+                        "size_name" => $nData2->size_name,
+                        "size_name_id" => $nData2->size_name_id,
+                        "tape_name" => $nData2->tape_name,
+                        "tape_name_id" => $nData2->tape_name_id,
+                        "size_length_size" => $nData2->size_length_size,
+                        "shade_name" => $nData2->shade_name,
+                        "shade_name_id" => $nData2->shade_name_id,
+                        "tex_name" => $nData2->tex_name,
+                        "tex_name_id" => $nData2->tex_name_id,
+                        "thread_brand" => $nData2->thread_brand,
+                        "thread_brand_id" => $nData2->thread_brand_id,
+                        "description" => $nData2->description,
+                        "buyer" => $nData2->buyer,
+                        "stl_no" => $nData2->stl_no,
+                        "art_name" => $nData2->art_name,
+                        "item_name" => $nData2->item_name,
+                        "unit" => $nData2->unit,
+                        "tape" => $nData2->tape,
+                        "shade" => $nData2->shade,
+                        "tex" => $nData2->tex,
+                        "color" => $nData2->color,
+                        "uom" => $nData2->uom,
+                        "inventory_qty" => $nData2->inventory_qty,
+                        "stock_qty" => $nData2->stock_qty,
+                        "leftover" => $nData2->leftover,
+                        "booking_qty" => $nData2->booking_qty,
+                        "incomplete_stock_qty" => $nData2->incomplete_stock_qty,
+                        "issue" => $nData2->issue,
+                        "receive" => $nData2->receive,
+                        "supplier_id" => $nData2->supplier_id,
+                        "claimed_roll_count" => $nData2->claimed_roll_count,
+                        "aging" => $nData2->aging,
+                        "op_balance" => $ob ? $ob->op_qty : 0
+                    ];
+                }
+                
                 $data = [
-                    'data' => extract_paginated_response($paginator->toArray()),
+                    'data' => $request->nuk == 1 ? $n2data : $nData,
+                    'data2' => $nData,
                     'summary' => $total,
                     'buyers' => $buyers,
                     'suppliers' => $suppliers,
                     'summary_by_buyer' => $summary_by_buyer,
                     'prev_request' => $request->all()
                 ];
-
-
 
                 // $page = $request->has('page') ? $request->page : 1;
                 // $perPage = 20;

@@ -194,7 +194,7 @@
                                                         </div>
                                                     </div>
                                                     <div class="p-2 col-md-2">
-                                                        <div class="form-group has-required has-float-label">
+                                                        <div class="form-group has-float-label">
                                                             <v-select v-model="style_item.brand_id" :options="brandList" label="br_name" :reduce="(item) => item.br_id"></v-select>
                                                             <label for="hs_code">Brand:</label>
                                                         </div>
@@ -721,8 +721,6 @@ export default {
                 $.notify("Style No. is required!", "error");
             } else if (season_empty) {
                 $.notify("Season is required!", "error");
-            } else if (brand_empty) {
-                $.notify("Brand is required!", "error");
             } else if (item_empty_found) {
                 $.notify("Please select At least one Item!", "error");
             } else if (item_id_empty_found) {

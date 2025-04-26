@@ -261,23 +261,26 @@
                             <input type="hidden" value="{{ $supplier_payment_terms_id }}" name="ex_payment_terms_id">
                             @if($terms_change)
                             <div class="row">
-                                <div class="col-lg-4">Payment Terms
+                                <div class="col-lg-12">
+                                    <strong>Payment Terms: </strong><br>
+                                    @foreach($payment_terms as $payment_term_1)
+                                        @if($payment_term_1->id == $purchaseOrder->new_payment_terms_id || $payment_term_1->id == $purchaseOrder->relQuotation->supplier_payment_terms_id)
+                                        <label class="text-success font-weight-bold">{{ makePaymentTermsString($payment_term_1->id) }}</label>
+                                        @endif
+                                    @endforeach
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-lg-4">
                                     <select class="form-control" name="new_payment_terms_id">
                                         <option value="">Select New Terms</option>
                                         @foreach($payment_terms as $payment_term)
-                                            @php $selected = ''; @endphp
-                                            @if($payment_term->id == $purchaseOrder->new_payment_terms_id || $payment_term->id == $purchaseOrder->relQuotation->supplier_payment_terms_id)
-                                                @php $selected = 'selected'; @endphp
-                                            @endif
-                                        <option value="{{ $payment_term->id }}" {{ $selected }}>
+                                        <option value="{{ $payment_term->id }}">
                                             {{ makePaymentTermsString($payment_term->id) }}
-
-                                            <!-- {{ $payment_term->relPaymentTerm->term }}
-                                            {{ $payment_term->payment_percent }}% in 
-                                            {{ $payment_term->day_duration }} Days -->
                                         </option>
                                         @endforeach
                                     </select>
+                                    <label class="text-danger">New payment terms of this PO will have to approve from your reporting boss.</label>
                                 </div>
                             </div>
                             @else
@@ -305,7 +308,7 @@
                                 </div>
 
                                 <div class="col-md-4 mt-5 text-right">
-                                    <button type="button" class="btn btn-primary rounded" id="save-btn" onclick="store_data()"><i class="fa fa-floppy-o"></i> Save</button>
+                                    <button type="button" class="btn btn-primary rounded" id="save-btn" onclick="store_data()"><i class="fa fa-floppy-o"></i> Update</button>
                                 </div>
                             </div>
                         </form>

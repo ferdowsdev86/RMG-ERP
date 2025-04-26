@@ -164,9 +164,9 @@
                                 <div class="container-fluid pt-3">
                                     <div class="row">
                                         <div class="col-md-12">
-                                            <div class="form-group has-required has-float-label">
-                                                <input type="radio" id="encashment" value="1" v-model="fields.type"> Encashment
-                                                <input type="radio" id="file_transfer" value="2" v-model="fields.type"> Other File Transfer
+                                            <div class="form-group d-flex">
+                                                <input type="radio" id="encashment" class="mr-1" value="1" v-model="fields.type"> Encashment
+                                                <input type="radio" class="ml-3 mr-1" id="file_transfer" value="2" v-model="fields.type"> Other File Transfer
                                             </div>
                                         </div>
                                         <div class="col-md-12">

@@ -215,6 +215,14 @@ class FocTrackingController extends Controller
             $data['items'] = collect(item_by_id())->whereNotIn('item_name', ['Thread', 'Zipper', 'Hidden Zipper', 'Drawcord', 'D-CORE']);
             $data['uom'] = uom_by_id();
             $data['color'] = material_color_by_id();
+            $data["productType"] = collect(product_type_by_id())->where('status', 1)->pluck(
+                "prd_type_name",
+                "prd_type_id"
+            );
+            $data["garmentsType"] = collect(garment_type_by_id())->where('status', 1)->pluck(
+                "gmt_name",
+                "gmt_id"
+            );
             $data['foc_type'] = [
                 '0'=>[
                     'id' => 1,
@@ -243,7 +251,7 @@ class FocTrackingController extends Controller
      */
     public function store(Request $request)
     {
-        // dd($request);
+        // dd($request->all());
         DB::beginTransaction();
         try {
             $item = item_by_id();
@@ -334,6 +342,16 @@ class FocTrackingController extends Controller
                 if (!isset($style)) {
                     $style = new Style();
                     $style->stl_no = $style_data["stl_no"];
+                    $style->mr_season_se_id = $style_data["season_id"];
+                    if(isset($style_data["brand_id"])){
+                        $style->mr_brand_br_id = $style_data["brand_id"];
+                    }
+                    if(isset($style_data["product_type"])){
+                        $style->prd_type_id = $style_data["product_type"];
+                    }
+                    if(isset($style_data["garments_type"])){
+                        $style->gmt_id = $style_data["garments_type"];
+                    }
                     $style->mr_buyer_b_id = $request->buyer;
                     $style->created_by = auth()->user()->id;
                     $style->save();

@@ -177,18 +177,14 @@
 
                                                             </td>
                                                             <td style="width: 22%;text-align: right;">
-                                                                <button v-if="cutting_permission" type="button"
-                                                                    class="btn btn-sm mr-2 hidden-print" :class="partReplaceUpdate ? 'btn-danger' : 'btn-primary'"
-                                                                    @click="partReplaceUpdate = !partReplaceUpdate"><i
-                                                                        class="fa" :class="partReplaceUpdate ? 'fa-times' : 'fa-edit'"></i></button>
+
                                                             </td>
                                                         </tr>
                                                         <tr>
                                                             <td></td>
                                                             <td colspan="7" style="text-align: center;padding: 0;">
                                                                 <h5 class="report_name"
-                                                                    style="font-weight:bold;margin: 0;">Cutting
-                                                                    Reconciliation Report
+                                                                    style="font-weight:bold;margin: 0;">Cutting Reconciliation Report
                                                                 </h5>
                                                             </td>
                                                             <td></td>
@@ -252,6 +248,8 @@
                                                             <th style="text-align: center;white-space: nowrap;"
                                                                 colspan="4">Fabric usage Breakdown including Westage
                                                                 (Yds)</th>
+                                                            <th style="text-align: center;" rowspan="2">Unused Roll Qty
+                                                                (Yds)</th>
                                                             <th style="text-align: center;" rowspan="2">Cutting Qty
                                                                 (Pcs)</th>
                                                             <th style="text-align: center;" rowspan="2">Achieve Cutting
@@ -291,8 +289,8 @@
                                                                 <td style="text-align: center;">{{ oc.order_qty }}</td>
                                                                 <td style="text-align: left;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;"
                                                                     :title="oc.clr_name">{{ oc.clr_name }}</td>
-                                                                <td style="text-align: center;">{{ oc.clr_qty }}</td>
-                                                                <td style="text-align: center;">
+                                                                <td style="text-align: center;background: #deffb8;">{{ oc.clr_qty }}</td>
+                                                                <td style="text-align: center;background: #d1f7ff;">
                                                                     {{ oc.total_plan_cut_qty }}
                                                                 </td>
                                                                 <td style="text-align: center;">
@@ -330,17 +328,10 @@
                                                                 <td style="text-align: center;">
                                                                     {{ (oc.fabric_used_qty).toFixed(2) }}
                                                                 </td>
-                                                                <td style="text-align: center;">
-                                                                    <template v-if="cutting_permission && partReplaceUpdate">
-                                                                        <div class="d-flex justify-content-between">
-                                                                            <input type="number" :min="0" style="width:100px;" v-model="oc.update_replaced_qty" class="form-control text-center">
-                                                                            <button v-if="parseFloat(oc.update_replaced_qty) > 0" type="button" class="btn btn-sm btn-outline-success ml-3" :disabled="btnDisable && partReplacedIndex===i"
-                                                                            @click="partReplacedQty(oc,i)"><i class="fa" :class="btnLoader &&  partReplacedIndex===i ? 'fa-spinner fa-spin' : 'fa-save'"></i></button>
-                                                                        </div>
-                                                                    </template>
-                                                                    <template v-else>
+                                                                <td style="text-align: center;" :style="cutting_permission ? 'cursor:pointer;color: #ff7916;' : ''" @click="cutting_permission ? showPartReplaceRolls(oc,i) : null">
+
                                                                         {{ parseFloat(oc.replaced_qty).toFixed(2) }}
-                                                                    </template>
+
                                                                 </td>
                                                                 <td style="text-align: center;">
                                                                     {{(oc.unused_end_bits).toFixed(2) }}
@@ -349,9 +340,12 @@
                                                                     {{ (oc.total_fabric_used_qty).toFixed(2) }}
                                                                 </td>
                                                                 <td style="text-align: center;">
+                                                                    {{ oc.unused_rolls_qty }}
+                                                                </td>
+                                                                <td style="text-align: center;background: bisque;">
                                                                     {{ (oc.total_cutting_qty).toFixed(2) }}
                                                                 </td>
-                                                                <td style="text-align: center;">
+                                                                <td style="text-align: center;background: #faffda;">
                                                                     {{ oc.cut_qty_with_pct }}
                                                                 </td>
                                                                 <td style="text-align: center;">
@@ -411,7 +405,76 @@
                 </div>
             </div>
         </div>
+        <div id="right_modal_item" v-if="partReplaceModal" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="col-md-12 d-flex p-0 m-0">
+                            <div class="col-md-3 text-left d-flex p-0">
+                                <a class="view prev_btn-job" @click="closePartReplaceModal()" >
+                                    <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Roll Part Replacement</h5>
+                            </div>
+                            <div class="col-md-9 text-right p-0" style="display: flex;justify-content: end;">
+                                <button type="button" class="btn btn-primary btn-sm text-white" @click="updatePartReplacedQty"><i class="fa" :class="partReplaceBtnLoader ? 'fa-spinner fa-spin' : 'fa-save'"></i> Save</button>
+                            </div>
+                        </div>
 
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <div class="table-responsive" style="overflow: scroll;height: 600px;">
+                            <table class="table table-bordered table-sm roll-table" style="width:100%;" border="1">
+                                <thead>
+                                    <tr class="text-center sticky-1 bg-primary">
+                                        <th>SL</th>
+                                        <th>Roll No</th>
+                                        <th>Supplier Roll No</th>
+                                        <th>Shade</th>
+                                        <th>Shrinkage Group</th>
+                                        <th>Qty (Yds)</th>
+                                        <th>Replaced Qty (Yds)</th>
+                                        <th>End Bit (Yds)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="sticky-4">
+                                        <td></td>
+                                        <td><input type="text" v-model="rollSearch.roll_no" class="form-control" placeholder="Search Roll No"/></td>
+                                        <td><input type="text" v-model="rollSearch.sup_roll_no" class="form-control" placeholder="Search Supplier Roll No"/></td>
+                                        <td><input type="text" v-model="rollSearch.shade" class="form-control" placeholder="Search Shade"/></td>
+                                        <td><input type="text" v-model="rollSearch.shrinkage_group" class="form-control" placeholder="Search Shrinkage Group"/></td>
+                                        <td colspan="3" class="text-right"><button type="button" class="btn btn-sm btn-outline-danger" @click="resetRollSearch"><i class="fa fa-undo" aria-hidden="true"></i> Reset</button></td>
+                                    </tr>
+                                    <template v-if="orderColorRollList.length > 0">
+                                        <tr v-for="(roll,i) in orderColorRollList" :key="i" :class="roll.unused_flag ? 'table-warning' : ''">
+                                            <td class="text-center">{{ i+1 }}</td>
+                                            <td class="text-center">{{ roll.roll_no }}</td>
+                                            <td class="text-center">{{ roll.sup_roll_no }}</td>
+                                            <td class="text-center">{{ roll.shade }}</td>
+                                            <td class="text-center">{{ roll.shrinkage_group }}</td>
+                                            <td class="text-center">{{ roll.qty }}</td>
+                                            <td class="text-center">
+                                                <input type="number" :min="0" v-model="roll.replaced_qty" class="form-control text-center">
+                                            </td>
+                                            <td class="text-center">
+                                                <input type="number" :min="0" v-model="roll.remaining_qty" class="form-control text-center">
+                                            </td>
+                                        </tr>
+                                        <tr class="sticky-footer">
+                                            <td colspan="6" style="text-align: right;"><b>Total</b></td>
+                                            <td style="text-align: center;"><b>{{ orderColorRollList.reduce((total,{replaced_qty}) => parseFloat(total)+parseFloat(replaced_qty||0),0).toFixed(2) }}</b></td>
+                                            <td style="text-align: center;"><b>{{ orderColorRollList.reduce((total,{remaining_qty}) => parseFloat(total)+parseFloat(remaining_qty||0),0).toFixed(2) }}</b></td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
         <LaysheetDetails v-if="actualQtyModal" :item="actualQtyData" @hideModal="actualQtyModal = false" />
     </div>
 </template>
@@ -448,7 +511,16 @@ export default {
             btnLoader:false,
             cutRowIndex:null,
             partReplacedIndex:null,
-            partReplaceUpdate:false
+            partReplacedCpmId:null,
+            partReplaceModal:false,
+            partReplaceBtnLoader:false,
+            partReplaceRolls:[],
+            rollSearch:{
+                roll_no:null,
+                sup_roll_no:null,
+                shade:null,
+                shrinkage_group:null
+            }
         };
     },
     props: ['units','default_unit','buyers','cutting_permission'],
@@ -462,28 +534,81 @@ export default {
         this.refreshTable();
         this.getData();
     },
-    methods: {
-        async partReplacedQty(row,index)
+    computed:{
+        orderColorRollList()
         {
-            if(this.btnDisable) return;
-            if(parseFloat(row.update_replaced_qty) > 0)
-            {
-                $.notify("Replaced qty is required","error");
-                return;
+            if (this.partReplaceRolls.length > 0) {
+                const rollData = Array.from(this.partReplaceRolls).filter((item) => {
+                    const anyConditionNonEmpty = Object.values(this.rollSearch).some(value => (value || '').trim() !== '');
+                    if (!anyConditionNonEmpty) {
+                        // If all conditions are empty, return true for all items
+                        return true;
+                    }
+                    return Object.entries(this.rollSearch).every(([key, conditionValue]) => {
+                        const itemValue = (item[key] || '').toString().toLowerCase(); // Ensure item[key] is a string
+                        // Check if condition is non-empty before filtering
+                        if ((conditionValue || '').trim() === '') {
+                            return true;
+                        }
+                        return itemValue.includes(conditionValue.toLowerCase().trim());
+                    });
+                });
+                return rollData;
             }
+            return [];
+        },
+
+    },
+    methods: {
+        closePartReplaceModal()
+        {
+            if(confirm("Are sure to close this window"))
+            {
+                this.partReplacedIndex = null;
+                this.partReplacedCpmId = null;
+                this.partReplaceRolls = [];
+                this.partReplaceModal = false;
+            }
+        },
+        resetRollSearch()
+        {
+            this.rollSearch = {
+                roll_no:null,
+                shade:null,
+                shrinkage_group:null
+            };
+        },
+        async showPartReplaceRolls(row,index)
+        {
             this.partReplacedIndex = index;
-            this.btnDisable = this.btnLoader = true;
+            this.partReplacedCpmId = row.cpm_id;
+            await axios.post('/cutting-reconciliation-report/order-color-rolls',
+            { order_id: row.order_id,clr_name: row.color_name,clr_addt_name: row.color_addt_name,cpm_id: row.cpm_id })
+            .then(response => {
+                this.partReplaceModal = true;
+                this.partReplaceRolls = response.data;
+            })
+            .catch(error => {
+                console.error(error);
+            });
+        },
+        async updatePartReplacedQty()
+        {
+
+            this.partReplaceBtnLoader = true;
 
             await axios.post('/cutting-reconciliation-report/update-part-replaced-qty',
-            { cpm_id: row.cpm_id, replaced_qty: row.update_replaced_qty })
+            { cpm_id: this.partReplacedCpmId, replaced_rolls:  this.partReplaceRolls })
             .then(response => {
-                this.btnDisable = this.btnLoader = false;
+                this.partReplaceBtnLoader = false;
                 $.notify(response.data.message, response.data.status);
                 if(response.data.status === 'success')
                 {
-                    this.partReplacedIndex = null;
-                    row.replaced_qty = row.update_replaced_qty;
                     this.getData();
+                    this.partReplacedIndex = null;
+                    this.partReplacedCpmId  = null;
+                    this.partReplaceRolls  = [];
+                    this.partReplaceModal = false;
                 }
 
             })
@@ -529,7 +654,7 @@ export default {
         {
             this.fields.unit_id = this.default_unit;
             this.fields.cut_to_start_date =  moment().format('YYYY-MM-DD');
-            this.fields.cut_from_start_date =  moment(this.fields.cut_to_start_date).subtract(1, 'months').startOf('month').format('YYYY-MM-DD');
+            this.fields.cut_from_start_date =  moment(this.fields.cut_to_start_date).startOf('month').format('YYYY-MM-DD');
         },
         refreshTable()
         {
@@ -683,7 +808,28 @@ export default {
     background: #089bab;
     z-index: 999;
 }
-
+.sticky-1{
+    position: sticky;
+    top: 0;
+    z-index: 999;
+    background: #fff;
+    border: 1px solid #dee2e6;
+}
+.sticky-4{
+    position: sticky;
+    top: 32px;
+    z-index: 999;
+    background: #fff;
+    border: 1px solid #dee2e6;
+}
+.sticky-footer{
+    position: sticky;
+    bottom:0;
+    z-index: 999;
+    background: #089bab;
+    color:white;
+    border: 1px solid #dee2e6;
+}
 th, td{
     vertical-align: middle !important;
 }

@@ -6,6 +6,10 @@ use Illuminate\Support\Facades\DB;
 use App\Models\Merch\MrPurchaseOrder;
 use App\Models\ProductionTracking\CutComplete;
 use App\Models\ProductionTracking\CutPlanMaster;
+use App\Models\ProductionTracking\LaysheetRoll;
+use App\Models\StoreInventory\StInventory;
+
+use function GuzzleHttp\json_decode;
 
 class CuttingReconciliationReportController extends Controller
 {
@@ -70,7 +74,10 @@ class CuttingReconciliationReportController extends Controller
                          WHERE bcm2.cpm_id = bcm1.cpm_id)) as bcm"),
             'cpps.cpm_id', '=', 'bcm.cpm_id')
         ->selectRaw("o.order_id,o.order_code,o.order_qty,cpm.unit_id,CONCAT_WS(' ',s.stl_no,ms.se_name) as stl_no,cpps.cpm_id,cc.created_at as close_date,
-            cpm.clr_qty,cpm.total_plan_cut_qty,c.clr_id,CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name,' (',c.clr_addt_name,')') ELSE c.clr_name END as clr_name,
+            cpm.clr_qty,cpm.total_plan_cut_qty,c.clr_id,
+            CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name,' (',c.clr_addt_name,')') ELSE c.clr_name END as clr_name,
+            c.clr_name as color_name,
+            c.clr_addt_name as color_addt_name,
             CONCAT_WS('_',o.order_id,c.clr_id) as order_color,
             CONCAT_WS('_',o.order_id,c.clr_id,cpm.id) as gkey,
             bcm.id as first_bundle_id,cpm.replaced_qty as part_replaced_qty,
@@ -128,18 +135,33 @@ class CuttingReconciliationReportController extends Controller
         $laysheet_rolls = DB::table('mbm_production.laysheet_rolls as lr')
         ->join('mbm_production.laysheet as l', 'lr.ls_id', '=', 'l.id')
         ->selectRaw("
-            l.id AS laysheet_id,l.cpm_id,
-            IFNULL(SUM(lr.replaced_qty),0) AS replaced_qty,
-            IFNULL(SUM(lr.defect_panel),0) AS defect_panel,
-            SUM(CASE WHEN COALESCE(lr.stock_remaining_qty,lr.remaining_qty) >= 10 THEN COALESCE(lr.stock_remaining_qty,lr.remaining_qty) ELSE 0 END) AS usable_end_bit,
-            SUM(CASE WHEN lr.extra_roll_remaining_qty >= 10 THEN lr.extra_roll_remaining_qty ELSE 0 END) AS extra_usable_end_bit,
-            IFNULL(SUM(lr.lay),0) as total_lay,l.total_fabric_cutting_qty,l.total_fabric_qty,
-            IFNULL(SUM(lr.used_qty),0) as total_fabric_used_qty,
-           GREATEST(0, l.total_fabric_short_qty) as short_qty
+            l.id AS laysheet_id,l.cpm_id,lr.roll_no,lr.id,
+            lr.replaced_qty AS replaced_qty,
+            lr.defect_panel AS defect_panel,
+            lr.lay as total_lay,l.total_fabric_cutting_qty,l.total_fabric_qty,
+            lr.used_qty as total_fabric_used_qty,CASE WHEN lr.remaining_qty < 0 THEN 0 ELSE lr.remaining_qty END as remaining_qty
         ")
         ->whereIn('l.cpm_id', $cpm_ids)
-        ->groupBy('l.id')
-        ->get();
+        ->orderBy('lr.id','asc')
+        ->get()->groupBy('cpm_id')->map(function($q){
+            $total_actual_roll_qty = 0;
+            $cpm_data = (Object)[];
+            $cpm_data->total_fabric_cutting_qty = $q->groupBy('laysheet_id')->map(function($l){
+                return $l->first()->total_fabric_cutting_qty;
+            })->sum();
+            $cpm_data->replaced_qty = $q->sum('replaced_qty');
+            $cpm_data->defect_panel = $q->sum('defect_panel');
+            $cpm_data->total_lay = $q->sum('total_lay');
+            $cpm_data->total_fabric_used_qty = $q->sum('total_fabric_used_qty');
+            $q->groupBy('roll_no')->map(function($q) use (&$total_actual_roll_qty){
+                $firstData = $q->first();
+                $total_actual_roll_qty += $firstData->total_fabric_used_qty + $firstData->remaining_qty;
+            })->all();
+            $cpm_data->total_actual_roll_qty = $total_actual_roll_qty;
+            $cpm_data->roll_list = $q->pluck('roll_no')->unique()->all();
+            return $cpm_data;
+        });
+
 
         $laysheet_roll_end_bits = DB::table('mbm_production.laysheet_rolls as lr')
         ->join('mbm_store_inventory.st_inventory as si','lr.roll_no','si.roll')
@@ -158,13 +180,78 @@ class CuttingReconciliationReportController extends Controller
         ->groupBy('lr.roll_no')
         ->having('remaining_qty', '>', 0)
         ->get();
+
+        $orderColorsList = $order_colors->groupBy('order_color')->map(function($o){
+            return [
+                'order_id' => $o->first()->order_id,
+                'clr_name' => $o->first()->color_name,
+                'clr_addt_name' => $o->first()->color_addt_name,
+            ];
+        });
+
         $generated_at   = date('d F, Y h:i: A');
         $generated_by   = auth()->user()->name;
 
+        $cpm_list = CutPlanMaster::whereIn('id',$cpm_ids)->get()->keyBy('id');
+
+        // $filteredRolls = $unusedRolls[1001]->filter(function ($item) use ($colorName, $colorAddtName) {
+        //     return stripos($item->clr_name, $colorName) !== false ||
+        //            stripos($item->clr_name, $colorAddtName) !== false ||
+        //            stripos($item->clr_addt_name, $colorName) !== false ||
+        //            stripos($item->clr_addt_name, $colorAddtName) !== false;
+        // });
+
         $order_colors = collect($order_colors)->map(function($q) use ($order_color_issue,$cutting_laysheets,
-        $laysheet_rolls,$laysheet_roll_end_bits,$min_usable_end_bit_limit,$laysheet_extra_unused_end_bits){
+        $laysheet_rolls,$laysheet_roll_end_bits,$laysheet_extra_unused_end_bits,$cpm_list){
+            $rolls = isset($laysheet_rolls[$q->cpm_id]) ? $laysheet_rolls[$q->cpm_id] : [];
+            $roll_no_list = $rolls->roll_list ?? [];
+
+            $cpm_data = $cpm_list[$q->cpm_id];
+            $cpm_rolls = collect(json_decode($cpm_data->part_replaced_rolls ?? '[]', true));
+            // dd($roll_no_list);
+            $unused_rolls = DB::table('mbm_store_inventory.st_issue as s')
+                ->join('mbm_store_inventory.st_issue_roll as sr', function ($join) {
+                    $join->on('s.id', '=', 'sr.issue_id')
+                        ->whereRaw('sr.issue_id = (SELECT MAX(issue_id) FROM mbm_store_inventory.st_issue_roll WHERE roll_no = sr.roll_no)');
+                })
+                ->join('mbm_store_inventory.st_inventory as si', 'sr.roll_no', '=', 'si.roll')
+                ->join('mbm_store_inventory.fabric_color_rolls as f', 'si.roll', '=', 'f.roll_no')
+                ->join('mr_material_color as c', 'si.clr_id', '=', 'c.clr_id')
+                ->join('mr_order_entry as o', 'si.order_id', '=', 'o.order_id')
+                ->selectRaw("
+                    si.roll as roll_no,f.sup_roll_no,
+                    f.shade,
+                    f.shrinkage_group,
+                    si.qty,
+                    null as lay,
+                    null as used_qty,
+                    null as remaining_qty,
+                    null as short_qty,
+                    null as remarks,
+                    o.order_code,
+                    o.order_id,
+                    si.laysheet_remaining_qty,si.qty as stock_qty
+                ")
+                ->where('s.ref_order_id', $q->order_id)
+                ->where(function ($c) use ($q) {
+                    $c->where('c.clr_name', 'LIKE', "%{$q->color_name}%")
+                    ->orWhere('c.clr_name', 'LIKE', "%{$q->color_addt_name}%")
+                    ->orWhere('c.clr_addt_name', 'LIKE', "%{$q->color_name}%")
+                    ->orWhere('c.clr_addt_name', 'LIKE', "%{$q->color_addt_name}%");
+                })
+                ->when(count($roll_no_list) > 0, function($r) use ($roll_no_list){
+                    $r->whereNotIn('si.roll',$roll_no_list);
+                })
+                ->get();
+
+            $unusedRollNo = $unused_rolls->pluck('roll_no')->all();
+            $q->unused_rolls_qty = number_format($unused_rolls->sum('qty') - $cpm_rolls->whereIn('roll_no',$unusedRollNo)->where('replaced_qty','>',0)->sum('replaced_qty'),2,'.','');
+
+            // dd($unused_rolls->pluck('roll_no')->unique());
             $laysheetIds = $cutting_laysheets[$q->order_color] ?? [];
-            $rolls = count($laysheetIds) > 0 ? $laysheet_rolls->whereIn('laysheet_id',$laysheetIds) : collect([]);
+            // $rolls = count($laysheetIds) > 0 ? $laysheet_rolls->whereIn('laysheet_id',$laysheetIds) : collect([]);
+
+            // dd($rolls,$q);
             $enbBitrolls = count($laysheetIds) > 0 ? $laysheet_roll_end_bits->whereIn('laysheet_id',$laysheetIds) : collect([]);
             $enbBitExtrarolls = count($laysheetIds) > 0 ? $laysheet_extra_unused_end_bits->whereIn('laysheet_id',$laysheetIds) : collect([]);
             $q->clr_qty_with_pct = $q->total_plan_cut_qty > 0 && $q->clr_qty > 0 ?   number_format(($q->total_plan_cut_qty/$q->clr_qty)*100,2,'.','') : 0;
@@ -172,22 +259,25 @@ class CuttingReconciliationReportController extends Controller
             $q->consumption = $order_color_issue[$q->order_color]->consumption ?? 0;
             $q->required_qty = round($q->consumption * $q->clr_qty);
             $q->issue_qty = $order_color_issue[$q->order_color]->issue_qty ?? 0;
-            $q->total_cutting_qty = $rolls->sum('total_fabric_cutting_qty');
+            $q->total_cutting_qty = $rolls->total_fabric_cutting_qty ?? 0;
             $q->total_panel = $q->total_cutting_qty * 4;
-            $q->defect_panel = $rolls->sum('defect_panel');
+            $q->defect_panel = $rolls->defect_panel ?? 0;
             $q->defect_pct = $q->total_cutting_qty > 0 ? number_format(($q->defect_panel/$q->total_cutting_qty)*100,3,'.','') : 0;
-            $q->fabric_used_qty = $rolls->sum('total_fabric_used_qty');
-            $q->replaced_qty = $q->part_replaced_qty > 0 ? $q->part_replaced_qty : $rolls->sum('replaced_qty');
-            // $q->end_bit = $rolls->sum('usable_end_bit') + $rolls->sum('extra_usable_end_bit');
+            $q->fabric_used_qty = $rolls->total_fabric_used_qty ?? 0;
+            $q->fabric_actual_qty = $rolls->total_actual_roll_qty ?? 0;
+            $q->replaced_qty = $q->part_replaced_qty > 0 ? $q->part_replaced_qty : ($rolls->replaced_qty ?? 0);
             $q->cut_qty_with_pct = $q->total_plan_cut_qty > 0 && $q->total_cutting_qty > 0 ?   number_format(($q->total_cutting_qty/$q->clr_qty)*100,2,'.','') : 0;
             $q->unused_end_bits = ($enbBitrolls->where('remaining_qty','<',$q->consumption)->sum('remaining_qty') ?? 0) + ($enbBitExtrarolls->where('remaining_qty','<',$q->consumption)->sum('remaining_qty') ?? 0);
             $q->end_bit = ($enbBitrolls->where('remaining_qty','>=',$q->consumption)->sum('remaining_qty') ?? 0) + ($enbBitExtrarolls->where('remaining_qty','>=',$q->consumption)->sum('remaining_qty') ?? 0);
             $q->total_fabric_used_qty = $q->fabric_used_qty + $q->replaced_qty + $q->unused_end_bits;
+
             $q->achieve_consumption = $q->total_cutting_qty > 0 ? number_format($q->total_fabric_used_qty/$q->total_cutting_qty,2,'.','') : 0;
-            $q->total_fabric_length = $q->total_fabric_used_qty +  $q->end_bit;
-            $q->access_short = $q->total_fabric_length - $q->issue_qty;
+            $q->total_fabric_length = $q->fabric_actual_qty + $q->unused_rolls_qty;
+            $q->access_short = $q->total_fabric_length - ($q->total_fabric_used_qty + $q->end_bit + $q->unused_rolls_qty);
+            // dd($q->total_fabric_length,$q->total_fabric_used_qty,$q->end_bit,$q->unused_rolls_qty);
             $q->update_colse_date = null;
             $q->update_replaced_qty = $q->replaced_qty;
+            // dd($q);
             return $q;
         });
 
@@ -200,6 +290,12 @@ class CuttingReconciliationReportController extends Controller
    public function laysheetDetails(Request $request)
    {
         $clr = DB::table('mr_material_color')->where('clr_id',$request->clr_id)->first();
+        $cpm_data = CutPlanMaster::findOrFail($request->cpm_id);
+        $cpm_rolls = $cpm_data->part_replaced_rolls ? json_decode($cpm_data->part_replaced_rolls) : [];
+        if(count($cpm_rolls) > 0)
+        {
+            $cpm_rolls = collect($cpm_rolls)->keyBy('roll_no');
+        }
         $inventory_rolls = collect(DB::table('mbm_store_inventory.st_issue as s')
         ->join('mbm_store_inventory.st_issue_roll as sr', function ($join) {
             $join->on('s.id', '=', 'sr.issue_id')
@@ -213,7 +309,7 @@ class CuttingReconciliationReportController extends Controller
             si.roll as roll_no,f.sup_roll_no,
             f.shade,
             f.shrinkage_group,
-            COALESCE(si.laysheet_remaining_qty, si.qty) as qty,
+            si.qty,
             null as lay,
             null as used_qty,
             null as remaining_qty,
@@ -230,7 +326,6 @@ class CuttingReconciliationReportController extends Controller
             ->orWhere('c.clr_addt_name', 'LIKE', "%{$clr->clr_name}%")
             ->orWhere('c.clr_addt_name', 'LIKE', "%{$clr->clr_addt_name}%");
         })
-        ->whereRaw("COALESCE(si.laysheet_remaining_qty, si.qty) > 0")
         ->get())->unique('roll_no')->values();
 
         $laysheet_rolls = DB::table('mbm_production.laysheet_rolls as lr')
@@ -241,7 +336,7 @@ class CuttingReconciliationReportController extends Controller
         ->join('mbm_production.cut_plan_marker as cpmr','cpms.cp_marker_id','cpmr.id')
         ->selectRaw("
             CONCAT_WS('-','LS',l.id) as ls_code,lr.ls_id,cpmr.marker_no,CONCAT_WS('',cpmr.cut_no,cpms.st_marker_no) as cut_no,
-            l.total_fabric_cutting_qty,lr.roll_no,lr.qty,lr.lay,lr.used_qty,lr.remaining_qty,lr.short_qty,
+            l.total_fabric_cutting_qty,lr.roll_no,lr.qty,lr.lay,lr.used_qty,CASE WHEN lr.remaining_qty < 0 THEN 0 ELSE lr.remaining_qty END as remaining_qty,lr.short_qty,
             lr.part,lr.extra_roll_no,COALESCE(lr.stock_qty,lr.extra_roll_qty) as part_stock_qty,
             lr.stock_remaining_qty,lr.extra_roll_remaining_qty,
             GREATEST(0,si.laysheet_remaining_qty) as roll_final_end_bit,
@@ -252,8 +347,14 @@ class CuttingReconciliationReportController extends Controller
         ->orderBy('lr.id')
         ->orderBy('l.id')
         ->get();
+
         $roll_no_list = $laysheet_rolls->pluck('roll_no')->unique()->all();
-        $rolls = $laysheet_rolls->groupBy('roll_no')->map(function($q){
+        $total_actual_roll_qty = 0;
+        $each_roll_first_id = [];
+        $rolls = $laysheet_rolls->groupBy('roll_no')->map(function($q,$key) use (&$total_actual_roll_qty,&$each_roll_first_id){
+            $firstData = $q->first();
+            $total_actual_roll_qty += $firstData->used_qty + $firstData->remaining_qty;
+            $each_roll_first_id[$firstData->id] = $firstData->used_qty + $firstData->remaining_qty;
             $lastData = $q->sortBy('ls_id')->last();
             return [
                 'ls_id' => $lastData->ls_id,
@@ -261,8 +362,7 @@ class CuttingReconciliationReportController extends Controller
                 'extra_roll_final_end_bit' => $lastData->extra_roll_final_end_bit,
             ];
         })->all();
-
-        $laysheet = $laysheet_rolls->groupBy('ls_id')->map(function($q){
+        $laysheet = $laysheet_rolls->groupBy('ls_id')->map(function($q) use ($each_roll_first_id){
             $laysheet = $q->first();
             return [
                 'ls_code' => $laysheet->ls_code,
@@ -272,13 +372,26 @@ class CuttingReconciliationReportController extends Controller
                 'marker_length' => $laysheet->marker_length,
                 'lay_length' => $laysheet->lay_length,
                 'marker_width' => $laysheet->marker_width,
-                'rolls' => $q->values()->all(),
+                'rolls' => $q->map(function($r) use ($each_roll_first_id){
+                    $shortQty = $r->qty - ($r->used_qty + $r->remaining_qty);
+                    $r->short_qty = $shortQty > 0 ? -$shortQty : abs($shortQty);
+                    $r->actual_qty = isset($each_roll_first_id[$r->id]) ? $each_roll_first_id[$r->id] : 0;
+                    return $r;
+                })->values()->all(),
             ];
         })->values()->all();
 
-        $unused_rolls = $inventory_rolls->whereNotIn('roll_no',$roll_no_list)->values();
+        $unused_rolls = $inventory_rolls->whereNotIn('roll_no',$roll_no_list)->map(function($q) use ($cpm_rolls){
+            $q->replaced_qty = isset($cpm_rolls[$q->roll_no]) ? $cpm_rolls[$q->roll_no]->replaced_qty : 0;
+            $q->remaining_qty = isset($cpm_rolls[$q->roll_no]) ? $cpm_rolls[$q->roll_no]->remaining_qty : 0;
+            if(empty($q->remaining_qty))
+            {
+                $q->remaining_qty = $q->qty;
+            }
+            return $q;
+        })->values();
 
-        return response()->json(compact('rolls','laysheet','unused_rolls'));
+        return response()->json(compact('rolls','laysheet','unused_rolls','total_actual_roll_qty'));
    }
 
    public function cut_complete(Request $request)
@@ -308,21 +421,149 @@ class CuttingReconciliationReportController extends Controller
         return response()->json($data);
    }
 
+   public function orderColorRolls(Request $request)
+   {
+        $cpm_data = CutPlanMaster::findOrFail($request->cpm_id);
+        $cpm_rolls = $cpm_data->part_replaced_rolls ? json_decode($cpm_data->part_replaced_rolls) : [];
+        if(count($cpm_rolls) == 0)
+        {
+            $laysheet_rolls = DB::table('mbm_production.laysheet_rolls as lr')
+                ->join('mbm_production.laysheet as l', 'lr.ls_id', '=', 'l.id')
+                ->join('mbm_store_inventory.st_inventory as si','lr.roll_no','si.roll')
+                ->leftJoin('mbm_store_inventory.st_inventory as sie','lr.extra_roll_no','sie.roll')
+                ->join('mbm_production.cut_plan_marker_statement as cpms','l.cpms_id','cpms.id')
+                ->join('mbm_production.cut_plan_marker as cpmr','cpms.cp_marker_id','cpmr.id')
+                ->selectRaw("
+                    CONCAT_WS('-','LS',l.id) as ls_code,lr.ls_id,cpmr.marker_no,CONCAT_WS('',cpmr.cut_no,cpms.st_marker_no) as cut_no,
+                    l.total_fabric_cutting_qty,lr.roll_no,lr.qty,lr.lay,lr.used_qty,CASE WHEN lr.remaining_qty < 0 THEN 0 ELSE lr.remaining_qty END as remaining_qty,lr.short_qty,
+                    lr.part,lr.extra_roll_no,COALESCE(lr.stock_qty,lr.extra_roll_qty) as part_stock_qty,
+                    lr.stock_remaining_qty,lr.extra_roll_remaining_qty,
+                    GREATEST(0,si.laysheet_remaining_qty) as roll_final_end_bit,
+                    GREATEST(0,sie.laysheet_remaining_qty) as extra_roll_final_end_bit,
+                    lr.replaced_qty,lr.defect_panel,lr.shade,lr.shrinkage_group,lr.ls_id,lr.id,l.marker_length,l.lay_length,l.marker_width
+                ")
+                ->where('l.cpm_id', $request->cpm_id)
+                ->orderBy('lr.id')
+                ->orderBy('l.id')
+                ->get();
+            $roll_no_list = $laysheet_rolls->pluck('roll_no')->unique()->all();
+            $cpm_rolls = collect(DB::table('mbm_store_inventory.st_issue as s')
+            ->join('mbm_store_inventory.st_issue_roll as sr', function ($join) {
+                $join->on('s.id', '=', 'sr.issue_id')
+                    ->whereRaw('sr.issue_id = (SELECT MAX(issue_id) FROM mbm_store_inventory.st_issue_roll WHERE roll_no = sr.roll_no)');
+            })
+            ->join('mbm_store_inventory.st_inventory as si', 'sr.roll_no', '=', 'si.roll')
+            ->join('mbm_store_inventory.fabric_color_rolls as f', 'si.roll', '=', 'f.roll_no')
+            ->join('mr_material_color as c', 'si.clr_id', '=', 'c.clr_id')
+            ->join('mr_order_entry as o', 'si.order_id', '=', 'o.order_id')
+            ->selectRaw("
+                si.roll as roll_no,f.sup_roll_no,f.inv_yds as inv_qty,
+                f.shade,
+                f.shrinkage_group,
+                COALESCE(si.laysheet_remaining_qty, si.qty) as qty,
+                null as replaced_qty,
+                null as remaining_qty,
+                o.order_code,
+                o.order_id,si.qty as stock_qty
+            ")
+            ->where('s.ref_order_id', $request->order_id)
+            ->where(function ($q) use ($request) {
+                $q->where('c.clr_name', 'LIKE', "%{$request->clr_name}%")
+                ->orWhere('c.clr_name', 'LIKE', "%{$request->clr_addt_name}%")
+                ->orWhere('c.clr_addt_name', 'LIKE', "%{$request->clr_name}%")
+                ->orWhere('c.clr_addt_name', 'LIKE', "%{$request->clr_addt_name}%");
+            })
+            ->get())->map(function($q) use ($roll_no_list){
+                $q->unused_flag = in_array($q->roll_no,$roll_no_list) ? false : true;
+                return $q;
+            })->unique('roll_no')->values();
+        }
+        return response()->json($cpm_rolls);
+   }
+
    public function updatePartReplacedQty(Request $request)
    {
         $data['status'] = 'error';
-        $cutPlan = CutPlanMaster::findOrFail($request->cpm_id);
-        $cutPlan->replaced_qty = $request->replaced_qty;
-        $cutPlan->replaced_history = json_encode([
-            'name' => auth()->user()->name,
-            'date' => date('d-M-y h:i:s A')
-        ]);
-        if($cutPlan->save())
-        {
-            $data['status'] = 'success';
-            $data['message'] = 'updated successfully';
-        }else{
-            $data['message'] = 'Failed';
+        DB::beginTransaction();
+        try {
+            $cutPlan = CutPlanMaster::findOrFail($request->cpm_id);
+            $cutPlan->replaced_qty = collect($request->replaced_rolls)->sum('replaced_qty');
+            $cutPlan->replaced_history = json_encode([
+                'name' => auth()->user()->name,
+                'date' => date('d-M-y h:i:s A')
+            ]);
+            $cutPlan->part_replaced_rolls = json_encode($request->replaced_rolls);
+            if($cutPlan->save())
+            {
+                $endBitRolls = collect($request->replaced_rolls)->where('remaining_qty','>',0);
+                if($endBitRolls->count() > 0)
+                {
+                    foreach ($endBitRolls as $key => $value) {
+                        $roll = StInventory::where('roll',$value['roll_no'])->first();
+                        if($roll->laysheet_remaining_qty != $value['remaining_qty'])
+                        {
+                            $updated = $roll->update(['laysheet_remaining_qty' => $value['remaining_qty']]);
+                            if(!$updated)
+                            {
+                                $data['message'] = "Failed to update end bit data of roll no ".$value['roll_no'];
+                                return response()->json($data);
+                            }
+                        }
+
+                    }
+                }
+                $data['status'] = 'success';
+                $data['message'] = 'updated successfully';
+            }else{
+                $data['message'] = 'Failed';
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
+
+        return response()->json($data);
+   }
+
+   public function updateLaysheetData(Request $request)
+   {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $rollCounter = 0;
+            $rollUpdateCounter = 0;
+            foreach ($request->laysheet_data as $lkey => $laysheet) {
+                foreach ($laysheet['rolls'] as $rkey => $roll) {
+                    $rollCounter++;
+                    $laysheetUpdate = LaysheetRoll::findOrFail($roll['id'])->update(collect($roll)->only(['qty','lay','used_qty','short_qty'])->merge(['remaining_qty' => $roll['remaining_qty'] > 0 ? $roll['remaining_qty'] : 0])->all());
+                    if($laysheetUpdate)
+                    {
+                        $st_roll = StInventory::where('roll',$roll['roll_no'])->first();
+                        $updated = $st_roll->update(['laysheet_remaining_qty' => $roll['remaining_qty'] > 0 ? $roll['remaining_qty'] : 0,'laysheet_status' => 1]);
+                        if(!$updated)
+                        {
+                            $data['message'] = "Failed to update end bit data of roll no ".$roll['roll_no'];
+                            return response()->json($data);
+                        }else{
+                            $rollUpdateCounter++;
+                        }
+                    }
+                }
+            }
+
+            if($rollCounter == $rollUpdateCounter)
+            {
+                DB::commit();
+                $data['status'] = 'success';
+                $data['message'] = 'updated successfully';
+            }else{
+                $data['message'] = 'Failed to update';
+            }
+
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
         }
         return response()->json($data);
    }

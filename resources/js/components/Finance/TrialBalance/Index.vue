@@ -175,6 +175,7 @@ export default {
             report_data:{
                 accounts:[],
                 openingBalances: {},
+                unitOpBal: {},
                 transactions: [],
                 unit_id:'',
                 start_date:'',
@@ -197,13 +198,16 @@ export default {
         {
             return this.report_data.accounts.length > 0 ? _.chunk(this.report_data.accounts.map(account => {
                 let opening_balance = 0;
+                let unit_op_bal = 0;
                 if(!account.code.startsWith('50') && !account.code.startsWith('40'))
                 {
                     if(account.ledgers.length > 0)
                     {
-                        opening_balance =  Math.round(Object.values(this.report_data.openingBalances).filter(item => account.ledgers.includes(item.id)).reduce((total,{opening_balance}) => parseFloat(total) + parseFloat(opening_balance||0),0));
+                        unit_op_bal = Math.round(Object.values(this.report_data.unitOpBal).filter(item => account.ledgers.includes(item.id)).reduce((total,{amount}) => parseFloat(total) + parseFloat(amount||0),0));
+                        opening_balance = Math.round(Object.values(this.report_data.openingBalances).filter(item => account.ledgers.includes(item.id)).reduce((total,{opening_balance}) => parseFloat(total) + parseFloat(opening_balance||0),0)) + unit_op_bal;
                     }else{
-                        opening_balance = Math.round(this.report_data.openingBalances[account.id]?.opening_balance || 0);
+                        unit_op_bal = Math.round(this.report_data.unitOpBal[account.id]?.amount || 0);
+                        opening_balance = Math.round(this.report_data.openingBalances[account.id]?.opening_balance || 0) + unit_op_bal;
                     }
                 }
                 let debit = 0;
@@ -269,6 +273,7 @@ export default {
                 this.report_data = {
                     accounts:[],
                     openingBalances: {},
+                    unitOpBal: {},
                     transactions: [],
                     unit_id:'',
                     start_date:'',
@@ -288,6 +293,7 @@ export default {
                         this.report_data = {
                             accounts: res.data.accounts,
                             openingBalances: res.data.openingBalances,
+                            unitOpBal: res.data.op_bal,
                             transactions: res.data.transactions,
                             unit_id: res.data.unit_id,
                             start_date: res.data.start_date,
@@ -312,6 +318,7 @@ export default {
             this.report_data = {
                 accounts: [],
                 openingBalances: {},
+                unitOpBal: {},
                 transactions: [],
                 unit_id:'',
                 start_date:'',
@@ -357,7 +364,7 @@ export default {
             var a = document.createElement("a");
             document.body.appendChild(a);
             a.href = url;
-            a.download = (this.report_data.unit_id ? this.units.find(item => item.hr_unit_id == this.report_data.unit_id).hr_unit_name.replace(/\s+/g, '-') : '')+"-Trial-Balance-("+(this.dateFormat(this.report_data.start_date)+'-To-'+this.dateFormat(this.report_data.end_date))+").xls";
+            a.download = this.report_data.unit_id+"-Trial-Balance-("+(this.dateFormat(this.report_data.start_date)+'-To-'+this.dateFormat(this.report_data.end_date))+").xls";
             a.click();
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },

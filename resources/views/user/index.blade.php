@@ -1489,7 +1489,7 @@
                           </div>
                         @endif
 
-                        @if($user->canany(['Sewing WIP Report','Cutting Production Report','Daily Production List', 'Wash Production Report', 'Finishing Production Report','Production Management Report','Import & Export Weight Report','Export Challan & Invoice Tracking Report']))
+                        @if($user->canany(['Sewing WIP Report','Cutting Production Report','Daily Production List', 'Wash Production Report', 'Finishing Production Report','Production Management Report','Import & Export Weight Report','Export Challan & Invoice Tracking Report','PO Short Cutting Monitoring']))
                           <div class="col-lg-12">
                            <div class="iq-card iq-accordion-block m-2">
                               <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -1546,14 +1546,28 @@
                                             @endif
 
                                               @if($user->can('Po Size Breakdown Reconciliation Report'))
-                                              <div class="col-sm-25  ml-4 mr-0">
+                                              <div class="col-sm-25  ml-4">
                                                 <a href="{{ url('/po-size-breakdown-reconciliation-report') }}">
                                                   <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                                     <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
                                                       <i class="las la-file-invoice"></i>
                                                     </div>
                                                       <div class="feature-icon-small">
-                                                          <h5>PO Size Breakdown Reconciliation Report</h5>
+                                                          <h5>PO Size Breakdown Reconciliation</h5>
+                                                      </div>
+                                                  </div>
+                                                </a>
+                                              </div>
+                                              @endif
+                                              @if($user->can('PO Short Cutting Monitoring'))
+                                              <div class="col-sm-25  ml-4">
+                                                <a href="{{ url('/po-short-cutting-monitoring-report') }}">
+                                                  <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                    <div class="feature-i-small iq-bg-danger d-block mauto custom-menu-item-mobile">
+                                                      <i class="las la-minus-circle"></i>
+                                                    </div>
+                                                      <div class="feature-icon-small">
+                                                          <h5>PO Short Cutting Monitoring</h5>
                                                       </div>
                                                   </div>
                                                 </a>
@@ -1582,7 +1596,7 @@
                                                       <i class="fa fa-file-o"></i>
                                                     </div>
                                                       <div class="feature-icon-small">
-                                                          <h5>Export Challan & Invoice Tracking Report</h5>
+                                                          <h5>Export Challan & Invoice Tracking</h5>
                                                       </div>
                                                   </div>
                                                 </a>
@@ -1599,6 +1613,18 @@
                                                   </div>
                                                   <div class="feature-icon-small">
                                                       <h5>Production Dashboard</h5>
+                                                  </div>
+                                                </div>
+                                              </a>
+                                            </div>
+                                            <div class="col-sm-25 ml-4 mr-0">
+                                              <a href="{{ url('production/reports/builder') }}">
+                                                <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                  <div class="feature-i-small iq-bg-success d-block mauto">
+                                                    <i class="las la-layer-group"></i>
+                                                  </div>
+                                                  <div class="feature-icon-small">
+                                                      <h5>Group Production</h5>
                                                   </div>
                                                 </div>
                                               </a>
@@ -1860,6 +1886,18 @@
                                     <section id="features">
                                     <div class="container-fluid p-0 text-center">
                                         <div class="row">
+                                           <div class="col-md-2 pr-0">
+                                                <a href="{{ url('/industrial_engineering/skill-matrices-new') }}">
+                                                    <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                        <div class="feature-i-small iq-bg-success d-block mauto">
+                                                            <i class="fa fa-check-square"></i>
+                                                        </div>
+                                                        <div class="feature-icon-small">
+                                                            <h5>Skill Matrices</h5>
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                            </div>
                                                 {{-- @if ($user->can('IOU Monitoring')) --}}
                                                 <div class="col-md-3 pr-0">
                                                     <a href="{{ url('/ie/management-reports/builder?type=1') }}">
@@ -1885,6 +1923,7 @@
                                                         </div>
                                                     </a>
                                                 </div>
+
                                                 {{-- @endif --}}
                                         </div>
                                         </div>

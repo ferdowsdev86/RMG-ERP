@@ -183,13 +183,37 @@
                                                                     {{ suggestion.item.stl_no }}</div>
                                                             </div>
                                                         </vue-autosuggest>
-
                                                         <label for="autosuggest__input">Style No.</label>
                                                     </div>
-
                                                 </div>
-
-                                                <div class="p-2 col-md-4">
+                                                <template v-if="inputField.seasonRequirement[style_index].tgl">
+                                                    <div class="p-2 col-md-2">
+                                                        <div class="form-group has-required has-float-label">
+                                                            <v-select v-model="style_item.season_id" :options="seasonList" label="se_name" :reduce="(item) => item.se_id"></v-select>
+                                                            <label for="hs_code">Season:</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="p-2 col-md-2">
+                                                        <div class="form-group has-float-label">
+                                                            <v-select v-model="style_item.brand_id" :options="brandList" label="br_name" :reduce="(item) => item.br_id"></v-select>
+                                                            <label for="hs_code">Brand:</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="p-2 col-md-2">
+                                                        <div class="form-group has-float-label">
+                                                            <v-select v-model="style_item.product_type" :options="productType" label="prd_type_name" :reduce="(item) => item.prd_type_id"></v-select>
+                                                            <label for="hs_code">Product Type:</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="p-2 col-md-2">
+                                                        <div class="form-group has-float-label">
+                                                            <v-select v-model="style_item.garments_type" :options="garmentsType" label="gmt_name" :reduce="(item) => item.gmt_id"></v-select>
+                                                            <label for="hs_code">Garment Type:</label>
+                                                        </div>
+                                                    </div>    
+                                                </template>
+                                                
+                                                <div class="p-2 col-md-2">
                                                     <!-- <div class="form-group has-required has-float-label" style="width: 180px;">
                                                         <v-select class="select-data " v-model="inputField.foc_type"
                                                             :options="foc_type" label="name"
@@ -197,14 +221,14 @@
                                                              style="text-align: center;">
                                                         </v-select>
                                                         <label for="foc_type">FOC Type</label>
-                                                    </div> -->
-                                                    <div class="form-group  has-float-label" style="width: 180px;">
+                                                    </div> -->                                                    
+                                                    <div class="form-group has-float-label">
                                                         <input type="text" v-model="style_item.hs_code" class="form-control"
                                                             id="hs_code" placeholder="Courier No" />
                                                         <label for="hs_code">HS Code:</label>
                                                     </div>
                                                 </div>
-                                                <div class="p-2 col-md-5" style="text-align: end;">
+                                                <div class="px-0 py-2 col-md-1" style="text-align: end;">
                                                     <button class="btn btn-xs btn-outline-danger"
                                                         @click="remove_style_item(style_index)">
                                                         <i class="ace-icon fa fa-trash"></i>Remove
@@ -318,6 +342,8 @@
 </template>
 
 <script>
+import { reduce } from 'lodash';
+
 export default {
     name: "foc_create",
     data() {
@@ -331,8 +357,11 @@ export default {
             uom: null,
             article: [],
             contract: [],
+            productType: [],
+            garmentsType: [],
+            seasonList: [],
+            brandList: [],
             color: null,
-
             inputField: {
                 buyer: null,
                 supplier: null,
@@ -349,6 +378,10 @@ export default {
                 style: [{
                     stl_no: "",
                     hs_code:"",
+                    season_id:"",
+                    brand_id:"",
+                    product_type:"",
+                    garments_type:"",
                     items: [{
                         item_id: null,
                         color_id: null,
@@ -361,6 +394,7 @@ export default {
                         description: null,
                     }],
                 }],
+                seasonRequirement:[{tgl: ""}],
                 items: [{
                     item_id: null,
                     color_id: null,
@@ -395,6 +429,8 @@ export default {
                     this.uom = Object.values(response.data.uom);
                     this.color = Object.values(response.data.color);
                     this.foc_type = Object.values(response.data.foc_type);
+                    this.productType = Object.values(response.data.productType);
+                    this.garmentsType = Object.values(response.data.garmentsType);
                     this.loader = false;
                 }
             });
@@ -422,9 +458,29 @@ export default {
         onSelected(item) {
             this.selected = item.item;
             this.inputField.style[this.selected_index].stl_no = item.item.stl_no;
+
+            axios.get("/merch/style/get-style-info", { params: { stl_no: item.item.stl_no, b_id: this.inputField.buyer, foc_tracking: 1 } })
+            .then((rsp) => {                
+                let styleData = rsp.data;
+                this.inputField.style[this.selected_index].season_id = styleData.mr_season_se_id;
+                this.inputField.style[this.selected_index].brand_id = styleData.mr_brand_br_id;
+                this.inputField.style[this.selected_index].product_type = styleData.prd_type_id;
+                this.inputField.style[this.selected_index].garments_type = styleData.gmt_id;
+            });
+
+            if(this.inputField.style[this.selected_index].stl_no){
+                this.inputField.seasonRequirement[this.selected_index].tgl = 1;
+            }
         },
         onInputChange(text) {
             // event fired when the input changes
+            if(text){
+                this.inputField.seasonRequirement[this.selected_index].tgl = 1;
+                this.inputField.style[this.selected_index].season_id = '';
+                this.inputField.style[this.selected_index].brand_id = '';
+                this.inputField.style[this.selected_index].product_type = '';
+                this.inputField.style[this.selected_index].garments_type = '';
+            }
         },
         /**
          * This is what the <input/> value is set to when you are selecting a suggestion.
@@ -442,6 +498,10 @@ export default {
             // this.inputField.stl_no = "";
             this.inputField.style.forEach((val) => {
                 val.stl_no = '';
+                val.season_id = '';
+                val.brand_id = '';
+                val.product_type = '';
+                val.garments_type = '';
             });
             this.selected = {};
             this.suggestions = [];
@@ -455,6 +515,19 @@ export default {
                             this.suggestions = Object.values(response.data.style);
                         }
                     });
+
+                this.seasonList = [];
+                axios.get("/merch/style/season", { params: { b_id: this.inputField.buyer, foc_tracking: 1 } })
+                .then((rsp) => {
+                    this.seasonList = rsp.data;
+                });
+
+                this.brandList = [];
+                axios.get("/merch/style/get_brands_data", { params: { b_id: this.inputField.buyer, foc_tracking: 1 } })
+                .then((rsp) => {
+                    this.brandList = rsp.data;
+                });
+
                 this.getSalesContractInfo();
             }
         },
@@ -558,8 +631,13 @@ export default {
             item.value = (parseFloat(item.unit_price) * parseFloat(item.qty)).toFixed(2);
         },
         add_style_item() {
+            this.inputField.seasonRequirement.push({tgl: ""}),
             this.inputField.style.push({
                 stl_no: "",
+                season_id: "",
+                brand_id: "",
+                product_type: "",
+                garments_type: "",
                 items: [{
                     item_id: null,
                     color_id: null,
@@ -578,15 +656,22 @@ export default {
         },
         store(e) {
             let style_empty = false;
+            let season_empty = false;
+            let brand_empty = false;
             let item_empty_found = false;
             let item_id_empty_found = false;
             let item_qty_empty_found = false;
             let item_garments_qty_empty_found = false;
             let item_unit_price_empty_found = false;
-
             this.inputField.style.forEach((val) => {
                 if (val.stl_no == null || val.stl_no == "" || val.stl_no.trim().length == "") {
                     style_empty = true;
+                }
+                if (val.season_id == null || val.season_id == "") {
+                    season_empty = true;
+                }
+                if (val.brand_id == null || val.brand_id == "") {
+                    brand_empty = true;
                 }
                 if (val.items.length == 0) {
                     item_empty_found = true;
@@ -606,8 +691,8 @@ export default {
                         }
                     });
                 }
-
             });
+
             if (this.inputField.tt == 'No') {
                 this.inputField.payment = null;
             }
@@ -627,7 +712,6 @@ export default {
                 $.notify("FOC Type is required!", "error");
             }
 
-
             // else if (this.inputField.contract_no == null || this.inputField.contract_no == "" || this.inputField.contract_no.trim().length == "") {
             //     $.notify("Contract No. is required!", "error");
             // }
@@ -635,6 +719,8 @@ export default {
                 $.notify("Please select At least one style and Item", "error");
             } else if (style_empty) {
                 $.notify("Style No. is required!", "error");
+            } else if (season_empty) {
+                $.notify("Season is required!", "error");
             } else if (item_empty_found) {
                 $.notify("Please select At least one Item!", "error");
             } else if (item_id_empty_found) {

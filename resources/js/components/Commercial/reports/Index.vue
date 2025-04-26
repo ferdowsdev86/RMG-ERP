@@ -61,6 +61,7 @@
                                                 || fields.report_type === 'import_payment_monitoring'
                                                 || fields.report_type === 'import_export_performance'
                                                 || fields.report_type === 'import_bank_charge_monitoring'
+                                                || fields.report_type === 'import_history'
 
                                             "
                                             v-model="fields.file_no"
@@ -236,6 +237,7 @@
                                                 'dad_transaction' || fields.report_type === 'import_vat_return' ||
                                                 fields.report_type === 'fcy_transaction'
                                                 || fields.report_type === 'po_wise_ex_fty'
+                                                || fields.report_type === 'import_history'
                                                 || fields.report_type === 'po_wise_ex_bd' || fields.report_type === 'consignment_import_monitoring'"
                                             v-model="fields.bank"
                                             :options="attributes.erp_banks"
@@ -473,9 +475,10 @@
                                  || fields.report_type === 'export_hub_monitoring'
                                  || fields.report_type === 'export_outstanding'
                                  || fields.report_type === 'export_sms_and_photo_sample_history'
-                                 || fields.report_type === 'export_epp_charge' 
-                                 || fields.report_type === 'import_vat_report' 
+                                 || fields.report_type === 'export_epp_charge'
+                                 || fields.report_type === 'import_vat_report'
                                  || fields.report_type === 'export_vat_report'
+                                 || fields.report_type === 'import_history'
                                   "
                             >
                                 <v-select
@@ -519,7 +522,7 @@
                                 <label for="buyer"> Buyer </label>
                             </div>
                             <div class="form-group has-float-label select-search-group"
-                                v-if="fields.report_type === 'import_monitoring' || fields.report_type === 'import_payment_monitoring'"
+                                v-if="fields.report_type === 'import_monitoring' || fields.report_type === 'import_payment_monitoring' || fields.report_type === 'import_history'"
                             >
                                 <v-select
                                     v-model="fields.erp_suppliers" multiple
@@ -568,6 +571,15 @@
                                     <template slot="no-options">Type To Search Supplier ...</template>
                                 </v-select>
                                 <label for="supplier">Supplier</label>
+                            </div>
+                            <div class="col-md-12 p-0" v-if="fields.report_type === 'import_history'">
+                                <div class="form-group has-float-label">
+                                    <label>Type</label>
+                                    <div style="border: 1px solid #d7dbda;display: flex;padding: 5px;border-radius: 5px;">
+                                        <input type="radio" name="import_date_type" id="import_date_type_1" v-model="fields.import_date_type" value="1"> BL Datr
+                                        <input type="radio" class="ml-3" name="import_date_type" id="import_date_type_2" v-model="fields.import_date_type" value="2"> Delivery Date
+                                    </div>
+                                </div>
                             </div>
 
                             <div
@@ -919,6 +931,7 @@
                                     </div>
                                 </div>
                             </div>
+
                             <div class="row mt-2" id="range-form" v-if="fields.report_type === 'budgeting_and_forcasting' || fields.report_type === 'consignment_import_monitoring'">
                                     <div class="col">
                                         <div class="form-group has-float-label " :class="fields.report_type == 'consignment_import_monitoring' ? '' : 'has-required'">
@@ -1357,6 +1370,7 @@ export default {
                 lc_app_type: 0,
                 lc_app_bank: 0,
                 consignment_type:1,
+                import_date_type:2,
                 export_invoices:"",
                 ie_from_date:"",
                 ie_to_date:"",
@@ -1505,6 +1519,7 @@ export default {
                 { key: "Budgeting And Forecasting", value: "budgeting_and_forcasting" },
                 { key: "Sales Contract Monitoring", value: "sales_contract_monitoring" },
                 { key: "File Wise Sales Contract Monitoring", value: "file_wise_sales_contract_monitoring" },
+                { key: "Import History", value: "import_history" },
                 { key: "Import Monitoring", value: "import_monitoring" },
                 { key: "File Wise Import Monitoring", value: "file_wise_import_monitoring" },
                 { key: "Import Payment Monitoring", value: "import_payment_monitoring" },
@@ -2022,6 +2037,9 @@ export default {
                 this.columnSection = false;
             }
             else if (this.fields.report_type === "Shipping_Guarantee_Submission") {
+                this.columnSection = false;
+            }
+            else if (this.fields.report_type === "import_history") {
                 this.columnSection = false;
             }
             else if (this.fields.report_type === "proceeds_realization_certificate") {

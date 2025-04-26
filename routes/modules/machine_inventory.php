@@ -19,6 +19,7 @@ Route::get('/operation-list-get/{master_id}', 'MachineInventory\SkillMatrixContr
 Route::get('ie/reports/builder', 'Ie\Reports\ReportBuilderController@index');
 Route::get('ie/reports/builder-data', 'Ie\Reports\ReportBuilderController@reports');
 Route::get('ie/management-reports/builder', 'Ie\Reports\ReportBuilderController@managementReports');
+Route::get('ie/reports/builder/pg-skill-matrix', 'Ie\Reports\ReportBuilderController@pgSkillMatrixReport');
 
 Route::resource('operation-library', 'MachineInventory\OperationListController');
 Route::get('operation-library-list', 'MachineInventory\OperationListController@list');

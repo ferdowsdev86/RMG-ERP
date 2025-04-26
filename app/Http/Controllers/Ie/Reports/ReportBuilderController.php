@@ -47,6 +47,7 @@ class ReportBuilderController extends Controller
     }
     public function managementReports(Request $request){
 
+
         $data['input'] = $request->all();
         $data['unitList'] =  $data['units'] = collect(unit_authorization_by_id())->where('hr_unit_id','<>',5)->pluck('hr_unit_short_name', 'hr_unit_id');
         $data['locationList']  = collect(location_by_id())->whereIn('hr_location_id', auth()->user()->location_permissions())->pluck('hr_location_short_name', 'hr_location_id');
@@ -62,10 +63,12 @@ class ReportBuilderController extends Controller
         $data['units'] = unit_by_id();
         $data['auth_user_unit'] = auth()->user()->employee->as_unit_id ?? null;
         if($request->type == 1){
+
             $data['reportType'] = 'skillMatrix';
             $data['activeTab'] = 'skll-matrix';
             $data['operationList'] = DB::table('mbm_ie.operation_list')->select('id', 'operation_name')->distinct()->orderBy('operation_name','ASC')->get();
-            $data['process_grade'] = DB::table('process_grades')->select('id', 'grade_name as name')->get();
+            $data['process_grade'] = DB::table('process_grades')->select('id', 'grade_name as name')->orderBy('id','ASC')->get();
+            $data['processGradeList'] = $data['process_grade']->pluck('name', 'id')->toArray();
 
             $data['employees'] = DB::table('hr_worker_recruitment as h')
                 ->leftJoin('hr_section as s', 'h.worker_section_id', 's.hr_section_id')
@@ -98,26 +101,54 @@ class ReportBuilderController extends Controller
 
             $data['machines'] = DB::table('mbm_ie.machine_library')->select('id', 'machine_short_name')->get();
             $data['operations'] = DB::table('mbm_ie.operation_list')->select('id', 'operation_name')->get();
-            $data['hr_designation'] = DB::table('hr_designation')->select('hr_designation_id', 'hr_designation_name')->whereIn('hr_designation_id', [298, 374, 398, 414])->get();
+            $data['hr_designation'] = DB::table('hr_designation')
+            ->whereIn('hr_designation_id', [298, 374, 398])->pluck('hr_designation_name', 'hr_designation_id');
+             $data['hr_designation'] = DB::table('hr_designation')
+            ->whereIn('hr_designation_id', [298, 374, 398])->pluck('hr_designation_name', 'hr_designation_id');
+
             $data['designation'] = DB::table('hr_designation')->select('hr_designation_id', 'hr_designation_name')->whereIn('hr_designation_id', [298, 374, 398, 414])->pluck('hr_designation_name', 'hr_designation_id');
+            $data['hr_units'] = DB::table('hr_unit')->select('hr_unit_id', 'hr_unit_short_name')->whereIn('hr_unit_id', auth()->user()->unit_permissions())->whereNotIn('hr_unit_id', [4, 5, 8, 9, 16])->get();
+
             $data['hr_section'] = DB::table('hr_section')->select('hr_section_id', 'hr_section_name')->get();
             $data['hr_subsection'] = DB::table('hr_subsection')->select('hr_subsec_id', 'hr_subsec_name')->get();
-            $data['hr_units'] = DB::table('hr_unit')->select('hr_unit_id', 'hr_unit_short_name')->whereIn('hr_unit_id', auth()->user()->unit_permissions())->whereNotIn('hr_unit_id', [4, 5, 8, 9, 16])->get();
+            $data['hr_units'] = DB::table('hr_unit')->select('hr_unit_id', 'hr_unit_short_name')
+            ->whereIn('hr_unit_id', auth()->user()->unit_permissions())->whereNotIn('hr_unit_id', [4, 5, 8, 9, 16])->get();
+            if(count(auth()->user()->unit_permissions()) > 2){
+                $data['hr_units'] = collect([
+                    (object)[
+                        'hr_unit_id' => '0',
+                        'hr_unit_short_name' => 'All'
+                    ]
+                ])->merge(collect($data['hr_units']));
+            }
+            $data['unitList'] = $data['hr_units']->pluck('hr_unit_short_name', 'hr_unit_id')->toArray();
+
             $data['current_date'] = date('Y-m-d');
             $data['point'] = DB::table('mbm_ie.operation_list as op')
                 ->select('op.*', 'pep.*', 'op.id as op_id', 'pep.id as pep_id')
                 ->leftJoin('mbm_ie.process_efficiency_point as pep', 'op.operation_type', 'pep.operation_type')
                 ->get();
+            $linId =  DB::table('mbm_ie.skill_matrix_master')->pluck('line_id')->unique();
             $data['lines'] = DB::table('hr_line as l')
                 ->join('hr_floor as f', 'l.hr_line_floor_id', 'f.hr_floor_id')
                 ->join('hr_unit as u', 'l.hr_line_unit_id', 'u.hr_unit_id')
-                ->selectRaw("l.hr_line_id as line_id,CONCAT(CONCAT(l.hr_line_name,' (',f.hr_floor_name),')')as line_name,u.hr_unit_short_name as unit")
+                ->selectRaw("l.hr_line_id as line_id,CONCAT(CONCAT(l.hr_line_name,' (',f.hr_floor_name),')')as line_name,u.hr_unit_short_name as unit, l.hr_line_floor_id")
                 ->where('l.hr_line_unit_id', '<>', 5)
-                ->where('l.opr_id', 2)
+                // ->where('l.hr_line_unit_id',auth()->user()->employee->as_unit_id)
+                // ->where('l.opr_id', 2)
+                ->whereIn('hr_line_id',$linId)
                 ->orderBy('l.hr_line_floor_id')
                 ->orderBy('l.hr_line_id')
                 ->get()
                 ->groupBy('unit');
+
+            $data['linesList'] = collect($data['lines'])->flatten(1)->pluck('line_name', 'line_id')->toArray();
+            $hrfloorId =  collect($data['lines'])->flatten(1)->pluck('hr_line_floor_id')->toArray();
+            $data['hrfloor'] = DB::table('hr_floor')
+                ->whereIn('hr_floor_id',$hrfloorId)
+                ->where('hr_floor_status',1)
+                ->select('hr_floor_id', 'hr_floor_name as name','hr_floor_unit_id')
+                ->orderBy('hr_floor_id','ASC')->get()->groupBy('hr_floor_unit_id');
             $data['section'] = collect($data['hr_section'])->pluck('hr_section_name', 'hr_section_id');
             //  section_by_id();
             $data['subSection'] = collect($data['hr_subsection'])->pluck('hr_subsec_name', 'hr_subsec_id');
@@ -450,21 +481,70 @@ class ReportBuilderController extends Controller
 
     }
 
+    public function pgSkillMatrixReport(Request $request){
+        // dd($request->all());
+        if(isset($request->unit_id) && $request->unit_id == 0){
+            $unit_id = auth()->user()->unit_permissions();
+        }else{
+            $unit_id = [isset($request->unit_id) ? $request->unit_id : auth()->user()->employee->as_unit_id];
+        }
+        $input = [
+            "employee_id" => 'null',
+            "name" => 'null',
+            "contact_no" => 'null',
+            "designation_id" => 'null',
+            "unit" => $unit_id,
+            "from_date" => 'null',
+            "to_date" => 'null',
+            "floor_id" => isset($request->floor_id) ? $request->floor_id : null,
+            "line_no" => isset($request->line_no) ? $request->line_no : null,
+            "grade_id" => null,
+            "pg_id" => isset($request->pg_id) ? $request->pg_id : null,
+            "line_id" => isset($request->line_id) ? $request->line_id : null,
+            "date" => $request->date,
+        ];
+
+        $data = $this->pg_skill_matrix_report($input);
+        $urldata = http_build_query($input) . "\n";
+        $result['data']     = $data;
+        $result['input']    = $input;
+        return response()->json($result);
+    }
+
 
     private function pg_skill_matrix_report($fields)
     {
-
+        $linId =  DB::table('mbm_ie.skill_matrix_master')
+                    ->when(!empty($fields['unit']), function ($q) use ($fields) {
+                        $q->whereIn('unit_id', $fields['unit']);
+                    })
+                    ->when(!empty($fields['line_id']), function ($q) use ($fields) {
+                        $q->where('line_id', $fields['line_id']);
+                    })
+                    ->when(!empty($fields['pg_id']), function ($q) use ($fields) {
+                        $q->where('pg_id', $fields['pg_id']);
+                    })
+                  ->pluck('line_id')->unique();
         $data['pgData'] = ProcessGrade::select('id','grade_name as name','type',
         DB::raw("
             CASE
                 WHEN type = 1 THEN 'Top'
                 ELSE 'Bottom'
             END as type_name")
-        )->get()->toArray();
+        )
+        ->when(!empty($fields['pg_id']), function ($q) use ($fields) {
+            $q->where('id', $fields['pg_id']);
+        })
+        ->get()->toArray();
+
 
         // Step 2: Fetch lines
         $data['lines'] = Line::select('hr_line_id', 'hr_line_name as name')
-        ->where('opr_id', 2)
+        // ->where('opr_id', 2)
+        ->whereIn('hr_line_id',$linId)
+        ->when(!empty($fields['floor_id']), function ($q) use ($fields) {
+            $q->where('hr_line_floor_id', $fields['floor_id']);
+        })
         ->whereIn('hr_line_unit_id', $fields['unit'])
         ->orderBy('hr_line_id', 'asc')
         ->get()
@@ -474,6 +554,13 @@ class ReportBuilderController extends Controller
         $binfo = DB::table('hr_as_basic_info')
         ->where('as_status', 1)
         ->whereIn('as_unit_id', $fields['unit'])
+        ->when(!empty($fields['line_id']), function ($q) use ($fields) {
+            $q->where('as_line_id', $fields['line_id']);
+        })
+        ->when(!empty($fields['floor_id']), function ($q) use ($fields) {
+            $q->where('as_floor_id', $fields['floor_id']);
+        })
+
         ->get()
         ->toArray();
 
@@ -483,6 +570,12 @@ class ReportBuilderController extends Controller
         // Step 4: Fetch aggregated skill matrix data
         $smmDataQery = DB::table('mbm_ie.skill_matrix_master as sm')
         ->whereIn('sm.unit_id', $fields['unit'])
+        ->when(!empty($fields['line_id']), function ($q) use ($fields) {
+            $q->where('sm.line_id', $fields['line_id']);
+        })
+        ->when(!empty($fields['pg_id']), function ($q) use ($fields) {
+            $q->where('sm.pg_id', $fields['pg_id']);
+        })
         ->where('sm.pg_id', '>', 0)
         ->where('sm.line_id', '>', 0)
         ->whereIn('sm.employee_id', $associate_id)
@@ -504,6 +597,7 @@ class ReportBuilderController extends Controller
         if(!empty($fields['from_date']) && !empty($fields['to_date'])){
             $date = [$fields['from_date'],$fields['to_date']];
             $mpr = DB::table('mbm_ie.man_power_requirements as mpr')
+                    ->whereIn('mpr.unit_id', $fields['unit'])
                     ->when($date,function($q) use ($date){
                         $q->whereBetween('date',$date);
                     })
@@ -511,6 +605,7 @@ class ReportBuilderController extends Controller
                     ->get()->keyBy('pg_id');
         }else{
             $mpr = DB::table('mbm_ie.man_power_requirements as mpr')
+                    ->whereIn('mpr.unit_id', $fields['unit'])
                     ->orderBy('date','DESC')
                     ->get()->keyBy('pg_id');
         }

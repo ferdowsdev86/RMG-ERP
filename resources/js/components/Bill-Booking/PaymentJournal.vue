@@ -84,7 +84,7 @@
                                                         <td>{{ entry_item.cost_centre ? '['+entry_item.cost_centre.code+'] '+entry_item.cost_centre.name : '' }}</td>
                                                         <td>{{ entry_item.chart_of_account ? '['+entry_item.chart_of_account.account_group.code+'] '+entry_item.chart_of_account.account_group.name : '' }}</td>
                                                         <td>
-                                                            <a :class="entry.show_json_data == 1 ? 'text-primary' : ''" :style="entry.show_json_data == 1 ?  'cursor: pointer;' : ''" @click="entry.show_json_data == 1 ? showJsonData()  : null">
+                                                            <a :class="entry.show_json_data == 1 ? 'text-primary' : ''" :style="entry.show_json_data == 1 ?  'cursor: pointer;' : ''" @click="entry.show_json_data == 1 ? showJsonData(entry.json_details)  : null">
                                                                 {{ entry_item.chart_of_account ? '['+entry_item.chart_of_account.code+'] '+entry_item.chart_of_account.name : '' }}
                                                             </a>
                                                             <br>{{entry_item.narration}}
@@ -138,32 +138,30 @@
         </div>
 
         <div id="splTrack-modal" v-if="jsonDataModal" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
-              <div role="document" class="modal-dialog modal-md" style="margin: 50px auto;left: 0;">
-                  <div class="modal-content" style="height: auto !important;">
-                      <div class="modal-header" style="display: flex !important;">
-                          <h4 class="modal-title text-primary">Transaction Source</h4>
-                          <button type="button" data-dismiss="modal" class="btn btn-outline-danger btn-sm mr-2" @click="jsonDataModal = false"><i class="fa fa-times"></i></button>
-                      </div>
-                      <form id="sampleModal">
-                          <div class="modal-body">
-                              <div class="row">
-                                <div class="col-md-12">
-                                    <table class="table table-bordered table-sm">
-                                        <tbody>
-                                            <tr v-for="(data,i) in entry.json_details" :key="i">
-                                            <td class="font-weight-bold text-left" style="width: 40%;">{{ data.key }}</td>
-                                            <td class="font-weight-bold text-center" style="width:5%;">:</td>
-                                            <td class="text-left" style="width: 44%;">{{ data.value }}</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                              </div>
-                          </div>
-                      </form>
-                  </div>
-              </div>
-          </div>
+            <div role="document" class="modal-dialog modal-md" style="margin: 50px auto;left: 0;">
+                <div class="modal-content" style="height: auto !important;">
+                    <div class="modal-header" style="display: flex !important;">
+                        <h4 class="modal-title text-primary">Transaction Source</h4>
+                        <button type="button" data-dismiss="modal" class="btn btn-outline-danger btn-sm mr-2" @click="jsonDataModal = false"><i class="fa fa-times"></i></button>
+                    </div>
+                    <div class="modal-body p-3">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <table class="table table-bordered table-sm mb-0">
+                                    <tbody>
+                                        <tr v-for="(data,i) in jsonData" :key="i">
+                                        <td class="font-weight-bold text-left" style="width: 40%;">{{ data.key }}</td>
+                                        <td class="font-weight-bold text-center" style="width:5%;">:</td>
+                                        <td class="text-left" style="width: 44%;">{{ data.value }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -174,6 +172,7 @@ export default {
         return {
             loader:false,
             entries:[],
+            jsonData: [],
             jsonDataModal:false,
             types:{ 3: 'Receipt', 4: 'Payment', 5: 'Journal' }
         };
@@ -185,9 +184,10 @@ export default {
         console.log(this.entry_ids);
     },
     methods: {
-        showJsonData()
+        showJsonData(data)
         {
             this.jsonDataModal = true;
+            this.jsonData = data;
         },
         async getJournal() {
             let ids = [];

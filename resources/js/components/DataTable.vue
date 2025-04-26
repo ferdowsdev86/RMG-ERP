@@ -60,6 +60,9 @@
                 <a href="javascript:void(0)" v-show="exports.excel" @click.prevent="exportData('excel')" class="btn btn-outline-warning btn-sm mr-1">
                     <i class="la la-file-excel"></i> EXCEL
                 </a>
+                <a href="javascript:void(0)" v-if="typeof exports.excelpro !== 'undefined'" v-show="exports.excelpro" @click.prevent="exportData('excelpro')" class="btn btn-outline-success btn-sm mr-1">
+                    <i class="la la-file-excel"></i> EXCEL
+                </a>
                 <a href="javascript:void(0)" v-show="exports.print" @click.prevent="exportData('print')" class="btn btn-outline-secondary btn-sm mr-1">
                     <i class="la la-print"></i> PRINT
                 </a>
@@ -612,6 +615,11 @@ export default {
             let params = {};
             if(type == 'print'){
                 params = Object.assign(this.options.request, this.options.filter, { export: type }, { columns: JSON.stringify(this.columns) });
+            }else if(type == 'excelpro'){
+                params = Object.assign(this.options.request, this.options.filter, { export: type });
+                const query = decodeURI($.param(params));
+                window.open(`${dataUrl}?${query}`, '_blank');
+                $(".app-loader").hide();
             }else{
                 params = Object.assign(this.options.request, this.options.filter, { export: type });
             }

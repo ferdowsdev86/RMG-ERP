@@ -64,6 +64,17 @@ class POShortCuttingMonitoringController extends Controller
 
         $poIds = $porductionData->pluck('po_id')->unique()->all();
 
+        $prevPorductionData = DB::table('daily_productions as dp')
+        ->join('pt_sewing_daily_line_targets as lt','dp.pt_daily_line_target_id','lt.id')
+        ->join('mr_order_entry as o','dp.order_id','o.order_id')
+        ->selectRaw("dp.po_id,dp.prod_date,SUM(dp.prod_qty) as total_prod_qty,lt.hr_line_id,CONCAT_WS('_',dp.po_id,lt.hr_line_id) as po_line_key")
+        ->where(['dp.mr_operation_type_id'=>1,'status' => 'Out'])
+        ->where('dp.prod_date','<',$from_date)
+        ->whereIn('dp.po_id',$poIds)
+        ->groupBy('dp.po_id', 'lt.hr_line_id')
+        ->pluck('total_prod_qty','po_line_key')
+        ->toArray();
+
         $po_plan_qty = DB::table('mbm_production.cut_plan_po_size')
         ->selectRaw("po_id,SUM(size_extra_qty) as cut_plan_qty")
         ->whereIn('po_id',$poIds)
@@ -78,8 +89,8 @@ class POShortCuttingMonitoringController extends Controller
             if($po_id)
             {
                 $prod_unit_id = collect($line)->first()->prod_unit_id;
-                $po_list = collect($line)->groupBy('po_id')->map(function($p){
-                    return $p->sum('prod_qty');
+                $po_list = collect($line)->groupBy('po_id')->map(function($p,$poId) use ($prevPorductionData,$line_id){
+                    return (isset($prevPorductionData[$poId.'_'.$line_id]) ? $prevPorductionData[$poId.'_'.$line_id] : 0) + $p->sum('prod_qty');
                 })->all();
                 $last_po_id = array_key_last($po_list);
 

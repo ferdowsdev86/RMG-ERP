@@ -1,5 +1,5 @@
 @extends('general_setting.layout')
-@section('title', 'Others Withdraw')
+@section('title', 'Encashment')
 @push('css')
 <link rel="stylesheet" href="{{ asset('assets/css/custom.css') }}" media='screen,print'>
 @endpush
@@ -13,7 +13,7 @@
                     <a href="#">Global Setting</a>
                 </li>
                 <li>
-                    <a href="#">Others Withdraw</a>
+                    <a href="#">Encashment</a>
                 </li>
 
             </ul>

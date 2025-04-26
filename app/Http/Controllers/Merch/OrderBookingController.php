@@ -1872,7 +1872,7 @@ class OrderBookingController extends Controller
             // $bookItems = $this->selectedOrdItemBook($request);
             $getBookItems = $this->selectedOrdItemBookOperation($request);
 
-            if($getBookItems['clr_addt_name_missing'] == true)
+            if(isset($getBookItems['clr_addt_name_missing']) && $getBookItems['clr_addt_name_missing'] == true)
             {
                 $data['type'] = 'error';
                 $data['message'] = count($getBookItems['clr_addt_name_missing_order']) > 0 ? implode(',',collect($getBookItems['clr_addt_name_missing_order'])->unique()->all()).' additional color name is missing' : 'Additional color name is missing!';

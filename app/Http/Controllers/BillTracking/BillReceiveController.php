@@ -847,13 +847,21 @@ class BillReceiveController extends Controller
                     $description = 'Bill';
                     $getProcess = BillReceive::getBillProcess();
                 }else{
-                    $billReceive->status = 1;//3=Sent HOD Approval
-                    $receive_status = 1;//3=Sent HOD Approval
-                    $comment = "Sent For Supervisor Approval";
-                    $approval_name = 'tt_rtgs_bill';
-                    $description = 'TT RTGS Bill';
-                    $getProcess = BillReceive::getTtRtgsProcess();
-
+                    if($billReceive->tt_rtgs == 2){
+                        $billReceive->status = 1;//3=Sent HOD Approval
+                        $receive_status = 1;//3=Sent HOD Approval
+                        $comment = "Sent For Supervisor Approval";
+                        $approval_name = 'tt_bill';
+                        $description = 'TT Bill';
+                        $getProcess = BillReceive::getTTProcess();
+                    } else {
+                        $billReceive->status = 1;//3=Sent HOD Approval
+                        $receive_status = 1;//3=Sent HOD Approval
+                        $comment = "Sent For Supervisor Approval";
+                        $approval_name = 'tt_rtgs_bill';
+                        $description = 'TT RTGS Bill';
+                        $getProcess = BillReceive::getTtRtgsProcess();
+                    }
                 }
 
             }
@@ -865,7 +873,7 @@ class BillReceiveController extends Controller
                 if(in_array($billReceive->bill_receive_type,[10]))
                 {
                     $users = User::where('id',$request->merchandiser_id)->get();
-                }elseif (auth()->user()->canany(['Bill Approval Approver','Own Bill Approver','TT RTGS Level One'])) {
+                }elseif (auth()->user()->canany(['Bill Approval Approver','Own Bill Approver','TT RTGS Level One','TT Bill Submiitter'])) {
                     if(auth()->user()->canany(['Own Bill Approver']))
                     {
                         $users = User::where('id',auth()->user()->id)->get();
@@ -1833,7 +1841,7 @@ class BillReceiveController extends Controller
             if($get_approval_name){
                 $approval_name = [$get_approval_name];
             } else {
-                $approval_name = ['bill_approval','cf_bill','tt_rtgs_bill','sub_contract_bill_approval','courier_document_approval'];
+                $approval_name = ['bill_approval','cf_bill','tt_rtgs_bill','tt_bill','sub_contract_bill_approval','courier_document_approval'];
             }
 
             return $q->whereIn('approval_name', $approval_name);
@@ -1848,7 +1856,7 @@ class BillReceiveController extends Controller
             $satge = [
                 'Bill Approval Approver' => 'Sent To HOD Approve',
                 'Cost and Freight Bill Approver' => 'Sent To HOD Approve',
-                'TT RTGS Level One' => 'Sent To HOD Approve',
+                'TT RTGS Level One' => 'Sent To HOD Approve',                
                 'TT RTGS Level Two' => 'Sent To Re Approver',
                 'TT RTGS Level Three' => 'Sent To Management Approver',
                 'TT RTGS Level Four' => 'Sent To Final Approver',
@@ -1857,6 +1865,12 @@ class BillReceiveController extends Controller
                 'TT RTGS Finance Reviewer' => 'Sent To Finance Reviewer',
                 'TT RTGS Finance' => 'Sent To Finance HOD Approve',
                 'TT RTGS Settlement' => 'Sent To Finance Settlement',
+                'TT Bill Submiitter' => 'Sent to HOD Approve',
+                'TT HOD' => 'Sent to Audit',
+                'TT Audit' => 'Sent to Audit Head',
+                'TT Audit Head' => 'Sent to Management Approval',
+                'TT Management Approval' => 'Sent to Settlement',
+                'TT Settlement' => 'Settlement',
                 'Cost and Freight Bill Reviewer' => 'Sent To Reviewer',
                 'Bill Approval Audit' => 'Sent To Audit',
                 'Cost and Freight Bill Audit' => 'Sent To Audit',

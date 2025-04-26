@@ -21,7 +21,7 @@
       <tbody>
         <tr>
           @foreach($getSize as $k => $qty)
-          <td>{{ $productSize[$k]->mr_product_pallete_name }}</td>
+          <td>{{ $productSize[$k]->mr_product_pallete_name??null }}</td>
           <td>
             {{ $qty }}
           </td>

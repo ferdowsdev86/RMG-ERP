@@ -37,9 +37,6 @@ class POShortCuttingMonitoringController extends Controller
         $from_date = $request->from_date ?? null;
         $to_date = $request->to_date ?? null;
 
-
-
-
         $porductionData = DB::table('daily_productions as dp')
         ->join('pt_sewing_daily_line_targets as lt','dp.pt_daily_line_target_id','lt.id')
         ->join('mr_order_entry as o','dp.order_id','o.order_id')
@@ -109,11 +106,28 @@ class POShortCuttingMonitoringController extends Controller
             ];
         })->all();
 
-        $po_plan_qty = DB::table('mbm_production.cut_plan_po_size')
-        ->selectRaw("po_id,SUM(size_extra_qty) as cut_plan_qty")
-        ->whereIn('po_id',$poIds)
-        ->groupBy('po_id')
-        ->pluck('cut_plan_qty','po_id')
+        // $po_plan_qty = DB::table('mbm_production.cut_plan_po_size')
+        // ->selectRaw("po_id,SUM(size_extra_qty) as cut_plan_qty,cpm_id")
+        // ->whereIn('po_id',$poIds)
+        // ->groupBy('po_id')
+        // ->pluck('cut_plan_qty','po_id')
+        // ->toArray();
+
+        // Subquery: Get the latest cpm_id for each po_id
+        $latestCpmIds = DB::table('mbm_production.cut_plan_po_size')
+        ->select('po_id', DB::raw('MAX(cpm_id) as latest_cpm_id'))
+        ->whereIn('po_id', $poIds)
+        ->groupBy('po_id');
+
+        // Main query: Join with the subquery to get the sum of size_extra_qty for the latest cpm_id of each po_id
+        $po_plan_qty = DB::table('mbm_production.cut_plan_po_size as cps')
+        ->joinSub($latestCpmIds, 'latest', function ($join) {
+            $join->on('cps.po_id', '=', 'latest.po_id')
+                ->on('cps.cpm_id', '=', 'latest.latest_cpm_id');
+        })
+        ->select('cps.po_id', DB::raw('SUM(cps.size_extra_qty) as cut_plan_qty'))
+        ->groupBy('cps.po_id')
+        ->pluck('cut_plan_qty', 'cps.po_id')
         ->toArray();
 
         $short_cutting_po = [];
@@ -189,7 +203,7 @@ class POShortCuttingMonitoringController extends Controller
         ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
         ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
         ->join('mr_country as cn','po.po_delivery_country','cn.cnt_id')
-        ->selectRaw("po.po_id,po.po_no,po.po_qty,po.po_ex_fty,o.order_code,s.stl_no,cn.cnt_name,o.mr_buyer_b_id as buyer_id,
+        ->selectRaw("po.po_id,po.po_no,COALESCE(po.ref_po_qty,po.po_qty) as po_qty,po.po_ex_fty,o.order_code,s.stl_no,cn.cnt_name,o.mr_buyer_b_id as buyer_id,
         CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')') ELSE c.clr_name END as clr_name")
         ->whereIn('po.po_id',$shortPoIds)
         ->get()

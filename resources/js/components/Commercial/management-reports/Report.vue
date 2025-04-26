@@ -1194,7 +1194,7 @@
                                                 <td class="bg-primary sticky-head2" style="text-align:center;"><b>Total Receivable</b></td>
 
                                                 <td class="bg-primary sticky-head2" style="text-align:center;"><b>PSF</b></td>
-                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>Others Withdraw</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>Encashment</b></td>
                                                 <td class="bg-primary sticky-head2" style="text-align:center;"><b>DAD</b></td>
                                                 <td class="bg-primary sticky-head2" style="text-align:center;"><b>Total Available Fund</b></td>
                                                 <td class="bg-primary sticky-head2" style="text-align:center;"><b>Net Available Fund</b></td>

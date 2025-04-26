@@ -457,7 +457,7 @@ export default {
             };
             this.dialog = true;
             this.modalType = 'Add';
-            this.modalTitle = `Others Withdraw`;
+            this.modalTitle = `Encashment`;
             this.editIndex = '';
         },
 
@@ -509,7 +509,7 @@ export default {
             this.sales_contracts = file_data.sales_contracts;
             this.dialog = true;
             this.modalType = 'Edit';
-            this.modalTitle = `Others Withdraw`;
+            this.modalTitle = `Encashment`;
         },
         setFileData()
         {

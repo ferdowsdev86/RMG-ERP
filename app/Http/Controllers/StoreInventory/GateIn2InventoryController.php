@@ -1738,6 +1738,7 @@ class GateIn2InventoryController extends Controller
                 }                
             }
 
+            $startDate = $endDate = "";
             if($request->nuk == 1){
                 $startDate = $request->start_date;
                 $endDate = $request->end_date;
@@ -1746,9 +1747,6 @@ class GateIn2InventoryController extends Controller
                     $startDate = $request->start_date;
                     $endDate = $request->start_date;
                 }
-
-                $startDate = $startDate . ' 00:00:00';
-                $endDate = $endDate . ' 23:59:59';
             }
 
             
@@ -2531,6 +2529,13 @@ class GateIn2InventoryController extends Controller
                         DB::raw("CONCAT_WS('-', 'po:', sad.po_id,'i:', sad.mr_cat_item_id, 'o:', sad.order_id, 'a:', sad.art_id, 'sz:', sad.size_id, 'szl:', sad.size_length, 'tp:', sad.tape_id, 's:', sad.shade_id, 'tx:', sad.tex_id, 'tb:', sad.brand) as grp_key"),
                     )
                     ->where('sad.unit_id', $request->unit)
+                    ->when($startDate, function($q) use($startDate, $endDate){
+                        if($startDate && $endDate){
+                            $q->whereBetween('gi.receive_date', [$startDate, $endDate]);
+                        } else {
+                            $q->whereDate('gi.receive_date', $startDate);
+                        }
+                    })
                     ->when($request->buyer, function ($query, $buyer) {
                         return $query->where('o.mr_buyer_b_id', $buyer);
                     })

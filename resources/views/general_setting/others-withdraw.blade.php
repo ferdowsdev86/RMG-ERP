@@ -1,5 +1,5 @@
 @extends('general_setting.layout')
-@section('title', 'Others Withdraw')
+@section('title', 'Dollar Transfer')
 @push('css')
 <link rel="stylesheet" href="{{ asset('assets/css/custom.css') }}" media='screen,print'>
 @endpush
@@ -13,7 +13,7 @@
                     <a href="#">Global Setting</a>
                 </li>
                 <li>
-                    <a href="#">Others Withdraw</a>
+                    <a href="#">Dollar Transfer</a>
                 </li>
 
             </ul>
@@ -25,3 +25,10 @@
 
 @endsection
 
+@push('js')
+<script type="text/javascript">
+    $(document).ready(function(){
+        $('body').addClass('sidebar-main');
+    });
+</script>
+@endpush

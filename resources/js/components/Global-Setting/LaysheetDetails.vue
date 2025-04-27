@@ -121,13 +121,13 @@
                                                         <b>{{ laysheet_data.laysheet.flatMap(l => l.rolls).reduce((total,{lay}) => parseFloat(total)+parseFloat(lay||0),0) }}</b>
                                                     </td>
                                                     <td style="text-align: center;">
-                                                        <b>{{ laysheet_data.laysheet.flatMap(l => l.rolls).reduce((total,{used_qty}) => parseFloat(total)+parseFloat(used_qty||0),0) }}</b>
+                                                        <b>{{ (laysheet_data.laysheet.flatMap(l => l.rolls).reduce((total,{used_qty}) => parseFloat(total)+parseFloat(used_qty||0),0)).toFixed(2) }}</b>
                                                     </td>
                                                     <td style="text-align: center;"></td>
 
                                                     <td style="text-align: center;"  class="table-success"><b>{{ laysheet_data.total_actual_roll_qty }}</b></td>
                                                     <td style="text-align: center;">
-                                                        <b>{{ laysheet_data.laysheet.flatMap(l => l.rolls).reduce((total,{short_qty}) => parseFloat(total)+parseFloat(short_qty||0),0) }}</b>
+                                                        <b>{{ (laysheet_data.laysheet.flatMap(l => l.rolls).reduce((total,{short_qty}) => parseFloat(total)+parseFloat(short_qty||0),0)).toFixed(2) }}</b>
                                                     </td>
                                                     <td style="text-align: center;" colspan="2"></td>
                                                     <td style="text-align: center;">
@@ -207,12 +207,12 @@
                                                             <b>{{ laysheet.rolls.reduce((total,{lay}) => parseFloat(total)+parseFloat(lay||0),0) }}</b>
                                                         </td>
                                                         <td style="text-align: center;">
-                                                            <b>{{ laysheet.rolls.reduce((total,{used_qty}) => parseFloat(total)+parseFloat(used_qty||0),0) }}</b>
+                                                            <b>{{ (laysheet.rolls.reduce((total,{used_qty}) => parseFloat(total)+parseFloat(used_qty||0),0)).toFixed(2) }}</b>
                                                         </td>
                                                         <td style="text-align: center;"></td>
                                                         <td style="text-align: center;"></td>
                                                         <td style="text-align: center;">
-                                                            <b>{{ laysheet.rolls.reduce((total,{short_qty}) => parseFloat(total)+parseFloat(short_qty||0),0) }}</b>
+                                                            <b>{{ (laysheet.rolls.reduce((total,{short_qty}) => parseFloat(total)+parseFloat(short_qty||0),0)).toFixed(2) }}</b>
                                                         </td>
                                                         <td style="text-align: center;" colspan="2"></td>
                                                         <td style="text-align: center;">
@@ -347,9 +347,8 @@ export default {
                             console.log(err);
                         });
         },
-        calculateRow(roll)
+        calculateRow(roll,input_from)
         {
-            roll.remaining_qty = (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0)).toFixed(2);
             const short_qty = (parseFloat(roll.qty||0) - (parseFloat(roll.used_qty||0) + parseFloat(roll.remaining_qty||0))).toFixed(2);
             roll.short_qty = parseFloat(short_qty) > 0 ? -short_qty : Math.abs(short_qty);
             roll.actual_qty = (parseFloat(roll.used_qty||0) + parseFloat(roll.remaining_qty||0)).toFixed(2);

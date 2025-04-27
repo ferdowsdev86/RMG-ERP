@@ -2861,13 +2861,18 @@ class ManagementReportBuilderController extends Controller
         WHEN byr.b_shortname = 'SANMAR' THEN 'SMR'
         WHEN byr.b_shortname = 'JAAGO' THEN 'JGO'
         WHEN byr.b_shortname = 'Next' THEN 'NXT'
-         ELSE byr.b_shortname END) as byr"),'u.hr_unit_short_name as unit','f.file_no as fno')
+         ELSE byr.b_shortname END) as byr"),'u.hr_unit_short_name as unit','f.file_no as fno','tf.file_no as to_fno',
+         DB::raw("(CASE WHEN tb.short_code='DBL' THEN 'DBM' WHEN tb.short_code='HSBC'
+        THEN 'HBC' WHEN tb.short_code='CITI' THEN 'CTB' ELSE tb.short_code END) as to_bnk"),'p.type')
         ->leftJoin('cm_file as f','p.file_id','=','f.id')
+        ->leftJoin('cm_file as tf','p.to_file_id','=','tf.id')
         ->leftJoin('cm_sales_contract as s','p.sales_contract_id','=','s.id')
         ->leftJoin('bank as b','p.bank_id','=','b.id')
+        ->leftJoin('bank as tb','p.to_bank_id','=','tb.id')
         ->leftJoin('mr_buyer as byr','p.buyer_id','=','byr.b_id')
         ->leftJoin('hr_unit as u','p.unit_id','=','u.hr_unit_id')
         ->get();
+
 
         $elcFiles = [];
 
@@ -3032,8 +3037,20 @@ class ManagementReportBuilderController extends Controller
 
             $others_withdraw = number_format(collect($others_withdrawal_data)->where('fno',$file->fno)
             ->where('bnk',$file->bank)
+            ->where('type',1)
             ->sum('value'),2,'.','');
-            $dad_balance = $export_realize - ($bills_paid + $others_withdraw);
+
+            $file_dad_transfer = number_format(collect($others_withdrawal_data)->where('fno',$file->fno)
+            ->where('bnk',$file->bank)
+            ->where('type',2)
+            ->sum('value'),2,'.','');
+
+            $file_dad_rcv = number_format(collect($others_withdrawal_data)->where('to_fno',$file->fno)
+            ->where('to_bnk',$file->bank)
+            ->where('type',2)
+            ->sum('value'),2,'.','');
+
+            $dad_balance = ($export_realize - ($bills_paid + $others_withdraw + $file_dad_transfer))+$file_dad_rcv;
             // $dad_balance = number_format(collect($dad)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('amount'),2,'.','');
             // $dad_balance += number_format(collect($erp_exports)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('dad_amount'),2,'.','');
 

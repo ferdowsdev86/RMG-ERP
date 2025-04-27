@@ -151,7 +151,7 @@
                 <li class="@if($segment1 == 'bf-dad') active @endif"><a href="{{ url('bf-dad') }}"><i class="las la-folder-plus"></i>B&F DAD</a></li>
                 @endif
                 @if( $user->hasRole('Super Admin') || auth()->user()->can('Others Withdraw'))
-                <li class="@if($segment1 == 'others-withdraw') active @endif"><a href="{{ url('others-withdraw') }}"><i class="las la-folder-plus"></i>Others Withdraw</a></li>
+                <li class="@if($segment1 == 'others-withdraw') active @endif"><a href="{{ url('others-withdraw') }}"><i class="las la-folder-plus"></i>Dollar Transfer</a></li>
                 @endif
                 <li class="@if($segment1 == 'uom_convertion') active @endif"><a href="{{ url('uom_convertion') }}"><i class="fa fa-balance-scale"></i>UOM Conversion</a></li>
                 @if($user->hasRole('Super Admin') || auth()->user()->can('Bank Coa'))

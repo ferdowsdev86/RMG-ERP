@@ -56,7 +56,13 @@
                         <!-- Worker Info -->
                         <div class="form-group has-float-label d-flex align-items-center">
                             <div class="flex-grow-1">
-                                <input type="text" v-model="fields.workerId" class="form-control" required />
+                                <v-select v-model="fields.workerId" :filterable="false" :options="employees" label="employee_name"
+                                                    :reduce="employee=>employee.associate_id" @input="setEmployeeData" @search="onSearch" id="employee_id" placeholder="Type to search employee ...">
+                                    <template slot="no-options">
+                                    Type to search employee ...
+                                    </template>
+                                </v-select>
+                                <!-- <input type="text" v-model="fields.workerId" class="form-control" required /> -->
                                 <label>Worker Name/ID</label>
                             </div>
                             <button @click="startScanning" type="button" class="btn btn-primary btn-sm text-white ml-2 d-flex align-items-center">
@@ -257,6 +263,7 @@ export default {
             },
             btnLoader:false,
             operationList:[],
+            employees:[],
             attributes:[],
             skillDetails:[],
             machineList:[],
@@ -326,6 +333,26 @@ export default {
             } catch (err) {
                 console.error("Camera error:", err);
             }
+        },
+        onSearch(search, loading){
+            if(search.length >= 3) {
+                this.employees = [];
+                loading(true);
+                axios.post(`/skill-matrix-employee-list`,{search:search,type:this.fields.employee_type})
+                .then(response => {
+                    this.employees = response.data;
+                })
+                .catch(error => {
+                    console.log(error)
+                    this.errors = true
+                })
+                .finally(() => {
+                    loading(false);
+                })
+            }
+        },
+        setEmployeeData(){
+            this.handleScannedCode(this.fields.workerId);
         },
         async handleScannedCode(scannedText) {
             // alert(scannedText);

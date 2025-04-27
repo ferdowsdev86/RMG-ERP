@@ -1735,7 +1735,7 @@ class GateIn2InventoryController extends Controller
                             return $query->where('pi.mr_buyer_b_id', $buyer);
                         })
                         ->pluck('order_id')->toArray();
-                }                
+                }
             }
 
             $startDate = $endDate = "";
@@ -1749,7 +1749,7 @@ class GateIn2InventoryController extends Controller
                 }
             }
 
-            
+
 
             // dd($request->report_type);
 
@@ -1993,7 +1993,7 @@ class GateIn2InventoryController extends Controller
 
 
 
-
+                $rejectedRolls = DB::table('mbm_store_inventory.st_inventory as si')->select(DB::raw("CONCAT_WS('-', si.order_id, si.clr_id, si.art_id) AS grp_key"))->where('si.roll_stage', 4)->groupBy('grp_key')->get()->keyBy('grp_key');
                 $challanNPackages = DB::table('mbm_store_inventory.st_inventory as si')
                     ->join('mbm_store_inventory.gate_in as gi', 'si.gate_in_id', '=', 'gi.id')
                     ->selectRaw("
@@ -2391,7 +2391,8 @@ class GateIn2InventoryController extends Controller
                         (empty($searchPi) || strpos($pi_no, $searchPi) !== false);
                 });
                 // dd(collect($finalData));
-                $data = collect($finalData)->keyBy('serial')->unique('serial');
+                // $data->sortByDesc('gi_id')->values()->toArray()
+                $data = collect($finalData)->sortByDesc('gi_id')->values()->keyBy('serial')->unique('serial');
                 $buyerIds = collect($finalData)->pluck('mr_buyer_b_id');
                 $supIds = collect($finalData)->pluck('sup_id');
 
@@ -2431,7 +2432,26 @@ class GateIn2InventoryController extends Controller
 
 
                 if ($request->has('action')) {
-                    $data = $data->toArray();
+                    // $data = $data->toArray();
+
+                    $orders = null_clean_array($data->pluck('order_id')->unique()->values()->toArray());
+
+                    $preCostUnitPrice = DB::table("mr_order_bom_costing_booking")
+                        ->select('order_id', 'mr_cat_item_id', 'precost_unit_price')
+                        ->whereIn("order_id", $orders)
+                        ->whereIn('mr_cat_item_id', [227, 23])
+                        ->get()
+                        ->groupBy('order_id')
+                        ->map(function ($items) {
+                            return $items->first()->precost_unit_price;
+                        });
+                    $data = $data->map(function ($_data) use ($preCostUnitPrice, $rejectedRolls) {
+                        $_data->precost_unit_price = 0;
+                        if (isset($preCostUnitPrice[$_data->order_id])) {
+                            $_data->precost_unit_price = $preCostUnitPrice[$_data->order_id];
+                        }
+                        return $_data;
+                    })->toArray();
 
                     array_push($data, (object)[
                         'serial' => -1,
@@ -2546,7 +2566,7 @@ class GateIn2InventoryController extends Controller
                     //   ->where('mr_cat_item_id',167)
                     //   ->where('sti.inspection_type', 'Accessories')
                     ->get()->keyBy('grp_key');
-                
+
                 $opRcvQty = [];
                 if($request->nuk == 1){
                     $opRcvQty = DB::table('mbm_store_inventory.st_accessories_details as sad')
@@ -2565,7 +2585,7 @@ class GateIn2InventoryController extends Controller
                     ->groupBy('grp_key')
                     ->get()
                     ->keyBy('grp_key')
-                    ->toArray();    
+                    ->toArray();
                 }
                 // return $opRcvQty;
 
@@ -2676,7 +2696,7 @@ class GateIn2InventoryController extends Controller
                     ->groupBy('grp_key')
                     ->get()
                     ->keyBy('grp_key');
-                    
+
                 // dd($request->all());
                 // $opeinIssue = DB::table('mbm_store_inventory.st_issue_details as stid')
                 //     ->leftJoin('mbm_store_inventory.st_stocks as sts', 'stid.stock_id', '=', 'sts.id')
@@ -3029,7 +3049,7 @@ class GateIn2InventoryController extends Controller
                         }
                     }
                 }
-                
+
                 // dd($data);
                 if ($request->has('action')) {
                     $data = collect($finalData)->toArray();
@@ -3118,7 +3138,7 @@ class GateIn2InventoryController extends Controller
 
                 $offset = max(0, ($page - 1) * $perPage);
                 // return $data->toArray();
-                $resultArray = array_slice($finalData, $offset, $perPage);                
+                $resultArray = array_slice($finalData, $offset, $perPage);
                 $paginator = new LengthAwarePaginator($resultArray, count($finalData), $perPage, $page);
                 $paginator->setPath(url()->current());
                 $paginator->appends(['per_page' => $perPage]);
@@ -3218,7 +3238,7 @@ class GateIn2InventoryController extends Controller
                         "op_balance" => $ob ? $ob->op_qty : 0
                     ];
                 }
-                
+
                 $data = [
                     'data' => $request->nuk == 1 ? $n2data : $nData,
                     'data2' => $nData,

@@ -1274,6 +1274,7 @@ class SkillMatrixController extends Controller
 
     public function edit(int $id)
     {
+
         $data['type'] = 'success';
         try {
             $master = DB::table('mbm_ie.skill_matrix_master as s')
@@ -1518,6 +1519,65 @@ class SkillMatrixController extends Controller
     public function employee_qrcode_scanner()
     {
         return view('machine_inventory.skill-matrix.qrcode-scanner');
+    }
+
+    public function employeeDataGet(Request $request)
+    {
+        // dd($request->all());
+
+        $data['skill'] = DB::table('mbm_ie.skill_matrix_master as s')
+                ->where('s.employee_id', $request->search)
+                ->first();
+
+                // dd([$request->search,$data['skill']]);
+        if(!empty($data['skill'])){
+            $data['details'] = DB::table('mbm_ie.skill_matrix_details as d')
+                            ->leftJoin('mbm_ie.machine_library as m', 'd.machine_id', 'm.id')
+                            ->leftJoin('mbm_ie.operation_list as o', 'd.operation_id', 'o.id')
+                            ->select('d.*', 'm.machine_short_name', 'o.operation_name')
+                            ->where('d.master_id', $data['skill']->id)
+                            ->get();
+            $data['type'] = 'success';
+            return response()->json($data);
+        }else{
+            $data['type'] = 'error';
+            $data['message'] = "This Worker ID is not found in the system!";
+            return response()->json($data);
+        }
+
+
+    }
+    public function skillMatrixDetailsStore(Request $request){
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+                $datas = [
+                    'master_id' => $request->master_id,
+                    'machine_id' => $request->machine,
+                    'operation_id' => $request->operation,
+                    'assemble' => $request->smv,
+                    'cycle1' => $request->laps[0]['lap'] ?? 0,
+                    'cycle2' => $request->laps[1]['lap'] ?? 0,
+                    'cycle3' => $request->laps[2]['lap'] ?? 0,
+                    'cycle4' => $request->laps[3]['lap'] ?? 0,
+                    'cycle5' => $request->laps[4]['lap'] ?? 0,
+                    'average_cycle' => $request->avgTime,
+                    'efficiency_level' => $request->efficiency_level,
+                    'earn_point' => $request->earn_point,
+                    'created_by' => auth()->user()->id,
+                ];
+                SkillMatrixDetail::insert($datas);
+                $statusCode = 201;
+                DB::commit();
+                $status = 'success';
+                $message = 'Data saved successfully';
+        } catch (\Exception $e) {
+            $status = 'error';
+            $statusCode = 400;
+            $message = $e->getMessage();
+        }
+        return response()->json(['status' => $status, 'message' => $message], $statusCode);
+        // dd($data);
     }
 
     public function show_employee_id_wise_data($employee_id)

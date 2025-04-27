@@ -101,7 +101,7 @@ class SkillMatrixController extends Controller
             ->groupBy('unit');
         // dd($data['lines']);
 
-        $data['linesLiemployeeDataGetst'] = collect($data['lines'])->flatten(1)->pluck('line_name', 'line_id')->toArray();
+        $data['linesList'] = collect($data['lines'])->flatten(1)->pluck('line_name', 'line_id')->toArray();
         $hrfloorId =  collect($data['lines'])->flatten(1)->pluck('hr_line_floor_id')->toArray();
         $data['hrfloor'] = DB::table('hr_floor')
         ->whereIn('hr_floor_id',$hrfloorId)

@@ -2175,6 +2175,7 @@ methods: {
     },
     calculateAvgCycleTime(skill)
     {
+        console.log(skill);
         let cycle1 = skill.cycle1 ? parseInt(skill.cycle1) : 0;
         let cycle2 = skill.cycle2 ? parseInt(skill.cycle2) : 0;
         let cycle3 = skill.cycle3 ? parseInt(skill.cycle3) : 0;

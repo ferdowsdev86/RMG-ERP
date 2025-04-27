@@ -873,7 +873,7 @@ class BillReceiveController extends Controller
                 if(in_array($billReceive->bill_receive_type,[10]))
                 {
                     $users = User::where('id',$request->merchandiser_id)->get();
-                }elseif (auth()->user()->canany(['Bill Approval Approver','Own Bill Approver','TT RTGS Level One','TT Bill Submiitter'])) {
+                }elseif (auth()->user()->canany(['Bill Approval Approver','Own Bill Approver','TT RTGS Level One'])) {
                     if(auth()->user()->canany(['Own Bill Approver']))
                     {
                         $users = User::where('id',auth()->user()->id)->get();

@@ -146,11 +146,20 @@ class ApprovalSectionController extends Controller
                     ->orderByDesc('id')
                     ->get();
                 return response()->json($queryData);
+            }elseif($approval_name == 'tt_bill'){
+                $queryData  = MrCommonApproval::with(['subject','creator'])
+                    ->where('status',0)
+                    ->where('approval_name','tt_bill')
+                    ->whereIn('permission',['TT Bill Submiitter','TT HOD','TT Audit','TT Audit Head','TT Management Approval','TT Settlement'])
+                    ->whereRaw("FIND_IN_SET(?, notified_id)", [auth()->user()->id])
+                    ->orderByDesc('id')
+                    ->get();
+                return response()->json($queryData);
             }elseif($approval_name == 'bill_approval'){
                 $queryData  = MrCommonApproval::with(['subject','creator'])
                     ->where('status',0)
                     ->where('approval_name','bill_approval')
-                    ->whereIn('permission',['Cost and Freight Bill Approver','Bill Approval Approver', 'Cost and Freight Bill Reviewer','TT RTGS Level One','TT RTGS Level Two','TT RTGS Level Three','TT RTGS Level Four'])
+                    ->whereIn('permission',['Cost and Freight Bill Approver','Bill Approval Approver', 'Cost and Freight Bill Reviewer','TT RTGS Level One','TT RTGS Level Two','TT RTGS Level Three','TT RTGS Level Four','TT Bill Submiitter','TT HOD','TT Audit','TT Audit Head','TT Management Approval','TT Settlement'])
                     ->whereRaw("FIND_IN_SET(?, notified_id)", [auth()->user()->id])
                     ->orderByDesc('id')
                     ->get();

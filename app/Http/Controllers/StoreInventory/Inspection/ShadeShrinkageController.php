@@ -417,7 +417,9 @@ class ShadeShrinkageController extends Controller
                 "fcr.sup_roll_no",
                 "fcr.wash_type",
                 "fcr.shrinkage_group",
+                "fcr.shrinkage_group as original_shrinkage_group",
                 "fcr.shade",
+                "fcr.shade as original_shade",
                 "fcr.roll_no",
                 "fcr.inv_width",
                 "fcr.act_width",
@@ -480,6 +482,8 @@ class ShadeShrinkageController extends Controller
 
                 return $_data;
             });
+
+        // dd($data);
 
         $rollsBuyer = $data['inspection_data']->pluck('b_id')->unique();
         $rollsUnit = $data['inspection_data']->pluck('unit_id')->unique();
@@ -863,6 +867,10 @@ class ShadeShrinkageController extends Controller
             // dump($row);
             $row->serial = $serial;
             $row->is_disabled = isset($inventory[$row->roll_no]);
+
+            $row->is_disabled_shrinkage_group = isset($inventory[$row->roll_no]);
+
+            $row->is_disabled_shade = isset($inventory[$row->roll_no]);
 
             $key = $row->order_id;
 
@@ -1266,13 +1274,18 @@ class ShadeShrinkageController extends Controller
             // update gate in shrinkage sheet
             $rolls = collect($fabricColorRolls)->pluck('roll_no')->unique()->toArray();
             $alreadyBinnedRolls = $this->_rollExistsInInventory($rolls);
+            // dd($alreadyBinnedRolls);
+            if (auth()->user()->canAny([
+                'Shade Shrinkage On Bin Roll [If Blank]',
+                'Shade Shrinkage On Bin Roll',
+            ])) {
+                $alreadyBinnedRolls = [];
+            }
             if (count($fabricColorRolls) == count($alreadyBinnedRolls)) {
                 throw new UserDisplayableException("All the rolls in this shade shrinkage batch you are trying to update/ create has already been in the inventory.");
             }
 
             $rolls = array_values(array_diff($rolls, $alreadyBinnedRolls));
-
-            // dd($rolls);
             // $giIds = DB::table('mbm_store_inventory.fabric_color_rolls')->select('gi_id')->whereIn('roll_no', $rolls)->get()->pluck('gi_id')->unique()->toArray();
             // dd($giIds);
             

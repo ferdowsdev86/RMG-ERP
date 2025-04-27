@@ -1738,6 +1738,7 @@ class GateIn2InventoryController extends Controller
                 }
             }
 
+            $startDate = $endDate = "";
             if($request->nuk == 1){
                 $startDate = $request->start_date;
                 $endDate = $request->end_date;
@@ -1746,9 +1747,6 @@ class GateIn2InventoryController extends Controller
                     $startDate = $request->start_date;
                     $endDate = $request->start_date;
                 }
-
-                $startDate = $startDate . ' 00:00:00';
-                $endDate = $endDate . ' 23:59:59';
             }
 
 
@@ -1769,7 +1767,7 @@ class GateIn2InventoryController extends Controller
                         'gi.mr_supplier_id as sup_id',
                         DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"),
                         "gi.mr_buyer_b_id",
-                        DB::raw("CASE WHEN gi.id = NULL THEN 'N/A' ELSE 'Yes' END as gate_in"),
+                        DB::raw("CASE WHEN gi.id IS NULL THEN 'N/A' ELSE 'Yes' END as gate_in"),
                         "f.gi_id as gi_id",
                         "gi.gate_in_code",
                         "gi.challan_no",
@@ -1794,7 +1792,10 @@ class GateIn2InventoryController extends Controller
                     ->join("mbm_store_inventory.gate_in as gi", "gi.id", "f.gi_id")
                     ->leftJoin('mbm_store_inventory.gate_in_details as gid', "gid.id", "f.gi_child_id")
                     ->leftJoin('mr_style as s', 's.stl_id', 'f.stl_id')
-                    ->leftJoin('mr_cat_item as i', 'i.id', 'gid.mr_cat_item_id')
+                    // ->leftJoin('mr_cat_item as i', 'i.id', 'gid.mr_cat_item_id')
+                    ->leftJoin('mr_cat_item as i', function ($join) {
+                        $join->on(DB::raw("IF(gid.id IS NOT NULL, gid.mr_cat_item_id, f.item_id)"), '=', 'i.id');
+                    })
                     ->leftJoin('mr_article as a', 'a.id', 'f.art_id')
                     ->leftJoin('cm_pi_details as pid', "pid.id", "gid.cm_pi_details_id")
                     ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id");
@@ -2532,6 +2533,13 @@ class GateIn2InventoryController extends Controller
                         DB::raw("CONCAT_WS('-', 'po:', sad.po_id,'i:', sad.mr_cat_item_id, 'o:', sad.order_id, 'a:', sad.art_id, 'sz:', sad.size_id, 'szl:', sad.size_length, 'tp:', sad.tape_id, 's:', sad.shade_id, 'tx:', sad.tex_id, 'tb:', sad.brand) as grp_key"),
                     )
                     ->where('sad.unit_id', $request->unit)
+                    ->when($startDate, function($q) use($startDate, $endDate){
+                        if($startDate && $endDate){
+                            $q->whereBetween('gi.receive_date', [$startDate, $endDate]);
+                        } else {
+                            $q->whereDate('gi.receive_date', $startDate);
+                        }
+                    })
                     ->when($request->buyer, function ($query, $buyer) {
                         return $query->where('o.mr_buyer_b_id', $buyer);
                     })

@@ -226,7 +226,7 @@ class DailyProductionListService extends BaseService
             $ignoreLines = [];
             if (!auth()->user()->hasPermissionTo('Special Production Entry', 'web')) {
                 $ignoreLines[] = 480;
-                $ignoreLines[] = 471;
+                // $ignoreLines[] = 471;
                 $ignoreLines[] = 431;
                 $ignoreLines[] = 430;
             }
@@ -279,10 +279,30 @@ class DailyProductionListService extends BaseService
                 }
             }
 
-            $dailyProductions = DB::table("daily_productions as dp")
-                                    ->select('dp.id', DB::raw("CONCAT_WS('-', dp.pt_daily_line_target_id, dp.po_id, dp.mr_operation_type_id, status) as grp_key"))
-                                    ->whereIn('pt_daily_line_target_id', $pts)
-                                    ->get()->groupBy('grp_key');
+            $dps = DB::table("daily_productions as dp")
+                ->select('dp.id', "dp.pt_daily_line_target_id", "pt.hr_line_id", "dp.po_id", "dp.mr_operation_type_id", "dp.status", "dp.prod_qty", 
+                    DB::raw("CONCAT_WS('-', dp.pt_daily_line_target_id, dp.po_id, dp.mr_operation_type_id, status) as grp_key"), 
+                    DB::raw("CONCAT_WS('-', dp.prod_unit_id, pt.hr_line_id, dp.po_id, dp.mr_operation_type_id, dp.status) as gkey")
+                )
+                ->leftJoin("pt_sewing_daily_line_targets as pt", "pt.id", "dp.pt_daily_line_target_id")
+                ->whereIn('pt_daily_line_target_id', $pts)
+                ->get();
+
+            $dpsFinishProdByLine = $dps->where("mr_operation_type_id", LINE::OPR_FINISHING)->groupBy('gkey')->map(function ($_data, $key) {
+                return $_data->sum('prod_qty');
+
+                // return $_data;
+            });
+
+            // dd($dpsFinishProdByLine);
+            // $onlyFinishIn = $dps->where("mr_operation_type_id", LINE::OPR_FINISHING)->where('status', 'In');
+            // $onlyFinishInProd = $onlyFinishIn->sum('prod_qty');
+
+            // $onlyFinishOut = $dps->where("mr_operation_type_id", LINE::OPR_FINISHING)->where('status', 'Out');
+            // $onlyFinishOutProd = $onlyFinishOut->sum('prod_qty');
+
+            $dailyProductions = $dps->groupBy('grp_key');
+            // dd($dailyProductions);
 
             $hourlyProductions = DB::table("hourly_production_outputs as h")
                                     ->select("h.daily_production_id", "prod_qty")
@@ -323,47 +343,88 @@ class DailyProductionListService extends BaseService
                 // dd($sewing_wash_production_data);
             }
 
+            $lineTargetIds = collect($valueData)->pluck('pt_daily_line_target_id')->unique()->toArray();
+            $lineByTargets = DB::table("pt_sewing_daily_line_targets as pt")->select("pt.id", "pt.hr_line_id", "l.hr_line_name")
+                                ->leftJoin("hr_line as l", "l.hr_line_id", "pt.hr_line_id")
+                                ->whereIn("pt.id", $lineTargetIds)->get()->keyBy("id");
+
+            // dd($lineByTargets);
+            // dump($dpsFinishProdByLine);
             $finish_available_qty = [];
             foreach ($valueData as $key => $val) {
-                if ((int)$oprId == LINE::OPR_FINISHING && $status == 'Out') {
-                    $fkey = $val['prod_unit_id'].'-'.$val['po_id'].'-'.$val['clr_id'].'-3';
-                    if(isset($finish_available_qty[$fkey]))
-                    {
+                
+                // if ((int)$oprId == LINE::OPR_FINISHING && $status == 'Out') {
+                    // $lineId = $lineByTargets[$val['pt_daily_line_target_id']]->hr_line_id;
 
-                        if($finish_available_qty[$fkey] >= $val['prod_qty'])
-                        {
-                            $finish_available_qty[$fkey] = $finish_available_qty[$fkey] - $val['prod_qty'];
-                        } else {
-                            DB::rollback();
-                            $data['type'] = 'error';
-                            $data['message'] = $val['e_po_no']." available qty ".$finish_available_qty[$fkey].' which is less then your given finishing qty '.$val['prod_qty'];
-                            return response()->json($data);
-                        }
-                    } else {
-                        if(in_array($val['order_id'],$washableOrders)) {
-                            $gkey = $val['prod_unit_id'].'-'.$val['po_id'].'-'.$val['clr_id'].'-9';
-                            $in_qty = isset($sewing_wash_production_data[$gkey]) ? (collect($sewing_wash_production_data[$gkey])->sum('prod_qty') - collect($sewing_wash_production_data[$gkey])->sum('rewash_qty')) : 0;
-                        } else {
-                            $gkey = $val['prod_unit_id'].'-'.$val['po_id'].'-'.$val['clr_id'].'-2';
-                            $in_qty = isset($sewing_wash_production_data[$gkey]) ? collect($sewing_wash_production_data[$gkey])->sum('prod_qty') : 0;
-                        }
+                    // $inKey = implode('-', [
+                    //     $val['hr_unit_id'],
+                    //     $lineId,
+                    //     $val['po_id'],
+                    //     LINE::OPR_FINISHING,
+                    //     'In'
+                    // ]);
+                    // $outKey = implode('-', [
+                    //     $val['hr_unit_id'],
+                    //     $lineId,
+                    //     $val['po_id'],
+                    //     LINE::OPR_FINISHING,
+                    //     'Out'
+                    // ]);
+                    // // dd($lineId, $val, $inKey, $outKey, $dpsFinishProdByLine[$inKey]??0, $dpsFinishProdByLine[$outKey]??0);
 
-                        $totalFinishQty =  isset($sewing_wash_production_data[$fkey]) ? collect($sewing_wash_production_data[$fkey])->where('prod_date','<',$request['input']['production_date'])->sum('prod_qty') : 0;
-                        // dd($in_qty,$totalFinishQty,collect($sewing_wash_production_data[$fkey])->where('prod_date','<',$request['input']['production_date']));
-                        $available_qty = $in_qty - $totalFinishQty > 0 ? ($in_qty - $totalFinishQty) : 0;
-                        // if ($request->opr_id != Line::OPR_FINISHING) {
-                            if($available_qty >= $val['prod_qty']) {
-                                $finish_available_qty[$fkey] = $available_qty - $val['prod_qty'];
-                            } else {
-                                DB::rollback();
-                                $data['type'] = 'error';
-                                $data['message'] = $val['e_po_no']." available qty ".$available_qty.' which is less then your given finishing qty '.$val['prod_qty'];
-                                return response()->json($data);
-                            }
-                        // }
+                    // if ($dpsFinishProdByLine[$inKey]??0 < $dpsFinishProdByLine[$outKey]??0) {
+                    //     $data['type'] = 'error';
+                    //     $data['message'] = $val['e_po_no'] . " has in qty " . $dpsFinishProdByLine[$inKey] ?? 0 . " which is less than the production quantity " . $dpsFinishProdByLine[$outKey] ?? 0;
+
+                    //     return response()->json($data);
+                    // }
+
+                    // $fkey = $val['prod_unit_id'].'-'.$val['po_id'].'-'.$val['clr_id'].'-3';
+                    // if(isset($finish_available_qty[$fkey])) {
+                    //     dd($finish_available_qty[$fkey]);
+
+                    //     if($finish_available_qty[$fkey] >= $val['prod_qty'])
+                    //     {
+                    //         $finish_available_qty[$fkey] = $finish_available_qty[$fkey] - $val['prod_qty'];
+                    //     } else {
+                    //         DB::rollback();
+                    //         $data['type'] = 'error';
+                    //         $data['message'] = $val['e_po_no']." available qty ".$finish_available_qty[$fkey].' which is less then your given finishing qty '.$val['prod_qty'];
+                    //         return response()->json($data);
+                    //     }
+                    // } else {
+                    //     // if(in_array($val['order_id'],$washableOrders)) {
+                    //     //     $gkey = $val['prod_unit_id'].'-'.$val['po_id'].'-'.$val['clr_id'].'-9';
+                    //     //     $in_qty = isset($sewing_wash_production_data[$gkey]) ? (collect($sewing_wash_production_data[$gkey])->sum('prod_qty') - collect($sewing_wash_production_data[$gkey])->sum('rewash_qty')) : 0;
+                    //     // } else {
+                    //     //     $gkey = $val['prod_unit_id'].'-'.$val['po_id'].'-'.$val['clr_id'].'-2';
+                    //     //     $in_qty = isset($sewing_wash_production_data[$gkey]) ? collect($sewing_wash_production_data[$gkey])->sum('prod_qty') : 0;
+                    //     // }
+
+                    //     // dump($dpsForFinish);
+                    //     $in_qty = isset($dpsForFinish[$val['prod_unit_id'].'-'.$val['po_id'].'-'.'3'.'-In']) ? $dpsForFinish[$val['prod_unit_id'].'-'.$val['po_id'].'-'.'3'.'-In']->sum('prod_qty') : 0;
+                    //     $out_qty = isset($dpsForFinish[$val['prod_unit_id'].'-'.$val['po_id'].'-'.'3'.'-Out']) ? $dpsForFinish[$val['prod_unit_id'].'-'.$val['po_id'].'-'.'3'.'-Out']->sum('prod_qty') : 0;
+
+                    //     // $in_qty = $onlyFinishInProd;
+                    //     // dd()
+
+                    //     // $totalFinishQty =  isset($sewing_wash_production_data[$fkey]) ? collect($sewing_wash_production_data[$fkey])->where('prod_date','<',$request['input']['production_date'])->sum('prod_qty') : 0;
+                    //     // dd($in_qty,$totalFinishQty,collect($sewing_wash_production_data[$fkey])->where('prod_date','<',$request['input']['production_date']));
+                    //     $available_qty = $in_qty - $out_qty > 0 ? $in_qty - $out_qty : 0;
+                    //     // $available_qty = $in_qty - $totalFinishQty > 0 ? ($in_qty - $totalFinishQty) : 0;
+                    //     // if ($request->opr_id != Line::OPR_FINISHING) {
+                    //         if($available_qty >= $val['prod_qty']) {
+                    //             $finish_available_qty[$fkey] = $available_qty - $val['prod_qty'];
+                    //         } else {
+                    //             DB::rollback();
+                    //             $data['type'] = 'error';
+                    //             $data['message'] = $val['e_po_no']." available qty ".$available_qty.' which is less then your given finishing qty '.$val['prod_qty'];
+                    //             return response()->json($data);
+                    //         }
+                    //     // }
                         
-                    }
-                }
+                    // }
+                // }
                 $valD = $val['id'];
                 unset($val['id']);
                 if($valD == null ||$valD == '') {  // first time
@@ -511,6 +572,7 @@ class DailyProductionListService extends BaseService
                 }
             }
 
+            // CREATE
             if(count($create) > 0) {
                 foreach($create as $key1 => $value) {
 
@@ -565,7 +627,7 @@ class DailyProductionListService extends BaseService
                 }
             }
 
-            // update
+            // UPDATE
             if (count($update) > 0) {
                 $update = collect($update)->map(function ($u) {
                     unset($u['data']['prev_qty']);
@@ -580,6 +642,106 @@ class DailyProductionListService extends BaseService
             }
 
             $errs = [];
+
+            if ((int)$oprId == LINE::OPR_FINISHING && $status == 'Out') {
+                $poIds = collect($valueData)->pluck('po_id')->unique()->toArray();
+                // dd($poIds);
+
+                $dpsFinishProdByLine1 = DB::table("daily_productions as dp")
+                    ->select('dp.id', "dp.pt_daily_line_target_id", "pt.hr_line_id", "dp.po_id", "dp.mr_operation_type_id", "dp.status", "dp.prod_qty", 
+                        // DB::raw("CONCAT_WS('-', dp.pt_daily_line_target_id, dp.po_id, dp.mr_operation_type_id, status) as grp_key"), 
+                        DB::raw("SUM(dp.prod_qty) as total"),
+                        DB::raw("CONCAT_WS('-', dp.prod_unit_id, pt.hr_line_id, dp.po_id, dp.mr_operation_type_id, dp.status) as gkey")
+                    )
+                    ->leftJoin("pt_sewing_daily_line_targets as pt", "pt.id", "dp.pt_daily_line_target_id")
+                    // ->whereIn('pt_daily_line_target_id', $pts)
+                    ->where("mr_operation_type_id", LINE::OPR_FINISHING)
+                    ->whereIn('dp.po_id', $poIds)
+                    // ->where('dp.po_id', [41059])
+                    ->groupBy('gkey')
+                    ->get()->keyBy('gkey');
+
+                // dump($dpsFinishProdByLine1);
+
+                // $dps1 = DB::table("daily_productions as dp")
+                //     ->select(
+                //         "dp.prod_unit_id",
+                //         "dp.po_id",
+                //         "dp.mr_operation_type_id",
+                //         "dp.status",
+                //         DB::raw("SUM(dp.prod_qty) as total")
+                //     )
+                //     ->where("dp.mr_operation_type_id", 3)
+                //     ->where("dp.po_id", 39167)
+                //     ->groupBy(
+                //         "dp.prod_unit_id",
+                //         "dp.po_id",
+                //         "dp.mr_operation_type_id",
+                //         "dp.status"
+                //     )
+                //     ->get();
+
+
+                // dd($dps1);
+
+                // $dpsFinishProdByLine1 = $dps1->groupBy('gkey')->map(function ($_data, $key) {
+                //     return $_data->sum('prod_qty');
+
+                //     // return $_data;
+                // });
+
+                // dump($dpsFinishProdByLine1);
+
+                // dd(count($valueData));
+                // $errors = [];
+                foreach ($valueData as $key => $val) {
+
+                    $lineId = $lineByTargets[$val['pt_daily_line_target_id']]->hr_line_id;
+                    $lineName = $lineByTargets[$val['pt_daily_line_target_id']]->hr_line_name;
+
+                    $inKey = implode('-', [
+                        $val['prod_unit_id'],
+                        $lineId,
+                        $val['po_id'],
+                        LINE::OPR_FINISHING,
+                        'In'
+                    ]);
+                    $outKey = implode('-', [
+                        $val['prod_unit_id'],
+                        $lineId,
+                        $val['po_id'],
+                        LINE::OPR_FINISHING,
+                        'Out'
+                    ]);
+                    
+                    // dump($lineId, $val, $inKey, $outKey, $dpsFinishProdByLine1[$inKey]??0, $dpsFinishProdByLine1[$outKey]??0);
+
+                    $inQty = $dpsFinishProdByLine1[$inKey]->total ?? 0;
+                    $outQty = $dpsFinishProdByLine1[$outKey]->total ?? 0;
+
+                    // if ($val['po_id'] == 39167) {
+                        // dd((int)$inQty, (int)$outQty, (int)$val['prod_qty'], $val);
+                        // $outputable = (int)$inQty - ((int)$outQty - (int)$val['prod_qty']);
+                    // }
+
+                    // if ($val['po_id'] == 41059) {
+                    //     dd($inKey, $outKey);
+                    // }
+                   
+                    // print($outQty.'-'.$val['prev_qty'].'-'.$val['prod_qty'].'<br />');
+
+                    if ($inQty < $outQty) {
+                        $data['type'] = 'error';
+                        $wip = ((int)$inQty - ((int)$outQty - (int)$val['prod_qty']));
+                        if ($wip > 0) {
+                            $errs[] = "On line <span style=\"color: crimson; font-weight: 700;\">" . $lineName . "</span> PO: <span style=\"color: crimson; font-weight: 700;\">" . $val['e_po_no'] . "</span> (Color: <span style=\"color: crimson; font-weight: 700;\">" . $val['e_clr_name'] . "</span> | PO Qty: <span style=\"color: crimson; font-weight: 700;\">" . $val['clr_qty'] . "</span>) has WIP <span style=\"color: crimson; font-weight: 700;\">" . ((int)$inQty - ((int)$outQty - (int)$val['prod_qty'])) . "</span> which is less than the PRODUCTION QTY. <span style=\"color: crimson; font-weight: 700;\">" . $val['prod_qty'] . ".</span>";
+                        } else {
+                            $errs[] = "On line <span style=\"color: crimson; font-weight: 700;\">" . $lineName . "</span> PO: <span style=\"color: crimson; font-weight: 700;\">" . $val['e_po_no'] . "</span> (Color: <span style=\"color: crimson; font-weight: 700;\">" . $val['e_clr_name'] . "</span> | PO Qty: <span style=\"color: crimson; font-weight: 700;\">" . $val['clr_qty'] . "</span>) has FINISHING IN QTY. <span style=\"color: crimson; font-weight: 700;\">" . (int)$inQty . "</span> which is less than the PRODUCTION QTY <span style=\"color: crimson; font-weight: 700;\">" . $val['prod_qty'] . ".</span>";
+                        }
+                        
+                    }
+                }
+            }
 
             // Data protection
             if ((int)$request->input['opr_id'] == LINE::OPR_CUTTING) {

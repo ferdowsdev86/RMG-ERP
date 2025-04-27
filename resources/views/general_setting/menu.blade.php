@@ -112,7 +112,7 @@
 
 
          @if($user->hasRole('Super Admin') || auth()->user()->can('Bank Setup') || auth()->user()->can('Bank Coa'))
-         <li class="menu-level @if($segment1 == 'bank-interest' || $segment1 == 'bank_account' || $segment1 == 'uom_convertion' || $segment1 == 'bank-coa') active @endif">
+         <li class="menu-level @if(in_array($segment1,['bank_account','bank-interest','psf','bf-dad','others-withdraw','uom_convertion','bank-coa','monthly-expense'])) active @endif">
             <a href="#global_setting" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="fa fa-globe" aria-hidden="true"></i>
                <span>Global Setting</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="global_setting" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
@@ -127,11 +127,14 @@
                 <li class="@if($segment1 == 'bf-dad') active @endif"><a href="{{ url('bf-dad') }}"><i class="las la-folder-plus"></i>B&F DAD</a></li>
                 @endif
                 @if( auth()->user()->can('Others Withdraw'))
-                <li class="@if($segment1 == 'others-withdraw') active @endif"><a href="{{ url('others-withdraw') }}"><i class="las la-folder-plus"></i>Others Withdraw</a></li>
+                <li class="@if($segment1 == 'others-withdraw') active @endif"><a href="{{ url('others-withdraw') }}"><i class="las la-folder-plus"></i>Dollar Transfer</a></li>
                 @endif
                 <li class="@if($segment1 == 'uom_convertion') active @endif"><a href="{{ url('uom_convertion') }}"><i class="fa fa-balance-scale"></i>UOM Conversion</a></li>
                 @if($user->hasRole('Super Admin') || auth()->user()->can('Bank Coa'))
                 <li class="@if($segment1 == 'bank-coa') active @endif"><a href="{{ url('bank-coa') }}"><i class="las la-folder-plus"></i>Bank COA</a></li>
+                @endif
+                @if($user->hasRole('Super Admin') || auth()->user()->can('Monthly Expense Budget'))
+                <li class="@if($segment1 == 'monthly-expense') active @endif"><a href="{{ url('monthly-expense') }}"><i class="las la-folder-plus"></i>Monthly Expense Budget</a></li>
                 @endif
 
             </ul>

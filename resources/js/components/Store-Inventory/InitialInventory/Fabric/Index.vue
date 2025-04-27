@@ -180,7 +180,7 @@
                                                                             <td>{{ pi.consumption }}</td>
                                                                             <td>{{ pi.pi_qty }}</td>
                                                                             <td>{{ pi.qty }}</td>
-                                                                            <td class="text-right" v-if="pi_info[0].uom_name != 'Yds'"><span style="color: green; font-weight: 700;">{{ pi.pi_qty_in_yds }}</span></td>
+                                                                            <td class="text-right" v-if="pi_info[0].uom_name != 'Yds'"><span style="color: green; font-weight: 700;">{{ numberFormat(pi.pi_qty_in_yds, 2, '.', '') }}</span></td>
                                                                             <template v-if="pi.uom_name == 'Kg'">
                                                                                 <td style="vertical-align: top; font-weight: 700; color: green;" class="text-center">
                                                                                     <template v-if="pi.cw_edit_mode == 0">
@@ -206,7 +206,7 @@
                                                                         </tr>
                                                                         <tr v-if="pi_info[0].uom_name != 'Yds'">
                                                                             <td colspan="9">&nbsp;</td>
-                                                                            <td class="text-right" style="color: green; font-weight: 700;">{{ totalYds }}</td>
+                                                                            <td class="text-right" style="color: green; font-weight: 700;">{{ numberFormat(totalYds, 2, '.', '') }}</td>
                                                                         </tr>
                                                                     </template>
                                                                 </tbody>
@@ -403,7 +403,7 @@
                                                                                                                 <td style="vertical-align: top;" v-if="j === 0" :rowspan="Object.values(pi_clr.orders).length">{{ pi_clr.received_qty }}</td>
                                                                                                                 <td style="vertical-align: top;" v-if="j === 0" :rowspan="Object.values(pi_clr.orders).length">{{ pi_clr.remaining_qty }}</td>
                                                                                                                 <template v-if="pi_info[0].uom_name != 'Yds'">
-                                                                                                                    <td style="vertical-align: top; font-weight: 700; color: green;" v-if="j === 0" :rowspan="Object.values(pi_clr.orders).length">{{ pi_clr.pi_qty_in_yds }}</td>
+                                                                                                                    <td style="vertical-align: top; font-weight: 700; color: green;" v-if="j === 0" :rowspan="Object.values(pi_clr.orders).length">{{ numberFormat(pi_clr.pi_qty_in_yds, 2, '.', '') }}</td>
                                                                                                                 </template>
                                                                                                                 <td style="vertical-align: top;" v-if="j === 0" :rowspan="Object.values(pi_clr.orders).length">{{ pi_clr.clr_name }}</td>
                                                                                                                 <td style="vertical-align: top;" class="text-center">{{ order.pi_no }}</td>

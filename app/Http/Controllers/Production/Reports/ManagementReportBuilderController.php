@@ -805,7 +805,13 @@ class ManagementReportBuilderController extends Controller
                 ->leftJoin('hr_line as l', 'lt.hr_line_id', 'l.hr_line_id')
                 ->where(['lt.hr_unit_id'=>$request->prod_unit_id, 'lt.production_date'=>$request->prod_date])
                 ->where('lt.opr_id', $request->opr_id)
-                ->whereNotIn('lt.hr_line_id', ["641", "642", "643", "471", "480"])->orderBy('lt.id','asc')->get();
+                ->whereNotIn('lt.hr_line_id', [
+                    "641", 
+                    "642", 
+                    "643", 
+                    // "471", 
+                    "480"
+                    ])->orderBy('lt.id','asc')->get();
             if(count($data['line_list']) > 0){
                 $data['type'] = 'success'; 
             }else{

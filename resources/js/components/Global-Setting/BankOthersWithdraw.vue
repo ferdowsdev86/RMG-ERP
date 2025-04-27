@@ -213,7 +213,7 @@
                                         </div>
                                         <div class="col-md-12">
                                             <div class="form-group has-required has-float-label">
-                                                <input type="number" min="0" id="withdrawal_amount" class="form-control text-right" v-model="fields.withdrawal_amount"  />
+                                                <input type="text" id="withdrawal_amount" class="form-control text-right" v-model="fields.withdrawal_amount"  />
                                                 <label for="withdrawal_amount">{{ fields.type === '1' ? 'Withdrawal' : 'Transfer' }} Amount</label>
                                             </div>
                                         </div>

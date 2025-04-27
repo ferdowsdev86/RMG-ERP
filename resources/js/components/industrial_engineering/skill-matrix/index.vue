@@ -310,7 +310,6 @@ export default {
 
             this.isScanning = true;
             this.qrScanner = new Html5Qrcode(qrRegionId);
-
             try {
                 await this.qrScanner.start(
                     { facingMode: "environment" },

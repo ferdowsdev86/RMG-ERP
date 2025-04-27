@@ -538,7 +538,7 @@ class BillAuditController extends Controller
                 } elseif($billReceive->bill->approval_process_id == 15) {
                     $getProcess = MrSampleCourier::getCourierDocumentProcess();
                     $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
-                } elseif($billReceive->bill->approval_process_id == 12) {
+                } elseif($billReceive->tt_rtgs == 2 && $billReceive->bill->approval_process_id == 12) {
                     $getProcess = BillReceive::getTTProcess();
                     $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
                 } else {
@@ -555,8 +555,6 @@ class BillAuditController extends Controller
                     $flag = 1;
 
                     if($finalFlag == 0) {
-                        // $approve_data_exist = false;    
-                        // dd(auth()->user()->canany(['TT Audit Head']));                    
                         $notification_data = [];
                         if(auth()->user()->canany(['Cost and Freight Bill Audit Head','Bill Approval Audit Head','TT RTGS Audit Head','TT Audit Head','TT Audit'])) {                            
                             if(in_array($approval['process_details']['permission'],['Cost and Freight Bill Audit','Bill Approval Audit','TT RTGS Audit','TT Audit Head'])) {

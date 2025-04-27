@@ -226,7 +226,7 @@ class DailyProductionListService extends BaseService
             $ignoreLines = [];
             if (!auth()->user()->hasPermissionTo('Special Production Entry', 'web')) {
                 $ignoreLines[] = 480;
-                $ignoreLines[] = 471;
+                // $ignoreLines[] = 471;
                 $ignoreLines[] = 431;
                 $ignoreLines[] = 430;
             }

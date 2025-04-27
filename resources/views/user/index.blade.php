@@ -425,6 +425,24 @@
                                   </a>
                                 </div>
                               @endif
+                              @if(auth()->user()->module_permission('OS'))
+                                <div class="col-md-3">
+                                  <a data-toggle="tooltip" data-placement="top" title="" data-original-title="OutSide" href="{{ url('/os') }}">
+                                    <div class="bg-white feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
+                                        <div class="feature-i iq-bg-info custom-menu-item-mobile">
+                                          <i class="las la-sign-out-alt"></i>
+                                        </div>
+                                        <div class="feature-icon">
+                                            <h6><b>OS</b></h6>
+                                            <p>
+                                                <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
+                                                Dashboard
+                                            </p>
+                                        </div>
+                                    </div>
+                                  </a>
+                                </div>
+                              @endif
 
                             </div>
                         </div>

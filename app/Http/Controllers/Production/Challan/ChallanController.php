@@ -85,6 +85,9 @@ class ChallanController extends Controller
             ->when(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Commercial Admin') && !auth()->user()->canany(['Export Challan']),function($q) use ($includeUsers){
                 $q->whereIn('pcm.created_by',$includeUsers);
             })
+            ->when($request->filled('destination'), function ($q) use ($request) {
+                $q->where('pcm.destination', 'like', "%{$request->destination}%");
+            })
             ->when($request->filled('challan_no'), function ($q) use ($request) {
                 $q->where('pcm.challan_no', 'like', "%{$request->challan_no}%");
             })

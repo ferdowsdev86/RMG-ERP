@@ -240,6 +240,7 @@
 <script>
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 export default {
+    name: "SkillMatrixNew",
     data() {
         return {
             isScanning:false,

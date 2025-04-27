@@ -110,13 +110,13 @@ class DailyProductionController extends Controller
                 // as on current date it is not permitted to update record on daily production entry screen
                 if ($request->production_date == Carbon::now()->format('Y-m-d')) {
                     $ignoreLines[] = 480;
-                    $ignoreLines[] = 471;
+                    // $ignoreLines[] = 471;
                     $ignoreLines[] = 431;
                     $ignoreLines[] = 430;
                 }
                 if (!auth()->user()->hasPermissionTo('Special Production Entry', 'web')) {
                     $ignoreLines[] = 480;
-                    $ignoreLines[] = 471;
+                    // $ignoreLines[] = 471;
                     $ignoreLines[] = 431;
                     $ignoreLines[] = 430;
                 }
@@ -1088,7 +1088,7 @@ class DailyProductionController extends Controller
                             if ($status === 'Out' && (int)$oprId == 2) {
                             // //     // dd($status, (int)$oprId, $q->total_cutting_out);
                                 if ($q->total_cutting_out == 0) {
-                                    $q->is_disable = true;
+                                    // $q->is_disable = true;
                             //         $msg = "The PO: " . $q->po_no . " you are searching has no cutting production";
 
                             //         if (!is_null($q->ref_po_no)) {

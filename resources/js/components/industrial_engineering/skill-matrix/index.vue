@@ -1,5 +1,25 @@
 <template>
-    <div class="row">
+    <div class="row" v-if="loader">
+                <div class="col">
+                    <div class="panel">
+                        <div class="panel-body pt-5">
+                            <div class="pageload report-section-fixed">
+                                <div class="animationLoading">
+                                    <div id="container-loader">
+                                        <div id="one"></div>
+                                        <div id="two"></div>
+                                        <div id="three"></div>
+                                    </div>
+                                    <div id="four"></div>
+                                    <div id="five"></div>
+                                    <div id="six"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    <div v-else class="row">
         <div class="col-sm-12 col-md-6 col-lg-4 p-2">
             <div class="panel panel-info">
                 <div class="panel-heading text-center">
@@ -36,7 +56,13 @@
                         <!-- Worker Info -->
                         <div class="form-group has-float-label d-flex align-items-center">
                             <div class="flex-grow-1">
-                                <input type="text" v-model="fields.workerId" class="form-control" required />
+                                <v-select v-model="fields.workerId" :filterable="false" :options="employees" label="employee_name"
+                                                    :reduce="employee=>employee.associate_id" @input="setEmployeeData" @search="onSearch" id="employee_id" placeholder="Type to search employee ...">
+                                    <template slot="no-options">
+                                    Type to search employee ...
+                                    </template>
+                                </v-select>
+                                <!-- <input type="text" v-model="fields.workerId" class="form-control" required /> -->
                                 <label>Worker Name/ID</label>
                             </div>
                             <button @click="startScanning" type="button" class="btn btn-primary btn-sm text-white ml-2 d-flex align-items-center">
@@ -86,17 +112,34 @@
                             <input type="number" v-model="fields.allowance" class="form-control" required />
                             <label>Allowance (%)</label>
                         </div>
+                        <div class="form-group has-float-label">
+                            <input type="text" v-model="fields.smv" class="form-control" required />
+                            <label>SMV</label>
+                        </div>
 
                         <div class="form-group has-float-label">
-                            <input type="number" step="0.01" v-model="fields.cycle" class="form-control" required />
+                            <input type="number"  v-model="fields.cycle" class="form-control" required />
                             <label>No of Pcs/Cycle</label>
                         </div>
 
 
 
                         <div class="form-group has-float-label">
-                            <input type="number" step="0.01" v-model="fields.avgTime" readonly class="form-control" />
+                            <input type="number"  v-model="fields.avgTime"  class="form-control" />
                             <label>Averg Time (Sec)</label>
+                        </div>
+                        <div class="form-group has-float-label">
+                            <input type="number"  v-model="fields.efficiency_level"  class="form-control" />
+                            <label>Effeciency Level (%)	</label>
+                        </div>
+                        <!-- step="0.01" -->
+                        <div class="form-group has-float-label">
+                            <input type="number"  v-model="fields.earn_point"  class="form-control" />
+                            <label>Earned Point	</label>
+                        </div>
+                        <div class="form-group has-float-label">
+                            <input type="hidden"  v-model="fields.master_id" readonly class="form-control" />
+                            <!-- <label>Earned Point	</label> -->
                         </div>
 
                         <input type="hidden" v-model="fields.countId" />
@@ -141,31 +184,92 @@
                 </div>
             </div>
         </div>
+        <div class="col-sm-12 col-md-6 col-lg-8 p-2">
+            <div class="panel panel-info">
+                <div class="panel-heading text-center">
+                    <h6>Skill Matrix Details</h6>
+                </div>
+                <div class="panel-body">
+
+                    <div id="lap" class="mt-3">
+                        <table class="table table-bordered table-sm text-center">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>Sl.No</th>
+                                    <th>Machine</th>
+                                    <th>Operation</th>
+                                    <th>SMV</th>
+                                    <th>cycle1</th>
+                                    <th>cycle2</th>
+                                    <th>cycle3</th>
+                                    <th>cycle4</th>
+                                    <th>cycle5</th>
+                                    <th>Avg. Cycle Time	</th>
+                                    <th>Effeciency Level (%)</th>
+                                    <th>Earned Point</th>
+                                    <th>Process Grade</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(lap, index) in skillDetails" :key="index">
+                                    <td>{{ index + 1 }}</td>
+                                    <td>{{ lap.machine_short_name }}</td>
+                                    <td>{{ lap.operation_name }}</td>
+                                    <td>{{ lap.assemble }}</td>
+                                    <td>{{ lap.cycle1 }}</td>
+                                    <td>{{ lap.cycle2 }}</td>
+                                    <td>{{ lap.cycle3 }}</td>
+                                    <td>{{ lap.cycle4 }}</td>
+                                    <td>{{ lap.cycle5 }}</td>
+                                    <td>{{ lap.average_cycle }}</td>
+                                    <td>{{ lap.efficiency_level }}</td>
+                                    <td>{{ lap.earn_point }}</td>
+                                    <td>{{ lap.pg_id }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
 <script>
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 export default {
+    name: "SkillMatrixNew",
     data() {
         return {
             isScanning:false,
+            loader:false,
             fields: {
                 time: 0,
                 capacity: '',
                 workerId: '',
                 line: '',
                 machine: '',
-                allowance: 15,
+                allowance: 0,
                 cycle: 1,
                 operation: '',
                 avgTime: '',
                 countId: '',
+                master_id:'',
+                smv:'',
+                efficiency_level:0,
+                earn_point:1,
+                laps:[],
             },
+            btnLoader:false,
             operationList:[],
+            employees:[],
             attributes:[],
+            skillDetails:[],
             machineList:[],
             linesList:[],
+
             laps: [],
             timer: null,
             startTime: null,
@@ -175,6 +279,7 @@ export default {
     },
     created() {
         this.loadAttributes();
+        // this.handleScannedCode('');
     },
     methods: {
         loadAttributes() {
@@ -206,7 +311,6 @@ export default {
 
             this.isScanning = true;
             this.qrScanner = new Html5Qrcode(qrRegionId);
-
             try {
                 await this.qrScanner.start(
                     { facingMode: "environment" },
@@ -230,30 +334,47 @@ export default {
                 console.error("Camera error:", err);
             }
         },
+        onSearch(search, loading){
+            if(search.length >= 3) {
+                this.employees = [];
+                loading(true);
+                axios.post(`/skill-matrix-employee-list`,{search:search,type:this.fields.employee_type})
+                .then(response => {
+                    this.employees = response.data;
+                })
+                .catch(error => {
+                    console.log(error)
+                    this.errors = true
+                })
+                .finally(() => {
+                    loading(false);
+                })
+            }
+        },
+        setEmployeeData(){
+            this.handleScannedCode(this.fields.workerId);
+        },
         async handleScannedCode(scannedText) {
-            try {            // this.employees = [];
-                axios.post(`/skill-matrix-employee-list`, { search: scannedText, type: this.fields.employee_type, searchType: 1 })
+            // alert(scannedText);
+            try {
+                this.skillDetails = [];     // this.employees = [];
+                axios.post(`/skill-matrix-employee-data-get`, { search: scannedText, type: this.fields.employee_type, searchType: 1 })
                     .then(response => {
-                        let employee_data = response.data[0];
-                        this.fields.workerId = employee_data.associate_id;
-                        // this.fields.designation = employee_data.hr_designation_name;
-                        // this.fields.doj = employee_data.as_doj;
-                        // this.fields.total_experience = employee_data.emp_adv_info_work_exp;
-                        // this.fields.present_salary = employee_data.ben_current_salary;
-                        // this.fields.hr_unit_short_name = employee_data.hr_unit_short_name;
-                        // this.fields.hr_section_name = employee_data.hr_section_name;
-                        // this.fields.hr_subsec_name = employee_data.hr_subsec_name;
-                        this.fields.line = employee_data.hr_line_name;
-                        // this.fields.unit_id = employee_data.as_unit_id;
-                        // this.fields.name = employee_data.as_name;
-                        // this.fields.designation_id = employee_data.as_designation_id;
-                        // this.fields.contract_no = employee_data.as_contact;
-                        // this.fields.old_grade = employee_data.hr_designation_grade;
-                        this.stopScanning();
+                        if(response.data.type == 'success'){
+                            this.fields.workerId = scannedText;
+                            this.fields.master_id = response.data.skill.id;
+                            this.skillDetails = response.data.details;
+                            this.fields.line = response.data.skill.line_id ?? response.data.skill.line_no;
+                            this.stopScanning();
+                        }else{
+                            this.fields.workerId = scannedText;
+                            $.notify(response.data.message);
+                        }
                     })
                     .catch(error => {
                         console.log(error)
                         this.errors = true
+                        // $.notify(error.message);
                     })
 
             } catch (e) {
@@ -262,7 +383,36 @@ export default {
 
             //   this.stopScanning();
         },
+        calculateEfficiencyLevel(skill)
+        {
 
+            let smv = this.fields.smv ? parseFloat(this.fields.smv) : 0;
+            let average_cycle = skill ? parseInt(skill) : 0;
+            this.fields.efficiency_level = average_cycle > 0 ? parseInt(((smv*60)/average_cycle)*100) : 0;
+
+            this.getPointData.skills = skill;
+            this.getPointData.employee_type = this.fields.employee_type;
+
+            // let resultArray = Object.values(this.point).filter((item) => {
+            //     if( (item.op_id == skill.operation_id)&&(item.from_avg <= skill.efficiency_level)&&(item.to_avg >= skill.efficiency_level))
+            //     {
+            //         return item;
+            //     }
+
+            //     });
+
+            //     if(this.fields.employee_type == false){
+            //     // skill.earn_point = resultArray[0]?resultArray[0].existing_operator_score:0;
+            //     skill.earn_point = resultArray[0]?resultArray[0].new_operator_score:0;
+            //     }
+            //     if(this.fields.employee_type == true)
+            //     {
+            //     skill.earn_point = resultArray[0]?resultArray[0].new_operator_score:0;
+            //     }
+            //     this.calculateTotalAvgCycle();
+
+
+        },
         async stopScanning() {
             $('#qrScannerModal').modal('hide');
             if (this.qrScanner) {
@@ -297,6 +447,7 @@ export default {
             const total = parseInt(this.fields.time || 0);
             const lap = total - this.previousLap;
             this.laps.push({ total, lap });
+            this.fields.laps.push({ total, lap });
             this.previousLap = total;
 
             if (this.fields.cycle && lap) {
@@ -304,12 +455,82 @@ export default {
                 this.fields.avgTime = avg.toFixed(2);
                 const cap = (3600 / avg).toFixed(2);
                 this.fields.capacity = cap;
+                this.calculateEfficiencyLevel(this.fields.avgTime);
             }
         },
-        save() {
-            alert('Data saved (mock)!');
-            // real save logic here
+        // time: 0,
+        //         capacity: '',
+        //         master_id:'',
+        //         workerId: '23C122806N',
+        //         line: '',
+        //         machine: '',
+        //         allowance: 0,
+        //         cycle: 1,
+        //         operation: '',
+        //         avgTime: '',
+        //         countId: '',
+        //         smv:'',
+        //         efficiency_level:0,
+        //         earn_point:0,
+        save(){
+            // this.dialog=true;
+
+            if(this.btnDisable) return;
+            let flag = false;
+            if(!this.fields.workerId)
+            {
+                $.notify('Worker ID is required','error');
+                flag = true;
+            }else if(!this.fields.operation){
+                $.notify('operation is required','error');
+                flag = true;
+            }else if(!this.fields.machine){
+                $.notify('Machine is required','error');
+                flag = true;
+            }else if(!this.fields.smv){
+                $.notify('SMV is required','error');
+                flag = true;
+            }else if(!this.fields.avgTime){
+                $.notify('Averg Time is required','error');
+                flag = true;
+            }else if(!this.fields.efficiency_level){
+                $.notify('Effeciency Level is required','error');
+                flag = true;
+            }else if(!this.fields.avgTime){
+                $.notify('Averg Time is required','error');
+                flag = true;
+            }else if(!this.fields.earn_point){
+                $.notify('Earned Point is required','error');
+                flag = true;
+            }
+            if(!flag){
+                this.btnDisable = this.btnLoader = true;
+                this.loader = true;
+                axios.post('skill-matrix-details-store',this.fields)
+                .then(res => {
+                    // if(res.data.type == 'success'){
+                        // this.btnDisable = this.btnLoader = false;
+                        $.notify(res.data.message,res.data.status);
+                        this.clearForm();
+                        this.skillDetails = [];
+                        this.loader = false;
+                        // this.dialog=false;
+                    // }else{
+                    //     $.notify(res.data.message,res.data.status);
+                    //     this.loader = false;
+                    // }
+
+                })
+                .catch(err=>{
+                    console.log(err);
+                });
+            }
         },
+        // save() {
+        //     alert('Data saved (mock)!');
+        //     // skill-matrix-details-store
+        //     // real save logic here
+        // },
         clearForm() {
             Object.keys(this.fields).forEach((key) => (this.fields[key] = ''));
             this.reset();

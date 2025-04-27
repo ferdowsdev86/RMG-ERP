@@ -41,9 +41,10 @@
                                                 <div class="col-4" style="position: relative; padding-bottom: 0;">
                                                     <button v-if="canAny(['Clear Shade Shrinkage'])" class="btn btn-sm btn-outline-danger" @click="clearShadeShrinkage"><i class="las la-eraser"></i> Clear Shade Shrinkage</button>
                                                     <button v-if="checkedCount > 0" @click="openShadeShrinkageSaveAsFileModal = true" type="button" class="btn btn-info"><i class="las la-save"></i> Save as File</button>
+                                                    <button v-if="hasBinRollSSBlank || hasBinRollSS" type="button" class="btn btn-danger btn-sm" @click="enableSSInput">Enable Bin Roll SS</button>
                                                 </div>
                                                 <div class="col-md-1">
-                                                <button type="button" class="btn bg-success btn-sm" @click="additional_info_modal()">
+                                                    <button type="button" class="btn bg-success btn-sm" @click="additional_info_modal()">
                                                         <i class="fa fa-clipboard" aria-hidden="true"></i>
                                                     </button>
                                                 </div>
@@ -450,8 +451,8 @@
                                                             @input="row.act_width = $event.target.value"
                                                             >
                                                     </td>
-                                                    <td :class="row.shrinkage_group ? '' : 'table-danger'" style="min-width: 150px;max-width: 150px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
-                                                        <input :disabled="row.is_disabled" type="text" :id="`shrinkage-group_${index}`"
+                                                    <td :class="row.shrinkage_group ? '' : 'table-danger'" style="min-width: 150px;max-width: 150px;" :style="row.is_disabled_shrinkage_group ? 'background: #8bdb7d' : 'background: inherit'">
+                                                        <input :disabled="row.is_disabled_shrinkage_group" type="text" :id="`shrinkage-group_${index}`"
                                                             :name="`shrinkage-group_${index}`"
                                                             @keydown.up="focusPrevious($event, row, 2)"
                                                             @keydown.enter="focusNext($event, row, 2)"
@@ -462,8 +463,8 @@
 
                                                             v-model="row.shrinkage_group">
                                                     </td>
-                                                    <td :class="row.shade ? '' : 'table-danger'" style="min-width: 150px;max-width: 150px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
-                                                        <input :disabled="row.is_disabled" type="text" :id="`shade_${index}`" :name="`shade_${index}`"
+                                                    <td :class="row.shade ? '' : 'table-danger'" style="min-width: 150px;max-width: 150px;" :style="row.is_disabled_shade ? 'background: #8bdb7d' : 'background: inherit'">
+                                                        <input :disabled="row.is_disabled_shade" type="text" :id="`shade_${index}`" :name="`shade_${index}`"
                                                             @keydown.up="focusPrevious($event, row, 3)"
                                                             @keydown.enter="focusNext($event, row, 3)"
                                                             @keydown.down="focusNext($event, row, 3)"
@@ -475,8 +476,8 @@
                                                     </td>
                                                     <template v-for="(wash, w_i) in row.wash_data">
 
-                                                        <td :class="wash.before_wash_length ? '' : 'table-danger'" :key="index+'_'+w_i+'_1'" style="min-width: 120px;max-width: 120px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
-                                                            <input :disabled="row.is_disabled" type="text" :id="`before-wash-length-${w_i}_${index}`"
+                                                        <td :class="wash.before_wash_length ? '' : 'table-danger'" :key="index+'_'+w_i+'_1'" style="min-width: 120px;max-width: 120px;" :style="row.is_disabled_shrinkage_group ? 'background: #8bdb7d' : 'background: inherit'">
+                                                            <input :disabled="row.is_disabled_shrinkage_group" type="text" :id="`before-wash-length-${w_i}_${index}`"
                                                                 @input="wash.before_wash_length = $event.target.value;calculate_avg_length(row, w_i);"
                                                                 :name="`before-wash-length-${w_i}_${index}`"
                                                                 @keydown.up="focusPrevious($event, row, 4)"
@@ -489,8 +490,8 @@
                                                                 v-model="wash.before_wash_length">
 
                                                         </td>
-                                                        <td :class="wash.length_1 ? '' : 'table-danger'" :key="index+'_'+w_i+'_2'" style="min-width: 120px;max-width: 120px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
-                                                            <input :disabled="row.is_disabled" type="text" :id="`length-1-${w_i}_${index}`"
+                                                        <td :class="wash.length_1 ? '' : 'table-danger'" :key="index+'_'+w_i+'_2'" style="min-width: 120px;max-width: 120px;" :style="row.is_disabled_shrinkage_group ? 'background: #8bdb7d' : 'background: inherit'">
+                                                            <input :disabled="row.is_disabled_shrinkage_group" type="text" :id="`length-1-${w_i}_${index}`"
                                                                 :name="`length-1-${w_i}_${index}`" @input="wash.length_1 = $event.target.value;length_1_input(row, w_i);"
                                                                 @keydown.up="focusPrevious($event, row, 5)"
                                                                 @keydown.enter="focusNext($event, row, 5)"
@@ -499,8 +500,8 @@
                                                                 @keydown.left="focusLeft($event, row, 5, '-' + w_i)"
                                                                 class="form-control text-center bg-white" v-model="wash.length_1">
                                                         </td>
-                                                        <td :class="wash.length_2 ? '' : 'table-danger'" :key="index+'_'+w_i+'_3'" style="min-width: 120px;max-width: 120px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
-                                                            <input :disabled="row.is_disabled" type="text" :id="`length-2-${w_i}_${index}`"
+                                                        <td :class="wash.length_2 ? '' : 'table-danger'" :key="index+'_'+w_i+'_3'" style="min-width: 120px;max-width: 120px;" :style="row.is_disabled_shrinkage_group ? 'background: #8bdb7d' : 'background: inherit'">
+                                                            <input :disabled="row.is_disabled_shrinkage_group" type="text" :id="`length-2-${w_i}_${index}`"
                                                                 :name="`length-2-${w_i}_${index}`"
                                                                 @input="wash.length_2 = $event.target.value;calculate_avg_length(row, w_i);"
                                                                 @keydown.up="focusPrevious($event, row, 6)"
@@ -510,8 +511,8 @@
                                                                 @keydown.left="focusLeft($event, row, 6, '-' + w_i)"
                                                                 class="form-control text-center bg-white" v-model="wash.length_2">
                                                         </td>
-                                                        <td :class="wash.length_3 ? '' : 'table-danger'" :key="index+'_'+w_i+'_4'" style="min-width: 120px;max-width: 120px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
-                                                            <input :disabled="row.is_disabled" type="text" :id="`length-3-${w_i}_${index}`"
+                                                        <td :class="wash.length_3 ? '' : 'table-danger'" :key="index+'_'+w_i+'_4'" style="min-width: 120px;max-width: 120px;" :style="row.is_disabled_shrinkage_group ? 'background: #8bdb7d' : 'background: inherit'">
+                                                            <input :disabled="row.is_disabled_shrinkage_group" type="text" :id="`length-3-${w_i}_${index}`"
                                                                 :name="`length-3-${w_i}_${index}`"
                                                                 @keydown.up="focusPrevious($event, row, 7)"
                                                                 @keydown.enter="focusNext($event, row, 7)"
@@ -521,8 +522,8 @@
                                                                 @input="wash.length_3 = $event.target.value;calculate_avg_length(row, w_i);"
                                                                 class="form-control text-center bg-white" v-model="wash.length_3">
                                                         </td>
-                                                        <td :class="wash.before_wash_width ? '' : 'table-danger'" :key="index+'_'+w_i+'_5'" style="min-width: 120px;max-width: 120px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
-                                                            <input :disabled="row.is_disabled" type="text" :id="`before-wash-width-${w_i}_${index}`"
+                                                        <td :class="wash.before_wash_width ? '' : 'table-danger'" :key="index+'_'+w_i+'_5'" style="min-width: 120px;max-width: 120px;" :style="row.is_disabled_shrinkage_group ? 'background: #8bdb7d' : 'background: inherit'">
+                                                            <input :disabled="row.is_disabled_shrinkage_group" type="text" :id="`before-wash-width-${w_i}_${index}`"
                                                                 @input="wash.before_wash_width = $event.target.value;calculate_avg_width(row, w_i);"
                                                                 :name="`before-wash-width-${w_i}_${index}`"
                                                                 @keydown.up="focusPrevious($event, row, 8)"
@@ -533,8 +534,8 @@
                                                                 class="form-control text-center bg-white"
                                                                 v-model="wash.before_wash_width">
                                                         </td>
-                                                        <td :class="wash.width_1 ? '' : 'table-danger'" :key="index+'_'+w_i+'_6'" style="min-width: 120px;max-width: 120px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
-                                                            <input :disabled="row.is_disabled" type="text" :id="`width-1-${w_i}_${index}`"
+                                                        <td :class="wash.width_1 ? '' : 'table-danger'" :key="index+'_'+w_i+'_6'" style="min-width: 120px;max-width: 120px;" :style="row.is_disabled_shrinkage_group ? 'background: #8bdb7d' : 'background: inherit'">
+                                                            <input :disabled="row.is_disabled_shrinkage_group" type="text" :id="`width-1-${w_i}_${index}`"
                                                                 :name="`width-1-${w_i}_${index}`" @input="wash.width_1 = $event.target.value;width_1_input(row, w_i);"
                                                                 @keydown.up="focusPrevious($event, row, 9)"
                                                                 @keydown.enter="focusNext($event, row, 9)"
@@ -543,8 +544,8 @@
                                                                 @keydown.left="focusLeft($event, row, 9, '-' + w_i)"
                                                                 class="form-control text-center bg-white" v-model="wash.width_1">
                                                         </td>
-                                                        <td :class="wash.width_2 ? '' : 'table-danger'" :key="index+'_'+w_i+'_7'" style="min-width: 120px;max-width: 120px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
-                                                            <input :disabled="row.is_disabled" type="text" :id="`width-2-${w_i}_${index}`"
+                                                        <td :class="wash.width_2 ? '' : 'table-danger'" :key="index+'_'+w_i+'_7'" style="min-width: 120px;max-width: 120px;" :style="row.is_disabled_shrinkage_group ? 'background: #8bdb7d' : 'background: inherit'">
+                                                            <input :disabled="row.is_disabled_shrinkage_group" type="text" :id="`width-2-${w_i}_${index}`"
                                                                 :name="`width-2-${w_i}_${index}`"
                                                                 @keydown.up="focusPrevious($event, row, 10)"
                                                                 @keydown.enter="focusNext($event, row, 10)"
@@ -555,8 +556,8 @@
                                                                 class="form-control text-center bg-white"
                                                                 v-model="wash.width_2">
                                                         </td>
-                                                        <td :class="wash.width_3 ? '' : 'table-danger'" :key="index+'_'+w_i+'_8'" style="min-width: 120px;max-width: 120px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
-                                                            <input :disabled="row.is_disabled" type="text" :id="`width-3-${w_i}_${index}`"
+                                                        <td :class="wash.width_3 ? '' : 'table-danger'" :key="index+'_'+w_i+'_8'" style="min-width: 120px;max-width: 120px;" :style="row.is_disabled_shrinkage_group ? 'background: #8bdb7d' : 'background: inherit'">
+                                                            <input :disabled="row.is_disabled_shrinkage_group" type="text" :id="`width-3-${w_i}_${index}`"
                                                                 :name="`width-3-${w_i}_${index}`"
                                                                 @keydown.up="focusPrevious($event, row, 11)"
                                                                 @keydown.enter="focusNext($event, row, 11)"
@@ -588,8 +589,8 @@
                                                         {{ row.avg_shrinkage_width }}
                                                     </td>
 
-                                                    <td :class="row.remarks ? '' : 'table-danger'" style="min-width: 150px;max-width: 150px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
-                                                        <input :disabled="row.is_disabled" type="text" :id="`remarks_${index}`" :name="`remarks_${index}`"
+                                                    <td :class="row.remarks ? '' : 'table-danger'" style="min-width: 150px;max-width: 150px;" :style="row.is_disabled_shrinkage_group ? 'background: #8bdb7d' : 'background: inherit'">
+                                                        <input :disabled="row.is_disabled_shrinkage_group" type="text" :id="`remarks_${index}`" :name="`remarks_${index}`"
                                                             @keydown.up="focusPrevious($event, row, 12)"
                                                             @keydown.enter="focusNext($event, row, 12)"
                                                             @keydown.down="focusNext($event, row, 12)"
@@ -898,6 +899,8 @@ import { defaultsDeep } from 'lodash';
                 colorList: null,
                 expand_summary: true,
                 attentionMsg: null,
+                isBinRollSSBlankFieldEnabled: false,
+                isBinRollSSFieldEnabled: false,
             };
         },
         mounted(){
@@ -973,6 +976,13 @@ import { defaultsDeep } from 'lodash';
             // this.getFabricRollData();
         },
         computed: {
+            hasBinRollSSBlank() {
+                return this.canAny(['Shade Shrinkage On Bin Roll [If Blank]'])
+            },
+            hasBinRollSS() {
+                return this.canAny(['Shade Shrinkage On Bin Roll'])
+            },
+
             currentUrl() {
                 // console.log(window.location.search.replace('?', '').split("&")[0].split("=")[1]);
                 let x = window.location.href.split('?')[0];
@@ -1579,6 +1589,48 @@ import { defaultsDeep } from 'lodash';
             }
         },
         methods: {
+            enableSSInput() {
+                if (this.hasBinRollSSBlank) {
+                    this.isBinRollSSBlankFieldEnabled = true;
+
+                    let status = "enabled";
+                    this.inspection_data.map(item => {
+                        // if (item.original_shade == null || item.original_shade.length == 0) {
+                            status = item.is_disabled_shade ? 'enabled' : 'disabled';
+                            item.is_disabled_shade = !item.is_disabled_shade
+                        // }
+
+                        // if (item.original_shrinkage_group == null || item.original_shrinkage_group.length > 0) {
+                            // status = item.is_disabled_shrinkage_group ? 'enabled' : 'disabled';
+                            item.is_disabled_shrinkage_group = !item.is_disabled_shrinkage_group
+                        // }
+                        // console.log(item.original_shade == null)
+                    });
+
+                    $.notify("Shade and Shrinkage Group Field with blank data " + status + ".", "success")
+                }
+
+                // if (this.hasBinRollSS) {
+                //     this.isBinRollSSFieldEnabled = true;
+
+                //     let status = "enabled";
+                //     this.inspection_data.map(item => {
+                //         if (item.original_shade != null && item.original_shade.length > 0) {
+                //             status = item.is_disabled_shade ? 'enabled' : 'disabled';
+                //             item.is_disabled_shade = !item.is_disabled_shade
+                //         }
+
+                //         if (item.original_shrinkage_group != null || item.original_shrinkage_group.length > 0) {
+                //             status = item.is_disabled_shrinkage_group ? 'enabled' : 'disabled';
+                //             item.is_disabled_shrinkage_group = !item.is_disabled_shrinkage_group
+                //         }
+                //         // console.log(item.original_shade == null)
+                //     });
+
+                //     $.notify("Shade and Shrinkage Group Field with blank data " + status + ".", "success")
+                // }
+            },
+
             clearShadeShrinkage() {
                 if (confirm("Are you sure you want to clear shade shrinkage?")) {
                     this.inspection_data.map((row) => {

@@ -61,7 +61,14 @@
                                                             {{ (parseInt(row_index) + parseInt(1)) }}
                                                         </template>
                                                         <template v-else-if="column.type === 'text'">
+                                                            <template v-if="column.key === 'type'">
+                                                                <span v-if="parseInt(row[column.key]) === 1" class="badge badge-success">Encashment</span>
+                                                                <span v-else class="badge badge-warning">File Transfer</span>
+                                                            </template>
+                                                            <template v-else>
                                                                 {{ row[column.key] }}
+                                                            </template>
+
                                                         </template>
                                                         <template v-else-if="column.type === 'link'">
                                                             <a :href="column.url">{{ row[column.key] }}</a>
@@ -147,9 +154,9 @@
                 <div class="modal-content">
                     <div class="modal-header bg-primary text-white">
                         <h5 class="modal-title right-modal-title text-center capitalize text-white" id="modal-title-right"> {{ modalTitle }} </h5>
-                        <button type="button" class="close  text-white" data-dismiss="modal" aria-label="Close">
+                        <!-- <button type="button" class="close  text-white" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
-                        </button>
+                        </button> -->
                     </div>
                     <div class="modal-body" style="padding-top: 0;">
                         <form id="sampleModal">
@@ -157,19 +164,40 @@
                                 <div class="container-fluid pt-3">
                                     <div class="row">
                                         <div class="col-md-12">
+                                            <div class="form-group d-flex">
+                                                <input type="radio" id="encashment" class="mr-1" value="1" v-model="fields.type"> Encashment
+                                                <input type="radio" class="ml-3 mr-1" id="file_transfer" value="2" v-model="fields.type"> Other File Transfer
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12">
                                             <div class="form-group has-required has-float-label">
                                                 <v-select v-model="fields.file_id" @input="setFileData" :options="attributes.files" label="file_no" :reduce="(file) => file.id" id="file_id" placeholder="Select Please">
                                                 </v-select>
-                                                <label for="file_id">File No.</label>
+                                                <label for="file_id">{{ fields.type === '2' ? 'From File No.' : 'File No.'}}</label>
                                             </div>
                                         </div>
                                         <div class="col-md-12">
                                             <div class="form-group has-required has-float-label">
                                                 <input type="text" id="bank" class="form-control" v-model="fields.bank" readonly/>
-                                                <label for="bank">Bank</label>
+                                                <label for="bank">{{ fields.type === '2' ? 'From Bank' : 'Bank'}}</label>
                                             </div>
                                         </div>
-                                        <div class="col-md-12">
+                                        <template v-if="fields.type === '2'">
+                                            <div class="col-md-12">
+                                                <div class="form-group has-required has-float-label">
+                                                    <v-select v-model="fields.to_file_id" @input="setToFileData" :options="attributes.files" label="file_no" :reduce="(file) => file.id" id="to_file_id" placeholder="Select Please">
+                                                    </v-select>
+                                                    <label for="to_file_id">To File No.</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-12">
+                                                <div class="form-group has-required has-float-label">
+                                                    <input type="text" id="to_bank" class="form-control" v-model="fields.to_bank" readonly/>
+                                                    <label for="to_bank">To Bank</label>
+                                                </div>
+                                            </div>
+                                        </template>
+                                        <div class="col-md-12" v-if="fields.type === '1'">
                                             <div class="form-group has-required has-float-label">
                                                 <v-select v-model="fields.sales_contract_id" @input="setSCData" :options="sales_contracts" label="lc_contract_no" :reduce="(sc) => sc.id" id="lc_contract_no" placeholder="Select Please">
                                                 </v-select>
@@ -185,15 +213,15 @@
                                         </div>
                                         <div class="col-md-12">
                                             <div class="form-group has-required has-float-label">
-                                                <input type="number" min="0" id="withdrawal_amount" class="form-control text-right" v-model="fields.withdrawal_amount"  />
-                                                <label for="withdrawal_amount">Withdrawal Amount</label>
+                                                <input type="text" id="withdrawal_amount" class="form-control text-right" v-model="fields.withdrawal_amount"  />
+                                                <label for="withdrawal_amount">{{ fields.type === '1' ? 'Withdrawal' : 'Transfer' }} Amount</label>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="row">
                                         <div class="col-md-12 text-right">
                                             <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialog = false"><i class="las la-times"></i> Close</button>
-                                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="save()"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
+                                            <button type="button" :disabled="btnDisable" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="save()"><i :class="btnLoader ? 'fa-spinner fa-spin' : 'fa-check-circle'" class="fa"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
                                         </div>
                                     </div>
                                 </div>
@@ -206,8 +234,6 @@
         </div>
         <!-- end :: modal -->
 
->
-
     </div><!-- /.page-content -->
 </template>
 
@@ -217,6 +243,7 @@ export default {
     name: "BankOthersWithdraw",
     data() {
         return {
+            btnDisable:false,
             btnLoader:false,
             dialog: false,
             viewModal: false,
@@ -254,6 +281,14 @@ export default {
                         textAlign:'center'
                     },
                     {
+                        title: "type",
+                        type: "text",
+                        key: "type",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
                         title: "File No.",
                         type: "text",
                         key: "file_no",
@@ -265,6 +300,22 @@ export default {
                         title: "Bank",
                         type: "text",
                         key: "bank_name",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'left'
+                    },
+                    {
+                        title: "To File No.",
+                        type: "text",
+                        key: "to_file_no",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "To Bank",
+                        type: "text",
+                        key: "to_bank_name",
                         isVisible: true,
                         orderable: true,
                         textAlign:'left'
@@ -286,14 +337,14 @@ export default {
                         orderable: true,
                         textAlign:'left'
                     },
-                    {
-                        title: "Dad Amount",
-                        type: "text",
-                        key: "total_amount",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign:'right'
-                    },
+                    // {
+                    //     title: "Dad Amount",
+                    //     type: "text",
+                    //     key: "total_amount",
+                    //     isVisible: true,
+                    //     orderable: true,
+                    //     textAlign:'right'
+                    // },
                     {
                         title: "Withdrawal Amount",
                         type: "text",
@@ -447,47 +498,66 @@ export default {
                 id:"",
                 bank_id:"",
                 bank:"",
+                to_bank:"",
                 file_id:"",
+                to_file_id:"",
+                to_bank_id:"",
                 file_no:"",
                 sales_contract_id:"",
                 unit_id:"",
                 buyer_id:"",
                 total_amount:"",
                 withdrawal_amount:"",
+                type:'1'
             };
             this.dialog = true;
+            this.btnLoader = false;
+            this.btnDisable = false;
             this.modalType = 'Add';
-            this.modalTitle = `Encashment`;
+            this.modalTitle = `Dollar Transfer`;
             this.editIndex = '';
+            this.sales_contracts = [];
         },
 
 
         save(){
+            if(this.btnDisable) return;
             if(this.fields.file_id)
             {
-                if(this.fields.sales_contract_id)
+                if(this.fields.type == '2')
                 {
-                    if(this.fields.withdrawal_amount)
+                    if(!this.fields.to_file_id)
                     {
-                        this.btnLoader = true;
-                        axios.post('others-withdraw',this.fields)
-                        .then(res => {
-                            this.btnLoader = false;
-                            $.notify(res.data.message,res.data.status);
-                            this.dialog=false;
-                            this.getListData();
-                        })
-                        .catch(err=>{
-                            console.log(err);
-                        });
-                    }else{
-                        $.notify('Withdrawal amount is required','error');
+                        $.notify('To file is required','error');
+                        return;
                     }
                 }else{
-                    $.notify('Sales Contract is required','error');
+                    if(!this.fields.sales_contract_id)
+                    {
+                        $.notify('Sales Contract is required','error');
+                        return;
+                    }
                 }
+
+                if(this.fields.withdrawal_amount)
+                {
+                    this.btnDisable = this.btnLoader = true;
+                    axios.post('others-withdraw',this.fields)
+                    .then(res => {
+                        this.btnDisable = this.btnLoader = false;
+                        $.notify(res.data.message,res.data.status);
+                        this.dialog=false;
+                        this.getListData();
+                    })
+                    .catch(err=>{
+                        console.log(err);
+                    });
+                }else{
+                    $.notify('Withdrawal amount is required','error');
+                }
+
             }else{
-                $.notify('Please select contract','error');
+                $.notify('Please select file','error');
             }
         },
         editItem(data)
@@ -499,17 +569,21 @@ export default {
                 unit_id:parseInt(data.unit_id),
                 buyer_id:parseInt(data.buyer_id),
                 file_id:data.file_id,
+                to_file_id:data.to_file_id,
+                to_bank_id:data.to_bank_id,
                 file_no:data.file_no,
                 bank:data.bank_name,
                 sales_contract_id:data.sales_contract_id,
                 total_amount:data.total_amount,
-                withdrawal_amount:data.withdrawal_amount
+                withdrawal_amount:data.withdrawal_amount,
+                type:data.type,
+                to_bank:data.to_bank_name,
             };
             let file_data   = this.attributes.files.filter((file) => parseInt(file.id) == parseInt(this.fields.file_id))[0];
             this.sales_contracts = file_data.sales_contracts;
             this.dialog = true;
             this.modalType = 'Edit';
-            this.modalTitle = `Encashment`;
+            this.modalTitle = `Dollar Transfer`;
         },
         setFileData()
         {
@@ -537,6 +611,16 @@ export default {
                 }
             }
         },
+        setToFileData()
+        {
+            this.fields.to_bank = '';
+            if(this.fields.to_file_id)
+            {
+                let data   = this.attributes.files.filter((file) => parseInt(file.id) == parseInt(this.fields.to_file_id))[0];
+                this.fields.to_bank = data.bank_name;
+                this.fields.to_bank_id = data.bank_id;
+            }
+        }
 
     }
 };

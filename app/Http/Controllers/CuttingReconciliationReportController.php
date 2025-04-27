@@ -136,8 +136,11 @@ class CuttingReconciliationReportController extends Controller
             return $q->pluck('laysheet_id')->unique()->all();
         })->all();
 
+        // dd($cutting_laysheets);
+
         $laysheet_rolls = DB::table('mbm_production.laysheet_rolls as lr')
         ->join('mbm_production.laysheet as l', 'lr.ls_id', '=', 'l.id')
+        ->join('mbm_production.bundle_cut_master as bc', 'l.cpms_id', 'bc.st_marker_id')
         ->selectRaw("
             l.id AS laysheet_id,l.cpm_id,lr.roll_no,lr.id,
             lr.replaced_qty AS replaced_qty,

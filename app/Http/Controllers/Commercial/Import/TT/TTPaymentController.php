@@ -94,10 +94,10 @@ class TTPaymentController extends Controller
                 $cost_center = $this->financeService->cost_center_by_unit_dept($file_info->hr_unit,56);//56=Commercial Department
                 $bank_accounts =  $this->financeService->bank_accounts($request->bank_id);
                 //1	= CD, 2=ERQ, 3=DAD,4=FCY,5=FDR,6=CD-NONDEG,6=NONE
-                $bank_accounts = !$bank_accounts->isEmpty() ? collect($bank_accounts)->where('unit_id',$file_info->hr_unit)
-                ->sortBy('bat_id')->groupBy('bat_id')->map(function($q){
-                    return collect($q)->first();
-                }) : [];
+                // $bank_accounts = !$bank_accounts->isEmpty() ? collect($bank_accounts)->where('unit_id',$file_info->hr_unit)
+                // ->sortBy('bat_id')->groupBy('bat_id')->map(function($q){
+                //     return collect($q)->first();
+                // }) : [];
                 // $bank_coa_account = isset($bank_accounts[3]) ? $bank_accounts[3]->chart_of_account_id : null;
                 // // $bank_coa_account = coa_info(10208020102);
                 // if($bank_coa_account && empty($request->id))

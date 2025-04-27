@@ -35,6 +35,11 @@ Route::group(['prefix' => 'industrial_engineering', 'namespace' => 'IndustrialEn
 
 });
 Route::get('industrial_engineering/skill-matrices-new', 'MachineInventory\SkillMatrixController@newIndex');
+Route::post('skill-matrix-employee-data-get', 'MachineInventory\SkillMatrixController@employeeDataGet');
+Route::post('industrial_engineering/skill-matrix-details-store', 'MachineInventory\SkillMatrixController@skillMatrixDetailsStore');
+
+
+
 
 Route::get('industrial_engineering/style/style_profile/{styleId}', 'Merch\Style\StyleController@getStyleProfile');
 

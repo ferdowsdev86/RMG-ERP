@@ -189,6 +189,18 @@
                                                                 &#8593; &#8595;
                                                             </span>
                                                         </template>
+                                                        <template v-else-if="column.orderable && index == 7">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.destination"  @input="challanTypeChange()" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                            <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                                &#8595;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                                &#8593;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
+                                                                &#8593; &#8595;
+                                                            </span>
+                                                        </template>
                                                         <template v-else-if="column.orderable">
                                                             {{ column.title }}
                                                             <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
@@ -429,6 +441,7 @@ import moment from "moment-timezone";
                             type: "text",
                             key: "destination",
                             isVisible: true,
+                            isFilter: true,
                             orderable: true,
                             textAlign: "center",
                         },

@@ -1993,7 +1993,7 @@ class GateIn2InventoryController extends Controller
 
 
 
-
+                $rejectedRolls = DB::table('mbm_store_inventory.st_inventory as si')->select(DB::raw("CONCAT_WS('-', si.order_id, si.clr_id, si.art_id) AS grp_key"))->where('si.roll_stage', 4)->groupBy('grp_key')->get()->keyBy('grp_key');
                 $challanNPackages = DB::table('mbm_store_inventory.st_inventory as si')
                     ->join('mbm_store_inventory.gate_in as gi', 'si.gate_in_id', '=', 'gi.id')
                     ->selectRaw("
@@ -2432,7 +2432,26 @@ class GateIn2InventoryController extends Controller
 
 
                 if ($request->has('action')) {
-                    $data = $data->toArray();
+                    // $data = $data->toArray();
+
+                    $orders = null_clean_array($data->pluck('order_id')->unique()->values()->toArray());
+
+                    $preCostUnitPrice = DB::table("mr_order_bom_costing_booking")
+                        ->select('order_id', 'mr_cat_item_id', 'precost_unit_price')
+                        ->whereIn("order_id", $orders)
+                        ->whereIn('mr_cat_item_id', [227, 23])
+                        ->get()
+                        ->groupBy('order_id')
+                        ->map(function ($items) {
+                            return $items->first()->precost_unit_price;
+                        });
+                    $data = $data->map(function ($_data) use ($preCostUnitPrice, $rejectedRolls) {
+                        $_data->precost_unit_price = 0;
+                        if (isset($preCostUnitPrice[$_data->order_id])) {
+                            $_data->precost_unit_price = $preCostUnitPrice[$_data->order_id];
+                        }
+                        return $_data;
+                    })->toArray();
 
                     array_push($data, (object)[
                         'serial' => -1,

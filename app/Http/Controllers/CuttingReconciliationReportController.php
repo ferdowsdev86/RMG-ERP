@@ -336,7 +336,7 @@ class CuttingReconciliationReportController extends Controller
             $q->update_replaced_qty = $q->replaced_qty;
             // dd($q);
             return $q;
-        });
+        })->where('issue_qty','>',0)->values();
 
         return response()->json(compact('order_colors',
         'cutting_laysheets',
@@ -552,20 +552,20 @@ class CuttingReconciliationReportController extends Controller
             $cutPlan->part_replaced_rolls = json_encode($request->replaced_rolls);
             if($cutPlan->save())
             {
-                $endBitRolls = collect($request->replaced_rolls)->where('remaining_qty','>',0);
+                $endBitRolls = collect($request->replaced_rolls)->where('remaining_qty','>=',0);
                 if($endBitRolls->count() > 0)
                 {
                     foreach ($endBitRolls as $key => $value) {
                         $roll = StInventory::where('roll',$value['roll_no'])->first();
-                        if($roll->laysheet_remaining_qty != $value['remaining_qty'])
-                        {
+                        // if($roll->laysheet_remaining_qty != $value['remaining_qty'])
+                        // {
                             $updated = $roll->update(['laysheet_remaining_qty' => $value['remaining_qty']]);
                             if(!$updated)
                             {
                                 $data['message'] = "Failed to update end bit data of roll no ".$value['roll_no'];
                                 return response()->json($data);
                             }
-                        }
+                        // }
 
                     }
                 }

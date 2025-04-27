@@ -590,7 +590,7 @@
                                                     </td>
 
                                                     <td :class="row.remarks ? '' : 'table-danger'" style="min-width: 150px;max-width: 150px;" :style="row.is_disabled_shrinkage_group ? 'background: #8bdb7d' : 'background: inherit'">
-                                                        <input :disabled="row.is_disabled" type="text" :id="`remarks_${index}`" :name="`remarks_${index}`"
+                                                        <input :disabled="row.is_disabled_shrinkage_group" type="text" :id="`remarks_${index}`" :name="`remarks_${index}`"
                                                             @keydown.up="focusPrevious($event, row, 12)"
                                                             @keydown.enter="focusNext($event, row, 12)"
                                                             @keydown.down="focusNext($event, row, 12)"

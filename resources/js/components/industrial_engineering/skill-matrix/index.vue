@@ -389,7 +389,7 @@ export default {
                             this.fields.workerId = scannedText;
                             this.fields.master_id = response.data.skill.id;
                             this.skillDetails = response.data.details;
-                            this.fields.line = response.data.skill.line_id ?? response.data.skill.line_no;
+                            this.fields.line = response.data.skill.line_id ?? null;
                             this.stopScanning();
                         }else{
                             this.fields.workerId = scannedText;

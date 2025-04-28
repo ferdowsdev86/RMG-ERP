@@ -223,11 +223,12 @@ class SkillMatrixController extends Controller
                                         ->Where('associate_id', $value)
                                         ->orWhere('worker_id', $value)->first();
 
-                                    if (!empty($id->worker_id) || !empty($id->associate_id)) {
-                                        $q->where(function($e) use ($id){
-                                            $e->where('sm.temp_id', $id->worker_id)
-                                              ->orWhere('sm.employee_id', $id->associate_id);
-                                        });
+                                    if (!empty($id->worker_id) && !empty($id->associate_id)) {
+                                        $q->where('sm.employee_id', $id->associate_id);
+                                    }else if(!empty($id->worker_id)) {
+                                        $q->where('sm.temp_id', $id->worker_id);
+                                    } else if (!empty($id->associate_id)) {
+                                        $q->where('sm.employee_id', $id->associate_id);
                                     } else {
                                         $id2 = DB::table('hr_worker_recruitment')
                                             ->select('worker_id')
@@ -1577,11 +1578,14 @@ class SkillMatrixController extends Controller
 
                 $details = SkillMatrixDetail::where('master_id', $request->master_id)->get();
 
-                SkillMatrixMaster::where('id', $request->master_id)->update([
+                $master = SkillMatrixMaster::findOrFail($request->master_id);
+
+                $master->update([
                     'noom' => $details->pluck('machine_id')->unique()->count(),
                     'noop' => $details->pluck('operation_id')->unique()->count(),
                     'average_efficiency' => round($details->sum('efficiency_level') / $details->count()),
                     'total_earn_point' => $details->sum('earn_point'),
+                    'line_id' => $request->line ? $request->line : $master->line_id,
                     'updated_by' => auth()->user()->id
                 ]);
                 $statusCode = 201;
@@ -1589,6 +1593,7 @@ class SkillMatrixController extends Controller
                 $status = 'success';
                 $message = 'Data saved successfully';
         } catch (\Exception $e) {
+            DB::rollBack();
             $status = 'error';
             $statusCode = 400;
             $message = $e->getMessage();

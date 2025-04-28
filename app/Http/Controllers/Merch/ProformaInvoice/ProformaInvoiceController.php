@@ -2328,28 +2328,55 @@ class ProformaInvoiceController extends Controller
 
         $stl_no = implode(",", array_column($style_info->all(), "stl_no"));
 
-        if (sizeof($style_info) > 1) {
-            $season_info = [];
-            for ($i = 0; $i < sizeof($style_info); $i++) {
-                $season_info[] = isset($style_info[$i]->mr_season_se_id) ?
-                    $getSeason[$style_info[$i]->mr_season_se_id]->se_name .
-                    "-" .
-                    $style_info[$i]->stl_year : null;
-            }
-            $season = array_unique($season_info);
-            $season = implode(",", $season);
-        } else {
-            if(sizeof($style_info) > 0){
-                $season = isset($getSeason[$style_info->first()->mr_season_se_id]) && isset($style_info->first()->mr_season_se_id) && $style_info->first()->mr_season_se_id != '0' ?
-                $getSeason[$style_info->first()->mr_season_se_id]->se_name .
-                "-" .
-                $style_info->first()->stl_year : null;
-            }else{
-                $season = null;
-            }
+        // dd($style_info);
+
+        // if (sizeof($style_info) > 1) {
+        //     $season_info = [];
+        //     for ($i = 0; $i < sizeof($style_info); $i++) {
+        //         $season_info[] = isset($style_info[$i]->mr_season_se_id) ?
+        //             $getSeason[$style_info[$i]->mr_season_se_id]->se_name .
+        //             "-" .
+        //             $style_info[$i]->stl_year : null;
+        //     }
+        //     $season = array_unique($season_info);
+        //     $season = implode(",", $season);
+        // } else {
+        //     if(sizeof($style_info) > 0){
+        //         $season = isset($getSeason[$style_info->first()->mr_season_se_id]) && isset($style_info->first()->mr_season_se_id) && $style_info->first()->mr_season_se_id != '0' ?
+        //         $getSeason[$style_info->first()->mr_season_se_id]->se_name .
+        //         "-" .
+        //         $style_info->first()->stl_year : null;
+        //     }else{
+        //         $season = null;
+        //     }
 
 
+        // }
+
+        $season = null;
+
+        if (!empty($style_info)) {
+            // If $style_info is a Collection or array
+            $style_info_array = is_array($style_info) ? $style_info : $style_info->all();
+
+            if (count($style_info_array) > 1) {
+                $season_info = [];
+                foreach ($style_info_array as $item) {
+                    if (isset($item->mr_season_se_id) && isset($getSeason[$item->mr_season_se_id])) {
+                        $season_info[] = $getSeason[$item->mr_season_se_id]->se_name . "-" . $item->stl_year;
+                    }
+                }
+                $season_info = array_unique($season_info);
+                $season = implode(",", $season_info);
+            } else {
+                $first_item = is_array($style_info) ? $style_info[0] ?? null : $style_info->first();
+
+                if ($first_item && isset($first_item->mr_season_se_id) && $first_item->mr_season_se_id != '0' && isset($getSeason[$first_item->mr_season_se_id])) {
+                    $season = $getSeason[$first_item->mr_season_se_id]->se_name . "-" . $first_item->stl_year;
+                }
+            }
         }
+
 
         // if($reportType == 'Fabric'){
 

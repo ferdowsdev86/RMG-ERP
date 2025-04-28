@@ -1409,8 +1409,8 @@ data() {
                 type: "text",
                 key: "section",
                 isVisible: true,
-                isFilter: true,
-                orderable: true,
+                isFilter: false,
+                orderable: false,
                 textAlign: 'left',
                 width: '100px',
             },
@@ -1419,8 +1419,8 @@ data() {
                 type: "text",
                 key: "sub_section",
                 isVisible: true,
-                isFilter: true,
-                orderable: true,
+                isFilter: false,
+                orderable: false,
                 textAlign: 'center',
                 width: '100px',
             },
@@ -2175,6 +2175,7 @@ methods: {
     },
     calculateAvgCycleTime(skill)
     {
+        console.log(skill);
         let cycle1 = skill.cycle1 ? parseInt(skill.cycle1) : 0;
         let cycle2 = skill.cycle2 ? parseInt(skill.cycle2) : 0;
         let cycle3 = skill.cycle3 ? parseInt(skill.cycle3) : 0;

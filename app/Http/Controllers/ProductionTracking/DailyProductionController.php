@@ -1088,7 +1088,7 @@ class DailyProductionController extends Controller
                             if ($status === 'Out' && (int)$oprId == 2) {
                             // //     // dd($status, (int)$oprId, $q->total_cutting_out);
                                 if ($q->total_cutting_out == 0) {
-                                    $q->is_disable = true;
+                                    // $q->is_disable = true;
                             //         $msg = "The PO: " . $q->po_no . " you are searching has no cutting production";
 
                             //         if (!is_null($q->ref_po_no)) {

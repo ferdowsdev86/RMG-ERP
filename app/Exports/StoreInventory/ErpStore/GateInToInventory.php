@@ -57,6 +57,7 @@ class GateInToInventory implements FromView, WithHeadingRow,ShouldAutoSize
         }else if(!empty($attrs['title'] === "Skill Matrix List")){
             return view('industrial_engineering.skill-matrix.excel-skill-matrix-list', compact('data', 'attrs'));
         }else{
+
             return view('store_inventory.ErpStockReport.gate-in-to-inventory', compact('data', 'attrs'));
         }
 

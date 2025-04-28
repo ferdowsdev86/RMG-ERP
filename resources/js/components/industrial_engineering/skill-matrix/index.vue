@@ -29,9 +29,9 @@
                     <form @submit.prevent="save" class="form-horizontal">
                         <!-- Time Display -->
                         <div class="form-group has-float-label">
-                            <input type="text" id="Tim" v-model="fields.time" readonly
+                            <input type="text" id="Tim" :value="formatTime(fields.time)" readonly
                                 class="form-control-text form-control" />
-                            <label for="Tim">Time</label>
+                            <label for="Tim">Time (mm:ss)</label>
                         </div>
 
                         <!-- Lap Button -->
@@ -151,8 +151,8 @@
                             <thead class="thead-light">
                                 <tr>
                                     <th>Lap #</th>
-                                    <th>Running Total (ms)</th>
-                                    <th>This Lap (ms)</th>
+                                    <th>Running Total (s)</th>
+                                    <th>This Lap (s)</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -192,9 +192,11 @@
                 <div class="panel-body">
 
                     <div id="lap" class="mt-3">
-                        <table class="table table-bordered table-sm text-center">
-                            <thead class="thead-light">
-                                <tr>
+                            <!-- Desktop View -->
+                            <div class="desktop-view">
+                                <table class="table table-bordered table-sm text-center">
+                                <thead class="thead-light">
+                                    <tr>
                                     <th>Sl.No</th>
                                     <th>Machine</th>
                                     <th>Operation</th>
@@ -204,14 +206,14 @@
                                     <th>cycle3</th>
                                     <th>cycle4</th>
                                     <th>cycle5</th>
-                                    <th>Avg. Cycle Time	</th>
-                                    <th>Effeciency Level (%)</th>
+                                    <th>Avg. Cycle Time</th>
+                                    <th>Efficiency Level (%)</th>
                                     <th>Earned Point</th>
                                     <th>Process Grade</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="(lap, index) in skillDetails" :key="index">
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(lap, index) in skillDetails" :key="index">
                                     <td>{{ index + 1 }}</td>
                                     <td>{{ lap.machine_short_name }}</td>
                                     <td>{{ lap.operation_name }}</td>
@@ -225,10 +227,31 @@
                                     <td>{{ lap.efficiency_level }}</td>
                                     <td>{{ lap.earn_point }}</td>
                                     <td>{{ lap.pg_id }}</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                                    </tr>
+                                </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Mobile View -->
+                            <div class="mobile-view">
+                                <div v-for="(lap, index) in skillDetails" :key="index" class="card mb-3 p-2" style="border: 1px solid #0796a5;">
+                                <h5 style="font-size: 1.2em;border-bottom: 1px solid #000;color: rgba(8, 155, 171, 1);"> Sl.No: {{ index + 1 }}</h5>
+                                <p style="padding: 2px 6px;"><strong>Machine:</strong> {{ lap.machine_short_name }}</p>
+                                <p style="padding: 2px 6px;"><strong>Operation:</strong> {{ lap.operation_name }}</p>
+                                <p style="padding: 2px 6px;"><strong>SMV:</strong> {{ lap.assemble }}</p>
+                                <p style="padding: 2px 6px;"><strong>Cycle 1:</strong> {{ lap.cycle1 }}</p>
+                                <p style="padding: 2px 6px;"><strong>Cycle 2:</strong> {{ lap.cycle2 }}</p>
+                                <p style="padding: 2px 6px;"><strong>Cycle 3:</strong> {{ lap.cycle3 }}</p>
+                                <p style="padding: 2px 6px;"><strong>Cycle 4:</strong> {{ lap.cycle4 }}</p>
+                                <p style="padding: 2px 6px;"><strong>Cycle 5:</strong> {{ lap.cycle5 }}</p>
+                                <p style="padding: 2px 6px;"><strong>Avg. Cycle Time:</strong> {{ lap.average_cycle }}</p>
+                                <p style="padding: 2px 6px;"><strong>Efficiency Level (%):</strong> {{ lap.efficiency_level }}</p>
+                                <p style="padding: 2px 6px;"><strong>Earned Point:</strong> {{ lap.earn_point }}</p>
+                                <p style="padding: 2px 6px;"><strong>Process Grade:</strong> {{ lap.pg_id }}</p>
+                                </div>
+                            </div>
                     </div>
+
 
 
                 </div>
@@ -275,6 +298,7 @@ export default {
             startTime: null,
             running: false,
             previousLap: 0,
+            point:[]
         };
     },
     created() {
@@ -291,6 +315,7 @@ export default {
                     this.machineList = this.attributes.machineList;
                     this.operationList = this.attributes.operationList;
                     this.linesList = this.attributes.linesList;
+                    this.point = this.attributes.point;
                     this.pageLoader = false;
                 }else{
                     $.notify(response.data.message, response.data.type);
@@ -390,19 +415,18 @@ export default {
             let average_cycle = skill ? parseInt(skill) : 0;
             this.fields.efficiency_level = average_cycle > 0 ? parseInt(((smv*60)/average_cycle)*100) : 0;
 
-            this.getPointData.skills = skill;
-            this.getPointData.employee_type = this.fields.employee_type;
+            // this.getPointData.skills = skill;
+            // this.getPointData.employee_type = this.fields.employee_type;
 
-            // let resultArray = Object.values(this.point).filter((item) => {
-            //     if( (item.op_id == skill.operation_id)&&(item.from_avg <= skill.efficiency_level)&&(item.to_avg >= skill.efficiency_level))
-            //     {
-            //         return item;
-            //     }
-
-            //     });
+            let resultArray = Object.values(this.point).filter((item) => {
+                return (parseInt(item.op_id) === parseInt(this.fields.operation)) &&
+                    (item.from_avg <= this.fields.efficiency_level) &&
+                    (item.to_avg >= this.fields.efficiency_level);
+            });
+                // console.log(resultArray);
 
             //     if(this.fields.employee_type == false){
-            //     // skill.earn_point = resultArray[0]?resultArray[0].existing_operator_score:0;
+                this.fields.earn_point = resultArray[0] ? resultArray[0].existing_operator_score : 0;
             //     skill.earn_point = resultArray[0]?resultArray[0].new_operator_score:0;
             //     }
             //     if(this.fields.employee_type == true)
@@ -430,11 +454,22 @@ export default {
                 this.startTime = Date.now();
                 this.timer = setInterval(() => {
                     const elapsed = Date.now() - this.startTime;
-                    this.fields.time = elapsed;
+                    this.fields.time = Math.floor(elapsed / 1000);
                 }, 100);
                 this.running = true;
             }
         },
+         formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+
+            const paddedMinutes = String(minutes).padStart(2, '0');
+            const paddedSeconds = String(remainingSeconds).padStart(2, '0');
+
+            return `${paddedMinutes}:${paddedSeconds}`;
+        },
+
+
         reset() {
             clearInterval(this.timer);
             this.fields.time = '';
@@ -445,14 +480,15 @@ export default {
         },
         capac() {
             const total = parseInt(this.fields.time || 0);
-            const lap = total - this.previousLap;
+            const lap = Math.abs(total - this.previousLap);
             this.laps.push({ total, lap });
             this.fields.laps.push({ total, lap });
             this.previousLap = total;
-
-            if (this.fields.cycle && lap) {
-                const avg = lap / this.fields.cycle;
-                this.fields.avgTime = avg.toFixed(2);
+            this.fields.cycle = this.fields.laps.length || 1;
+            if (this.fields.cycle && this.fields.laps.length > 0) {
+                const avg = Math.round(parseInt(this.fields.laps.reduce((total,{lap}) => parseInt(total)+parseInt(lap||0),0)) / parseInt(this.fields.cycle));
+                console.log(this.fields.laps.reduce((total,{lap}) => parseInt(total)+parseInt(lap||0),0),this.fields.cycle);
+                this.fields.avgTime = avg;
                 const cap = (3600 / avg).toFixed(2);
                 this.fields.capacity = cap;
                 this.calculateEfficiencyLevel(this.fields.avgTime);
@@ -665,5 +701,21 @@ export default {
   display: inline-block;
   width: 50px;
   height: 25px;
+}
+.mobile-view {
+  display: none;
+}
+.desktop-view {
+  display: block;
+}
+
+
+@media (max-width: 767.98px) {
+  .mobile-view {
+    display: block;
+  }
+  .desktop-view {
+    display:none;
+    }
 }
 </style>

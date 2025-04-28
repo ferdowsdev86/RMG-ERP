@@ -2,22 +2,23 @@
 
 namespace App\Console;
 
-use App\Console\Commands\AttDeviceToDataSyn;
-use App\Console\Commands\DailyProdTargetCreate;
-use App\Console\Commands\DailyStockReport;
-use App\Console\Commands\DailyStoreReceiveReport;
-use App\Console\Commands\ManualAttLog;
-use App\Console\Commands\OraSynPo;
-use App\Console\Commands\OraSynStlOrd;
-use App\Console\Commands\OrderChangeLog;
-use App\Console\Commands\ShortLeadTimeOrder;
-use App\Console\Commands\StlSmvIncomplete;
-use App\Jobs\PoShipmentMonitoringEmail;
-use App\Jobs\ProcessDailyActivity;
 use App\Jobs\ProcessOraSynPo;
 use App\Jobs\ProcessOraSynStlOrd;
+use App\Console\Commands\OraSynPo;
+use App\Jobs\ProcessDailyActivity;
+use App\Console\Commands\ManualAttLog;
+use App\Console\Commands\OraSynStlOrd;
+use App\Jobs\PoShipmentMonitoringEmail;
+use App\Console\Commands\OrderChangeLog;
 use App\Jobs\RollLaysheetMonitoringEmail;
+use App\Console\Commands\DailyStockReport;
+use App\Console\Commands\StlSmvIncomplete;
+use App\Jobs\PoShortCuttingMonitoringEmail;
 use Illuminate\Console\Scheduling\Schedule;
+use App\Console\Commands\AttDeviceToDataSyn;
+use App\Console\Commands\ShortLeadTimeOrder;
+use App\Console\Commands\DailyProdTargetCreate;
+use App\Console\Commands\DailyStoreReceiveReport;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
 class Kernel extends ConsoleKernel
@@ -86,6 +87,8 @@ class Kernel extends ConsoleKernel
         ->dailyAt('6:00');
         $schedule->job(new PoShipmentMonitoringEmail())
         ->weeklyOn(6, '8:30');
+        $schedule->job(new PoShortCuttingMonitoringEmail())
+        ->weeklyOn(3, '7:40');
         // // dispatch daily oracle data syn job
         /*$schedule->job((new ProcessOraSynStlOrd())->onQueue('default'))->twiceDaily(7, 12);
         $schedule->job((new ProcessOraSynPo())->onQueue('default'))->twiceDaily(6, 14, 35);*/

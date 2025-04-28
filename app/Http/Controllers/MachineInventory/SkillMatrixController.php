@@ -1567,6 +1567,16 @@ class SkillMatrixController extends Controller
                     'created_by' => auth()->user()->id,
                 ];
                 SkillMatrixDetail::insert($datas);
+
+                $details = SkillMatrixDetail::where('master_id', $request->master_id)->get();
+
+                SkillMatrixMaster::where('id', $request->master_id)->update([
+                    'noom' => $details->pluck('machine_id')->unique()->count(),
+                    'noop' => $details->pluck('operation_id')->unique()->count(),
+                    'average_efficiency' => round($details->sum('efficiency_level') / $details->count()),
+                    'total_earn_point' => $details->sum('earn_point'),
+                    'updated_by' => auth()->user()->id
+                ]);
                 $statusCode = 201;
                 DB::commit();
                 $status = 'success';

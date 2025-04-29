@@ -38,9 +38,9 @@ class PoRepository implements PoInterface
         $poPcdSet = date('Y-m-d', strtotime('+21 days', strtotime($getOrd->pcd)));
         if($params['summery']['po_ex_fty'] != null && $poPcdSet > $params['summery']['po_ex_fty']){
             $result['message'] = "PO No - ".$params['summery']['po_no'].", PO Ex-factory date(".$params['summery']['po_ex_fty'].") PCD date (".$getOrd->pcd.") must be at least 21 days(".$poPcdSet.")";
-            return $result; 
+            return $result;
         }
-        
+
         $buyerId = $getOrd->mr_buyer_b_id;
         // $getPo = PurchaseOrder::getPOCheckOrderUniqueWiseExists($params['summery']);
         if((int)$buyerId == 68){
@@ -70,14 +70,14 @@ class PoRepository implements PoInterface
                     }*/
                 }elseif($getPo->po_ex_fty == $params['summery']['po_ex_fty']){
                     $result['message'] = "PO Already Exists - " . $params['summery']['po_no'] . '-' . $params['summery']['country_address'].' - '.$params['summery']['po_ex_fty']. ' - ' . $remark;
-                    return $result; 
+                    return $result;
                 }
             }else{
                $result['message'] = "PO Already Exists - " . $params['summery']['po_no'] . '-' . $params['summery']['country_address'] . ' - ' . $remark;
-                return $result; 
-            } 
+                return $result;
+            }
         }
-        
+
         DB::beginTransaction();
         try {
             // PO create
@@ -246,7 +246,7 @@ class PoRepository implements PoInterface
         DB::beginTransaction();
         try {
             $poId = $po->po_id;
-            
+
             $poNo = $po->po_no;
             // mr_po_size_qty create & check
             $getSize = collect(size_by_id())->pluck('id', 'mr_product_pallete_name');
@@ -256,11 +256,14 @@ class PoRepository implements PoInterface
                 ->where('psq.po_id', $po->po_id)
                 ->get()
                 ->keyBy('mr_product_size_id');
-            
+
             $sizeInsertData = [];
             $totalPoQty = 0;
             $sizeUpdateData = [];
             $sizeUpdateId = [];
+            $params['value'] = array_map(function($value) {
+                return str_replace( array('-', '_', ',', '.'), '', $value);
+            }, $params['value']);
             foreach ($params['value'] as $key => $value) {
                 $sizeId = $getSize[$key] ?? '';
                 // $value = (float) str_replace(',', '', $value);
@@ -337,9 +340,9 @@ class PoRepository implements PoInterface
             }
 
             $oldPoSizeId = array_column($poSize->toArray(), 'id');
-            
+
             $poSizeNon = array_diff($oldPoSizeId, $sizeUpdateId);
-            
+
             // insert po size
             if (count($sizeInsertData) > 0) {
                 $chunk = collect($sizeInsertData)->chunk(15);
@@ -361,7 +364,7 @@ class PoRepository implements PoInterface
                 ->whereIn('id', $poSizeNon)
                 ->update(['qty'=>0]);
             }
-            
+
             // po update
             $purchase = PurchaseOrder::findOrFail($poId);
             $purchase->update([
@@ -409,12 +412,12 @@ class PoRepository implements PoInterface
                     }
                 }
             }
-            // 
+            //
             // $this->poDeleteMail($poId, $poNo);
             if($po->po_qty != $totalPoQty || $po->po_no != $params['summery']['po_no'] || $po->po_ex_fty != $params['summery']['po_ex_fty']){
                 $this->poUpdateMail($po, $params, $totalPoQty);
             }
-            
+
             DB::commit();
 
             $result['type'] = 'success';
@@ -729,7 +732,7 @@ class PoRepository implements PoInterface
             $mail["subject"] = "PO(".$poNo.") deleted in ERP";
             $mail['body'] = 'This is to inform you that <b>PO('.$poNo.')</b>, deleted by '.auth()->user()->name.'('.auth()->user()->associate_id.')';
             $users = User::whereIn('email',['ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com', 'cutting.section@cuttingedgebd.com', 'cutting@mbmdhaka.com'])->get();
-            
+
             foreach ($users as $user) {
                 $user->notify(
                     (new NotifyWithEmail($mail))->delay(

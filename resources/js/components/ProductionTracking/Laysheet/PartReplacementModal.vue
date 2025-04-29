@@ -6,7 +6,7 @@
                 <div class="modal-header">
                     <div class="row">
                         <div class="col-md-8 text-left d-flex">
-                            <a class="view prev_btn-job" @click="$emit('hideModal')" >
+                            <a class="view prev_btn-job" @click="hideModalConfirm()" >
                                 <i class="las la-chevron-left"></i>
                             </a>
                             <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
@@ -15,7 +15,7 @@
                         <div class="col-md-4 text-right"
                             style="display: flex;justify-content: end;align-items: center;">
                             <button type="button" class="btn btn-sm btn-outline-danger mr-2"
-                                @click="$emit('hideModal')">
+                                @click="hideModalConfirm()">
                                 <i class="fa fa-times-circle" aria-hidden="true"></i> Close
                             </button>
                             <button type="button" class="btn btn-sm btn-outline-primary" @click="save()"
@@ -132,16 +132,9 @@
                                     </div>
                                     <div class="col-md-1 col-lg-1 col-sm-2">
                                         <div class="form-group has-float-label">
-                                            <input type="number" v-model="fields.start" class="form-control"
-                                                id="start_fly" />
-                                            <label for="part">Start</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-1 col-lg-1 col-sm-2">
-                                        <div class="form-group has-float-label">
-                                            <input type="number" v-model="fields.end" class="form-control"
-                                                id="end_fly" />
-                                            <label for="part">End</label>
+                                            <input type="number" v-model="fields.panel_no" class="form-control"
+                                                id="panel_no" />
+                                            <label for="panel_no">Panel No</label>
                                         </div>
                                     </div>
                                     <div class="col-md-2 col-lg-2 col-sm-2">
@@ -168,7 +161,7 @@
                                     style="width: 100%;">
                                     <thead>
                                         <tr>
-                                            <th colspan="9" style="text-align: center;"><b>Size</b></th>
+                                            <th colspan="8" style="text-align: center;"><b>Size</b></th>
                                             <th colspan="2" v-for="(size,i) in sizes" :key="i"
                                                 style="text-align: center;"><b>{{ size }}</b></th>
                                         </tr>
@@ -180,7 +173,7 @@
                                             <th style="text-align: center;text-transform: uppercase;"><b>End Bit (Yds)</b></th>
                                             <th style="text-align: center;text-transform: uppercase;"><b>No Of Lay</b></th>
                                             <th style="text-align: center;text-transform: uppercase;"><b>New Roll</b></th>
-                                            <th style="text-align: center;text-transform: uppercase;width:85px;"><b>Defect Panel</b></th>
+                                            <!-- <th style="text-align: center;text-transform: uppercase;width:85px;"><b>Defect Panel</b></th> -->
                                             <th style="text-align: center;text-transform: uppercase;width:85px;"><b>Replaced Qty (Yds)</b></th>
 
                                             <template v-for="(size,i) in sizes">
@@ -211,7 +204,7 @@
                                                         {{ parseFloat(roll.extra_roll_qty) > 0 ? '('+roll.extra_roll_qty+' Yds)' : null }} <i class="fa fa-times-circle" @click="RemoveExtraRoll(roll)"></i>
                                                     </span>
                                                 </td>
-                                                <td style="text-align: center;">
+                                                <!-- <td style="text-align: center;">
                                                     <div class="d-flex">
                                                         <button type="button"
                                                         class="btn btn-outline-danger btn-sm"
@@ -226,7 +219,7 @@
                                                         @click="roll.defect_panel++;calculateQty(roll)"><i
                                                         class="fa fa-chevron-up"></i></button>
                                                     </div>
-                                                </td>
+                                                </td> -->
                                                 <td style="text-align: center;">
                                                     <input type="number" v-model="roll.replaced_qty"
                                                         @input="checkQty(roll)" class="form-control text-center"
@@ -234,10 +227,10 @@
                                                 </td>
 
                                                 <template v-for="(size,j) in sizes">
-                                                    <td style="text-align: center;" :key="i+'_start_'+j" :class="parseInt(fields.start) === parseInt(roll.sizes.find(s => parseInt(s.size_index) === parseInt(j))?.start || 0) ? 'bg-success' : ''">
+                                                    <td style="text-align: center;" :key="i+'_start_'+j">
                                                         {{ roll.sizes.find(s => parseInt(s.size_index) === parseInt(j))?.start || null }}
                                                     </td>
-                                                    <td style="text-align: center;" :key="i+'_end_'+j" :class="parseInt(fields.end) === parseInt(roll.sizes.find(s => parseInt(s.size_index) === parseInt(j))?.end || 0) ? 'bg-success' : ''">
+                                                    <td style="text-align: center;" :key="i+'_end_'+j">
                                                         {{ roll.sizes.find(s => parseInt(s.size_index) === parseInt(j))?.end || null }}
                                                     </td>
                                                 </template>
@@ -345,8 +338,7 @@ export default {
             fields:{
                 id:'',
                 part:[],
-                start:null,
-                end:null,
+                panel_no:null,
                 total_panel:null,
                 defect_panel:null,
                 rolls:[]
@@ -373,6 +365,32 @@ export default {
     },
     mounted() {
         this.$parent.startKeepAlive();
+        let touchStartY = 0;
+
+        const onTouchStart = (e) => {
+            touchStartY = e.touches[0].clientY;
+        };
+
+        const onTouchMove = (e) => {
+            const currentY = e.touches[0].clientY;
+            const scrollTop = document.body.scrollTop || document.documentElement.scrollTop;
+
+            if (scrollTop <= 0 && currentY > touchStartY) {
+                // User is pulling down from top — block it
+                e.preventDefault();
+            }
+        };
+
+        // Add listeners to the body, not just window
+        document.body.addEventListener('touchstart', onTouchStart, { passive: false });
+        document.body.addEventListener('touchmove', onTouchMove, { passive: false });
+
+        // Clean up to avoid memory leaks
+        this.$once('hook:beforeDestroy', () => {
+            document.body.removeEventListener('touchstart', onTouchStart);
+            document.body.removeEventListener('touchmove', onTouchMove);
+        });
+
     },
     watch: {
         'fields.rolls': {
@@ -411,17 +429,25 @@ export default {
             return [];
         },
         filteredRolls() {
-            if (!this.fields.start || !this.fields.end) {
-            return this.fields.rolls;
+            const panelNo = Number(this.fields.panel_no);
+            if (!panelNo) {
+                return this.fields.rolls;
             }
             return this.fields.rolls.filter(roll =>
-            roll.sizes.some(size =>
-                size.start >= this.fields.start && size.end <= this.fields.end
-            )
+                roll.sizes.some(size =>
+                    size.start <= panelNo && panelNo <= size.end
+                )
             );
         }
     },
     methods: {
+        hideModalConfirm(){
+           if(confirm('Are you sure you want to close this?'))
+           {
+                this.$parent.barcode = null;
+                this.$emit('hideModal');
+           }
+        },
         RemoveExtraRoll(roll)
         {
             roll.extra_roll_no = null;

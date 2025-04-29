@@ -2965,12 +2965,26 @@ class SalesContractController extends Controller
         );
     }
 
+
     public function download_report_pdf(int $id,Request $request)
     {
         $type = $request['type'];
+        // dd($type);
         $sales = SalesContract::with("mr_buyer","mr_unit","approver", "buyer_contact")
             ->where("id", $id)
             ->first();
+        // dd($sales);
+        $codes = $sales->hs_code ? array_unique(json_decode($sales->hs_code ?? [],true)) : [];
+        // dd($codes);
+
+        // $codes = collect($codes)->unique()->toArray(); // Now $codes is unique array of IDs
+        
+        $hs_code_query = DB::table("mbmcomm.garment_hs_code")
+            ->whereIn("id", $codes)
+            ->pluck('hs_code')
+            ->toArray();
+        
+        // dd($hs_code_query);
 
         $amend = SalesContractAmend::where("cm_sales_contract_id", $id)
             ->get()
@@ -3663,7 +3677,7 @@ class SalesContractController extends Controller
             "USD",
             '$',
             number_format($sales->total_value, 2, ".", ","),
-            date("F j, Y", strtotime($sales->contract_issue_date)),
+            date("F j, Y", strtotime($sales->apparel_issue_date ? $sales->apparel_issue_date : $sales->contract_issue_date)),
             date("d-m-Y",strTotime($sales->close_date)),
             date("d-m-Y",strTotime($sales->lsd)),
             $sales->mr_unit->hr_unit_name,
@@ -3688,6 +3702,9 @@ class SalesContractController extends Controller
                 $sales->mr_buyer->terms_conditions_two
             )
             : "";
+            
+
+            // dd($sales->buyer_terms_conditions_two);
         $sales->buyer_terms_conditions_three = $sales->mr_buyer
             ->terms_conditions_three
             ? str_replace(
@@ -3696,6 +3713,7 @@ class SalesContractController extends Controller
                 $sales->mr_buyer->terms_conditions_three
             )
             : "";
+            
         
         if ($sales->mr_buyer->b_id == 47) {
             $pdf = PDF::loadView("merch.salescontract.report-pdf-hm",compact("sales", "sales_order"));
@@ -3757,6 +3775,24 @@ class SalesContractController extends Controller
                         $sales->mr_buyer->terms_conditions_two
                     )
                     : "";
+                    $insertRow = '
+                        <tr>
+                        <td align="left" valign="middle" height="21">(07)</td>
+                        <td align="left" valign="middle">HS Code</td>
+                        <td align="left" valign="middle">&nbsp;</td>
+                        <td align="left" valign="middle"><strong>' . (count($hs_code_query) > 0 ? implode(', ', $hs_code_query) : '') . '</strong></td>
+                        </tr>
+                        ';
+                    $search = '<td style="width: 100%; height: 35.2188px;" colspan="4" align="left" valign="middle" height="21">(Quantity, Price &amp; Delivery date may be changed at both Buyer &amp; Seller&rsquo;s concurrence)</td>';
+
+                    if (strpos($sales->buyer_terms_conditions_two , $search) !== false) {
+                        // Insert the new row just before the search text
+                        $sales->buyer_terms_conditions_two  = str_replace(
+                            $search,
+                            $insertRow . $search,
+                            $sales->buyer_terms_conditions_two 
+                        );
+                    }
                 $sales->buyer_terms_conditions_three = $sales->mr_buyer
                     ->terms_conditions_three
                     ? str_replace(
@@ -3776,6 +3812,8 @@ class SalesContractController extends Controller
                 $pdf = PDF::loadView("merch.salescontract.report-pdf-levis",compact("sales", "sales_order"));
                 // return view("merch.salescontract.report-pdf-levis",compact("sales", "sales_order"));
             }
+            // dd($sales->buyer_terms_conditions_two );
+            // dd($sales);
             $pdf->output();
             $dom_pdf = $pdf->getDomPDF();
             $canvas = $dom_pdf->get_canvas();
@@ -3842,6 +3880,7 @@ class SalesContractController extends Controller
                 $hs_code_string = implode(', ', $hs_query);
                 $sales->hs_code_string = $hs_code_string;
             }
+            dd($hs_code_string);
             $colorList = collect(material_color_by_id())->pluck('clr_name','clr_id');
             $pdf = PDF::loadView("merch.salescontract.report-pdf-quetico",compact("sales", "sales_order", "colorList"));
             // return view("merch.salescontract.report-pdf-quetico",compact("sales", "sales_order", "colorList"));

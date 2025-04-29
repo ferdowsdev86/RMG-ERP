@@ -1,259 +1,311 @@
 <template>
-    <div class="row" v-if="loader">
-                <div class="col">
-                    <div class="panel">
-                        <div class="panel-body pt-5">
-                            <div class="pageload report-section-fixed">
-                                <div class="animationLoading">
-                                    <div id="container-loader">
-                                        <div id="one"></div>
-                                        <div id="two"></div>
-                                        <div id="three"></div>
-                                    </div>
-                                    <div id="four"></div>
-                                    <div id="five"></div>
-                                    <div id="six"></div>
+    <div class="col-md-12 px-0">
+        <div class="row" v-if="loader">
+            <div class="col">
+                <div class="panel">
+                    <div class="panel-body pt-5">
+                        <div class="pageload report-section-fixed">
+                            <div class="animationLoading">
+                                <div id="container-loader">
+                                    <div id="one"></div>
+                                    <div id="two"></div>
+                                    <div id="three"></div>
                                 </div>
+                                <div id="four"></div>
+                                <div id="five"></div>
+                                <div id="six"></div>
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
-    <div v-else class="row">
-        <div class="col-sm-12 col-md-6 col-lg-4 p-2">
-            <div class="panel panel-info">
-                <div class="panel-heading text-center">
-                    <h6>Stopwatch</h6>
-                </div>
-                <div class="panel-body">
-                    <form @submit.prevent="save" class="form-horizontal">
-                        <!-- Time Display -->
-                        <div class="form-group has-float-label">
-                            <input type="text" id="Tim" :value="formatTime(fields.time)" readonly
-                                class="form-control-text form-control" />
-                            <label for="Tim">Time (mm:ss)</label>
-                        </div>
-
-                        <!-- Lap Button -->
-                        <div class="form-group text-center">
-                            <button type="button" class="btn btn-outline-primary" style="width: -webkit-fill-available;"
-                                @click="capac">Lap</button>
-                        </div>
-
-                        <!-- Control Buttons -->
-                        <div class="form-group d-flex justify-content-between">
-                            <button type="button" class="btn btn-outline-info" @click="startStop">Start / Stop</button>
-                            <button type="button" class="btn btn-outline-warning" @click="reset">Reset</button>
-                            <button type="submit" class="btn btn-outline-success">Save</button>
-                        </div>
-
-                        <!-- Capacity Info -->
-                        <div class="form-group has-float-label">
-                            <input type="text" id="ccp" v-model="fields.capacity" readonly class="form-control" />
-                            <label for="ccp">Capacity (Pcs/Hr)</label>
-                        </div>
-
-                        <!-- Worker Info -->
-                        <div class="form-group has-float-label d-flex align-items-center">
-                            <div class="flex-grow-1">
-                                <v-select v-model="fields.workerId" :filterable="false" :options="employees" label="employee_name"
-                                                    :reduce="employee=>employee.associate_id" @input="setEmployeeData" @search="onSearch" id="employee_id" placeholder="Type to search employee ...">
-                                    <template slot="no-options">
-                                    Type to search employee ...
-                                    </template>
-                                </v-select>
-                                <!-- <input type="text" v-model="fields.workerId" class="form-control" required /> -->
-                                <label>Worker Name/ID</label>
-                            </div>
-                            <button @click="startScanning" type="button" class="btn btn-primary btn-sm text-white ml-2 d-flex align-items-center">
-                                <i class="las la-qrcode mr-1"></i> Scan
-                            </button>
-                        </div>
-                        <div class="form-group has-float-label">
-                            <v-select
-                            class="select-data flex-grow-1"
-                            id="operation"
-                            v-model="fields.operation"
-                            :options="operationList"
-                            label="operation_name"
-                            :reduce="(operation) => operation.id"
-                            placeholder="Select Operation Name"
-                        ></v-select>
-                            <label for="operation">Operation Name</label>
-                        </div>
-                        <div class="form-group has-float-label">
-                            <v-select
-                                class="select-data flex-grow-1"
-                                id="machine"
-                                v-model="fields.machine"
-                                :options="machineList"
-                                label="machine_short_name"
-                                :reduce="(machine) => machine.id"
-                                placeholder="Select Machine Name"
-                            ></v-select>
-                            <label for="machine">Machine</label>
-                        </div>
-
-                        <div class="form-group has-float-label">
-                            <v-select
-                                class="select-data flex-grow-1"
-                                id="line_id"
-                                v-model="fields.line"
-                                :options="linesList"
-                                label="line_name"
-                                :reduce="(line) => line.line_id"
-                                placeholder="Select Line Name"
-                            ></v-select>
-                            <label for="line_id">Line No</label>
-                        </div>
-
-
-                        <div class="form-group has-float-label">
-                            <input type="number" v-model="fields.allowance" class="form-control" required />
-                            <label>Allowance (%)</label>
-                        </div>
-                        <div class="form-group has-float-label">
-                            <input type="text" v-model="fields.smv" class="form-control" required />
-                            <label>SMV</label>
-                        </div>
-
-                        <div class="form-group has-float-label">
-                            <input type="number"  v-model="fields.cycle" class="form-control" required />
-                            <label>No of Pcs/Cycle</label>
-                        </div>
-
-
-
-                        <div class="form-group has-float-label">
-                            <input type="number"  v-model="fields.avgTime"  class="form-control" />
-                            <label>Averg Time (Sec)</label>
-                        </div>
-                        <div class="form-group has-float-label">
-                            <input type="number"  v-model="fields.efficiency_level"  class="form-control" />
-                            <label>Effeciency Level (%)	</label>
-                        </div>
-                        <!-- step="0.01" -->
-                        <div class="form-group has-float-label">
-                            <input type="number"  v-model="fields.earn_point"  class="form-control" />
-                            <label>Earned Point	</label>
-                        </div>
-                        <div class="form-group has-float-label">
-                            <input type="hidden"  v-model="fields.master_id" readonly class="form-control" />
-                            <!-- <label>Earned Point	</label> -->
-                        </div>
-
-                        <input type="hidden" v-model="fields.countId" />
-                    </form>
-
-                    <!-- Lap Table -->
-                    <div id="lap" class="mt-3">
-                        <table class="table table-bordered table-sm text-center">
-                            <thead class="thead-light">
-                                <tr>
-                                    <th>Lap #</th>
-                                    <th>Running Total (s)</th>
-                                    <th>This Lap (s)</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="(lap, index) in laps" :key="index">
-                                    <td>Lap {{ index + 1 }}</td>
-                                    <td>{{ lap.total }}</td>
-                                    <td>{{ lap.lap }}</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <!-- QR Code Model  -->
-                    <div class="modal fade" id="qrScannerModal" tabindex="-1" role="dialog" aria-labelledby="qrScannerModalLabel" aria-hidden="true">
-                        <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-                            <div class="modal-content">
-                                <div class="modal-header py-2">
-                                    <h5 class="modal-title" id="qrScannerModalLabel">📷 Scan QR/Barcode</h5>
-                                    <button type="button" class="close" @click="stopScanning">
-                                    <span>&times;</span>
-                                    </button>
-                                </div>
-                                <div v-show="isScanning" id="reader" class="scanner-frame"></div>
-                            </div>
-                        </div>
-                    </div>
-                <!-- end :: QR Code Model  -->
-
                 </div>
             </div>
         </div>
-        <div class="col-sm-12 col-md-6 col-lg-8 p-2">
-            <div class="panel panel-info">
-                <div class="panel-heading text-center">
-                    <h6>Skill Matrix Details</h6>
-                </div>
-                <div class="panel-body">
+        <div v-else class="row">
+            <div class="col-sm-12 col-md-6 col-lg-4 p-2">
+                <div class="panel border">
+                    <div class="panel-heading text-center">
+                        <h6>Stopwatch</h6>
+                    </div>
+                    <div class="panel-body">
+                        <form @submit.prevent="save" class="form-horizontal">
+                            <div class="row">
+                                <div class="col-md-12 py-0">
+                                    <div class="form-group has-float-label mb-0">
+                                        <input type="text" id="Tim" :value="padNumber(fields.time)" readonly
+                                            class="form-control-text form-control bg-primary text-white" />
+                                    </div>
+                                </div>
+                                <div class="col-md-12 py-1">
+                                    <div class="form-group mb-0 d-flex justify-content-between">
+                                        <div style="width:75%;text-align: left;">
+                                            <button type="button" class="btn btn-sm btn-success text-white" :disabled="fields.workerId && fields.smv && fields.operation && fields.machine ? false : true" @click="startStop"><i class="fa fa-play" aria-hidden="true"></i> Start</button>
+                                            <button type="button" class="btn btn-sm mx-2" style="background: lightgray !important;" @click="pauseTime"><i class="fa fa-pause" aria-hidden="true"></i> {{paused ? 'Resume' : 'Pause'}}</button>
+                                            <button type="button" class="btn btn-sm btn-danger text-white" @click="startStop"><i class="fa fa-stop" aria-hidden="true"></i> Stop</button>
+                                        </div>
+                                        <div style="width:25%;text-align: right;">
+                                            <button type="button" class="btn btn-sm" style="background: #ff9824 !important;border-color: #ff9824 !important;color:white;" @click="capac" :disabled="fields.laps.length === 5"><i class="fa fa-plus-square" aria-hidden="true"></i> Cycle</button>
+                                        </div>
 
-                    <div id="lap" class="mt-3">
-                            <!-- Desktop View -->
-                            <div class="desktop-view">
-                                <table class="table table-bordered table-sm text-center">
-                                <thead class="thead-light">
+                                    </div>
+                                </div>
+                                <div class="col-md-12 py-2">
+                                    <div class="form-group mb-0 has-float-label">
+                                        <input type="text" id="ccp" v-model="fields.capacity" readonly class="form-control" />
+                                        <label for="ccp">Capacity (Pcs/Hr)</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-12 py-2">
+                                    <div class="form-group mb-0 has-float-label d-flex align-items-center has-required">
+                                        <div class="flex-grow-1">
+                                            <v-select v-model="fields.workerId" :filterable="false" :options="employees" label="employee_name"
+                                                                :reduce="employee=>employee.associate_id" @input="setEmployeeData" @search="onSearch" id="employee_id" placeholder="Type to search employee ...">
+                                                <template slot="no-options">
+                                                Type to search employee ...
+                                                </template>
+                                            </v-select>
+                                            <!-- <input type="text" v-model="fields.workerId" class="form-control" required /> -->
+                                            <label>Worker Name/ID</label>
+                                        </div>
+                                        <button @click="startScanning" type="button" class="btn btn-primary btn-sm text-white ml-2 d-flex align-items-center">
+                                            <i class="las la-qrcode mr-1"></i> Scan
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col-md-12 py-2">
+                                    <div class="form-group mb-0 has-float-label has-required">
+                                        <v-select
+                                        class="select-data flex-grow-1"
+                                        id="operation"
+                                        v-model="fields.operation"
+                                        :options="operationList"
+                                        label="operation_name"
+                                        :reduce="(operation) => operation.id"
+                                        placeholder="Select Operation Name"
+                                    ></v-select>
+                                        <label for="operation">Operation Name</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2">
+                                    <div class="form-group mb-0 has-float-label has-required">
+                                        <v-select
+                                            class="select-data flex-grow-1"
+                                            id="machine"
+                                            v-model="fields.machine"
+                                            :options="machineList"
+                                            label="machine_short_name"
+                                            :reduce="(machine) => machine.id"
+                                            placeholder="Select Machine Name"
+                                        ></v-select>
+                                        <label for="machine">Machine</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2">
+                                    <div class="form-group mb-0 has-float-label has-required">
+                                        <v-select
+                                            class="select-data flex-grow-1"
+                                            id="line_id"
+                                            v-model="fields.line"
+                                            :options="linesList"
+                                            label="line_name"
+                                            :reduce="(line) => line.line_id"
+                                            placeholder="Select Line Name"
+                                        ></v-select>
+                                        <label for="line_id">Line No</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2">
+                                    <div class="form-group mb-0 has-float-label has-required">
+                                        <input type="number" v-model="fields.allowance" class="form-control" required />
+                                        <label>Allowance (%)</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2">
+                                    <div class="form-group mb-0 has-float-label has-required">
+                                        <input type="number" v-model="fields.smv" class="form-control" required />
+                                        <label>SMV</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2">
+                                    <div class="form-group mb-0 has-float-label has-required">
+                                        <input type="number"  v-model="fields.cycle" class="form-control" required />
+                                        <label>No of Pcs/Cycle</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2">
+                                    <div class="form-group mb-0 has-float-label has-required">
+                                        <input type="number"  v-model="fields.avgTime"  class="form-control" />
+                                        <label>Averg Time (Sec)</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2">
+                                    <div class="form-group mb-0 has-float-label has-required">
+                                        <input type="number"  v-model="fields.efficiency_level"  class="form-control" />
+                                        <label>Effeciency Level (%)	</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2">
+                                    <div class="form-group mb-0 has-float-label has-required">
+                                        <input type="number"  v-model="fields.earn_point"  class="form-control" />
+                                        <label>Earned Point	</label>
+                                    </div>
+                                    <small class="text-danger" v-if="parseFloat(fields.earn_point) === 0">No Earned Point</small>
+                                </div>
+                                <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2">
+                                    <div class="form-group mb-0 has-float-label" v-if="parseFloat(fields.efficiency_level) > parseFloat(fields.max_eff_level)">
+                                        <v-select  class="select-data" v-model="fields.pg_id"
+                                            :options="processGradeList"
+                                            label="name" :reduce="(gd) => gd.id"
+                                            placeholder="Select Please ..."
+                                        ></v-select>
+                                        <label>Process Grade</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2 ">
+                                    <div class="form-group mb-0 has-float-label text-right">
+                                        <button type="button" class="btn btn-sm btn-danger text-white mr-3" @click="reset"><i class="fa fa-undo"></i>Reset</button>
+                                        <button type="button" class="btn btn-sm btn-primary  text-white mr-2" @click="save()" :disabled="btnDisable"><i class="fa" :class="btnLoader ? 'fa-spinner fa-spin' : 'fa-save'"></i>Save</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Time Display -->
+
+
+                            <!-- Lap Button -->
+                            <!-- <div class="form-group text-center">
+                                <button type="button" class="btn btn-outline-primary" style="width: -webkit-fill-available;"
+                                    @click="capac">Lap</button>
+                            </div> -->
+
+
+
+
+                            <input type="hidden" v-model="fields.countId" />
+                        </form>
+
+                        <!-- Lap Table -->
+                        <div id="lap" class="mt-3" v-if="fields.laps.length > 0">
+                            <table class="table table-bordered table-sm text-center" style="width:100%;margin: 0 auto;">
+                                <!-- <thead class="thead-light">
                                     <tr>
-                                    <th>Sl.No</th>
-                                    <th>Machine</th>
-                                    <th>Operation</th>
-                                    <th>SMV</th>
-                                    <th>cycle1</th>
-                                    <th>cycle2</th>
-                                    <th>cycle3</th>
-                                    <th>cycle4</th>
-                                    <th>cycle5</th>
-                                    <th>Avg. Cycle Time</th>
-                                    <th>Efficiency Level (%)</th>
-                                    <th>Earned Point</th>
-                                    <th>Process Grade</th>
+                                        <th>Cycle #</th>
+                                        <th>Running Total (s)</th>
+                                        <th>This Lap (s)</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(lap, index) in skillDetails" :key="index">
-                                    <td>{{ index + 1 }}</td>
-                                    <td>{{ lap.machine_short_name }}</td>
-                                    <td>{{ lap.operation_name }}</td>
-                                    <td>{{ lap.assemble }}</td>
-                                    <td>{{ lap.cycle1 }}</td>
-                                    <td>{{ lap.cycle2 }}</td>
-                                    <td>{{ lap.cycle3 }}</td>
-                                    <td>{{ lap.cycle4 }}</td>
-                                    <td>{{ lap.cycle5 }}</td>
-                                    <td>{{ lap.average_cycle }}</td>
-                                    <td>{{ lap.efficiency_level }}</td>
-                                    <td>{{ lap.earn_point }}</td>
-                                    <td>{{ lap.pg_id }}</td>
+                                    <tr v-for="(lap, index) in laps" :key="index">
+                                        <td>Lap {{ index + 1 }}</td>
+                                        <td>{{ lap.total }}</td>
+                                        <td>{{ lap.lap }}</td>
+                                    </tr>
+                                </tbody> -->
+                                <tbody>
+                                    <tr class="bg-primary text-white">
+                                        <td class="text-center" :colspan="fields.laps.length"><b>Cycle</b></td>
+                                    </tr>
+                                    <tr class="bg-primary text-white">
+                                        <td class="text-center" v-for="(cycle,i) in fields.laps" :key="`${i}_cycle_head`"><b>{{ i+1 }}</b></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-center" v-for="(cycle,i) in fields.laps" :key="`${i}_cycle_body`">{{ cycle.lap }}</td>
                                     </tr>
                                 </tbody>
-                                </table>
-                            </div>
+                            </table>
+                        </div>
 
-                            <!-- Mobile View -->
-                            <div class="mobile-view">
-                                <div v-for="(lap, index) in skillDetails" :key="index" class="card mb-3 p-2" style="border: 1px solid #0796a5;">
-                                <h5 style="font-size: 1.2em;border-bottom: 1px solid #000;color: rgba(8, 155, 171, 1);"> Sl.No: {{ index + 1 }}</h5>
-                                <p style="padding: 2px 6px;"><strong>Machine:</strong> {{ lap.machine_short_name }}</p>
-                                <p style="padding: 2px 6px;"><strong>Operation:</strong> {{ lap.operation_name }}</p>
-                                <p style="padding: 2px 6px;"><strong>SMV:</strong> {{ lap.assemble }}</p>
-                                <p style="padding: 2px 6px;"><strong>Cycle 1:</strong> {{ lap.cycle1 }}</p>
-                                <p style="padding: 2px 6px;"><strong>Cycle 2:</strong> {{ lap.cycle2 }}</p>
-                                <p style="padding: 2px 6px;"><strong>Cycle 3:</strong> {{ lap.cycle3 }}</p>
-                                <p style="padding: 2px 6px;"><strong>Cycle 4:</strong> {{ lap.cycle4 }}</p>
-                                <p style="padding: 2px 6px;"><strong>Cycle 5:</strong> {{ lap.cycle5 }}</p>
-                                <p style="padding: 2px 6px;"><strong>Avg. Cycle Time:</strong> {{ lap.average_cycle }}</p>
-                                <p style="padding: 2px 6px;"><strong>Efficiency Level (%):</strong> {{ lap.efficiency_level }}</p>
-                                <p style="padding: 2px 6px;"><strong>Earned Point:</strong> {{ lap.earn_point }}</p>
-                                <p style="padding: 2px 6px;"><strong>Process Grade:</strong> {{ lap.pg_id }}</p>
+                        <!-- QR Code Model  -->
+                        <div class="modal fade" id="qrScannerModal" tabindex="-1" role="dialog" aria-labelledby="qrScannerModalLabel" aria-hidden="true">
+                            <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header py-2">
+                                        <h5 class="modal-title" id="qrScannerModalLabel">📷 Scan QR/Barcode</h5>
+                                        <button type="button" class="close" @click="stopScanning">
+                                        <span>&times;</span>
+                                        </button>
+                                    </div>
+                                    <div v-show="isScanning" id="reader" class="scanner-frame"></div>
                                 </div>
                             </div>
+                        </div>
+                    <!-- end :: QR Code Model  -->
+
                     </div>
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6 col-lg-8 p-2">
+                <div class="panel border">
+                    <div class="panel-heading text-center">
+                        <h6>Skill Matrix Details</h6>
+                    </div>
+                    <div class="panel-body pt-0">
+
+                        <div id="lap" class="mt-1">
+                                <!-- Desktop View -->
+                                <div class="desktop-view">
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered table-sm text-center" style="width: 100%;">
+                                            <tbody>
+                                                <tr class="bg-primary text-white text-center">
+                                                    <td class="font-weight-bold" rowspan="2">Sl.No</td>
+                                                    <td class="font-weight-bold" rowspan="2">Machine</td>
+                                                    <td class="font-weight-bold" rowspan="2">Operation</td>
+                                                    <td class="font-weight-bold" rowspan="2">SMV</td>
+                                                    <td class="font-weight-bold" colspan="5">Cycle</td>
+                                                    <td class="font-weight-bold" rowspan="2">Avg. Cycle Time</td>
+                                                    <td class="font-weight-bold" rowspan="2">Eff. Level (%)</td>
+                                                    <td class="font-weight-bold" rowspan="2">Earned Point</td>
+                                                    <td class="font-weight-bold" rowspan="2">Process Grade</td>
+                                                </tr>
+                                                <tr class="bg-primary text-white text-center">
+                                                    <td class="font-weight-bold">1</td>
+                                                    <td class="font-weight-bold">2</td>
+                                                    <td class="font-weight-bold">3</td>
+                                                    <td class="font-weight-bold">4</td>
+                                                    <td class="font-weight-bold">5</td>
+                                                </tr>
+                                                <tr v-for="(lap, index) in skillDetails" :key="index">
+                                                    <td>{{ index + 1 }}</td>
+                                                    <td>{{ lap.machine_short_name }}</td>
+                                                    <td>{{ lap.operation_name }}</td>
+                                                    <td>{{ lap.assemble }}</td>
+                                                    <td>{{ lap.cycle1 }}</td>
+                                                    <td>{{ lap.cycle2 }}</td>
+                                                    <td>{{ lap.cycle3 }}</td>
+                                                    <td>{{ lap.cycle4 }}</td>
+                                                    <td>{{ lap.cycle5 }}</td>
+                                                    <td>{{ lap.average_cycle }}</td>
+                                                    <td>{{ lap.efficiency_level }}</td>
+                                                    <td>{{ lap.earn_point }}</td>
+                                                    <td>{{ lap.pg_id ? processGradeList.find(pg => parseInt(pg.id) === parseInt(lap.pg_id))?.name : '' }}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <!-- Mobile View -->
+                                <div class="mobile-view">
+                                    <div v-for="(lap, index) in skillDetails" :key="index" class="card mb-3 p-2" style="border: 1px solid #0796a5;">
+                                    <h5 style="font-size: 1.2em;border-bottom: 1px solid #000;color: rgba(8, 155, 171, 1);"> Sl.No: {{ index + 1 }}</h5>
+                                    <p style="padding: 2px 6px;"><strong>Machine:</strong> {{ lap.machine_short_name }}</p>
+                                    <p style="padding: 2px 6px;"><strong>Operation:</strong> {{ lap.operation_name }}</p>
+                                    <p style="padding: 2px 6px;"><strong>SMV:</strong> {{ lap.assemble }}</p>
+                                    <p style="padding: 2px 6px;"><strong>Cycle 1:</strong> {{ lap.cycle1 }}</p>
+                                    <p style="padding: 2px 6px;"><strong>Cycle 2:</strong> {{ lap.cycle2 }}</p>
+                                    <p style="padding: 2px 6px;"><strong>Cycle 3:</strong> {{ lap.cycle3 }}</p>
+                                    <p style="padding: 2px 6px;"><strong>Cycle 4:</strong> {{ lap.cycle4 }}</p>
+                                    <p style="padding: 2px 6px;"><strong>Cycle 5:</strong> {{ lap.cycle5 }}</p>
+                                    <p style="padding: 2px 6px;"><strong>Avg. Cycle Time:</strong> {{ lap.average_cycle }}</p>
+                                    <p style="padding: 2px 6px;"><strong>Efficiency Level (%):</strong> {{ lap.efficiency_level }}</p>
+                                    <p style="padding: 2px 6px;"><strong>Earned Point:</strong> {{ lap.earn_point }}</p>
+                                    <p style="padding: 2px 6px;"><strong>Process Grade:</strong> {{ lap.pg_id ? processGradeList.find(pg => parseInt(pg.id) === parseInt(lap.pg_id))?.name : '' }}</p>
+                                    </div>
+                                </div>
+                        </div>
 
 
 
+                    </div>
                 </div>
             </div>
         </div>
@@ -274,29 +326,36 @@ export default {
                 workerId: '',
                 line: '',
                 machine: '',
-                allowance: 0,
-                cycle: 1,
+                allowance: '',
+                cycle: '',
                 operation: '',
                 avgTime: '',
                 countId: '',
                 master_id:'',
                 smv:'',
-                efficiency_level:0,
-                earn_point:1,
+                efficiency_level:'',
+                earn_point:'',
                 laps:[],
+                employee_type:false,
+                max_eff_level:0,
+                pg_id:null
             },
             btnLoader:false,
+            btnDisable:false,
             operationList:[],
             employees:[],
             attributes:[],
             skillDetails:[],
             machineList:[],
             linesList:[],
-
+            processGradeList:[],
             laps: [],
             timer: null,
             startTime: null,
             running: false,
+            paused: false,
+            pauseTimeAt: 0,
+            totalPausedDuration: 0,
             previousLap: 0,
             point:[]
         };
@@ -306,6 +365,10 @@ export default {
         // this.handleScannedCode('');
     },
     methods: {
+        padNumber(num)
+        {
+            return num.toString().padStart(2, '0');
+        },
         loadAttributes() {
             this.pageLoader = true;
             axios.get(`/industrial_engineering/operation-attributes`)
@@ -315,6 +378,7 @@ export default {
                     this.machineList = this.attributes.machineList;
                     this.operationList = this.attributes.operationList;
                     this.linesList = this.attributes.linesList;
+                    this.processGradeList = this.attributes.processGradeList;
                     this.point = this.attributes.point;
                     this.pageLoader = false;
                 }else{
@@ -390,6 +454,7 @@ export default {
                             this.fields.master_id = response.data.skill.id;
                             this.skillDetails = response.data.details;
                             this.fields.line = response.data.skill.line_id ?? null;
+                            this.fields.max_eff_level = response.data.max_eff_level ?? 0;
                             this.stopScanning();
                         }else{
                             this.fields.workerId = scannedText;
@@ -411,7 +476,7 @@ export default {
         calculateEfficiencyLevel(skill)
         {
 
-            let smv = this.fields.smv ? parseFloat(this.fields.smv) : 0;
+            let smv = parseFloat(this.fields.smv||0);
             let average_cycle = skill ? parseInt(skill) : 0;
             this.fields.efficiency_level = average_cycle > 0 ? parseInt(((smv*60)/average_cycle)*100) : 0;
 
@@ -446,19 +511,57 @@ export default {
                 this.isScanning = false;
             }
         },
+        // startStop() {
+        //     if (this.running) {
+        //         clearInterval(this.timer);
+        //         this.running = false;
+        //     } else {
+        //         this.startTime = Date.now();
+        //         this.timer = setInterval(() => {
+        //             const elapsed = Date.now() - this.startTime;
+        //             this.fields.time = Math.floor(elapsed / 1000);
+        //         }, 100);
+        //         this.running = true;
+        //     }
+        // },
+        // pauseTime()
+        // {
+
+        // },
         startStop() {
             if (this.running) {
                 clearInterval(this.timer);
                 this.running = false;
+                this.paused = false;
+                this.totalPausedDuration = 0;
+                // this.fields.time = 0;
             } else {
                 this.startTime = Date.now();
-                this.timer = setInterval(() => {
-                    const elapsed = Date.now() - this.startTime;
-                    this.fields.time = Math.floor(elapsed / 1000);
-                }, 100);
+                this.totalPausedDuration = 0;
+                this.fields.time = 0;
+                this.runTimer();
                 this.running = true;
+                this.paused = false;
             }
         },
+        pauseTime() {
+            if (this.running && !this.paused) {
+                clearInterval(this.timer);
+                this.paused = true;
+                this.pauseTimeAt = Date.now();
+            } else if (this.running && this.paused) {
+                this.totalPausedDuration += Date.now() - this.pauseTimeAt;
+                this.runTimer();
+                this.paused = false;
+            }
+        },
+        runTimer() {
+            this.timer = setInterval(() => {
+                const elapsed = Date.now() - this.startTime - this.totalPausedDuration;
+                this.fields.time = Math.floor(elapsed / 1000);
+            }, 100);
+        },
+
          formatTime(seconds) {
             const minutes = Math.floor(seconds / 60);
             const remainingSeconds = seconds % 60;
@@ -480,11 +583,8 @@ export default {
         },
         capac() {
             const total = parseInt(this.fields.time || 0);
-            const lap = Math.abs(total - this.previousLap);
-            this.laps.push({ total, lap });
-            this.fields.laps.push({ total, lap });
-            this.previousLap = total;
-            this.fields.cycle = this.fields.laps.length || 1;
+            this.fields.laps.push({ lap: total });
+            this.fields.cycle = this.fields.laps.length || null;
             if (this.fields.cycle && this.fields.laps.length > 0) {
                 const avg = Math.round(parseInt(this.fields.laps.reduce((total,{lap}) => parseInt(total)+parseInt(lap||0),0)) / parseInt(this.fields.cycle));
                 console.log(this.fields.laps.reduce((total,{lap}) => parseInt(total)+parseInt(lap||0),0),this.fields.cycle);
@@ -541,20 +641,16 @@ export default {
             }
             if(!flag){
                 this.btnDisable = this.btnLoader = true;
-                this.loader = true;
+                // this.loader = true;
                 axios.post('skill-matrix-details-store',this.fields)
                 .then(res => {
-                    // if(res.data.type == 'success'){
-                        // this.btnDisable = this.btnLoader = false;
+                        this.btnDisable = this.btnLoader = false;
                         $.notify(res.data.message,res.data.status);
-                        this.clearForm();
-                        this.skillDetails = [];
-                        this.loader = false;
-                        // this.dialog=false;
-                    // }else{
-                    //     $.notify(res.data.message,res.data.status);
-                    //     this.loader = false;
-                    // }
+                        if(res.data.status === 'success'){
+                            this.clearForm();
+                            this.skillDetails = [];
+                            // this.loader = false;
+                        }
 
                 })
                 .catch(err=>{
@@ -594,20 +690,20 @@ export default {
     text-align: center;
 }
 
-.panel {
+/* .panel {
     border: 1px solid #bce8f1;
     border-radius: 5px;
     box-shadow: 0 0 5px #cce;
 }
 
 .panel-heading {
-    background-color: #d9edf7;
+    background-color: #fff;
     padding: 10px;
 }
 
 .panel-body {
     padding: 15px;
-}
+} */
 
 .table th,
 .table td {
@@ -717,5 +813,9 @@ export default {
   .desktop-view {
     display:none;
     }
+}
+
+.desktop-view .table td{
+    font-size: 0.7rem !important;
 }
 </style>

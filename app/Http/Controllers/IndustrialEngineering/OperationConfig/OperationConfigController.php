@@ -55,6 +55,7 @@ class OperationConfigController extends Controller
                 ->select('op.*', 'pep.*', 'op.id as op_id', 'pep.id as pep_id')
                 ->leftJoin('mbm_ie.process_efficiency_point as pep', 'op.operation_type', 'pep.operation_type')
                 ->get();
+                $data['processGradeList'] = DB::table('process_grades')->select('id', 'grade_name as name')->orderBy('id','ASC')->get();
                 $result['values'] = $data;
                 $result['type'] = 'success';
             } catch (\Exception $e) {

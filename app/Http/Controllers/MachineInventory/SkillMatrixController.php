@@ -1534,7 +1534,7 @@ class SkillMatrixController extends Controller
         // dd($request->all());
 
         $data['skill'] = DB::table('mbm_ie.skill_matrix_master as s')
-                ->where('s.employee_id', $request->search)
+        ->whereRaw("COALESCE(s.employee_id, s.temp_id) = ?", [$request->search])
                 ->first();
 
                 // dd([$request->search,$data['skill']]);
@@ -1545,6 +1545,7 @@ class SkillMatrixController extends Controller
                             ->select('d.*', 'm.machine_short_name', 'o.operation_name')
                             ->where('d.master_id', $data['skill']->id)
                             ->get();
+            $data['max_eff_level'] =  $data['details']->max('efficiency_level');
             $data['type'] = 'success';
             return response()->json($data);
         }else{
@@ -1556,25 +1557,32 @@ class SkillMatrixController extends Controller
 
     }
     public function skillMatrixDetailsStore(Request $request){
-        $data['type'] = 'error';
+        // dd($request->all());
+        $status = 'error';
         DB::beginTransaction();
         try {
-                $datas = [
-                    'master_id' => $request->master_id,
-                    'machine_id' => $request->machine,
-                    'operation_id' => $request->operation,
-                    'assemble' => $request->smv,
-                    'cycle1' => $request->laps[0]['lap'] ?? 0,
-                    'cycle2' => $request->laps[1]['lap'] ?? 0,
-                    'cycle3' => $request->laps[2]['lap'] ?? 0,
-                    'cycle4' => $request->laps[3]['lap'] ?? 0,
-                    'cycle5' => $request->laps[4]['lap'] ?? 0,
-                    'average_cycle' => $request->avgTime,
-                    'efficiency_level' => $request->efficiency_level,
-                    'earn_point' => $request->earn_point,
-                    'created_by' => auth()->user()->id,
-                ];
-                SkillMatrixDetail::insert($datas);
+            $details = SkillMatrixDetail::create([
+                'master_id' => $request->master_id,
+                'machine_id' => $request->machine,
+                'operation_id' => $request->operation,
+                'assemble' => $request->smv,
+                'cycle1' => $request->laps[0]['lap'] ?? 0,
+                'cycle2' => $request->laps[1]['lap'] ?? 0,
+                'cycle3' => $request->laps[2]['lap'] ?? 0,
+                'cycle4' => $request->laps[3]['lap'] ?? 0,
+                'cycle5' => $request->laps[4]['lap'] ?? 0,
+                'average_cycle' => $request->avgTime,
+                'efficiency_level' => $request->efficiency_level,
+                'earn_point' => $request->earn_point,
+                'pg_id' => $request->pg_id ?? null,
+                'created_by' => auth()->user()->id,
+            ]);
+            if($details)
+            {
+                if($request->pg_id)
+                {
+                    SkillMatrixDetail::where('master_id', $request->master_id)->where('id','<>',$details->id)->update(['pg_id' => null]);
+                }
 
                 $details = SkillMatrixDetail::where('master_id', $request->master_id)->get();
 
@@ -1588,13 +1596,23 @@ class SkillMatrixController extends Controller
                     'line_id' => $request->line ? $request->line : $master->line_id,
                     'updated_by' => auth()->user()->id
                 ]);
-                $statusCode = 201;
+
+                if($request->line && $master->employee_id)
+                {
+                    DB::table('hr_as_basic_info')->where('associate_id', $master->employee_id)->update(['as_line_id' => $request->line]);
+                }
                 DB::commit();
                 $status = 'success';
                 $message = 'Data saved successfully';
+                $statusCode = 201;
+            }else{
+                DB::rollBack();
+                $statusCode = 422;
+                $message = 'Faield to save';
+            }
+
         } catch (\Exception $e) {
             DB::rollBack();
-            $status = 'error';
             $statusCode = 400;
             $message = $e->getMessage();
         }

@@ -346,8 +346,7 @@
 
                                                                     </template>
 
-                                                                    <template v-if="row.last_locked_amend">
-
+                                                                    <template v-if="row.last_locked_amend && row.last_locked_amend.sending_bank == 0">
                                                                         <a @click="returnAmendmentModal(row, row_index)"
                                                                             class="dropdown-item btn btn-sm btn-secondary hidden-print">
                                                                             <i class="fa fa-arrow-circle-left"></i>
@@ -1072,6 +1071,7 @@ export default {
         },
 
         returnAmendmentModal(item, index) {
+            console.log(item);
             this.selectedIndex = index;
             this.inputField.contractInfo = item;
             this.returnAmendmentModalDialog = true;

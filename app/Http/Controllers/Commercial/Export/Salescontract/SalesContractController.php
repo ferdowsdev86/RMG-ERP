@@ -833,7 +833,7 @@ class SalesContractController extends Controller
     }
     public function insert_bank_and_file_data(Request $request)
     {
-
+        // dd($request->all());
         $data['type'] = 'error';
 
         $validator = Validator::make($request->all(), [
@@ -871,10 +871,16 @@ class SalesContractController extends Controller
             {
                 if(!empty($amend['amend_apparel_date']) && !empty($amend['id']))
                 {
-                    DB::table('cm_sales_contract_amend')->where('id', $amend['id'])->update(['amend_apparel_date' => $amend['amend_apparel_date']]);
+                    DB::table('cm_sales_contract_amend')
+                    ->where('id', $amend['id'])
+                    ->update([
+                        'amend_apparel_date' => $amend['amend_apparel_date'],
+                        'sending_bank'       => $amend['sending_bank'],
+                        'sending_date'       => $amend['sending_date'],
+                    ]);
+
                 }
             }
-
             $this->logFileWrite("Data has been updated successfully", $request->id);
 
             DB::commit();
@@ -920,7 +926,6 @@ class SalesContractController extends Controller
 
     public function returnAmendToMerch(Request $request)
     {
-
         DB::beginTransaction();
         try {
             if(!empty($request["contractInfo"]["last_locked_amend"]["sent_by"])){
@@ -940,19 +945,18 @@ class SalesContractController extends Controller
             ]);
             if($request["contractInfo"]["last_locked_amend"]["amend_no"] ==0){
                 DB::table('cm_sales_contract')->where('id', $sales_contract_id)->update(['buyer_status' => 2]);
-                DB::table('cm_sales_contract_amend')->where('id', $request["contractInfo"]["last_locked_amend"]["id"])->update(['lock_status' => 2]);
+                DB::table('cm_sales_contract_amend')->where('sending_bank',0)->where('id', $request["contractInfo"]["last_locked_amend"]["id"])->update(['lock_status' => 2]);
             }else{
-                DB::table('cm_sales_contract_amend')->where('id', $request["contractInfo"]["last_locked_amend"]["id"])->update(['lock_status' => 2]);
+                DB::table('cm_sales_contract_amend')->where('sending_bank',0)->where('id', $request["contractInfo"]["last_locked_amend"]["id"])->update(['lock_status' => 2]);
             }
 
 
             $userName = $user["name"];
 
             if (!empty($user)) {
-                $notification_data = [];
+                    $notification_data = [];
                     $notification_data['url'] = url('/merch/sales_contract/sales_contract_report/' . $sales_contract_id);
                     $notification_data['title'] = 'Sales Contact return from Commercial ' . $userName . ' for this reason- ' . $request->commentAmendment;
-
                     $user->notify((new SalesContactReturn($notification_data))->delay(now()->addSeconds(2)));
             }
 

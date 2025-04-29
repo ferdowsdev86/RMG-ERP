@@ -217,14 +217,17 @@ class SkillMatrixController extends Controller
                         if (!empty($value)) {
                             switch ($name) {
                                 case 'employee_id':
+
                                     $id = DB::table('hr_as_basic_info')
                                         ->select('associate_id', 'worker_id')
                                         ->Where('associate_id', $value)
                                         ->orWhere('worker_id', $value)->first();
 
-                                    if (!empty($id->worker_id)) {
+                                    if (!empty($id->worker_id) && !empty($id->associate_id)) {
+                                        $q->where('sm.employee_id', $id->associate_id);
+                                    }else if(!empty($id->worker_id)) {
                                         $q->where('sm.temp_id', $id->worker_id);
-                                    } elseif (!empty($id->associate_id)) {
+                                    } else if (!empty($id->associate_id)) {
                                         $q->where('sm.employee_id', $id->associate_id);
                                     } else {
                                         $id2 = DB::table('hr_worker_recruitment')
@@ -234,48 +237,53 @@ class SkillMatrixController extends Controller
                                         $q->where('sm.temp_id',  $id2->worker_id);
                                     }
                                     break;
-                                case 'section':
-                                    $sid = collect(section_by_id())->Where('hr_section_name', 'like', "%{trim($value)}%")->first();
-                                    if (!empty($sid)) {
-                                        $id = DB::table('hr_as_basic_info')
-                                            ->select('associate_id', 'worker_id')
-                                            ->Where('associate_id', $sid->hr_section_id)
-                                            ->orWhere('worker_id', $sid->hr_section_id)->first();
-                                        if (!empty($id->worker_id)) {
-                                            $q->where('sm.temp_id', $id->worker_id);
-                                        } elseif (!empty($id->associate_id)) {
-                                            $q->where('sm.employee_id', $id->associate_id);
-                                        } else {
-                                            $id2 = DB::table('hr_worker_recruitment')
-                                                ->select('worker_id')
-                                                ->Where('worker_id', 'like', "%{$value}%")
-                                                ->first();
-                                            $q->where('sm.temp_id',  $id2->worker_id);
-                                        }
-                                    }
+                                // case 'section':
+                                    // dd(section_by_id());
+                                    // $sid = collect(section_by_id())->filter(function($h) use ($value){
+                                    //     return stripos($h['hr_section_name'] ?? '', trim($value)) !== false;
+                                    // });
+                                    // $hr_section_ids = $sid->pluck('hr_section_id')->toArray() ?? [];
 
-                                    break;
+                                    // if (!empty($sid)) {
+                                    //     $id = DB::table('hr_as_basic_info')
+                                    //         ->select('associate_id', 'worker_id')
+                                    //         ->whereIn('hr_section_id', $hr_section_ids)
+                                    //         ->get();
+                                    //     if (!empty($id->worker_id)) {
+                                    //         $q->where('sm.temp_id', $id->worker_id);
+                                    //     } elseif (!empty($id->associate_id)) {
+                                    //         $q->where('sm.employee_id', $id->associate_id);
+                                    //     } else {
+                                    //         $id2 = DB::table('hr_worker_recruitment')
+                                    //             ->select('worker_id')
+                                    //             ->Where('worker_id', 'like', "%{$value}%")
+                                    //             ->first();
+                                    //         $q->where('sm.temp_id',  $id2->worker_id);
+                                    //     }
+                                    // }
 
-                                case 'sub_section':
-                                    $sid = collect(subSection_by_id())->Where('hr_subsec_name', 'like', "%{trim($value)}%")->first();
-                                    if (!empty($sid)) {
-                                        $id = DB::table('hr_as_basic_info')
-                                            ->select('associate_id', 'worker_id')
-                                            ->Where('associate_id', $sid->hr_subsec_id)
-                                            ->orWhere('worker_id', $sid->hr_subsec_id)->first();
-                                        if (!empty($id->worker_id)) {
-                                            $q->where('sm.temp_id', $id->worker_id);
-                                        } elseif (!empty($id->associate_id)) {
-                                            $q->where('sm.employee_id', $id->associate_id);
-                                        } else {
-                                            $id2 = DB::table('hr_worker_recruitment')
-                                                ->select('worker_id')
-                                                ->Where('worker_id', 'like', "%{$value}%")
-                                                ->first();
-                                            $q->where('sm.temp_id',  $id2->worker_id);
-                                        }
-                                    }
-                                    break;
+                                    // break;
+
+                                // case 'sub_section':
+                                //     $sid = collect(subSection_by_id())->Where('hr_subsec_name', 'like', "%{trim($value)}%")->first();
+                                //     if (!empty($sid)) {
+                                //         $id = DB::table('hr_as_basic_info')
+                                //             ->select('associate_id', 'worker_id')
+                                //             ->Where('associate_id', $sid->hr_subsec_id)
+                                //             ->orWhere('worker_id', $sid->hr_subsec_id)->first();
+                                //         if (!empty($id->worker_id)) {
+                                //             $q->where('sm.temp_id', $id->worker_id);
+                                //         } elseif (!empty($id->associate_id)) {
+                                //             $q->where('sm.employee_id', $id->associate_id);
+                                //         } else {
+                                //             $id2 = DB::table('hr_worker_recruitment')
+                                //                 ->select('worker_id')
+                                //                 ->Where('worker_id', 'like', "%{$value}%")
+                                //                 ->first();
+                                //             $q->where('sm.temp_id',  $id2->worker_id);
+                                //         }
+                                //     }
+                                //     break;
                                 case 'name':
                                     $q->where('sm.name', $value);
                                     break;
@@ -1570,11 +1578,14 @@ class SkillMatrixController extends Controller
 
                 $details = SkillMatrixDetail::where('master_id', $request->master_id)->get();
 
-                SkillMatrixMaster::where('id', $request->master_id)->update([
+                $master = SkillMatrixMaster::findOrFail($request->master_id);
+
+                $master->update([
                     'noom' => $details->pluck('machine_id')->unique()->count(),
                     'noop' => $details->pluck('operation_id')->unique()->count(),
                     'average_efficiency' => round($details->sum('efficiency_level') / $details->count()),
                     'total_earn_point' => $details->sum('earn_point'),
+                    'line_id' => $request->line ? $request->line : $master->line_id,
                     'updated_by' => auth()->user()->id
                 ]);
                 $statusCode = 201;
@@ -1582,6 +1593,7 @@ class SkillMatrixController extends Controller
                 $status = 'success';
                 $message = 'Data saved successfully';
         } catch (\Exception $e) {
+            DB::rollBack();
             $status = 'error';
             $statusCode = 400;
             $message = $e->getMessage();

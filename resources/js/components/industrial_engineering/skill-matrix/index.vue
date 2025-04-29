@@ -97,14 +97,14 @@
                         <div class="form-group has-float-label">
                             <v-select
                                 class="select-data flex-grow-1"
-                                id="machine"
+                                id="line_id"
                                 v-model="fields.line"
                                 :options="linesList"
                                 label="line_name"
-                                :reduce="(line) => line.hr_line_id"
+                                :reduce="(line) => line.line_id"
                                 placeholder="Select Line Name"
                             ></v-select>
-                            <label for="machine">Line No</label>
+                            <label for="line_id">Line No</label>
                         </div>
 
 
@@ -389,7 +389,7 @@ export default {
                             this.fields.workerId = scannedText;
                             this.fields.master_id = response.data.skill.id;
                             this.skillDetails = response.data.details;
-                            this.fields.line = response.data.skill.line_id ?? response.data.skill.line_no;
+                            this.fields.line = response.data.skill.line_id ?? null;
                             this.stopScanning();
                         }else{
                             this.fields.workerId = scannedText;

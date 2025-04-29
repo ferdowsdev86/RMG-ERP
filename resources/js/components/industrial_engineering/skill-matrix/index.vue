@@ -43,7 +43,7 @@
                                             <button type="button" class="btn btn-sm btn-danger text-white" @click="startStop"><i class="fa fa-stop" aria-hidden="true"></i> Stop</button>
                                         </div>
                                         <div style="width:25%;text-align: right;">
-                                            <button type="button" class="btn btn-sm" style="background: #ff9824 !important;border-color: #ff9824 !important;color:white;" @click="capac" :disabled="fields.laps.length === 5"><i class="fa fa-plus-square" aria-hidden="true"></i> Push</button>
+                                            <button type="button" class="btn btn-sm" style="background: #ff9824 !important;border-color: #ff9824 !important;color:white;" @click="capac" :disabled="fields.laps.length === 5"><i class="fa fa-plus-square" aria-hidden="true"></i> Cycle</button>
                                         </div>
 
                                     </div>

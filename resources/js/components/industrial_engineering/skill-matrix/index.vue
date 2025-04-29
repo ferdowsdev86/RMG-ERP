@@ -121,7 +121,7 @@
                                 </div>
                                 <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2">
                                     <div class="form-group mb-0 has-float-label has-required">
-                                        <input type="text" v-model="fields.smv" class="form-control" required />
+                                        <input type="number" v-model="fields.smv" class="form-control" required />
                                         <label>SMV</label>
                                     </div>
                                 </div>

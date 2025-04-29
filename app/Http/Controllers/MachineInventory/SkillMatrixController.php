@@ -1596,6 +1596,11 @@ class SkillMatrixController extends Controller
                     'line_id' => $request->line ? $request->line : $master->line_id,
                     'updated_by' => auth()->user()->id
                 ]);
+
+                if($request->line && $master->employee_id)
+                {
+                    DB::table('hr_as_basic_info')->where('associate_id', $master->employee_id)->update(['as_line_id' => $request->line]);
+                }
                 DB::commit();
                 $status = 'success';
                 $message = 'Data saved successfully';

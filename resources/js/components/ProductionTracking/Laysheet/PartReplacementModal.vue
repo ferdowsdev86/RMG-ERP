@@ -365,32 +365,32 @@ export default {
     },
     mounted() {
         this.$parent.startKeepAlive();
-        if (window.innerWidth >= 768 && window.innerWidth <= 1024) {
-            let touchStartY = 0;
+        let touchStartY = 0;
 
-            const onTouchStart = (e) => {
-                touchStartY = e.touches[0].clientY;
-            };
+        const onTouchStart = (e) => {
+            touchStartY = e.touches[0].clientY;
+        };
 
-            const onTouchMove = (e) => {
-                const touchY = e.touches[0].clientY;
-                const scrollTop = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+        const onTouchMove = (e) => {
+            const currentY = e.touches[0].clientY;
+            const scrollTop = document.body.scrollTop || document.documentElement.scrollTop;
 
-                // Prevent pull-to-refresh if scrolling from top and swiping down
-                if (scrollTop === 0 && touchY > touchStartY) {
-                    e.preventDefault();
-                }
-            };
+            if (scrollTop <= 0 && currentY > touchStartY) {
+                // User is pulling down from top — block it
+                e.preventDefault();
+            }
+        };
 
-            window.addEventListener('touchstart', onTouchStart, { passive: false });
-            window.addEventListener('touchmove', onTouchMove, { passive: false });
+        // Add listeners to the body, not just window
+        document.body.addEventListener('touchstart', onTouchStart, { passive: false });
+        document.body.addEventListener('touchmove', onTouchMove, { passive: false });
 
-            // Optional: Clean up when component is destroyed
-            this.$once('hook:beforeDestroy', () => {
-                window.removeEventListener('touchstart', onTouchStart);
-                window.removeEventListener('touchmove', onTouchMove);
-            });
-        }
+        // Clean up to avoid memory leaks
+        this.$once('hook:beforeDestroy', () => {
+            document.body.removeEventListener('touchstart', onTouchStart);
+            document.body.removeEventListener('touchmove', onTouchMove);
+        });
+
     },
     watch: {
         'fields.rolls': {

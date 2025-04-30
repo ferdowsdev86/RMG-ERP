@@ -107,12 +107,17 @@
                                                                 <td class="td5" style="text-align: center;padding-right: 2px;"><b style="font-size: 6pt;"> {{ part.qty }}</b></td> -->
                                                             </tr>
                                                             <tr>
-                                                                <td colspan="2" style="text-align: center;">
+                                                                <!-- <td colspan="4" class="td6" style="text-align: center;">
                                                                     <barcode :value="part.barcode" tag="svg"
-                                                                        :options="{ height: 20, width: 0.8, displayValue: false, }">
+                                                                        :options="{ height: 20,width:1.5, displayValue: true, fontSize: 10, }">
+                                                                    </barcode>
+                                                                </td> -->
+                                                                <!-- <td colspan="2" class="td6" style="text-align: center;padding-right: 3px;background-color: yellow;">{{ part.barcode }}</td> -->
+                                                                <td colspan="4" class="td6"  style="text-align: center;">
+                                                                    <barcode :value="part.barcode" tag="svg"
+                                                                        :options="{ height: 14, width: 1.4, displayValue: true, fontSize: 7 }">
                                                                     </barcode>
                                                                 </td>
-                                                                <td colspan="2" class="td6" style="text-align: center;padding-right: 3px;">{{ part.barcode }}</td>
                                                             </tr>
                                                         </table>
                                                     </td>

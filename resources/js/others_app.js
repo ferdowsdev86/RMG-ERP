@@ -29,6 +29,7 @@ require('./resources/monitoring');
 require('./resources/machineInventory');
 require('./resources/indentTracking');
 require('./resources/industrial-engineering');
+require('./resources/mcontrading');
 // require('./resources/finance');
 // import mixin from "./plugins/mixin.js";
 

@@ -167,7 +167,7 @@ class ProfitLossReportController extends Controller
 
         $transactions = DB::table('pms.entry_items as ei')
             ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
-            ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
+            // ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
             ->selectRaw("
                 ei.chart_of_account_id as id,
                 DATE_FORMAT(e.date, '%b-%y') as month,
@@ -176,10 +176,10 @@ class ProfitLossReportController extends Controller
             ->whereIn('ei.chart_of_account_id', $expense_ledger_ids)
             ->whereBetween('e.date', [$startDate, $endDate])
             ->when(!empty($unit_id) && !in_array($unit_id,[-1,-2]), function ($query) use ($unit_id,$common_cost_centers) {
-                $query->where('cc.hr_unit_id', $unit_id)->whereNotIn('ei.cost_centre_id', $common_cost_centers);
+                $query->where('e.unit_id', $unit_id)->whereNotIn('ei.cost_centre_id', $common_cost_centers);
             })
             ->when(!empty($unit_id) && $unit_id == -2, function ($query) use ($wash_unit_ids,$common_cost_centers) {
-                $query->whereIn('cc.hr_unit_id', $wash_unit_ids)->whereNotIn('ei.cost_centre_id', $common_cost_centers);
+                $query->whereIn('e.unit_id', $wash_unit_ids)->whereNotIn('ei.cost_centre_id', $common_cost_centers);
             })
             ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")
             ->get()
@@ -203,13 +203,13 @@ class ProfitLossReportController extends Controller
         $bank_charge_transaction = DB::table('pms.entry_items as ei')
         ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
         ->join('pms.chart_of_accounts as c', 'ei.chart_of_account_id', '=', 'c.id')
-        ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
+        // ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
         ->selectRaw("
             DATE_FORMAT(e.date, '%b-%y') as month,c.account_group_id,CONCAT_WS('-',c.account_group_id,DATE_FORMAT(e.date, '%b-%y')) as group_key,
             COALESCE(ROUND(ABS(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount))),0), 0) as amount
         ")
         ->when($unit_id != -1,function($q){
-            $q->whereIn('cc.hr_unit_id', [1,2,3]);
+            $q->whereIn('e.unit_id', [1,2,3]);
         })
         ->whereIn('c.account_group_id', [191,205,219,190,206])
         ->whereNotIn('ei.chart_of_account_id',$other_charge_ledger_ids)
@@ -225,14 +225,14 @@ class ProfitLossReportController extends Controller
         {
             $other_charge_transactions = DB::table('pms.entry_items as ei')
             ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
-            ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
+            // ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
             ->selectRaw("
                 ei.chart_of_account_id as id,
                 DATE_FORMAT(e.date, '%b-%y') as month,
                 COALESCE(ROUND(ABS(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount))),0), 0) as amount
             ")
             ->whereIn('ei.chart_of_account_id', $other_charge_ledger_ids)
-            ->whereIn('cc.hr_unit_id',[1,2,3])
+            ->whereIn('e.unit_id',[1,2,3])
             ->whereBetween('e.date', [$startDate, $endDate])
             ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")
             ->get()
@@ -272,7 +272,7 @@ class ProfitLossReportController extends Controller
 
             $fcl2_transactions = DB::table('pms.entry_items as ei')
                 ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
-                ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
+                // ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
                 ->selectRaw("
                     ei.chart_of_account_id as id,
                     DATE_FORMAT(e.date, '%b-%y') as month,
@@ -281,7 +281,7 @@ class ProfitLossReportController extends Controller
                 ->whereIn('ei.chart_of_account_id', $expense_ledger_ids)
                 ->whereBetween('e.date', [$startDate, $endDate])
                 ->when(!empty($unit_id) && $unit_id != -1, function ($query) use ($unit_id) {
-                    $query->where('cc.hr_unit_id', 10);
+                    $query->where('e.unit_id', 10);
                 })
                 ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")
                 ->get()
@@ -599,7 +599,7 @@ class ProfitLossReportController extends Controller
 
         $revenue_cost_transactions = DB::table('pms.entry_items as ei')
             ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
-            ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
+            // ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
             ->selectRaw("
                 ei.chart_of_account_id as id,
                 DATE_FORMAT(e.date, '%b-%y') as month,
@@ -608,14 +608,14 @@ class ProfitLossReportController extends Controller
             ->whereIn('ei.chart_of_account_id', $revenue_cost_ledgers->pluck('id')->toArray())
             ->whereBetween('e.date', [$startDate, $endDate])
             ->when(!empty($unit_id) && !in_array($unit_id,[-1,-2]), function ($query) use ($unit_id) {
-                $query->where('cc.hr_unit_id', $unit_id);
+                $query->where('e.unit_id', $unit_id);
             })
             ->when(!empty($unit_id) && $unit_id == -2, function ($query) use ($sub_unit_id,$wash_unit_ids){
                 if(!empty($sub_unit_id))
                 {
-                    $query->where('cc.hr_unit_id', $sub_unit_id);
+                    $query->where('e.unit_id', $sub_unit_id);
                 }else{
-                    $query->whereIn('cc.hr_unit_id', $wash_unit_ids);
+                    $query->whereIn('e.unit_id', $wash_unit_ids);
                 }
             })
             ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")

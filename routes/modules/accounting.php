@@ -153,6 +153,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::resource('my-assets','Myaccounting\FixedAssets\MyFixedAssetsController');//->middleware('permission:my-assets|receive-asset');
 
     Route::resource('print-fixed-asset-barcodes','Myaccounting\FixedAssets\FixedAssetBarcodeController');//->middleware('permission:fixed-asset-barcode');
+    Route::get('get-batches/{item_id}','Myaccounting\FixedAssets\FixedAssetBarcodeController@getBatches');//->middleware('permission:fixed-asset-barcode');
 
     Route::resource('fixed-asset-inspections','Myaccounting\FixedAssets\FixedAssetInspectionController');//->middleware('permission:fixed-asset-physical-status|fixed-asset-physical-status-update|fixed-asset-physical-status-history');
 

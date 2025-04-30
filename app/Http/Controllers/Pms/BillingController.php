@@ -387,11 +387,12 @@ class BillingController extends Controller
             if($decodes){
                 foreach($decodes as $decode){
                     $notes = "";
-                    // if(isset($decode->notes)){
-                    //     $notes = $decode->notes;
-                    // } else {
+                    if(count($decodes) > 1){
                         $notes = $decode->term.' ('.$decode->parcent.'% '.@$decode->cheque_type.' in '.$decode->duration.' Days)';
-                    // }
+                    } else {
+                        $notes = $decode->notes;
+                    }
+                    
                     $payment_terms[] = (object) [
                         'notes' => $notes
                     ];

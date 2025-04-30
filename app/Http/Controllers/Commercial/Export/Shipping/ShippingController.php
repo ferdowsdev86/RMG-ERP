@@ -256,10 +256,8 @@ class ShippingController extends Controller
         try {
             $journalFlag = 0;
             $export_master = ExportMaster::find($id);
-            $bl_date = $export_master->bl_date;            
 
-            if($bl_date == null){
-                $bl_date = $request->bl_date;
+            if($export_master->bl_date == null){                
                 if($request->bl_date != null){
                     $journalFlag = 1;
                 }
@@ -308,7 +306,7 @@ class ShippingController extends Controller
                 'fr_dt' => $request->fr_dt,
                 'insurance_no' => $request->insurance_no,
                 'bl_no' => $request->bl_no,
-                'bl_date' => $bl_date,
+                'bl_date' => $request->bl_date,
                 'bl_release_date' => $request->bl_release_date,
                 'bl_surrender_date' => $request->bl_surrender_date,
                 'import_from_epz' => $request->import_from_epz,

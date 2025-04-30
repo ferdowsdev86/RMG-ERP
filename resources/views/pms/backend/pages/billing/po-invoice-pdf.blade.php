@@ -289,12 +289,12 @@ $getUnitName = getUnitCode($purchaseOrder->id);
                 <tr>
                     <td style="width: 50% !important; font-size: 14px !important; font-weight: bold !important;">
                         <strong>Payment Mode:&nbsp;</strong><br>
-                        @if(count($payment_terms) > 1)
+                        @if(count($payment_terms) > 0)
                             @foreach($payment_terms as $payment_term)
                                 - {{ $payment_term->notes }}<br>
                             @endforeach
                         @else
-                            - {{ makePaymentTermsString($purchaseOrder->relQuotation->supplier_payment_terms_id) }}
+                            {{ makePaymentTermsString($purchaseOrder->relQuotation->supplier_payment_terms_id) }}
                         @endif
                     </td>
                     <td style="width: 50% !important; font-size: 14px !important;" class="text-right">

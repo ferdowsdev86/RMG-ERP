@@ -96,9 +96,11 @@
                                                             Ast Acc ID: 
                                                             <span v-if="item.asset_account_id">{{ item.asset_account_id }}</span>
                                                             <span v-else class="fa fa-times-circle text-danger"></span>  <br>
+                                                            <!-- {{ item.asset_account_id2 }} -->
                                                             Dep. Rate: 
                                                             <span v-if="item.depreciation_rate > 0">{{ item.depreciation_rate }}</span>
-                                                            <span v-else class="fa fa-times-circle text-danger"></span>
+                                                            <span v-else class="fa fa-times-circle text-danger"></span> 
+                                                            <!-- {{ item.depreciation_rate }} -->
                                                         </td>
                                                         <td class="text-center" style="font-size: 11px;width:20px;">{{ parseInt(current_page*per_page)+parseInt(i+1) }}</td>
                                                         <td class="text-center" style="font-size: 11px;width:20px;">{{ item.unit_name }}</td>

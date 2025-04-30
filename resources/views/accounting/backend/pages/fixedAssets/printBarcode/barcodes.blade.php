@@ -100,7 +100,7 @@
             .text-right{
                 text-align:  right;
             }           
-        </style>    
+        </style>
     </head>
     
     <body>
@@ -116,24 +116,6 @@
                             Barcode Printed by <strong>{{ auth()->user()->name  }}</strong>
                         </td>
                     </tr>
-                    {{-- <tr>
-                        <td style="border-left: none !important;border-bottom: none !important">
-                            <small>
-                                Factory: M-19 & M-14, Section-14, Mirpur, Dhaka-1206
-                                <br>
-                                Phone: +8809678-411412, Mail: info@mbm.group
-                            </small>
-                        </td>
-                        <td style="padding-left: 25px;border-right: none !important;border-bottom: none !important">
-                            <small>
-                                Corporate Office: Plot: 1358, Road: 50 (Old), 9 (New)
-                                <br>
-                                Avenue: 11, DOHS, Mirpur-12, Dhaka-1216
-                                <br>
-                                Website: www.mbm.group
-                            </small>
-                        </td>
-                    </tr> --}}
                     <tr style="border: none !important">
                         <td style="height: 50px; !important;border: none !important;border-right: none !important">
                             

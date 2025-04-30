@@ -31,33 +31,24 @@
                 <div class="panel-boby p-3">
                     <div class="row pr-3">
                         <div class="col-md-4 col-sm-12">
-                            <label for="product_id"><strong>{{ __('Products') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                            <label><strong>{{ __('Products') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                             <div class="input-group input-group-md mb-3 d-">
-                                <select name="product_id" id="product_id" class="form-control rounded" onchange="getBatches()">
-                                    @if(isset($categories[0]))
-                                    @foreach($categories as $key => $category)
-                                    <optgroup label="{{ $category->name }}">
-                                        @if($products->where('category_id', $category->id)->count())
-                                        @foreach($products->where('category_id', $category->id) as $key => $product)
-                                        <option value="{{ $product->id }}">{{ $product->name }} {{ getProductAttributesFaster($product) }}</option>
-                                        @endforeach
-                                        @endif
-                                    </optgroup>
+                                <select name="item_id" id="item_id" class="form-control rounded" onchange="getBatches()">
+                                    <option value="">Select</option>
+                                    @foreach($items as $item)
+                                    <option value="{{ $item->product_id }}">{{ $item->product->name }}</option>
                                     @endforeach
-                                    @endif
                                 </select>
                             </div>
                         </div>
                         <div class="col-md-6 col-sm-12">
-                            <label for="final_asset_id"><strong>{{ __('Batches') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                            <label><strong>{{ __('Batches') }}</strong></label>
                             <div class="input-group input-group-md mb-3 d-">
-                                <select name="final_asset_id" id="final_asset_id" class="form-control rounded">
-                                    
-                                </select>
+                                <select name="batches" id="batches" class="form-control rounded"></select>
                             </div>
-                        </div>
+                        </div>                        
                         <div class="col-md-2 col-sm-12 pt-4">
-                            <button type="button" class="btn btn-success btn-md mr-2 mt-2 btn-block" onclick="window.open('{{ url('accounting/print-fixed-asset-barcodes') }}/'+$('#final_asset_id').val()+'?product_id='+$('#product_id').val(), '_blank')"><i class="la la-print"></i>&nbsp;Print Asset Barcodes</button>
+                            <button type="button" class="btn btn-success btn-md mr-2 mt-2 btn-block" onclick="window.open('{{ url('accounting/print-fixed-asset-barcodes') }}/'+$('#batches').val()+'?product_id='+$('#item_id').val(), '_blank')"><i class="la la-print"></i>&nbsp;Print Asset Barcodes</button>
                         </div>
                     </div>
                 </div>
@@ -69,17 +60,32 @@
 
 @section('page-script')
 <script type="text/javascript">
-    getBatches();
     function getBatches(){
-        var product_id = $('#product_id').val();
+        var item_id = $('#item_id').val();
         $.ajax({
-            url: "{{ url('accounting/print-fixed-asset-barcodes/create') }}?product_id="+$('#product_id').val(),
+            url: "{{ url('accounting/get-batches') }}/"+item_id,
             type: 'GET',
             data: {},
         })
-        .done(function(response) {
-            $('#final_asset_id').html(response);
+        .done(function(rsp){
+            console.log(rsp);
+            var cont = "<option value=''>Select</option>";
+            $(rsp).each(function(){
+                cont += "<option value='"+this.id+"'>"+this.batch+"</option>";
+            });
+            $('#batches').html(cont);
         });
     }
+    // function getBatchItems(){
+    //     var product_id = $('#fixed_asset_batch_id').val();
+    //     $.ajax({
+    //         url: "{{ url('accounting/print-fixed-asset-barcodes/create') }}?product_id="+$('#item_id').val(),
+    //         type: 'GET',
+    //         data: {},
+    //     })
+    //     .done(function(response) {
+    //         $('#fixed_asset_batch_id').html(response);
+    //     });
+    // }
 </script>
 @endsection

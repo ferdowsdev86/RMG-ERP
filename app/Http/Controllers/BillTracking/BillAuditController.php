@@ -665,17 +665,19 @@ class BillAuditController extends Controller
                                 if($billReceive->tt_rtgs == 2){
                                     $p_key = 1;
                                     $b_status = 13;
+                                    $notification_data['url'] = url('/bill-audit');
+                                    $comment = 'Audit Reviewer Approved And Sent For Audit Head Approval';
                                 } else {
                                     $p_key = 2;
                                     $b_status = 7;
+                                    $notification_data['url'] = url('/accounting/service-bill-adjustment');
+                                    $comment = 'Approved And Sent For Finance Approval';
                                 }
 
                                 $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+$p_key];
                                 $nextProcess = $approvalProcess[$nextPermission];
                                 $billReceive->status = $b_status;
-                                $notification_data['url'] = url('/accounting/service-bill-adjustment');
                                 $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for approval. Bill Invoice No. $billReceive->invoice_no";
-                                $comment = 'Approved And Sent For Finance Approval';
                             }
                         }
 

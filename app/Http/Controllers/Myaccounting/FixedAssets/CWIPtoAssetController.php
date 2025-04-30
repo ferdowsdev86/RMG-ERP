@@ -57,8 +57,41 @@ class CWIPtoAssetController extends Controller
             $q->where('po.project_id', $request->project_id);
         })
         ->selectRaw(
-            "gris.subject_type,gris.subject_id,gris.hr_location_id,gris.assign_date,gris.cost_centre_id,gris.id, gris.received_qty as qty, gris.total_amount as value,gri.product_id, p.name, p.sku,p.asset_category_code, p.category_id, p.product_unit_id,
-         poi.cwip_asset_account_id,grn.grn_date,grn.grn_reference_no as grn_no,po.reference_no as po_no,po.hr_unit_id as unit_id,grn.purchase_order_id,p.depreciation_rate,po.project_id,pr.is_closed,pr.indent_no,pr.name as prj_name,coa.name as coa_name,coa.code as coa_code,hrl.hr_location_name,ccs.name as costCenterName"
+            "gris.subject_type,
+            gris.subject_id,
+            gris.hr_location_id,
+            gris.assign_date,
+            gris.cost_centre_id,
+            gris.id, 
+            gris.received_qty as qty, 
+            gris.total_amount as value,
+            gri.product_id, 
+
+            p.depreciation_rate,
+            p.name, 
+            p.sku,
+            p.asset_category_code, 
+            p.category_id, 
+            p.product_unit_id,
+            
+            poi.cwip_asset_account_id,
+            grn.grn_date,
+            grn.grn_reference_no as grn_no,
+            grn.purchase_order_id,
+
+            po.reference_no as po_no,
+            po.hr_unit_id as unit_id,
+            po.project_id,
+
+            pr.is_closed,
+            pr.indent_no,
+            pr.name as prj_name,
+
+            coa.name as coa_name,
+            coa.code as coa_code,
+
+            hrl.hr_location_name,
+            ccs.name as costCenterName"
          )
         ->orderBy('gris.created_at', 'desc')
         ->get();
@@ -129,6 +162,7 @@ class CWIPtoAssetController extends Controller
                 
                 'cwip_account_id'   => $product->cwip_asset_account_id,
                 'asset_account_id'  => $cwip_accounts['137_'.$product->cwip_asset_account_id]->id ?? null,
+                // 'asset_account_id2'  => '137_'.$product->cwip_asset_account_id.'-'.$product->product_id,
                 'expense_account_id'  => $cwip_accounts['185_'.$product->cwip_asset_account_id]->id ?? null,
                 'accumulated_account_id'  => $cwip_accounts['138_'.$product->cwip_asset_account_id]->id ?? null,
                 'depreciation_rate' => $product->depreciation_rate, //$cwip_accounts['138_'.$product->cwip_asset_account_id]->depreciation_rate ?? 0,

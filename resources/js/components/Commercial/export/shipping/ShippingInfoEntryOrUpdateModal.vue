@@ -319,7 +319,7 @@
                                             <!--12-->
                                             <div class="col-md-3 py-0">
                                                 <div class="form-group has-float-label">
-                                                    <input type="date" v-model="inputField.bl_date" class="datepicker form-control" id="forwarder_bl_dt" autocomplete="off" :disabled="inputField.bl_date?true:false">
+                                                    <input type="date" v-model="inputField.bl_date" class="datepicker form-control" id="forwarder_bl_dt" @input="getBlDate" autocomplete="off" :disabled="bl_date_change ? false : true">
                                                     <label for="forwarder_bl_dt">B.L. date of Forwarder</label>
                                                 </div>
                                             </div>
@@ -796,6 +796,7 @@ export default {
             },
             feeder_modes: ["Collect", "Prepaid"],
             import_fabric_from_epz: false,
+            bl_date_change: "",
         };
     },
     created() {
@@ -811,6 +812,7 @@ export default {
             this.resultData.value.staffing_location ? parseInt(this.resultData.value.staffing_location) : null;
         this.inputField.bl_no = this.resultData.value.bl_no;
         this.inputField.bl_date = this.resultData.value.bl_date;
+        this.bl_date_change = this.inputField.bl_date ? '' : 1;
         this.inputField.insurance_date = this.resultData.value.insurance_date;
         this.inputField.insurance_no = this.resultData.value.insurance_no;
         this.inputField.insurance_charge = this.resultData.value.insurance_charge;
@@ -883,6 +885,10 @@ export default {
     },
     computed: {},
     methods: {
+        getBlDate(){
+            this.bl_date_change = 1;
+            console.log('Date: '+this.inputField.bl_date+', '+this.bl_date_change);
+        },
         setFeederDollarAmount()
         {
 

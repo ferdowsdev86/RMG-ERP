@@ -592,7 +592,7 @@ class BillAuditController extends Controller
                             } elseif(in_array($approval['process_details']['permission'],['Cost and Freight Bill Audit Head','Bill Approval Audit Head','Courier Document Audit','TT Audit Head'])) {
                                 $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
                                 $nextProcess = $approvalProcess[$nextPermission];
-                                $billReceive->status = BillReceive::STATUS_SENT_TO_FINANCE;
+                                $billReceive->status = auth()->user()->canany(['TT Audit Head']) ?  9 : BillReceive::STATUS_SENT_TO_FINANCE;
 
                                 $notification_data['url'] = url('/accounting/service-bill-adjustment');
                                 $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for approval. Bill Invoice No. $billReceive->invoice_no";

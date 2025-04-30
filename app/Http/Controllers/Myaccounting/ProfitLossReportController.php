@@ -167,7 +167,7 @@ class ProfitLossReportController extends Controller
 
         $transactions = DB::table('pms.entry_items as ei')
             ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
-            // ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
+            ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
             ->selectRaw("
                 ei.chart_of_account_id as id,
                 DATE_FORMAT(e.date, '%b-%y') as month,
@@ -266,6 +266,7 @@ class ProfitLossReportController extends Controller
                 ->whereIn('ei.chart_of_account_id', $expense_ledger_ids)
                 ->whereIn('ei.cost_centre_id', $common_cost_centers)
                 ->whereBetween('e.date', [$startDate, $endDate])
+                ->where('ei.unit_id', '<>',10)
                 ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")
                 ->get()
                 ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
@@ -524,6 +525,7 @@ class ProfitLossReportController extends Controller
                                 $common_expense = isset($common_transactions[$gkey]->amount) ? $common_transactions[$gkey]->amount : 0;
                                 $fcl2_expense = isset($fcl2_transactions[$gkey]->amount) ? $fcl2_transactions[$gkey]->amount : 0;
                                 $ledger_expense_amount = isset($transactions[$gkey]->amount) ? $transactions[$gkey]->amount : 0;
+
                                 if($ledger->code == '501010375')
                                 {
                                     $amount = 15000 * $dollar_rate;
@@ -545,7 +547,13 @@ class ProfitLossReportController extends Controller
                                 {
                                     $ledger_expense_amount = $ledger_expense_amount * ($sub_unit_id == 8 ? 0.55 : 0.45);
                                 }
+
+
                                 $total_expense_amount = ($common_expense * ($unit_pct_ratio[$unit_id] ?? 0)) + ($fcl2_expense * ($unit_pct_ratio[$unit_id] ?? 0)) + $ledger_expense_amount;
+                                // if($ledger->code == '5020102')
+                                // {
+                                //     dd($gkey,$ledger_expense_amount,$common_expense,$fcl2_expense,($common_expense * ($unit_pct_ratio[$unit_id] ?? 0)),($fcl2_expense * ($unit_pct_ratio[$unit_id] ?? 0)),$total_expense_amount);
+                                // }
                                 $expense_amount = $month['rate'] > 0 ? round($total_expense_amount / $month['rate']) : 0;
                             }
                         }
@@ -555,6 +563,7 @@ class ProfitLossReportController extends Controller
                         {
                             $expense_amount = $month['rate'] > 0 ? round(($bank_charge_transaction[$gkey]->amount ?? 0) / $month['rate']) : 0;
                         }else{
+
                             $expense_amount = isset($transactions[$gkey]->amount) ? ($month['rate'] > 0 ? round($transactions[$gkey]->amount / $month['rate']) : 0) : 0;
                         }
                     }

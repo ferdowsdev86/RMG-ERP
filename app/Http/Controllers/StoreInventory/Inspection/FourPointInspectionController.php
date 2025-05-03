@@ -395,11 +395,6 @@ class FourPointInspectionController extends Controller
                         'fabric_width'
                     ])->merge(['fp_status' => 1, 'fp_result' => $result, 'fp_comment' => $comment, 'fp_by' => auth()->user()->id, 'fp_date' => $request->inspection_date])->all()
                 );
-                // MUTATE ROLL INFO
-                $mutateRollInfo = DB::table("mbm_store_inventory.fabric_color_rolls")->select("*")->where('roll_no', $request->roll_no)->get()->keyBy('roll_no');
-                
-                // LOG ROLL INFO CHANGE
-                TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutateRollInfo, $initialRollInfo, 'roll_no', ['description' => 'Log from 4 point operation.']);
 
                 // INITIAL FABRIC FOUR POINT DEFECTS
                 $initialFabricFourPointDefects = DB::table('mbm_store_inventory.fabric_four_point_defects')->select('*')->where('fcr_id', $initialRollInfo->first()->id)->get()->keyBy('id');
@@ -411,14 +406,41 @@ class FourPointInspectionController extends Controller
                             $fabric_defects[$value['defect_point_id']] = collect($value)->except(['id', 'defect_point_id', 'defect_name'])->all();
                         }
                     }
-                    if (count($fabric_defects) > 0) {
+                    // dd($fabric_defects);
+                    // if (count($fabric_defects) > 0) {
                         $inspected_fabric->defect_points()->sync($fabric_defects);
+                    // }
+
+                    if (count($fabric_defects) == 0) {
+                        $inspected_fabric->update(
+                            collect($request->all())->only([
+                                'total_point',
+                                'avg_point',
+                                'fabric_length',
+                                'total_first_pt',
+                                'total_second_pt',
+                                'total_third_pt',
+                                'total_fourth_pt',
+                                'fabric_width_first',
+                                'fabric_width_middle',
+                                'fabric_width_last',
+                                'fabric_width'
+                            ])->merge(['fp_status' => 0, 'fp_result' => NULL, 'fp_comment' => NULL, 'fp_by' => NULL, 'fp_date' => NULL])->all()
+                        );
                     }
+
                     $data['type'] = 'success';
                     $data['message'] = 'Data has been saved successfully';
                 } else {
                     throw new UserDisplayableException("Failed to save data!");
                 }
+
+                // MUTATE ROLL INFO
+                $mutateRollInfo = DB::table("mbm_store_inventory.fabric_color_rolls")->select("*")->where('roll_no', $request->roll_no)->get()->keyBy('roll_no');
+                
+                // LOG ROLL INFO CHANGE
+                TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutateRollInfo, $initialRollInfo, 'roll_no', ['description' => 'Log from 4 point operation.']);
+
                 
                 // MUTATE FABRIC FOUR POINT DEFECTS
                 $mutateFabricFourPointDefects = DB::table('mbm_store_inventory.fabric_four_point_defects')->select('*')->where('fcr_id', $initialRollInfo->first()->id)->get()->keyBy('id');

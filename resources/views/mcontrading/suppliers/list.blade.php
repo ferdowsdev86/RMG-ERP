@@ -13,15 +13,15 @@
                     <a href="#">Contact</a>
                 </li>
                 <li class="active">Supplier</li>
-                <li class="top-nav-btn">                
-                    <a class="btn btn-sm btn-primary text-white" href="{{ url('mcontrading/suppliers/create') }}">
+                <!-- <li class="top-nav-btn">                
+                    <a class="btn btn-sm btn-primary text-white" href="#" @click.prevent="showSupplierModal">
                         <i class="las la-plus"></i> Create New
                     </a>
-                </li>
+                </li> -->
             </ul><!-- /.breadcrumb -->
         </div>
         
-        <mcontrading-supplier>
+        <mcontrading-supplier></mcontrading-supplier>
     </div>
 </div>
 @endsection

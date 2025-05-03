@@ -79,13 +79,13 @@ class AccountGroupWiseLedgerController extends Controller
             ->get();
         $ledgerIds = $ledger_heads->pluck('id')->all();
         $opening_balance = DB::table('pms.entry_items as ei')
-            ->selectRaw('ei.chart_of_account_id, cc.hr_unit_id,
+            ->selectRaw('ei.chart_of_account_id, e.unit_id as hr_unit_id,
                 COALESCE(SUM(IF(ei.debit_credit = "D", ei.amount, -ei.amount)), 0) as opening_balance')
             ->leftJoin('pms.entries as e', 'ei.entry_id', '=', 'e.id')
             ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
             ->where('e.date', '<', $from_date)
             ->when(!empty($ledgerIds), fn($q) => $q->whereIn('ei.chart_of_account_id', $ledgerIds))
-            ->when(!empty($unit_id) && $unit_id != -1, fn($q) => $q->where('cc.hr_unit_id', $unit_id))
+            ->when(!empty($unit_id) && $unit_id != -1, fn($q) => $q->where('e.unit_id', $unit_id))
             ->when($cost_center_id, fn($q) => $q->where(fn($subQ) =>
                 $subQ->where('ei.cost_centre_id', $cost_center_id)
                     ->orWhere('ei.sub_cost_center_id', $cost_center_id)
@@ -106,7 +106,7 @@ class AccountGroupWiseLedgerController extends Controller
         }
 
         $entry_items_with_related = DB::table('pms.entry_items as ei')
-            ->selectRaw("ei.chart_of_account_id,cc.hr_unit_id,ei.amount,
+            ->selectRaw("ei.chart_of_account_id,e.unit_id as hr_unit_id,ei.amount,
                 ei.debit_credit,e.code,e.date,ei.narration,e.entry_type_id,
                 cc.id as cost_center_id,ei.sub_cost_center_id,ei.entry_id,
                 GROUP_CONCAT(CONCAT(
@@ -120,7 +120,7 @@ class AccountGroupWiseLedgerController extends Controller
             ->leftJoin('pms.chart_of_accounts as coa', 'ei_related.chart_of_account_id', '=', 'coa.id')
             ->whereBetween('e.date', [$from_date, $to_date])
             ->when(!empty($ledgerIds), fn($q) => $q->whereIn('ei.chart_of_account_id', $ledgerIds))
-            ->when(!empty($unit_id) && $unit_id != -1, fn($q) => $q->where('cc.hr_unit_id', $unit_id))
+            ->when(!empty($unit_id) && $unit_id != -1, fn($q) => $q->where('e.unit_id', $unit_id))
             ->when($cost_center_id, fn($q) => $q->where(function ($subQ) use ($cost_center_id) {
                 $subQ->where('ei.cost_centre_id', $cost_center_id)
                     ->orWhere('ei.sub_cost_center_id', $cost_center_id);
@@ -128,7 +128,7 @@ class AccountGroupWiseLedgerController extends Controller
             ->when($sub_cost_center_id, fn($q) => $q->where('ei.sub_cost_center_id', $sub_cost_center_id))
             ->groupBy([
                 'ei.chart_of_account_id',
-                'cc.hr_unit_id',
+                'e.unit_id',
                 'ei.amount',
                 'ei.debit_credit',
                 'e.code',
@@ -141,6 +141,7 @@ class AccountGroupWiseLedgerController extends Controller
             ])
             ->orderBy('e.date', 'asc')
             ->get();
+
             if (!empty($unit_id) && $unit_id != -1) {
                 $entry_items = $entry_items_with_related->groupBy('hr_unit_id')
                     ->map(fn($items) => $items->groupBy('chart_of_account_id'))->all();

@@ -151,7 +151,7 @@
                                         {{ __('VAT') }}<span class="text-danger">&nbsp;*</span>
                                     </strong></label> {!! $errors->has('tax')? '<span class="text-danger text-capitalize">'. $errors->first('tax').'</span>':'' !!}</p>
                                     <div class="input-group input-group-md mb-3 d-">
-                                        <input type="text" name="tax" id="tax" class="form-control rounded mask-money" aria-label="Large" placeholder="{{__('Item VAT(%)')}}" aria-describedby="inputGroup-sizing-sm" required value="{{ old('tax', systemDoubleValue($product->tax, 2)) }}"
+                                        <input type="text" name="tax" id="tax" class="form-control rounded mask-money" aria-label="Large" placeholder="{{__('Item VAT(%)')}}" aria-describedby="inputGroup-sizing-sm" required value="{{ old('tax', systemDoubleValue(($product->tax ? $product->tax : 0), 2)) }}"
                                         >
                                     </div>
                                 </div>

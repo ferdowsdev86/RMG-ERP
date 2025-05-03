@@ -319,7 +319,7 @@
                                             <!--12-->
                                             <div class="col-md-3 py-0">
                                                 <div class="form-group has-float-label">
-                                                    <input type="date" v-model="inputField.bl_date" class="datepicker form-control" id="forwarder_bl_dt" autocomplete="off" :disabled="inputField.bl_date?true:false">
+                                                    <input type="date" v-model="inputField.bl_date" class="datepicker form-control" id="forwarder_bl_dt" autocomplete="off">
                                                     <label for="forwarder_bl_dt">B.L. date of Forwarder</label>
                                                 </div>
                                             </div>

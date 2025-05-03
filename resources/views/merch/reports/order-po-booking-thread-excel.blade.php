@@ -127,18 +127,22 @@
         {{--
         <th width="10">Price</th>
         --}}
+        @if($supply_send == 0)
         <th style="font-weight: bold; font-size: 11px; border: 1px solid black; text-align: center;" width="15">
             Required qty <br/>
             (in Cone)
         </th>
+        @endif
         <th style="font-weight: bold; font-size: 11px; border: 1px solid black; text-align: center;" width="15">
             Booking qty <br/>
             (in Cone)
         </th>
+        @if($supply_send == 0)
         <th style="font-weight: bold; font-size: 11px; border: 1px solid black; text-align: center;" width="15">
             Stock qty <br/>
             (in Cone)
         </th>
+        @endif
         <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="12">Garment qty</th>
         <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">Trade Term</th>
     </tr>
@@ -190,9 +194,13 @@
                             {{--
                             <td>{{ $details->price??0 }}</td>
                             --}}
+                            @if($supply_send == 0)
                             <td style="font-size: 11px; border: 1px solid black;">{{ $details->req_qty??0 }}</td>
+                            @endif
                             <td style="font-size: 11px; border: 1px solid black;">{{ $details->qty??0 }}</td>
+                            @if($supply_send == 0)
                             <td style="font-size: 11px; border: 1px solid black;">{{ $details->stock_booking_qty??0 }}</td>
+                            @endif
                             @php
                             $totalRequired += $details->req_qty??0;
                             $totalStock += $details->stock_booking_qty??0;
@@ -215,9 +223,13 @@
             <td colspan="13" class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;"><b>Total</b>
             </td>
         @endif
+        @if($supply_send == 0)
         <td style="font-size: 11px; border: 1px solid black;">{{ $totalRequired }}</td>
+        @endif
         <td style="font-size: 11px; border: 1px solid black;">{{ $total_booking_qty_master }}</td>
+        @if($supply_send == 0)
         <td style="font-size: 11px; border: 1px solid black;">{{ $totalStock }}</td>
+        @endif
         <td style="font-size: 11px; border: 1px solid black;"></td>
         <td style="font-size: 11px; border: 1px solid black;"></td>
 

@@ -318,7 +318,7 @@
                                     ব্যবস্থাপক 
                                     @endif
                                 @endif
-                                @if(in_array($inc->employee->as_unit_id, [2,3])
+                                @if(in_array($inc->employee->as_unit_id, [2,3]))
                                 (মানবসম্পদ ও প্রশাসন)
                                 @else
                                 (প্রশাসন, মানবসম্পদ ও কমপ্লায়েন্স)

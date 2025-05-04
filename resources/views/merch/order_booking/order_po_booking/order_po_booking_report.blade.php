@@ -7,10 +7,17 @@
         $layout = 'merch.layout';
     }
 @endphp
+ <!-- Add in <head> -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 
+    <!-- Add before </body> -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {{-- <link href="{{ asset('assets/css/bootstrap-5-2-0.css') }}" rel="stylesheet">
+    <script src="{{ asset('assets/js/bootstrap.min.js') }}"></script> --}}
 @extends($layout)
 
 @section('title', 'Booking Report')
+
 
 @push('css')
 <style type="text/css">
@@ -29,6 +36,51 @@
       border: 1px solid #000;
       border-radius: 3px;
       padding: 0px 3px;
+    }
+    #reportDetailsSupllyer{
+        display: none;
+    }
+    .switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 24px;
+    }
+
+    .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    }
+
+    .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0;
+    right: 0; bottom: 0;
+    background-color: #ccc;
+    transition: .4s;
+    border-radius: 24px;
+    }
+
+    .slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+    }
+
+    input:checked + .slider {
+    background-color: #0db5c8;
+    }
+
+    input:checked + .slider:before {
+    transform: translateX(26px);
     }
     .view.active i{
       background: linear-gradient(to right,#0db5c8 0,#089bab 100%);
@@ -163,21 +215,52 @@
                         <i class="fa fa-list"></i>
                     </button>
                     @endif
-                    <button type="button" onclick="printReport()" class="inline btn btn-warning btn-sm"
-                        title="Print">
+
+                    <?php $supplierArray = [20, 56, 787];?>
+                    @if (in_array($bookingMaster[0]->mr_supplier_sup_id, $supplierArray) && $reportType == 'Thread')
+                        <button type="button" onclick="printReports(1)" class="btn btn-warning btn-sm" title="Print">
+                            <i class="fa fa-print"></i>
+                        </button>
+
+                        <button type="button" onclick="printReports(2)" class="inline btn btn-danger btn-sm" title="PDF">
+                            <i class="fa fa-file-pdf-o"></i>
+                        </button>
+                    @else
+                        <button type="button" onclick="printReport1()" class="btn btn-warning btn-sm" title="Print">
+                            <i class="fa fa-print"></i>
+                        </button>
+                        <a class="inline btn btn-danger btn-sm"
+                            href="/merch/order_po_booking/booking_report/{{$booking_id}}?export=pdf" data-toggle="tooltip"
+                            data-placement="top" title="" data-original-title="Pdf Download" target="_blank">
+                            <i class="fa fa-file-pdf-o"></i>
+                        </a>
+
+                    @endif
+
+                    {{-- <button type="button" onclick="printReports(1)" class="btn btn-warning btn-sm" title="Print">
                         <i class="fa fa-print"></i>
                     </button>
+
+                    <button type="button" onclick="printReports(2)" class="inline btn btn-danger btn-sm" title="PDF">
+                        <i class="fa fa-file-pdf-o"></i>
+                    </button>
+
+                    <button type="button" onclick="printReports(3)" class="inline btn btn-info btn-sm" title="Excel">
+                        <i class="fa fa-file-excel-o"></i>
+                    </button> --}}
+
+
                     {{-- <a class="inline btn btn-danger btn-sm" href="{{ route('order-po-booking-report', ['bookingId' => $bookingMaster[0]->mr_booking_id,  'type' => 'pdf'] ) }}" data-toggle="tooltip" data-placement="top" title="Click To Download PDF" target="_blank" href="#"><i class="fa fa-file-pdf-o"></i></a> --}}
                     {{-- <a class="inline btn btn-danger btn-sm"
                         href="/merch/order_po_booking/booking_report/{{$booking_id}}?export=pdf" data-toggle="tooltip"
                         data-placement="top" title="" data-original-title="Pdf Download" target="_blank">
                         <i class="fa fa-file-pdf-o"></i>
                     </a> --}}
-                    <a class="inline btn btn-danger btn-sm"
+                    {{-- <a class="inline btn btn-danger btn-sm"
                         href="/merch/order_po_booking/booking_report/{{$booking_id}}?export=pdf" data-toggle="tooltip"
                         data-placement="top" title="" data-original-title="Pdf Download" target="_blank">
                         <i class="fa fa-file-pdf-o"></i>
-                        </a>
+                        </a> --}}
                     @if ($reportType == 'Zipper')
                         <a class="inline btn btn-info btn-sm"
                         href="/merch/order_po_booking/booking_report/{{$booking_id}}?export=mesaurementExcel" data-toggle="tooltip"
@@ -185,11 +268,17 @@
                         <i class="fa fa-file-excel-o"></i>
                         </a>
                     @elseif ($reportType == 'Thread')
-                    <a class="inline btn btn-info btn-sm"
-                        href="/merch/order_po_booking/booking_report/{{$booking_id}}?export=thread" data-toggle="tooltip"
-                        data-placement="top" title="" data-original-title="Mesurement Wise Excel" target="_blank">
-                        <i class="fa fa-file-excel-o"></i>
-                        </a>
+                        @if (in_array($bookingMaster[0]->mr_supplier_sup_id, $supplierArray))
+                            <button type="button" onclick="printReports(3)" class="inline btn btn-info btn-sm" title="Excel">
+                                <i class="fa fa-file-excel-o"></i>
+                            </button>
+                        @else
+                            <a class="inline btn btn-info btn-sm"
+                                href="/merch/order_po_booking/booking_report/{{$booking_id}}?export=thread" data-toggle="tooltip"
+                                data-placement="top" title="" data-original-title="Mesurement Wise Excel" target="_blank">
+                                <i class="fa fa-file-excel-o"></i>
+                                </a>
+                        @endif
                     @else
                     <!-- <button type="button" onclick="excelDownload()" class="inline btn btn-success btn-sm"
                     data-toggle="tooltip"
@@ -215,71 +304,105 @@
             </ul><!-- /.breadcrumb -->
 
         </div>
-        <div class="row">
-            <div class="col-12">
-                <div class="panel">
-                    <div class="panel-body" id="PrintArea">
-                        <div class="row">
-                            <div class="col-sm-12 text-center page-header" style="margin-bottom: 15px;position: relative;">
-                                <div style="position: absolute;top:25px;left:15px;">
-                                    <img src="{{ asset($bookingMaster[0]->hr_unit_logo) }}" alt="{{ $bookingMaster[0]->hr_unit_name }}" style="max-height:70px;" />
-                                </div>
-                                <table class="table table-borderless" >
-                                    <tr>
-                                        <td style="text-align:center;"><h3 style="margin:0;text-align:center;font-weight:600">{{ $bookingMaster[0]->hr_unit_name??'' }}</h3></td></tr>
-                                    <tr><td style="text-align:center;"><h6 style="margin:0;text-align:center;font-weight:600">
-                                        {{ $bookingMaster[0]->hr_unit_address??'' }} </h6></tr>
-                                    <tr><td style="text-align:center;"><h6 style="margin:0;text-align:center;font-weight:600"> Email:
-                                        support@mbmdhaka.com.com ; Tel : {{ $bookingMaster[0]->hr_unit_telephone??'' }}
-                                    </h6></td></tr>
-                                </table>
+
+        <!-- Modal HTML -->
+        <div class="modal fade" id="printModals" tabindex="-1" aria-labelledby="printModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header btn btn-primary">
+                    <h5 class="modal-title" id="printModalLabel">Print Preview</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body justify-content-center align-items-center" style="text-align: center;">
+                        <div class="d-flex justify-content-center align-items-center" style="gap: 20px; margin: 20px 0;">
+                            <div class="d-flex align-items-center" style="gap: 10px;">
+                                <span style="font-size: 1.1rem;">Download Supplier Format</span>
+                                <label class="switch mb-0">
+                                    <input type="checkbox" id="toggleSupplier" onchange="toggleSupplierSection()">
+                                    <span class="slider round"></span>
+                                </label>
+                                <input id="byttonType" type="hidden" >
 
                             </div>
                         </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-danger" onclick="closeModal()">Close</button>
+                    <button type="button" class="btn btn-primary" onclick="printReport()">OK</button>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-						 <div class="row" id="printArea">
-                        <div class="col-12">{!! $bookingMasterInformation !!}</div>
-                        <div class="col-12">{!! $reportDetails !!}</div>
-                        </div>
 
-                        @if ($bookingMaster[0]->remarks != '')
-                        <div class="row">
-                            <h6 class="p-3" style="font-size: 14px !important; font-weight:700 !important;">Remarks: {{$bookingMaster[0]->remarks}}</h6>
-                        </div>
-                        @endif
 
-                        <div class="row fs-10 terms_conditions">
-                            @if (!empty($bookingTerms))
-                                <div class="col-sm-12 pl-custom px-3">
-                                    {!! $bookingTerms !!}
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="panel">
+                        <div class="panel-body" id="PrintArea">
+                            <div class="row">
+                                <div class="col-sm-12 text-center page-header" style="margin-bottom: 15px;position: relative;">
+                                    <div style="position: absolute;top:25px;left:15px;">
+                                        <img src="{{ asset($bookingMaster[0]->hr_unit_logo) }}" alt="{{ $bookingMaster[0]->hr_unit_name }}" style="max-height:70px;" />
+                                    </div>
+                                    <table class="table table-borderless" >
+                                        <tr>
+                                            <td style="text-align:center;"><h3 style="margin:0;text-align:center;font-weight:600">{{ $bookingMaster[0]->hr_unit_name??'' }}</h3></td></tr>
+                                        <tr><td style="text-align:center;"><h6 style="margin:0;text-align:center;font-weight:600">
+                                            {{ $bookingMaster[0]->hr_unit_address??'' }} </h6></tr>
+                                        <tr><td style="text-align:center;"><h6 style="margin:0;text-align:center;font-weight:600"> Email:
+                                            support@mbmdhaka.com.com ; Tel : {{ $bookingMaster[0]->hr_unit_telephone??'' }}
+                                        </h6></td></tr>
+                                    </table>
+
                                 </div>
-                            @else
-                            <div class="col-sm-12">
-                                <table>
-                                    <tr>
-                                        <td class="font-style-red" style="font-size: 14px !important;">
-                                            No terms & conditions added for supplier
-                                            {{ strtoupper($bookingMaster[0]->sup_name)??'' }}. To add booking terms; browse
-                                            setup->Supplier.
-                                        </td>
-                                    </tr>
-                                </table>
+                            </div>
+
+                            <div class="row" id="printArea">
+                            <div class="col-12">{!! $bookingMasterInformation !!}</div>
+                            <div class="col-12" id='reportDetails'>{!! $reportDetails !!}</div>
+                            <div class="col-12" id='reportDetailsSupllyer'>{!! $reportDetailsSupllyer !!}</div>
+                            </div>
+
+                            @if ($bookingMaster[0]->remarks != '')
+                            <div class="row">
+                                <h6 class="p-3" style="font-size: 14px !important; font-weight:700 !important;">Remarks: {{$bookingMaster[0]->remarks}}</h6>
                             </div>
                             @endif
 
-                        </div>
-                        <br>
-                        <div class="row fs-10">
-                            <div class="col-sm-12">
-                                <h6> <span class="font-bold">Authorized Signature</span><br> {{ ucfirst($userName) }}</h6>
+                            <div class="row fs-10 terms_conditions">
+                                @if (!empty($bookingTerms))
+                                    <div class="col-sm-12 pl-custom px-3">
+                                        {!! $bookingTerms !!}
+                                    </div>
+                                @else
+                                <div class="col-sm-12">
+                                    <table>
+                                        <tr>
+                                            <td class="font-style-red" style="font-size: 14px !important;">
+                                                No terms & conditions added for supplier
+                                                {{ strtoupper($bookingMaster[0]->sup_name)??'' }}. To add booking terms; browse
+                                                setup->Supplier.
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                @endif
+
+                            </div>
+                            <br>
+                            <div class="row fs-10">
+                                <div class="col-sm-12">
+                                    <h6> <span class="font-bold">Authorized Signature</span><br> {{ ucfirst($userName) }}</h6>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-</div>
+        </div>
 
 
 @endsection
@@ -294,7 +417,86 @@ $('#excel').click(function(){
     return false;
 
 });
+
+function printReports(e) {
+    document.getElementById('byttonType').value = e;
+    const myModal = new bootstrap.Modal(document.getElementById('printModals'));
+    myModal.show();
+}
+
+function toggleSupplierSection() {
+    const isChecked = document.getElementById('toggleSupplier').checked;
+    document.getElementById('reportDetails').style.display = isChecked ? 'none' : 'block';
+    document.getElementById('reportDetailsSupllyer').style.display = isChecked ? 'block' : 'none';
+}
+function showHidden() {
+    const type = document.getElementById('printType').value;
+
+    if (type === 'summary') {
+        document.getElementById('reportDetailsSupllyer').style.display = 'block';
+        document.getElementById('reportDetails').style.display = 'none';
+    } else {
+        document.getElementById('reportDetails').style.display = 'block';
+        document.getElementById('reportDetailsSupllyer').style.display = 'none';
+    }
+}
+function closeModal() {
+    const modalElement = document.getElementById('printModals');
+    const modalInstance = bootstrap.Modal.getInstance(modalElement) || new bootstrap.Modal(modalElement);
+    document.getElementById('reportDetails').style.display = 'block';
+    document.getElementById('reportDetailsSupllyer').style.display = 'none';
+    document.getElementById('toggleSupplier').checked = false;
+    modalInstance.hide();
+}
+function submitPrint() {
+    // Close modal
+    const modalElement = document.getElementById('printModals');
+    const modalInstance = bootstrap.Modal.getInstance(modalElement) || new bootstrap.Modal(modalElement);
+    modalInstance.hide();
+    const byttonType = document.getElementById('byttonType').value;
+    // alert();
+    if(byttonType === 1){
+         // Redirect to preview/print route with parameter
+        window.open(`/print-preview?type=${type}`, '_blank');
+    }else if (byttonType === 2){
+        const supplySend = document.getElementById('supplyToggle').checked;
+        const supplyStatus = supplySend ? 1 : 0;
+        const bookingId = "{{ $booking_id }}"; // Blade variable
+        const url = `/merch/order_po_booking/booking_report/${bookingId}?export=thread&supply_send=${supplyStatus}`;
+        window.open(url, '_blank');
+    }else if (byttonType === 3){
+        const supplySend = document.getElementById('pdfSupplyToggle').checked ? 1 : 0;
+        const bookingId = "{{ $booking_id }}";
+        const url = `/merch/order_po_booking/booking_report/${bookingId}?export=pdf&supply_send=${supplySend}`;
+        window.open(url, '_blank');
+    }
+
+}
+
 function printReport() {
+    const byttonType = document.getElementById('byttonType').value;
+    // alert(byttonType);
+    if (byttonType == 1) {
+        printReport1();
+    }
+    else if (byttonType == 3) {
+        const supplySend = document.getElementById('toggleSupplier')?.checked;
+        const supplyStatus = supplySend ? 1 : 0;
+        const bookingId = "{{ $booking_id }}";
+        const url = `/merch/order_po_booking/booking_report/${bookingId}?export=thread&supply_send=${supplyStatus}`;
+        window.open(url, '_blank');
+    }
+    else if (byttonType == 2) {
+        const supplySend = document.getElementById('toggleSupplier')?.checked;
+        const supplyStatus = supplySend ? 1 : 0;
+        const bookingId = "{{ $booking_id }}";
+        const url = `/merch/order_po_booking/booking_report/${bookingId}?export=pdf&supply_send=${supplyStatus}`;
+        window.open(url, '_blank');
+    }
+}
+
+
+function printReport1() {
     var base_url = window.location.origin;
     var print = new SimplePrint({
         styles: [

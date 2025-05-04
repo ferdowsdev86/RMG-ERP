@@ -234,7 +234,7 @@
                                                                                     :class="t.price ? 'table-warning' : 'table-danger'">
                                                                                     <input type="text"
                                                                                         :id="`price-${sIndx+tIndx}`"
-                                                                                        v-model="t.price"
+                                                                                        v-model="t.price" style="width:100px;"
                                                                                         @input="conePrice(singleBom,t,d.qty)"
                                                                                         class="form-control text-right bg-white">
                                                                                 </td>
@@ -405,7 +405,11 @@ export default {
             qtyFlag: false,
             garments_qty: 0,
             po: {},
-            bookingInfo: {},
+            bookingInfo: {
+                shipment_date:null,
+                shipmeremarksnt_date:null,
+                notify_unit_id:null,
+            },
             totalGarmentQty: 0,
             final_total_booking_value: null,
             gstar_range:[

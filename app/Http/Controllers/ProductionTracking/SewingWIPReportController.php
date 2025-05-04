@@ -1823,5 +1823,243 @@ class SewingWIPReportController extends Controller
         return response()->json($data);
     }
 
+    public function getShipmentStatusDataNew(Request $request){
+        $data['type'] = 'error';
+        try {
+
+
+            $unit_id =  $request->unit_id ?? null;
+            $from_date =  $request->from_date ?? null;
+            $to_date =  $request->to_date ?? null;
+            $buyer_id =  $request->buyer_id ?? null;
+
+            $shipmentInfo = DB::table('mbm_production.pr_challan_child as pcc')
+                ->select('pcm.mr_buyer_b_id', 'pcc.shift_qty', 'pcc.po_id','pcm.challan_date')
+                ->leftJoin('mbm_production.pr_challan_master as pcm', 'pcm.id', '=', 'pcc.pr_challan_master_id')
+                ->where('challan_type', 0)
+                // ->whereIn('pcc.po_id', $poids)
+                ->where('pcm.unit_id', $unit_id)
+                ->when($from_date && $to_date, fn($q) => $q->whereBetween('pcm.challan_date', [$from_date, $to_date]))
+                ->when($buyer_id, fn($q) => $q->where('pcm.mr_buyer_b_id', $buyer_id))
+                ->get();
+
+            $poids = $shipmentInfo->pluck('po_id')->unique();
+            $PlanpoInfo = DB::table('mr_purchase_order as po')
+                    ->select(
+                        'buyer.b_shortname',
+                        'po.po_qty',
+                        'o.mr_buyer_b_id as b_id',
+                        'po.po_id',
+                        'o.order_id',
+                        'o.sub_contract_status',
+                        'po.po_ex_fty'
+                    )
+                    ->leftJoin('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
+                    ->leftJoin('mr_buyer as buyer', 'o.mr_buyer_b_id', '=', 'buyer.b_id')
+                    ->where('o.prod_unit', $unit_id)
+                    ->when($from_date && $to_date, fn($q) => $q->whereBetween('po.po_ex_fty', [$from_date, $to_date]))
+                    ->when($buyer_id, fn($q) => $q->where('o.mr_buyer_b_id', $buyer_id))
+                    ->get();
+            $shipmentpoInfo = DB::table('mr_purchase_order as po')
+                ->select(
+                    'buyer.b_shortname',
+                    'po.po_qty',
+                    'o.mr_buyer_b_id as b_id',
+                    'po.po_id',
+                    'o.order_id',
+                    'o.sub_contract_status',
+                    'po.po_ex_fty'
+                )
+                ->leftJoin('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
+                ->leftJoin('mr_buyer as buyer', 'o.mr_buyer_b_id', '=', 'buyer.b_id')
+                ->where('o.prod_unit', $unit_id)
+                ->whereIn('po.po_id', $poids)
+                ->when($buyer_id, fn($q) => $q->where('o.mr_buyer_b_id', $buyer_id))
+                ->get();
+
+                $poInfo = collect($PlanpoInfo)
+                ->merge($shipmentpoInfo)
+                ->unique('po_id')
+                ->values();
+            
+                        
+                $allData = $poInfo
+                ->groupBy('b_id')
+                ->map(function ($group) use ($shipmentInfo, $from_date, $to_date) {
+                    $qtys = $group->map(function ($po) use ($shipmentInfo, $from_date, $to_date) {
+                        $shift_qty = collect($shipmentInfo)->firstWhere('po_id', $po->po_id)->shift_qty ?? 0;
+                        $po->challan_date = collect($shipmentInfo)->firstWhere('po_id', $po->po_id)->challan_date ?? '';
+                        if ($po->sub_contract_status == 1) {
+                            $po->subShift_qty = $shift_qty;
+                            $po->subPo_qty = $po->po_qty;
+                            $po->shift_qty = 0;
+                            if ($shift_qty > $po->po_qty) {
+                                $po->subExcess_qty = $shift_qty - $po->po_qty;
+                                $po->subShort_qty = 0;
+                            } elseif ($shift_qty < $po->po_qty) {
+                                $po->subShort_qty = $po->po_qty - $shift_qty;
+                                $po->subExcess_qty = 0;
+                            } else {
+                                $po->subShort_qty = 0;
+                                $po->subExcess_qty = 0;
+                            }
+                            $po->short_qty = 0;
+                            $po->excess_qty = 0;
+                        } else {
+                            $po->shift_qty = $shift_qty;
+                            $po->subShift_qty = 0;
+                            $po->subPo_qty = 0;
+                            if ($shift_qty > $po->po_qty) {
+                                $po->excess_qty = $shift_qty - $po->po_qty;
+                                $po->short_qty = 0;
+                            } elseif ($shift_qty < $po->po_qty) {
+                                $po->short_qty = $po->po_qty - $shift_qty;
+                                $po->excess_qty = 0;
+                            } else {
+                                $po->short_qty = 0;
+                                $po->excess_qty = 0;
+                            }
+                            $po->subShort_qty = 0;
+                            $po->subExcess_qty = 0;
+                        }
+                        return $po;
+                    });
+            
+                    $b_id = $group->first()->b_id;
+                    $b_name = $group->first()->b_shortname;
+            
+                    $totalPoQty = $group
+                                ->where('sub_contract_status', 0)
+                                ->whereBetween('po_ex_fty', [$from_date, $to_date])
+                                ->sum('po_qty');
+                    $todayTotalPoQty = $qtys->where('sub_contract_status', 0)->where('challan_date', $to_date)->sum('shift_qty');
+                    $shipmentQty = $qtys->where('sub_contract_status', 0)->sum('shift_qty');
+                    $shortQty = $qtys->where('sub_contract_status', 0)->sum('short_qty');
+                    $excessQty = $qtys->where('sub_contract_status', 0)->sum('excess_qty');
+                    $waitingShipmentQty = 0;
+            
+                    $SubCTotalPoQty = $qtys->where('sub_contract_status', 1)
+                    ->whereBetween('po_ex_fty', [$from_date, $to_date])
+                    ->sum('subPo_qty');
+                    $subTodayTotalPoQty = $qtys->where('sub_contract_status', 1)->where('challan_date', $to_date)->sum('shift_qty');
+                    $SubCShipmentQty = $qtys->where('sub_contract_status', 1)->sum('subShift_qty');
+                    $SubCShortQty = $qtys->where('sub_contract_status', 1)->sum('subShort_qty');
+                    $SubCExcessQty = $qtys->where('sub_contract_status', 1)->sum('subExcess_qty');
+                    $SubCWaitingShipmentQty = 0;
+            
+                    $subContractData = [
+                        'b_shortname' => $b_name,
+                        'b_id' => $b_id,
+                        'total_po_qty' => $SubCTotalPoQty,
+                        'today_shipment_qty' => $subTodayTotalPoQty,
+                        'shipment_qty' => $SubCShipmentQty,
+                        'waiting_shipment_qty' => $SubCWaitingShipmentQty,
+                        'pass_goods_shipment_qty' => $SubCShipmentQty + $SubCWaitingShipmentQty,
+                        'short_qty' => $SubCShortQty,
+                        'excess_qty' => $SubCExcessQty,
+                        'average_qty' => $SubCExcessQty - $SubCShortQty,
+                        'balance_qty' => ($SubCShipmentQty + $SubCWaitingShipmentQty) - $SubCTotalPoQty,
+                    ];
+            
+                    $regularData = [
+                        'b_shortname' => $b_name,
+                        'b_id' => $b_id,
+                        'total_po_qty' => $totalPoQty,
+                        'today_shipment_qty' => $todayTotalPoQty,
+                        'shipment_qty' => $shipmentQty,
+                        'waiting_shipment_qty' => $waitingShipmentQty,
+                        'pass_goods_shipment_qty' => $shipmentQty + $waitingShipmentQty,
+                        'short_qty' => $shortQty,
+                        'excess_qty' => $excessQty,
+                        'average_qty' => $excessQty - $shortQty,
+                        'balance_qty' => ($shipmentQty + $waitingShipmentQty) - $totalPoQty,
+                    ];
+            
+                    return [
+                        'sub_contract' => $subContractData,
+                        'regular' => $regularData,
+                    ];
+                })
+                ->values();
+
+                // $subContractsArray = $allData->pluck('sub_contract')->toArray();
+                // $regularsArray = $allData->pluck('regular')->toArray();
+                $regularsArray = $allData->pluck('regular')->filter(function ($item) {
+                    return collect([
+                        $item['total_po_qty'],
+                        $item['shipment_qty'],
+                        $item['waiting_shipment_qty'],
+                        $item['pass_goods_shipment_qty'],
+                        $item['short_qty'],
+                        $item['excess_qty'],
+                        $item['average_qty'],
+                        $item['balance_qty'],
+                    ])->some(fn($val) => $val != 0); 
+                })->values()->toArray();
+
+                $subContractsArray = $allData->pluck('sub_contract')->filter(function ($item) {
+                    return collect([
+                        $item['total_po_qty'],
+                        $item['shipment_qty'],
+                        $item['waiting_shipment_qty'],
+                        $item['pass_goods_shipment_qty'],
+                        $item['short_qty'],
+                        $item['excess_qty'],
+                        $item['average_qty'],
+                        $item['balance_qty'],
+                    ])->some(fn($val) => $val != 0); 
+                })->values()->toArray();
+
+                $totalAmount  = [
+                    'totalPoQty' =>  $allData->pluck('regular')->sum('total_po_qty'),
+                    'totalTodayShipmentQty' =>  $allData->pluck('regular')->sum('today_shipment_qty'),
+                    'shipmentQty' =>  $allData->pluck('regular')->sum('shipment_qty'),
+                    'waitingShipmentQty' =>  $allData->pluck('regular')->sum('waiting_shipment_qty'),
+                    'passGoodsShipmentQty' =>  $allData->pluck('regular')->sum('pass_goods_shipment_qty'),
+                    'shortQty' =>  $allData->pluck('regular')->sum('short_qty'),
+                    'excessQty' =>  $allData->pluck('regular')->sum('excess_qty'),
+                    'averageQty' =>  $allData->pluck('regular')->sum('average_qty'),
+                    'balanceQty' =>  $allData->pluck('regular')->sum('balance_qty'),
+                ];
+                $subCTotalAmount  = [
+                    'totalPoQty' =>  $allData->pluck('sub_contract')->sum('total_po_qty'),
+                    'totalTodayShipmentQty' =>  $allData->pluck('sub_contract')->sum('today_shipment_qty'),
+                    'shipmentQty' =>  $allData->pluck('sub_contract')->sum('shipment_qty'),
+                    'waitingShipmentQty' =>  $allData->pluck('sub_contract')->sum('waiting_shipment_qty'),
+                    'passGoodsShipmentQty' =>  $allData->pluck('sub_contract')->sum('pass_goods_shipment_qty'),
+                    'shortQty' =>  $allData->pluck('sub_contract')->sum('short_qty'),
+                    'excessQty' =>  $allData->pluck('sub_contract')->sum('excess_qty'),
+                    'averageQty' =>  $allData->pluck('sub_contract')->sum('average_qty'),
+                    'balanceQty' =>  $allData->pluck('sub_contract')->sum('balance_qty'),
+                ];
+            
+            
+            $data['value'] = ['subContract' => $subContractsArray, 'regular' => $regularsArray, 
+            'regularTotal' => $totalAmount, 'subContractTotal' => $subCTotalAmount];
+            $data['reportType'] = 'shipment_status';
+            $data['heading'] = "SHIPMENT STATUS OF ". date("d M, Y", strtotime($from_date)). " To ". date("d M, Y", strtotime($to_date));
+            $data['type'] = 'success';
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function shipmentStatuReportExcel (Request $request){
+        $data['type'] = 'error';
+        try {
+            $data = $this->getShipmentStatusDataNew($request);
+            $heading = $data->getData()->heading;
+            return Excel::download(
+                new SewingWIPReportExcel($data,$heading),
+                'shipment-status-reports.xlsx'
+            );
+
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
 
 }

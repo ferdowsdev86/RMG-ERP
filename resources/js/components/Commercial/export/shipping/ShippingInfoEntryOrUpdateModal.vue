@@ -319,7 +319,7 @@
                                             <!--12-->
                                             <div class="col-md-3 py-0">
                                                 <div class="form-group has-float-label">
-                                                    <input type="date" v-model="inputField.bl_date" class="datepicker form-control" id="forwarder_bl_dt" autocomplete="off">
+                                                    <input type="date" v-model="inputField.bl_date" class="datepicker form-control" id="forwarder_bl_dt" autocomplete="off" :disable="bl_date_approve_status == 'approved' ? true : false">
                                                     <label for="forwarder_bl_dt">B.L. date of Forwarder</label>
                                                 </div>
                                             </div>
@@ -796,6 +796,7 @@ export default {
             },
             feeder_modes: ["Collect", "Prepaid"],
             import_fabric_from_epz: false,
+            bl_date_approve_status: ""
         };
     },
     created() {
@@ -811,6 +812,7 @@ export default {
             this.resultData.value.staffing_location ? parseInt(this.resultData.value.staffing_location) : null;
         this.inputField.bl_no = this.resultData.value.bl_no;
         this.inputField.bl_date = this.resultData.value.bl_date;
+        this.bl_date_approve_status = this.resultData.value.bl_date_approve_status;
         this.inputField.insurance_date = this.resultData.value.insurance_date;
         this.inputField.insurance_no = this.resultData.value.insurance_no;
         this.inputField.insurance_charge = this.resultData.value.insurance_charge;

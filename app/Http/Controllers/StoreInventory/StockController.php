@@ -959,7 +959,7 @@ class StockController extends Controller
                     })
                     ->select(
                         "f.id","f.unit_id","f.art_id","f.roll_type", "o.order_code","c.clr_name","f.roll_no","f.gi_id",
-                        "s.stl_no as style_no","si.item_id", "i.item_name", "i.item_code","i.mcat_id as category_id",
+                        "s.stl_no as style_no","f.item_id", "i.item_name", "i.item_code","i.mcat_id as category_id",
                         "u.hr_unit_short_name as unit","b.b_id as buyer_id","s.stl_id as style_id",
                         "si.uom_id", "um.measurement_short_name as uom",
                         "b.b_shortname as buyer","subc.msubcat_name as subcat","subc.msubcat_id as sub_category_id",
@@ -997,7 +997,7 @@ class StockController extends Controller
                 ->leftJoin("mr_material_color as c", "c.clr_id", "f.aw_clr_id")
                 ->leftJoin("mr_style AS s", 's.stl_id', 'o.mr_style_stl_id')
                 ->leftJoin('mbm_store_inventory.st_inventory as si', 'f.roll_no', '=', 'si.roll')
-                ->leftJoin("mr_cat_item as i", "i.id", "si.item_id")
+                ->leftJoin("mr_cat_item as i", "i.id", "f.item_id")
                 ->leftJoin("mr_material_sub_cat as subc","subc.msubcat_id","i.mr_material_sub_cat_id")
                 ->leftJoin("uom as um", "um.id", "si.uom_id")
                 ->leftJoin("hr_unit as u", "u.hr_unit_id", "f.unit_id")
@@ -1005,7 +1005,7 @@ class StockController extends Controller
                 ->whereNotNull('f.created_at')
                 ->where('f.created_at', '>', $startDate1)
                 ->whereIn('f.roll_type', [1, 3])
-                // ->where('f.order_id',16549)
+                // ->whereIn('f.order_id',['19004','19042'])
                 ->groupBy('ocu_key')
                 ->get()->toArray();
 
@@ -1066,7 +1066,7 @@ class StockController extends Controller
                     })
                     ->select(
                         "f.id","f.unit_id","f.art_id","f.roll_type", "o.order_code","c.clr_name","f.roll_no","f.gi_id",
-                        "s.stl_no as style_no","si.item_id", "i.item_name", "i.item_code","i.mcat_id as category_id",
+                        "s.stl_no as style_no","f.item_id", "i.item_name", "i.item_code","i.mcat_id as category_id",
                         "u.hr_unit_short_name as unit","b.b_id as buyer_id","s.stl_id as style_id",
                         "si.uom_id", "um.measurement_short_name as uom",
                         "b.b_shortname as buyer","subc.msubcat_name as subcat","subc.msubcat_id as sub_category_id",
@@ -1105,17 +1105,18 @@ class StockController extends Controller
                 ->leftJoin("mr_material_color as c", "c.clr_id", "f.aw_clr_id")
                 ->leftJoin("mr_style AS s", 's.stl_id', 'o.mr_style_stl_id')
                 ->leftJoin('mbm_store_inventory.st_inventory as si', 'f.roll_no', '=', 'si.roll')
-                ->leftJoin("mr_cat_item as i", "i.id", "si.item_id")
+                ->leftJoin("mr_cat_item as i", "i.id", "f.item_id")
                 ->leftJoin("mr_material_sub_cat as subc","subc.msubcat_id","i.mr_material_sub_cat_id")
                 ->leftJoin("uom as um", "um.id", "si.uom_id")
                 ->leftJoin("hr_unit as u", "u.hr_unit_id", "f.unit_id")
                 ->leftJoin("mr_buyer as b", "b.b_id", "o.mr_buyer_b_id")
                 ->whereNotNull('f.created_at')
                 ->whereIn('f.roll_type', [1, 3])
+                // ->whereIn('f.gi_order_id',['19004','19042'])
                 ->groupBy('ocu_key')
                 ->get()->toArray();
                 // dd(collect($receivedFCR)->sum('inv_yds'));
-
+                // dd($dataGet['receivedFCR']);
         $dataGet['issue'] = DB::table('mbm_store_inventory.st_issue_details as stid')
                 ->leftJoin('mbm_store_inventory.st_stocks as sts', 'stid.stock_id', '=', 'sts.id')
                 ->leftJoin('mbm_store_inventory.st_issue as si', 'si.id', '=', 'stid.issue_id')

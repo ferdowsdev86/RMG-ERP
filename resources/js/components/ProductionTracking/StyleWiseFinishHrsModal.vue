@@ -4,7 +4,7 @@
             <div class="modal-dialog modal-dialog-scrollable" style="background-color: white;">
                 <div class="modal-content">
                 <div class="modal-header">
-                    <h2 class="modal-title">Finish Hourly Production</h2>
+                    <h2 class="modal-title">Hourly Production</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
                     </button>
                 </div>
@@ -146,7 +146,8 @@ export default {
             e_stl_no: this.data.style_data?.values?.e_stl_no, // or adapt as needed
             line_id: this.data.style_data.values.hr_line_id,
             floor_id: this.data.style_data.values.hr_line_floor_id,
-            hourly_prod_data: this.data.data.hourly_prod_data
+            hourly_prod_data: this.data.data.hourly_prod_data,
+            opr_id: this.data.opr_id
         };
 
         this.saving = true;

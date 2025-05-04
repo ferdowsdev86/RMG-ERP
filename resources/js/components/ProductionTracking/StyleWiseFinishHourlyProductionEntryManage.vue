@@ -408,17 +408,34 @@ export default {
                 })
             }
         },
-        saveSuccess(totalProd) {
-            this.result_data[this.finishHrsData.fk].values[this.finishHrsData.lk].values[this.finishHrsData.sk].background_color = '#ffe09d'
-            this.result_data[this.finishHrsData.fk].values[this.finishHrsData.lk].values[this.finishHrsData.sk].production = totalProd
 
-            this.result_data[this.finishHrsData.fk].values[this.finishHrsData.lk].values[this.finishHrsData.sk].total_out = parseInt(totalProd) 
-                                                                                                                            + parseInt(this.result_data[this.finishHrsData.fk].values[this.finishHrsData.lk].values[this.finishHrsData.sk].total_out)
+        // saveSuccess(data) {
+        //     console.log(data)
+        //     this.result_data[this.finishHrsData.fk].values[this.finishHrsData.lk].values[this.finishHrsData.pk].background_color = '#ffe09d'
+        //     this.result_data[this.finishHrsData.fk].values[this.finishHrsData.lk].values[this.finishHrsData.pk].production = data.today_prod
+
+        //     this.result_data[this.finishHrsData.fk].values[this.finishHrsData.lk].values[this.finishHrsData.pk].total_out = data.total_out
+
+        //     this.result_data[this.finishHrsData.fk].values[this.finishHrsData.lk].values[this.finishHrsData.pk].total_in = data.total_in
             
-            this.result_data[this.finishHrsData.fk].values[this.finishHrsData.lk].values[this.finishHrsData.sk].wip = parseInt(this.result_data[this.finishHrsData.fk].values[this.finishHrsData.lk].values[this.finishHrsData.sk].total_in) 
-                                                                                                                        - this.result_data[this.finishHrsData.fk].values[this.finishHrsData.lk].values[this.finishHrsData.sk].total_out
+        //     this.result_data[this.finishHrsData.fk].values[this.finishHrsData.lk].values[this.finishHrsData.pk].wip = data.total_in - data.total_out
 
-            this.finishHrsData = null;
+        //     this.finishHrsData = null;
+        // },
+        saveSuccess(data) {
+            if (data != 0) {
+                this.result_data[this.finishHrsData.fk].values[this.finishHrsData.lk].values[this.finishHrsData.sk].background_color = '#ffe09d'
+                this.result_data[this.finishHrsData.fk].values[this.finishHrsData.lk].values[this.finishHrsData.sk].production = data.today_prod
+
+                this.result_data[this.finishHrsData.fk].values[this.finishHrsData.lk].values[this.finishHrsData.sk].total_out = data.total_out
+                
+                this.result_data[this.finishHrsData.fk].values[this.finishHrsData.lk].values[this.finishHrsData.sk].total_in = data.total_in
+                                                                                                                                
+                this.result_data[this.finishHrsData.fk].values[this.finishHrsData.lk].values[this.finishHrsData.sk].wip = data.total_in - data.total_out
+
+                this.finishHrsData = null;
+            }
+            
         },
         openHrModal(styleData, fk, lk, sk, unit, date) {
             this.result_data[fk].values[lk].values[sk].hour_modal_loading = true;

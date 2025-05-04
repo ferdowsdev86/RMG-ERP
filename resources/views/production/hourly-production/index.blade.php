@@ -30,7 +30,7 @@
                 <li>
                     <a href="#">Production</a>
                 </li>
-                <li class="active">Finish Hourly Production</li>
+                <li class="active">Hourly Production</li>
                 <!-- <li class="top-nav-btn">
                     <a href="{{url('hr/reports/incentive-bonus?report_format=0')}}" class="btn btn-sm btn-primary" target="_blank"> <i class="fa fa-list"></i> Incentive List</a>
                     <a href="{{url('hr/operation/incentive-bonus')}}" class="btn btn-sm btn-success" target="_blank"> <i class="las la-file-invoice-dollar"></i> Incentive Pay</a>
@@ -40,7 +40,7 @@
 
         <div class="page-content">
             <div class="iq-accordion career-style mat-style  ">
-                <finish-hourly-production-entry-manage :attributes="{{ json_encode($data) }}"></finish-hourly-production-entry-manage>
+                <hourly-production-entry-manage :attributes="{{ json_encode($data) }}"></hourly-production-entry-manage>
             </div>
         </div><!-- /.page-content -->
     </div>

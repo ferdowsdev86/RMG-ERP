@@ -9,11 +9,15 @@ Vue.component('cutting-production-report', require('../components/ProductionTrac
 
 Vue.component('po-closing', require('../components/ProductionTracking/PoClosing.vue').default);
 
+Vue.component('finish-hourly-production-entry-manage', require('../components/ProductionTracking/FinishHourlyProductionEntryManage.vue').default);
+Vue.component('style-wise-finish-hourly-production-entry-manage', require('../components/ProductionTracking/StyleWiseFinishHourlyProductionEntryManage.vue').default);
+
 Vue.component('hourly-production-entry-manage', require('../components/ProductionTracking/HourlyProductionEntryManage.vue').default);
 
 Vue.component('hourly-production-manage', require('../components/ProductionTracking/HourlyProductionManage.vue').default);
 Vue.component('hourly-production-status', require('../components/ProductionTracking/HourlyProductionStatus.vue').default);
 Vue.component('hourly-production-status-for-tv', require('../components/ProductionTracking/HourlyProductionStatusForTv.vue').default);
+Vue.component('hourly-finish-production-status', require('../components/ProductionTracking/HourlyFinishProductionStatus.vue').default);
 Vue.component('rtp-index', require('../components/ProductionTracking/rtp-index.vue').default);
 Vue.component('rtp-details', require('../components/ProductionTracking/rtp-details.vue').default);
 

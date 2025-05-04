@@ -626,7 +626,10 @@ export default {
                 }
                 
                 if (isNaN(this.fields.opr_id)) {
-                    this.fields.opr_id = '2';
+                    setTimeout(() => {
+                        this.fields.opr_id = '2';
+                    }, 2000);
+                    
                 }
 
                 this.getFloors();

@@ -22,6 +22,7 @@ class FixedAssetBarcodeController extends Controller
         $title = 'Fixed Asset Barcodes';
         $categories = Category::has('products.goodsReceivedItems.relGoodsReceivedItemStockIn.batches.items')
         ->get();
+        $items = FixedAssetBatch::with(['product'])->groupBy('product_id')->get();
         try {
             $data = [
                 'title' => $title,
@@ -32,7 +33,7 @@ class FixedAssetBarcodeController extends Controller
                 ->whereIn('category_id', $categories->pluck('id')->toArray())
                 ->has('fixedAssetBatchItems')
                 ->get(),
-                'items' => FixedAssetBatch::with(['product'])->groupBy('product_id')->get(),
+                'items' => $items,
                 'batches' => FixedAssetBatch::all()
             ];
             return view('accounting.backend.pages.fixedAssets.printBarcode.index', $data);

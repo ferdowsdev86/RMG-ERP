@@ -435,6 +435,9 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('air-freight-authorization-data/{id}', 'ShippingController@air_freight_authorization_data');
         Route::get('merchant-user-list', 'ShippingController@merchant_user_list');
         Route::post('store-air-freight-authorization', 'ShippingController@store_air_freight_authorization');
+        Route::get('bl-date-approval-list', 'ShippingController@get_bl_date_approval_list');
+        Route::get('bl-date-approval-list-dataTable', 'ShippingController@get_bl_date_approval_list_dataTable');
+        Route::put('approve-bl-date/{export_master_id}', 'ShippingController@approve_bl_date');
     });
     Route::group(['prefix' => 'export-entry'], function () {
         Route::get('invoice-list', 'ExportEntry\ExportEntryController@dataTable');

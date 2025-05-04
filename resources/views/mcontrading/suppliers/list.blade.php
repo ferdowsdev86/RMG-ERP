@@ -21,7 +21,7 @@
             </ul><!-- /.breadcrumb -->
         </div>
         
-        <mcontrading-supplier></mcontrading-supplier>
+        <mcontrading-supplier  />
     </div>
 </div>
 @endsection

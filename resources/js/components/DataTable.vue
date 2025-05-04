@@ -198,16 +198,16 @@
                                            <a :href="`/pms/grn-slip/${row.id}`" target="_blank" class="text-primary"  style="cursor: pointer;">{{ row.grn_no }}</a>
                                         </template>
                                         <template v-else-if="column.key === 'subject_type'">
-                                            <span v-if="(row.subject_type).replace(/\\/g, '-') == 'App-Models-Hr-Department'" class="badge badge-success">Department</span>
-                                            <span v-else-if="(row.subject_type).replace(/\\/g, '-') == 'App-Models-Employee'" class="badge badge-info">Employee</span>
-                                            <span v-else-if="(row.subject_type).replace(/\\/g, '-') == 'App-Models-Hr-Line'" class="badge badge-warning">Line</span>
+                                            <span v-if="row.subject_type && (row.subject_type).replace(/\\/g, '-') == 'App-Models-Hr-Department'" class="badge badge-success">Department</span>
+                                            <span v-else-if="row.subject_type && (row.subject_type).replace(/\\/g, '-') == 'App-Models-Employee'" class="badge badge-info">Employee</span>
+                                            <span v-else-if="row.subject_type && (row.subject_type).replace(/\\/g, '-') == 'App-Models-Hr-Line'" class="badge badge-warning">Line</span>
                                         </template>
                                         <template v-else-if="column.key === 'subject_id'">
-                                            <span v-if="(row.subject_type).replace(/\\/g, '-') == 'App-Models-Hr-Department'">{{ row.subject.hr_department_name }}</span>
-                                            <span v-else-if="(row.subject_type).replace(/\\/g, '-') == 'App-Models-Employee'">
+                                            <span v-if="row.subject_type && (row.subject_type).replace(/\\/g, '-') == 'App-Models-Hr-Department'">{{ row.subject.hr_department_name }}</span>
+                                            <span v-else-if="row.subject_type && (row.subject_type).replace(/\\/g, '-') == 'App-Models-Employee'">
                                                 {{ row.subject.as_name }}<br>({{ row.subject.associate_id }})<br>({{ row.subject.department.hr_department_name }})
                                             </span>
-                                            <span v-else-if="(row.subject_type).replace(/\\/g, '-') == 'App-Models-Hr-Line'">{{ row.subject.hr_line_name }} | {{ row.subject.floor.hr_floor_name }}</span>
+                                            <span v-else-if="row.subject_type && (row.subject_type).replace(/\\/g, '-') == 'App-Models-Hr-Line'">{{ row.subject.hr_line_name }} | {{ row.subject.floor.hr_floor_name }}</span>
                                         </template>
                                         <template v-else-if="column.key === 'paths'">
                                             <span type="span" class="badge badge-sm "
@@ -599,6 +599,7 @@ export default {
             await axios
                 .get(url ?? dataUrl, { params: Object.assign(this.options.request, this.options.filter, { export: '' }, { range: this.daterange }) })
                 .then((res) => {
+                    console.log(res);
                     this.options.loader = false;
                     this.options.responseData = res.data.data;
                     this.options.links = res.data.links;

@@ -36,7 +36,9 @@
                                 <select name="item_id" id="item_id" class="form-control rounded" onchange="getBatches()">
                                     <option value="">Select</option>
                                     @foreach($items as $item)
+                                    @if($item->product)
                                     <option value="{{ $item->product_id }}">{{ $item->product->name }}</option>
+                                    @endif
                                     @endforeach
                                 </select>
                             </div>

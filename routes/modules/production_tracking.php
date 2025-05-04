@@ -48,6 +48,21 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     // check line loading
     $router->get('production-line-loading-check', 'DailyProductionController@lineLoadCheck');
 
+
+    // Finish production entry
+    $router->resource('finish-hourly-production', 'FinishHourlyProductionController');
+    $router->get('get-finish-hourly-productions', 'FinishHourlyProductionController@getHroulyProductions');
+    $router->post('save-finish-hourly-productions', 'FinishHourlyProductionController@saveHroulyProductions');
+
+    $router->post('complete-finish-productions', 'FinishHourlyProductionController@completeProduction');
+
+    // Finish production entry
+    $router->get('style-wise-finish-hourly-production', 'StyleWiseFinishHourlyProductionController@index');
+    $router->get('style-wise-finish-hourly-production/create', 'StyleWiseFinishHourlyProductionController@create');
+    $router->get('swg-finish-hourly-productions', 'StyleWiseFinishHourlyProductionController@getHroulyProductions'); // get
+    $router->post('sws-finish-hourly-productions', 'StyleWiseFinishHourlyProductionController@saveHroulyProductions'); // saving
+
+
     // hourly production entry
     $router->resource('hourly-production', 'HourlyProductionEntryController');
 
@@ -65,6 +80,9 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->get('hourly-production-status', 'HourlyProductionStatusController@index');
     $router->get('hourly-production-status-real-time', 'HourlyProductionStatusController@indexForTV');
     $router->post('hourly-production-status', 'HourlyProductionStatusController@getHourlyProductionData');
+
+    $router->get('finish-hourly-production-status-real-time', 'FinishHourlyProductionController@realTimeProduction');
+    $router->post('finish-hourly-production-status', 'FinishHourlyProductionController@getHourlyProductionData');
 
     //Cut Plan
     // $router->get('cut-plan-statement', 'CutPlanStatementController@index');

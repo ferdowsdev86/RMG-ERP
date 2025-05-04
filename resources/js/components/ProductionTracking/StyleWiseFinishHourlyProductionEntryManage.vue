@@ -10,7 +10,7 @@
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col-md-2 col-sm-4 pb-0">
+                            <div class="col-md-1 col-sm-4 pb-0">
                                 <div class="form-group has-float-label has-required select-search-group">
                                     <v-select v-model="fields.unit_id" label="hr_unit_short_name"
                                         :reduce="hr_unit_short_name => hr_unit_short_name.hr_unit_id"
@@ -21,7 +21,7 @@
                                 </div>
                             </div>
                            
-                           <div class="col-md-1 col-sm-4 pb-0 pr-0">
+                           <div class="col-md-2 col-sm-4 pb-0 pr-0">
                                <div class="form-group has-float-label">
                                    <v-select
                                        v-model="fields.opr_id"

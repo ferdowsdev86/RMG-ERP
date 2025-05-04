@@ -21,17 +21,29 @@
                                 </div>
                             </div>
                            
-                            <div class="col-md-2 col-sm-4 pb-0 pr-0">
-                                <div class="form-group has-float-label" v-if="fields.unit_id != null && attributes.floors_n_lines[fields.unit_id] != undefined">
-                                    <v-select
-                                        v-model="fields.floors" multiple
-                                        :options="attributes.floors_n_lines[fields.unit_id].floors"
-                                        label="label"
-                                        :reduce="(item) => item.value"
-                                        placeholder="Choose Floor"
-                                    ></v-select>
-                                </div>
-                            </div>
+                           <div class="col-md-1 col-sm-4 pb-0 pr-0">
+                               <div class="form-group has-float-label">
+                                   <v-select
+                                       v-model="fields.opr_id"
+                                       :options="[{'label': 'Sewing', 'value': 2}, {'label': 'Finishing', 'value': 3}]"
+                                       label="label"
+                                       :reduce="(item) => item.value"
+                                       placeholder="Choose Operation"
+                                   ></v-select>
+                               </div>
+                           </div>
+                           
+                           <div class="col-md-2 col-sm-4 pb-0 pr-0">
+                               <div class="form-group has-float-label" v-if="fields.unit_id != null && attributes.floors_n_lines[fields.opr_id] != undefined && attributes.floors_n_lines[fields.opr_id][fields.unit_id] != undefined && fields.opr_id != null">
+                                   <v-select
+                                       v-model="fields.floors" multiple
+                                       :options="attributes.floors_n_lines[fields.opr_id][fields.unit_id].floors"
+                                       label="label"
+                                       :reduce="(item) => item.value"
+                                       placeholder="Choose Floor"
+                                   ></v-select>
+                               </div>
+                           </div>
                             
                             <div class="col-md-2 col-sm-3 pb-0 pr-0">
                                 <div class="form-group has-float-label has-required">
@@ -224,7 +236,7 @@ export default {
             po_loading: false,
             fields: {
                 unit_id: null,
-                opr_id: null,
+                opr_id: 3,
                 status: 'Out',
                 hour: 1,
                 production_date: '',
@@ -346,6 +358,15 @@ export default {
     mounted() {
         this.fields.hour = this.attributes.nth_hour;
     },
+    watch: {
+        'fields.unit_id'(newVal, oldVal) {
+            this.fields.floors = [];
+        },
+        'fields.opr_id'(newVal, oldVal) {
+            this.fields.floors = [];
+        },
+    }, 
+
     methods: {
         resetColumnHide() {
             this.availableColumn.map(item => {
@@ -445,7 +466,8 @@ export default {
                 params: {
                     style_data: styleData.values, 
                     unit: unit,
-                    date: date
+                    date: date,
+                    opr_id: this.fields.opr_id
                 }
             })
                 .then(response => {
@@ -457,7 +479,8 @@ export default {
                         'sk': sk,
                         'unit': unit,
                         'unit_name': unit == 1 ? 'MBM' : unit == 2 ? 'CEIL' : unit == 3 ? 'AQL' : '',
-                        'date': date
+                        'date': date,
+                        'opr_id': this.fields.opr_id
                     };
                 })
                 .finally(() => {
@@ -485,20 +508,20 @@ export default {
                     // this.dailyProductionLoad();
                 }
             }, 800);
-            if (this.fields.unit_id != null && this.fields.opr_id == '1' || this.fields.opr_id == '2' || this.fields.opr_id == '3') {
-                axios.post('/xhr-get-lines-by-unit-n-operation', { unit_id: this.fields.unit_id, opr_id: this.fields.opr_id })
-                    .then(res => {
-                        let data = Object.values(res.data);
-                        data.unshift({'label': 'All Floor', 'value': 'all'})
-                        this.floors = data;
-                        if (this.fields.unit_id == 1 || this.fields.unit_id == 3) {
-                            this.fields.floors = ['all']
-                        }
-                    })
-                    .catch(err => {
-                        console.log(err)
-                    });
-            }
+            // if (this.fields.unit_id != null && this.fields.opr_id == '1' || this.fields.opr_id == '2' || this.fields.opr_id == '3') {
+            //     axios.post('/xhr-get-lines-by-unit-n-operation', { unit_id: this.fields.unit_id, opr_id: this.fields.opr_id })
+            //         .then(res => {
+            //             let data = Object.values(res.data);
+            //             data.unshift({'label': 'All Floor', 'value': 'all'})
+            //             this.floors = data;
+            //             if (this.fields.unit_id == 1 || this.fields.unit_id == 3) {
+            //                 this.fields.floors = ['all']
+            //             }
+            //         })
+            //         .catch(err => {
+            //             console.log(err)
+            //         });
+            // }
         },
         onSearchDate() {
             this.result_data = [];
@@ -516,15 +539,15 @@ export default {
         loadProductions() {
             let flag = 0;
             let self = this;
-            // if (this.fields.unit_id === null) {
-            //     flag = 1;
-            // }
-            // if (this.fields.opr_id === null) {
-            //     flag = 1;
-            // }
-            // if (this.fields.production_date === null) {
-            //     flag = 1;
-            // }
+            if (this.fields.unit_id === null) {
+                flag = 1;
+            }
+            if (this.fields.opr_id === null) {
+                flag = 1;
+            }
+            if (this.fields.production_date === null) {
+                flag = 1;
+            }
             if (flag === 0) {
                 this.result_data = [];
                 this.closed_po = [];

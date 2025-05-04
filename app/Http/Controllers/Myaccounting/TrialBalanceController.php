@@ -122,6 +122,18 @@ class TrialBalanceController extends Controller
             ->groupBy('coa.id', 'coa.name', 'coa.code')
             ->get()
             ->keyBy('id');
+
+        $trade_payable_local = SupplierLedgers::with(['entry'])
+        ->when(!empty($unit_id) && !in_array(-1, $unit_id), function($q) use ($unit_id){
+            $q->whereHas('entry', function($r) use ($unit_id){
+                $r->whereIn('unit_id', $unit_id);
+            });
+        })
+        ->whereDate('date', '<', $request->from_date)
+        ->where('coa_id', 181)
+        ->selectRaw(
+            DB::raw("sum(debit - credit) as outstanding")
+        )->first();
         
         $units = "";
         if(!in_array(-1, $unit_id)){
@@ -130,10 +142,6 @@ class TrialBalanceController extends Controller
                 $units .= $uni[$ij].', ';
             }
         }
-
-        $trade_payable_local = SupplierLedgers::whereDate('date', '<', $request->from_date)->where('coa_id', 181)->selectRaw(
-            DB::raw("sum(credit - debit) as outstanding")
-        )->first();
 
         return response()->json([
             'accounts' => $leadger_heads,

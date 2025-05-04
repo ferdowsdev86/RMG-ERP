@@ -6,81 +6,93 @@ use App\Models\MconTrading\Customer;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
+use DB;
+
 class CustomerController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
+    protected function CustomerCode($customer = false)
     {
+        $count = Customer::when($customer, function($query) use($customer) {
+                return $query->where('id', '<', $customer->id)
+                    ->where(DB::raw('substr(`created_at`, 1, 4)'), date('Y', strtotime($customer->created_at)));
+            })
+            ->when(!$customer, function($query) {
+                return $query->where(DB::raw('substr(`created_at`, 1, 4)'), date('Y'));
+            })
+            ->count();
+
+        return ($customer ? date('y', strtotime($customer->created_at)) : date('y')) . sprintf("%04d", $count + 1);
+    }
+    public function index(Request $request){
+
+        //first load blade file
+        //2nd call vue file in blade file
+        //3rd call ajax/datat
         return view('mcontrading.customers.list');
+        
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
+    public function data(Request $request)
+    {
+        $query = Customer::query();
+    
+        if ($request->filled('name')) {
+            $query->where('name', 'like', '%' . $request->name . '%');
+        }
+    
+        // Handle "All" option
+        if ($request->per_page === "All") {
+            return $query->orderBy('id', 'desc')->get();
+        }
+    
+        $perPage = $request->per_page ?? 10;
+        return $query->orderBy('id', 'desc')->paginate($perPage);
+    }
     public function create()
     {
         //
     }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(Request $request)
     {
-        //
-    }
+        $customerCode = $this->CustomerCode();
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\MconTrading\Customer  $customer
-     * @return \Illuminate\Http\Response
-     */
+        Customer::create(collect($request)->only(['name', 'owner_name', 'email', 'mobile_no', 'corporate_address', 'factory_address'])->merge([
+            'code' => $customerCode,
+            'created_by' => auth()->user()->id
+        ])->all());
+
+        return redirect()->back()->with('message', 'Customer created successfully.');
+    }
     public function show(Customer $customer)
     {
         //
     }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\MconTrading\Customer  $customer
-     * @return \Illuminate\Http\Response
-     */
     public function edit(Customer $customer)
     {
         //
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\MconTrading\Customer  $customer
-     * @return \Illuminate\Http\Response
-     */
     public function update(Request $request, Customer $customer)
     {
-        //
+        try {
+            $customer->update(
+                collect($request)->only(['name', 'owner_name', 'email', 'mobile_no', 'address'])->merge([
+                    'updated_by' => auth()->user()->id
+                ])->all()
+            );
+    
+            return response()->json(['message' => 'Customer updated successfully.']);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
     }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\MconTrading\Customer  $customer
-     * @return \Illuminate\Http\Response
-     */
     public function destroy(Customer $customer)
     {
-        //
+        try {
+            $customer->delete();
+            return response()->json(['message' => 'Customer deleted successfully.']);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
     }
 }

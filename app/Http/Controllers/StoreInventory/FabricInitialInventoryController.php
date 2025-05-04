@@ -889,7 +889,7 @@ class FabricInitialInventoryController extends Controller
                                                     $gi_pi_id =  $orderData[$currentIndex]['pi_id'];
                                                     $gi_order_id =  $orderData[$currentIndex]['order_id'];
                                                     $gi_clr_id =  $orderData[$currentIndex]['clr_id'];
-                                                    $item_name = $orderData[$currentIndex]['item_id'];
+                                                    $item_name = $orderData[$currentIndex]['item_id']??23;
                                                 }
                                             }
                                             if ($gi_order_id === null && isset($orderData[$lastIndex])) {

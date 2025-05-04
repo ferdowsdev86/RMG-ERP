@@ -241,6 +241,16 @@ $segment5 = request()->segment(5);
                 </a>
             </li>
         @endif
+        <li class="{{ $segment2 == 'finish-hourly-production' ? 'active' : '' }}">
+            <a href="{{ url('production-tracking/finish-hourly-production') }}" class="iq-waves-effect">
+                <i class="las la-plus-circle"></i><span>Finish Hourly Production Entry </span>
+            </a>
+        </li>
+        <li class="{{ $segment2 == 'style-wise-finish-hourly-production' ? 'active' : '' }}">
+            <a href="{{ url('production-tracking/style-wise-finish-hourly-production') }}" class="iq-waves-effect">
+                <i class="las la-plus-circle"></i><span>Style Wise Finish Hourly Production Entry </span>
+            </a>
+        </li>
         @if (auth()->user()->canany(['Hourly Production Output']))
             <li class="{{ $segment2 == 'hourly-production-outputs' ? 'active' : '' }}">
                 <a href="{{ url('/production-tracking/hourly-production-outputs') }}" class="iq-waves-effect">
@@ -268,7 +278,12 @@ $segment5 = request()->segment(5);
             </li>
             <li class="{{ $segment2 == 'hourly-production-status-real-time' ? 'active' : '' }}">
                 <a href="{{ url('/production-tracking/hourly-production-status-real-time') }}" class="iq-waves-effect">
-                    <i class="las la-calendar-day"></i><span>Real Time Production</span>
+                    <i class="las la-calendar-day"></i><span>Real Time Sewing Production</span>
+                </a>
+            </li>
+            <li class="{{ $segment2 == 'finish-hourly-production-status-real-time' ? 'active' : '' }}">
+                <a href="{{ url('/production-tracking/finish-hourly-production-status-real-time') }}" class="iq-waves-effect">
+                    <i class="las la-calendar-day"></i><span>Real Time Finish Production</span>
                 </a>
             </li>
             <!-- <li class="{{ $segment2 == 'cut-plan-statement' ? 'active' : '' }}">

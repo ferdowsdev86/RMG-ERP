@@ -129,12 +129,20 @@
                                                                     <td style="text-align: left;white-space: nowrap;" :style="data.ledgers.length > 0 ? 'font-weight:bold;' : ''">
                                                                         {{ data.name }}
                                                                     </td> 
-                                                                    <td style="text-align: right;white-space: nowrap;">{{ data.opening_balance > 0 ? data.opening_balance : 0 }}</td>
-                                                                    <td style="text-align: right;white-space: nowrap;">{{ data.opening_balance < 0 ? -data.opening_balance : 0 }}</td>
+                                                                    <td style="text-align: right;white-space: nowrap;">
+                                                                        {{ data.opening_balance > 0 ? data.opening_balance : 0 }}
+                                                                    </td>
+                                                                    <td style="text-align: right;white-space: nowrap;">
+                                                                        {{ data.opening_balance < 0 ? -data.opening_balance : 0 }}
+                                                                    </td>
                                                                     <td style="text-align: right;white-space: nowrap;">{{ data.debit }}</td>
                                                                     <td style="text-align: right;white-space: nowrap;">{{ data.credit }}</td>
-                                                                    <td style="text-align: right;white-space: nowrap;">{{ data.closing_balance > 0 ? data.closing_balance : 0 }}</td>
-                                                                    <td style="text-align: right;white-space: nowrap;">{{ data.closing_balance < 0 ? -data.closing_balance : 0 }}</td>
+                                                                    <td style="text-align: right;white-space: nowrap;">
+                                                                        {{ data.closing_balance > 0 ? data.closing_balance : 0 }}
+                                                                    </td>
+                                                                    <td style="text-align: right;white-space: nowrap;">
+                                                                        {{ data.closing_balance < 0 ? -data.closing_balance : 0 }}
+                                                                    </td>
                                                                 </tr>
                                                             </template>
                                                         </template>
@@ -180,7 +188,8 @@ export default {
                 unit_id:'',
                 start_date:'',
                 end_date:'',
-                genrated_at:''
+                genrated_at:'',
+                tradePayableLocalBalance: 0,
             },
             fields:{
                 unit_id:[],
@@ -199,15 +208,21 @@ export default {
             return this.report_data.accounts.length > 0 ? _.chunk(this.report_data.accounts.map(account => {
                 let opening_balance = 0;
                 let unit_op_bal = 0;
+                let tradePayableOutstading = 0;
                 if(!account.code.startsWith('50') && !account.code.startsWith('40'))
                 {
+                    if(account.id == 181){
+                        tradePayableOutstading = Math.round(this.report_data.tradePayableLocalBalance);
+                        console.log(tradePayableOutstading);
+                    }
+
                     if(account.ledgers.length > 0)
                     {
                         unit_op_bal = Math.round(Object.values(this.report_data.unitOpBal).filter(item => account.ledgers.includes(item.id)).reduce((total,{amount}) => parseFloat(total) + parseFloat(amount||0),0));
-                        opening_balance = Math.round(Object.values(this.report_data.openingBalances).filter(item => account.ledgers.includes(item.id)).reduce((total,{opening_balance}) => parseFloat(total) + parseFloat(opening_balance||0),0)) + unit_op_bal;
+                        opening_balance = Math.round(Object.values(this.report_data.openingBalances).filter(item => account.ledgers.includes(item.id)).reduce((total,{opening_balance}) => parseFloat(total) + parseFloat(opening_balance||0),0)) + unit_op_bal + tradePayableOutstading;
                     }else{
-                        unit_op_bal = Math.round(this.report_data.unitOpBal[account.id]?.amount || 0);
-                        opening_balance = Math.round(this.report_data.openingBalances[account.id]?.opening_balance || 0) + unit_op_bal;
+                        unit_op_bal = Math.round(this.report_data.unitOpBal[account.id]?.amount || 0);                        
+                        opening_balance = Math.round(this.report_data.openingBalances[account.id]?.opening_balance || 0) + unit_op_bal + tradePayableOutstading;
                     }
                 }
                 let debit = 0;
@@ -278,7 +293,8 @@ export default {
                     unit_id:'',
                     start_date:'',
                     end_date:'',
-                    genrated_at:''
+                    genrated_at:'',
+                    tradePayableLocalBalance: 0,
                 };
                 $("html, body").animate(
                     {
@@ -298,9 +314,13 @@ export default {
                             unit_id: res.data.unit_id,
                             start_date: res.data.start_date,
                             end_date: res.data.end_date,
-                            genrated_at:res.data.genrated_at
+                            genrated_at:res.data.genrated_at,
+                            tradePayableLocalBalance: res.data.trade_payable_local_balance
                         };
                         this.loader = false;
+
+                        console.log(this.report_data.tradePayableLocalBalance);
+                        console.log(res.data.trade_payable_local_balance);
                     })
                     .catch((err) => {
                         console.log(err);
@@ -323,7 +343,8 @@ export default {
                 unit_id:'',
                 start_date:'',
                 end_date:'',
-                genrated_at:''
+                genrated_at:'',
+                tradePayableLocalBalance: 0,
             };
         },
         setToDate() {

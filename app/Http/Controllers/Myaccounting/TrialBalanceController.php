@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\PmsModels\CoaOb;
+use App\Models\PmsModels\SupplierLedgers;
 class TrialBalanceController extends Controller
 {
     public function __construct()
@@ -129,6 +130,11 @@ class TrialBalanceController extends Controller
                 $units .= $uni[$ij].', ';
             }
         }
+
+        $trade_payable_local = SupplierLedgers::whereDate('date', '<', $request->from_date)->where('coa_id', 181)->selectRaw(
+            DB::raw("sum(credit - debit) as outstanding")
+        )->first();
+
         return response()->json([
             'accounts' => $leadger_heads,
             'op_bal' => $op_bal,
@@ -137,7 +143,8 @@ class TrialBalanceController extends Controller
             'unit_id'   => rtrim($units, ', '),//$request->unit_id,
             'start_date' => $request->from_date,
             'end_date'   => $request->to_date,
-            'genrated_at' => date('d F, Y h:i: A')
+            'genrated_at' => date('d F, Y h:i: A'),
+            'trade_payable_local_balance' => $trade_payable_local ? $trade_payable_local->outstanding : 0
         ]);
     }
 }

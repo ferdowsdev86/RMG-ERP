@@ -146,7 +146,8 @@ export default {
             e_stl_no: this.data.style_data?.values?.e_stl_no, // or adapt as needed
             line_id: this.data.style_data.values.hr_line_id,
             floor_id: this.data.style_data.values.hr_line_floor_id,
-            hourly_prod_data: this.data.data.hourly_prod_data
+            hourly_prod_data: this.data.data.hourly_prod_data,
+            opr_id: this.data.opr_id
         };
 
         this.saving = true;

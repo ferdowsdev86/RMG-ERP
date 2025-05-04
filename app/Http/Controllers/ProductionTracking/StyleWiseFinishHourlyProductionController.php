@@ -34,12 +34,12 @@ class StyleWiseFinishHourlyProductionController extends Controller
         $this->productionService = $productionService;
     }
 
-    private function _getUnitWiseFloorsNLines()
+    private function _getUnitWiseFloorsNLines($oprId)
     {
         $floorNLines = DB::table("hr_floor as f")
             ->select("l.hr_line_unit_id", "f.hr_floor_name", "f.hr_floor_id", "l.hr_line_id", "l.hr_line_name", "l.serial")
             ->leftJoin("hr_line as l", "l.hr_line_floor_id", "f.hr_floor_id")
-            ->where("l.opr_id", 3)
+            ->whereIn("l.opr_id", [$oprId])
             ->whereIn("l.hr_line_unit_id", [1,2,3])->get();
 
         return $floorNLines
@@ -79,12 +79,16 @@ class StyleWiseFinishHourlyProductionController extends Controller
     {
         // $floorNLinesByUnit = $this->_getUnitWiseFloorsNLines();
 
+        // dd($this->_getUnitWiseFloorsNLines());
         $data = [
             'units' => collect(unit_by_id())->whereIn('hr_unit_id', [1,2,3])->sortByDesc('hr_unit_name')->values(),
             'current_date' => now()->format('Y-m-d'),
             'floors' => collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id'),
             'nth_hour' => (int)Carbon::now()->subHours(7)->format('H'),
-            'floors_n_lines' => $this->_getUnitWiseFloorsNLines(),
+            'floors_n_lines' => [
+                '2' => $this->_getUnitWiseFloorsNLines(2),
+                '3' => $this->_getUnitWiseFloorsNLines(3)
+            ],
         ];
 
         return view('production.hourly-production.style-wise', compact('data'));
@@ -210,7 +214,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
             ->leftJoin("pt_sewing_daily_line_targets as pt", "pt.id", "dp.pt_daily_line_target_id")
             ->leftJoin("hr_line as h", "h.hr_line_id", "pt.hr_line_id")
             ->where("dp.prod_unit_id", $request->unit_id)
-            ->where("dp.mr_operation_type_id", LINE::OPR_FINISHING)
+            ->where("dp.mr_operation_type_id", $request->opr_id)
             ->where('dp.prod_date', '<=', $request->production_date)
             ->whereNotIn('h.hr_line_id', [641, 642, 643])
             ->when($request->has('floors') && is_array($request->floors) && (count($request->floors) > 0), function ($q) use ($request) {
@@ -316,6 +320,9 @@ class StyleWiseFinishHourlyProductionController extends Controller
         if (!$request->has('date')) {
             throw new UserDisplayableException("Production date required!");
         }
+        if (!$request->has('opr_id')) {
+            throw new UserDisplayableException("Operation required!");
+        }
 
         $styleData = json_decode($request->style_data, true);
 
@@ -329,7 +336,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
                 "h.prod_qty as h_prod_qty"
             )
             ->where("dp.stl_id", $styleData['stl_id'])
-            ->where("dp.mr_operation_type_id", LINE::OPR_FINISHING)
+            ->where("dp.mr_operation_type_id", $request->opr_id)
             ->where("dp.status", "Out")
             ->where("dp.prod_unit_id", $request->unit)
             ->where("dp.prod_date", $request->date)
@@ -1151,6 +1158,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
         $validated = $request->validate([
             'date' => 'required|date',
             'po_id' => 'required|integer',
+            'opr_id' => 'required|integer',
             'line_id' => 'required|integer',
             'hourly_prod_data' => 'required|array',
         ]);
@@ -1167,7 +1175,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
                 ['hr_floor_id', $request->floor_id],
                 ['hr_line_id', $request->line_id],
                 ['production_date', $date],
-                ['opr_id', LINE::OPR_FINISHING],
+                ['opr_id', $request->opr_id],
             ])->value('id');
 
             if (!$targetId) {
@@ -1176,7 +1184,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
                     'hr_floor_id' => $request->floor_id,
                     'hr_line_id' => $request->line_id,
                     'production_date' => $date,
-                    'opr_id' => LINE::OPR_FINISHING,
+                    'opr_id' => $request->opr_id,
                     'hour' => 8,
                     'target_qty' => 10000,
                     'created_by' => auth()->user()->id,
@@ -1194,7 +1202,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
                     ['hr_line_id', $request->line_id],
                     ['prod_unit_id', $request->unit_id],
                     ['stl_id', $request->stl_id],
-                    ['mr_operation_type_id', LINE::OPR_FINISHING],
+                    ['mr_operation_type_id', $request->opr_id],
                     ['status', 'Out'],
                 ])->pluck('id');
 
@@ -1262,7 +1270,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
                     ['pt.hr_line_id', $request->line_id],
                     ['dp.stl_id', $request->stl_id],
                     ['dp.prod_unit_id', $request->unit_id],
-                    ['dp.mr_operation_type_id', LINE::OPR_FINISHING],
+                    ['dp.mr_operation_type_id', $request->opr_id],
                 ])
                 ->groupBy('lps_key')
                 ->orderBy('po.po_ex_fty')
@@ -1313,7 +1321,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
                     'e_po_no' => $clrPoOrderStyle[$po['po_id']]->po_no,
                     'e_order_code' => $clrPoOrderStyle[$po['po_id']]->order_code,
                     'e_stl_no' => $clrPoOrderStyle[$po['po_id']]->stl_no,
-                    'mr_operation_type_id' => LINE::OPR_FINISHING,
+                    'mr_operation_type_id' => $request->opr_id,
                     'status' => 'Out',
                     'prod_unit_id' => $request->unit_id,
                     'hr_line_id' => $request->line_id,

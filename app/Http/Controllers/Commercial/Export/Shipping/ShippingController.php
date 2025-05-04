@@ -395,6 +395,7 @@ class ShippingController extends Controller
         try {
             $journalFlag = 0;
             $export_master = ExportMaster::find($id);
+            $bl_date_approve_status = null;
             if($export_master->bl_date == null){                
                 if($request->bl_date != null){
                     // $journalFlag = 1;

@@ -103,6 +103,8 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->get('sewing_wip_projection_report_excel', 'SewingWIPReportController@projectionReport');
     $router->get('sewing_wip_report_download', 'SewingWIPReportController@download');
     $router->get('sewing_wip_report/report-data-excel', 'SewingWIPReportController@sewingWIPReportExcel');
+    $router->get('shipment_status_report_new', 'SewingWIPReportController@getShipmentStatusDataNew');
+    $router->get('shipment_status_report_new/report-data-excel', 'SewingWIPReportController@shipmentStatuReportExcel');
 
     $router->get('sewing_wip_report_prod', 'SewingWIPReportController@getDailyProductionDataProd');
     $router->post('sewing_wip_report_prod', 'SewingWIPReportController@getDailyProductionDataProd');

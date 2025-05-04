@@ -902,9 +902,10 @@ class OrderPoBookingController extends Controller
 
     public function bookingReport(Request $request, $booking_id)
     {
+        // dd($request->supply_send);
         $data = $this->bookingReportData($booking_id);
         $view_type = $request["view_type"];
-
+        $supply_send = $request->supply_send ?? 0;
         $booking_info = $data["booking_info"];
         // $booking_items_id = $booking_info->mr_cat_item_id;
        // $booking_order_id = $booking_info->order_id;
@@ -1264,7 +1265,8 @@ class OrderPoBookingController extends Controller
                 'notify_unit'
             )
         )->render();
-
+        $reportDetailsSupllyer = '';
+        // dd($bookingMaster);
         switch ($reportType) {
             case 'Fabric':
                 $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_fabric_booking_master_information", compact('stl_no', 'season', 'order_ref_no', 'po_no', 'garment_exfactory_date', 'bookingMaster', 'booking_category', 'styleWash', 'userName', 'item_name', 'greige_date', 'buyer_id', 'booking_date', 'product_no'))->render();
@@ -1278,7 +1280,8 @@ class OrderPoBookingController extends Controller
                 // }
                 break;
             case 'Thread':
-                $reportDetails = view('merch.order_booking.order_po_booking.get_thread_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex', 'getShade', 'booking_category', 'brandList', 'getSeason', 'color', 'buyer_id', 'article', 'greige_order_qty', 'total_booking_qty_master', 'thread_brand','mr_booking_garment_qty'))->render();
+                $reportDetails = view('merch.order_booking.order_po_booking.get_thread_report', compact('bookingDetails', 'uniqueBooking', 'supply_send','orderQty', 'getDetails', 'size', 'getTex', 'getShade', 'booking_category', 'brandList', 'getSeason', 'color', 'buyer_id', 'article', 'greige_order_qty', 'total_booking_qty_master', 'thread_brand','mr_booking_garment_qty'))->render();
+                $reportDetailsSupllyer = view('merch.order_booking.order_po_booking.get_thread_report_for_supllyer', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex', 'getShade', 'booking_category', 'brandList', 'getSeason', 'color', 'buyer_id', 'article', 'greige_order_qty', 'total_booking_qty_master', 'thread_brand','mr_booking_garment_qty'))->render();
                 break;
             default:
                 //Others
@@ -1290,7 +1293,6 @@ class OrderPoBookingController extends Controller
             $pdf = PDF::loadView('merch.order_booking.order_po_booking.order_po_booking_report_pdf', compact('bookingMaster', 'bookingMasterInformation', 'reportDetails', 'bookingTerms', 'styleWash', 'userName', 'export'));
             return $pdf->download('order-po-booking-' . $booking_id . '.pdf');
         }
-
         if ($request->export == "mesaurementPdf") {
             $pdf = PDF::loadView(
                 "merch.order_booking.order_po_booking.order_po_booking_report_pdf",
@@ -1298,6 +1300,7 @@ class OrderPoBookingController extends Controller
                     "bookingMaster",
                     "bookingMasterInformation",
                     "reportDetails",
+                    "reportDetailsSupllyer",
                     "bookingTerms",
                     "styleWash",
                     "userName",
@@ -1372,6 +1375,7 @@ class OrderPoBookingController extends Controller
             $excel_data["thread_brand"] = $thread_brand;
             $excel_data["total_booking_qty_master"] = $total_booking_qty_master;
             $excel_data["greige_order_qty"] = $greige_order_qty;
+            $excel_data["supply_send"] = $supply_send;
             $filename =
                 $item_name .
                 "_" .
@@ -1438,6 +1442,7 @@ class OrderPoBookingController extends Controller
                 "bookingMaster",
                 "bookingMasterInformation",
                 "reportDetails",
+                "reportDetailsSupllyer",
                 "bookingTerms",
                 "styleWash",
                 "userName",
@@ -1475,14 +1480,14 @@ class OrderPoBookingController extends Controller
             ->where("a.mr_booking_id", $booking_id)
             ->get();
 
-        $booking_category = $bookingMaster->first()->category;
+        $booking_category = $bookingMaster->first()->category ?? '';
         $booking_info = DB::table("mr_booking as a")
             ->where("a.mr_booking_id", $booking_id)
             ->get();
 
-        $booking_type = $booking_info->first()->booking_type;
-        $booking_cat_id = $booking_info->first()->mr_cat_item_mcat_id;
-        $booking_item_id = $booking_info->first()->mr_cat_item_id;
+        $booking_type = $booking_info->first()->booking_type ?? '';
+        $booking_cat_id = $booking_info->first()->mr_cat_item_mcat_id ?? '';
+        $booking_item_id = $booking_info->first()->mr_cat_item_id ?? '';
         $reportType = "Others";
 
         switch (true) {

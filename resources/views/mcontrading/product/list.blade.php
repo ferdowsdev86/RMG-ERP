@@ -19,7 +19,7 @@
             </ul><!-- /.breadcrumb -->
         </div>
         
-        <mcontrading-product>
+        <mcontrading-product :attrs="{{ json_encode($data) }}">
     </div>
 </div>
 @endsection

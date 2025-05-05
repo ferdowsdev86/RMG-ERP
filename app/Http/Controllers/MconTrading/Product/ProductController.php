@@ -10,8 +10,10 @@ use Illuminate\Http\Request;
 class ProductController extends Controller{
     
     public function index(){
-        $data['categories'] = Category::orderBy('name', 'asc')->get();
-        return view('mcontrading.product.list', $data);
+        $data =[
+            'categories' => Category::orderBy('name', 'asc')->get()
+        ];
+        return view('mcontrading.product.list', compact('data'));
     }
     
     public function data(){

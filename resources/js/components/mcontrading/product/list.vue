@@ -4,7 +4,7 @@
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h3 class="card-title mb-0"><i class="fa fa-list"></i> Product List</h3>
                 <div class="card-tool">
-                    <a class="btn btn-sm btn-primary text-white">
+                    <a class="btn btn-sm btn-primary text-white" @click="dataModal=true">
                         <i class="fa fa-plus-circle"></i> Add New Item
                     </a>
                 </div>
@@ -16,7 +16,7 @@
                             <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm  dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                 {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
                             </button>
-                            <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
+                            <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
                                 <a v-for="(show_per_page, show_per_page_index) in showPerPage" :key="show_per_page_index" class="dropdown-item" @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
                             </div>
                             <div id="filter-button-div"></div>
@@ -39,6 +39,11 @@
                                     <th>Status</th>
                                 </tr>
                             </thead>
+                            <tbody>
+                                <tr class="text-center" v-if="dataLoading">
+                                    <th colspan="7">Data Loading. Please wait...</th>
+                                </tr>
+                            </tbody>
                         </table>
                     </div>
                 </div>
@@ -82,62 +87,42 @@
 
         <div class="modal fade" tabindex="-1" role="dialog" :class="{ show: dataModal }"
       :style="{ display: dataModal ? 'block' : 'none' }">
-            <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-dialog" role="document">
                 <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">{{ isEditing ? 'New Product' : 'Modify Product' }}</h5>
-                    <button type="button" class="close" @click="dataModal = false">
-                    <span>&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <div class="row">
-                    <div class="col-md-6">
-                        <div class="form-group has-float-label has-required" style="">
-                        <input type="text" class="form-control" id="name" v-model="newCustomer.name" placeholder="Name"
-                            autocomplete="off" />
-                        <label for="name">Name</label>
+                    <div class="modal-header">
+                        <h5 class="modal-title">{{ isEditing ? 'New Product' : 'Modify Product' }}</h5>
+                        <button type="button" class="close" @click="dataModal = false">
+                        <span>&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group has-float-label">
+                                    <v-select :options="attrs.categories" v-model="inputField.category_id" class="form-control"></v-select>
+                                    <label>Category</label>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="form-group has-float-label has-required" style="">
-                        <input type="text" class="form-control" id="owner_name" v-model="newCustomer.owner_name" placeholder="Contact Name"
-                            autocomplete="off" />
-                        <label for="owner_name">Contact Name</label>
-                        </div>
-                    </div>
-                    
-                    </div>
-                    <div class="row">
-                    <div class="col-md-6">
-                        <div class="form-group has-float-label has-required" style="">
-                        <input type="text" class="form-control" id="email" v-model="newCustomer.email" placeholder="Email"
-                            autocomplete="off" />
-                        <label for="email">Email</label>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="form-group has-float-label has-required" style="">
-                        <input type="text" class="form-control" id="mobile_no" v-model="newCustomer.mobile_no"
-                            placeholder="Mobile Number" autocomplete="off" />
-                        <label for="mobile_no">Mobile Number</label>
-                        </div>
-                    </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="form-group has-float-label has-required">
-                            <textarea class="form-control" id="address" v-model="newCustomer.address"
-                                placeholder="Address" autocomplete="off"/>
-                            <label for="address">Address</label>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group has-float-label has-required">
+                                    <input type="text" class="form-control" v-model="inputField.name" placeholder="Name" autocomplete="off">
+                                    <label>Name</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group has-float-label has-required">
+                                    <input type="text" class="form-control" v-model="inputField.unit_price" placeholder="Unit Price" autocomplete="off">
+                                    <label>Unit Price</label>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" @click="dataModal = false">Close</button>
-                    <button type="button" class="btn btn-primary" @click="save">Save</button>
-                </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @click="dataModal = false">Close</button>
+                        <button type="button" class="btn btn-primary" @click="save">Save</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -149,9 +134,9 @@ export default {
     name: "ProductList",
     data() {
         return {
+            dataLoading: false,
             dataModal: false,
             isEditing: false,
-            editIndex: null,
             inputField: {
                 category_id: "",
                 name: "",                
@@ -161,22 +146,20 @@ export default {
             rspData: [],
             checkPerPage: "",
             showPerPage: [10, 20, 30, 50, 100, "All"],
-            options: {
+            options:{
                 meta: {},
                 links: {},
                 request: {
-                    per_page: 10,
+                    per_page: 100,
                 },
                 filter: {
                     name: "",
                     category: ""
                 },
-            },
-            currentPage: 1,
-            perPage: 50,
-            totalItems: 0,
+            }
         }
     },
+    props: ['attrs'],
     created() {
         this.getDataList();
     },
@@ -200,17 +183,14 @@ export default {
         refreshTable() {
             this.options.request.search = "";
             this.options.filter = {
-                unit_id:[],
-                from_date:'',
-                to_date:'',
-                cheque_no:'',
-                amount: '',
-                narration:'',
-                code:'',
-                ledger_code:''
+                name: "",
+                category: ""
             },
             this.getDataList();
         },
+        save(){
+            
+        }
     }
 }
 </script>

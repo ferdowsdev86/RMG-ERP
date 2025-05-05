@@ -113,6 +113,7 @@ class BillApprovalController extends Controller
 
     public function dataTable(Request $request)
     {
+        $season = json_decode($request->season);
         $sts = 0;
         if($request->billStatus && $request->billStatus == 'approved'){
             $sts = 1;
@@ -167,9 +168,9 @@ class BillApprovalController extends Controller
                 $u->where('supplier_id',$supplier[0])->where('supplier_type', self::SUPPLIER_TYPE[$supplier[1]]);
             });
         })
-        ->when(isset($request->season) && !empty($request->season),function($q) use ($request){
-            $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
-                $u->where('season', $request->season);
+        ->when(isset($season) && !empty($season),function($q) use ($season){
+            $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($season){
+                $u->where('season', $season->season);
             });
         })
         ->when(isset($request->department_id) && !empty($request->department_id),function($q) use ($request){

@@ -8,17 +8,303 @@
             </div>
         </div>
         <div v-else>
-            <div class="panel">
-                <div class="panel-body">
-                    <h4>Dashboard</h4>
+            <div class="month_selection">
+                <input type="month" v-model="fields.month_year" @input="loadData" class="form-control top-search-month" />
+            </div>
+            <div class="top_section mb-3">
+                <div class="row">
+                    <div class="col pr-0">
+                        <div class="card bg-primary-subtle">
+                            <div class="card-body  ">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div class="rounded-circle card-icon bg-primary"><i class="las la-tshirt"></i>
+                                    </div>
+                                    <div class="text-end">
+                                        <h3 class="mb-0 text-primary">{{ result.summary.total_order }}</h3>
+                                        <h5 class="text-primary"> Order Qty</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col pr-0">
+                        <div class="card bg-warning-subtle">
+                            <div class="card-body  ">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div class="rounded-circle card-icon bg-warning"><i class="las la-cut"></i>
+                                    </div>
+                                    <div class="text-end">
+                                        <h3 class="mb-0 text-warning1">{{ result.summary.total_cutting }}</h3>
+                                        <h5 class="text-warning1"> Cutting</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col pr-0">
+                        <div class="card bg-danger-subtle ">
+                            <div class="card-body  ">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div class="rounded-circle card-icon bg-danger"><i class="lab la-speakap"></i>
+                                    </div>
+                                    <div class="text-end text-danger">
+                                        <h3 class="mb-0 text-danger">{{ result.summary.total_sewing }}</h3>
+                                        <h5 class="text-danger"> Sewing</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col pr-0">
+                        <div class="card bg-info-subtle">
+                            <div class="card-body  ">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div class="rounded-circle card-icon bg-info"><i class="las la-dumpster"></i>
+                                    </div>
+                                    <div class="text-end text-info1">
+                                        <h3 class="mb-0 text-info1">{{ result.summary.total_wash }}</h3>
+                                        <h5 class="text-info1"> Wash</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col pr-0">
+                        <div class="card bg-success-subtle">
+                            <div class="card-body  ">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div class="rounded-circle card-icon bg-success"><i class="las la-sign"></i>
+                                    </div>
+                                    <div class="text-end text-success">
+                                        <h3 class="mb-0 text-success1">{{ result.summary.total_finish }}</h3>
+                                        <h5 class="text-success1"> Finishing</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col pr-0">
+                        <div class="card bg-dark-subtle">
+                            <div class="card-body  ">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div class="rounded-circle card-icon bg-dark1"><i class="las la-box"></i>
+                                    </div>
+                                    <div class="text-end text-dark">
+                                        <h3 class="mb-0 text-dark">{{ result.summary.total_packing }}</h3>
+                                        <h5 class="text-dark"> Packing</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="card bg-light-subtle">
+                            <div class="card-body  ">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div class="rounded-circle card-icon bg-light1"><i class="las la-shipping-fast"></i>
+                                    </div>
+                                    <div class="text-end text-light">
+                                        <h3 class="mb-0 text-light">{{ result.summary.total_ship }}</h3>
+                                        <h5 class="text-light"> Shipment</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
+            </div>
+            <div v-if="result.buyer_data.length > 0">
+                <div class="panel" v-for="(byr_data) in result.buyer_data">
+                    <div class="panel-heading">{{ byr_data.name }}</div>
+                    <div class="panel-body">
+                        <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100">
+                            <thead>
+                                <tr>
+                                    <th class="text-center bg-custom text-white">SL</th>
+                                    <th class="text-center bg-custom text-white">OS Unit</th>
+                                    <th class="text-center bg-custom text-white">Order Qty</th>
+                                    <th class="text-center bg-custom text-white">Cutting</th>
+                                    <th class="text-center bg-custom text-white">Sewing</th>
+                                    <th class="text-center bg-custom text-white">Washing</th>
+                                    <th class="text-center bg-custom text-white">Finishing</th>
+                                    <th class="text-center bg-custom text-white">Packing</th>
+                                    <th class="text-center bg-custom text-white">Shipment</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <template>
+                                    <tr v-for="(item, index) in byr_data.data" :key="index">
+                                        <td data-label="SL" class="text-center">{{ ++index }}</td>
+                                        <td data-label="Buyer" class="nowrap text-center">{{ item.name }}</td>
+                                        <td data-label="Cutting" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.color_data, byr_data.name, item.summary)">{{ item.summary.total_order }}</td>
+                                        <td data-label="Cutting" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.color_data, byr_data.name, item.summary)">{{ item.summary.total_cutting }}</td>
+                                        <td data-label="Sewing" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.color_data, byr_data.name, item.summary)">{{ item.summary.total_sewing }}</td>
+                                        <td data-label="Washing" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.color_data, byr_data.name, item.summary)">{{ item.summary.total_wash }}</td>
+                                        <td data-label="Finishing" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.color_data, byr_data.name, item.summary)">{{ item.summary.total_finish }}</td>
+                                        <td data-label="Shipment" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.color_data, byr_data.name, item.summary)">{{ item.summary.total_packing }}</td>
+                                        <td data-label="Shipment" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.color_data, byr_data.name, item.summary)">{{ item.summary.total_ship }}</td>
+                                    </tr>
+                                    <tr v-if="byr_data.data.length > 1 && byr_data.summary">
+                                        <td colspan="2" class="font-weight-bold">Total</td>
+                                        <td data-label="Cutting" class="text-center cursor-pointer text-primary font-weight-bold">{{ byr_data.summary.total_order }}</td>
+                                        <td data-label="Sewing" class="text-center cursor-pointer text-primary font-weight-bold">{{ byr_data.summary.total_cutting }}</td>
+                                        <td data-label="Washing" class="text-center cursor-pointer text-primary font-weight-bold">{{ byr_data.summary.total_sewing }}</td>
+                                        <td data-label="Finishing" class="text-center cursor-pointer text-primary font-weight-bold">{{ byr_data.summary.total_wash }}</td>
+                                        <td data-label="Shipment" class="text-center cursor-pointer text-primary font-weight-bold">{{ byr_data.summary.total_finish }}</td>
+                                        <td data-label="Shipment" class="text-center cursor-pointer text-primary font-weight-bold">{{ byr_data.summary.total_packing }}</td>
+                                        <td data-label="Shipment" class="text-center cursor-pointer text-primary font-weight-bold">{{ byr_data.summary.total_ship }}</td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div v-else class="panel">
+                <div class="panel-body">
+                    <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100">
+                        <thead>
+                            <tr>
+                                <th class="text-center bg-custom text-white">SL</th>
+                                <th class="text-center bg-custom text-white">OS Unit</th>
+                                <th class="text-center bg-custom text-white">Order Qty</th>
+                                <th class="text-center bg-custom text-white">Cutting</th>
+                                <th class="text-center bg-custom text-white">Sewing</th>
+                                <th class="text-center bg-custom text-white">Washing</th>
+                                <th class="text-center bg-custom text-white">Finishing</th>
+                                <th class="text-center bg-custom text-white">Packing</th>
+                                <th class="text-center bg-custom text-white">Shipment</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td colspan="9" class="text-center">No data found!</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- modal -->
+            <div class="modal right fade" id="right_modal_common" tabindex="-1" role="dialog" aria-labelledby="right_modal_common">
+              <div class="modal-dialog modal-lg right-modal-width" role="document" >
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="row w-100">
+                            <div class="col-md-4 d-flex">
+                                <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
+                                <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Order Details </h5>
+                            </div>
+                            <div class="col-4 p-0 text-center">
+                                
+                            </div>
+                            <div class="col-md-4 d-flex justify-content-end">
+                                <div>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <div class="h-min-400">
+                          <div class="modal-content-result" id="content-result-common">
+                            <div class="panel">
+                                    <div class="panel-body pl-0 pr-0">
+                                        <h5 class="text-center font-weight-bold">Order Details Report</h5>
+                                        <h5 class="text-center">Buyer: <span class="font-weight-bold">{{ modal_result.buyer }}</span> </h5>
+                                        <div>
+                                            <table class="table table-borderless">
+                                              <tr>
+                                                <td style="text-align: left; font-size: 14px; font-weight: 600;">
+                                                  Total Qty: {{ modal_result.summary?.total_order }}
+                                                </td>
+                                                <td style="text-align: center; font-size: 14px; font-weight: 600;">
+                                                  Total Fob: {{ modal_result.summary?.total_fob }}
+                                                </td>
+                                                <td style="text-align: center; font-size: 14px; font-weight: 600;">
+                                                  Total CM: {{ modal_result.summary?.total_cm }}
+                                                </td>
+                                                <td style="text-align: center; font-size: 14px; font-weight: 600;">
+                                                  Total Cutting: {{ modal_result.summary?.total_wash }}
+                                                </td>
+                                                <td style="text-align: center; font-size: 14px; font-weight: 600;">
+                                                  Total Ship: {{ modal_result.summary?.total_ship }}
+                                                </td>
+                                              </tr>
+                                            </table>
+                                        </div>
+                                        <div class="table-responsive" style="max-height: calc(100vh - 190px)">
+                                        <table class="table table-bordered table-fixed table-head table-quick" id="itemList" style= "width:100%">
+                                            <thead>
+                                                <tr class="text-center sticky-top active">
+                                                    <th class="bg-custom text-white">Order No </th>
+                                                    <th nowrap class="bg-custom text-white" style= "width:6% !important">Order Delivery</th>
+                                                    <th class="bg-custom text-white">Style</th>
+                                                    <th class="bg-custom text-white">Season </th>
+                                                    <th class="bg-custom text-white">Product </th>
+                                                    <!-- <th nowrap class="bg-custom text-white">OS Unit</th> -->
+                                                    <!-- <th class="bg-custom text-white">Buyer</th> -->
+                                                    <th nowrap class="bg-custom text-white">Order Qty</th>
+                                                    <th nowrap class="bg-custom text-white">Clr Name</th>
+                                                    <th class="bg-custom text-white">CM</th>
+                                                    <th class="bg-custom text-white">FOB</th>
+                                                    <th nowrap class="bg-custom text-white">Clr Qty</th>
+                                                    <th class="bg-custom text-white">Cutting</th>
+                                                    <th class="bg-custom text-white">Sewing</th>
+                                                    <th class="bg-custom text-white">Wash</th>
+                                                    <th class="bg-custom text-white">Finish</th>
+                                                    <th class="bg-custom text-white">Packing</th>
+                                                    <th class="bg-custom text-white">Ship</th>
+                                                </tr>
+                                            </thead>
+
+                                            <tbody class="xyz-body">
+                                                <tr v-for="(item, f) in modal_result.data" :key="f" class="">
+                                                    <td>{{ item.mr_order_code }}</td>
+                                                    <td>{{ item.delivery_date }}</td>
+                                                    <td nowrap>
+                                                        <a data-toggle="tooltip" data-placement="top" :title="item.style" :data-original-title="item.style">{{ item.style.length >= 15 ? item.style.substring(0,15) + ".." : item.style }}</a>
+                                                    </td>
+                                                    <td>{{ item.season }}</td>
+                                                    <td>{{ item.product_type }}</td>
+                                                    <!-- <td>{{ item.os_unit_id }}</td> -->
+                                                    <!-- <td>{{ item.buyer_id }}</td> -->
+                                                    <td>{{ item.order_qty }}</td>
+                                                    <td>{{ item.clr_id }}</td>
+                                                    <td>{{ item.cm }}</td>
+                                                    <td>{{ item.order_fob }}</td>
+                                                    <td>{{ item.clr_qty }}</td>
+                                                    <td>{{ item.cutting_qty }}</td>
+                                                    <td>{{ item.sewing_qty }}</td>
+                                                    <td>{{ item.wash_qty }}</td>
+                                                    <td>{{ item.finish_qty }}</td>
+                                                    <td>{{ item.packing_qty }}</td>
+                                                    <td>{{ item.ship_qty }}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                        </div>
+                                    </div>
+                                </div>
+                          </div>
+                        </div>
+                    </div>
+                    
+                </div>
+              </div>
             </div>
         </div>
     </div>
 </template>
 
 <script>
-
+import moment from 'moment'
 export default {
     name: "OsDashboard",
     components: {
@@ -26,13 +312,28 @@ export default {
     },
     data() {
         return {
+            url: window.location.origin,
             loading:false,
             pageLoader: false,
             attributes:[],
+            fields: {
+                month_year: '',
+            },
+            result:{
+                summary:{},
+                buyer_data:[],
+            },
+            modal_result:{
+                buyer: '',
+                summary:{},
+                data:[]
+            }
         };
     },
     created() {
-        //
+        var now = moment(new Date());
+        this.fields.month_year = moment(now).format('YYYY-MM');
+        this.loadData();
     },
     mounted() {
         
@@ -41,10 +342,83 @@ export default {
 
     },
     methods: {
-        // 
+        async loadData(){
+            this.pageLoader = true;
+            await axios.get(this.url+'/os-dashboard-data', {
+                params: this.fields
+            })
+            .then(response => {
+                if(response.data.type === 'success'){
+                    this.result = response.data.values;
+                    this.pageLoader = false;
+                }else{
+                    $.notify(response.data.message, response.data.type);
+                }
+            })
+            .finally(error => {
+                $('.app-loader').hide(); 
+            })
+        },
+        onClickDetails(data, byr, summary){
+            this.modal_result.data = data;
+            this.modal_result.buyer = byr;
+            this.modal_result.summary = summary;
+            $("#right_modal_common").modal('show');
+        }
     },
 };
 </script>
 <style scoped>
-
+    .bg-custom {
+        background: #0796a6;
+    }
+    .top-search-month{
+        width: 200px;
+        position: absolute;
+        right: 0px;
+        margin: 0 auto;
+        right: 25px;
+        margin-top: -50px;
+    }
+    .bg-primary-subtle {
+        background-color: #ceebee !important;
+        color: #089bab;
+    }
+    .bg-warning-subtle {
+        background-color: #fce1d1 !important;
+        color: #765b1a !important;
+    }
+    .bg-danger-subtle {
+        background-color: #fbdddd !important;
+        color: #eb5757;
+    }
+    .bg-info-subtle {
+        background-color: #9eeaf9 !important;
+        color: #089bab;
+    }
+    .bg-success-subtle {
+        background-color: #20c997 !important;
+        color: #089bab;
+    }
+    .bg-dark-subtle {
+        background-color: #4dd2e1 !important;
+        color: #fff;
+    }
+    .bg-light-subtle {
+        background-color: #70afee !important;
+        color: #fff;
+    }
+    .bg-dark1{
+        background-color: #089bab !important;
+    }
+    .bg-light1 {
+        background-color: #05519d !important;
+    }
+    .card-body {
+        padding: 1rem;
+    }
+    .card-icon i{
+        font-size: 40px;
+        padding: 7px;
+    }
 </style>

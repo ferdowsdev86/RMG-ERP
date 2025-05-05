@@ -4,7 +4,10 @@ import VueRouter from 'vue-router';
 Vue.use(VueRouter);
 import Dashboard from '../components/OS/Dashboard';
 import ProductionEntry from '../components/OS/Dashboard';
+import TransferOrder from '../components/OS/Orders/Transfer';
 import OrderList from '../components/OS/Orders/List';
+import OrderColorList from '../components/OS/Orders/ColorList';
+import OrderPoList from '../components/OS/Orders/PoList';
 
 const router = new VueRouter({
     mode: 'history',
@@ -24,6 +27,33 @@ const router = new VueRouter({
             component: OrderList,
             meta:{
                 title: 'Orders',
+            },
+            props: true
+        },
+        {
+            path: '/os/orders/create',
+            name: 'os-transfer-order',
+            component: TransferOrder,
+            meta:{
+                title: 'Transfer Orders',
+            },
+            props: true
+        },
+        {
+            path: '/os/orders-color',
+            name: 'os-order-color',
+            component: OrderColorList,
+            meta:{
+                title: 'Order Color List',
+            },
+            props: true
+        },
+        {
+            path: '/os/orders-po',
+            name: 'os-po-list',
+            component: OrderPoList,
+            meta:{
+                title: 'Order PO List',
             },
             props: true
         },

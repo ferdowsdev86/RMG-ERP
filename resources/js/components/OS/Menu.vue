@@ -8,11 +8,28 @@
             <li v-if="canAny(['OS Dashboard'])">
                 <router-link :to="{ name: 'dashboard' }" class="iq-waves-effect"><i class="lab la-opencart"></i><span>OS Dashboard</span></router-link>
             </li>
-            <li v-if="canAny(['OS Order'])">
+            <!-- <li v-if="canAny(['OS Order'])">
                 <router-link :to="{ name: 'os-order-list' }" class="iq-waves-effect"><i class="lab la-first-order"></i><span>Orders</span></router-link>
+            </li> -->
+            <li v-if="canAny(['OS Order', 'OS Transfer Order'])" :class="{ active: isActive('orders') }">
+                <a href="#order" @click.prevent="toggleCollapse('order')" :class="['iq-waves-effect', { collapsed: !isSubMenuVisible('order') }]" :aria-expanded="isSubMenuVisible('order')" data-toggle="collapse">
+                    <i class="lab la-first-order"></i><span>Order</span>
+                    <i class="las la-angle-right iq-arrow-right"></i>
+                </a>
+                <ul id="order" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle" v-if="isSubMenuVisible('order')">
+                    <li v-if="canAny(['OS Transfer Order'])" :class="{ active: isActive('orders', 'create') }">
+                        <router-link :to="{ name: 'os-transfer-order' }" class="iq-waves-effect"><i class="las la-folder-plus"></i> Transfer Order </router-link>
+                    </li>
+                    <li v-if="canAny(['OS Order'])" :class="{ active: isActive('orders', '') }">
+                        <router-link :to="{ name: 'os-order-list' }" class="iq-waves-effect"><i class="las la-list-ol"></i> Order List </router-link>
+                    </li>
+                </ul>
             </li>
             <li v-if="canAny(['OS Order'])">
-                <router-link :to="{ name: 'os-order-list' }" class="iq-waves-effect"><i class="lab la-product-hunt"></i><span>Production</span></router-link>
+                <router-link :to="{ name: 'os-order-color' }" class="iq-waves-effect"><i class="lab la-jedi-order"></i><span>Order Color</span></router-link>
+            </li>
+            <li v-if="canAny(['OS Order'])">
+                <router-link :to="{ name: 'os-production-entry' }" class="iq-waves-effect"><i class="lab la-product-hunt"></i><span>Production</span></router-link>
             </li>
             <!-- <li v-if="canAny(['Store Search Reports'])" :class="{ active: isActive('builder') }">
                 <router-link :to="{ name: 'search' }" class="iq-waves-effect"><i class="las la-search"></i><span>Search</span></router-link>

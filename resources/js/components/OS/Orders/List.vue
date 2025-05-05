@@ -1,11 +1,8 @@
 <template>
     <div>
         <div class="breadcrumbs ace-save-state  top-nav-btn top-nav-adjust" id="breadcrumbs">
-            <button
-            class="btn btn-sm btn-primary text-white"
-            @click="navigateTo('merch/orders/create')">
-            <i class="las la-plus"></i> Transfer Order
-            </button>
+            <router-link :to="{ name: 'os-transfer-order' }" tag="a" class="btn btn-sm btn-primary text-white"><i class="las la-plus"></i> Transfer Order </router-link>
+            <router-link :to="{ name: 'os-order-color' }" tag="a" class="btn btn-sm btn-success text-white"><i class="las la-list-ol"></i> Order Color List </router-link>
         </div>
         <div v-if="pageLoader" class="panel">
             <div class="panel-body">
@@ -47,515 +44,7 @@
                     </div>
                 </div>
             </div>
-            <!-- order edit modal -->
-            <div class="modal right fade" id="order-edit-modal" tabindex="-1" role="dialog"
-                aria-labelledby="order-edit-modal" aria-hidden="true" data-backdrop="false">
-                <div class="modal-dialog modal-lg right-modal-width" role="document">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top"
-                                title="" data-original-title="Back to Report">
-                                <i class="las la-chevron-left"></i>
-                            </a>
-                            <h5 class="modal-title right-modal-title text-center" id="modal-title-right">Order Edit - {{ order_edit.order_info.order_code }} </h5>
-                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
-                        </div>
-                        <div class="modal-body">
-                            <div v-if="order_edit.loader" class="animationLoading">
-                                <div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div><div id="seven"></div>
-                            </div>
-                            <div v-else class="modal-content-result" id="content-result">
-                                <div class="row">
-                                    <div class="offset-1 col-10">
-                                        <div class="row">
-
-                                            <div class="col-sm-4 pr-0">
-                                                <div class="form-group has-required has-float-label select-search-group">
-                                                    <v-select v-model="order_edit.order_info.unit_id" :options="attributes.unit_select_list" label="hr_unit_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="order-unit"></v-select>
-                                                    <label for="order-unit" > Order Unit Name </label>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-4 pr-0">
-                                                <div class="form-group has-required has-float-label select-search-group">
-                                                    <v-select v-model="order_edit.order_info.prod_unit" :options="attributes.prod_unit_list" label="hr_unit_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose production unit..." id="prod-unit" :disabled="order_edit.other_info.po_status" @input="onChangeReservation(order_edit.order_info)"></v-select>
-                                                    <label for="prod-unit"> Production Unit </label>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-4 pr-0">
-                                                <div class="form-group has-float-label">
-                                                    <input type="text" class="form-control" id="stl-number" placeholder="Style No" v-model="order_edit.order_info.stl_no" autocomplete="off" readonly />
-                                                    <label for="stl-number" > Style No </label>
-                                                </div>
-                                            </div>
-
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-sm-3 pr-0">
-                                                <div class="form-group has-float-label">
-                                                    <input type="text" class="form-control" id="byr_name" placeholder="Buyer Name" :value="attributes.buyer_list[order_edit.order_info.mr_buyer_b_id]" readonly />
-                                                    <label for="byr_name" >Buyer Name </label>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-3 pr-0">
-                                                <div class="form-group has-float-label">
-                                                    <input type="text" class="form-control" id="erp-order" placeholder="Internal Order No" v-model="order_edit.order_info.order_code"autocomplete="off" readonly />
-                                                    <label for="erp-order" > ERP Order No </label>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-3 pr-0">
-                                                <div class="form-group  has-float-label">
-                                                    <input type="text" class="form-control" id="reference-no" placeholder="Reference No" v-model="order_edit.order_info.order_ref_no"autocomplete="off" />
-                                                    <label for="reference-no" > Reference No </label>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-3 pr-0">
-                                                <div class="form-group has-required has-float-label">
-                                                    <input type="text" class="form-control" id="seanson-name" placeholder="Season Name" :value="attributes.season_list[order_edit.order_info.mr_season_se_id]+'-'+order_edit.order_info.order_year" autocomplete="off" readonly />
-                                                    <label for="seanson-name" > Season </label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-sm-2 pr-0">
-                                                <div class="form-group has-required has-float-label">
-                                                    <input type="month" class="form-control" id="year-month-order" v-model="order_edit.order_info.yr_mon" placeholder=" Month-Year"required="required" autocomplete="off" @input="onChangeReservation(order_edit.order_info)" :min="order_edit.order_info.yr_mon_min" :max="order_edit.order_info.yr_mon_max" />
-                                                    <label for="year-month-order" > Production Month </label>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-3 pr-0">
-                                                <div class="form-group has-required has-float-label">
-                                                    <input type="date" class="form-control" id="delivery-ex-factory" placeholder="Order Delivery/Ex-factory Date" required="required" v-model="order_edit.order_info.order_delivery_date" autocomplete="off" @change="onChangeDeliveryDate(order_edit.order_info)" />
-                                                    <label for="delivery-ex-factory" > Order Ex-factory </label>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-3 pr-0">
-                                                <div class="form-group has-required has-float-label">
-                                                    <input type="date" id="pcd-date" placeholder="Enter PCD" class="form-control" autocomplete="off" v-model="order_edit.order_info.pcd" required :min="order_edit.order_info.pcd_min" :max="order_edit.order_info.pcd_max" />
-                                                    <label for="pcd-date" > PCD </label>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-2 pr-0">
-                                                <div v-if="parseInt(parseInt(order_edit.other_info.garment_qty) + parseInt(order_edit.other_info.liability_qty)) > 0 && (order_edit.other_info.remaining_po_qty > 0 || order_edit.other_info.po_ids.length > 0)" class="form-group has-required has-float-label">
-                                                    <div class="info-box1 has-float-text">
-                                                        <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show PO" @click="onClickPoChoose('-1', order_edit.order_info, order_edit.order_info.order_code)" class="number fwb">{{ order_edit.order_info.order_qty }}</a>
-                                                        <p>PO Quantity</p>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-2 pr-0">
-                                                <div class="form-group has-required has-float-label">
-                                                    <input type="number" id="order_quantity" placeholder="Enter Quantity" class="form-control" autocomplete="off" v-model="order_edit.order_info.order_qty" onClick="this.select()" @input="onChangeQty" required />
-                                                    <label for="order_quantity" > Order Quantity </label>
-                                                </div>
-                                            </div>
-
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-sm-3 pr-0">
-                                                <div class="form-group has-float-label has-required select-search-group">
-                                                    <v-select v-model="order_edit.order_info.order_type" :options="order_type" label="key" :reduce="(type) => type.value" placeholder="Choose production type..." id="order-type"></v-select>
-                                                    <label for="order-type" > Order Type </label>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-3 pr-0">
-                                                <div class="form-group has-float-label">
-                                                    <input type="text" class="form-control" id="product-number" v-model="order_edit.order_info.product_no" placeholder="Product No" autocomplete="off" />
-                                                    <label for="product-number" > Product No </label>
-                                                </div>
-                                            </div>
-
-                                            <div v-if="order_edit.order_info.mr_buyer_b_id == '68'" class="col-sm-2 pr-0">
-                                                <div class="form-group has-float-label has-required select-search-group">
-                                                    <v-select v-model="order_edit.order_info.lsa_status" :options="lsa_type" placeholder="Choose LSA status..." id="lsa-status"></v-select>
-
-                                                    <label for="lsa-status">LSA Status</label>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-2 pr-0">
-                                                <!-- <div class="form-group has-float-label">
-                                                    <input type="number" id="res_quantity" placeholder="Reservation Quantity" class="form-control" readonly v-model="order_edit.order_info.res_qty" />
-                                                    <label for="res_quantity" >Reservation Qty </label>
-                                                </div> -->
-                                                <a class="text-red" v-if="order_edit.other_info">Order Liability: {{ parseInt(order_edit.other_info.garment_qty) + parseInt(order_edit.other_info.liability_qty) }}</a>
-                                            </div>
-                                            <div class="col-sm-2 pr-0">
-                                                <div v-if="order_edit.order_info.unit_change_status != 1" class="form-group">
-                                                    <button v-if="!remainingFlag && updateBtn" @click="updateOrder" class="btn btn-outline-success pull-right" type="button">
-                                                        <i class="fa fa-save"></i> Update
-                                                    </button>
-                                                    <!-- <a class="text-red" v-if="remainingFlag">Order Liability: {{ parseInt(order_edit.other_info.garment_qty) + parseInt(order_edit.other_info.liability_qty) }}</a> -->
-
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="w-100 text-center">
-                                            <h5 class="text-primary">{{ order_edit.order_info.pcd_msg }}</h5>
-                                            <h5 class="text-red">{{ order_edit.order_info.error_msg }}</h5>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div v-if="remainingFlag" class="">
-                                    <hr>
-                                    <div class="panel panel-info border-panel">
-                                        <div class="panel-heading">
-                                            <div class="row">
-                                                <div class="col text-left pa-7">
-                                                    <a @click="addNewBucket('new')" type="button" class="btn btn-sm btn-outline-primary"> <i class="fa fa-plus"></i> Add New Order</a>
-                                                    <a @click="addNewBucket('existing')" type="button" class="btn btn-sm btn-outline-success"> <i class="fa fa-plus"></i> Add Existing Order</a>
-                                                    &nbsp; &nbsp; <a class="text-primary">Remaining Liability : {{ remainingLiability > 0?remainingLiability:0 }}</a>
-                                                    &nbsp; &nbsp;
-                                                    <a class="text-red">Adjust Liability: {{ parseInt(adjustLiability) }}</a>
-                                                    &nbsp; &nbsp;
-                                                    <a class="text-red" v-if="liability_flag == 1">Liability is not equal!</a>
-                                                    &nbsp; &nbsp;
-                                                    <button v-if="liability_flag == 0" @click="updateOrder" class="btn btn-outline-success pull-right" type="button">
-                                                        <i class="fa fa-save"></i> Update
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="panel-body" style="height: calc(70vh)">
-                                            <div v-for="(ord, i) in remaining_bucket" class="panel panel-success mb-0">
-                                                <div class="panel-heading text-capitalize">
-                                                    <a>
-                                                        <!-- <i style="font-size: 18px;margin-right: 5px;background:#ececec;" class="fa fa-times text-danger"></i>  -->
-                                                    {{ ord.title }}</a>
-                                                    <button class="btn btn-sm btn-outline-danger" @click="removeBucket(i)"><i class="las la-trash f-16"></i> Remove Order</button>
-                                                </div>
-                                                <div class="panel-body">
-                                                    <div v-if="ord.category == 'new'">
-                                                        <div class="row">
-                                                            <div class="col-sm-2 pr-0">
-                                                                <div class="form-group has-float-label">
-                                                                    <input type="text" class="form-control" :id="'byr_name_stl'+ord.mr_style_stl_id" placeholder="Buyer Name" :value="attributes.buyer_list[ord.mr_buyer_b_id]" readonly />
-                                                                    <label :for="'byr_name_stl'+ord.mr_style_stl_id" >Buyer Name </label>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-sm-2 pr-0">
-                                                                <div class="form-group has-float-label">
-                                                                    <input type="text" class="form-control" :id="'prod_type_stl'+ord.mr_style_stl_id" placeholder="Product Type" :value="attributes.product_list[ord.prd_type_id]" autocomplete="off" readonly />
-                                                                    <label :for="'prod_type_stl'+ord.mr_style_stl_id" > Product Type </label>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-sm-3 pr-0">
-                                                                <div class="form-group has-float-label">
-                                                                    <input type="text" class="form-control" :id="'stl_ref_2_stl'+ord.mr_style_stl_id" placeholder="Product Type" v-model="ord.stl_product_name" autocomplete="off" readonly />
-                                                                    <label :for="'stl_ref_2_stl'+ord.mr_style_stl_id" >Style Reference 2</label>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-sm-2 pr-0">
-                                                                <div class="form-group has-required has-float-label">
-                                                                    <input type="text" class="form-control" :id="'seanson-name-stl'+ord.mr_style_stl_id" placeholder="Season Name" :value="attributes.season_list[ord.mr_season_se_id]+'-'+ord.stl_year" autocomplete="off" readonly />
-                                                                    <label :for="'seanson-name-stl'+ord.mr_style_stl_id" > Season </label>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-sm-2 pr-0">
-                                                                <div class="form-group  has-float-label">
-                                                                    <input type="text" class="form-control" :id="'reference-no'+ord.mr_style_stl_id" placeholder="Reference No" v-model="ord.order_ref_no" autocomplete="off" />
-                                                                    <label :for="'reference-no'+ord.mr_style_stl_id" > Reference No </label>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="row">
-                                                            <div class="col-sm-2 pr-0">
-                                                                <div class="form-group has-float-label has-required select-search-group">
-                                                                    <v-select v-model="ord.order_type" :options="order_type" label="key" :reduce="(type) => type.value" placeholder="Choose production type..." :id="'order-type-stl'+ord.mr_style_stl_id"></v-select>
-                                                                    <label :for="'order-type-stl'+ord.mr_style_stl_id" > Order Type </label>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-sm-4 pr-0">
-                                                                <div class="form-group has-required has-float-label select-search-group">
-                                                                    <v-select v-model="ord.unit_id" :options="attributes.unit_select_list" label="hr_unit_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." :id="'order-unit_stl'+ord.mr_style_stl_id"></v-select>
-                                                                    <label :for="'order-unit_stl'+ord.mr_style_stl_id" > Order Unit Name </label>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-sm-4 pr-0">
-                                                                <div class="form-group has-required has-float-label select-search-group">
-                                                                    <v-select v-model="ord.prod_unit" :options="attributes.prod_unit_list" label="hr_unit_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose production unit..." :id="'prod-unit_stl'+ord.mr_style_stl_id"  @input="onChangeReservation(ord)"></v-select>
-                                                                    <label :for="'prod-unit_stl'+ord.mr_style_stl_id"> Production Unit </label>
-                                                                </div>
-                                                            </div>
-
-                                                            <div v-if="ord.mr_buyer_b_id == '68'" class="col-sm-2 pr-0">
-                                                                <div class="form-group has-float-label has-required select-search-group">
-                                                                    <v-select v-model="ord.lsa_status" :options="lsa_type" placeholder="Choose LSA status..." :id="'lsa-status_stl'+ord.mr_style_stl_id"></v-select>
-                                                                    <label :for="'lsa-status_stl'+ord.mr_style_stl_id">LSA Status</label>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-
-                                                        <div class="row">
-                                                            <div class="col-sm-3 pr-0">
-                                                                <div class="form-group has-required has-float-label">
-                                                                    <input type="month" class="form-control" :id="'year-month-order_stl'+ord.mr_style_stl_id" v-model="ord.yr_mon" placeholder=" Month-Year"required="required" autocomplete="off" @input="onChangeReservation(ord)" :min="ord.yr_mon_min" :max="ord.yr_mon_max" :readonly="!ord.yr_mon_max" />
-                                                                    <label :for="'year-month-order_stl'+ord.mr_style_stl_id" > Production Month </label>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-sm-3 pr-0">
-                                                                <div class="form-group has-required has-float-label">
-                                                                    <input type="date" class="form-control" :id="'delivery-ex-factory_stl'+ord.mr_style_stl_id" placeholder="Order Delivery/Ex-factory Date" required="required" v-model="ord.order_delivery_date" :min="ord.min_delivery_date" autocomplete="off" @change="onChangeDeliveryDate(ord)" />
-                                                                    <label :for="'delivery-ex-factory_stl'+ord.mr_style_stl_id" > Order Ex-factory </label>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-sm-3 pr-0">
-                                                                <div class="form-group has-required has-float-label">
-                                                                    <input type="date" :id="'pcd-date-new_stl'+ord.mr_style_stl_id" placeholder="Enter PCD" class="form-control" autocomplete="off" v-model="ord.pcd" required :min="ord.pcd_min" :max="ord.pcd_max" />
-                                                                    <label :for="'pcd-date-new_stl'+ord.mr_style_stl_id" > PCD </label>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-sm-3 pr-0">
-                                                                <div v-if="order_edit.other_info.remaining_po_qty > 0 || ord.po_ids.length > 0" class="form-group has-required has-float-label">
-                                                                    <div class="info-box1 has-float-text">
-                                                                        <a v-if="parseInt(ord.res_id) > 0" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show PO" @click="onClickPoChoose(i, ord, ord.title)" class="number fwb">{{ ord.qty }}</a>
-                                                                        <a v-else> - </a>
-                                                                        <p>Adjust Quantity</p>
-                                                                    </div>
-                                                                </div>
-                                                                <div v-else class="form-group has-required has-float-label">
-                                                                    <div class="info-box1 has-float-text">
-                                                                        <a v-if="parseInt(ord.res_id) > 0" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Color" @click="onClickClrChoose(i, ord, ord.title)" class="number fwb">{{ ord.qty }}</a>
-                                                                        <a v-else> - </a>
-                                                                        <p>Adjust Quantity</p>
-                                                                    </div>
-                                                                </div>
-                                                                <!-- <div v-else class="form-group has-required has-float-label">
-                                                                    <input type="number" :id="'quantity_stl'+ord.mr_style_stl_id" placeholder="Enter Quantity" class="form-control" autocomplete="off" v-model="ord.qty" onClick="this.select()" @input="onChangeNewQty" required :readonly="parseInt(ord.res_id) > 0 ? false : true" />
-                                                                    <label :for="'quantity_stl'+ord.mr_style_stl_id" > Quantity </label>
-                                                                </div> -->
-                                                            </div>
-
-                                                        </div>
-                                                    </div>
-                                                    <div v-else>
-                                                        <div class="row">
-                                                            <div class="col-sm-2 pr-0">
-                                                                <div class="form-group has-float-label">
-                                                                    <input type="text" class="form-control" :id="'byr_name'+ord.order_id" placeholder="Buyer Name" :value="attributes.buyer_list[ord.mr_buyer_b_id]" readonly />
-                                                                    <label :for="'byr_name'+ord.order_id" >Buyer Name </label>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-sm-4 pr-0">
-                                                                <div class="form-group has-required has-float-label select-search-group">
-                                                                    <v-select v-model="ord.unit_id" :options="attributes.unit_select_list" label="hr_unit_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." :id="'order-unit'+ord.order_id"></v-select>
-                                                                    <label :for="'order-unit'+ord.order_id" > Order Unit Name </label>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-sm-4 pr-0">
-                                                                <div class="form-group has-required has-float-label select-search-group">
-                                                                    <v-select v-model="ord.prod_unit" :options="attributes.prod_unit_list" label="hr_unit_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose production unit..." :id="'prod-unit'+ord.order_id" :disabled="order_edit.other_info.po_status" @input="onChangeReservation(ord)"></v-select>
-                                                                    <label :for="'prod-unit'+ord.order_id"> Production Unit </label>
-                                                                </div>
-                                                            </div>
-
-                                                            <div class="col-sm-2">
-                                                                <div class="form-group has-required has-float-label">
-                                                                    <input type="text" class="form-control" :id="'seanson-name'+ord.order_id" placeholder="Season Name" :value="attributes.season_list[ord.mr_season_se_id]+'-'+ord.order_year" autocomplete="off" readonly />
-                                                                    <label :for="'seanson-name'+ord.order_id" > Season </label>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="row">
-                                                            <div class="col-sm-3 pr-0">
-                                                                <div class="form-group has-float-label">
-                                                                    <input type="text" class="form-control" :id="'stl-number'+ord.order_id" placeholder="Style No" v-model="ord.stl_no" autocomplete="off" readonly />
-                                                                    <label :for="'stl-number'+ord.order_id" > Style No </label>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-sm-3 pr-0">
-                                                                <div class="form-group  has-float-label">
-                                                                    <input type="text" class="form-control" :id="'reference-no'+ord.order_id" placeholder="Reference No" v-model="ord.order_ref_no" autocomplete="off" />
-                                                                    <label :for="'reference-no'+ord.order_id" > Reference No </label>
-                                                                </div>
-                                                            </div>
-
-                                                            <div class="col-sm-2 pr-0">
-                                                                <div class="form-group has-float-label">
-                                                                    <input type="number" :id="'order_quantity'+ord.order_id" placeholder="Enter Quantity" class="form-control" autocomplete="off" v-model="ord.order_qty" @change="onChangeOrdQtyChange(ord)" :min="ord.liability_qty" />
-                                                                    <label :for="'order_quantity'+ord.order_id" > Order Quantity </label>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-sm-2 p-0">
-                                                                <div class="info-box1 has-float-text">
-                                                                    <a class="number">{{ ord.liability_qty }}</a>
-                                                                    <p>Already Liability</p>
-                                                                </div>
-                                                            </div>
-                                                            <div v-if="ord.mr_buyer_b_id == '68'" class="col-sm-2 pr-0">
-                                                                <div class="form-group has-float-label has-required select-search-group">
-                                                                    <v-select v-model="ord.lsa_status" :options="lsa_type" placeholder="Choose LSA status..." :id="'lsa-status'+ord.order_id"></v-select>
-                                                                    <label :for="'lsa-status'+ord.order_id">LSA Status</label>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="row">
-                                                            <div class="col-sm-3 pr-0">
-                                                                <div class="form-group has-required has-float-label">
-                                                                    <input type="month" class="form-control" :id="'year-month-order'+ord.order_id" v-model="ord.yr_mon" placeholder=" Month-Year"required="required" autocomplete="off" @input="onChangeReservation(ord)" :min="ord.yr_mon_min" :max="ord.yr_mon_max" />
-                                                                    <label :for="'year-month-order'+ord.order_id" > Production Month </label>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-sm-3 pr-0">
-                                                                <div class="form-group has-required has-float-label">
-                                                                    <input type="date" class="form-control" :id="'delivery-ex-factory'+ord.order_id" placeholder="Order Delivery/Ex-factory Date" required="required" v-model="ord.order_delivery_date" autocomplete="off" @change="onChangeDeliveryDate(ord)" />
-                                                                    <label :for="'delivery-ex-factory'+ord.order_id" > Order Ex-factory </label>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-sm-3 pr-0">
-                                                                <div class="form-group has-required has-float-label">
-                                                                    <input type="date" :id="'pcd-date-new'+ord.order_id" placeholder="Enter PCD" class="form-control" autocomplete="off" v-model="ord.pcd" required :min="ord.pcd_min" :max="ord.pcd_max" />
-                                                                    <label :for="'pcd-date-new'+ord.order_id" > PCD </label>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-sm-2 pr-0">
-                                                                <div v-if="order_edit.other_info.remaining_po_qty > 0 || ord.po_ids.length > 0" class="form-group has-required has-float-label">
-                                                                    <div class="info-box1 has-float-text">
-                                                                        <a v-if="parseInt(ord.res_id) > 0" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show PO" @click="onClickPoChoose(i, ord, ord.title)" class="number fwb">{{ ord.qty }}</a>
-                                                                        <a v-else> - </a>
-                                                                        <p>Adjust Quantity</p>
-                                                                    </div>
-                                                                </div>
-                                                                <div v-else class="form-group has-required has-float-label">
-                                                                    <div class="info-box1 has-float-text">
-                                                                        <a v-if="parseInt(ord.res_id) > 0" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Color" @click="onClickClrChoose(i, ord, ord.title)" class="number fwb">{{ ord.qty }}</a>
-                                                                        <a v-else> - </a>
-                                                                        <p>Adjust Quantity</p>
-                                                                    </div>
-                                                                </div>
-                                                                <!-- <div v-else class="form-group has-required has-float-label">
-                                                                    <input type="number" :id="'quantity_stl'+ord.mr_style_stl_id" placeholder="Enter Quantity" class="form-control" autocomplete="off" v-model="ord.qty" onClick="this.select()" @input="onChangeNewQty" required :readonly="parseInt(ord.res_id) > 0 ? false : true" />
-                                                                    <label :for="'quantity_stl'+ord.mr_style_stl_id" > Quantity </label>
-                                                                </div> -->
-                                                            </div>
-                                                            <div class="col-sm-1 p-0">
-                                                                <div class="info-box1 has-float-text">
-                                                                    <a class="number">{{ parseInt(ord.order_qty)+(parseInt(ord.qty) > 0?parseInt(ord.qty):0) }}</a>
-                                                                    <p>Total Qty</p>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-                                                    <div class="w-100 text-center">
-                                                        <h5 class="text-primary" v-html="ord.pcd_msg"></h5>
-                                                        <h5 class="text-red" v-html="ord.error_msg"></h5>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <!-- order/style modal -->
-            <div class="modal fade apps-modal" id="bucket-details" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
-                <div class="modal-dialog modal-dialog-centered" role="document">
-                    <div class="modal-content" style="height:170px;width: 400px;left: 25%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
-                        <div class="content-area pt-4 pl-4 pb-0">
-                            <h4 class="font-weight-bold text-center text-capitalize">{{ set_bucket.type }} </h4>
-                        </div>
-                        <div class="panel">
-                            <div class="panel-body">
-                                <div v-if="set_bucket.type == 'existing'" class="form-group has-float-label has-required">
-                                    <v-select v-model="set_bucket.order" :filterable="false" :options="set_bucket.order_list" label="order_code" :reduce="(order) =>order" id="order_id" @search="onOrderSearch" @input="onSetOrder" placeholder="Search order No. ...">
-                                    </v-select>
-                                    <label for="order_id">Order No.</label>
-                                </div>
-                                <div v-if="set_bucket.type == 'new'" class="form-group has-float-label has-required">
-                                    <v-select v-model="set_bucket.style" :filterable="false" :options="set_bucket.style_list" label="stl_no" :reduce="(style) =>style" id="stl_id" @search="onStyleSearch" placeholder="Search style No. ...">
-                                    </v-select>
-                                    <label for="stl_id">Style No.</label>
-                                </div>
-                                <hr>
-                                <button v-if="addingSaveFlag" type="button" class="btn btn-primary btn-sm" @click="onClickSetBucket"><i class="fa fa-save"></i> okay</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <!-- order po list -->
-            <div class="modal fade apps-modal apps-data-modal" id="orderPoModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
-                <div class="modal-dialog modal-dialog-centered" role="document">
-                    <div class="modal-content" style="height:auto;left:18%;width: 55%; border-radius: 10px;min-height: 400px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
-                        <div class="content-area p-4">
-                            <h4 class="font-weight-bold text-center"> PO/Color Info</h4>
-                            <h6>* {{ order_po_data.title }}</h6>
-                            <hr>
-                            <div class="item_section row">
-                                <div class='col quick-bom-table table-custom-scrollbar' id="po-list-section">
-                                    <table class="table table-bordered table-hover table-fixed modal-table" id="itemList">
-                                        <thead>
-                                            <tr>
-                                                <th>
-
-                                                </th>
-                                                <th nowrap>PO No</th>
-                                                <th>Color</th>
-                                                <th>Country</th>
-                                                <th nowrap>Ex-factory</th>
-                                                <th>Qty</th>
-                                                <th>Status</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody v-if="order_po_data.category == 1">
-                                            <tr v-for="po in order_po_list">
-                                                <td>
-                                                    <input v-if="po.position == '' || parseInt(po.position) === parseInt(order_po_data.key)" type="checkbox" v-model="po.checked" :id="'checkbox_'+po.po_id" style="width:20px; height: 20px;" :value="po.po_id" @change="onChangeCheckpo(po)">
-
-                                                </td>
-                                                <td>{{ po.po_no }}</td>
-                                                <td>{{ po.clr_name }}</td>
-                                                <td>{{ po.country_name }}</td>
-                                                <td>{{ po.po_ex_fty }}</td>
-                                                <td>{{ po.po_qty }}</td>
-                                                <td>{{ po.status }}</td>
-                                            </tr>
-                                            <tr v-if="order_po_list.length === 0">
-                                                <td colspan="7" class="text-center">No PO found!</td>
-                                            </tr>
-                                        </tbody>
-                                        <tbody v-else>
-                                            <tr v-for="po in order_po_data.po_ids">
-                                                <td>
-                                                    -
-                                                </td>
-                                                <td>-</td>
-                                                <td>{{ po.clr_name }}</td>
-                                                <td>-</td>
-                                                <td>-</td>
-                                                <td>-</td>
-                                                <td>
-                                                    <input type="number" class="form-control" v-model="po.po_qty">
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                            <hr>
-                            <div class="row">
-                                <div class="col">
-                                    <div class="info-box1 has-float-text">
-                                        <!-- <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Qty"  class="number">{{ total_roll_yds(roll_info.data) }}</a>
-                                        <p>Total Qty</p> -->
-                                    </div>
-                                </div>
-                                <div class="col pl-0">
-                                    <div class="submit-invoice invoice-save-btn pull-right">
-                                        <button type="button" class="btn btn-outline-success" @click="okModal"> <i class="fa fa-check"></i> OK &nbsp; </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            
         </div>
     </div>
 </template>
@@ -574,13 +63,10 @@ export default {
             pageLoader: false,
             dialogDelete: false,
             remainingFlag: false,
-            addingSaveFlag: true,
             remainingLiability: 0,
             adjustLiability: 0,
             liability_flag: 1,
-            templateType: '',
             remaining_bucket:[],
-            templateType: '',
             not_in_orders:[],
             set_bucket:{
                 type: '',
@@ -613,7 +99,7 @@ export default {
                 po_ids:[],
                 key:''
             },
-            dataUrl: "/merch/orders-list-data-new",
+            dataUrl: "/os-orders-list",
             columns: [
                 {
                     title: "SL",
@@ -625,13 +111,21 @@ export default {
                 },
                 {
                     title: "Order No",
-                    type: "custom-html",
-                    key: "order_code",
+                    type: "text",
+                    key: "ref_order_no",
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
-                    render: this.renderOrderNo,
+                },
+                {
+                    title: "OS Order No",
+                    type: "text",
+                    key: "os_order_code",
+                    isVisible: false,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
                 },
                 {
                     title: "Unit",
@@ -642,73 +136,48 @@ export default {
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
-                    width: '100px',
-                    render: row => this.attributes.unit_list[row.unit_id]
-                },
-                {
-                    title: "Prod Unit",
-                    type: "select",
-                    options: [],
-                    key: "prod_unit",
-                    isVisible: true,
-                    isFilter: true,
-                    orderable: true,
-                    textAlign: 'center',
-                    width: '100px',
-                    render: row => this.attributes.unit_list[row.prod_unit]
+                    width: '120px',
+                    render: row => this.attributes.unit_list[row.os_unit_id]
                 },
                 {
                     title: "Buyer",
                     type: "text",
-                    key: "mr_buyer_b_id",
+                    key: "buyer_id",
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
                     width: '50px',
-                    render: row => this.attributes.buyer_list[row.mr_buyer_b_id]
-                },
-                {
-                    title: "Brand",
-                    type: "text",
-                    key: "mr_brand_br_id",
-                    isVisible: true,
-                    isFilter: true,
-                    orderable: true,
-                    textAlign: 'center',
-                    width: '50px',
-                    render: row => this.attributes.brand_list[row.mr_brand_br_id]
-                },
-                {
-                    title: "Season",
-                    type: "text",
-                    key: "mr_season_se_id",
-                    isVisible: true,
-                    isFilter: true,
-                    orderable: true,
-                    textAlign: 'center',
-                    width: '60px',
-                    render: row => this.attributes.season_list[row.mr_season_se_id]
-                },
-                {
-                    title: "Product",
-                    type: "text",
-                    key: "prd_type_id",
-                    isVisible: true,
-                    isFilter: true,
-                    orderable: true,
-                    textAlign: 'center',
-                    width: '60px',
-                    render: row => this.attributes.product_list[row.prd_type_id]
+                    render: row => this.attributes.buyer_list[row.buyer_id]
                 },
                 {
                     title: "Style",
                     type: "text",
-                    key: "stl_no",
+                    key: "style",
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
+                },
+                {
+                    title: "Season",
+                    type: "text",
+                    key: "season",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '60px',
+                },
+                {
+                    title: "Product",
+                    type: "text",
+                    key: "product_type",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '60px',
                 },
                 {
                     title: "Qty",
@@ -721,30 +190,38 @@ export default {
                     width: '50px',
                 },
                 {
-                    title: "Sales Contract No",
+                    title: "CM",
                     type: "text",
-                    key: "sales_contract_id",
-                    // isVisible: this.attributes.buyer_permission.includes('68'),
-                    isVisible: true,
-                    isFilter: true,
-                    orderable: true,
-                    textAlign: 'center',
-                    render: row => this.attributes.lc_contract_no[row.sales_contract_id]
-                },
-                {
-                    title: "Month Year",
-                    type: "text",
-                    key: "order_month",
+                    key: "cm",
                     isVisible: true,
                     isFilter: false,
                     orderable: true,
                     textAlign: 'center',
-                    render: this.renderMonthYear,
+                    width: '42px',
+                },
+                {
+                    title: "FOB",
+                    type: "text",
+                    key: "order_fob",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '42px',
+                },
+                {
+                    title: "Month Year",
+                    type: "text",
+                    key: "month_year",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center',
                 },
                 {
                     title: "ODD",
                     type: "text",
-                    key: "order_delivery_date",
+                    key: "odd",
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
@@ -761,57 +238,17 @@ export default {
                     textAlign: 'center',
                     width: '90px',
                 },
-                {
-                    title: "FOB",
-                    type: "text",
-                    key: "order_fob",
-                    isVisible: true,
-                    isFilter: false,
-                    orderable: true,
-                    textAlign: 'center',
-                    width: '42px',
-                },
-                {
-                    title: "Type",
-                    type: "custom-html",
-                    key: "order_type",
-                    isVisible: true,
-                    isFilter: true,
-                    orderable: false,
-                    textAlign: 'center',
-                    render: this.renderOrderType,
-                    width: '60px',
-                },
-                {
-                    title: "Affiliate",
-                    type: "text",
-                    key: "lsa_status",
-                    isVisible: true,
-                    // isVisible: this.attributes.buyer_permission.includes('68'),
-                    isFilter: false,
-                    orderable: false,
-                    textAlign: 'center',
-                },
-                {
-                    title: "Cost",
-                    type: "custom-html",
-                    key: "costing_status",
-                    isVisible: true,
-                    isFilter: false,
-                    orderable: false,
-                    textAlign: 'center',
-                    render: this.renderCostingStatus
-                },
-                {
-                    title: "PO",
-                    type: "custom-html",
-                    key: "status",
-                    isVisible: true,
-                    isFilter: false,
-                    orderable: false,
-                    textAlign: 'center',
-                    render: this.renderPoStatus
-                },
+                // {
+                //     title: "Type",
+                //     type: "custom-html",
+                //     key: "order_type",
+                //     isVisible: true,
+                //     isFilter: true,
+                //     orderable: false,
+                //     textAlign: 'center',
+                //     render: this.renderOrderType,
+                //     width: '60px',
+                // },
                 {
                     title: "Action",
                     type: "action",
@@ -825,79 +262,19 @@ export default {
                             label: "Order Quick View",
                             icon: "fa-eye",
                             action: this.orderQuickView,
-                            disabled: row => !this.attributes.order_quick_view
+                            disabled: () => true
                         },
                         {
                             label: "Order Edit",
                             icon: "fa-edit",
                             action: this.orderEdit,
-                            disabled: row => !this.attributes.edit_order
-                        },
-                        {
-                            label: "Order Costing",
-                            icon: "fa-dollar",
-                            url: row => `merch/order-costing/${row.order_id}`,
-                            disabled: row => !this.attributes.order_costing
-                        },
-                        {
-                            label: "Place To PO",
-                            icon: "fa-cart-plus",
-                            url: row => `merch/po-order?order_id=${row.order_id}`,
-                            disabled: row => !this.attributes.place_to_po
-                        },
-                        {
-                            label: "Order BOM View",
-                            icon: "fa-file",
-                            url: row => `merch/po-order?order_id=${row.order_id}`,
-                            disabled: row => !this.attributes.order_bom_view
-                        },
-                        {
-                            label: "Order View",
-                            icon: "fa-eye",
-                            url: row => `merch/orders/${row.order_id}?view_type=view`,
-                            disabled: row => !this.attributes.order_view
-                        },
-                        {
-                            label: "Order Costing View",
-                            icon: "fa-eye",
-                            url: row => `merch/orders/costingView/${row.order_id}/view`,
-                            disabled: row => !this.attributes.costing_view
-                        },
-                        {
-                            label: "BOM Generate",
-                            icon: "fa-file",
-                            url: row => `merch/order/orderSingleview/${row.order_id}`,
-                            disabled: row => !this.attributes.bom_generate
+                            disabled: () => true
                         },
                         {
                             label: "PO List",
                             icon: "fa-list",
                             action: this.poList,
-                            disabled: row => {
-                                if (row.po_qty == 0){
-                                    return true;
-                                }else{
-                                    return false;
-                                }
-                            }
-                        },
-                        {
-                            label: "Booking Report",
-                            icon: "fa-file",
-                            action: this.bookingReport,
-                            disabled: row => !this.attributes.booking_report
-                        },
-                        {
-                            label: "Order Unlock",
-                            icon: "fa-lock",
-                            action: this.showUnlockOrderModal,
-                            disabled: row => {
-                                if (row.po_qty > 0 && row.costing_status == '1') {
-                                    return true;
-                                } else {
-                                    return false;
-                                }
-                            }
+                            disabled: () => false
                         },
                     ],
                 },
@@ -931,7 +308,7 @@ export default {
     methods: {
         loadAttributes() {
             this.pageLoader = true;
-            axios.get(`/merch/orders-list-attributes`)
+            axios.get(`/os-orders-list-attributes`)
             .then((response) => {
                 console.log(response.data)
                 if(response.data.type == 'success'){
@@ -946,104 +323,16 @@ export default {
                 console.log(error);
             })
         },
-        navigateTo(route) {
-             window.location.href = `/${route}`; // Navigates to the specified URL
-        },
-        userHasRole(role) {
-            return this.userRoles = this.role;
-        },
+        
         loadHeaderItem(){
             const unitOptions = Object.keys(this.attributes.unit_list).map(key => ({ value: key, label: this.attributes.unit_list[key] }));
             const unitColumn = this.columns.find(column => column.key === 'unit_id');
-            const prodUnitColumn = this.columns.find(column => column.key === 'prod_unit');
             if (unitColumn) {
                 unitColumn.options = unitOptions;
             }
-            if (prodUnitColumn) {
-                prodUnitColumn.options = unitOptions;
-            }
+            
         },
-        showUnlockOrderModal(data, k)
-        {
-            this.selectedOrderID = data.order_id;
-            $('#orderID').text(data.order_id);
-            $('#unlock_order_id').val(data.order_id);
-            $('.unlock-modal').modal({
-                keyboard: false,
-                    backdrop: 'static',
-            });
-        },
-        userHasRole(role) {
-            return this.userRoles = this.role;
-        },
-        navigateTo(route) {
-             window.location.href = `/${route}`; // Navigates to the specified URL
-        },
-        unlockOrder() {
-            if($('#unlock_order_id').val())
-            {
-                $.ajax({
-                    url: "{{ url('merch/orders/unlock-order') }}/"+$('#unlock_order_id').val(),
-                    type: "GET",
-                    success: function(response){
-                        if(response.status == 'success')
-                        {
-                            this.selectedOrderID = "";
-                            $('#orderID').text('');
-                            $('#unlock_order_id').val('');
-                            $('.unlock-modal').modal('hide');
-                            dt.ajax.reload(null, false);
-                        }
-                        $.notify(response.message,response.status);
-                    }
-                });
-            }
-        },
-        renderCostingStatus(row) {
-            let costingStatus = "";
-            let msg = "";
-            if (row.bom_status == 1 && row.costing_status == 2) {
-                costingStatus = '<i class="las la-recycle text-yellow f-25"></i>';
-                msg = "Costing On Process";
-            } else if (row.bom_status == 1 && row.costing_status == 1) {
-                costingStatus = '<i class="las la-check-circle text-green f-25"></i>';
-                msg = "Costing Approved";
-            } else if (row.bom_status == 1 && row.costing_status == 3) {
-                costingStatus = '<i class="lar la-times-circle text-red f-25"></i>';
-                msg = "Costing Rejected";
-            } else {
-                costingStatus = '<i class="las la-exclamation-triangle text-yellow f-25"></i>';
-                msg = "Costing Incomplete";
-            }
-            return `<a class="tooltip-container" onClick="showApprovalHistory(${row.order_id}, 1)">
-                ${costingStatus}
-                <span class="tooltip-text">${msg}</span>
-            </a>`;
-        },
-        renderPoStatus(row) {
-            if (parseInt(row.po_qty) == 0) {
-                return `<a class="tooltip-container">
-                    <i class="las la-exclamation-triangle text-yellow f-25"></i>
-                    <span class="tooltip-text">PO Not Entry</span>
-                </a>`;
-            } else if (parseInt(row.po_qty) != parseInt(row.order_qty)) {
-                return `<a class="tooltip-container">
-                    <i class="lar la-times-circle text-red f-25"></i>
-                    <span class="tooltip-text">Order & PO Qty Mismatched, PO won\'t be transferred to planning!</span>
-                </a>`;
-            } else {
-                return `<a class="tooltip-container">
-                    <i class="las la-check-circle text-green f-25"></i>
-                    <span class="tooltip-text">PO Completed</span>
-                </a>`;
-            }
-        },
-        renderMonthYear(row) {
-            const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-            const monthName = months[row.order_month - 1];
-            const year = row.order_year.toString().slice(-2);
-            return monthName + ' ' + year;
-        },
+        
         renderOrderType(row) {
             // const orderTypeMap = {
             //     "1": "Bulk",
@@ -1091,6 +380,20 @@ export default {
         showErrorModalContent() {
             $("#content-result").html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
         },
+        
+        
+        poList(row) {
+            console.log(row)
+            this.showModal("PO List");
+            const url = `/merch/orders/order-wise-po-info/${row.mr_order_id}`;
+            this.fetchDataAndShowModal(url, this.updateModalContent, this.showErrorModalContent);
+        },
+        
+        orderQuickView(row) {
+            this.showModal("Order View");
+            const url = `/merch/orders/${row.order_id}?view_type=Order%20View`;
+            this.fetchDataAndShowModal(url, this.updateModalContent, this.showErrorModalContent);
+        },
         async orderEdit(row) {
             $('#order-edit-modal').modal('show');
             this.remainingFlag = false;
@@ -1106,8 +409,7 @@ export default {
             this.order_edit.order_info.yr_mon_max = '';
             this.order_edit.order_info.error_msg = '';
             this.order_edit.order_info.previous_prod_unit = this.order_edit.order_info.prod_unit;
-            this.resetPcdDate(this.order_edit.order_info);
-            this.onChangeReservation(this.order_edit.order_info);
+            
             this.not_in_orders = [this.order_edit.order_info.order_id];
             await axios.get(this.base_url+'/merch/orders-modify-info', {
                 params: {
@@ -1132,492 +434,7 @@ export default {
                 this.order_edit.loader = false;
             })
         },
-        async onChangeReservation(order){
-            if(!order.yr_mon){
-                return;
-            }
-            let yrMonSplit = order.yr_mon.split('-');
-            if(!yrMonSplit[1]){
-                $.notify('Production Month not found!', 'error');
-                this.updateBtn = false;
-                return;
-            }else{
-                this.updateBtn = true;
-            }
-
-            await axios.get(this.base_url+'/merch/unit-reservation-data', {
-                params: {
-                    buyer_id: order.mr_buyer_b_id,
-                    unit_id: order.prod_unit,
-                    style_id: order.mr_style_stl_id,
-                    year: yrMonSplit[0],
-                    month: yrMonSplit[1],
-                }
-            })
-            .then(response => {
-                // console.log(response.data)
-                if(response.data.type === 'success'){
-                    order.res_id = response.data.res_id;
-                    order.res_qty = response.data.res_qty;
-                    order.error_msg = '';
-                    this.updateBtn = true;
-                }else{
-                    $.notify(response.data.message, response.data.type);
-                    order.res_id = '';
-                    order.res_qty = 0;
-                    order.error_msg = order.yr_mon+' - No reservation create!';
-                    this.updateBtn = false;
-                }
-
-            })
-            .finally(error => {
-                this.$forceUpdate();
-            })
-        },
-        poList(row) {
-            this.showModal("PO List");
-            const url = `/merch/orders/order-wise-po-info/${row.order_id}`;
-            this.fetchDataAndShowModal(url, this.updateModalContent, this.showErrorModalContent);
-        },
-        onChangeCheckpo(po){
-            if(!po.checked){
-                po.status = '';
-                po.position = '';
-            }else{
-                po.status = this.order_po_data.title;
-                po.position = this.order_po_data.key;
-            }
-        },
-        bookingReport(row) {
-            this.showModal("Booking Report");
-            const url = `/merch/orders/order-wise-booking-list/${row.order_id}`;
-            this.fetchDataAndShowModal(url, this.updateModalContent, this.showErrorModalContent);
-        },
-        orderQuickView(row) {
-            this.showModal("Order View");
-            const url = `/merch/orders/${row.order_id}?view_type=Order%20View`;
-            this.fetchDataAndShowModal(url, this.updateModalContent, this.showErrorModalContent);
-        },
-        async updateOrder(){
-            let flag = 0;
-            let msg = '';
-            // check other liability
-            let liability = this.order_edit.other_info.liability_qty;
-            let totalQty = parseInt(this.order_edit.order_info.order_qty)+parseInt(this.adjustLiability);
-            if(liability > totalQty){
-                flag = 1;
-                msg = 'Liability not equal!';
-            }
-            // check po qty
-            if(parseInt(this.order_edit.other_info.po_qty) > parseInt(totalQty)){
-                flag = 1;
-                msg = 'PO Quantity '+this.order_edit.other_info.po_qty+' is less than order quantity '+totalQty;
-            }
-
-            if(flag === 0){
-                $('.app-loader').show();
-                let data = {
-                    order_info: this.order_edit.order_info,
-                    remaining_flag: this.remainingFlag,
-                    remaining_qty: this.remainingLiability > 0?this.remainingLiability:0,
-                    remaining_bucket: this.remaining_bucket,
-                    master_order_id: this.order_edit.other_info.master_order_id
-                };
-                await axios.post(this.base_url+'/merch/orders-modify-update', data)
-                .then(response => {
-                    $('.app-loader').hide();
-                    if(response.data.type === 'success'){
-                        $('#order-edit-modal').modal('hide');
-                        this.$refs.inside.reset();
-                    }else{
-                        $.notify(response.data.message, response.data.type);
-                    }
-                })
-                .finally(error => {
-                    $('.app-loader').hide();
-                })
-            } else{
-                $.notify(msg, 'error');
-            }
-        },
-        addNew(type, id, orderCode, header) {
-            let url = '';
-            switch (type) {
-                case 'Order Edit':
-                    url = `/merch/orders/${id}/edit`;
-                    break;
-                case 'Order View':
-                    url = `/merch/orders/${id}`;
-                    break;
-                case 'PO List':
-                    url = `/merch/orders/order-wise-po-info/${id}`;
-                    break;
-                case 'Booking Report':
-                    url = `/merch/orders/order-wise-booking-list/${id}`;
-                    break;
-                default:
-                    console.error("Invalid type");
-                    return;
-            }
-
-            if (url) {
-                this.showModal(this, header);
-                this.fetchDataAndShowModal(url, (data) => {
-                    $('#right_modal_item #content-result').html(data);
-                    $('.filter').select2({
-                        dropdownParent: $('#right_modal_item')
-                    });
-
-                    if (type === 'Order Edit' && $('#ord-type').val() == '2') {
-                        $("#size_section").show();
-                        setTimeout(setPCDDate, 1000);
-                    } else {
-                        $("#size_section").hide();
-                    }
-                }, this.showErrorModalContent);
-            }
-        },
-        resetPcdDate(order) {
-            const date = order.order_delivery_date;
-            if (!date) {
-                return; // Early exit if no date is provided
-            }
-
-            const cd = new Date(date);
-            const day = cd.getDate();
-
-            // Calculate max and min PCD dates
-            const exMaxDate = new Date(cd);
-            exMaxDate.setDate(cd.getDate() - 21);
-            const maxPcd = moment(exMaxDate).format("YYYY-MM-DD");
-
-            const exMinDate = new Date(cd);
-            exMinDate.setDate(cd.getDate() - 60);
-            const minPcd = moment(exMinDate).format("YYYY-MM-DD");
-
-            // Get current and previous month-year
-            const currentMonthYear = moment(cd).format("YYYY-MM");
-            // const previousMonthYear = moment(subtractMonths(cd, 1)).format("YYYY-MM");
-            const previousMonthYear = moment(cd).subtract(1, 'months').format("YYYY-MM");
-
-            // Calculate max and min PCD month
-            const maxPcdForMonth = day > 10 ? currentMonthYear : previousMonthYear;
-            let minPcdForMonth = moment(exMinDate).format("YYYY-MM");
-
-            // Adjust minPcdForMonth if the date is greater than or equal to 25
-            if (exMinDate.getDate() >= 25) {
-                // minPcdForMonth = moment(addMonths(exMinDate, 1)).format("YYYY-MM");
-                minPcdForMonth = moment(exMinDate).add(1, 'months').format("YYYY-MM");
-            }
-
-            // Set order info and message
-            order.yr_mon = maxPcdForMonth;
-            order.pcd_msg = `[N.B.: Your PCD date should be between ${minPcd} and ${maxPcd}, based on the order ex-factory date.]`;
-
-            // Set attributes for date and year-month input fields
-            order.yr_mon_max = maxPcdForMonth;
-            order.yr_mon_min = minPcdForMonth;
-            order.pcd_max = maxPcd;
-            order.pcd_min = minPcd;
-
-        },
-        onChangeDeliveryDate(order) {
-            const date = order.order_delivery_date;
-            if (!date) return; // Exit early if no date is provided
-
-            const cd = new Date(date);
-            const day = cd.getDate();
-
-            // Calculate max and min PCD dates
-            const maxPcdDate = new Date(date);
-            maxPcdDate.setDate(cd.getDate() - 21);
-            const maxPcd = moment(maxPcdDate).format("YYYY-MM-DD");
-
-            const minPcdDate = new Date(date);
-            minPcdDate.setDate(cd.getDate() - 60);
-            const minPcd = moment(minPcdDate).format("YYYY-MM-DD");
-
-            // Format month-year values
-            const currentMonthYear = moment(cd).format("YYYY-MM");
-            // const previousMonthYear = moment(subtractMonths(cd, 1)).format("YYYY-MM");
-            const previousMonthYear = moment(cd).subtract(1, 'months').format("YYYY-MM");
-
-            // Calculate max and min PCD month based on the day
-            const maxPcdForMonth = day > 10 ? currentMonthYear : previousMonthYear;
-            let minPcdForMonth = moment(minPcdDate).format("YYYY-MM");
-
-            // Adjust minPcdForMonth if needed
-            if (minPcdDate.getDate() >= 25) {
-                // minPcdForMonth = moment(addMonths(minPcdDate, 1)).format("YYYY-MM");
-                minPcdForMonth = moment(minPcdDate).add(1, 'months').format("YYYY-MM");
-            }
-            // Update order info and message
-            order.yr_mon = maxPcdForMonth;
-            order.pcd = '';
-            order.pcd_msg = `[N.B.: Your PCD date should be between ${minPcd} and ${maxPcd}, based on the order ex-factory date.]`;
-
-            // Set attributes for the date and year-month input fields
-            order.yr_mon_max = maxPcdForMonth;
-            order.yr_mon_min = minPcdForMonth;
-            order.pcd_max = maxPcd;
-            order.pcd_min = minPcd;
-            this.onChangeReservation(order);
-
-        },
-        onChangeQty(){
-            let liability = parseInt(this.order_edit.other_info.garment_qty) + parseInt(this.order_edit.other_info.liability_qty);
-            let remainingLiability = liability - parseInt(this.order_edit.order_info.order_qty);
-            this.remainingLiability = remainingLiability;
-            if(remainingLiability > 0){
-                this.updateBtn = false;
-                this.remainingFlag = true;
-            }else{
-                this.remainingFlag = false;
-                this.updateBtn = true;
-            }
-            this.setInitialBucket();
-        },
-        setInitialBucket(){
-            if (this.remainingFlag) {
-                if(this.remaining_bucket.length === 0){
-                    const todayDate = moment();
-                    const deliveryDate = todayDate.add(21, 'days').format("YYYY-MM-DD");
-
-                    let initialSetData = {
-                      ...this.objectOnlyFields(this.order_edit.order_info, [
-                        'lsa_status', 'mr_buyer_b_id', 'mr_season_se_id', 'mr_style_stl_id',
-                        'order_type', 'prd_type_id', 'stl_no', 'product_no', 'order_year'
-                      ]),
-                      category: 'new',
-                      title: `New - ${this.objectOnlyFields(this.order_edit.order_info, ['stl_no']).stl_no}`,
-                      stl_year: this.order_edit.order_info.order_year,
-                      stl_product_name: this.order_edit.order_info.product_no,
-                      unit_id: null,
-                      prod_unit: null,
-                      pcd: null,
-                      qty: 0,
-                      error_msg: null,
-                      po_ids: [],
-                      clr_ids: JSON.parse(JSON.stringify(this.order_edit.other_info.clr_ids)),
-                      min_delivery_date: deliveryDate,
-                      order_delivery_date: null
-                    };
-                    delete initialSetData.order_year;
-                    delete initialSetData.product_no;
-                    this.remaining_bucket.push(initialSetData);
-                }
-            }else{
-                this.remaining_bucket = [];
-            }
-        },
-        removeBucket(index) {
-              if (index > -1 && index < this.remaining_bucket.length) {
-                this.remaining_bucket.splice(index, 1); // Remove the item at the given index
-              }
-            this.onChangeNewQty();
-        },
-        objectOnlyFields(obj, fields){
-            const result = {};
-            fields.forEach(field => {
-                if (field in obj) {
-                  result[field] = obj[field];
-                }
-            });
-            return result;
-        },
-        onClickPoChoose(position, value, title){
-            this.order_po_data = {
-                category: 1,
-                title: title,
-                key: position,
-                po_ids: value.po_ids,
-                value: value
-
-            };
-            $.map(this.order_po_list, function(po) {
-                if(value.po_ids.length > 0 && value.po_ids.includes(po.po_id)){
-                    po.checked = true;
-                    po.status = title;
-                }
-            });
-            $('#orderPoModal').modal('show');
-        },
-        onClickClrChoose(position, value, title){
-            this.order_po_data = {
-                category: 2,
-                title: title,
-                key: position,
-                po_ids: value.clr_ids,
-                value: value
-            };
-
-            $('#orderPoModal').modal('show');
-        },
-        okModal(){
-            let self = this;
-            let qty = 0;
-            let totalQty = 0;
-            let po_list = [];
-            if(this.order_po_data.category == 1){
-                $.map(this.order_po_list, function(value) {
-                    if(value.checked && parseInt(value.po_qty) > 0){
-                        totalQty += parseInt(value.po_qty);
-                        if(value.position == self.order_po_data.key){
-                            qty += parseInt(value.po_qty);
-                            po_list.push(value);
-                        }
-
-                    }
-                });
-            }else{
-                $.map(this.order_po_data.po_ids, function(value) {
-                    if(parseInt(value.po_qty) > 0){
-                        totalQty += parseInt(value.po_qty);
-                        qty += parseInt(value.po_qty);
-                    }
-                });
-                po_list = this.order_po_data.po_ids;
-            }
-
-            if(this.order_po_data.key == '-1'){
-                this.order_edit.order_info.order_qty = qty;
-                this.order_edit.order_info.po_ids = po_list;
-            }else{
-                let key = this.order_po_data.key;
-                this.remaining_bucket[key].qty = qty;
-                if(this.order_po_data.category == 1){
-                    this.remaining_bucket[key].po_ids = po_list;
-                }
-                this.onChangeNewQty();
-            }
-            this.order_edit.other_info.remaining_po_qty = parseInt(this.order_edit.other_info.po_qty) - parseInt(totalQty);
-            this.onChangeQty();
-            $('#orderPoModal').modal('hide');
-        },
-        onChangeNewQty(){
-            let adjust = 0;
-            $.each(this.remaining_bucket, function(key, val){
-                if(parseInt(val.res_id) > 0){
-                    adjust += parseInt(val.qty) > 0?parseInt(val.qty):0;
-                }
-            });
-            this.adjustLiability = adjust;
-            if(this.adjustLiability < this.remainingLiability){
-                this.liability_flag = 1;
-            }else{
-                this.liability_flag = 0;
-            }
-        },
-        addNewBucket(type){
-            this.set_bucket = {
-                type: type,
-                order_list: [],
-                style_list: [],
-            };
-            $('#bucket-details').modal('show');
-        },
-        onClickSetBucket(){
-            let data = null;
-            if(this.set_bucket.type == 'existing' && this.set_bucket.order != null){
-                this.set_bucket.order.category = this.set_bucket.type;
-                this.set_bucket.order.title = this.set_bucket.type+' - '+this.set_bucket.order.order_code;
-                this.not_in_orders.push(this.set_bucket.order.order_id);
-                data = JSON.parse(JSON.stringify(this.set_bucket.order));
-                data.po_ids = [];
-                this.resetPcdDate(data);
-            }else if(this.set_bucket.style != null){
-                this.set_bucket.style.category = this.set_bucket.type;
-                this.set_bucket.style.title = this.set_bucket.type+' - '+this.set_bucket.style.stl_no;
-                this.set_bucket.style.unit_id = null;
-                this.set_bucket.style.prod_unit = null;
-                this.set_bucket.style.order_type = null;
-                this.set_bucket.style.pcd = null;
-                this.set_bucket.style.order_delivery_date = null;
-                data = JSON.parse(JSON.stringify(this.set_bucket.style));
-                data.po_ids = [];
-            }
-
-            if(data != null){
-                // console.log(this.order_edit.other_info.po_ids.length)
-                data.clr_ids = JSON.parse(JSON.stringify(this.order_edit.other_info.clr_ids));
-                data.error_msg = '';
-                this.remaining_bucket.push(data);
-                $('#bucket-details').modal('hide');
-            }else{
-                $.notify('No data choose', 'error');
-            }
-        },
-        onOrderSearch(search, loading) {
-            if (search.length) {
-                clearTimeout(this.delayTimeout);
-                this.delayTimeout = setTimeout(() => {
-                    loading(true);
-                    this.set_bucket.order_list = [];
-                    axios.get(`/merch/search/buyer-order-info-list?search_text=${search}&b_id=${this.order_edit.order_info.mr_buyer_b_id}&not_in_orders=${this.not_in_orders}`)
-                        .then((response) => {
-                            // console.log(response);
-                            this.set_bucket.order_list = response.data;
-                        })
-                        .catch((error) => {
-                            console.log(error);
-                        })
-                        .finally(() => {
-                            loading(false);
-                        });
-                }, 1000);
-            }
-        },
-        onStyleSearch(search, loading) {
-            if (search.length) {
-                clearTimeout(this.delayTimeout);
-                this.delayTimeout = setTimeout(() => {
-                    loading(true);
-                    this.set_bucket.style_list = [];
-                    axios.get(`/merch/search/buyer-style-info-list?search_text=${search}&b_id=${this.order_edit.order_info.mr_buyer_b_id}&prd_status=1`)
-                        .then((response) => {
-                            // console.log(response);
-                            this.set_bucket.style_list = response.data;
-                        })
-                        .catch((error) => {
-                            console.log(error);
-                        })
-                        .finally(() => {
-                            loading(false);
-                        });
-                }, 1000);
-            }
-        },
-        onSetOrder(){
-            if(this.set_bucket.order != null){
-                this.addingSaveFlag = false;
-                $('.app-loader').show();
-                let ordId = this.set_bucket.order.order_id;
-                axios.get(this.base_url+'/merch/get-order-liability', {
-                    params: {
-                        order_id: ordId
-                    }
-                })
-                .then(response => {
-                    $('.app-loader').hide();
-                    if(response.data.type === 'success'){
-                        this.addingSaveFlag = true;
-                        this.set_bucket.order.liability_qty = response.data.liability_qty;
-                    }else{
-                        $.notify(response.data.message, response.data.type);
-                    }
-                })
-                .finally(error => {
-                    $('.app-loader').hide();
-                })
-            }
-            console.log(this.set_bucket)
-        },
-        onChangeOrdQtyChange(ord){
-            if(ord.order_qty < ord.liability_qty){
-                $.notify('Order Qty can not be less than liability qty');
-                ord.order_qty = ord.liability_qty;
-            }
-        }
+        
     }
 };
 </script>

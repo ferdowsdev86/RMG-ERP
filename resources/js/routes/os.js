@@ -3,11 +3,11 @@ import VueRouter from 'vue-router';
 
 Vue.use(VueRouter);
 import Dashboard from '../components/OS/Dashboard';
-import ProductionEntry from '../components/OS/Dashboard';
 import TransferOrder from '../components/OS/Orders/Transfer';
 import OrderList from '../components/OS/Orders/List';
 import OrderColorList from '../components/OS/Orders/ColorList';
 import OrderPoList from '../components/OS/Orders/PoList';
+import ProductionEntry from '../components/OS/Production/Entry';
 
 const router = new VueRouter({
     mode: 'history',

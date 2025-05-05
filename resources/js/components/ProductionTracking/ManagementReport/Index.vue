@@ -195,6 +195,13 @@
                 <template v-else-if="fields.report_type === 'shipment_status'">
                     <ShipmentStatus :tableData="tableData" :headerData="headerData" :by_qr="by_qr" :fields="fields" />
                 </template>
+                <template v-else-if="fields.report_type === 'monthly_shipment_status'">
+                    <!-- {{ tableData }} -->
+                    <MonthlyShipmentStatus :tableData="tableData" :by_qr="by_qr" :fields="fields"  :headerData="headerData" />
+                    <!-- :by_qr="by_qr" :fields="fields"  -->
+                </template>
+
+
                 <template v-else>
                     <div class="report-section" id="report-section-container">
                         <router-view
@@ -219,6 +226,7 @@ import Report from "./Report";
 import SewingWIPReport from "./SewingWIPReport";
 import FinishingWIPReport from "./FinishingWIPReport";
 import ShipmentStatus from "./ShipmentStatus";
+import MonthlyShipmentStatus from "./MonthlyShipmentStatus";
 const router = new VueRouter({
     mode: "history",
     routes: [
@@ -238,7 +246,7 @@ VueRouter.prototype.push = function push(location) {
 export default {
     name: "ProductionManagementReport",
     components:{
-        SewingWIPReport,FinishingWIPReport,ShipmentStatus
+        SewingWIPReport,FinishingWIPReport,ShipmentStatus,MonthlyShipmentStatus
     },
     data() {
         return {
@@ -284,8 +292,9 @@ export default {
                 { key: "Cut to Ship Report", value: "cut_to_ship"},
                 { key: "Color Wise Report", value: "color_wise"},
                 { key: "Shipment Status", value: "shipment_status"},
+                { key: "Monthly Shipment Status", value: "monthly_shipment_status"},
             ],
-            static_layout_reports:['cutting_daily_production','sewing_line_wise','finishing_line_wise','wash_send_receive','cut_to_ship','color_wise','shipment_status'],
+            static_layout_reports:['cutting_daily_production','sewing_line_wise','finishing_line_wise','wash_send_receive','cut_to_ship','color_wise','shipment_status','monthly_shipment_status'],
             dynamic_layout_reports:[],
             floorSection:true,
             styleSection:false,
@@ -524,6 +533,33 @@ export default {
                     this.errors = true;
                 });
 
+            }else if(this.fields.report_type === 'monthly_shipment_status'){
+                this.loading = true;
+                // console.log(this.fields);
+                axios
+                .get("/production-tracking/monthly_shipment_status_report_new", {
+                    params: this.fields
+                })
+                .then((response) => {
+                    if (response.data.type === "success") {
+                    this.tableData = response.data;
+                    // console.log(this.tableData);
+                    this.headerData = response.data.heading;
+                    this.by_qr = response.data.by_qr;
+                    this.loading = false;
+                    window.scrollTo({
+                        top: 300,
+                        behavior: "smooth",
+                    });
+                    } else {
+                    $.notify(response.data.message, response.data.type);
+                    }
+                })
+                .catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                });
+
             }else if(this.fields.report_type === 'finishing_line_wise'){
                 this.loading = true;
                 axios
@@ -620,6 +656,15 @@ export default {
                 // this.fields.production_date = this.attributes.current_date;
                 // this.filter();
             }else if(['shipment_status'].includes(this.fields.report_type)){
+                this.floorSection=false;
+                this.fromDate=true;
+                this.toDate = true;
+                this.dateSection = false;
+                this.indStyleSection=false;
+                this.poInputSection=false;
+                this.orderSection=false;
+                this.productionDateSection=false;
+            }else if(['monthly_shipment_status'].includes(this.fields.report_type)){
                 this.floorSection=false;
                 this.fromDate=true;
                 this.toDate = true;

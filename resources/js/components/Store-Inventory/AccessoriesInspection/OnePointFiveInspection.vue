@@ -502,6 +502,9 @@
                                 </div>
                             </div>
                             <div class="modal-footer">
+                                <!-- <button type="button" id="splTrackBin" class="btn btn-success btn-sm text-white pull-left" @click="confirmBin()" style="margin-right:30%">
+                                <i class="fa fa-check-circle"></i> Confirm &amp; Bin</button> -->
+
                                 <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="inspectionEditModal = false"><i class="fa fa-times-circle-o"></i> Close</button>
                                 <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="save()">
                                 <i class="fa fa-check-circle"></i> Confirm &amp; Save</button>
@@ -521,7 +524,7 @@
                         <a class="view prev_btn-job" @click="viewModal = false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
                             <i class="las la-chevron-left"></i>
                         </a>
-                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> {{ viewData.acc_code }} AQL 1.5 Normal Inpection</h5>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> {{ viewData.acc_code }} AQL 1.5 Normal Inspection</h5>
                        <button
                                                     type="button"
                                                     class="btn btn-sm btn-primary hidden-print"
@@ -772,6 +775,68 @@
             class="slip_part"
             style="display: none"
         ></slip_print>
+
+        <!-- Start :: Bin Modal -->
+        <div id="splTrack-modal" v-if="binModal" tabindex="-1" role="dialog"
+            aria-labelledby="sizeLabel" class="modal fade show modal-style" aria-modal="true">
+            <div role="document" class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title text-primary">Add To Inventory</h4>
+                        <i class="fa fa-window-close pull-right text-danger" style="font-size: 20px;" aria-hidden="true" @click="binModal=false"></i>
+                    </div>
+                    <div class="modal-body px-2" style="padding-top: 20px">
+                        <div class="col-md-12">
+                            <table class="table table-borderless m-0 modal-table" style="width: 100%; background: #eee;">
+                                <tbody>
+                                    <tr>
+                                        <td><b>Unit:</b> {{ fields.hr_unit_short_name }}</td>
+                                        <td><b>Buyer:</b> {{ fields.buyer }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><b>Supplier:</b> {{ fields.supplier }}</td>
+                                        <td><b>Challan No.:</b> {{ fields.challan_no }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><b>Acc. Code:</b> {{fields.acc_code}}</td>
+                                        <td><b>Order Code: </b>{{ fields.order_code }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2"><b>Style: </b>{{ fields.stl_no }}</td>
+                                    </tr>
+                                </tbody>
+
+                            </table>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group has-float-label has-required">
+                                        <v-select v-model="fields.update_warehouse_id" :options="Object.values(ware_houses)" label="name" :reduce="warehouse=>warehouse.id" placeholder="Select Warehouse" @input="getBinList()"> </v-select>
+                                        <label for="sub_category">Warehouse</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group has-float-label has-required">
+                                        <v-select v-model="fields.update_bin_id" :options="Object.values(binList)" label="name" :reduce="bin=>bin.id" placeholder="Select Bin" @input="setWarehouse()"> </v-select>
+                                        <label for="sub_category">Bin</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="border-top: 1px solid #d7dbda;padding: 10px;text-align: right;">
+                        <button type="button"  class="btn btn-outline-danger btn-sm mr-2" @click="binModal = false">
+                           <i class="fa fa-times-circle-o"></i> Close
+                        </button>
+                        <button type="button" id="splTrackDone" class="btn btn-outline-primary btn-sm" @click="addtoFinalInventory()">
+                           <i class="fa fa-spinner fa-spin" v-if="btnLoader"></i><i class="fa fa-check-circle" v-else></i> Save
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- End :: Bin Modal -->
     </div>
 </template>
 <script>
@@ -787,6 +852,7 @@ export default {
         return {
             url: window.location.origin,
             loader:true,
+            btnLoader:true,
             formLoading:true,
             tableData:[],
             urldata:"",
@@ -814,7 +880,11 @@ export default {
             viewData:{},
             sample_plan_list:[],
             printDialog: false,
+            binModal: false,
             slip_data: {},
+            allBinList:[],
+            binList:[],
+            ware_houses:[],
             columns: [
                 // { 'key': 'challan_no', 'title': 'Challan No.', 'value': null },
                 { 'key': 'unit', 'title': 'Unit', 'value': null },
@@ -956,6 +1026,8 @@ export default {
                     {
                         this.fields = res.data.inspection_data;
                         this.sample_plan_list = res.data.sample_plan_list;
+                        this.ware_houses = res.data.ware_houses;
+                        this.allBinList = res.data.bins;
                         this.inspectionEditModal = true;
                         this.formLoading = false;
                     } else {
@@ -971,8 +1043,12 @@ export default {
                     }
                 });
             }
-
-
+        },
+        getBinList() {
+            this.binList = Object.values(this.allBinList).filter(bin => parseInt(bin.warehouse_id) === parseInt(this.fields.update_warehouse_id));
+        },
+        setWarehouse() {
+            this.fields.update_warehouse_id = this.binList.find(bin => parseInt(bin.id) === parseInt(this.fields.bin_id)).warehouse_id;
         },
         save(){
             let self = this;
@@ -1182,6 +1258,9 @@ export default {
                     console.log(response.data.message, response.data.type);
                 });
         },
+        confirmBin(){
+            this.binModal = true;
+        },
     },
 };
 </script>
@@ -1198,6 +1277,12 @@ export default {
 </style>
 
 <style scoped>
+.modal-style{
+    display: block;
+    padding-left: 0px;
+    background: rgba(0, 0, 0, 0.5);
+    overflow: scroll;
+}
 .sticky_head{
     position: sticky;
     top: 0;

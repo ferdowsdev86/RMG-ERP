@@ -611,7 +611,9 @@
                                                             </template>
                                                             <template v-else>
                                                                 <tr :key="i+'_pm'" >
-                                                                    <td class="text-center" :rowspan="parseInt(item.remaining_plies) > 0 ? (item.statements.length + 2) : (item.statements.length+1)"></td>
+                                                                    <!-- <td class="text-center" :rowspan="parseInt(item.remaining_plies) > 0 ? (item.statements.length + 2) : (item.statements.length+1)"></td> -->
+                                                                    <td class="text-center"></td>
+
                                                                     <td class="text-center p-0" :rowspan="parseInt(item.remaining_plies) > 0 ? (item.statements.length + 2) : (item.statements.length+1)">{{item.marker_no}}</td>
 
                                                                     <td class="text-center p-0"  style="background:#ffeedb;">
@@ -630,7 +632,9 @@
                                                                 </tr>
 
                                                                 <tr  v-for="(st,j) in item.statements" :key="i+'_'+j+'_mark_st'">
-
+                                                                    <td>
+                                                                        <span v-if="typeof statements_sl[st.id] !== 'undefined'">CS#{{ parseInt(statements_sl[st.id]+1) }}</span>
+                                                                    </td>
                                                                     <td class="text-center p-0" style="white-space:nowrap !important;">
                                                                          <template v-if="parseInt(st.cad_status) === 0">
                                                                             <input type="checkbox" :id="`marker_st_${i}_${j}`" v-model="cut_cad_marker_id" :value="st.id" style="float:left;margin-left:5px;">
@@ -679,7 +683,7 @@
                                                                     </td>
                                                                 </tr>
                                                                 <tr :key="i+'_mark'" v-if="parseInt(item.old_plies) > 0" style="background:rgb(255, 186, 186);">
-
+                                                                    <td style="background: #fff;"></td>
                                                                     <td class="text-center p-0"  @click="fields.id ? markerEntryModal(item) : ''">
                                                                         {{item.cut_no}}{{ getMarkerNo(item.statements.length) }}
                                                                     </td>
@@ -1191,6 +1195,7 @@ export default {
             fields:{
                 remove_marker:[],
             },
+            statements_sl:[],
             errors:{},
             style_list:[],
             order_list:[],
@@ -1895,6 +1900,7 @@ export default {
                                 this.marker_status = res.data.markerStatus;
                                 this.fields.size_category = res.data.size_category;
                                 this.fields.size_colspan = res.data.size_colspan;
+                                this.statements_sl = res.data.statements_sl;
                                 this.markerModal = false;
                                 this.refreshStatement();
                             })
@@ -2112,6 +2118,7 @@ export default {
                     this.marker_status = res.data.markerStatus;
                     this.fields.size_category = res.data.size_category;
                     this.fields.size_colspan = res.data.size_colspan;
+                    this.statements_sl = res.data.statements_sl;
                     this.summedSizes = Object.values(this.fields.po_sizes)
                         .flatMap((po) => po.sizes)
                         .reduce((result, size) => {
@@ -3288,6 +3295,7 @@ export default {
                     this.marker_status = res.data.markerStatus;
                     this.fields.size_category = res.data.size_category;
                     this.fields.size_colspan = res.data.size_colspan;
+                    this.statements_sl = res.data.statements_sl;
                     this.summedSizes = Object.values(this.fields.po_sizes)
                         .flatMap((po) => po.sizes)
                         .reduce((result, size) => {

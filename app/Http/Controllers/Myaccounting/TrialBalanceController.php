@@ -132,7 +132,7 @@ class TrialBalanceController extends Controller
         ->whereDate('date', '<', $request->from_date)
         ->where('coa_id', 181)
         ->selectRaw(
-            DB::raw("sum(credit - debit) as outstanding")
+            DB::raw("sum(debit - credit) as outstanding")
         )->first();
         
         $units = "";

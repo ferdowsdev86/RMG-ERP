@@ -10,8 +10,26 @@
                 </div>
             </div>
             <div class="card-body">
-                <div class="row">
-                    <div class="col-lg-12">
+                <div class="row filter-form-custom-container">
+                    <div class="col-md-2">
+                        <div class="form-group has-float-label">
+                            <label>Name</label>
+                            <input class="form-control" type="text" placeholder="Name" v-model.lazy="options.filter.name">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group has-float-label">
+                            <label>SKU</label>
+                            <input class="form-control" type="text" placeholder="SKU" v-model.lazy="options.filter.sku">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group has-float-label">
+                            <v-select :options="attrs.categories" :reduce="(i) => i.id" label="name" v-model="options.filter.category_id"></v-select>
+                            <label>Category</label>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 text-right">
                         <div class="btn-group" role="group">
                             <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm  dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                 {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
@@ -33,15 +51,29 @@
                                     <th>Sl</th>
                                     <th>SKU</th>
                                     <th>Name</th>
-                                    <th>UOM</th>
+                                    <th>Unit</th>
                                     <th>Category</th>
                                     <th>Unit Price</th>
-                                    <th>Status</th>
+                                    <th></th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr class="text-center" v-if="dataLoading">
-                                    <th colspan="7">Data Loading. Please wait...</th>
+                                    <th colspan="7"><i class="fa fa-spin fa-spinner"></i> Data Loading. Please wait...</th>
+                                </tr>
+                                <tr v-for="(dt, k) in rspData" :key="k">
+                                    <td class="text-center">{{ k+1 }}</td>
+                                    <td class="text-center">{{ dt.sku }}</td>
+                                    <td>{{ dt.name }}</td>
+                                    <td class="text-center">{{ dt.unit }}</td>
+                                    <td>{{ dt.category?.name }}</td>
+                                    <td class="text-right">{{ dt.unit_price }}</td>
+                                    <td class="text-center">
+
+                                    </td>
+                                </tr>
+                                <tr class="text-center text-danger" v-if="dataLoading == false && rspData.length == 0">
+                                    <th colspan="7"><i class="fa fa-times"></i> No Record Found! <i class="fa fa-times"></i></th>
                                 </tr>
                             </tbody>
                         </table>
@@ -90,29 +122,31 @@
             <div class="modal-dialog" role="document">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">{{ isEditing ? 'New Product' : 'Modify Product' }}</h5>
+                        <h5 class="modal-title">{{ isEditing ? 'Modify Product' : 'New Product' }}</h5>
                         <button type="button" class="close" @click="dataModal = false">
                         <span>&times;</span>
                         </button>
                     </div>
                     <div class="modal-body">
                         <div class="row">
-                            <div class="col-md-6">
+                            <div class="col-lg-12">
                                 <div class="form-group has-float-label">
-                                    <v-select :options="attrs.categories" v-model="inputField.category_id" class="form-control"></v-select>
+                                    <v-select :options="attrs.categories" :reduce="(i) => i.id" label="name" v-model="inputField.category_id"></v-select>
                                     <label>Category</label>
                                 </div>
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col-md-6">
+                            <div class="col-lg-12">
                                 <div class="form-group has-float-label has-required">
                                     <input type="text" class="form-control" v-model="inputField.name" placeholder="Name" autocomplete="off">
                                     <label>Name</label>
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <div class="form-group has-float-label has-required">
+                        </div>
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <div class="form-group has-float-label">
                                     <input type="text" class="form-control" v-model="inputField.unit_price" placeholder="Unit Price" autocomplete="off">
                                     <label>Unit Price</label>
                                 </div>
@@ -121,7 +155,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" @click="dataModal = false">Close</button>
-                        <button type="button" class="btn btn-primary" @click="save">Save</button>
+                        <button type="button" class="btn btn-primary" @click="save" :disabled="btnDisable"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-save"></i> Save</button>
                     </div>
                 </div>
             </div>
@@ -134,12 +168,14 @@ export default {
     name: "ProductList",
     data() {
         return {
+            btnLoader: false,
+            btnDisable: false,
             dataLoading: false,
             dataModal: false,
             isEditing: false,
             inputField: {
                 category_id: "",
-                name: "",                
+                name: "",
                 unit_price: "",
                 unit: ""
             },
@@ -154,7 +190,8 @@ export default {
                 },
                 filter: {
                     name: "",
-                    category: ""
+                    category_id: "",
+                    sku: ""
                 },
             }
         }
@@ -162,6 +199,21 @@ export default {
     props: ['attrs'],
     created() {
         this.getDataList();
+        console.log(this.attrs);
+    },
+    watch: {
+        "options.request.per_page": function () {
+            this.getDataList();
+        },
+        "options.filter.name": function () {
+            this.getDataList();
+        },
+        "options.filter.category_id": function () {
+            this.getDataList();
+        },
+        "options.filter.sku": function () {
+            this.getDataList();
+        }
     },
     methods: {
         async getDataList(url){
@@ -181,16 +233,47 @@ export default {
             this.options.request.per_page = value === "All" ? this.options.meta.total : value;
         },
         refreshTable() {
-            this.options.request.search = "";
             this.options.filter = {
                 name: "",
-                category: ""
+                category_id: "",
+                sku: ""
             },
             this.getDataList();
         },
-        save(){
-            
-        }
+        async save(){
+            this.btnDisable = this.btnLoader = true;
+            await axios.post('/mcontrading/products', {params: this.inputField})
+                .then((rsp) => {
+                    console.log(rsp);
+                    this.btnDisable = false;
+                    this.getDataList();
+                    this.dataModal = false;
+                    this.inputField = {
+                        category_id: "",
+                        name: "",
+                        unit_price: "",
+                        unit: ""
+                    }
+
+                    // $.notify(rsp.data.message, rsp.data.status);
+                    // if (rsp.data.status === 'success') {
+                    //     this.getDataList();
+                    //     this.inputField = {
+                    //         category_id: "",
+                    //         name: "",
+                    //         unit_price: "",
+                    //         unit: ""
+                    //     }
+                    // }
+                })
+                .catch((err) => {
+                    let errors = err.errors;
+                    let errorsHtml = "";
+
+                    //$.notify(err.message, 'error');
+                    console.log(err);
+                });
+        },
     }
 }
 </script>

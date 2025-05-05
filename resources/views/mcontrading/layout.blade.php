@@ -64,7 +64,7 @@
                    </div>
                 </div>
                 <div id="sidebar-scrollbar">
-                    @yield('nav')
+                    @include('mcontrading.menu')
                     <div class="p-3"></div>
                 </div>
             </div>

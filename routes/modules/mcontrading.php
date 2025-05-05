@@ -8,4 +8,9 @@ Route::prefix('/mcontrading')->as('mcontrading.')->group(function (){
     Route::resource('customers', 'MconTrading\Contacts\CustomerController');
     Route::get('customerData', 'MconTrading\Contacts\CustomerController@data');
     Route::resource('products', 'MconTrading\Product\ProductController');
+    Route::get('productData', 'MconTrading\Product\ProductController@data');
+    Route::resource('warehouses', 'MconTrading\Warehouse\WarehouseController');
+    Route::get('warehouseData', 'MconTrading\Warehouse\WarehouseController@data');
+    Route::resource('categories', 'MconTrading\Category\CategoryController');
+    Route::get('categoryData', 'MconTrading\Category\CategoryController@data');
 });

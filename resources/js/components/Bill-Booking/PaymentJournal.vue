@@ -128,6 +128,16 @@
                                         <h6 class="mb-2" style="text-transform:capitalize;margin:0 0 5px 0;font-weight:bold;">In words (BDT): {{ convertNumberToWords(entry.debit,'BDT') }} only.</h6>
                                         <h5 style="font-weight:bold;margin:0;">Narration:</h5>
                                         <h6 style="font-weight:normal;">{{ entry.notes }}</h6>
+
+                                        <table class="w-100 mt-5 text-center" style="table-layout: fixed">
+                                            <tr>
+                                                <td></td>
+                                                <td>{{ entry.prepared_by?.name }}<hr>Prepared by</td>
+                                                <td></td>
+                                                <td>{{ entry.updated_by?.name }}<hr>Updated by</td>
+                                                <td></td>
+                                            </tr>
+                                        </table>
                                     </div>
                                 </div>
                             </div>

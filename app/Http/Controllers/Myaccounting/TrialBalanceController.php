@@ -134,6 +134,18 @@ class TrialBalanceController extends Controller
         ->selectRaw(
             DB::raw("sum(debit - credit) as outstanding")
         )->first();
+
+        $trade_payable_project = SupplierLedgers::with(['entry'])
+        ->when(!empty($unit_id) && !in_array(-1, $unit_id), function($q) use ($unit_id){
+            $q->whereHas('entry', function($r) use ($unit_id){
+                $r->whereIn('unit_id', $unit_id);
+            });
+        })
+        ->whereDate('date', '<', $request->from_date)
+        ->where('coa_id', 182)
+        ->selectRaw(
+            DB::raw("sum(debit - credit) as outstanding")
+        )->first();
         
         $units = "";
         if(!in_array(-1, $unit_id)){
@@ -152,7 +164,8 @@ class TrialBalanceController extends Controller
             'start_date' => $request->from_date,
             'end_date'   => $request->to_date,
             'genrated_at' => date('d F, Y h:i: A'),
-            'trade_payable_local_balance' => $trade_payable_local ? $trade_payable_local->outstanding : 0
+            'trade_payable_local_balance' => $trade_payable_local ? $trade_payable_local->outstanding : 0,
+            'trade_payable_project_balance' => $trade_payable_project ? $trade_payable_project->outstanding : 0
         ]);
     }
 }

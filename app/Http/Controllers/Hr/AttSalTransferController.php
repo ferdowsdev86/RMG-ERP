@@ -40,7 +40,7 @@ class AttSalTransferController extends Controller
         // $endDate = date('Y-m-t', strtotime($startDate));
         $getSalary = HrMonthlySalary::select($select)
             ->where('year', 2025)
-            ->where('month', '02')
+            ->where('month', '04')
             ->whereIn('unit_id', [2])
             // ->where('ot_status', 0)
             ->get()
@@ -78,17 +78,17 @@ class AttSalTransferController extends Controller
 
     public function dataModify()
     {
-        $shift_out_limit = 4;
-        $startDate = date('Y-m-d', strtotime('2025-02-01'));
-        // $endDate = date('Y-m-d', strtotime('2024-12-31'));
-        $endDate = date('Y-m-t', strtotime($startDate));
+        $shift_out_limit = 9;
+        $startDate = date('Y-m-d', strtotime('2025-04-01'));
+        $endDate = date('Y-m-d', strtotime('2025-04-30'));
+        // $endDate = date('Y-m-t', strtotime($startDate));
         $tableName = 'hr_attendance_ceil';
         $getAttendance = DB::table($tableName)
             ->select('id', 'as_id', 'in_date', 'in_time', 'out_time', 'hr_shift_code', 'ot_hour', 'remarks', 'night_flag', 'shift_end', 'break_minute')
             ->whereBetween('in_date', [$startDate, $endDate])
             // ->whereNotIn('as_id', [4539, 4569, 4536, 4516, 4523, 4518, 3130, 4520, 4521, 4548, 3120, 4499, 4504, 4541,10152, 9742,14796,14797,14801,14803,15128,17249,17516,20095,20545,20932,22339,23135,23265,25841,28204,28205, 28206,28731])
             // ->whereNull('o_time')
-            // ->where('ot_hour', '>', 4)
+            // ->where('ot_hour', '>', 9)
             ->where('ot_hour', 0)
             // ->where('remarks', '!=', 'OM')
             ->get()
@@ -169,7 +169,7 @@ class AttSalTransferController extends Controller
                     if($shift_out_limit == 0){
                         $q->new_ot = 0; // 8
                     }else{
-                        $q->new_ot = 4;
+                        $q->new_ot = $shift_out_limit;
                     }
                 }else{
                     $q->new_ot = 0;

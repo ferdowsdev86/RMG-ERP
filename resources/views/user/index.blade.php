@@ -425,6 +425,24 @@
                                   </a>
                                 </div>
                               @endif
+                              @if(auth()->user()->module_permission('OS'))
+                                <div class="col-md-3">
+                                  <a data-toggle="tooltip" data-placement="top" title="" data-original-title="OutSide" href="{{ url('/os') }}">
+                                    <div class="bg-white feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
+                                        <div class="feature-i iq-bg-info custom-menu-item-mobile">
+                                          <i class="las la-sign-out-alt"></i>
+                                        </div>
+                                        <div class="feature-icon">
+                                            <h6><b>OS</b></h6>
+                                            <p>
+                                                <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
+                                                Dashboard
+                                            </p>
+                                        </div>
+                                    </div>
+                                  </a>
+                                </div>
+                              @endif
 
                             </div>
                         </div>
@@ -1908,6 +1926,18 @@
                                                         </div>
                                                         <div class="feature-icon-small">
                                                             <h5>Skill Matrices</h5>
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                            <div class="col-md-3 pr-0">
+                                                <a href="{{ url('/industrial_engineering/npt-process/create') }}">
+                                                    <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                        <div class="feature-i-small iq-bg-warning d-block mauto">
+                                                            <i class="fa fa-tasks"></i>
+                                                        </div>
+                                                        <div class="feature-icon-small">
+                                                            <h5>NPT Process</h5>
                                                         </div>
                                                     </div>
                                                 </a>

@@ -173,7 +173,7 @@
                 <div class="modal-content">
                     <div class="modal-header">
                         <div class="col-md-12 d-flex p-0 m-0">
-                            <div class="col-md-3 text-left d-flex p-0">
+                            <div class="col-md-8 text-left d-flex p-0">
                                 <a class="view prev_btn-job" @click="qrCodeScanner=false" >
                                     <i class="las la-chevron-left"></i>
                                 </a>
@@ -182,7 +182,7 @@
                                     <span aria-hidden="true">&times;</span>
                                 </button>
                             </div>
-                            <div class="col-md-9 text-right p-0" style="display: flex;justify-content: end;">
+                            <div class="col-md-4 text-right p-0" style="display: flex;justify-content: end;">
 
                             </div>
                         </div>

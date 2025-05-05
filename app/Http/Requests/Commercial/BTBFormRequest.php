@@ -109,13 +109,17 @@ class BTBFormRequest extends CustomFormRequest
                 {
                     if(request()->is_dummy == false)
                     {
-                        $this->rules["btb_child.$key.lc_charge"] = ['required','numeric','min:1'];
-                        $this->rules["btb_child.$key.lc_charge_date"] = ['required','date'];
-                        $this->messages['btb_child.'.$key.'.lc_charge.required']          =  'LC charge is required';
-                        $this->messages['btb_child.'.$key.'.lc_charge.numeric']          =  'LC charge must be numeric';
-                        $this->messages['btb_child.'.$key.'.lc_charge.min']          =  'LC charge must be greater than 0';
-                        $this->messages['btb_child.'.$key.'.lc_charge_date.required']          =  'LC charge date is required';
-                        $this->messages['btb_child.'.$key.'.lc_charge_date.date']          =  'LC charge date must be a date';
+                        if($value['amend_date'] >= '2025-05-01')
+                        {
+                            $this->rules["btb_child.$key.lc_charge"] = ['required','numeric','min:1'];
+                            $this->rules["btb_child.$key.lc_charge_date"] = ['required','date'];
+                            $this->messages['btb_child.'.$key.'.lc_charge.required']          =  'LC charge is required';
+                            $this->messages['btb_child.'.$key.'.lc_charge.numeric']          =  'LC charge must be numeric';
+                            $this->messages['btb_child.'.$key.'.lc_charge.min']          =  'LC charge must be greater than 0';
+                            $this->messages['btb_child.'.$key.'.lc_charge_date.required']          =  'LC charge date is required';
+                            $this->messages['btb_child.'.$key.'.lc_charge_date.date']          =  'LC charge date must be a date';
+                        }
+
                     }else{
                         $this->rules["btb_child.$key.lc_charge"] = ['nullable','numeric'];
                         $this->rules["btb_child.$key.lc_charge_date"] = ['nullable'];
@@ -123,13 +127,16 @@ class BTBFormRequest extends CustomFormRequest
                 }else{
                     if(request()->is_dummy == "false")
                     {
-                        $this->rules["btb_child.$key.lc_charge"] = ['required','numeric','min:1'];
-                        $this->rules["btb_child.$key.lc_charge_date"] = ['required','date'];
-                        $this->messages['btb_child.'.$key.'.lc_charge.required']          = 'LC charge is required';
-                        $this->messages['btb_child.'.$key.'.lc_charge.numeric']          =  'LC charge must be numeric';
-                        $this->messages['btb_child.'.$key.'.lc_charge.min']          =  'LC charge must be greater than 0';
-                        $this->messages['btb_child.'.$key.'.lc_charge_date.required']          =  'LC charge date is required';
-                        $this->messages['btb_child.'.$key.'.lc_charge_date.date']          =  'LC charge date must be a date';
+                        if($value['amend_date'] >= '2025-05-01')
+                        {
+                            $this->rules["btb_child.$key.lc_charge"] = ['required','numeric','min:1'];
+                            $this->rules["btb_child.$key.lc_charge_date"] = ['required','date'];
+                            $this->messages['btb_child.'.$key.'.lc_charge.required']          = 'LC charge is required';
+                            $this->messages['btb_child.'.$key.'.lc_charge.numeric']          =  'LC charge must be numeric';
+                            $this->messages['btb_child.'.$key.'.lc_charge.min']          =  'LC charge must be greater than 0';
+                            $this->messages['btb_child.'.$key.'.lc_charge_date.required']          =  'LC charge date is required';
+                            $this->messages['btb_child.'.$key.'.lc_charge_date.date']          =  'LC charge date must be a date';
+                        }
                     }else{
                         $this->rules["btb_child.$key.lc_charge"] = ['nullable','numeric'];
                         $this->rules["btb_child.$key.lc_charge_date"] = ['nullable'];

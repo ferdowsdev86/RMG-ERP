@@ -3,16 +3,16 @@
         <div class="panel m-0 border-bottom" v-if="filterSection">
             <div class="panel-body py-1 cusotm-tabs-mobile">
                 <ul class="nav nav-pills mb-2 mt-2" id="pills-tab" role="tablist">
-                    <li v-for="(item, k) in getType" 
-                        :key="k" class="nav-item" 
+                    <li v-for="(item, k) in getType"
+                        :key="k" class="nav-item"
                         style="
                             position:relative;
                             margin-right: 20px;
                             margin-bottom: 10px;"
                     >
-                        <a @click="reportChange(item.value)" 
-                            data-toggle="tab" 
-                            class="amend-active-tav nav-link" 
+                        <a @click="reportChange(item.value)"
+                            data-toggle="tab"
+                            class="amend-active-tav nav-link"
                             role="tab" aria-controls="home" aria-selected="true"
                             :href="'#tab_' + item.value" :class="item.value === fields.report_type ? 'active' : ''"
                         >
@@ -109,12 +109,14 @@
                     </div>
                 </div>
                 <div class="col pb-0 " v-if="ship_flag && mobileFilterSection">
-                    
+
                     <div class="custom-control custom-switch">
-                        <input v-model="fields.shipment_flag" @change="onChangeShipment" type="checkbox" id="ship_flag" class="custom-control-input"> 
+                        <input v-model="fields.shipment_flag" @change="onChangeShipment" type="checkbox" id="ship_flag" class="custom-control-input">
                         <label for="ship_flag" class="custom-control-label">Shipment Date Range</label>
                     </div>
                 </div>
+                <!-- this.fromDate=true;
+                this.toDate = true; -->
                 <div class="col pb-0 " v-if="dateSection && mobileFilterSection">
                     <div class="form-group mb-0 has-float-label">
                         <input type="date" v-model="fields.from_delivery_date" class="form-control" id="from_delivery_date" autocomplete="off" />
@@ -133,8 +135,20 @@
                         <label for="all_po" style="margin-left: 10px; margin-top: 7px;">All PO</label>
                     </div>
                 </div>
+                <div class="col pb-0 " v-if="fromDate && mobileFilterSection">
+                    <div class="form-group mb-0 has-float-label">
+                        <input type="date" v-model="fields.from_date" class="form-control" id="from_date" autocomplete="off" />
+                        <label for="from_date">From Date</label>
+                    </div>
+                </div>
+                <div class="col pb-0 " v-if="toDate && mobileFilterSection">
+                    <div class="form-group mb-0 has-float-label">
+                        <input type="date" v-model="fields.to_date" class="form-control" id="to_date" autocomplete="off" />
+                        <label for="to_date">To Date</label>
+                    </div>
+                </div>
                 <div class="col pb-0" style="grid-column: 6/6;">
-                    
+
                     <div class="form-group mb-0 text-center pull-right custom-btn-mobile">
                         <button id="filterButtonMobile" v-if ="fields.isMobile" type="button" class="btn btn-primary"
                             @click="mobileFilterSectionToggele()">
@@ -178,6 +192,9 @@
                 <template v-else-if="fields.report_type === 'finishing_line_wise'">
                     <FinishingWIPReport :tableData="tableData" :headerData="headerData" :by_qr="by_qr" :fields="fields" />
                 </template>
+                <template v-else-if="fields.report_type === 'shipment_status'">
+                    <ShipmentStatus :tableData="tableData" :headerData="headerData" :by_qr="by_qr" :fields="fields" />
+                </template>
                 <template v-else>
                     <div class="report-section" id="report-section-container">
                         <router-view
@@ -201,6 +218,7 @@ import VueRouter from "vue-router";
 import Report from "./Report";
 import SewingWIPReport from "./SewingWIPReport";
 import FinishingWIPReport from "./FinishingWIPReport";
+import ShipmentStatus from "./ShipmentStatus";
 const router = new VueRouter({
     mode: "history",
     routes: [
@@ -220,7 +238,7 @@ VueRouter.prototype.push = function push(location) {
 export default {
     name: "ProductionManagementReport",
     components:{
-        SewingWIPReport,FinishingWIPReport
+        SewingWIPReport,FinishingWIPReport,ShipmentStatus
     },
     data() {
         return {
@@ -245,7 +263,9 @@ export default {
                 po_no:'',
                 from_delivery_date:'',
                 to_delivery_date:'',
-                all_po_status: false
+                all_po_status: false,
+                from_date:'',
+                to_date:'',
             },
             floors: [],
             styleList:[],
@@ -263,8 +283,9 @@ export default {
                 { key: "Wash Send & Receive Report", value: "wash_send_receive"},
                 { key: "Cut to Ship Report", value: "cut_to_ship"},
                 { key: "Color Wise Report", value: "color_wise"},
+                { key: "Shipment Status", value: "shipment_status"},
             ],
-            static_layout_reports:['cutting_daily_production','sewing_line_wise','finishing_line_wise','wash_send_receive','cut_to_ship','color_wise'],
+            static_layout_reports:['cutting_daily_production','sewing_line_wise','finishing_line_wise','wash_send_receive','cut_to_ship','color_wise','shipment_status'],
             dynamic_layout_reports:[],
             floorSection:true,
             styleSection:false,
@@ -274,6 +295,8 @@ export default {
             poSection:false,
             dateSection:false,
             productionDateSection:true,
+            fromDate:false,
+            toDate:false,
             ship_flag:false,
             filterSection:false,
             mobileFilterSection:true,
@@ -304,7 +327,7 @@ export default {
         // }
     },
     created() {
-        
+
         this.fields.production_date = this.attributes.current_date;
         this.fields.unit_id = this.attributes.unit_id;
         this.indStyleSection=true;
@@ -330,7 +353,7 @@ export default {
             {
                 // hide filters
                 this.mobileFilterSection = false;
-                
+
                 // Style the report options
                 const menuItems = document.querySelectorAll('.cusotm-tabs-mobile');
                 if(menuItems)
@@ -343,7 +366,7 @@ export default {
                         });
                     });
                 }
-                
+
                 // make forms full width
                 const filterItems = document.querySelectorAll('.filter-items-mobile');
                 if (filterItems)
@@ -475,6 +498,32 @@ export default {
                         console.log(error);
                         this.errors = true;
                     });
+            }else if(this.fields.report_type === 'shipment_status'){
+                this.loading = true;
+                // console.log(this.fields);
+                axios
+                .get("/production-tracking/shipment_status_report_new", {
+                    params: this.fields
+                })
+                .then((response) => {
+                    if (response.data.type === "success") {
+                    this.tableData = response.data.value;
+                    this.headerData = response.data.heading;
+                    this.by_qr = response.data.by_qr;
+                    this.loading = false;
+                    window.scrollTo({
+                        top: 300,
+                        behavior: "smooth",
+                    });
+                    } else {
+                    $.notify(response.data.message, response.data.type);
+                    }
+                })
+                .catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                });
+
             }else if(this.fields.report_type === 'finishing_line_wise'){
                 this.loading = true;
                 axios
@@ -507,7 +556,7 @@ export default {
 
         },
         //On Change Report Type Show Available Columns Checked According to Report Types
-        reportChange(report_type) {            
+        reportChange(report_type) {
             this.loading=false;
             this.reportShow = false;
             this.fields.report_type = report_type;
@@ -521,6 +570,8 @@ export default {
             // this.floors = [];
             this.styleList = [];
             this.poList = [];
+            this.fromDate=false;
+            this.toDate = false;
             this.productionDateSection=true;
             this.floorSection=true;
             this.styleSection=false;
@@ -568,6 +619,15 @@ export default {
                 this.orderSection=true;
                 // this.fields.production_date = this.attributes.current_date;
                 // this.filter();
+            }else if(['shipment_status'].includes(this.fields.report_type)){
+                this.floorSection=false;
+                this.fromDate=true;
+                this.toDate = true;
+                this.dateSection = false;
+                this.indStyleSection=false;
+                this.poInputSection=false;
+                this.orderSection=false;
+                this.productionDateSection=false;
             }else{
                 this.styleSection=true;
                 this.poSection=true;

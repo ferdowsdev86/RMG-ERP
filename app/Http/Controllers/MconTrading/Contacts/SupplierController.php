@@ -22,7 +22,7 @@ class SupplierController extends Controller
 
         return ($supplier ? date('y', strtotime($supplier->created_at)) : date('y')) . sprintf("%04d", $count + 1);
     }
-    public function index(Request $request){
+    public function index(){
 
         //first load blade file
         //2nd call vue file in blade file
@@ -55,7 +55,7 @@ class SupplierController extends Controller
     {
         $supplierCode = $this->supplierCode();
 
-        Supplier::create(collect($request)->only(['name', 'owner_name', 'email', 'mobile_no', 'address'])->merge([
+        Supplier::create(collect($request)->only(['name', 'owner_name', 'email', 'mobile_no', 'corporate_address', 'factory_address'])->merge([
             'code' => $supplierCode,
             'created_by' => auth()->user()->id
         ])->all());
@@ -75,7 +75,7 @@ class SupplierController extends Controller
     {
         try {
             $supplier->update(
-                collect($request)->only(['name', 'owner_name', 'email', 'mobile_no', 'address'])->merge([
+                collect($request)->only(['name', 'owner_name', 'email', 'mobile_no', 'corporate_address', 'factory_address'])->merge([
                     'updated_by' => auth()->user()->id
                 ])->all()
             );

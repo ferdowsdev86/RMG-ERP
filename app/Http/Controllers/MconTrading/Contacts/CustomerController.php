@@ -23,7 +23,7 @@ class CustomerController extends Controller
 
         return ($customer ? date('y', strtotime($customer->created_at)) : date('y')) . sprintf("%04d", $count + 1);
     }
-    public function index(Request $request){
+    public function index(){
 
         //first load blade file
         //2nd call vue file in blade file
@@ -56,7 +56,7 @@ class CustomerController extends Controller
     {
         $customerCode = $this->CustomerCode();
 
-        Customer::create(collect($request)->only(['name', 'owner_name', 'email', 'mobile_no', 'corporate_address', 'factory_address'])->merge([
+        Customer::create(collect($request)->only(['name', 'owner_name', 'email', 'mobile_no', 'address'])->merge([
             'code' => $customerCode,
             'created_by' => auth()->user()->id
         ])->all());

@@ -50,6 +50,101 @@ class ShippingController extends Controller
         //
     }
 
+    public function get_bl_date_approval_list(Request $request){
+        $data['permission'] = auth()->user()->hasRole('C&F Admin');
+        $data['ex_fty_unlock'] = auth()->user()->hasRole('Super Admin') || auth()->user()->canany(['Unlock Ex Factory Date']) ? true : false;
+        $data['files']= DB::table('cm_file')->where('status',1)->get();
+        $data['buyers']= DB::table('mr_buyer')->get();
+        $data['country']= DB::table('mr_country')->get();            
+        return view('commercial.export.shipping.bl-date-pending', compact('data'));
+    }
+
+    public function get_bl_date_approval_list_dataTable(Request $request){
+        $query = DB::table('mbmcomm.export_master as e')
+        ->join('cm_file as f', 'e.file_id', '=', 'f.id')
+        ->join('mr_buyer as byr', 'e.buyer_id', '=', 'byr.b_id')
+        ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
+        ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'e.ship_mode_id', '=', 'ssm.id')
+        ->leftJoin('mbmcomm.setup_shipping_company_name as sc', 'e.shipping_company_id', '=', 'sc.id')
+        ->leftJoin('mbmcomm.export_forwarder as ef', 'e.forwarder_id', '=', 'ef.id')
+        ->select('e.id','e.invoice_no','e.ex_factory_date','e.vessel_sail',DB::raw("DATE_ADD(e.vessel_sail, INTERVAL 4 DAY) as vsl_sail_tolerance_dt"),
+        DB::raw("COALESCE(ef.name,e.forwarder_name) as forwarder_name"),'e.forwarder_id','e.vessel_berth','e.feeder_vessel',
+        'feeder_voyage_no','e.mother_vessel','e.mother_voyage_no','e.bl_no','e.bl_date','e.feeder_mode',
+        'bl_release_date','e.doc_sub_buyer_date','e.eta_feeder','e.payment_inv_sd_date','e.bl_surrender_date',
+        'f.file_no','byr.b_shortname as b_name','c.cnt_name','e.mbl_no','e.mbl_date',
+        'ssm.shipping_mode_name as shipping_mode','sc.ship_company_name as shipping_company','e.ex_fty_dt_status','e.ship_mode_id')
+        ->when($request->filled('file_no'), function ($q) use ($request) {
+            $q->where('f.file_no', $request->file_no);
+        })
+        ->when($request->filled('b_name'), function ($q) use ($request) {
+            $q->where('byr.b_shortname',$request->b_name);
+        })
+        ->when($request->filled('invoice_no'), function ($q) use ($request) {
+            $q->where('e.invoice_no', $request->invoice_no);
+        })
+        ->when($request->filled('cnt_name'), function ($q) use ($request) {
+            $q->where('c.cnt_name', $request->cnt_name);
+        })
+        ->when($request->filled('ex_factory_date_from') && $request->filled('ex_factory_date_to'), function ($q) use ($request) {
+            $q->whereBetween('e.ex_factory_date', [$request->ex_factory_date_from, $request->ex_factory_date_to]);
+        })
+        ->when($request->filled('vessel_sail_from') && $request->filled('vessel_sail_to'), function ($q) use ($request) {
+            $q->whereBetween('e.vessel_sail', [$request->vessel_sail_from, $request->vessel_sail_to]);
+        })
+        ->when($request->filled('doc_sub_buyer_date_from') && $request->filled('doc_sub_buyer_date_to'), function ($q) use ($request) {
+            $q->whereBetween('e.doc_sub_buyer_date', [$request->doc_sub_buyer_date_from, $request->doc_sub_buyer_date_to]);
+        })
+        ->when($request->filled('bl_date_from') && $request->filled('bl_date_to'), function ($q) use ($request) {
+            $q->whereBetween('e.bl_date', [$request->bl_date_from, $request->bl_date_to]);
+        })
+        ->when($request->filled('eta_feeder_date_from') && $request->filled('eta_feeder_date_to'), function ($q) use ($request) {
+            $q->whereBetween('e.eta_feeder', [$request->eta_feeder_date_from, $request->eta_feeder_date_to]);
+        })
+        ->when($request->filled('bl_surrender_date_from') && $request->filled('bl_surrender_date_to'), function ($q) use ($request) {
+            $q->whereBetween('e.bl_surrender_date', [$request->bl_surrender_date_from, $request->bl_surrender_date_to]);
+        })
+        ->when($request->filled('search'), function ($q) use ($request) {
+            $q->where(function ($o) use ($request) {
+                $o->where('e.invoice_no', 'like', "%{$request->search}%")
+                ->orWhere('e.exp_no', 'like', "%{$request->search}%")
+                ->orWhere('f.file_no', 'like', "%{$request->search}%")
+                ->orWhere('byr.b_name', 'like', "%{$request->search}%")
+                ->orWhere('byr.b_shortname', 'like', "%{$request->search}%")
+                ->orWhere('c.cnt_name', 'like', "%{$request->search}%")
+                ->orWhere('e.ex_factory_date', 'like', "%{$request->search}%")
+                ->orWhere('e.bl_no', 'like', "%{$request->search}%")
+                ->orWhere('e.mbl_no', 'like', "%{$request->search}%")
+                ->orWhereRaw("COALESCE(ef.name,e.forwarder_name) LIKE ?",["%$request->search%"])
+                ->orWhere('sc.ship_company_name', 'like', "%{$request->search}%")
+                ->orWhere('e.vessel_sail', 'like', "%{$request->search}%")
+                ->orWhere('e.feeder_vessel', 'like', "%{$request->search}%")
+                ->orWhere('e.feeder_voyage_no', 'like', "%{$request->search}%")
+                ->orWhere('e.mother_vessel', 'like', "%{$request->search}%")
+                ->orWhere('ssm.shipping_mode_name', 'like', "%{$request->search}%")
+                ->orWhere('e.feeder_mode', 'like', "%{$request->search}%")
+                ->orWhere('e.mother_voyage_no', 'like', "%{$request->search}%");
+            });
+        })
+        ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+        })
+        ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderByDesc('e.id');
+        });
+
+        $query = $query->where('e.bl_date_approve_status', 'pending');
+        if ($request->per_page == 'All' && $query->count() > 0) {
+            $per_page = $query->count();
+        } else if ($request->per_page == 'All' && $query->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $request->per_page;
+        }
+
+        $query = $query->paginate($per_page);
+        return new QueryBuilderBaseDataTableCollection($query);
+    }
+
     public function dataTable(Request $request)
     {
         $query = DB::table('mbmcomm.export_master as e')
@@ -238,6 +333,50 @@ class ShippingController extends Controller
         return sprintf('%sGS%04d', $yearPrefix, $newNumber);
     }
 
+    public function approve_bl_date($id){
+        DB::beginTransaction();
+        try {
+            $export_master = ExportMaster::find($id);
+            if($export_master->bl_date == null){
+                $data['type'] = 'error';
+                $data['message'] = 'BL date is missing, please check BL Date is already available or not!';
+                return $data;
+            }
+
+            $export_master->fill([
+                'bl_date_approve_status' => 'approved',
+                'bl_date_approved_by' => auth()->user()->id,
+                'bl_date_approved_at' => now()
+            ]);
+            
+            $default_coa = accountDefaultSettings();
+            $accountInfo = [];
+            $accountInfo['debit_account_id'] = $default_coa['dmc_acc_id'];//Direct materials consumed 292
+            $accountInfo['credit_account_id'] = $default_coa['gite_acc_id'];//Goods in transit-Export 288
+            $accountInfo['des'] = 'GITE to COGS';
+            $journal = $this->createChallanJournal($export_master, $accountInfo);
+            // dd($journal);
+            if($journal['status'] == 'error'){
+                DB::rollback();
+                $data['type'] = 'error';
+                $data['message'] = $journal['message'];
+                return $data;
+            }
+
+            $export_master->fill([
+                'bl_date_approve_status' => 'approved',
+                'bl_date_approved_by' => auth()->user()->id,
+                'bl_date_approved_at' => now()
+            ]);
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+        }
+
+        return $data;
+    }
+
     public function update(Request $request, $id)
     {
         if(!empty($request->shipping_bill_no) && empty($request->shipping_bill_date))
@@ -256,10 +395,11 @@ class ShippingController extends Controller
         try {
             $journalFlag = 0;
             $export_master = ExportMaster::find($id);
-
-            if($export_master->bl_date == null){
+            $bl_date_approve_status = null;
+            if($export_master->bl_date == null){                
                 if($request->bl_date != null){
-                    $journalFlag = 1;
+                    // $journalFlag = 1;
+                    $bl_date_approve_status = 'pending';
                 }
             }elseif($request->bl_date == null){
                 $data['type'] = 'error';
@@ -317,7 +457,7 @@ class ShippingController extends Controller
                 'freight_rcv_usd' => $request->freight_rcv_usd,
                 'mbl_no' => $request->mbl_no,
                 'mbl_date' => $request->mbl_date,
-
+                'bl_date_approve_status' => $bl_date_approve_status,
                 // 'etd_feeder' => $request->etd_feeder,
             ]);
 
@@ -667,7 +807,7 @@ class ShippingController extends Controller
             }else{
                 return [
                     'status' => 'success',
-                    'message' => 'Success'
+                    'message' => 'Success',
                 ];
             }
         }else{

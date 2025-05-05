@@ -1,0 +1,11 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('/mcontrading')->as('mcontrading.')->group(function (){
+    Route::resource('suppliers', 'MconTrading\Contacts\SupplierController');
+    Route::get('supplierData', 'MconTrading\Contacts\SupplierController@data');
+    Route::resource('customers', 'MconTrading\Contacts\CustomerController');
+    Route::get('customerData', 'MconTrading\Contacts\CustomerController@data');
+    Route::resource('products', 'MconTrading\Product\ProductController');
+});

@@ -4773,6 +4773,7 @@ class OrderBookingController extends Controller
 
     public function globalUpdate(Request $request)
     {
+        // dd($request->all());
         $input = $request->all();
         $result['type'] = 'error';
         DB::beginTransaction();
@@ -4909,7 +4910,7 @@ class OrderBookingController extends Controller
 
                                                         $oldStockData =  !empty($bookingDetails->stock_data) ? json_decode($bookingDetails->stock_data)  : $bookingDetails->stock_data;
                                                         $stockData = [];
-                                                        if(isset($value['stock_data']) && $value['stock_booking_qty'] > 0)
+                                                        if(isset($value['stock_data']) && count($value['stock_data']) > 0 && $value['stock_booking_qty'] > 0)
                                                         {
                                                             $stockBookingQty = $value['stock_booking_qty'];
                                                             foreach ($value['stock_data'] as $key => $stock) {
@@ -4969,7 +4970,8 @@ class OrderBookingController extends Controller
 
                                                         }
                                                     } else {
-                                                        if(isset($value['stock_data']) && $value['stock_booking_qty'] > 0)
+                                                        $stockData = [];
+                                                        if(isset($value['stock_data']) && count($value['stock_data']) > 0 && $value['stock_booking_qty'] > 0)
                                                         {
                                                             $stockBookingQty = $value['stock_booking_qty'];
                                                             foreach ($value['stock_data'] as $key => $stock) {
@@ -5090,7 +5092,7 @@ class OrderBookingController extends Controller
                                                         ])->first();
                                                         $poids[] = $po['po_id'];
                                                         $stockData = [];
-                                                        if(isset($value['stock_data']) && $value['stock_booking_qty'] > 0)
+                                                        if(isset($value['stock_data']) && count($value['stock_data']) > 0 && $value['stock_booking_qty'] > 0)
                                                         {
                                                             $stockBookingQty = $value['stock_booking_qty'];
                                                             $store_stock_data = DB::table('mbm_store_inventory.st_stocks as ss')
@@ -5189,7 +5191,7 @@ class OrderBookingController extends Controller
                                                     }else{
                                                         $poids[] = $po['po_id'];
                                                         $stockData = [];
-                                                        if(isset($value['stock_data']) && $value['stock_booking_qty'] > 0)
+                                                        if(isset($value['stock_data']) && count($value['stock_data']) > 0 && $value['stock_booking_qty'] > 0)
                                                         {
                                                             $stockBookingQty = $value['stock_booking_qty'];
                                                             $store_stock_data = DB::table('mbm_store_inventory.st_stocks as ss')

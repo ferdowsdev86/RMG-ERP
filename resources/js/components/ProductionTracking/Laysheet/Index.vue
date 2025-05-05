@@ -1209,7 +1209,31 @@ export default {
 
         this.getListData();
         this.currentDate = moment().format('YYYY-MM-DD');
+        // let touchStartY = 0;
 
+        // const onTouchStart = (e) => {
+        //     touchStartY = e.touches[0].clientY;
+        // };
+
+        // const onTouchMove = (e) => {
+        //     const currentY = e.touches[0].clientY;
+        //     const scrollTop = document.body.scrollTop || document.documentElement.scrollTop;
+
+        //     if (scrollTop <= 0 && currentY > touchStartY) {
+        //         // User is pulling down from top — block it
+        //         e.preventDefault();
+        //     }
+        // };
+
+        // // Add listeners to the body, not just window
+        // document.body.addEventListener('touchstart', onTouchStart, { passive: false });
+        // document.body.addEventListener('touchmove', onTouchMove, { passive: false });
+
+        // // Clean up to avoid memory leaks
+        // this.$once('hook:beforeDestroy', () => {
+        //     document.body.removeEventListener('touchstart', onTouchStart);
+        //     document.body.removeEventListener('touchmove', onTouchMove);
+        // });
     },
 
     watch: {
@@ -1599,9 +1623,12 @@ export default {
 
         },
         hideEntryModal() {
-            this.dialog = false;
-            this.stopClock();
-            clearInterval(this.keepAliveInterval);
+            if(confirm("Are you sure to close this window?"))
+            {
+                this.dialog = false;
+                this.stopClock();
+                clearInterval(this.keepAliveInterval);
+            }
         },
         onOrderSearch(search, loading)
         {

@@ -124,7 +124,7 @@
                                     </div>
                                 </div>
                                 <div class="col-md-7 hidden-xs" style="width: 50%; float:left; display: inline-flex;">
-                                    <h4 style="margin:4px 10px; font-weight: bold; text-align: center; text-transform:capitalize; width: max-content; font-size: 1rem;" class="h1 pb-2">Hourly Production Report </h4>
+                                    <h4 style="margin:4px 10px; font-weight: bold; text-align: center; text-transform:capitalize; width: max-content; font-size: 1rem;" class="h1 pb-2">Hourly Production Report {{ this.fields.opr_id == 3 ? ' | Finishing' : this.fields.opr_id == 2 ? ' | Sewing' : '' }} </h4>
                                     <table class="table table-borderless" style="width: 200px; margin: 5px auto 0px; display: inline-flex;">
                                         <tbody>
                                             <tr>
@@ -626,7 +626,10 @@ export default {
                 }
                 
                 if (isNaN(this.fields.opr_id)) {
-                    this.fields.opr_id = '2';
+                    setTimeout(() => {
+                        this.fields.opr_id = '2';
+                    }, 2000);
+                    
                 }
 
                 this.getFloors();
@@ -641,6 +644,13 @@ export default {
                 this.updateUri();
             },
             'fields.opr_id': function () {
+                if (this.fields.opr_id == 2) {
+                    this.fields.new = true;
+                }
+
+                if (this.fields.opr_id == 3) {
+                    this.fields.new = false;
+                }
                 this.updateUri();
             }
         },
@@ -787,7 +797,7 @@ export default {
                     // if (this.backgroundFetch) {
                         this.filter();
                     // }
-                }, 300000);
+                }, 60000);
             },
             updateTime() {
                 var cd = new Date();

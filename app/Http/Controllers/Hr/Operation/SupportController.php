@@ -2324,7 +2324,9 @@ class SupportController extends Controller
             if(isset($request['billing_time']) && $request['billing_time'] == 1) {
                 $attQuery->where('m.out_time', '>', DB::raw("CONCAT(m.in_date, ' 19:59:59')"));
             } else {
-                $attQuery->where('m.out_time', '>', DB::raw("CONCAT(m.in_date, ' 20:59:59')"));
+                // $attQuery->where('m.out_time', '>', DB::raw("CONCAT(m.in_date, ' 20:59:59')"));
+                // $attQuery->where('m.out_time', '>', DB::raw("DATE_ADD(m.shift_start, INTERVAL '12:59:59' HOUR_SECOND)"));
+                $attQuery->whereRaw("m.out_time > ADDTIME(m.shift_start, '12:59:59')");
             }
             $attQuery->where('m.in_time', '<', DB::raw("CONCAT(m.in_date, ' 11:00:00')"))
                 ->whereNotNull('m.shift_end')

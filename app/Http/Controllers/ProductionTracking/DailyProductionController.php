@@ -299,7 +299,7 @@ class DailyProductionController extends Controller
                                 ->leftJoin('mr_order_entry as o', 'p.order_id', 'o.order_id')
                                 ->leftJoin('mr_purchase_order as po', 'p.po_id', 'po.po_id')
                                 ->leftJoin('pt_sewing_daily_line_targets as t','p.pt_daily_line_target_id', 't.id')
-                                ->whereNotIn('hr_line_id', $protectedLines)
+                                ->whereNotIn('t.hr_line_id', $protectedLines)
                                 ->whereIn('p.pt_daily_line_target_id', $targetId)
                                 ->where('p.mr_operation_type_id', $request->opr_id)
                                 ->where('p.prod_unit_id', $request->unit_id);
@@ -345,7 +345,7 @@ class DailyProductionController extends Controller
                                             ->where('dp.mr_operation_type_id', $request->opr_id)
                                             ->whereIn('dp.po_id', $pos)
                                             ->whereIn('pt.hr_line_id', $lines)
-                                            ->whereNotIn('hr_line_id', $protectedLines)
+                                            ->whereNotIn('pt.hr_line_id', $protectedLines)
                                             ->groupBy("group_key")->get()->keyBy('group_key');
                 }
 

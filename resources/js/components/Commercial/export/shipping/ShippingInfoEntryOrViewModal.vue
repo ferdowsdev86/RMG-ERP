@@ -96,7 +96,6 @@
                                                 </tbody>
                                             </table>
                                         </div>
-
                                     </div>
 
                                     <!-- end Export Document vessel -->
@@ -110,11 +109,8 @@
                                     </div>
                                     <div class="row">
                                         <div class="col-12">
-
                                             <div class="table-responsive">
                                                 <table class="table table-sm table-bordered table-hover">
-
-
                                                     <tbody>
                                                         <tr>
                                                             <th>Forwarder Name</th>
@@ -178,14 +174,13 @@
                                                             <th>Feeder Voyage No</th>
                                                             <td>{{ inputField.feeder_voyage_no }}</td>
                                                         </tr>
-
                                                     </tbody>
                                                 </table>
                                             </div>
-
-
                                         </div>
-
+                                        <div class="col-12 text-right">
+                                            <button type="button" class="btn btn-primary" @click="BlDateApprove">Confirm BL Date</button>
+                                        </div>
                                     </div>
 
                                     <div class="row">
@@ -432,6 +427,24 @@ export default {
                 console.log(e);
             }
         },
+        BlDateApprove(){
+            let self = this;
+            try {
+                axios
+                    .put(
+                        "/commercial/export/approve-bl-date/" +
+                        this.inputField.export_master_id
+                    )
+                    .then(function (response) {
+                        $.notify(response.data.message, response.data.type);
+                        if (response.data.type === "success") {
+                            self.$emit("hideModalview");
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        }
     },
 };
 </script>

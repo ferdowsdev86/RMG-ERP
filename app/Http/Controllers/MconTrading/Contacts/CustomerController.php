@@ -5,7 +5,7 @@ namespace App\Http\Controllers\MconTrading\Contacts;
 use App\Models\MconTrading\Customer;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use DB;
 
 class CustomerController extends Controller
@@ -23,7 +23,7 @@ class CustomerController extends Controller
 
         return ($customer ? date('y', strtotime($customer->created_at)) : date('y')) . sprintf("%04d", $count + 1);
     }
-    public function index(Request $request){
+    public function index(){
 
         //first load blade file
         //2nd call vue file in blade file
@@ -40,13 +40,17 @@ class CustomerController extends Controller
             $query->where('name', 'like', '%' . $request->name . '%');
         }
     
-        // Handle "All" option
-        if ($request->per_page === "All") {
-            return $query->orderBy('id', 'desc')->get();
+        if($request->per_page == 'All' && $qry->count() > 0) {
+            $per_page = $qry->count();
+        } else if ($request->per_page == 'All' && $qry->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $request->per_page;
         }
-    
-        $perPage = $request->per_page ?? 10;
-        return $query->orderBy('id', 'desc')->paginate($perPage);
+        $qry = $query->paginate($per_page);
+
+        // Return paginated data
+        return new QueryBuilderBaseDataTableCollection($qry);
     }
     public function create()
     {
@@ -56,7 +60,7 @@ class CustomerController extends Controller
     {
         $customerCode = $this->CustomerCode();
 
-        Customer::create(collect($request)->only(['name', 'owner_name', 'email', 'mobile_no', 'corporate_address', 'factory_address'])->merge([
+        Customer::create(collect($request)->only(['name', 'owner_name', 'email', 'mobile_no', 'address'])->merge([
             'code' => $customerCode,
             'created_by' => auth()->user()->id
         ])->all());

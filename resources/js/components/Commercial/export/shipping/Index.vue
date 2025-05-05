@@ -530,6 +530,14 @@
                             textAlign: "center",
                         },
                         {
+                            title: "Certificate Origin Date",
+                            type: "text",
+                            key: "certificate_origin_date",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
+                        {
                             title: "Action",
                             type: "action",
                             key: "actions",

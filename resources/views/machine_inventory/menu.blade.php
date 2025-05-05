@@ -37,6 +37,12 @@ $segment4 = request()->segment(4);
                 </span></a>
         </li>
         @endif
+        @if(auth()->user()->canany(['NPT Process']) || $user->hasRole('Super Admin'))
+        <li class="{{ $segment1 == 'employee-qrcode-scanner'?'active':'' }}">
+            <a href="{{ url('/industrial_engineering/npt-process') }}" class="iq-waves-effect"><i class="fa fa-qrcode"></i><span>NPT Process
+                </span></a>
+        </li>
+        @endif
 
         @if(auth()->user()->canany(['Machine Library']) || $user->hasRole('Super Admin'))
         <li class="{{ $segment2 == 'machine-library'?'active':'' }}">
@@ -101,6 +107,11 @@ $segment4 = request()->segment(4);
                 @if (auth()->user()->canany(['Process Grades']))
                     <li class="@if ($segment2 == 'process_grades' && $segment3 == 'defect_point') active @endif">
                         <a href="{{ url('industrial_engineering/process-grades') }}"><i class="las la-folder-plus" aria-hidden="true"></i>Process Grades</a>
+                    </li>
+                @endif
+                @if (auth()->user()->canany(['NPT Process Library']))
+                    <li class="@if ($segment2 == 'npt-process' ) active @endif">
+                        <a href="{{ url('industrial_engineering/npt-process-library') }}"><i class="las la-folder-plus" aria-hidden="true"></i>NPT Process Library</a>
                     </li>
                 @endif
                 @if (auth()->user()->canany(['Thread Tex Consumption IE']))

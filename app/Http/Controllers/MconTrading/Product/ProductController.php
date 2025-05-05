@@ -2,85 +2,82 @@
 
 namespace App\Http\Controllers\MconTrading\Product;
 
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\MconTrading\Product;
+use App\Models\MconTrading\Category;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
-class ProductController extends Controller
-{
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
-    {
+class ProductController extends Controller{
+    
+    public function index(){
+        $data =[
+            'categories' => Category::orderBy('name', 'asc')->get()
+        ];
+        return view('mcontrading.product.list', compact('data'));
+    }
+    
+    public function data(Request $e){
+        $qry = Product::with(['category'])->orderBy('name', 'asc')
+        ->when($e->name, function($q) use ($e){
+            $q->where('name', 'like', '%'. $e->name .'%');
+        })
+        ->when($e->sku, function($q) use ($e){
+            $q->where('sku', 'like', '%'. $e->sku .'%');
+        })
+        ->when($e->category_id, function($q) use ($e){
+            $q->where('category_id', $e->category_id);
+        });
+
+        if($e->per_page == 'All' && $qry->count() > 0) {
+            $per_page = $qry->count();
+        } else if ($e->per_page == 'All' && $qry->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $e->per_page;
+        }
+        $qry = $qry->paginate($per_page);
+        
+        return new QueryBuilderBaseDataTableCollection($qry);
+    }
+    
+    public function store(Request $e){
+        $data = $e->params;
+        // dd($data);
+        $qry = new Product;
+        $qry->name = $data['name'];
+        $qry->sku = 'mc-'. rand();
+        $qry->category_id = $data['category_id'];
+        $qry->unit_price = $data['unit_price'];
+        if($qry->save()){
+            return response()->json(['status' => 'success', 'message' => 'Product Successfully Saved']);
+        }
+
+        return response()->json(['status' => 'error', 'message' => 'Unable to Save Product']);
+    }
+    
+    public function show(Product $product){
         //
     }
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
+    
+    public function edit(Product $product){
         //
     }
+    
+    public function update(Request $e, $id){
+        $data = $e->params;
+        $qry = Product::find($id);
+        $qry->name = $data['name'];
+        $qry->category_id = $data['category_id'];
+        $qry->unit_price = $data['unit_price'];
+        if($qry->save()){
+            return response()->json(['status' => 'success', 'message' => 'Product Successfully Updated']);
+        }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-    {
-        //
+        return response()->json(['status' => 'error', 'message' => 'Unable to Update Product']);
     }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\MconTrading\Product  $product
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Product $product)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\MconTrading\Product  $product
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Product $product)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\MconTrading\Product  $product
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, Product $product)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\MconTrading\Product  $product
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Product $product)
-    {
+    
+    public function destroy(Product $product){
         //
     }
 }

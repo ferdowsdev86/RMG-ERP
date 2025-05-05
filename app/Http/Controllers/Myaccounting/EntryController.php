@@ -231,7 +231,7 @@ class EntryController extends Controller
             });
         })
         ->when($e->amount, function($q) use ($e){
-            $q->where('debit', 'like', '%'.$e->amount.'%')->orWhere('credit', 'like', '%'.$e->amount.'%');
+            $q->where('debit', $e->amount)->orWhere('credit', $e->amount);
         })
         ->when($e->ledger_code, function($q) use ($e){
             $q->whereHas('items.chartOfAccount', function($r) use ($e){

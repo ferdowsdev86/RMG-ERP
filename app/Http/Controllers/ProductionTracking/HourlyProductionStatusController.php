@@ -55,6 +55,44 @@ class HourlyProductionStatusController extends Controller
         }
     }
 
+    private function _getUnitWiseFloorsNLines($oprId)
+    {
+        $floorNLines = DB::table("hr_floor as f")
+            ->select("l.hr_line_unit_id", "f.hr_floor_name", "f.hr_floor_id", "l.hr_line_id", "l.hr_line_name", "l.serial")
+            ->leftJoin("hr_line as l", "l.hr_line_floor_id", "f.hr_floor_id")
+            ->whereIn("l.opr_id", [$oprId])
+            ->whereIn("l.hr_line_unit_id", [1,2,3])->get();
+
+        return $floorNLines
+            ->groupBy('hr_line_unit_id')
+            ->map(function ($unitScope) {
+                // Extract unique floors
+                $floors = $unitScope
+                    ->unique('hr_floor_id')
+                    ->map(fn($item) => [
+                        'value' => $item->hr_floor_id,
+                        'label' => $item->hr_floor_name
+                    ])
+                    ->values()->toArray();
+
+                array_unshift($floors, ['value' => 'all', 'label' => 'All Floor']);
+
+                // Extract lines sorted by serial
+                $lines = $unitScope
+                    ->sortBy('serial')
+                    ->map(fn($item) => [
+                        'value' => $item->hr_line_id,
+                        'label' => $item->hr_line_name
+                    ])
+                    ->values()->toArray();
+
+                return [
+                    'floors' => $floors,
+                    'lines' => $lines,
+                ];
+            });
+    }
+
     public function indexForTV(Request $request)
     {
         try {
@@ -63,7 +101,14 @@ class HourlyProductionStatusController extends Controller
                 'operation_types' => Operation::query()->select('opr_id', 'opr_name')->get(),
                 'status' => ['in' => 'In', 'out' => 'Out'],
                 'current_date' => now()->format('Y-m-d'),
-                'floors' => collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id')
+                'floors' => collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id'),
+                'floors_n_lines' => [
+                    '1' => $this->_getUnitWiseFloorsNLines(1),
+                    '2' => $this->_getUnitWiseFloorsNLines(2),
+                    '3' => $this->_getUnitWiseFloorsNLines(3)
+                ],
+                
+
             ];
             if(isset($request->unit_id)){
                 $data['unit_id'] = $request->unit_id??1;
@@ -553,10 +598,11 @@ class HourlyProductionStatusController extends Controller
 
     public function getHourlyProductionData(Request $request)
     {
+        // dd($request->all());
         $statusCode = 200;
         $data['type'] = 'error';
       
-        if (!$request->has('floor_id') || $request->floor_id == '' || is_null($request->floor_id)) {
+        if (empty($request->floor_id)) {
             $request->floor_id = 'all';
         }
 
@@ -586,6 +632,7 @@ class HourlyProductionStatusController extends Controller
                                             )
                                     // ->join('daily_productions as dp', 'dp.id', 'h.daily_production_id')
                                     ->join('pt_sewing_daily_line_targets as pt', 'h.hr_line_id', 'pt.hr_line_id')
+                                    ->where("pt.opr_id", $request->opr_id)
                                     ->where("h.production_date", $request->production_date)
                                     // ->where("h.hr_line_id", "pt.hr_line_id")
                                     ->where("pt.production_date", $request->production_date)
@@ -648,10 +695,12 @@ class HourlyProductionStatusController extends Controller
                 }
             } else {
                 try {
+                    // dd($request->all());
                     $queryDailyLine = DailyLineTarget::select('id', 'hr_line_id', 'hour', 'target_qty', 'temp_target_qty', 'hr_floor_id')
-                            ->where('production_date', $request->production_date)->where('hr_unit_id', $request->unit_id);
+                            ->where('production_date', $request->production_date)->where('hr_unit_id', $request->unit_id)
+                            ->where('opr_id', $request->opr_id);
     
-                    if($request->floor_id != 'all') {
+                    if ($request->floor_id != 'all') {
                         $queryDailyLine->where('hr_floor_id', $request->floor_id);
                     }
     
@@ -672,9 +721,13 @@ class HourlyProductionStatusController extends Controller
                                     // ->join('daily_productions as dp', 'dp.id', 'h.daily_production_id')
                                     ->join('pt_sewing_daily_line_targets as pt', 'h.hr_line_id', 'pt.hr_line_id')
                                     ->where("h.production_date", $request->production_date)
+                                    ->where("pt.opr_id", $request->opr_id)
                                     // ->where("dp.status", "Out")
                                     ->where("pt.production_date", $request->production_date)
                                     ->whereIn("h.hr_line_id", $lineId)->get();
+
+                    // dd($hourData);
+
                     $main = [];
                     $largestNthHour = 0;
                     collect($hourData)->groupBy(['hr_floor_id', 'hr_line_id', 'nth_hour'])->map(function($floorQ, $fk) use (&$main, $largestNthHour) {
@@ -768,7 +821,14 @@ class HourlyProductionStatusController extends Controller
                     $summary['total_total_production'] = collect($summary['total_production'])->sum();
                     $summary['total_balance_productions'] = collect($summary['balance_production'])->sum();
                   
-                    $data['lines'] = collect(line_by_id())->pluck('hr_line_name', 'hr_line_id');
+                    $lineIdArr = $lineId->toArray();
+                    $data['lines'] = collect(line_by_id())->pluck('hr_line_name', 'hr_line_id')
+                    ->map(function ($line, $k) use ($lineIdArr) {
+                        // dump($line, $lineIdArr);
+                        return in_array($k, $lineIdArr) ? $line : false;
+                        // return in_array($line, $lineIdArr);
+                    })->filter();
+                    
                     $data['summary'] = $summary;
                     $data['value'] = $main;
                     // dd($main);
@@ -801,6 +861,7 @@ class HourlyProductionStatusController extends Controller
                                     ->select('h.production_date', 'dp.prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id', DB::raw("CASE WHEN pt.hour = 0 THEN '10' ELSE pt.hour END as production_hrs"), DB::raw("CASE WHEN pt.target_qty = 0 THEN pt.temp_target_qty ELSE pt.target_qty END as target_qty"), 'h.nth_hour', 'h.prod_qty', 'dp.prod_qty as daily_total')
                                     ->join('daily_productions as dp', 'dp.id', 'h.daily_production_id')
                                     ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                                    ->where('pt.opr_id', $request->opr_id)
                                     ->where("h.production_date", $request->production_date)
                                     ->where("dp.status", "Out")
                                     ->whereIn("h.hr_line_id", $lineId)->get();
@@ -877,6 +938,7 @@ class HourlyProductionStatusController extends Controller
                                     ->select('h.production_date', 'dp.prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id', DB::raw("CASE WHEN pt.hour = 0 THEN '10' ELSE pt.hour END as production_hrs"), DB::raw("CASE WHEN pt.target_qty = 0 THEN pt.temp_target_qty ELSE pt.target_qty END as target_qty"), 'h.nth_hour', 'h.prod_qty', 'dp.prod_qty as daily_total')
                                     ->join('daily_productions as dp', 'dp.id', 'h.daily_production_id')
                                     ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                                    ->where('pt.opr_id', $request->opr_id)
                                     ->where("h.production_date", $request->production_date)
                                     ->where("dp.status", "Out")
                                     ->whereIn("h.hr_line_id", $lineId)->get();

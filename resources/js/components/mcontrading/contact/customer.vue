@@ -10,18 +10,17 @@
           <div class="row filter-form-custom-container">
             <div class="col-md-4">
               <div class="btn-group" role="group">
-                <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm dropdown-toggle"
+                <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm  dropdown-toggle"
                   data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                   {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
                 </button>
-                <div class="dropdown-menu">
-                  <a v-for="(show_per_page, index) in showPerPage" :key="index" class="dropdown-item"
-                    @click.prevent="loadPerPageData(show_per_page)">
-                    {{ show_per_page }}
-                  </a>
+                <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
+                  <a v-for="(show_per_page, show_per_page_index) in showPerPage" :key="show_per_page_index"
+                    class="dropdown-item" @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
                 </div>
+                <div id="filter-button-div"></div>
               </div>
-              <a href="#" @click.prevent="refreshTable" class="btn btn-primary btn-sm ml-2">
+              <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm ml-2">
                 <i class="la la-refresh"></i> Refresh
               </a>
             </div>
@@ -57,8 +56,11 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr v-for="(customer, index) in customerData" :key="index" class="text-center">
-                    <td>{{ index + 1 + (currentPage - 1) * perPage }}</td>
+                  <tr class="text-center" v-if="dataLoading">
+                    <th colspan="10">Data Loading. Please wait...</th>
+                  </tr>
+                  <tr v-else v-for="(customer, index) in customerData" :key="index" class="text-center">
+                    <td>{{ index + 1 }}</td>
                     <td>{{ customer.name }}</td>
                     <td>{{ customer.code }}</td>
                     <td>{{ customer.email }}</td>
@@ -81,25 +83,42 @@
 
         <!-- Pagination -->
         <div class="card-footer">
-          <nav>
-            <ul class="pagination justify-content-center">
-              <li class="page-item" :class="{ disabled: currentPage === 1 }">
-                <a class="page-link" href="#" @click.prevent="changePage(1)">First</a>
-              </li>
-              <li class="page-item" :class="{ disabled: currentPage === 1 }">
-                <a class="page-link" href="#" @click.prevent="changePage(currentPage - 1)">Prev</a>
-              </li>
-              <li class="page-item" v-for="page in totalPages" :key="page" :class="{ active: currentPage === page }">
-                <a class="page-link" href="#" @click.prevent="changePage(page)">{{ page }}</a>
-              </li>
-              <li class="page-item" :class="{ disabled: currentPage === totalPages }">
-                <a class="page-link" href="#" @click.prevent="changePage(currentPage + 1)">Next</a>
-              </li>
-              <li class="page-item" :class="{ disabled: currentPage === totalPages }">
-                <a class="page-link" href="#" @click.prevent="changePage(totalPages)">Last</a>
-              </li>
-            </ul>
-          </nav>
+          <div class="row row-pagination pt-3" v-if="dataLoading === false">
+            <div class="col-sm-12 col-md-12 d-flex justify-content-center">
+              <nav aria-label="Page navigation example">
+                <ul class="pagination justify-content-end">
+                  <li class="page-item" :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                    <a class="page-link" @click.prevent="getCategoryList(options.links.first)"> <i
+                        class="las la-angle-double-left"></i> First </a>
+                  </li>
+                  <li class="page-item" :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                    <a class="page-link" @click.prevent="getCategoryList(options.links.prev)" title="Previous">
+                      <i class="las la-angle-left"></i>
+                    </a>
+                  </li>
+
+                  <tr v-for="(pagination, index) in options.links.pagination_links" :key="index" class="text-center">
+                    <li class="page-item1"
+                      :class="[pagination.active === true ? 'active' : (pagination.url === null ? 'disabled' : '')]">
+                      <a class="page-link" @click.prevent="getCategoryList(pagination.url)">
+                        {{ pagination.label }}
+                      </a>
+                    </li>
+                  </tr>
+
+                  <li class="page-item" :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                    <a class="page-link" title="Next" @click.prevent="getCategoryList(options.links.next)">
+                      <i class="las la-angle-right"></i>
+                    </a>
+                  </li>
+                  <li class="page-item" :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                    <a class="page-link" @click.prevent="getCategoryList(options.links.last)"> Last
+                      <i class="las la-angle-double-right"></i> </a>
+                  </li>
+                </ul>
+              </nav>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -126,12 +145,12 @@
               </div>
               <div class="col-md-6">
                 <div class="form-group has-float-label has-required" style="">
-                  <input type="text" class="form-control" id="owner_name" v-model="newCustomer.owner_name" placeholder="Contact Name"
-                    autocomplete="off" />
+                  <input type="text" class="form-control" id="owner_name" v-model="newCustomer.owner_name"
+                    placeholder="Contact Name" autocomplete="off" />
                   <label for="owner_name">Contact Name</label>
                 </div>
               </div>
-              
+
             </div>
             <div class="row">
               <div class="col-md-6">
@@ -152,8 +171,8 @@
             <div class="row">
               <div class="col-md-12">
                 <div class="form-group has-float-label has-required">
-                  <textarea class="form-control" id="address" v-model="newCustomer.address"
-                    placeholder="Address" autocomplete="off"/>
+                  <textarea class="form-control" id="address" v-model="newCustomer.address" placeholder="Address"
+                    autocomplete="off" />
                   <label for="address">Address</label>
                 </div>
               </div>
@@ -177,6 +196,7 @@ export default {
   data() {
     return {
       customerModal: false,
+      dataLoading: false,
       isEditing: false,
       editIndex: null,
       newCustomer: {
@@ -187,50 +207,39 @@ export default {
         address: ""
       },
       checkPerPage: "",
-      showPerPage: [5, 10, 20, "All"],
+      showPerPage: [10, 20, 30, 50, 100, "All"],
       options: {
+        meta: {},
+        links: {},
         request: {
           per_page: 10,
+          search: "",
         },
         filter: {
           name: "",
         },
       },
-      customerData: [],
-      currentPage: 1,
-      perPage: 10, // Changed default to match initial request
-      totalItems: 0, // Added for proper pagination
+      customerData: []
     };
   },
   mounted() {
     this.getCustomerList();
   },
-  computed: {
-    totalPages() {
-      return Math.ceil(this.totalItems / this.perPage);
-    },
-  },
   methods: {
-    async getCustomerList() {
-      try {
-        const response = await axios.get("/mcontrading/customerData", {
-          params: {
-            per_page: this.perPage,
-            page: this.currentPage,
-            name: this.options.filter.name
-          }
-        });
-        this.customerData = response.data.data; // Assuming Laravel pagination structure
-        this.totalItems = response.data.total;
-      } catch (err) {
-        console.error("Error fetching customers:", err);
-      }
-    },
-    changePage(page) {
-      if (page >= 1 && page <= this.totalPages) {
-        this.currentPage = page;
-        this.getCustomerList();
-      }
+    async getCustomerList(url) {
+      this.dataLoading = true;
+      this.customerData = [];
+      await axios.get((url ? url : "/mcontrading/customerData"), {
+        params: Object.assign(this.options.request, this.options.filter)
+      })
+        .then((rsp) => {
+          console.log(rsp);
+          this.dataLoading = false;
+          this.customerData = rsp.data.data;
+          this.options.links = rsp.data.links;
+          this.options.meta = rsp.data.meta;
+          console.log(this.customerData);
+        })
     },
     showCustomerModal(customer = null, index = null) {
       this.isEditing = !!customer;
@@ -268,21 +277,25 @@ export default {
         }
       }
     },
-    refreshTable() {
-      this.currentPage = 1;
-      this.getCustomerList();
-    },
     loadPerPageData(value) {
       this.checkPerPage = value;
-      this.perPage = value === "All" ? this.totalItems : parseInt(value);
-      this.currentPage = 1;
-      this.getCustomerList();
+      this.options.request.per_page = value === "All" ? this.options.meta.total : value;
+    },
+    refreshTable() {
+      this.options.request.search = "";
+      this.options.filter = {
+        name: "",
+      },
+        this.getCustomerList();
     },
   },
   watch: {
     'options.filter.name': function () {
-      this.refreshTable();
-    }
+      this.getCustomerList();
+    },
+    "options.request.per_page": function () {
+      this.getCustomerList();
+    },
   }
 };
 </script>
@@ -291,5 +304,12 @@ export default {
 .modal.show {
   display: block;
   background-color: rgba(0, 0, 0, 0.5);
+}
+
+.page-item1.active .page-link {
+  z-index: 3;
+  color: #fff;
+  background-color: #089bab;
+  border-color: #089bab;
 }
 </style>

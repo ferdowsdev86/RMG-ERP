@@ -6,6 +6,7 @@ use App\Models\MconTrading\Supplier;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use DB;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class SupplierController extends Controller
 {
@@ -22,7 +23,7 @@ class SupplierController extends Controller
 
         return ($supplier ? date('y', strtotime($supplier->created_at)) : date('y')) . sprintf("%04d", $count + 1);
     }
-    public function index(Request $request){
+    public function index(){
 
         //first load blade file
         //2nd call vue file in blade file
@@ -39,13 +40,17 @@ class SupplierController extends Controller
             $query->where('name', 'like', '%' . $request->name . '%');
         }
     
-        // Handle "All" option
-        if ($request->per_page === "All") {
-            return $query->orderBy('id', 'desc')->get();
+        if($request->per_page == 'All' && $qry->count() > 0) {
+            $per_page = $qry->count();
+        } else if ($request->per_page == 'All' && $qry->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $request->per_page;
         }
-    
-        $perPage = $request->per_page ?? 10;
-        return $query->orderBy('id', 'desc')->paginate($perPage);
+        $qry = $query->paginate($per_page);
+
+        // Return paginated data
+        return new QueryBuilderBaseDataTableCollection($qry);
     }
     public function create()
     {
@@ -55,7 +60,7 @@ class SupplierController extends Controller
     {
         $supplierCode = $this->supplierCode();
 
-        Supplier::create(collect($request)->only(['name', 'owner_name', 'email', 'mobile_no', 'address'])->merge([
+        Supplier::create(collect($request)->only(['name', 'owner_name', 'email', 'mobile_no', 'corporate_address', 'factory_address'])->merge([
             'code' => $supplierCode,
             'created_by' => auth()->user()->id
         ])->all());
@@ -75,7 +80,7 @@ class SupplierController extends Controller
     {
         try {
             $supplier->update(
-                collect($request)->only(['name', 'owner_name', 'email', 'mobile_no', 'address'])->merge([
+                collect($request)->only(['name', 'owner_name', 'email', 'mobile_no', 'corporate_address', 'factory_address'])->merge([
                     'updated_by' => auth()->user()->id
                 ])->all()
             );

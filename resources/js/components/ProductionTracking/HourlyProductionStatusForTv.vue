@@ -11,7 +11,7 @@
                             <div class="form-group has-float-label has-required select-search-group">
                                 <v-select
                                     v-model="fields.unit_id"
-                                    @input="getFloors"
+                                    
                                     label="hr_unit_short_name"
                                     :reduce="hr_unit_short_name => hr_unit_short_name.hr_unit_id"
                                     :filterable="false"
@@ -25,8 +25,7 @@
                         </div>
                         <div class="col pb-0">
                             <div class="form-group has-float-label has-required">
-                                <input type="date"
-                                    @input="getFloors" v-model="fields.production_date" class="form-control" id="incentive-date" required />
+                                <input type="date" v-model="fields.production_date" class="form-control" id="incentive-date" required />
                                 <label for="incentive-date">Production Date</label>
                             </div>
                         </div>
@@ -34,20 +33,20 @@
                             <div class="form-group has-float-label has-required select-search-group">
                                 <v-select v-model="fields.opr_id" label="label"
                                     :reduce="item => item.value" :filterable="false"
-                                    :options="[{'label': 'Cutting', 'value': 1}, {'label': 'Sewing', 'value': 2}, {'label': 'Finish', 'value': 3}]" @input="getFloors" id="operation-type"
+                                    :options="[{'label': 'Cutting', 'value': 1}, {'label': 'Sewing', 'value': 2}, {'label': 'Finish', 'value': 3}]" id="operation-type"
                                     placeholder="Type to search operation ...">
                                 </v-select>
                                 <label for="operation-type"> Operation Type</label>
                             </div>
                         </div>
                         <div class="col pb-0">
-                            <div class="form-group has-float-label has-required select-search-group">
+                            <div class="form-group has-float-label has-required select-search-group" v-if="fields.unit_id && fields.opr_id">
                                 <v-select
                                     v-model="fields.floor_id"
-                                    label="hr_floor_name"
-                                    :reduce="floor => floor.hr_floor_id"
+                                    label="label"
+                                    :reduce="floor => floor.value"
                                     :filterable="false"
-                                    :options="floors"
+                                    :options="attributes.floors_n_lines[fields.opr_id][fields.unit_id].floors"
                                     id="unit_floor"
                                     placeholder="Type to search unit floor..."
                                 >
@@ -192,6 +191,9 @@
                                                 </td>
                                             </template>
                                         </tr>
+                                        <tr v-if="resultData.length > 0 && resultData[0]['1st']">
+                                            <td :colspan="fields.columns.length" class="text-center">No Record Found!</td>
+                                        </tr>
                                     </template>
                                     <template v-else>
                                         <tr v-for="(d, i) in sortedData" :key="i">
@@ -242,7 +244,7 @@ export default {
                     new: true
                 },
                 uriParams: ['unit_id', 'floor_id', 'opr_id'],
-                floors: [{'hr_floor_id': 'all', 'hr_floor_name': 'All'}],
+                // floors: [{'hr_floor_id': 'all', 'hr_floor_name': 'All'}],
                 tableData: [],
                 largestNthHour: 0,
                 totalProd: 0,
@@ -572,6 +574,12 @@ export default {
             },
             newFQDN: function () {
                 return new URL(`${this.currentUrl}?${this.params}`);
+            },
+            floors: function () {
+                if (this.fields.unit_id && this.fields.opr_id) {
+                    return this.attributes.floors_n_lines[this.fields.opr_id][this.fields.unit_id].floors
+                }
+                return [];
             }
         },
         created() {
@@ -606,7 +614,7 @@ export default {
             this.availcolumn = this.availableColumn;
             if(typeof this.attributes.unit_id !== 'undefined' && this.attributes.unit_id !== ''){
                 this.fields.unit_id = parseInt(this.attributes.unit_id);
-                this.getFloors();
+                // this.getFloors();
             }
 
             
@@ -621,18 +629,21 @@ export default {
                 this.paramFromUri.columns = this.fields.columns;
                 this.fields = this.paramFromUri;
 
-                if (isNaN(this.fields.floor_id)) {
+                if (this.floors.length > 0 && isNaN(this.fields.floor_id)) {
                     this.fields.floor_id = 'all';
                 }
-                
-                if (isNaN(this.fields.opr_id)) {
-                    setTimeout(() => {
-                        this.fields.opr_id = '2';
-                    }, 2000);
+                // if (isNaN(this.fields.floor_id)) {
                     
-                }
+                // }
+                
+                // if (isNaN(this.fields.opr_id)) {
+                //     setTimeout(() => {
+                //         this.fields.opr_id = '2';
+                //     }, 2000);
+                    
+                // }
 
-                this.getFloors();
+                // this.getFloors();
             }
             // this.syncWithServer();
         },
@@ -644,13 +655,14 @@ export default {
                 this.updateUri();
             },
             'fields.opr_id': function () {
-                if (this.fields.opr_id == 2) {
-                    this.fields.new = true;
-                }
+                this.fields.floor_id = 'all'
+                // if (this.fields.opr_id == 2) {
+                //     this.fields.new = true;
+                // }
 
-                if (this.fields.opr_id == 3) {
-                    this.fields.new = false;
-                }
+                // if (this.fields.opr_id == 3) {
+                //     this.fields.new = false;
+                // }
                 this.updateUri();
             }
         },
@@ -854,23 +866,33 @@ export default {
             },
             filter() {
                 
-                if (this.floorCount == 0) {
-                    $.notify("No record found!", 'warning');
-                } else if (this.fields.unit_id === null) {
+                // if (this.floorCount == 0) {
+                //     $.notify("No record found!", 'warning');
+                // } 
+
+                // if (this.fields.floor_id === null) {
+                //     $.notify("Please Select Floor", "error");
+                // }
+                if (this.fields.unit_id === null) {
                     $.notify("Please Select Unit", "error");
-                } else if (this.fields.floor_id === null) {
-                    $.notify("Please Select Floor", "error");
+                } if (this.fields.production_date === null) {
+                    $.notify("Please Select a Date", "error");
+                } if (this.fields.opr_id === null) {
+                    $.notify("Please Select an Operation", "error");
                 } else {
                     this.isAllReport = null;
                     this.displayBackFlag = false;
                     if(!this.backgroundFetch){
                         this.loading = true;
                     }
+                    // this.fields.production_date = '2025-05-04'
                     const query = $.param(this.fields);
 
                     axios
                     .post(this.url + "/production-tracking/hourly-production-status", this.fields)
                         .then((response) => {
+                            // console.log(response.data)
+                            // console.log('response ok')
                             this.sync = true;
                             this.isAllReport = this.fields.floor_id == 'all' ? true : false;
                             this.hourSummary = response.data.summary && response.data.summary.hours ? response.data.summary.hours : [];
@@ -879,6 +901,7 @@ export default {
                             this.nthClass = [];
                             this.tableData = [];
                             if (response.data.type === "success") {
+                                // console.log('response success')
                                 this.subscribeRealTime();
 
                                 if (this.backgroundFetchInterval == null) {
@@ -941,6 +964,7 @@ export default {
                                 let balanceProductionFloorWise = [];
                                 
                                 if (this.isAllReport == true) {
+                                    // console.log('is all report true')
                                     this.hourSummary = response.data.summary.hours;
                                     this.totalProductionSummary = response.data.summary.total_production;
                                     this.balanceProductionSummary = response.data.summary.balance_production;
@@ -948,15 +972,28 @@ export default {
                                     this.totalTotalProduction = response.data.summary.total_total_production;
                                     this.totalBalanceProduction = response.data.summary.total_balance_productions;
                                     this.totalTargetQty = response.data.summary.total_target_qty;
+                                    // console.log('totaling');
 
                                     let total_daily_target = 0;
                                     let total_lags_behind_the_target = 0;
+                                    // console.log('printing response value')
+                                    // console.log(responseDataValues);
+
+                                    // console.log('end printing response value')
+                                    // console.log('data arragement start');
+                                    // console.log(this.hourData)
+                                    this.hourData = [];
+                                    // console.log(this.hourData)
                                     responseDataValues.map((floor, floorK) => {
                                         let floorKey = responseDataKeys[floorK];
+                                        // console.log('empty hour data')
+                                        // console.log(this.hourData)
                                         this.hourData[floorKey] = [];
+                                        // console.log(floor, floorK, floorKey, this.hourData)
                                         
                                         let floorValues = Object.values(floor);
                                         let floorKeys = Object.keys(floor);
+                                        // console.log(floorValues, floorKeys)
                                         let newNthClass = [];
                                         let daily_target = 0;
                                         let lags_behind_the_target = 0;
@@ -976,14 +1013,19 @@ export default {
                                             tableRow.balance_prod = line.balance_production;
                                             tableRow.line_id = line.line_id
 
+                                            // console.log(this.floors)
+
                                             let floorIndex = this.floors.findIndex(floor => {
-                                                return parseInt(floor.hr_floor_id) == parseInt(floorKey)
+                                                return parseInt(floor.value) == parseInt(floorKey)
                                             })
 
-                                            tableRow._floorName = this.floors[floorIndex].hr_floor_name;
+                                            // console.log(floorIndex);
+
+                                            tableRow._floorName = this.floors[floorIndex].label;
                                             tableRow.floorId = floorKey
                                             tableRow.production_date = this.fields.production_date;
                                             tableRow.isFloor = false;
+                                            // console.log(tableRow);
 
                                             // let _newNthClass = [];
                                             for (let i = 1; i <= this.largestNthHour; i++) {
@@ -1011,6 +1053,8 @@ export default {
                                             let currentHour = this.getCurrentHour(tableRow.production_hours);
                                             tableRow.lags_behind_the_target = (tableRow.average_target * currentHour) - tableRow.total_prod;
                                             lags_behind_the_target += tableRow.lags_behind_the_target;
+
+                                            // console.log(tableRow)
                                             this.resultData.push(tableRow);
                                         });
 
@@ -1023,12 +1067,12 @@ export default {
                                         // this.nthClass.push(newClass);
                                         
                                         let ind = this.floors.findIndex(f => {
-                                            return f.hr_floor_id == floorKey
+                                            return f.value == floorKey
                                         })
                                         
                                         let floorName = '';
                                         if (ind != -1) {
-                                            floorName = this.floors[ind].hr_floor_name;
+                                            floorName = this.floors[ind].label;
                                         }
                                         
                                         // total row calculation
@@ -1049,6 +1093,7 @@ export default {
                                         total_lags_behind_the_target += lags_behind_the_target;
                                         this.resultData.push(tableRow);
                                     });
+                                    // console.log('data arragement End');
 
                                     let tableRow = {};
                                     tableRow.isItTotal = true;
@@ -1058,10 +1103,22 @@ export default {
                                     tableRow.balance_prod = this.totalBalanceProduction;
                                     tableRow.lags_behind_the_target = total_lags_behind_the_target;
                                     for (let i = 1; i <= this.largestNthHour; i++) {
-                                        tableRow[this.ordinal_suffix_of(parseInt(i))] = this.totalHourSummary[i];
+                                        tableRow[this.ordinal_suffix_of(parseInt(i))] = this.totalHourSummary[i]??-1;
                                     }
                                     
+                                    // console.log('pushing total row')
                                     this.resultData.push(tableRow);
+                                    // console.log('pushed total row')
+
+                                    this.loading = false;
+                                    this.displayForm = false;
+
+                                    this.displayBackFlag = true;
+
+
+                                    // console.log(this.loading, this.displayForm, this.displayBackFlag);
+
+                                    // console.log(this.resultData);
 
                                     // let newClass = {};
                                     // this.columnSequence.map(col => {
@@ -1147,6 +1204,8 @@ export default {
                                 this.displayForm = false;
 
                                 this.displayBackFlag = true;
+
+                                // console.log('here');
                             } else {
                                 $.notify(response.data.message, response.data.type);
                             }
@@ -1186,8 +1245,8 @@ export default {
                             this.floorCount = response.data.length;
                             this.floors = response.data;
                             this.floors.unshift({
-                                hr_floor_id: 'all',
-                                hr_floor_name: 'All Floors'
+                                value: 'all',
+                                label: 'All Floors'
                             });
                             if(this.floors.length == 0)
                             {

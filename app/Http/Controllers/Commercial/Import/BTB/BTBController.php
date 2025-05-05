@@ -686,22 +686,25 @@ class BTBController extends Controller
                                         ]);
                                         $this->financeService->saveLedgerEntries(5,date('Y-m-d H:i:s',strtotime($value['lc_charge_date'])), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
                                     }else{
-                                        if($lc_charge <= 0)
+                                        if($value['amend_date'] >= '2025-05-01')
                                         {
-                                            $data['message'] = 'L/C Charge Amount Should Be Greater Than 0!';
-                                        }
+                                            if($lc_charge <= 0)
+                                            {
+                                                $data['message'] = 'L/C Charge Amount Should Be Greater Than 0!';
+                                            }
 
-                                        if(empty($bank_coa->lc_charge_acc_id))
-                                        {
-                                            $data['message'] = 'Bank L/C Charge Account Not Found!';
-                                        }
+                                            if(empty($bank_coa->lc_charge_acc_id))
+                                            {
+                                                $data['message'] = 'Bank L/C Charge Account Not Found!';
+                                            }
 
-                                        if(empty($default_coa['lc_com_cha_acc_id']))
-                                        {
-                                            $data['message'] = 'L/C Commission Charge Account Not Found!';
+                                            if(empty($default_coa['lc_com_cha_acc_id']))
+                                            {
+                                                $data['message'] = 'L/C Commission Charge Account Not Found!';
+                                            }
+                                            DB::rollback();
+                                            return response()->json($data);
                                         }
-                                        DB::rollback();
-                                        return response()->json($data);
                                     }
                                 }
 
@@ -898,22 +901,25 @@ class BTBController extends Controller
                                     ]);
                                     $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($value['lc_charge_date'])), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, 0, $json_data);
                                 }else{
-                                    if($lc_charge <= 0)
+                                    if($value['amend_date'] >= '2025-05-01')
                                     {
-                                        $data['message'] = 'L/C Charge Amount Should Be Greater Than 0!';
-                                    }
+                                        if($lc_charge <= 0)
+                                        {
+                                            $data['message'] = 'L/C Charge Amount Should Be Greater Than 0!';
+                                        }
 
-                                    if(empty($bank_coa->lc_charge_acc_id))
-                                    {
-                                        $data['message'] = 'Bank L/C Charge Account Not Found!';
-                                    }
+                                        if(empty($bank_coa->lc_charge_acc_id))
+                                        {
+                                            $data['message'] = 'Bank L/C Charge Account Not Found!';
+                                        }
 
-                                    if(empty($default_coa['lc_com_cha_acc_id']))
-                                    {
-                                        $data['message'] = 'L/C Commission Charge Account Not Found!';
+                                        if(empty($default_coa['lc_com_cha_acc_id']))
+                                        {
+                                            $data['message'] = 'L/C Commission Charge Account Not Found!';
+                                        }
+                                        DB::rollback();
+                                        return response()->json($data);
                                     }
-                                    DB::rollback();
-                                    return response()->json($data);
                                 }
                                 //Insurance Charge Journal Create
 

@@ -809,7 +809,7 @@ export default {
                     // if (this.backgroundFetch) {
                         this.filter();
                     // }
-                }, 60000);
+                }, 300000);
             },
             updateTime() {
                 var cd = new Date();

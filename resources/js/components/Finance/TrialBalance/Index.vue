@@ -190,6 +190,7 @@ export default {
                 end_date:'',
                 genrated_at:'',
                 tradePayableLocalBalance: 0,
+                tradePayableProjectBalance: 0,
             },
             fields:{
                 unit_id:[],
@@ -209,20 +210,24 @@ export default {
                 let opening_balance = 0;
                 let unit_op_bal = 0;
                 let tradePayableOutstading = 0;
+                let tradePayableProjectOutstanding = 0;
                 if(!account.code.startsWith('50') && !account.code.startsWith('40'))
                 {
                     if(account.id == 181){
                         tradePayableOutstading = Math.round(this.report_data.tradePayableLocalBalance);
-                        console.log(tradePayableOutstading);
+                    }
+
+                    if(account.id == 182){
+                        tradePayableProjectOutstanding = Math.round(this.report_data.tradePayableProjectBalance);
                     }
 
                     if(account.ledgers.length > 0)
                     {
                         unit_op_bal = Math.round(Object.values(this.report_data.unitOpBal).filter(item => account.ledgers.includes(item.id)).reduce((total,{amount}) => parseFloat(total) + parseFloat(amount||0),0));
-                        opening_balance = Math.round(Object.values(this.report_data.openingBalances).filter(item => account.ledgers.includes(item.id)).reduce((total,{opening_balance}) => parseFloat(total) + parseFloat(opening_balance||0),0)) + unit_op_bal + tradePayableOutstading;
+                        opening_balance = Math.round(Object.values(this.report_data.openingBalances).filter(item => account.ledgers.includes(item.id)).reduce((total,{opening_balance}) => parseFloat(total) + parseFloat(opening_balance||0),0)) + unit_op_bal + tradePayableOutstading + tradePayableProjectOutstanding;
                     }else{
                         unit_op_bal = Math.round(this.report_data.unitOpBal[account.id]?.amount || 0);                        
-                        opening_balance = Math.round(this.report_data.openingBalances[account.id]?.opening_balance || 0) + unit_op_bal + tradePayableOutstading;
+                        opening_balance = Math.round(this.report_data.openingBalances[account.id]?.opening_balance || 0) + unit_op_bal + tradePayableOutstading + tradePayableProjectOutstanding;
                     }
                 }
                 let debit = 0;
@@ -295,6 +300,7 @@ export default {
                     end_date:'',
                     genrated_at:'',
                     tradePayableLocalBalance: 0,
+                    tradePayableProjectBalance: 0
                 };
                 $("html, body").animate(
                     {
@@ -315,12 +321,10 @@ export default {
                             start_date: res.data.start_date,
                             end_date: res.data.end_date,
                             genrated_at:res.data.genrated_at,
-                            tradePayableLocalBalance: res.data.trade_payable_local_balance
+                            tradePayableLocalBalance: res.data.trade_payable_local_balance,
+                            tradePayableProjectBalance: res.data.trade_payable_project_balance
                         };
                         this.loader = false;
-
-                        console.log(this.report_data.tradePayableLocalBalance);
-                        console.log(res.data.trade_payable_local_balance);
                     })
                     .catch((err) => {
                         console.log(err);
@@ -345,6 +349,7 @@ export default {
                 end_date:'',
                 genrated_at:'',
                 tradePayableLocalBalance: 0,
+                tradePayableProjectBalance: 0
             };
         },
         setToDate() {

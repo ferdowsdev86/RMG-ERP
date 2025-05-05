@@ -1,0 +1,41 @@
+@php
+$user = auth()->user();
+$segment1 = request()->segment(1);
+$segment2 = request()->segment(2);
+$segment3 = request()->segment(3);
+$segment4 = request()->segment(4);
+@endphp
+
+<nav class="iq-sidebar-menu">
+    <ul id="iq-sidebar-toggle" class="iq-menu">
+        <li>
+            <a href="{{ url('/mcontrading') }}" class="iq-waves-effect"><i class="las la-home"></i><span>Dashboard</span></a>
+        </li>
+        <li>
+            <a href="{{ url('/mcontrading/products') }}" class="iq-waves-effect"><i class="las la-image"></i><span>Products</span></a>
+        </li>
+        <li>
+            <a href="{{ url('/mcontrading/customers') }}" class="iq-waves-effect"><i class="las la-users"></i><span>Customers</span></a>
+        </li>
+        <li>
+            <a href="{{ url('/mcontrading/suppliers') }}" class="iq-waves-effect"><i class="las la-users"></i><span>Suppliers</span></a>
+        </li>
+        <li>
+            <a href="#mcon-settings" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
+                <i class="las la-wrench"></i><span>Settings</span><i class="las la-angle-right iq-arrow-right"></i>
+            </a>
+            <ul id="mcon-settings" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                <li>
+                    <a href="{{ url('/mcontrading/warehouse') }}" class="iq-waves-effect">
+                        <i class="las la-building"></i><span> Warehouses</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url('/mcontrading/coa-setup') }}" class="iq-waves-effect">
+                        <i class="fa fa-plus-circle"></i><span> COA Setup</span>
+                    </a>
+                </li>
+            </ul>
+        </li>
+    </ul>
+</nav>

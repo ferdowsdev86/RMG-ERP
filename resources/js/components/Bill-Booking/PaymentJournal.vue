@@ -129,17 +129,15 @@
                                         <h5 style="font-weight:bold;margin:0;">Narration:</h5>
                                         <h6 style="font-weight:normal;">{{ entry.notes }}</h6>
 
-                                        <div class="row text-center mt-5">
-                                            <div class="col-lg-2"></div>
-                                            <div class="col-lg-3">
-                                                {{ entry.prepared_by?.name }}<hr>Prepared by
-                                            </div>
-                                            <div class="col-lg-2"></div>
-                                            <div class="col-lg-3">
-                                                {{ entry.updated_by?.name }}<hr>Updated by
-                                            </div>
-                                            <div class="col-lg-2"></div>
-                                        </div>
+                                        <table class="w-100 mt-5 text-center" style="table-layout: fixed">
+                                            <tr>
+                                                <td></td>
+                                                <td>{{ entry.prepared_by?.name }}<hr>Prepared by</td>
+                                                <td></td>
+                                                <td>{{ entry.updated_by?.name }}<hr>Updated by</td>
+                                                <td></td>
+                                            </tr>
+                                        </table>
                                     </div>
                                 </div>
                             </div>

@@ -504,6 +504,12 @@
                                                     </label>
                                                 </div>
                                             </div>
+                                            <div class="col-md-3 py-0">
+                                                <div class="form-group has-float-label">
+                                                    <input type="date" id="certificate_origin_date" class="form-control" v-model="inputField.certificate_origin_date" autocomplete="off">
+                                                    <label for="certificate_origin_date">Certificate Origin Date</label>
+                                                </div>
+                                            </div>
                                         </div>
                                         <div class="row">
                                             <div class="col-md-3 py-0">
@@ -789,6 +795,7 @@ export default {
                 forwarder_id:'',
                 mbl_no:'',
                 mbl_date:'',
+                certificate_origin_date: '',
                 bl_date: '',
                 bl_no: '',
                 weight_record_status: 0,
@@ -801,6 +808,8 @@ export default {
     },
     created() {
         this.resultData = this.data;
+        console.log(3);
+        console.log(this.resultData);
         this.inputField.export_master_id = this.resultData.value.id;
         this.inputField.shipping_co = this.resultData.value.shipping_company_id
             ? this.resultData.value.shipping_company_id
@@ -879,6 +888,8 @@ export default {
         this.inputField.insurance_dollar_amount = this.resultData.value.insurance_dollar_amount;
         this.inputField.mbl_no = this.resultData.value.mbl_no;
         this.inputField.mbl_date = this.resultData.value.mbl_date;
+        this.inputField.certificate_origin_date = this.resultData.value.certificate_origin_date;
+        console.log('Certificate Origin Date: '+this.resultData.value.certificate_origin_date);
         this.inputField.weight_record_status = this.resultData.weight_record_status;
         this.inputField.po_list = this.resultData.po_list;
         this.loader = false;

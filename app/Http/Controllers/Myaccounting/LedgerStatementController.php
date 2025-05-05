@@ -154,6 +154,12 @@ class LedgerStatementController extends Controller{
             if(in_array('-1', $unit)){
                 $all_units = Unit::where('hr_unit_id', '<>', 5)->pluck('hr_unit_id')->toArray();
                 $entry_items = $entry_items->whereIn('unit_id', $all_units);
+            } else if(in_array('-2', $unit)){
+                $all_units = Unit::where('hr_unit_id', '<>', 5)->whereIn('hr_unit_id', [2, 8, 17])->pluck('hr_unit_id')->toArray();
+                $entry_items = $entry_items->whereIn('unit_id', $all_units);
+            } else if(in_array('-3', $unit)){
+                $all_units = Unit::where('hr_unit_id', '<>', 5)->whereNotIn('hr_unit_id', [2, 8, 17])->pluck('hr_unit_id')->toArray();
+                $entry_items = $entry_items->whereIn('unit_id', $all_units);
             } elseif(!empty($unit)) {
                 $entry_items = $entry_items->whereIn('unit_id', $unit);
             }
@@ -180,11 +186,29 @@ class LedgerStatementController extends Controller{
             return $data;
         }
         
-        $units1 = Unit::where('hr_unit_id', '<>', 5)->get(['hr_unit_id', 'hr_unit_short_name']);
+        $units1 = Unit::where('hr_unit_id', '<>', 5)->orderBy('hr_unit_short_name', 'asc')->get(['hr_unit_id', 'hr_unit_short_name']);
+        $units2 = Unit::where('hr_unit_id', '<>', 5)->orderBy('hr_unit_short_name', 'asc')->whereIn('hr_unit_id', [2, 8, 17])->get(['hr_unit_id', 'hr_unit_short_name']);
+        $units3 = Unit::where('hr_unit_id', '<>', 5)->orderBy('hr_unit_short_name', 'asc')->whereNotIn('hr_unit_id', [2, 8, 17])->get(['hr_unit_id', 'hr_unit_short_name']);
         $get_units = [];
         $get_units[] = [
             'hr_unit_id' => -1,
             'hr_unit_short_name' => 'All'
+        ];
+        $group_unit_1 = '';
+        foreach($units2 as $units22){
+            $group_unit_1 .= $units22->hr_unit_short_name.', ';
+        }
+        $get_units[] = [
+            'hr_unit_id' => -2,
+            'hr_unit_short_name' => rtrim($group_unit_1, ', ')
+        ];
+        $group_unit_2 = '';
+        foreach($units3 as $units33){
+            $group_unit_2 .= $units33->hr_unit_short_name.', ';
+        }
+        $get_units[] = [
+            'hr_unit_id' => -3,
+            'hr_unit_short_name' => rtrim($group_unit_2, ', ')
         ];
         foreach($units1 as $unit){
             $get_units[] = [

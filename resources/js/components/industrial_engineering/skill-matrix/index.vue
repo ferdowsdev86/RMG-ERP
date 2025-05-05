@@ -26,7 +26,7 @@
                     <div class="panel-heading text-center">
                         <h6>Stopwatch</h6>
                     </div>
-                    <div class="panel-body">
+                    <div class="panel-body pl-1">
                         <form @submit.prevent="save" class="form-horizontal">
                             <div class="row">
                                 <div class="col-md-12 py-0">
@@ -162,8 +162,8 @@
                                 </div>
                                 <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2 ">
                                     <div class="form-group mb-0 has-float-label text-right">
-                                        <button type="button" class="btn btn-sm btn-danger text-white mr-3" @click="reset"><i class="fa fa-undo"></i>Reset</button>
-                                        <button type="button" class="btn btn-sm btn-primary  text-white mr-2" @click="save()" :disabled="btnDisable"><i class="fa" :class="btnLoader ? 'fa-spinner fa-spin' : 'fa-save'"></i>Save</button>
+                                        <button type="button" class="btn btn-sm btn-danger text-white mr-2" @click="reset"><i class="fa fa-undo"></i>Reset</button>
+                                        <button type="button" class="btn btn-sm btn-primary  text-white" @click="save()" :disabled="btnDisable"><i class="fa" :class="btnLoader ? 'fa-spinner fa-spin' : 'fa-save'"></i>Save</button>
                                     </div>
                                 </div>
                             </div>

@@ -13,10 +13,12 @@ use App\Console\Commands\OrderChangeLog;
 use App\Jobs\RollLaysheetMonitoringEmail;
 use App\Console\Commands\DailyStockReport;
 use App\Console\Commands\StlSmvIncomplete;
+use App\Jobs\NptProcessFactoryHeadEmailJob;
 use App\Jobs\PoShortCuttingMonitoringEmail;
 use Illuminate\Console\Scheduling\Schedule;
 use App\Console\Commands\AttDeviceToDataSyn;
 use App\Console\Commands\ShortLeadTimeOrder;
+use App\Jobs\NptProcessElectricianHeadEmail;
 use App\Console\Commands\DailyProdTargetCreate;
 use App\Console\Commands\DailyStoreReceiveReport;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
@@ -89,6 +91,8 @@ class Kernel extends ConsoleKernel
         ->weeklyOn(6, '8:30');
         $schedule->job(new PoShortCuttingMonitoringEmail())
         ->weeklyOn(3, '7:40');
+        $schedule->job(new NptProcessElectricianHeadEmail())->everyMinute();
+        $schedule->job(new NptProcessFactoryHeadEmailJob())->everyMinute();
         // // dispatch daily oracle data syn job
         /*$schedule->job((new ProcessOraSynStlOrd())->onQueue('default'))->twiceDaily(7, 12);
         $schedule->job((new ProcessOraSynPo())->onQueue('default'))->twiceDaily(6, 14, 35);*/

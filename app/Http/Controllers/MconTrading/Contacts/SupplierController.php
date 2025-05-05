@@ -5,81 +5,93 @@ namespace App\Http\Controllers\MconTrading\Contacts;
 use App\Models\MconTrading\Supplier;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use DB;
 
 class SupplierController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index(){
+    protected function supplierCode($supplier = false)
+    {
+        $count = Supplier::when($supplier, function($query) use($supplier) {
+                return $query->where('id', '<', $supplier->id)
+                    ->where(DB::raw('substr(`created_at`, 1, 4)'), date('Y', strtotime($supplier->created_at)));
+            })
+            ->when(!$supplier, function($query) {
+                return $query->where(DB::raw('substr(`created_at`, 1, 4)'), date('Y'));
+            })
+            ->count();
+
+        return ($supplier ? date('y', strtotime($supplier->created_at)) : date('y')) . sprintf("%04d", $count + 1);
+    }
+    public function index(Request $request){
+
+        //first load blade file
+        //2nd call vue file in blade file
+        //3rd call ajax/datat
         return view('mcontrading.suppliers.list');
+        
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
+    public function data(Request $request)
+    {
+        $query = Supplier::query();
+    
+        if ($request->filled('name')) {
+            $query->where('name', 'like', '%' . $request->name . '%');
+        }
+    
+        // Handle "All" option
+        if ($request->per_page === "All") {
+            return $query->orderBy('id', 'desc')->get();
+        }
+    
+        $perPage = $request->per_page ?? 10;
+        return $query->orderBy('id', 'desc')->paginate($perPage);
+    }
     public function create()
     {
         //
     }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(Request $request)
     {
-        //
-    }
+        $supplierCode = $this->supplierCode();
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\MconTrading\Supplier  $supplier
-     * @return \Illuminate\Http\Response
-     */
+        Supplier::create(collect($request)->only(['name', 'owner_name', 'email', 'mobile_no', 'address'])->merge([
+            'code' => $supplierCode,
+            'created_by' => auth()->user()->id
+        ])->all());
+
+        return redirect()->back()->with('message', 'Supplier created successfully.');
+    }
     public function show(Supplier $supplier)
     {
         //
     }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\MconTrading\Supplier  $supplier
-     * @return \Illuminate\Http\Response
-     */
     public function edit(Supplier $supplier)
     {
         //
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\MconTrading\Supplier  $supplier
-     * @return \Illuminate\Http\Response
-     */
     public function update(Request $request, Supplier $supplier)
     {
-        //
+        try {
+            $supplier->update(
+                collect($request)->only(['name', 'owner_name', 'email', 'mobile_no', 'address'])->merge([
+                    'updated_by' => auth()->user()->id
+                ])->all()
+            );
+    
+            return response()->json(['message' => 'Supplier updated successfully.']);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
     }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\MconTrading\Supplier  $supplier
-     * @return \Illuminate\Http\Response
-     */
     public function destroy(Supplier $supplier)
     {
-        //
+        try {
+            $supplier->delete();
+            return response()->json(['message' => 'Supplier deleted successfully.']);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
     }
 }

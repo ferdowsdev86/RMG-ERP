@@ -307,10 +307,8 @@
                             @endif
                             
                             <p><u>
-                                @if($inc->employee->as_unit_id == 2 && $inc->employee->as_emp_type_id == 3)
+                                @if(in_array($inc->employee->as_unit_id, [2,3]) && $inc->employee->as_emp_type_id == 3)
                                 উপ-মহাব্যবস্থাপক
-                                @elseif(($inc->employee->as_unit_id == 3) && $inc->employee->as_emp_type_id == 3)
-                                সহঃ মহাব্যবস্থাপক
                                 @elseif(($inc->employee->as_unit_id == 8) && $inc->employee->as_emp_type_id == 3)
                                 উপ-সহকারী মহাব্যবস্থাপক
                                 @else
@@ -320,7 +318,7 @@
                                     ব্যবস্থাপক 
                                     @endif
                                 @endif
-                                @if($inc->employee->as_unit_id == 2)
+                                @if(in_array($inc->employee->as_unit_id, [2,3]))
                                 (মানবসম্পদ ও প্রশাসন)
                                 @else
                                 (প্রশাসন, মানবসম্পদ ও কমপ্লায়েন্স)

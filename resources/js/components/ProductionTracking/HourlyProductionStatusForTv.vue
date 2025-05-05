@@ -644,6 +644,13 @@ export default {
                 this.updateUri();
             },
             'fields.opr_id': function () {
+                if (this.fields.opr_id == 2) {
+                    this.fields.new = true;
+                }
+
+                if (this.fields.opr_id == 3) {
+                    this.fields.new = false;
+                }
                 this.updateUri();
             }
         },

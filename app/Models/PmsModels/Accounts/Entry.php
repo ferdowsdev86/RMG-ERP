@@ -121,6 +121,10 @@ class Entry extends Model
         return $this->hasOne(\App\User::class, 'id', 'prepared_by');
     }
 
+    public function updatedBy(){
+        return $this->hasOne(\App\User::class, 'id', 'updated_by');
+    }
+
     public function reviewedBy(){
         return $this->hasOne(\App\User::class, 'id', 'reviewed_by');
     }

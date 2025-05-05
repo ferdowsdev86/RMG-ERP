@@ -71,7 +71,7 @@ class ShippingController extends Controller
         DB::raw("COALESCE(ef.name,e.forwarder_name) as forwarder_name"),'e.forwarder_id','e.vessel_berth','e.feeder_vessel',
         'feeder_voyage_no','e.mother_vessel','e.mother_voyage_no','e.bl_no','e.bl_date','e.feeder_mode',
         'bl_release_date','e.doc_sub_buyer_date','e.eta_feeder','e.payment_inv_sd_date','e.bl_surrender_date',
-        'f.file_no','byr.b_shortname as b_name','c.cnt_name','e.mbl_no','e.mbl_date',
+        'f.file_no','byr.b_shortname as b_name','c.cnt_name','e.mbl_no','e.mbl_date', 'e.certificate_origin_date',
         'ssm.shipping_mode_name as shipping_mode','sc.ship_company_name as shipping_company','e.ex_fty_dt_status','e.ship_mode_id')
         ->when($request->filled('file_no'), function ($q) use ($request) {
             $q->where('f.file_no', $request->file_no);
@@ -158,7 +158,7 @@ class ShippingController extends Controller
         DB::raw("COALESCE(ef.name,e.forwarder_name) as forwarder_name"),'e.forwarder_id','e.vessel_berth','e.feeder_vessel',
         'feeder_voyage_no','e.mother_vessel','e.mother_voyage_no','e.bl_no','e.bl_date','e.feeder_mode',
         'bl_release_date','e.doc_sub_buyer_date','e.eta_feeder','e.payment_inv_sd_date','e.bl_surrender_date',
-        'f.file_no','byr.b_shortname as b_name','c.cnt_name','e.mbl_no','e.mbl_date',
+        'f.file_no','byr.b_shortname as b_name','c.cnt_name','e.mbl_no','e.mbl_date','e.certificate_origin_date',
         'ssm.shipping_mode_name as shipping_mode','sc.ship_company_name as shipping_company','e.ex_fty_dt_status','e.ship_mode_id')
         ->when($request->filled('file_no'), function ($q) use ($request) {
             $q->where('f.file_no', $request->file_no);
@@ -457,6 +457,7 @@ class ShippingController extends Controller
                 'freight_rcv_usd' => $request->freight_rcv_usd,
                 'mbl_no' => $request->mbl_no,
                 'mbl_date' => $request->mbl_date,
+                'certificate_origin_date' => $request->certificate_origin_date,
                 'bl_date_approve_status' => $bl_date_approve_status,
                 // 'etd_feeder' => $request->etd_feeder,
             ]);

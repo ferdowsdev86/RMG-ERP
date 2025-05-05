@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Product extends Model
 {
-	protected $table = '';
+	protected $table = 'mcontrading.products';
 	protected $primaryKey = 'id';
     protected $guarded = [];
 

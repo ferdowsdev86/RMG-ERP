@@ -5,6 +5,7 @@ use App\Models\MconTrading\Category;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use DB;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class CategoryController extends Controller
 {
@@ -29,18 +30,23 @@ class CategoryController extends Controller
     public function data(Request $request)
     {
         $query = Category::query();
-    
-        if ($request->filled('name')) {
-            $query->where('name', 'like', '%' . $request->name . '%');
+
+        // Apply filters
+        $query->when($request->name, function ($q) use ($request) {
+            $q->where('name', 'like', '%' . $request->name . '%');
+        });
+        
+        if($request->per_page == 'All' && $qry->count() > 0) {
+            $per_page = $qry->count();
+        } else if ($request->per_page == 'All' && $qry->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $request->per_page;
         }
-    
-        // Handle "All" option
-        if ($request->per_page === "All") {
-            return $query->orderBy('id', 'desc')->get();
-        }
-    
-        $perPage = $request->per_page ?? 10;
-        return $query->orderBy('id', 'desc')->paginate($perPage);
+        $qry = $query->paginate($per_page);
+
+        // Return paginated data
+        return new QueryBuilderBaseDataTableCollection($qry);
     }
 
     public function create()

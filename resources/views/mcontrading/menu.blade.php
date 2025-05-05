@@ -15,10 +15,20 @@ $segment4 = request()->segment(4);
             <a href="{{ url('/mcontrading/products') }}" class="iq-waves-effect"><i class="las la-image"></i><span>Products</span></a>
         </li>
         <li>
-            <a href="{{ url('/mcontrading/customers') }}" class="iq-waves-effect"><i class="las la-users"></i><span>Customers</span></a>
+            <a href="{{ url('/mcontrading/categories') }}" class="iq-waves-effect"><i class="las la-users"></i><span>Categories</span></a>
         </li>
         <li>
-            <a href="{{ url('/mcontrading/suppliers') }}" class="iq-waves-effect"><i class="las la-users"></i><span>Suppliers</span></a>
+            <a href="#mcon-contacts" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
+                <i class="las la-users"></i><span>Contacts</span><i class="las la-angle-right iq-arrow-right"></i>
+            </a>
+            <ul id="mcon-contacts" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                <li>
+                    <a href="{{ url('/mcontrading/customers') }}" class="iq-waves-effect"><i class="las la-users"></i><span>Customers</span></a>
+                </li>
+                <li>
+                    <a href="{{ url('/mcontrading/suppliers') }}" class="iq-waves-effect"><i class="las la-users"></i><span>Suppliers</span></a>
+                </li>
+            </ul>
         </li>
         <li>
             <a href="#mcon-settings" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
@@ -26,7 +36,7 @@ $segment4 = request()->segment(4);
             </a>
             <ul id="mcon-settings" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 <li>
-                    <a href="{{ url('/mcontrading/warehouse') }}" class="iq-waves-effect">
+                    <a href="{{ url('/mcontrading/warehouses') }}" class="iq-waves-effect">
                         <i class="las la-building"></i><span> Warehouses</span>
                     </a>
                 </li>

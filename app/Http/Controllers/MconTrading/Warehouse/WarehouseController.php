@@ -6,6 +6,7 @@ use App\Models\MconTrading\Warehouse;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use DB;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class WarehouseController extends Controller
 {
@@ -39,13 +40,17 @@ class WarehouseController extends Controller
             $query->where('name', 'like', '%' . $request->name . '%');
         }
     
-        // Handle "All" option
-        if ($request->per_page === "All") {
-            return $query->orderBy('id', 'desc')->get();
+        if($request->per_page == 'All' && $qry->count() > 0) {
+            $per_page = $qry->count();
+        } else if ($request->per_page == 'All' && $qry->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $request->per_page;
         }
-    
-        $perPage = $request->per_page ?? 10;
-        return $query->orderBy('id', 'desc')->paginate($perPage);
+        $qry = $query->paginate($per_page);
+
+        // Return paginated data
+        return new QueryBuilderBaseDataTableCollection($qry);
     }
     public function create()
     {

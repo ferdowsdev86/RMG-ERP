@@ -446,6 +446,12 @@
                                     </div>
                                     <div class="col-12">
                                         <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                            <input type="text" class="form-control" v-model="fieldsConfirm.invoice_no">
+                                            <label>Invoice No</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                             <textarea class="form-control" rows="2" v-model="fieldsConfirm.comment"
                                                 id="comment"></textarea>
                                             <label for="comment">Comment</label>
@@ -949,6 +955,7 @@ import BillCardAudit from "./BillCardAudit.vue";
                     status: "",
                     expense_head: "",
                     cost_center: "",
+                    invoice_no: "",
                 },
 
                 search_params: {
@@ -1464,6 +1471,8 @@ import BillCardAudit from "./BillCardAudit.vue";
                 this.fieldsConfirm.id = data.id;
                 this.fieldsConfirm.index = k;
                 this.confirmDialog = true;
+                console.log(data);
+                this.fieldsConfirm.invoice_no = data.subject.invoice_no;
             },
             statusChange() {
                 if(this.btnDisable)

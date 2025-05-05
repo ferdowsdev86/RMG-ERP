@@ -686,6 +686,11 @@ class BillAuditController extends Controller
                         ->where('permission',$nextProcess['permission'])
                         ->where('status',0)
                         ->where('subject_id',$billReceive->id)->exists();
+
+                        if($request->invoice_no && $billReceive->invoice_no != $request->invoice_no){
+                            $billReceive->invoice_no = $request->invoice_no;
+                        }                        
+
                         $billReceive->update();
                         $users =  User::permission($nextProcess['permission'])->get();
 
@@ -842,6 +847,9 @@ class BillAuditController extends Controller
                     }
                 } else {
                     $billReceive->status = BillReceive::STATUS_AUDIT_REJECTED;
+                    if($request->invoice_no && $billReceive->invoice_no != $request->invoice_no){
+                        $billReceive->invoice_no = $request->invoice_no;
+                    }
                     $billReceive->update();
                     BillReceiveHistory::create([
                         'bill_recieve_id' =>  $billReceive->id,

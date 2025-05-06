@@ -25,8 +25,8 @@ class PoShortCuttingMonitoringEmail implements ShouldQueue
 
     public function handle()
     {
-        $from_date = new DateTime('first day of this month');
-        $to_date   = date('Y-m-d', strtotime(date('Y-m-d') . ' -1 day'));
+        $from_date = date('Y-m-d', strtotime('-7 days'));
+        $to_date = date('Y-m-d', strtotime('-1 day'));
 
         $porductionData = DB::table('daily_productions as dp')
         ->join('pt_sewing_daily_line_targets as lt','dp.pt_daily_line_target_id','lt.id')

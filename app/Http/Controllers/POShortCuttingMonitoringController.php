@@ -1,8 +1,11 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Rap2hpoutre\FastExcel\FastExcel;
+use App\Jobs\PoShortCuttingMonitoringEmail;
 
 class POShortCuttingMonitoringController extends Controller
 {
@@ -14,6 +17,10 @@ class POShortCuttingMonitoringController extends Controller
 
     public function index()
     {
+        // PoShortCuttingMonitoringEmail::dispatch()->onQueue('po_short_cutting');
+        // php artisan queue:work --queue=po_short_cutting
+        // dd( User::with('employee')->permission('PO Short Cutting Monitoring Email')->get());
+
         if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Top Management'))
         {
             $units = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3])->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get()->toArray();

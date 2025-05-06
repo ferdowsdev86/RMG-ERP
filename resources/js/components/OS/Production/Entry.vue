@@ -20,7 +20,7 @@
                                 <v-select v-model="fields.unit_id" label="unit_name"
                                     :reduce="unit_name => unit_name.id"
                                     :filterable="false" :options="attributes.unit_select_list" id="unit"
-                                    placeholder="Type to search unit ...">
+                                    placeholder="Type to search unit ..." @input="onChangeOperation">
                                 </v-select>
                                 <label for="unit"> Unit</label>
                             </div>
@@ -30,7 +30,7 @@
                                 <v-select v-model="fields.opr_id" label="opr_name"
                                     :reduce="opr_name => opr_name.opr_id" :filterable="false"
                                     :options="attributes.operation_types" id="operation-type"
-                                    placeholder="Type to search operation ...">
+                                    placeholder="Type to search operation ..." @input="onChangeOperation">
                                 </v-select>
                                 <label for="operation-type"> Operation Type</label>
                             </div>
@@ -444,6 +444,9 @@ export default {
                     }, 3000);
                 }
             });
+        },
+        onChangeOperation() {
+            this.resultLoader = false;
         },
         itemOnChange(item, event) {
             // console.log(item)

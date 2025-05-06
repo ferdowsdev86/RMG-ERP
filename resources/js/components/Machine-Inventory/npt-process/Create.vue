@@ -192,7 +192,7 @@
                         <div class="col-md-12 p-0 m-0" >
                             <div class="panel panel-info p-0 m-0">
 
-                                <div class="col-md-12 p-0" style="height: calc(100vh - 100px);">
+                                <div class="col-md-12 p-0" style="height: calc(100vh - 110px);">
                                     <qrcode-stream @init="onInit" :camera="camera" @decode="onDecode" :key="_uid" :track="paintBoundingBox" :torch="torchActive"  v-if="!destroyed">
                                         <div v-show="showScanConfirmation" class="scan-confirmation">
                                             <img :src="`${url}/assets/images/icons/checkmark.png`" alt="Checkmark" style="height:100px;" />
@@ -589,6 +589,11 @@ export default {
                     if(response.data.status == 'success')
                     {
                         this.updateBtnFlag = false;
+                        if(this.fields.processes.length === 0)
+                        {
+                            this.addMoreProcess();
+                            this.activeTab = this.fields.processes.length - 1;
+                        }
                         // this.removeProcess(index);
                     }
                 });
@@ -621,6 +626,7 @@ export default {
                     }
                 ]
             };
+            this.activeTab = 0;
             // this.fields.start_time = moment().tz("Asia/Dhaka").format("hh:mm:ss A");
             // this.fields.unit_id = this.default_unit_id.toString();
             // this.dialog = true;
@@ -724,6 +730,12 @@ export default {
                 if(response.data.status == 'success')
                 {
                     this.fields.processes[index].id = response.data.id;
+                    if(this.fields.processes.length === 0)
+                    {
+                        this.addMoreProcess();
+                        this.activeTab = this.fields.processes.length - 1;
+                    }
+
                 }
             });
 

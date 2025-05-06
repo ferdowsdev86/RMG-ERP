@@ -173,5 +173,14 @@ class AppServiceProvider extends ServiceProvider
             ['commercial.import.local_chalan.local_chalan_list'],
             PermissionComposer::class
         );
+
+        View::composer(
+            ['production.hourly-production-report.index-for-tv'],
+            RoleComposer::class
+        );
+        View::composer(
+            ['production.hourly-production-report.index-for-tv'],
+            PermissionComposer::class
+        );
     }
 }

@@ -54,7 +54,7 @@
                                 <label for="unit_floor"> Floors</label>
                             </div>
                         </div>
-                        <div class="col pb-0">
+                        <div class="col pb-0" v-if="isSuperAdmin()">
                             <div class="custom-control custom-switch">
                                 <input type="checkbox" class="custom-control-input" id="new_method" v-model="fields.new" checked="">
                                 <label class="custom-control-label" for="new_method">New Method</label>
@@ -241,7 +241,7 @@ export default {
                     columns:[
                         {'sl':1,'name':'line_no'},{'sl':2,'name':'daily_target','label':'daily_target'},{'sl':3,'name':'production_hours','label':'working_hour'},{'sl':4,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':5,'name':'current_target','label':'required_target'},{'sl':29,'name':'total_prod','label':'total_prod'},{'sl':30,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':31,'name':'balance_prod','label':'balance_prod'}
                     ],
-                    new: true
+                    new: this.isSuperAdmin() ? true : false,
                 },
                 uriParams: ['unit_id', 'floor_id', 'opr_id'],
                 // floors: [{'hr_floor_id': 'all', 'hr_floor_name': 'All'}],
@@ -591,7 +591,7 @@ export default {
 
                 z[y[0]] = parseInt(y[1]);
                 z['production_date'] = this.attributes.current_date;
-                z['new'] = true;
+                z['new'] = this.isSuperAdmin() ? true : false;
             })
 
             this.paramFromUri = z;

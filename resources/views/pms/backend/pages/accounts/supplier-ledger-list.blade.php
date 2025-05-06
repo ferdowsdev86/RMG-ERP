@@ -2,12 +2,12 @@
 @php 
 $linfo = $date1 = $date2 = "";
 if(isset($selected_supplier->name)){
-	$date1 = date('F jS Y', strtotime($from_date));
-	$date2 = date('F jS Y', strtotime($to_date));
+	$date1 = date('d-m-Y', strtotime($from_date));
+	$date2 = date('d-m-Y', strtotime($to_date));
 	$linfo = $selected_supplier->name;
 }
 @endphp
-@section('title', config('app.name', 'laravel'). ' | '.$title.' | '. $linfo.' | '. $date1 .' to '. $date2)
+@section('title', 'Ledger of '.$linfo.' - '. $date1 .' to '. $date2.' Units:'. $get_units)
 @section('page-css')
 <style type="text/css">
 	.list-unstyled .ratings {

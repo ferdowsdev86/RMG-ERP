@@ -55,38 +55,17 @@
 @endsection
 
 @section('page-script')
-<!-- <script src="{{ url('plugins/barcode/jquery-barcode.js') }}"> </script> -->
 <script type="text/javascript" src="{{ url('plugins/barcode/qrcode.js') }}"></script>
 <script type="text/javascript">
-    // var btype = 'datamatrix';
-    // var renderer = 'bmp';
-    // var settings = {
-    //     output: renderer
-    // };
-
-    var items = <?=json_encode($items);?>;
-    $(items).each(function(key){
-        var qrcode = new QRCode(document.getElementById("qrcode-"+key), {
-            width : 100,
-            height : 100
-        });
-
-        var cont = this.name +'\nAsset Code: '+this.asset_code;
-        qrcode.makeCode(cont);
-        // var cont = this.name +'\nAsset Code: '+this.asset_code;
-        // $("#qrcode-"+key).barcode(cont, btype, settings);
+var items = <?=json_encode($items);?>;
+$(items).each(function(key){
+    var qrcode = new QRCode(document.getElementById("qrcode-"+key), {
+        width : 100,
+        height : 100
     });
 
-    // function makeCode (cont) {		
-    //     // var elText = document.getElementById("text");
-        
-    //     // if (!elText.value) {
-    //     //     alert("Input a text");
-    //     //     elText.focus();
-    //     //     return;
-    //     // }
-        
-    //     qrcode.makeCode(cont);
-    // }
+    var cont = this.name +'\nAsset Code: '+this.asset_code;
+    qrcode.makeCode(cont);
+});
 </script>
 @endsection

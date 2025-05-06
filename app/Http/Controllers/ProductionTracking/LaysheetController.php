@@ -33,45 +33,6 @@ class LaysheetController extends Controller
 
     public function index()
     {
-        // dd($users = User::with('employee')->permission('Roll Laysheet Not Done Email')->get());
-        // \App\Jobs\RollLaysheetMonitoringEmail::dispatch();
-        // \App\Jobs\RollLaysheetMonitoringEmail::dispatch()->onQueue('roll_laysheet');
-        // $orderId = 8689;
-        // $results = DB::table('mbm_production.cut_plan_master')
-        // ->where('order_data', 'LIKE', '%"order_id":"'.$orderId.'"%')
-        // ->get();
-        // $rolls = DB::select("SELECT si.id,x.roll_no,si.qty,SUM(x.used_qty),SUM(x.remaining_qty),SUM(x.short_qty),GREATEST(0,si.qty-SUM(x.used_qty)-SUM(x.short_qty))as end_bit,si.laysheet_remaining_qty,si.laysheet_status  FROM mbm_production.laysheet_rolls x
-        // INNER JOIN mbm_store_inventory.st_inventory si ON x.roll_no  = si.roll
-        // GROUP BY x.roll_no HAVING si.laysheet_remaining_qty IS NULL AND si.laysheet_status = 0");
-
-        // foreach ($rolls as $key => $roll) {
-        //     StInventory::findOrFail($roll->id)->update(['laysheet_remaining_qty' => fmod($roll->end_bit, 1) == 0 ? (int) $roll->end_bit : number_format($roll->end_bit, 2)]);
-        // }
-        // exit;
-//         DB::beginTransaction();
-//         try {
-//             $cut_plan_size = DB::select("SELECT ps.id,ps.size_qty,ps.size_extra_qty,ps.actual_size,ps.remaining_qty,ps.po_id,CONCAT_WS('_',ps.po_id,ps.actual_size) as gkey FROM mbm_production.laysheet l
-//             INNER JOIN mbm_production.cut_plan_po_size ps ON l.cpm_id = ps.cpm_id
-//             WHERE ps.size_qty > 0 AND l.laysheet_date = '2025-03-19'");
-
-//                     $bundle_cut_size = collect(DB::select("SELECT bs.size_no,bs.po_id,SUM(bs.bundle_qty) as qty,CONCAT_WS('_',bs.po_id,bs.size_no) as gkey  FROM mbm_production.laysheet l
-//             INNER JOIN mbm_production.bundle_cut_master b ON l.cpms_id = b.st_marker_id
-//             INNER JOIN mbm_production.bundle_cut_size bs ON bs.bcm_id = b.id
-//             WHERE l.laysheet_date = '2025-03-19' GROUP BY bs.size_no,bs.po_id "))->keyBy('gkey');
-//             foreach ($cut_plan_size as $key => $value) {
-
-//                 $remaining_qty = isset($bundle_cut_size[$value->gkey])
-//                 ? max(0, $value->size_extra_qty - $bundle_cut_size[$value->gkey]->qty)
-//                 : null;
-//                 CutPlanPoSize::findOrFail($value->id)->update(['remaining_qty' => $remaining_qty]);
-//             }
-//             DB::commit();
-//         } catch (\Throwable $th) {
-//             DB::rollBack();
-//             dd($th->getMessage());
-//         }
-
-// dd('ok');
         $data['can_approve']= auth()->user()->can('Laysheet Approve');
         $data['buyers'] = DB::table('mr_buyer')->select('b_id','b_shortname')->get()->keyBy('b_id');
         $data['cutting_tables'] = DB::table('mbm_production.cut_plan_tables')->select('id','unit_id','type','width')->get()->keyBy('id');
@@ -151,6 +112,9 @@ class LaysheetController extends Controller
         })
         ->when(isset($request->status) && !empty($request->status), function ($q) use ($request) {
             $q->where('l.status', ($request->status == 4 ? 0 : $request->status));
+        })
+        ->when(isset($request->from_date) && !empty($request->from_date) && isset($request->to_date) && !empty($request->to_date), function ($q) use ($request) {
+            $q->whereBetween('l.laysheet_date', [$request->from_date,$request->to_date]);
         })
         ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
             $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
@@ -723,13 +687,42 @@ class LaysheetController extends Controller
                     $cut_qty = $po->sum('cut_qty');
                     if($dproduction)
                     {
-                        $newProdQty = $dproduction->prod_qty + ($cut_qty ?? 0);
-                        $result = $dproduction->update(['prod_qty' => $newProdQty]);
+                        $newProdQty = $dproduction->prod_qty + $cut_qty;
+                        $cutting_history = $dproduction->cutting_history ? json_decode($dproduction->cutting_history) : [];
+
+                        $cutting_history[] = [
+                            'laysheet_code' => 'LS-'.$id,
+                            'cut_qty' => $cut_qty,
+                            'prev_qty' => $dproduction->prod_qty,
+                            'new_qty' => $newProdQty,
+                            'laysheet_date' => date('d-M-Y',strtotime($laysheet->laysheet_date)),
+                            'status' => 'Updated',
+                            'author' => auth()->user()->name,
+                            'datetime' => date('d-M-Y h:i:s A')
+
+                        ];
+
+                        $dproduction->prod_qty = $newProdQty;
+                        $dproduction->updated_by = auth()->user()->id;
+                        $dproduction->updated_at = date('Y-m-d H:i:s');
+                        $dproduction->cutting_history = json_encode($cutting_history);
+                        $result = $dproduction->save();
                         if($result)
                         {
-                            $total_production_qty += $cut_qty ?? 0;
+                            $total_production_qty += $cut_qty;
                         }
                     }else{
+                        $cutting_history[] = [
+                            'laysheet_code' => 'LS-'.$id,
+                            'cut_qty' => $cut_qty,
+                            'prev_qty' => 0,
+                            'new_qty' => $cut_qty,
+                            'laysheet_date' => date('d-M-Y',strtotime($laysheet->laysheet_date)),
+                            'status' => 'Created',
+                            'author' => auth()->user()->name,
+                            'datetime' => date('d-M-Y h:i:s A')
+                        ];
+
                         $daily_production = [
                             'pt_daily_line_target_id' => $line_target_id,
                             'hr_unit_id' => $purchaseOrders[$po_id]->unit_id,
@@ -751,7 +744,8 @@ class LaysheetController extends Controller
                             'e_stl_no' => $stl_no,
                             'e_order_code' => $order_code,
                             'e_po_no' => $purchaseOrders[$po_id]->po_no,
-                            'e_clr_name' => $clr_name
+                            'e_clr_name' => $clr_name,
+                            'cutting_history' => json_encode($cutting_history)
                         ];
                         $dproduction = DailyProduction::create($daily_production);
                         if($dproduction)
@@ -786,7 +780,7 @@ class LaysheetController extends Controller
                         }
                     }
                 }
-// dd($total_production_qty,$laysheet->total_fabric_cutting_qty);
+
                 if((int) $total_production_qty == (int) $laysheet->total_fabric_cutting_qty)
                 {
                     DB::commit();
@@ -1115,47 +1109,6 @@ class LaysheetController extends Controller
                 DB::rollBack();
                 $data['message'] = 'Failed to replace part';
             }
-            // dd($request->all());
-            // $extra_roll = collect($request->rolls)->first();
-            // $roll = LaysheetRoll::findOrFail($extra_roll['id']);
-            // if($roll)
-            // {
-            //     $result = $roll->update([
-            //         'part' => implode(', ',$request->part),
-            //         'extra_roll_no' => $extra_roll['extra_roll_no'],
-            //         'extra_roll_qty' => $extra_roll['extra_roll_qty'],
-            //         'extra_roll_remaining_qty' => !empty($extra_roll['extra_roll_no']) ? ($extra_roll['extra_roll_qty'] - $extra_roll['replaced_qty']) : null,
-            //         'defect_panel' => $extra_roll['defect_panel'],
-            //         'replaced_qty' => $extra_roll['replaced_qty'],
-            //         'stock_qty' => $extra_roll['stock_qty'],
-            //         'stock_remaining_qty' => !$extra_roll['extra_roll_no'] ? ($extra_roll['stock_qty'] - $extra_roll['replaced_qty']) : null,
-            //         'replaced_by' => auth()->user()->id,
-            //         'replace_date' => date('Y-m-d H:i:s'),
-            //         'size_data' => json_encode($extra_roll['sizes'])
-            //     ]);
-            //     if($result)
-            //     {
-            //         if(!empty($extra_roll['extra_roll_no']))
-            //         {
-            //             $updateRoll = StInventory::where('roll',$extra_roll['extra_roll_no'])->first();
-            //             if($updateRoll)
-            //             {
-            //                 $updateRoll->update(['laysheet_remaining_qty' => $extra_roll['extra_roll_qty'] - $extra_roll['replaced_qty']]);
-            //             }
-            //         }else{
-            //             $updateRoll = StInventory::where('roll',$extra_roll['roll_no'])->first();
-            //             if($updateRoll)
-            //             {
-            //                 $updateRoll->update(['laysheet_remaining_qty' => $extra_roll['stock_qty'] - $extra_roll['replaced_qty']]);
-            //             }
-            //         }
-
-            //         $data['status'] = 'success';
-            //         $data['message'] = 'Part replaced succussfully';
-            //     }else{
-            //         $data['message'] = 'Failed to replace part';
-            //     }
-            // }
 
 
         } catch (\Throwable $th) {

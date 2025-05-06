@@ -192,7 +192,7 @@
                         <div class="col-md-12 p-0 m-0" >
                             <div class="panel panel-info p-0 m-0">
 
-                                <div class="col-md-12 p-0" style="height: calc(100vh - 65px);">
+                                <div class="col-md-12 p-0" style="height: calc(100vh - 120px);">
                                     <qrcode-stream @init="onInit" :camera="camera" @decode="onDecode" :key="_uid" :track="paintBoundingBox" :torch="torchActive"  v-if="!destroyed">
                                         <div v-show="showScanConfirmation" class="scan-confirmation">
                                             <img :src="`${url}/assets/images/icons/checkmark.png`" alt="Checkmark" style="height:100px;" />
@@ -589,7 +589,7 @@ export default {
                     if(response.data.status == 'success')
                     {
                         this.updateBtnFlag = false;
-                        this.removeProcess(index);
+                        // this.removeProcess(index);
                     }
                 });
             }

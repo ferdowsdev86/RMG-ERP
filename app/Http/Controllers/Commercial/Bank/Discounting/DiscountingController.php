@@ -276,31 +276,43 @@ class DiscountingController extends Controller
             $data['unit'] = unit_by_id()[$master_data->unit_id]['hr_unit_short_name'];
             $data['buyer'] = buyer_by_id()[$master_data->buyer_id]->b_shortname;
             $data['currencyList'] = Currency::get();
-            $child_data = DB::table('mbmcomm.cm_export_discounting_child')->where('cm_export_discounting_master_id', $id)->get();
+            $child_data = DB::table('mbmcomm.cm_export_discounting_child as dc')
+                ->leftJoin('mbmcomm.export_master AS b','dc.export_master_id','b.id')
+                ->leftJoin('cm_file as f','b.file_id','f.id')
+                ->leftJoin('cm_sales_contract AS a', 'b.cm_sales_contract_id', 'a.id')
+                ->leftJoin('currencies AS c', 'a.currency_id', 'c.id')
+                ->leftJoin('bank as lb','a.lc_open_bank_id','lb.id')
+                ->leftJoin('mbmcomm.elc as elc', 'b.elc_id',  'elc.id')
+                ->leftJoin('bank as leanb', 'elc.lean_bank_id',  'leanb.id')
+                ->whereIn('b.lc_type',[1,2])//1=Sales Contract,2=ELC
+                ->where('dc.cm_export_discounting_master_id', $id)
+                ->select('dc.id as child_data_id','dc.cm_export_discounting_master_id','dc.discount_value','f.hr_unit', 'b.id as export_master_id','b.elc_no as lc_contract_no', 'b.invoice_no', 'b.invoice_date', 'b.bank_bill_no as bill_no',
+                'b.bl_date as bill_date', 'b.total_invoice_value as value',DB::raw("COALESCE(c.currency_name,'USD') as currency"),'b.statement_date',
+                DB::raw("COALESCE(a.mr_buyer_b_id,elc.buyer_id) as mr_buyer_b_id"),
+                DB::raw("COALESCE(a.lc_open_bank_id,elc.lean_bank_id) as lc_open_bank_id"),
+                DB::raw("COALESCE(a.lc_bank_branch_id,elc.lean_bank_branch_id) as lc_bank_branch_id"),
+                DB::raw("COALESCE(lb.bank_name,leanb.bank_name) as bank_name"),
+                DB::raw("COALESCE(lb.short_code,leanb.short_code) as short_code"),'f.file_no','b.file_id as file_no_id')
+                ->orderBy('b.statement_date','asc')
+               //  ->orderBy('lb.bank_name','asc')
+                ->orderBy('dc.id','asc')
+                ->get()->map(function($q){
+                    $q->check = true;
+                    return $q;
+                });
 
             $child_all_data = $this->get_export_info(2,$master_data->unit_id, $master_data->buyer_id, $master_data->file_id, $master_data->bank_id, $master_data->branch_id,$id)['export_bills'] ?? null;
 
-            collect($child_all_data)->map(function ($q) use ($child_data) {
-                $existing_child = $child_data->where('export_master_id', $q->export_master_id)->first();
-
+            collect($child_all_data)->map(function ($q) {
                 $q->child_data_id = null;
                 $q->check = false;
                 $q->cm_export_discounting_master_id = null;
                 $q->discount_value = null;
-                // $q->fcc_amount = null;
-                if ($existing_child) {
-                    $q->child_data_id = $existing_child->id;
-                    $q->check = true;
-                    $q->cm_export_discounting_master_id = $existing_child->cm_export_discounting_master_id;
-                    $q->discount_value = $existing_child->discount_value;
-                    // $q->fcc_amount = $existing_child->fcc_amount;
-                }
-
                 return $q;
             });
-
+            $child_data = $child_data->merge($child_all_data);
             $data['master_data'] = $master_data;
-            $data['child_data'] = $child_all_data;
+            $data['child_data'] = $child_data;
             $data['type'] = 'success';
 
             return response()->json($data, 200);
@@ -424,10 +436,8 @@ class DiscountingController extends Controller
                 ->when(isset($lc_bank_branch_id), function ($q) use ($lc_bank_branch_id) {
                     $q->whereRaw("COALESCE(a.lc_bank_branch_id,elc.lean_bank_branch_id) = ?", [$lc_bank_branch_id]);
                 })
-                ->when($type == 1, function ($q) {
-                    $q->where('b.discounting_status', '<>',1);
-                    $q->where('b.type', ExportMaster::DISCOUNTING);
-                })
+                ->where('b.discounting_status', '<>',1)
+                ->where('b.type', ExportMaster::DISCOUNTING)
                 // ->where('b.statement_date', '!=', null)
                 ->select('f.hr_unit', 'b.id as export_master_id','b.elc_no as lc_contract_no', 'b.invoice_no', 'b.invoice_date', 'b.bank_bill_no as bill_no',
                  'b.bl_date as bill_date', 'b.total_invoice_value as value',DB::raw("COALESCE(c.currency_name,'USD') as currency"),'b.statement_date',
@@ -441,15 +451,15 @@ class DiscountingController extends Controller
                  ->orderBy('b.id','asc')
                 ->get();
 
-            $export_master_id = DB::table('mbmcomm.cm_export_discounting_child')
-            ->when(!empty($master_id), function ($q) use ($master_id){
-                $q->where('cm_export_discounting_master_id','<>',$master_id);
-            })
-            ->whereIn('export_master_id', $export_bills->pluck('export_master_id'))->pluck('export_master_id');
-            // dd($export_master_id);
-            if ($export_master_id->count() != 0) {
-                $export_bills = $export_bills->whereNotIn('export_master_id', $export_master_id);
-            }
+            // $export_master_id = DB::table('mbmcomm.cm_export_discounting_child')
+            // ->when(!empty($master_id), function ($q) use ($master_id){
+            //     $q->where('cm_export_discounting_master_id','<>',$master_id);
+            // })
+            // ->whereIn('export_master_id', $export_bills->pluck('export_master_id'))->pluck('export_master_id');
+            // // dd($export_master_id);
+            // if ($export_master_id->count() != 0) {
+            //     $export_bills = $export_bills->whereNotIn('export_master_id', $export_master_id);
+            // }
 
             $data['export_bills'] = $export_bills;
             $data['type'] = 'success';

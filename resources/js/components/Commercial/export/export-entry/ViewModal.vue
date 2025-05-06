@@ -136,9 +136,9 @@
                                         style="font-size: 14px"
                                     >
                                         <i class="fa fa-file-excel-o"></i>
-                                    </a>     
+                                    </a>
                                 </template>
-                               
+
                                 <!-- <a :href="`/commercial/export/export-entry/download-invoice/${item.id}/pdf`"
                                     target="_blank"
                                     class="btn btn-sm btn-danger hidden-print"
@@ -2471,6 +2471,10 @@
                                         <td colspan="2" style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Feeder VSL : {{ item.feeder_vessel }} {{ item.feeder_voyage_no }}</b></td>
                                         <td colspan="3" style="text-align:left;text-transform:uppercase;padding:5px;"><b>Sailing On/Or About : {{ item.vessel_sail }}</b></td>
                                     </tr>
+                                    <tr v-if="parseInt(item.country_id) === 101">
+                                        <td colspan="6" style="text-align:left;text-transform:uppercase;padding:5px;"><b>IO No.: {{ item.io_no }}</b></td>
+                                        <td colspan="5" style="text-align:left;text-transform:uppercase;padding:5px;"></td>
+                                    </tr>
                                     <tr>
                                         <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>PO No.</b></td>
                                         <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Material</b></td>
@@ -2551,6 +2555,37 @@
                                     </tr>
                                 </tbody>
                             </table>
+
+                            <div style="width:100%;margin-top:20px;">
+                                <div style="width:60%;margin:0 auto;text-align:center;">
+
+                                    <table class="table table-bordered custom-table" width="100%" v-if="parseInt(item.country_id) === 99">
+                                        <tbody>
+                                            <tr><td colspan="5" style="text-align:center;border-top:0;border-left:0;border-right:0;"><b style="font-size:9pt !important;">MRP BREAKDOWN:</b><br></td></tr>
+                                            <tr>
+                                                <td style="text-align:center;"><b>STYLE NO.</b></td>
+                                                <td style="text-align:center;"><b>PO NO.</b></td>
+                                                <td style="text-align:center;"><b>QTY</b></td>
+                                                <td style="text-align:center;"><b>MRP-Rs/PCS</b></td>
+                                                <td style="text-align:center;"><b>TTL VALUE</b></td>
+                                            </tr>
+                                            <tr  v-for="(po,i) in item.po_info" :key="i">
+                                                <td style="text-align:center;" class="pt-6">{{ po.pc9 }}</td>
+                                                <td style="text-align:center;" class="pt-6">{{ po.po_no }}</td>
+                                                <td style="text-align:center;" class="pt-6">{{ parseInt(po.inv_qty) }}</td>
+                                                <td style="text-align:right;padding-right:3px;" class="pt-6">RS {{ po.inr > 0  ? parseFloat(po.inr).toFixed(2) : '0.00' }}</td>
+                                                <td style="text-align:right;padding-right:3px;" class="pt-6">RS {{ parseFloat(po.inr_total).toFixed(2) }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="2" style="text-align:right;"><b>TOTAL</b></td>
+                                                <td style="text-align:center;"><b>{{ parseInt(item.total_invoice_qty) }} PCS</b></td>
+                                                <td></td>
+                                                <td style="text-align:right;padding-right:3px;"><b>RS {{ item.inr_total }}</b></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
 
                         </div>
 
@@ -3907,7 +3942,7 @@
                                         <td>
                                             <img style="width: 290px; margin-left: 200px;" src="/assets/signature/ceil_export_seal_n_sign.png" alt="CEIL Export Seal ana Sign">
                                         </td>
-                                        
+
                                     </tr>
                                     <tr v-if="parseInt(item.mr_buyer_b_id) === 161">
                                         <td width="20%"  style="border-top:0px;border-bottom:0px;text-align:left;padding-left:5px;padding-bottom:5px;text-transform:uppercase;border-top:0px;border-right:0px;"><b>Cat No</b></td>

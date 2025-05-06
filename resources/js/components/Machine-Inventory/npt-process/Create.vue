@@ -11,7 +11,7 @@
                                 NPT Process:
                                 <span style="font-weight: 600;">{{ process.npl_id ? (npt_process_library.find(p => parseInt(p.id) === parseInt(process.npl_id))?.process_name)  : k+1 }}</span>
                             </a>
-                            <button v-if="k !== 0 && k === (fields.processes.length - 1)" type="button" class="btn btn-danger btn-sm" @click="removeProcess(k)" :title="`Remove Process: ${k}`" style="position: absolute;top: -10px; right: -10px;border-radius: 50%;padding: 0px;width: 25px;height: 25px;"><i class="fa fa-close"></i></button>
+                            <button  type="button" class="btn btn-danger btn-sm" @click="removeProcess(k)" :title="`Remove Process: ${k}`" style="position: absolute;top: -10px; right: -10px;border-radius: 50%;padding: 0px;width: 25px;height: 25px;"><i class="fa fa-close"></i></button>
                         </li>
                     </ul>
                 </div>
@@ -29,7 +29,7 @@
                                             <div class="row">
                                                 <div class="col-md-12">
                                                     <div class="form-group mb-0 m-0 has-float-label  has-required select-search-group">
-                                                        <v-select v-model="process.unit_id" :disabled="process.id"
+                                                        <v-select v-model="process.unit_id" :disabled="process.id ? true : false"
                                                             :options="units" label="hr_unit_short_name" :reduce="u=>u.hr_unit_id" :id="`unit_id_${k}`"
                                                             placeholder="Type to search unit ...">
                                                         </v-select>
@@ -40,7 +40,7 @@
                                                     <label for="process_id" style="position: absolute;top: -10px;left: 35px;background: white;"><sup class="text-danger">*</sup>NPT Process</label>
                                                     <div class="process-input-div" style="min-height: 515px;">
                                                         <div class="chiller_cb" v-for="(npt_process, i) in npt_process_library" :key="`process_div_${i}_${k}`">
-                                                            <input :id="`process_${i}_${k}`" type="checkbox" :value="npt_process.id"  :disabled="process.id ? (process.npl_id === npt_process.id ? false : true) : false"
+                                                            <input :id="`process_${i}_${k}`" type="checkbox" :value="npt_process.id"  :disabled="!!(process.id && parseInt(process.npl_id) !== parseInt(npt_process.id))"
                                                                 :checked="process.npl_id === npt_process.id"
                                                                 @change="toggleProcess(process,npt_process.id, $event)">
                                                             <label  :for="`process_${i}_${k}`">{{ npt_process.process_name }}</label>
@@ -57,7 +57,7 @@
                                                     <label for="line_id" style="position: absolute;top: 0;left: 35px;background: white;"><sup class="text-danger">*</sup>Line</label>
                                                     <div class="process-input-div" v-if="process.unit_id" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem;">
                                                         <div class="chiller_cb" v-for="(line, i) in Object.values(lines[process.unit_id]) || []" :key="`line_div_${i}_${k}`">
-                                                            <input :id="`line_${i}_${k}`" type="checkbox" :value="line.id"  :disabled="process.id ? (parseInt(process.line_id) === parseInt(line.id) ? false : true) : false"
+                                                            <input :id="`line_${i}_${k}`" type="checkbox" :value="line.id"  :disabled="!!(process.id && parseInt(process.line_id) !== parseInt(line.id))"
                                                                 :checked="process.line_id === line.id"
                                                                 @change="toggleLine(process,line.id, $event)">
                                                             <label  :for="`line_${i}_${k}`">{{ line.name }}</label>
@@ -65,18 +65,9 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <!-- <div class="col-md-12 col-lg-8 col-sm-12 col-xs-12 pb-0">
-                                                    <div class="form-group mb-0 m-0 has-float-label  has-required select-search-group">
-                                                        <v-select v-model="process.line_id"
-                                                            :options="process.unit_id ? Object.values(lines[process.unit_id]) : []"  :disabled="process.id" label="name" :reduce="l=>l.id" :id="`line_id_${k}`"
-                                                            placeholder="Type to search line ...">
-                                                        </v-select>
-                                                        <label :for="`line_id_${k}`">Line</label>
-                                                    </div>
-                                                </div> -->
                                                 <div class="col-md-12 col-lg-12 col-sm-12 col-xs-12 pb-0">
                                                     <div class="form-group mb-0 m-0 has-float-label  has-required select-search-group">
-                                                        <input type="text" class="form-control bg-white font-weight-bold text-right"  :disabled="process.id" :id="`start_at_${k}`" v-model="process.start_at" readonly
+                                                        <input type="text" class="form-control bg-white font-weight-bold text-right"  :disabled="process.id ? true : false" :id="`start_at_${k}`" v-model="process.start_at" readonly
                                                             autocomplete="off" />
                                                         <label :for="`start_at_${k}`">Start At</label>
                                                     </div>
@@ -104,7 +95,7 @@
                                                 </template>
                                                 <div class="col-md-12 pb-0">
                                                     <div class="form-group mb-0 m-0 has-float-label">
-                                                        <input type="text" class="form-control" :id="`remarks_${k}`" :disabled="process.id" v-model="process.remarks" />
+                                                        <input type="text" class="form-control" :id="`remarks_${k}`" :disabled="process.id ? true : false" v-model="process.remarks" />
                                                         <label :for="`remarks_${k}`">Remarks</label>
                                                     </div>
                                                 </div>
@@ -148,7 +139,7 @@
                                                                             <label :for="`end_at_${k}`">Electrician Left At</label>
                                                                         </div>
                                                                     </div>
-                                                                    <div class="col-md-12 pb-0 text-right" v-if="updateBtnFlag">
+                                                                    <div class="col-md-12 pb-0 text-right" v-if="!process.status">
                                                                         <div class="form-group mb-0 m-0 has-float-label  has-required select-search-group text-right">
                                                                             <button type="button" class="btn btn-sm btn-primary" @click="updateProcessEndAt(k)" :disabled="btnDisable && activeTab === k"><i class="fa" :class="btnLoader && activeTab === k ? 'fa-spinner fa-spin' : 'fa-check-circle'"></i>Complete Process</button>
                                                                         </div>
@@ -192,7 +183,7 @@
                         <div class="col-md-12 p-0 m-0" >
                             <div class="panel panel-info p-0 m-0">
 
-                                <div class="col-md-12 p-0" style="height: calc(100vh - 65px);">
+                                <div class="col-md-12 p-0" style="height: calc(100vh - 120px);">
                                     <qrcode-stream @init="onInit" :camera="camera" @decode="onDecode" :key="_uid" :track="paintBoundingBox" :torch="torchActive"  v-if="!destroyed">
                                         <div v-show="showScanConfirmation" class="scan-confirmation">
                                             <img :src="`${url}/assets/images/icons/checkmark.png`" alt="Checkmark" style="height:100px;" />
@@ -259,7 +250,10 @@ export default {
             machine:{},
             electrician:{},
             activeTab:0,
-            updateBtnFlag:false
+            updateBtnFlag:false,
+            intervalId: null,
+            keepAliveInterval:null,
+            intervalMap: {},
         };
     },
     props:['units','npt_process_library','default_unit_id','lines'],
@@ -356,6 +350,7 @@ export default {
                 electrician_name:null,
                 arriving_at:null,
                 end_at:null,
+                status:false
             });
             this.activeTab = this.fields.processes.length - 1;
         },
@@ -363,9 +358,22 @@ export default {
         async onInit( promise ) {
             this.loading = true;
             try {
-                const { capabilities } = await promise;
+                // const { capabilities } = await promise;
 
-                this.torchNotSupported = !capabilities.torch
+                // this.torchNotSupported = !capabilities.torch
+                const { capabilities, stream } = await promise;
+
+                this.torchNotSupported = !capabilities.torch;
+
+                // ✅ Apply continuous focus if supported
+                const [track] = stream.getVideoTracks();
+                const supported = track.getCapabilities?.();
+
+                if (supported?.focusMode?.includes('continuous')) {
+                    await track.applyConstraints({
+                        advanced: [{ focusMode: 'continuous' }]
+                    });
+                }
             // successfully initialized
             } catch (error) {
                 if (error.name === 'NotAllowedError') {
@@ -473,8 +481,6 @@ export default {
         },
         getMachineData(machineAssetCode)
         {
-            console.log(machineAssetCode);
-
             this.machine = {};
             axios.get(`/industrial_engineering/machine-qrcode-scan-data/${machineAssetCode}`)
             .then(response => {
@@ -567,7 +573,7 @@ export default {
                 if(response.data.status == 'success')
                 {
                     this.updateBtnFlag = true;
-                    this.startClock();
+                    this.startClock(index);
                     this.resetAll();
                     this.qrCodeScanner = false;
                 }
@@ -589,7 +595,32 @@ export default {
                     if(response.data.status == 'success')
                     {
                         this.updateBtnFlag = false;
-                        this.removeProcess(index);
+                        this.fields.processes[index].end_at = this.fields.processes[index].end_at;
+                        this.fields.processes[index].status = true;
+                        this.stopClock(index);
+                        if(this.fields.processes.length === 1)
+                        {
+                            this.fields.processes.unshift({
+                                id:null,
+                                unit_id:this.default_unit_id.toString(),
+                                line_id:null,
+                                machine_id:null,
+                                machine_name:null,
+                                machine_code:null,
+                                employee_id:null,
+                                employee_name:null,
+                                remarks:null,
+                                npl_id:null,
+                                start_at:null,
+                                electrician_employee_id:null,
+                                electrician_name:null,
+                                arriving_at:null,
+                                end_at:null,
+                                status:false
+                            });
+                            this.activeTab = this.fields.processes.length - 1;
+                        }
+                        // this.removeProcess(index);
                     }
                 });
             }
@@ -618,9 +649,11 @@ export default {
                         electrician_name:null,
                         arriving_at:null,
                         end_at:null,
+                        status:false
                     }
                 ]
             };
+            this.activeTab = 0;
             // this.fields.start_time = moment().tz("Asia/Dhaka").format("hh:mm:ss A");
             // this.fields.unit_id = this.default_unit_id.toString();
             // this.dialog = true;
@@ -635,38 +668,31 @@ export default {
         //     this.modalTitle = `NPT Process Entry`;
         //     this.editIndex = '';
         // },
-        startClock() {
-            this.updateClock(); // Initial update
-            this.intervalId = setInterval(this.updateClock, 1000);
+        startClock(index) {
+            this.updateClock(index); // Initial update
+            this.intervalMap[index] = setInterval(() => {
+                this.updateClock(index);
+            }, 1000);
         },
-        stopClock() {
-            clearInterval(this.intervalId);
+
+        stopClock(index) {
+            clearInterval(this.intervalMap[index]);
+            delete this.intervalMap[index];
         },
-        updateClock() {
+        updateClock(index) {
             const now = new Date();
             const hours = String(now.getHours()).padStart(2, '0');
             const minutes = String(now.getMinutes()).padStart(2, '0');
             const seconds = String(now.getSeconds()).padStart(2, '0');
             const timeString = `${hours}:${minutes}:${seconds}`;
 
-            // Get the current date in 'YYYY-MM-DD' format
             const currentDate = moment().format('YYYY-MM-DD');
-
-            // Create the full datetime string in 'YYYY-MM-DDTHH:mm:ss' format
             const dateTimeString = `${currentDate}T${timeString}`;
 
-            // Parse the datetime string with the correct timezone
-            this.fields.processes[this.activeTab].end_at = moment.tz(dateTimeString, "YYYY-MM-DDTHH:mm:ss", "Asia/Dhaka").format("YYYY-MM-DD hh:mm:ss A");
+            const formattedTime = moment.tz(dateTimeString, "YYYY-MM-DDTHH:mm:ss", "Asia/Dhaka").format("YYYY-MM-DD hh:mm:ss A");
+            this.fields.processes[index].end_at = formattedTime;
+        },
 
-        },
-        hideEntryModal() {
-            if(confirm("Are you sure to close this window?"))
-            {
-                this.dialog = false;
-                this.stopClock();
-                clearInterval(this.keepAliveInterval);
-            }
-        },
         startKeepAlive() {
             // Send a request every 5 minutes (300000 ms) to keep the session alive
             this.keepAliveInterval = setInterval(() => {
@@ -724,6 +750,29 @@ export default {
                 if(response.data.status == 'success')
                 {
                     this.fields.processes[index].id = response.data.id;
+                    if(this.npt_process_library.filter(p => parseInt(p.elc_status) === 1 && parseInt(p.id) === parseInt(this.fields.processes[index].npl_id)).length <= 0 && this.fields.processes.length === 1)
+                    {
+                        this.fields.processes.unshift({
+                            id:null,
+                            unit_id:this.default_unit_id.toString(),
+                            line_id:null,
+                            machine_id:null,
+                            machine_name:null,
+                            machine_code:null,
+                            employee_id:null,
+                            employee_name:null,
+                            remarks:null,
+                            npl_id:null,
+                            start_at:null,
+                            electrician_employee_id:null,
+                            electrician_name:null,
+                            arriving_at:null,
+                            end_at:null,
+                            status:false
+                        });
+                        this.activeTab = this.fields.processes.length - 1;
+                    }
+
                 }
             });
 

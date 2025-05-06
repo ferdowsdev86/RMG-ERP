@@ -39,7 +39,7 @@
                 </div>
                 <div class="modal-body py-2" style="padding-top: 20px">
                     <div class="container-fluid">
-                        <div class="row pt-5">
+                        <div class="row pt-1">
                             <!-- <div class="col-3 pb-0">
                                 <div
                                     class="form-group has-required has-float-label mb-0"
@@ -179,7 +179,7 @@
                         <div
                             v-else
                             class="w-100 table-responsive"
-                            style="max-height: 380px; z-index: 0"
+                            style="height: calc(100vh - 260px); z-index: 0;"
                         >
                             <table
                                 class="table table-sm table-bordered table-hover table-striped custom-table"

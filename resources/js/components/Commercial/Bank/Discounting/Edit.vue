@@ -122,7 +122,7 @@
                             </div>
                         </div>
 
-                        <div class="row pt-5">
+                        <div class="row pt-1">
                             <div class="col-3">
                                 <div
                                     class="form-group has-required has-float-label"
@@ -166,7 +166,7 @@
                         <div
                             v-else
                             class="w-100 table-responsive"
-                            style="max-height: 260px; z-index: 0"
+                            style="height: calc(100vh - 260px); z-index: 0;"
                         >
                             <table
                                 class="table table-sm table-bordered table-hover table-striped custom-table"
@@ -437,7 +437,7 @@ export default {
             //     $.notify("FCY is required", "error");
             // } else if (this.inputField.cd == "") {
             //     $.notify("CD is required", "error");
-            // } else 
+            // } else
             if (this.inputField.date == "") {
                 $.notify("Date is required", "error");
             } else {

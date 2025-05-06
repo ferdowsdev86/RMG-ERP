@@ -3110,7 +3110,9 @@ class ReportBuilderController extends Controller
             DB::raw("DATEDIFF('$current_date',e.bl_date) as bld_days_count"),
             DB::raw("DATE_FORMAT(e.bank_sub_date,'%d-%b-%y') as bank_sub_date"),
             DB::raw("DATE_FORMAT(e.statement_date,'%d-%b-%y') as st_date"),
-            DB::raw("DATE_FORMAT(e.eta_destination_date,'%d-%b-%y') as eta_date")
+            DB::raw("DATE_FORMAT(e.eta_destination_date,'%d-%b-%y') as eta_date"),
+            DB::raw("DATE_FORMAT(e.payment_due_date,'%d-%b-%y') as pd_date"),
+            DB::raw("DATE_FORMAT(e.certificate_origin_date,'%d-%b-%y') as co_date")
             )
             ->where('e.is_hub','<>',1)
             ->when($stage == 'dm',function($q){

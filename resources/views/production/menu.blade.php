@@ -235,8 +235,13 @@ $segment5 = request()->segment(5);
         @endif
 
         @if (auth()->user()->canany(['Hourly Production Entry']))
-            <li class="{{ $segment2 == 'hourly-production' ? 'active' : '' }}">
+            <!-- <li class="{{ $segment2 == 'hourly-production' ? 'active' : '' }}">
                 <a href="{{ url('production-tracking/hourly-production') }}" class="iq-waves-effect">
+                    <i class="las la-plus-circle"></i><span>Hourly Production Entry </span>
+                </a>
+            </li> -->
+            <li class="{{ $segment2 == 'style-wise-finish-hourly-production' ? 'active' : '' }}">
+                <a href="{{ url('production-tracking/style-wise-finish-hourly-production') }}" class="iq-waves-effect">
                     <i class="las la-plus-circle"></i><span>Hourly Production Entry </span>
                 </a>
             </li>
@@ -246,11 +251,7 @@ $segment5 = request()->segment(5);
                 <i class="las la-plus-circle"></i><span>Finish Hourly Production Entry </span>
             </a>
         </li> -->
-        <li class="{{ $segment2 == 'style-wise-finish-hourly-production' ? 'active' : '' }}">
-            <a href="{{ url('production-tracking/style-wise-finish-hourly-production') }}" class="iq-waves-effect">
-                <i class="las la-plus-circle"></i><span>New Hourly Production Entry </span>
-            </a>
-        </li>
+        
         <!-- @if (auth()->user()->canany(['Hourly Production Output']))
             <li class="{{ $segment2 == 'hourly-production-outputs' ? 'active' : '' }}">
                 <a href="{{ url('/production-tracking/hourly-production-outputs') }}" class="iq-waves-effect">

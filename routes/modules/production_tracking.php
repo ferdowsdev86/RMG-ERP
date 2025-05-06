@@ -64,7 +64,7 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
 
 
     // hourly production entry
-    $router->resource('hourly-production', 'HourlyProductionEntryController');
+    $router->resource('hourly-production', 'HourlyProductionEntryController')->middleware('role:Super Admin|Developer');
 
     // hourly production
     $router->post('hourly-production-outputs/increment', 'HourlyProductionController@increment');
@@ -81,8 +81,8 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->get('hourly-production-status-real-time', 'HourlyProductionStatusController@indexForTV');
     $router->post('hourly-production-status', 'HourlyProductionStatusController@getHourlyProductionData');
 
-    $router->get('finish-hourly-production-status-real-time', 'FinishHourlyProductionController@realTimeProduction');
-    $router->post('finish-hourly-production-status', 'FinishHourlyProductionController@getHourlyProductionData');
+    // $router->get('finish-hourly-production-status-real-time', 'StyleWiseFinishHourlyProductionController@realTimeProduction');
+    // $router->post('finish-hourly-production-status', 'StyleWiseFinishHourlyProductionController@getHourlyProductionData');
 
     //Cut Plan
     // $router->get('cut-plan-statement', 'CutPlanStatementController@index');

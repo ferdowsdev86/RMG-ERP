@@ -304,9 +304,10 @@ class SalesContractController extends Controller
     public function salesContractList()
     {
      // $data['salesContractFile'] = DB::table('mr_file')->where('subject_type', 'sales_contract')->get()->keyBy('subject_id');
-     $data['files']= DB::table('cm_file')->where('status',1)->get();
-     $data['buyers']= DB::table('mr_buyer')->get();
-     $data['units']= DB::table('hr_unit')->get();
+        $data['files']= DB::table('cm_file')->where('status',1)->get();
+        $data['buyers']= DB::table('mr_buyer')->get();
+        $data['units']= DB::table('hr_unit')->get();
+        $data['banks']= DB::table('bank')->whereIn('type',[1,2])->get();
 
 
         return view('commercial.export.salescontract.salescontract_list', compact('data'));
@@ -1542,6 +1543,9 @@ class SalesContractController extends Controller
                             })
                             ->when($request->filled('unit_id'), function ($q) use ($request) {
                                 $q->whereIn('u.hr_unit_id', $request->unit_id);
+                            })
+                            ->when($request->filled('bank_id'), function ($q) use ($request) {
+                                $q->where('cm_sales_contract.lc_open_bank_id', $request->bank_id);
                             })
                             ->when($request->filled('issue_date_from') && $request->filled('issue_date_to'), function ($q) use ($request) {
                                 $q->whereBetween('cm_sales_contract.contract_issue_date', [$request->issue_date_from, $request->issue_date_to]);

@@ -31,6 +31,18 @@ import mixin from "./plugins/mixin.js";
 
 Vue.mixin(mixin);
 
+
+// role and permissions
+let permissionsMetaContent = document.querySelector('meta[name="permissions"]');
+if (permissionsMetaContent != undefined) {
+    window.permissions = JSON.parse(permissionsMetaContent.getAttribute('content'));
+
+}
+let rolesMetaContent = document.querySelector('meta[name="roles"]');
+if (rolesMetaContent != undefined) {
+    window.roles = JSON.parse(rolesMetaContent.getAttribute('content'));
+}
+
 //import vue barcoade
 import VueBarcode from '@chenfengyuan/vue-barcode';
 Vue.component(VueBarcode.name, VueBarcode);

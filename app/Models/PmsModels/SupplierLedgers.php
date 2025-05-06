@@ -36,7 +36,6 @@ class SupplierLedgers extends Model
         'created_at', 'updated_at'
     ];
 
-
     public function supplier()
     {
         return $this->belongsTo(Suppliers::class);

@@ -48,9 +48,8 @@
                   <tr class="text-center">
                     <th>Sl</th>
                     <th>Name</th>
-                    <th>Code</th>
                     <th>Email</th>
-                    <th>Mobile Number</th>
+                    <th>Mobile</th>
                     <th>Address</th>
                     <th>Action</th>
                   </tr>
@@ -62,7 +61,6 @@
                   <tr v-else v-for="(customer, index) in customerData" :key="index" class="text-center">
                     <td>{{ index + 1 }}</td>
                     <td>{{ customer.name }}</td>
-                    <td>{{ customer.code }}</td>
                     <td>{{ customer.email }}</td>
                     <td>{{ customer.mobile_no }}</td>
                     <td>{{ customer.address }}</td>
@@ -70,9 +68,9 @@
                       <a href="#" @click.prevent="showCustomerModal(customer, index)" class="btn btn-sm btn-primary">
                         <i class="las la-edit"></i>
                       </a>
-                      <a href="#" @click.prevent="deleteCustomer(index)" class="btn btn-sm btn-danger">
+                      <!-- <a href="#" @click.prevent="deleteCustomer(index)" class="btn btn-sm btn-danger">
                         <i class="las la-trash"></i>
-                      </a>
+                      </a> -->
                     </td>
                   </tr>
                 </tbody>
@@ -126,7 +124,7 @@
     <!-- Modal -->
     <div class="modal fade" tabindex="-1" role="dialog" :class="{ show: customerModal }"
       :style="{ display: customerModal ? 'block' : 'none' }">
-      <div class="modal-dialog modal-xl" role="document">
+      <div class="modal-dialog" role="document">
         <div class="modal-content">
           <div class="modal-header">
             <h5 class="modal-title">{{ isEditing ? 'Edit Customer' : 'Add New Customer' }}</h5>
@@ -136,35 +134,29 @@
           </div>
           <div class="modal-body">
             <div class="row">
-              <div class="col-md-6">
+              <div class="col-md-12">
                 <div class="form-group has-float-label has-required" style="">
                   <input type="text" class="form-control" id="name" v-model="newCustomer.name" placeholder="Name"
                     autocomplete="off" />
                   <label for="name">Name</label>
                 </div>
               </div>
-              <div class="col-md-6">
-                <div class="form-group has-float-label has-required" style="">
-                  <input type="text" class="form-control" id="owner_name" v-model="newCustomer.owner_name"
-                    placeholder="Contact Name" autocomplete="off" />
-                  <label for="owner_name">Contact Name</label>
-                </div>
-              </div>
-
             </div>
             <div class="row">
-              <div class="col-md-6">
-                <div class="form-group has-float-label has-required" style="">
+              <div class="col-md-12">
+                <div class="form-group has-float-label" style="">
                   <input type="text" class="form-control" id="email" v-model="newCustomer.email" placeholder="Email"
                     autocomplete="off" />
                   <label for="email">Email</label>
                 </div>
               </div>
-              <div class="col-md-6">
+            </div>
+            <div class="row">
+              <div class="col-md-12">
                 <div class="form-group has-float-label has-required" style="">
                   <input type="text" class="form-control" id="mobile_no" v-model="newCustomer.mobile_no"
-                    placeholder="Mobile Number" autocomplete="off" />
-                  <label for="mobile_no">Mobile Number</label>
+                    placeholder="Mobile" autocomplete="off" />
+                  <label for="mobile_no">Mobile</label>
                 </div>
               </div>
             </div>
@@ -180,7 +172,7 @@
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary" @click="customerModal = false">Close</button>
-            <button type="button" class="btn btn-primary" @click="saveCustomer">Save</button>
+            <button type="button" class="btn btn-primary" @click="save" :disabled="btnDisable"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-save"></i> Save</button>
           </div>
         </div>
       </div>
@@ -195,13 +187,14 @@ export default {
   name: "CustomerList",
   data() {
     return {
+      btnLoader: false,
+      btnDisable: false,
       customerModal: false,
       dataLoading: false,
       isEditing: false,
       editIndex: null,
       newCustomer: {
         name: "",
-        owner_name: "",
         email: "",
         mobile_no: "",
         address: ""
@@ -244,11 +237,12 @@ export default {
     showCustomerModal(customer = null, index = null) {
       this.isEditing = !!customer;
       this.editIndex = index;
-      this.newCustomer = customer ? { ...customer } : { name: "", owner_name: "", email: "", mobile_no: "", address: "" };
+      this.newCustomer = customer ? { ...customer } : { name: "", email: "", mobile_no: "", address: "" };
       this.customerModal = true;
     },
-    async saveCustomer() {
-      if (!this.newCustomer.name || !this.newCustomer.owner_name || !this.newCustomer.email || !this.newCustomer.mobile_no || !this.newCustomer.address) {
+    async save() {
+      this.btnDisable = this.btnLoader = true;
+      if (!this.newCustomer.name || !this.newCustomer.mobile_no || !this.newCustomer.address) {
         alert("Please fill in all required fields.");
         return;
       }

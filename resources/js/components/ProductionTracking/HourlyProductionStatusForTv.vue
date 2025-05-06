@@ -191,7 +191,7 @@
                                                 </td>
                                             </template>
                                         </tr>
-                                        <tr v-if="resultData.length > 0 && resultData[0]['1st']">
+                                        <tr v-if="resultData.length > 0 && resultData[0]['1st'] == -1">
                                             <td :colspan="fields.columns.length" class="text-center">No Record Found!</td>
                                         </tr>
                                     </template>
@@ -340,15 +340,15 @@ export default {
                             return !res.isItTotal;
                         })
                         resultDataArray = resArray.sort((a, b) => {
-                            let firstOperand = parseInt(a.line_no);
-                            let secondOperand = parseInt(b.line_no);
+                            let firstOperand = parseInt(a.serial);
+                            let secondOperand = parseInt(b.serial);
                             let modifier = 1;
 
                             if (a.isItTotal) return 0;
                             
                             if (isNaN(firstOperand) || isNaN(secondOperand)) { // as digit
-                                if(a.line_no < b.line_no) return -1 * modifier;
-                                if(a.line_no > b.line_no) return 1 * modifier;
+                                if(a.serial < b.serial) return -1 * modifier;
+                                if(a.serial > b.serial) return 1 * modifier;
                             } else { // as text
                                 if(firstOperand < secondOperand) return -1 * modifier;
                                 if(firstOperand > secondOperand) return 1 * modifier;
@@ -412,12 +412,12 @@ export default {
                         
                         allRowsWithoutAllFloorTotal =  allRowsWithoutAllFloorTotal.sort((a,b) => {
                             let modifier = 1;
-                            let firstOperand = parseInt(a.line_no);
-                            let secondOperand = parseInt(b.line_no);
+                            let firstOperand = parseInt(a.serial);
+                            let secondOperand = parseInt(b.serial);
                             // if (a.isItTotal) return 0;
                             if (isNaN(firstOperand) || isNaN(secondOperand)) { // as digit
-                                if(a.line_no < b.line_no) return -1 * modifier;
-                                if(a.line_no > b.line_no) return 1 * modifier;
+                                if(a.serial < b.serial) return -1 * modifier;
+                                if(a.serial > b.serial) return 1 * modifier;
                             } else { // as text
                                 if(firstOperand < secondOperand) return -1 * modifier;
                                 if(firstOperand > secondOperand) return 1 * modifier;
@@ -454,15 +454,15 @@ export default {
                             })
 
                             _resultDataArray = resArray.sort((a, b) => {
-                                let firstOperand = parseInt(a.line_no);
-                                let secondOperand = parseInt(b.line_no);
+                                let firstOperand = parseInt(a.serial);
+                                let secondOperand = parseInt(b.serial);
                                 let modifier = 1;
 
                                 if (a.isItTotal) return 0;
                                 
                                 if (isNaN(firstOperand) || isNaN(secondOperand)) { // as digit
-                                    if(a.line_no < b.line_no) return -1 * modifier;
-                                    if(a.line_no > b.line_no) return 1 * modifier;
+                                    if(a.serial < b.serial) return -1 * modifier;
+                                    if(a.serial > b.serial) return 1 * modifier;
                                 } else { // as text
                                     if(firstOperand < secondOperand) return -1 * modifier;
                                     if(firstOperand > secondOperand) return 1 * modifier;
@@ -999,11 +999,13 @@ export default {
                                         let lags_behind_the_target = 0;
                                         floorValues.map((line, lineK) => {
                                             let lineKey = floorKeys[lineK];
+                                            // console.log(line)
                                         
                                             this.hourData[floorKey][lineKey] = [];
 
                                             let tableRow = {};
                                             tableRow.line_no = this.lines[lineKey];
+                                            tableRow.serial = line.line_serial;
                                             tableRow.daily_target = line.target_quantity;
                                             daily_target += line.target_quantity;
                                             tableRow.average_target = line.average_target;
@@ -1135,6 +1137,7 @@ export default {
                                         
                                         let tableRow = {};
                                         tableRow.line_no = this.lines[key];
+                                        tableRow.serial = line.line_serial;
                                         tableRow.daily_target = line.target_quantity;
                                         daily_target += parseInt(line.target_quantity); // sum all target quantity to display on total row
                                         tableRow.average_target = line.average_target;

@@ -132,9 +132,24 @@
                                         <table class="w-100 mt-5 text-center" style="table-layout: fixed">
                                             <tr>
                                                 <td></td>
-                                                <td>{{ entry.prepared_by?.name }}<hr>Prepared by</td>
+                                                <td>
+                                                    {{ entry.prepared_by?.name }}<br>
+                                                    <small class="text-muted">{{ dateFormat(entry.created_at, 1) }}</small>
+                                                    <hr class="my-0">Prepared by
+                                                </td>
                                                 <td></td>
-                                                <td>{{ entry.updated_by?.name }}<hr>Updated by</td>
+                                                <td>
+                                                    <template v-if="entry.updated_by">
+                                                        {{ entry.updated_by.name }}<br>
+                                                        <small class="text-muted">{{ dateFormat(entry.updated_at, 1) }}</small>
+                                                    </template>
+                                                    <template v-else><br><br></template>
+                                                    <hr class="my-0">Updated by
+                                                </td>
+                                                <td></td>
+                                                <td><br><br><hr class="my-0">Checked by</td>
+                                                <td></td>
+                                                <td><br><br><hr class="my-0">Received by</td>
                                                 <td></td>
                                             </tr>
                                         </table>
@@ -226,8 +241,11 @@ export default {
                     this.errors = true
                 });
         },
-        dateFormat(date)
+        dateFormat(date, time = null)
         {
+            if(time){
+                return moment(date).format('MMM DD, YYYY hh:mm A');
+            }
             return moment(date).format('DD-MMM-YY');
         },
         diffCheck(entry)

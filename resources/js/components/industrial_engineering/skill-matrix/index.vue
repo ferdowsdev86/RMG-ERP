@@ -40,10 +40,10 @@
                                         <div style="width:75%;text-align: left;">
                                             <button type="button" class="btn btn-sm btn-success text-white" :disabled="fields.workerId && fields.smv && fields.operation && fields.machine ? false : true" @click="startStop"><i class="fa fa-play" aria-hidden="true"></i> Start</button>
                                             <button type="button" class="btn btn-sm mx-2" style="background: lightgray !important;" @click="pauseTime"><i class="fa fa-pause" aria-hidden="true"></i> {{paused ? 'Resume' : 'Pause'}}</button>
-                                            <button type="button" class="btn btn-sm btn-danger text-white" @click="startStop"><i class="fa fa-stop" aria-hidden="true"></i> Stop</button>
+                                            <!-- <button type="button" class="btn btn-sm btn-danger text-white" @click="startStop"><i class="fa fa-stop" aria-hidden="true"></i> Stop</button> -->
                                         </div>
                                         <div style="width:25%;text-align: right;">
-                                            <button type="button" class="btn btn-sm" style="background: #ff9824 !important;border-color: #ff9824 !important;color:white;" @click="capac" :disabled="fields.laps.length === 5"><i class="fa fa-plus-square" aria-hidden="true"></i> Cycle</button>
+                                            <button type="button" class="btn btn-sm" style="background: #ff9824 !important;border-color: #ff9824 !important;color:white;" @click="capac" :disabled="fields.laps.length === 5 || cycleDiable"><i class="fa fa-plus-square" aria-hidden="true"></i> Cycle</button>
                                         </div>
 
                                     </div>
@@ -357,7 +357,8 @@ export default {
             pauseTimeAt: 0,
             totalPausedDuration: 0,
             previousLap: 0,
-            point:[]
+            point:[],
+            cycleDiable:true
         };
     },
     created() {
@@ -549,10 +550,12 @@ export default {
                 clearInterval(this.timer);
                 this.paused = true;
                 this.pauseTimeAt = Date.now();
+                this.cycleDiable = false;
             } else if (this.running && this.paused) {
                 this.totalPausedDuration += Date.now() - this.pauseTimeAt;
                 this.runTimer();
                 this.paused = false;
+                this.cycleDiable = true;
             }
         },
         runTimer() {
@@ -582,8 +585,15 @@ export default {
             this.previousLap = 0;
         },
         capac() {
+            this.cycleDiable = true;
             const total = parseInt(this.fields.time || 0);
-            this.fields.laps.push({ lap: total });
+            if(this.fields.laps.length > 0)
+            {
+                this.fields.laps.push({ lap: parseInt(total) - parseInt(this.fields.laps.reduce((total,{lap}) => parseInt(total)+parseInt(lap||0),0)) });
+            }else{
+                this.fields.laps.push({ lap: total });
+            }
+
             this.fields.cycle = this.fields.laps.length || null;
             if (this.fields.cycle && this.fields.laps.length > 0) {
                 const avg = Math.round(parseInt(this.fields.laps.reduce((total,{lap}) => parseInt(total)+parseInt(lap||0),0)) / parseInt(this.fields.cycle));

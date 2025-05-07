@@ -220,4 +220,49 @@ class OsProductionController extends Controller
         ];
         return $oprData[$oprId];
     }
+
+    public function report(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $getProd = DB::table('mbm_os.os_productions as prod')
+                ->whereBetween('prod.prod_date', [$request->from_date, $request->to_date])
+                ->where([
+                    ['prod.os_unit_id', '=', $request->unit_id],
+                    ['prod.opr_id', '=', $request->opr_id],
+                ])
+                ->leftJoin('mbm_os.os_orders as ord', 'prod.os_order_id', '=', 'ord.id')
+                ->leftJoin('mbm_os.os_order_color as ordClr', function($join)
+                {
+                    $join->on('prod.os_order_id', '=', 'ordClr.os_order_id');
+                    $join->on('prod.clr_id', '=', 'ordClr.clr_id');
+                })
+                ->select(
+                    'ord.mr_order_code', 'ord.style', 'ord.order_qty',
+                    'prod.id', 'prod.clr_id', 'prod.clr_qty', 'prod.prod_qty', 'prod.prod_date', 'prod.created_by',
+                    'ordClr.id as ord_clr_id', 'ordClr.cutting_qty', 'ordClr.sewing_qty', 'ordClr.wash_qty', 'ordClr.finish_qty', 'ordClr.packing_qty', 'ordClr.ship_qty', 'ordClr.os_unit_id', 'ordClr.os_order_id', 'ordClr.mr_order_id',
+                    DB::raw("CONCAT_WS('-', prod.os_order_id, prod.clr_id) as ord_clr")
+                )
+                ->orderBy('prod_date', 'asc')
+                ->get();
+            $getCreator = collect($getProd)->pluck('created_by')->unique();
+            $totalProd = collect($getProd)->sum('prod_qty')??0;
+            $totalClrQty = collect($getProd)->unique('ord_clr')->sum('clr_qty')??0;
+            // dd($totalClrQty);
+            // $getProd = collect($getProd)->groupBy('prod_date', true);
+            $getUser = DB::table('users')->whereIn('id', $getCreator)->pluck('name', 'id');
+            // dd($getProd);
+            $data['values'] = [
+                'data' => $getProd,
+                'total_qty' => $totalProd,
+                'total_clr_qty' => $totalClrQty,
+                'users' => $getUser
+            ];
+            $data['type'] = 'success';
+            // dd($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
 }

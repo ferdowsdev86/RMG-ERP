@@ -158,7 +158,9 @@
                                 </thead>
                                 <tbody>
                                     <template v-if="isAllReport">
+                                        
                                         <tr v-for="(d, i) in sortedData" :key="i">
+                                            <!-- <td>{{ d }}</td> -->
                                             <template v-if="d.floor_name && d.floor_daily_target && d.floor_total_prod && d.floor_balance_prod">
                                                 <template v-if="d.floor_name">
                                                     <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_name }}</td>
@@ -173,7 +175,7 @@
                                                     <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_balance_prod }}</td>
                                                 </template>
                                                 <template v-if="d.floor_lags_prod">
-                                                    <td v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="height: 61.16px;">{{ d.floor_lags_prod }}</td>
+                                                    <td v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="height: 61.16px;">{{ d.floor_lags_prod }} dddd</td>
                                                     <td v-else> - </td>
                                                 </template>
                                             </template>
@@ -183,7 +185,7 @@
                                                   
                                                     <!-- <span class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span> -->
                                                     <template v-if="col.name == 'lags_behind_the_target'">
-                                                        <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;" :class="d[col.name] > 0?'text-red':''"  :title="d[col.name]" v-html="d[col.name]"></span>
+                                                        <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :class="d[col.name] > 0?'text-red':d[col.name] > 0?'inherit':'text-green'"  :title="d[col.name]" v-html="Math.abs(d[col.name])"></span>
                                                         <span v-else> - </span>
                                                     </template>
                                                     
@@ -199,7 +201,7 @@
                                         <tr v-for="(d, i) in sortedData" :key="i">
                                             <td v-for="(col, c) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : 'table-light'" :key="c">
                                                 <template v-if="col.name == 'lags_behind_the_target'">
-                                                    <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;" :class="d[col.name] > 0?'text-red':''"  :title="d[col.name]" v-html="d[col.name]"></span>
+                                                    <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :class="d[col.name] > 0?'text-red':d[col.name] > 0?'inherit':'text-green'" :title="d[col.name]" v-html="Math.abs(d[col.name])"></span>
                                                     <span v-else> - </span>
                                                 </template>
                                                 

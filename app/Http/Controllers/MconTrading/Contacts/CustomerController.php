@@ -10,26 +10,22 @@ use DB;
 
 class CustomerController extends Controller
 {
-    protected function CustomerCode($customer = false)
-    {
-        $count = Customer::when($customer, function($query) use($customer) {
-                return $query->where('id', '<', $customer->id)
-                    ->where(DB::raw('substr(`created_at`, 1, 4)'), date('Y', strtotime($customer->created_at)));
-            })
-            ->when(!$customer, function($query) {
-                return $query->where(DB::raw('substr(`created_at`, 1, 4)'), date('Y'));
-            })
-            ->count();
+    // protected function CustomerCode($customer = false)
+    // {
+    //     $count = Customer::when($customer, function($query) use($customer) {
+    //             return $query->where('id', '<', $customer->id)
+    //                 ->where(DB::raw('substr(`created_at`, 1, 4)'), date('Y', strtotime($customer->created_at)));
+    //         })
+    //         ->when(!$customer, function($query) {
+    //             return $query->where(DB::raw('substr(`created_at`, 1, 4)'), date('Y'));
+    //         })
+    //         ->count();
 
-        return ($customer ? date('y', strtotime($customer->created_at)) : date('y')) . sprintf("%04d", $count + 1);
-    }
+    //     return ($customer ? date('y', strtotime($customer->created_at)) : date('y')) . sprintf("%04d", $count + 1);
+    // }
+
     public function index(){
-
-        //first load blade file
-        //2nd call vue file in blade file
-        //3rd call ajax/datat
         return view('mcontrading.customers.list');
-        
     }
 
     public function data(Request $request)
@@ -38,6 +34,9 @@ class CustomerController extends Controller
     
         if ($request->filled('name')) {
             $query->where('name', 'like', '%' . $request->name . '%');
+        }
+        if ($request->filled('mobile_no')) {
+            $query->where('mobile_no', 'like', '%' . $request->mobile . '%');
         }
     
         if($request->per_page == 'All' && $qry->count() > 0) {
@@ -52,25 +51,26 @@ class CustomerController extends Controller
         // Return paginated data
         return new QueryBuilderBaseDataTableCollection($qry);
     }
+
     public function create()
     {
         //
     }
+
     public function store(Request $request)
     {
-        $customerCode = $this->CustomerCode();
-
-        Customer::create(collect($request)->only(['name', 'owner_name', 'email', 'mobile_no', 'address'])->merge([
-            'code' => $customerCode,
+        Customer::create(collect($request)->only(['name', 'email', 'mobile_no', 'address'])->merge([
             'created_by' => auth()->user()->id
         ])->all());
 
         return redirect()->back()->with('message', 'Customer created successfully.');
     }
+
     public function show(Customer $customer)
     {
         //
     }
+
     public function edit(Customer $customer)
     {
         //
@@ -90,6 +90,7 @@ class CustomerController extends Controller
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
+
     public function destroy(Customer $customer)
     {
         try {

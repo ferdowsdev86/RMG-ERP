@@ -2,40 +2,43 @@
   <div class="row">
     <div class="col-md-12">
       <div class="card card-info">
-        <div class="card-header">
-          <h4 class="card-title">MCON Trading Customer List</h4>
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h3 class="card-title mb-0"><i class="fa fa-users"></i> Customer List</h3>
+          <div class="card-tool">
+            <a class="btn btn-sm btn-primary text-white" @click="showCustomerModal">
+              <i class="fa fa-plus-circle"></i> Add New
+            </a>
+          </div>
         </div>
+
         <div class="card-body">
           <!-- Top Controls -->
           <div class="row filter-form-custom-container">
-            <div class="col-md-4">
-              <div class="btn-group" role="group">
-                <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm  dropdown-toggle"
-                  data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                  {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
-                </button>
-                <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
-                  <a v-for="(show_per_page, show_per_page_index) in showPerPage" :key="show_per_page_index"
-                    class="dropdown-item" @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
+            <div class="col-md-3">
+              <div class="form-group has-float-label">
+                <label>Customer Name</label>
+                <input class="form-control" type="text" placeholder="Customer Name" v-model.lazy="options.filter.name" />
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="form-group has-float-label">
+                <label>Mobile</label>
+                <input class="form-control" type="text" placeholder="Mobile" v-model.lazy="options.filter.mobile" />
+              </div>
+            </div>
+            <div class="col-md-6 text-right">
+              <div class="btn-group" role="group" aria-label="Button group with nested dropdown">
+                <div class="btn-group" role="group">
+                  <button id="btnGroupDrop1" type="button" class="btn btn-outline-primary btn-sm  dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
+                  </button>
+                  <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
+                    <a v-for="(show_per_page, show_per_page_index) in showPerPage" :key="show_per_page_index" class="dropdown-item" @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
+                  </div>
                 </div>
-                <div id="filter-button-div"></div>
               </div>
               <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm ml-2">
                 <i class="la la-refresh"></i> Refresh
-              </a>
-            </div>
-
-            <div class="col-md-4">
-              <div class="form-group has-float-label">
-                <label>Customer Name</label>
-                <input class="form-control" type="text" placeholder="Customer Name"
-                  v-model.lazy="options.filter.name" />
-              </div>
-            </div>
-
-            <div class="col-md-4 text-right">
-              <a class="btn btn-sm btn-primary text-white" href="#" @click.prevent="showCustomerModal()">
-                <i class="las la-plus"></i> Create New
               </a>
             </div>
           </div>
@@ -56,9 +59,9 @@
                 </thead>
                 <tbody>
                   <tr class="text-center" v-if="dataLoading">
-                    <th colspan="10">Data Loading. Please wait...</th>
+                    <th colspan="6">Data Loading. Please wait...</th>
                   </tr>
-                  <tr v-else v-for="(customer, index) in customerData" :key="index" class="text-center">
+                  <tr v-else v-for="(customer, index) in rspData" :key="index" class="text-center">
                     <td>{{ index + 1 }}</td>
                     <td>{{ customer.name }}</td>
                     <td>{{ customer.email }}</td>
@@ -72,6 +75,9 @@
                         <i class="las la-trash"></i>
                       </a> -->
                     </td>
+                  </tr>
+                  <tr class="text-center text-danger" v-if="dataLoading == false && rspData.length == 0">
+                    <th colspan="6"><i class="fa fa-times"></i> No Record Found! <i class="fa fa-times"></i></th>
                   </tr>
                 </tbody>
               </table>
@@ -210,9 +216,10 @@ export default {
         },
         filter: {
           name: "",
+          mobile: ""
         },
       },
-      customerData: []
+      rspData: []
     };
   },
   mounted() {
@@ -221,17 +228,17 @@ export default {
   methods: {
     async getCustomerList(url) {
       this.dataLoading = true;
-      this.customerData = [];
+      this.rspData = [];
       await axios.get((url ? url : "/mcontrading/customerData"), {
         params: Object.assign(this.options.request, this.options.filter)
       })
         .then((rsp) => {
           console.log(rsp);
           this.dataLoading = false;
-          this.customerData = rsp.data.data;
+          this.rspData = rsp.data.data;
           this.options.links = rsp.data.links;
           this.options.meta = rsp.data.meta;
-          console.log(this.customerData);
+          console.log(this.rspData);
         })
     },
     showCustomerModal(customer = null, index = null) {
@@ -263,7 +270,7 @@ export default {
     async deleteCustomer(index) {
       if (confirm("Are you sure you want to delete this customer?")) {
         try {
-          await axios.delete(`/mcontrading/customers/${this.customerData[index].id}`);
+          await axios.delete(`/mcontrading/customers/${this.rspData[index].id}`);
           this.getCustomerList(); // Refresh the list after deletion
         } catch (error) {
           console.error("Error deleting customer:", error);

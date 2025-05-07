@@ -2,40 +2,43 @@
   <div class="row">
     <div class="col-md-12">
       <div class="card card-info">
-        <div class="card-header">
-          <h4 class="card-title">MCON Trading Supplier List</h4>
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h3 class="card-title mb-0"><i class="fa fa-users"></i> Supplier List</h3>
+          <div class="card-tool">
+            <a class="btn btn-sm btn-primary text-white" @click="showSupplierModal">
+              <i class="fa fa-plus-circle"></i> Add New
+            </a>
+          </div>
         </div>
+
         <div class="card-body">
           <!-- Top Controls -->
           <div class="row filter-form-custom-container">
-            <div class="col-md-4">
-              <div class="btn-group" role="group">
-                <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm  dropdown-toggle"
-                  data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                  {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
-                </button>
-                <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
-                  <a v-for="(show_per_page, show_per_page_index) in showPerPage" :key="show_per_page_index"
-                    class="dropdown-item" @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
+            <div class="col-md-3">
+              <div class="form-group has-float-label">
+                <label>Supplier Name</label>
+                <input class="form-control" type="text" placeholder="Supplier Name" v-model.lazy="options.filter.name" />
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="form-group has-float-label">
+                <label>Mobile</label>
+                <input class="form-control" type="text" placeholder="Mobile" v-model.lazy="options.filter.mobile" />
+              </div>
+            </div>
+            <div class="col-md-6 text-right">
+              <div class="btn-group" role="group" aria-label="Button group with nested dropdown">
+                <div class="btn-group" role="group">
+                  <button id="btnGroupDrop1" type="button" class="btn btn-outline-primary btn-sm  dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
+                  </button>
+                  <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
+                    <a v-for="(show_per_page, show_per_page_index) in showPerPage" :key="show_per_page_index" class="dropdown-item" @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
+                  </div>
                 </div>
-                <div id="filter-button-div"></div>
               </div>
               <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm ml-2">
                 <i class="la la-refresh"></i> Refresh
-              </a>
-            </div>
-
-            <div class="col-md-4">
-              <div class="form-group has-float-label">
-                <label>Supplier Name</label>
-                <input class="form-control" type="text" placeholder="Supplier Name"
-                  v-model.lazy="options.filter.name" />
-              </div>
-            </div>
-
-            <div class="col-md-4 text-right">
-              <a class="btn btn-sm btn-primary text-white" href="#" @click.prevent="showSupplierModal()">
-                <i class="las la-plus"></i> Create New
               </a>
             </div>
           </div>
@@ -48,21 +51,19 @@
                   <tr class="text-center">
                     <th>Sl</th>
                     <th>Name</th>
-                    <th>Code</th>
                     <th>Email</th>
-                    <th>Mobile Number</th>
-                    <th>Corporate Address</th>
+                    <th>Mobile</th>
+                    <th>Address</th>
                     <th>Action</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr class="text-center" v-if="dataLoading">
-                    <th colspan="10">Data Loading. Please wait...</th>
+                    <th colspan="6">Data Loading. Please wait...</th>
                   </tr>
-                  <tr v-else v-for="(supplier, index) in supplierData" :key="index" class="text-center">
+                  <tr v-else v-for="(supplier, index) in rspData" :key="index" class="text-center">
                     <td>{{ index + 1 }}</td>
                     <td>{{ supplier.name }}</td>
-                    <td>{{ supplier.code }}</td>
                     <td>{{ supplier.email }}</td>
                     <td>{{ supplier.mobile_no }}</td>
                     <td>{{ supplier.corporate_address }}</td>
@@ -74,6 +75,9 @@
                         <i class="las la-trash"></i>
                       </a>
                     </td>
+                  </tr>
+                  <tr class="text-center text-danger" v-if="dataLoading == false && rspData.length == 0">
+                    <th colspan="6"><i class="fa fa-times"></i> No Record Found! <i class="fa fa-times"></i></th>
                   </tr>
                 </tbody>
               </table>
@@ -187,7 +191,7 @@
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary" @click="supplierModal = false">Close</button>
-            <button type="button" class="btn btn-primary" @click="saveSupplier">Save</button>
+            <button type="button" class="btn btn-primary" @click="save" :disabled="btnDisable"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-save"></i> Save</button>
           </div>
         </div>
       </div>
@@ -202,6 +206,8 @@ export default {
   name: "SupplierList",
   data() {
     return {
+      btnLoader: false,
+      btnDisable: false,
       supplierModal: false,
       dataLoading: false,
       isEditing: false,
@@ -225,9 +231,10 @@ export default {
         },
         filter: {
           name: "",
+          mobile: ""
         },
       },
-      supplierData: []
+      rspData: []
     };
   },
   mounted() {
@@ -236,17 +243,17 @@ export default {
   methods: {
     async getSupplierList(url) {
       this.dataLoading = true;
-      this.supplierData = [];
+      this.rspData = [];
       await axios.get((url ? url : "/mcontrading/supplierData"), {
         params: Object.assign(this.options.request, this.options.filter)
       })
         .then((rsp) => {
           console.log(rsp);
           this.dataLoading = false;
-          this.supplierData = rsp.data.data;
+          this.rspData = rsp.data.data;
           this.options.links = rsp.data.links;
           this.options.meta = rsp.data.meta;
-          console.log(this.supplierData);
+          console.log(this.rspData);
         })
     },
     showSupplierModal(supplier = null, index = null) {
@@ -255,7 +262,8 @@ export default {
       this.newSupplier = supplier ? { ...supplier } : { name: "", owner_name: "", email: "", mobile_no: "", corporate_address: "", factory_address: "" };
       this.supplierModal = true;
     },
-    async saveSupplier() {
+    async save() {
+      this.btnDisable = this.btnLoader = true;
       if (!this.newSupplier.name || !this.newSupplier.owner_name || !this.newSupplier.email || !this.newSupplier.mobile_no || !this.newSupplier.corporate_address || !this.newSupplier.factory_address) {
         alert("Please fill in all required fields.");
         return;
@@ -277,7 +285,7 @@ export default {
     async deleteSupplier(index) {
       if (confirm("Are you sure you want to delete this supplier?")) {
         try {
-          await axios.delete(`/mcontrading/suppliers/${this.supplierData[index].id}`);
+          await axios.delete(`/mcontrading/suppliers/${this.rspData[index].id}`);
           this.getSupplierList(); // Refresh the list after deletion
         } catch (error) {
           console.error("Error deleting supplier:", error);

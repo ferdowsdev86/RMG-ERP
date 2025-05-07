@@ -39,6 +39,10 @@ class SupplierController extends Controller
         if ($request->filled('name')) {
             $query->where('name', 'like', '%' . $request->name . '%');
         }
+
+        if ($request->filled('mobile_no')) {
+            $query->where('mobile_no', 'like', '%' . $request->mobile . '%');
+        }
     
         if($request->per_page == 'All' && $qry->count() > 0) {
             $per_page = $qry->count();

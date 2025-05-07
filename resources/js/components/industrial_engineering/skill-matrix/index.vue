@@ -403,10 +403,12 @@ export default {
             this.qrScanner = new Html5Qrcode(qrRegionId);
             try {
                 await this.qrScanner.start(
-                    { facingMode: "environment" },
+                    {
+                        facingMode: "environment"
+                    },
                     {
                         fps: 10,
-                        qrbox: 250,
+                        qrbox: { width: 300, height: 300 },
                         formatsToSupport: [
                             Html5QrcodeSupportedFormats.QR_CODE,
                             Html5QrcodeSupportedFormats.CODE_128,
@@ -578,11 +580,28 @@ export default {
 
         reset() {
             clearInterval(this.timer);
-            this.fields.time = '';
-            this.fields.avgTime = '';
-            this.laps = [];
             this.running = false;
-            this.previousLap = 0;
+            this.fields =  {
+                time: 0,
+                capacity: '',
+                workerId: '',
+                line: '',
+                machine: '',
+                allowance: '',
+                cycle: '',
+                operation: '',
+                avgTime: '',
+                countId: '',
+                master_id:'',
+                smv:'',
+                efficiency_level:'',
+                earn_point:'',
+                laps:[],
+                employee_type:false,
+                max_eff_level:0,
+                pg_id:null
+            };
+            this.skillDetails = [];
         },
         capac() {
             this.cycleDiable = true;

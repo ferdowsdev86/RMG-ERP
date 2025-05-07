@@ -37,7 +37,7 @@
     </style>
 </head>
 
-<body class="">
+<body class="@if(request()->segment(1) == 'os') sidebar-main-menu @endif">
    <!-- loader Start -->
    <div id="loading">
       <div id="loading-center">
@@ -69,9 +69,9 @@
    <script src="{{ asset('js/os_app.js') }}"></script>
     <script src="{{asset('assets/js/all.js')}}"></script>
     <script>
-    	$(document).ready(function(){
-            $('body').addClass('sidebar-main-menu');
-        });
+    	// $(document).ready(function(){
+        //     $('body').addClass('sidebar-main-menu');
+        // });
       	var count = 0;
       	var refreshIntervalId =setInterval(function(){
           count++;

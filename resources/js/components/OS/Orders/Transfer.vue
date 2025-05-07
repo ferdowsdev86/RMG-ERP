@@ -18,7 +18,7 @@
                         <div class="row">
                             <!-- Left Side Start:: Search Input Fields -->
                             <div class="col-md-6 report-top-section pb-3">
-                                <div class="row">
+                                <div class="row pr-3">
                                     <div class="col-md-2">
                                         <button class="btn btn-sm w-100p btn-outline-primary"
                                             :class="search_params.unit.length > 0
@@ -402,22 +402,22 @@
                                 <table class="table table-bordered table-sm custom-table">
                                     <thead>
                                         <tr class="bg-primary sticky-top">
-                                            <th class="capitalize cursor-pointer text-center">
+                                            <th class="capitalize cursor-pointer text-center bg-custom">
                                                 <input v-if="search_params.report_type === 2" type="checkbox" id="check_all" v-model="isCheckAll" @click='checkAll($event)'>
                                             </th>
-                                            <th class="capitalize cursor-pointer text-center">Order unit</th>
-                                            <th class="capitalize cursor-pointer text-center">Prod unit</th>
-                                            <th class="capitalize cursor-pointer text-center">order no</th>
-                                            <th class="capitalize cursor-pointer text-center">buyer</th>
-                                            <th class="capitalize cursor-pointer text-center">brand</th>
-                                            <th nowrap class="capitalize cursor-pointer text-center">style no</th>
-                                            <th class="capitalize cursor-pointer text-center">Season</th>
-                                            <th class="capitalize cursor-pointer text-center">Product</th>
-                                            <th class="capitalize cursor-pointer text-center">CM</th>
-                                            <th nowrap class="capitalize cursor-pointer text-center">Order Qty</th>
-                                            <th nowrap class="capitalize cursor-pointer text-center">Order Fob</th>
-                                            <th nowrap class="capitalize cursor-pointer text-center">Delivery Date</th>
-                                            <th nowrap class="capitalize cursor-pointer text-center">Order PCD</th>
+                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">Order unit</th>
+                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">Prod unit</th>
+                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">order no</th>
+                                            <th class="capitalize cursor-pointer text-center bg-custom">buyer</th>
+                                            <th class="capitalize cursor-pointer text-center bg-custom">brand</th>
+                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">style no</th>
+                                            <th class="capitalize cursor-pointer text-center bg-custom">Season</th>
+                                            <th class="capitalize cursor-pointer text-center bg-custom">Product</th>
+                                            <th class="capitalize cursor-pointer text-center bg-custom">CM</th>
+                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">Order Qty</th>
+                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">Order Fob</th>
+                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">Delivery Date</th>
+                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">Order PCD</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -961,5 +961,10 @@ ul.vs__dropdown-menu {
 <style scoped>
     ul.vs__dropdown-menu {
        z-index: 1111 !important;
+    }
+    .bg-custom {
+        padding-left:5px;
+        padding-right:5px;
+        vertical-align: middle;
     }
 </style>

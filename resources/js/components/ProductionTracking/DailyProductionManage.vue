@@ -26,9 +26,9 @@
                             </div>
                             <div class="col-2 pb-0 pr-0">
                                 <div class="form-group has-float-label has-required select-search-group">
-                                    <v-select v-model="fields.opr_id" label="opr_name"
-                                        :reduce="opr_name => opr_name.opr_id" :filterable="false"
-                                        :options="attributes.operation_types" @input="onSearch" id="operation-type"
+                                    <v-select v-model="fields.opr_id" label="label"
+                                        :reduce="item => item.value" :filterable="false"
+                                        :options="allowedoperations" @input="onSearch" id="operation-type"
                                         placeholder="Type to search operation ...">
                                     </v-select>
                                     <label for="operation-type"> Operation Type</label>
@@ -1693,9 +1693,21 @@ export default {
             // }
             return resultArray;
         },
+        allowedoperations() {
+            if (this.fields.unit_id != undefined && this.fields.unit_id == 1) {
+                return [{'label': 'Sewing', 'value': 2}, {'label': 'Finishing', 'value': 3}]
+            }
+
+            return [{'label': 'Cutting', 'value': 1}, {'label': 'Sewing', 'value': 2}, {'label': 'Finishing', 'value': 3}]
+        }
         // displayHourlyOutputTable() {
         //     return this.hourlyOutputData.length > 0;
         // }
+    },
+    watch: {
+        'fields.unit_id': function () {
+            this.fields.opr_id = null
+        }
     },
     created() {
         this.fields.production_date = this.attributes.current_date;
@@ -1931,7 +1943,10 @@ export default {
                 this.closed_po = [];
                 this.exported_po = [];
                 this.outside_production = [];
-                this.loading = true;
+                if (this.fields.opr_id != 1 && this.fields.unit_id != 1) {
+                    this.loading = true;
+                }
+                
                 axios
                     .get(this.url + '/production-tracking/daily-production/create', {
                         params: self.fields
@@ -1982,8 +1997,11 @@ export default {
             // console.log(this.prev_item)
             this.po_data = [];
             this.selected_po = [];
+            // if (parseInt(this.fields.opr_id) != 1 && parseInt(this.fields.unit_id) != 1) {
             this.po_loading = true;
             $("#poModal").modal('show');
+            // }
+
             axios
                 .post(this.url + '/production-tracking/daily-production-po', { data: data, input: this.fields })
                 .then(response => {
@@ -2284,6 +2302,10 @@ export default {
                         setTimeout(() => {
                             window.location.replace(`${window.location.origin}/login`);
                         }, 3000);
+                    }
+
+                    if (error && error.response && error.response.data && error.response.data.message) {
+                        $.notify(error.response.data.message, error.response.data.status ?? "error");
                     }
 
                     if (error && error.response && error.response.status == 400 && error.response.data.data && error.response.data.data.length > 0) {

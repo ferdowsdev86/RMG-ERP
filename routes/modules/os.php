@@ -28,6 +28,10 @@ Route::group(['namespace' => 'OS'], function () {
     Route::get('os-production-entry-load', 'OsProductionController@entryLoad');
     Route::post('os-production-load-order-color', 'OsProductionController@ordClrLoad');
     Route::post('os-production-save', 'OsProductionController@saveProd');
+
+    // production report
+    Route::get('os-production-report-data', 'OsProductionController@report');
+    
 });
 
 Route::get('/os/{any}', function () {

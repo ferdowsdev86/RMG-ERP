@@ -13,7 +13,7 @@
             </div>
             <div class="top_section mb-3">
                 <div class="row">
-                    <div class="col pr-0">
+                    <div class="col pr-1 pb-2">
                         <div class="card bg-primary-subtle">
                             <div class="card-body  ">
                                 <div class="d-flex align-items-center justify-content-between">
@@ -27,7 +27,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col pr-0">
+                    <div class="col pr-1 pb-2">
                         <div class="card bg-warning-subtle">
                             <div class="card-body  ">
                                 <div class="d-flex align-items-center justify-content-between">
@@ -41,7 +41,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col pr-0">
+                    <div class="col pr-1 pb-2">
                         <div class="card bg-danger-subtle ">
                             <div class="card-body  ">
                                 <div class="d-flex align-items-center justify-content-between">
@@ -55,7 +55,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col pr-0">
+                    <div class="col pr-1 pb-2">
                         <div class="card bg-info-subtle">
                             <div class="card-body  ">
                                 <div class="d-flex align-items-center justify-content-between">
@@ -69,7 +69,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col pr-0">
+                    <div class="col pr-1 pb-2">
                         <div class="card bg-success-subtle">
                             <div class="card-body  ">
                                 <div class="d-flex align-items-center justify-content-between">
@@ -83,7 +83,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col pr-0">
+                    <div class="col pr-1 pb-2">
                         <div class="card bg-dark-subtle">
                             <div class="card-body  ">
                                 <div class="d-flex align-items-center justify-content-between">
@@ -116,13 +116,13 @@
             <div v-if="result.buyer_data.length > 0">
                 <div class="panel" v-for="(byr_data) in result.buyer_data">
                     <div class="panel-heading">{{ byr_data.name }}</div>
-                    <div class="panel-body">
+                    <div class="panel-body table-responsive">
                         <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100">
                             <thead>
                                 <tr>
                                     <th class="text-center bg-custom text-white">SL</th>
                                     <th class="text-center bg-custom text-white">OS Unit</th>
-                                    <th class="text-center bg-custom text-white">Order Qty</th>
+                                    <th nowrap class="text-center bg-custom text-white">Order Qty</th>
                                     <th class="text-center bg-custom text-white">Cutting</th>
                                     <th class="text-center bg-custom text-white">Sewing</th>
                                     <th class="text-center bg-custom text-white">Washing</th>
@@ -420,5 +420,9 @@ export default {
     .card-icon i{
         font-size: 40px;
         padding: 7px;
+    }
+    .bg-custom {
+        padding-left:5px;
+        padding-right:5px;
     }
 </style>

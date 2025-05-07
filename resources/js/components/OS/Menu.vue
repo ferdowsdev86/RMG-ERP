@@ -31,6 +31,9 @@
             <li v-if="canAny(['OS Production Manage'])">
                 <router-link :to="{ name: 'os-production-entry' }" class="iq-waves-effect"><i class="lab la-product-hunt"></i><span>Production</span></router-link>
             </li>
+            <li v-if="canAny(['OS Production Manage'])">
+                <router-link :to="{ name: 'os-production-report' }" class="iq-waves-effect"><i class="las la-file-invoice"></i><span>Reports</span></router-link>
+            </li>
             <!-- <li v-if="canAny(['Store Search Reports'])" :class="{ active: isActive('builder') }">
                 <router-link :to="{ name: 'search' }" class="iq-waves-effect"><i class="las la-search"></i><span>Search</span></router-link>
             </li>

@@ -28,7 +28,7 @@
             <li v-if="canAny(['OS Order'])">
                 <router-link :to="{ name: 'os-order-color' }" class="iq-waves-effect"><i class="lab la-jedi-order"></i><span>Order Color</span></router-link>
             </li>
-            <li v-if="canAny(['OS Order'])">
+            <li v-if="canAny(['OS Production Manage'])">
                 <router-link :to="{ name: 'os-production-entry' }" class="iq-waves-effect"><i class="lab la-product-hunt"></i><span>Production</span></router-link>
             </li>
             <!-- <li v-if="canAny(['Store Search Reports'])" :class="{ active: isActive('builder') }">

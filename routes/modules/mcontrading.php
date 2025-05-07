@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('/mcontrading')->as('mcontrading.')->group(function (){
+    Route::get('/', 'MconTrading\Product\ProductController@index');
     Route::resource('suppliers', 'MconTrading\Contacts\SupplierController');
     Route::get('supplierData', 'MconTrading\Contacts\SupplierController@data');
     Route::resource('customers', 'MconTrading\Contacts\CustomerController');

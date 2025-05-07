@@ -31,6 +31,14 @@
                                     <label for="buyer_id">Buyer</label>
                                 </div>
                             </div>
+                            <div class="col-sm-4 col-md-2 px-1">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <v-select v-model="options.filter.bank_id" :options="dbdata.banks" label="bank_name"
+                                        :reduce="b => b.id" id="bank_id" placeholder="bank ...">
+                                    </v-select>
+                                    <label for="bank_id">Lien Bank</label>
+                                </div>
+                            </div>
 
                             <div class="col-sm-4 col-md-2 px-1">
                                 <div class="form-group m-0 has-float-label select-search-group">
@@ -851,6 +859,7 @@ export default {
                     file_id: [],
                     buyer_id: [],
                     unit_id: [],
+                    bank_id:'',
                     invoice_no: "",
                     last_shipment_date_from: "",
                     last_shipment_date_to: "",
@@ -883,6 +892,9 @@ export default {
             this.getListData();
         },
         "options.filter.unit_id": function () {
+            this.getListData();
+        },
+        "options.filter.bank_id": function () {
             this.getListData();
         },
 

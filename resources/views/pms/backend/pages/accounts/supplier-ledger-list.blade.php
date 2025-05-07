@@ -2,12 +2,12 @@
 @php 
 $linfo = $date1 = $date2 = "";
 if(isset($selected_supplier->name)){
-	$date1 = date('F jS Y', strtotime($from_date));
-	$date2 = date('F jS Y', strtotime($to_date));
+	$date1 = date('d-m-Y', strtotime($from_date));
+	$date2 = date('d-m-Y', strtotime($to_date));
 	$linfo = $selected_supplier->name;
 }
 @endphp
-@section('title', config('app.name', 'laravel'). ' | '.$title.' | '. $linfo.' | '. $date1 .' to '. $date2)
+@section('title', 'Ledger of '.$linfo.' - '. $date1 .' to '. $date2.' Units:'. $get_units)
 @section('page-css')
 <style type="text/css">
 	.list-unstyled .ratings {
@@ -44,8 +44,8 @@ if(isset($selected_supplier->name)){
 					<div class="panel-body">
 						<div class="row">
 							<div class="col-md-12 mb-4">
-								<form action="{{ url('pms/accounts/supplier-ledgers') }}" method="get"
-									accept-charset="utf-8">
+								<form action="{{ url('pms/accounts/supplier-ledgers') }}" method="get" accept-charset="utf-8">
+									<input type="hidden" id="unit_ids" name="unit_ids">
 									<div class="row">
 										<div class="col-md-2 col-sm-6">
 											<p class="mb-1 font-weight-bold"><label for="from_date">{{ __('From Date')
@@ -68,6 +68,18 @@ if(isset($selected_supplier->name)){
 											</div>
 										</div>
 
+										<div class="col-md-2 col-sm-6">
+											<p class="mb-1 font-weight-bold"><label for="to_date">Unit</label></p>
+											<div class="input-group input-group-md mb-3 d-">
+												<select id="unit_id" multiple class="form-control" onchange="getSelectedValues()">
+													<option value="">Select</option>
+													@foreach($units as $unit)
+													<option value="{{ $unit->hr_unit_id }}" @if($unit_ids && in_array($unit->hr_unit_id, $unit_ids)) selected @endif>{{ $unit->hr_unit_short_name }}</option>
+													@endforeach
+												</select>
+											</div>
+										</div>
+
 										<div class="col-md-3 col-sm-6">
 											<p class="mb-1 font-weight-bold"><label for="supplier_id_and_type">{{ __('Supplier')
 													}}:</label></p>
@@ -86,7 +98,7 @@ if(isset($selected_supplier->name)){
 											</div>
 										</div>
 
-										<div class="col-md-3 col-sm-6">
+										<div class="col-md-2 col-sm-6">
 											<label for="coa">{{ __('Ledger')}}:</label>
 											<select name="coa" id="coa" class="form-control rounded">
 												<option value="{{ null }}">{{ __('Select One') }}</option>
@@ -96,12 +108,12 @@ if(isset($selected_supplier->name)){
 											</select>
 										</div>
 
-										<div class="col-md-2 col-sm-6">
+										<div class="col-md-1 col-sm-6">
 											<p class="mb-1 font-weight-bold"><label for="searchRequisitonBtn"></label>
 											</p>
 											<div class="input-group input-group-md">
 												<button class="btn btn-success rounded mt-8">
-													<i class="las la-search"></i>Search
+													<i class="las la-search"></i>
 												</button>
 												
 												{{-- @if(count($ledgers) > 0)
@@ -142,12 +154,11 @@ if(isset($selected_supplier->name)){
 									<table class="w-100 mb-4 border-bottom">
 										<tr>
 											<td colspan="8">
-												<h4 class="text-center">
-													Ledger of&nbsp;<strong>{{ $selected_supplier->name }}</strong>
-													&nbsp;&nbsp;|&nbsp;&nbsp;
-													<strong>{{ date('F jS Y', strtotime($from_date)) }}</strong>&nbsp;to&nbsp;<strong>{{ date('F
-														jS Y', strtotime($to_date)) }}</strong>
-												</h4>
+												<h3 class="text-center">
+													Ledger of {{ $selected_supplier->name }} | Units: {{ $get_units }}<br>
+													<small>{{ date('M d, Y', strtotime($from_date)) }} to {{ date('M d, Y', strtotime($to_date)) }}</small><br>
+													
+												</h3>
 											</td>
 										</tr>
 									</table>
@@ -157,7 +168,8 @@ if(isset($selected_supplier->name)){
 											<tr class="text-center">
 												<th>Sl</th>
 												<th>Date</th>
-												<th>Journal Code</th>
+												<th>Code</th>
+												<th>Unit</th>
                                                 <th>Source</th>
                                                 <th>Reference</th>
 												<th>Note</th>
@@ -166,6 +178,7 @@ if(isset($selected_supplier->name)){
 												<th>Balance</th>
 											</tr>
 											<tr>
+												<th></th>
 												<th></th>
 												<th></th>
 												<th></th>
@@ -190,12 +203,11 @@ if(isset($selected_supplier->name)){
                                                     </a>
                                                     @endif
 												</td>
+												<td>{!! $ledger->unit !!}</td>
 												<td>
 													{{ $ledger->entry_id ? (JOURNAL_SOURCE[$ledger->subject_type] ?? null) : $ledger->entry_id }}
 												</td>
-												<td>
-													
-												</td>
+												<td></td>
 												<td>{{ $ledger->notes }}</td>
 												<td class="text-right">{{ $ledger->debit }}</td>
 												<td class="text-right">{{ $ledger->credit }}</td>
@@ -205,6 +217,7 @@ if(isset($selected_supplier->name)){
 										</tbody>
 										<tfoot>
 											<tr>
+												<th></th>
 												<th></th>
 												<th></th>
 												<th></th>
@@ -222,6 +235,7 @@ if(isset($selected_supplier->name)){
 												</th>
 											</tr>
 											<tr>
+												<th></th>
 												<th></th>
 												<th></th>
 												<th></th>
@@ -404,6 +418,17 @@ if(isset($selected_supplier->name)){
 			backgroundDismiss: true,
 		});
 	}
+
+	function getSelectedValues() {
+		// Get the select element
+		var select = document.getElementById('unit_id');  
+		// Get all selected options
+		var selectedOptions = Array.from(select.selectedOptions);		
+		// Map the selected options to an array of their values
+		var selectedValues = selectedOptions.map(option => option.value);
+		// Display the selected values
+		$("#unit_ids").val(selectedValues.join(','));
+	};
     </script>
 	@endsection
 

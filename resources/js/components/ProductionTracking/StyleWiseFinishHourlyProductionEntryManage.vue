@@ -133,7 +133,6 @@
                                                 <tr>
                                                     <th v-if="(availableColumn.find(({ name }) => name === 'LINE')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">LINE</th>
                                                     <th v-if="(availableColumn.find(({ name }) => name === 'STYLE')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">STYLE</th>
-                                                    <th v-if="(availableColumn.find(({ name }) => name === 'COLOR')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">COLOR</th>
                                                     <th v-if="(availableColumn.find(({ name }) => name === 'TOTAL IN')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">TOTAL IN</th>
                                                     <th v-if="(availableColumn.find(({ name }) => name === 'PROD.')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">PROD.</th>
                                                     <th v-if="(availableColumn.find(({ name }) => name === 'TOTAL PROD.')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">TOTAL PROD.</th>
@@ -144,7 +143,7 @@
                                             <template v-for="(floorData, fk) in result_data">
                                                 <!-- <tbody class="auto_fixed_sec" :key="fk"> -->
                                                 <tbody :key="fk">
-                                                    <tr class="type-active" style="background: #e8e6d3;" v-if="floorData.values[0].values.length > 0">
+                                                    <tr class="type-active" style="background: #e8e6d3;">
                                                         <td colspan="10">
                                                             <h4 class="capilize">Floor: {{ floorData.name }}</h4>
                                                         </td>
@@ -152,25 +151,22 @@
 
                                                     <template v-if="floorData.values && floorData.values.length">
                                                         <template v-for="(lineData, lk) in floorData.values">
+                                                            <tr :key="`${fk}_${lk}`">
+                                                                <td colspan="10"><strong>LINE:</strong> {{ lineData.name }}</td>
+                                                            </tr>
 
                                                             <template v-if="lineData.values && lineData.values.length">
-                                                                <tr :key="`${fk}_${lk}`">
-                                                                    <td colspan="10"><strong>LINE:</strong> {{ lineData.name }}</td>
-                                                                </tr>
                                                                 <tr v-for="(styleData, sk) in lineData.values" :key="`${fk}_${lk}_${sk}`" :style="`background-color: ${styleData.background_color};`">
                                                                     <!-- <td>{{ styleData.values }}</td> -->
                                                                     <td style="font-size: 22px;" v-if="(availableColumn.find(({ name }) => name === 'LINE')).isVisible">{{ lineData.name }}</td>
                                                                     <td style="font-size: 22px;" v-if="(availableColumn.find(({ name }) => name === 'STYLE')).isVisible">
                                                                         {{ styleData.values.e_stl_no }}
                                                                     </td>
-                                                                    <td style="font-size: 22px;" v-if="(availableColumn.find(({ name }) => name === 'COLOR')).isVisible">
-                                                                        {{ styleData.values.e_clr_name }} ({{ styleData.values.clr_qty }})
-                                                                    </td>
                                                                     
                                                                     <td style="font-size: 22px;" v-if="(availableColumn.find(({ name }) => name === 'TOTAL IN')).isVisible">{{ styleData.total_in }}</td>
                                                                     <td style="font-size: 22px; padding: 10px;" v-if="(availableColumn.find(({ name }) => name === 'PROD.')).isVisible">
                                                                         {{ styleData.production }}
-                                                                        <button :disabled="styleData.wip < 0" type="button" class="btn btn-sm btn-success pull-right" @click="openHrModal(styleData, fk, lk, sk, fields.unit_id, fields.production_date)">
+                                                                        <button type="button" class="btn btn-sm btn-success pull-right" @click="openHrModal(styleData, fk, lk, sk, fields.unit_id, fields.production_date)">
                                                                             <i style="font-size: 30px;" class="las" :class="styleData.hour_modal_loading ? 'la-spinner la-spin' : 'la-plus-square'"></i>
                                                                         </button>
                                                                     </td>
@@ -222,7 +218,7 @@ export default {
                 { sl: 2, name: "STYLE", isVisible: true, isDisabled: false },
                 // { sl: 3, name: "ORDER", isVisible: false, isDisabled: false },
                 // { sl: 4, name: "PO", isVisible: true, isDisabled: false },
-                { sl: 5, name: "COLOR", isVisible: true, isDisabled: false },
+                // { sl: 5, name: "COLOR", isVisible: true, isDisabled: false },
                 // { sl: 6, name: "PO QTY", isVisible: false, isDisabled: false },
                 { sl: 3, name: "TOTAL IN", isVisible: true, isDisabled: false },
                 { sl: 4, name: "PROD.", isVisible: true, isDisabled: false },
@@ -244,8 +240,7 @@ export default {
                 status: 'Out',
                 hour: 1,
                 production_date: '',
-                floors: [],
-                with_color: true,
+                floors: []
             },
             hours: [
                 {'label': '1st', 'value': 1},
@@ -485,8 +480,7 @@ export default {
                         'unit': unit,
                         'unit_name': unit == 1 ? 'MBM' : unit == 2 ? 'CEIL' : unit == 3 ? 'AQL' : '',
                         'date': date,
-                        'opr_id': this.fields.opr_id,
-                        'with_color': this.fields.with_color
+                        'opr_id': this.fields.opr_id
                     };
                 })
                 .finally(() => {

@@ -66,7 +66,7 @@
                                             <!-- <input type="text" v-model="fields.workerId" class="form-control" required /> -->
                                             <label>Worker Name/ID</label>
                                         </div>
-                                        <button @click="toggleScanner()" type="button" class="btn btn-primary btn-sm text-white ml-2 d-flex align-items-center">
+                                        <button @click="qrCodeScanner=!qrCodeScanner" type="button" class="btn btn-primary btn-sm text-white ml-2 d-flex align-items-center">
                                             <i class="las la-qrcode mr-1"></i> Scan
                                         </button>
                                     </div>
@@ -310,29 +310,58 @@
             </div>
         </div>
 
-        <div id="right_modal_item" v-if="isScanning" role="dialog" aria-labelledby="right_modal_item"
+        <div id="right_modal_item" v-if="qrCodeScanner" role="dialog" aria-labelledby="right_modal_item"
             class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
             <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
                 <div class="modal-content">
                     <div class="modal-header">
                         <div class="col-md-12 d-flex p-0 m-0">
-                            <div class="col-md-3 text-left d-flex p-0">
-                                <a class="view prev_btn-job" @click="isScanning = false;stopScanner();" >
+                            <div class="col-md-12 text-left d-flex p-0">
+                                <a class="view prev_btn-job" @click="qrCodeScanner=false" >
                                     <i class="las la-chevron-left"></i>
                                 </a>
-                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Scan Barcode For Part Replacement</h5>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Scan Employee ID Card QR Code</h5>
                                 <button type="button" class="close  text-white" data-dismiss="modal" aria-label="Close">
                                     <span aria-hidden="true">&times;</span>
                                 </button>
                             </div>
-                            <div class="col-md-9 text-right p-0" style="display: flex;justify-content: end;">
-                                <button @click="toggleCamera" type="button" class="btn btn-sm btn-success">{{ this.currentFacingMode === 'user' ? 'Show Back Camera' : 'Show Front Camera' }}</button>
-                            </div>
                         </div>
 
                     </div>
-                    <div class="modal-body" style="padding-top: 0;">
-                        <div v-show="isScanning" id="scanner" style="width: 75%; margin: 0 auto;"></div>
+                    <div class="modal-body p-0" style="padding-top: 0;">
+                        <div class="col-md-12 p-0 m-0" >
+                            <div class="panel panel-info p-0 m-0">
+                                <div class="col-md-12 p-0" style="height: calc(100vh - 120px);">
+                                    <qrcode-stream @init="onInit" :camera="camera" @decode="onDecode" :key="_uid" :track="paintBoundingBox" :torch="torchActive" v-if="!destroyed">
+
+                                        <!-- Focus box -->
+                                        <div v-show="showFocusBox" class="focus-box"></div>
+
+                                        <div v-show="showScanConfirmation" class="scan-confirmation">
+                                            <img :src="`${url}/assets/images/icons/checkmark.png`" alt="Checkmark" style="height:100px;" />
+                                        </div>
+                                        <div class="loading-indicator" v-if="loading">
+                                            Loading...
+                                        </div>
+                                        <div class="icon-group">
+                                            <a @click="torchActive = !torchActive" :disabled="torchNotSupported">
+                                                <img :src="icon" alt="toggle torch" />
+                                            </a>
+                                            <a @click="switchCamera" style="margin: 0 15px;">
+                                                <img :src="`${url}/assets/images/icons/camera-switch.png`" alt="switch camera" />
+                                            </a>
+                                            <a @click="resetAll" style="margin-right:15px;">
+                                                <img :src="`${url}/assets/images/icons/refresh.png`" alt="switch camera" />
+                                            </a>
+                                            <a @click="showNavBar" class="showmenu">
+                                                <img :src="`${url}/assets/images/icons/hamburger.png`" alt="hamburger menu" />
+                                            </a>
+                                        </div>
+                                    </qrcode-stream>
+                                </div>
+
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -341,13 +370,18 @@
 </template>
 
 <script>
-import { Html5Qrcode } from "html5-qrcode";
+import QrcodeVue from 'qrcode.vue';
+import { QrcodeStream } from 'vue-qrcode-reader'
+import { decrypt } from 'dotenv';
 export default {
     name: "SkillMatrixNew",
+    components: { QrcodeStream,QrcodeVue },
     data() {
         return {
+            url: window.location.origin,
             isScanning:false,
             loader:false,
+            loading:false,
             fields: {
                 time: 0,
                 capacity: '',
@@ -387,15 +421,31 @@ export default {
             previousLap: 0,
             point:[],
             cycleDiable:true,
-            qrcode:'',
-            html5QrCode: null,
-            currentFacingMode: 'user',
-            isScanning: false
+            qrCodeScanner:false,
+            camera: 'auto',
+            destroyed: false,
+            error: '',
+            decodedString: '',
+            torchActive: false,
+            torchNotSupported: false,
+            showScanConfirmation: false,
+            noRearCamera: false,
+            noFrontCamera: false,
+            showFocusBox: true,
         };
     },
     created() {
         this.loadAttributes();
         // this.handleScannedCode('');
+    },
+    computed: {
+        icon() {
+            if (this.torchActive){
+                return `${this.url}/assets/images/icons/torch-on.png`;
+            }else{
+                return `${this.url}/assets/images/icons/torch-off.png`;
+            }
+        }
     },
     methods: {
         padNumber(num)
@@ -422,102 +472,141 @@ export default {
                 console.log(error);
             })
         },
-        toggleScanner() {
-            this.isScanning = !this.isScanning;
-            if (this.isScanning) {
-                this.$nextTick(() => {
-                    this.startScanner();
-                });
-            } else {
-                this.stopScanner();
-            }
-        },
-        // startScanner() {
-        //     const scannerId = "scanner";
-        //     this.html5QrCode = new Html5Qrcode(scannerId);
-        //     const config = {
-        //         fps: 30, // Adjusted for optimal performance
-        //         qrbox: (viewfinderWidth, viewfinderHeight) => {
-        //         const minEdgePercentage = 1; // 70% of the smaller edge
-        //         const minEdgeSize = Math.min(viewfinderWidth, viewfinderHeight);
-        //         const qrboxSize = Math.floor(minEdgeSize * minEdgePercentage);
-        //         return {
-        //             width: qrboxSize,
-        //             height: qrboxSize
-        //         };
-        //         },
-        //         aspectRatio: 16 / 9,
-        //         videoConstraints: {
-        //             facingMode: this.currentFacingMode // Use "environment" for back camera
-        //         }
-        //     };
-
-        //     this.html5QrCode
-        //         .start(
-        //         { facingMode: this.currentFacingMode },
-        //         config,
-        //         (decodedText) => {
-        //             this.qrcode = decodedText;
-        //             this.handleScannedCode(decodedText);
-        //             this.toggleScanner(); // Auto-close after scan
-        //         },
-        //         (error) => {
-        //             // console.warn("QR Scan Error:", error);
-        //         }
-        //         )
-        //         .catch((err) => {
-        //             console.error("Scanner start failed:", err);
-        //         });
-        // },
-        startScanner() {
-            const scannerId = "scanner";
-            this.html5QrCode = new Html5Qrcode(scannerId);
-
-            const config = {
-                fps: 10,
-                qrbox: { width: 250, height: 250 },
-                aspectRatio: 1.333, // roughly 4:3
-                experimentalFeatures: {
-                useBarCodeDetectorIfSupported: true
-                }
-            };
-
-            const cameraConfig = { facingMode: this.currentFacingMode }; // ✅ Only one key
-
-            this.html5QrCode
-                .start(
-                cameraConfig,
-                config,
-                (decodedText) => {
-                    this.qrcode = decodedText;
-                    this.handleScannedCode(decodedText);
-                    this.toggleScanner(); // auto-close after scan
-                },
-                (error) => {
-                    // Optional: console.warn("QR Scan Error:", error);
-                }
-                )
-                .catch((err) => {
-                console.error("Scanner start failed:", err);
-                });
-            },
-        stopScanner() {
-            if (this.html5QrCode) {
-                this.html5QrCode.stop().then(() => {
-                this.html5QrCode.clear();
-                }).catch((err) => {
-                console.error("Failed to stop scanner", err);
-                });
-            }
-        },
-        async toggleCamera() {
+        async onInit( promise ) {
+            this.loading = true;
             try {
-                await this.stopScanner();
-                this.currentFacingMode = this.currentFacingMode === 'user' ? 'environment' : 'user';
-                await this.startScanner();
-            } catch (err) {
-                console.error("Error toggling camera:", err);
+                const { capabilities, stream } = await promise;
+                this.torchNotSupported = !capabilities.torch;
+
+                const [track] = stream.getVideoTracks();
+                const supported = track.getCapabilities?.();
+
+                const constraints = {
+                    width: { ideal: 1280 },  // Adjust for mobile devices
+                    height: { ideal: 720 },
+                    advanced: []
+                };
+                // Add continuous focus if supported
+                if (supported?.focusMode?.includes('continuous')) {
+                    constraints.advanced.push({ focusMode: 'continuous' });
+                }
+                // Add zoom if supported
+                if (supported?.zoom) {
+                    constraints.advanced.push({ zoom: supported.zoom.max });
+                }
+                await track.applyConstraints(constraints);
+            } catch (error) {
+                if (error.name === 'NotAllowedError') {
+                    this.error = "user denied camera access permisson"
+                } else if (error.name === 'NotFoundError') {
+                    this.error = "no suitable camera device installed"
+                } else if (error.name === 'NotSupportedError') {
+                    this.error = "page is not served over HTTPS (or localhost)"
+                } else if (error.name === 'NotReadableError') {
+                    this.error = "maybe camera is already in use"
+                } else if (error.name === 'OverconstrainedError') {
+                    this.error = " did you requested the front camera although there is none?"
+                } else if (error.name === 'StreamApiNotSupportedError') {
+                    this.error = "browser seems to be lacking features"
+                }
+            } finally {
+                this.loading = false;
+                this.showScanConfirmation = this.camera === "off"
             }
+        },
+        async onDecode(decodedString) {
+            this.decodedString = decodedString;
+
+            this.pause();
+            this.loading = true;  // Start loading state
+
+            try {
+                this.handleScannedCode(decodedString);
+            } catch (error) {
+                this.showError("An error occurred while decoding the QR code.");
+            } finally {
+                this.loading = false;  // Stop loading state
+                this.unpause();
+            }
+        },
+
+        showError(message) {
+            // Implement error message display logic (e.g., show a toast, or update a UI element)
+            this.errorMessage = message;
+            console.error(message);  // Log the error for debugging
+        },
+        paintBoundingBox(detectedCodes, ctx) {
+            for (const detectedCode of detectedCodes) {
+                const { boundingBox: { x, y, width, height } } = detectedCode;
+
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#007bff';  // Default blue color for bounding box
+
+                // Optional: Change color or style if it's the active detected code
+                if (detectedCode.active) {
+                    ctx.strokeStyle = '#00ff00';  // Green for active QR code
+                }
+
+                ctx.strokeRect(x, y, width, height);
+            }
+        },
+        async reload () {
+            this.destroyed = true
+
+            await this.$nextTick()
+
+            this.destroyed = false
+        },
+        unpause () {
+            this.camera = 'auto';
+        },
+
+        pause () {
+            this.camera = 'off';
+        },
+
+        timeout (ms) {
+            return new Promise(resolve => {
+                window.setTimeout(resolve, ms)
+            })
+        },
+        switchCamera () {
+            switch (this.camera) {
+                case 'auto':
+                this.camera = 'rear'
+                break
+                case 'front':
+                this.camera = 'rear'
+                break
+                case 'rear':
+                this.camera = 'front'
+                break
+            }
+        },
+        resetAll()
+        {
+            this.decodedString = '';
+            this.unpause();
+            this.reload();
+            // this.qrCodeScannerModal = false;
+        },
+        downloadImage()
+        {
+            var canvas = document.getElementsByTagName("canvas");
+            // Convert the canvas to data
+            var image = canvas.toDataURL("image/jpeg", 1.0);
+            // Create a link
+            var aDownloadLink = document.createElement('a');
+            // Add the name of the file to the link
+            aDownloadLink.download = 'canvas_image.png';
+            // Attach the data to the link
+            aDownloadLink.href = image;
+            // Get the code to click the download link
+            aDownloadLink.click();
+        },
+        showNavBar()
+        {
+            $('body').toggleClass('sidebar-main');
         },
         // async startScanning() {
         //     $('#qrScannerModal').modal('show');
@@ -576,7 +665,7 @@ export default {
             this.handleScannedCode(this.fields.workerId);
         },
         async handleScannedCode(scannedText) {
-            // alert(scannedText);
+            alert(scannedText);
             try {
                 this.skillDetails = [];     // this.employees = [];
                 axios.post(`/skill-matrix-employee-data-get`, { search: scannedText, type: this.fields.employee_type, searchType: 1 })
@@ -587,7 +676,8 @@ export default {
                             this.skillDetails = response.data.details;
                             this.fields.line = response.data.skill.line_id ?? null;
                             this.fields.max_eff_level = response.data.max_eff_level ?? 0;
-                            this.stopScanning();
+                            this.resetAll();
+                            this.qrCodeScanner = false;
                         }else{
                             this.fields.workerId = scannedText;
                             $.notify(response.data.message);
@@ -975,5 +1065,66 @@ export default {
 
 .desktop-view .table td{
     font-size: 0.7rem !important;
+}
+.icon-group{
+    position: absolute;
+    bottom: 25px;
+    margin:0 auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    left: 40%;
+    width: 20%;
+}
+.icon-group a {
+    background: rgba(255,255,255,0.8);
+    border-radius: 5px;
+    border: none;
+    padding: 2px;
+}
+.icon-group img {
+    width:40px;height:40px;
+}
+.loading-indicator {
+  font-weight: bold;
+  font-size: 2rem;
+  text-align: center;
+}
+.scan-confirmation {
+    position: absolute;
+    top:0;left:0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(255, 255, 255, .8);
+    display: flex;
+    flex-flow: row nowrap;
+    justify-content: center;
+    align-items: center;
+}
+.scan-confirmation img{
+    align-items: center;
+}
+.floating-title {
+    position: absolute;
+    top: -13px;
+    left: 15px;
+    background: white;
+    padding: 0px 5px 5px 5px;
+    font-weight: 500;
+}
+.bordered {
+    border: 1px #ccc solid;
+}
+.focus-box {
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    width: 200px;
+    height: 200px;
+    border: 3px solid #00ff00; /* Green border to highlight the focus area */
+    transform: translateX(-50%);
+    pointer-events: none; /* Ensure it doesn't block camera input */
+    box-sizing: border-box;
+    opacity: 0.8;
 }
 </style>

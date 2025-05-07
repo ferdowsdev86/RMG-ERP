@@ -241,10 +241,11 @@
 
                                                     <template v-else-if="column.type === 'action'">
                                                           <!-- Button to confirm bill receive -->
+                                                          <!-- {{ row.status }} -->
                                                           <a 
                                                             class="btn btn-xs btn-primary text-white" 
                                                             @click="confirmBillReceive(row, options.responseData.indexOf(row))" 
-                                                            v-if="row.status === 0">
+                                                            v-if="parseInt(row.status) === 0">
                                                             <i class="fa fa-paper-plane-o bigger-120"></i>
                                                           </a>
 

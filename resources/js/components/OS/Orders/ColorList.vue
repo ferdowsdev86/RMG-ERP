@@ -480,4 +480,18 @@ export default {
         background: #00000000;
         /* zoom: 89%; */
     }
+    .table td{
+        padding-left:5px;
+        padding-right:5px;
+        vertical-align: middle;
+        text-align: center;
+    }
+    @media (max-width: 479px) {
+        div#breadcrumbs {
+            margin-top: -20px !important;
+        }
+        .column-hide-show {
+            display: none;
+        }
+    }
 </style>

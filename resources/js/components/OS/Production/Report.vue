@@ -91,12 +91,12 @@
                                             
                                         </th>
                                         <th nowrap width="12%" class="text-center">Prod Date</th>
-                                        <th width="12%" class="text-center">Style</th>
-                                        <th class="text-center">Order no</th>
-                                        <th class="text-center">Clr Name</th>
-                                        <th class="text-center">Clr Qty</th>
-                                        <th class="text-center">Production Qty</th>
-                                        <th class="text-center">Created by</th>
+                                        <th width="12%" class="text-center bg-custom">Style</th>
+                                        <th class="text-center bg-custom">Order no</th>
+                                        <th class="text-center bg-custom">Clr Name</th>
+                                        <th class="text-center bg-custom">Clr Qty</th>
+                                        <th class="text-center bg-custom">Production Qty</th>
+                                        <th class="text-center bg-custom">Created by</th>
                                         <!-- <th v-for="col in dynamicColumns" :key="col.label" class="text-center" :style="col.editable?'width:110px':''">
                                           {{ col.label }}
                                         </th>
@@ -109,14 +109,14 @@
                                             <td colspan="7"><h5>{{ result_data.total_qty }}</h5></td>
                                         </tr> -->
                                     <tr v-for="(item, index) in result_data.data" :key="index">
-                                        <td>{{ index + 1 }}</td>
-                                        <td nowrap>{{ item.prod_date }}</td>
-                                        <td><a data-toggle="tooltip" data-placement="top" :title="item.style" :data-original-title="item.style">{{ item.style.length >= 15 ? item.style.substring(0,15) + ".." : item.style }}</a></td>
-                                        <td>{{ item.mr_order_code }}</td>
-                                        <td>{{ attributes.color_list[item.clr_id] || '' }}</td>
-                                        <td>{{ item.clr_qty }}</td>
-                                        <td>{{ item.prod_qty }}</td>
-                                        <td>{{ result_data.users[item.created_by] || null }}</td>
+                                        <td class="bg-custom">{{ index + 1 }}</td>
+                                        <td nowrap class="bg-custom" nowrap>{{ item.prod_date }}</td>
+                                        <td nowrap class="bg-custom"><a data-toggle="tooltip" data-placement="top" :title="item.style" :data-original-title="item.style">{{ item.style.length >= 15 ? item.style.substring(0,15) + ".." : item.style }}</a></td>
+                                        <td nowrap class="bg-custom">{{ item.mr_order_code }}</td>
+                                        <td nowrap class="bg-custom">{{ attributes.color_list[item.clr_id] || '' }}</td>
+                                        <td class="bg-custom">{{ item.clr_qty }}</td>
+                                        <td class="bg-custom">{{ item.prod_qty }}</td>
+                                        <td nowrap class="bg-custom">{{ result_data.users[item.created_by] || null }}</td>
                                         <!-- <td v-for="col in dynamicColumns" :key="col.key">
                                           <template v-if="col.editable">
                                             {{ item.prod_qty }}
@@ -130,8 +130,8 @@
                                     </tr> 
                                     <tr v-if="result_data.data.length > 0">
                                       <td colspan="5"><h4 class="text-center">Total</h4></td>
-                                      <td><h4>{{ result_data.total_clr_qty }}</h4></td>
-                                      <td><h4>{{ result_data.total_qty }}</h4></td>
+                                      <td class="bg-custom"><h4>{{ result_data.total_clr_qty }}</h4></td>
+                                      <td class="bg-custom"><h4>{{ result_data.total_qty }}</h4></td>
                                       <td></td>
                                     </tr> 
                                     <!-- </template> -->
@@ -292,80 +292,10 @@ export default {
             }
 
         },
-        addItem() {
-            this.ordClrLoading = true;
-            $("#right_modal_common").modal('show');
-            this.loadNewItem();
-        },
-        loadNewItem() {
-            // axios.get(this.base_url + '/os-production-load-order-color', {
-            //     params: this.fields
-            // })
-            axios.post(this.base_url + '/os-production-load-order-color', { data: this.result_data, input: this.fields, search: this.search_params })
-            .then(response => {
-                if (response.data.type === 'success') {
-                    this.ordClrList = response.data.values;
-                    this.ordClrLoading = false;
-                } else {
-                    $.notify(response.data.message, response.data.type);
-                }
-            })
-            .catch(error => {
-                if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
-                    $.notify("Your session has expired. Redirect to login in 3 second.", "error");
-
-                    setTimeout(() => {
-                        window.location.replace(`${window.location.origin}/login`);
-                    }, 3000);
-                }
-            });
-        },
+        
         onChangeOperation() {
             this.resultLoader = false;
         },
-        itemOnChange(item, event) {
-            // console.log(item)
-        },
-        selectedOk() {
-            this.result_data.push(...this.selected_ord_clr);
-            this.selected_ord_clr = [];
-            $("#right_modal_common").modal('hide');
-        },
-        saveProd() {
-            $('.app-loader').show();
-            axios.post(this.base_url + '/os-production-save', { data: this.result_data, input: this.fields })
-                .then(response => {
-                    $('.app-loader').hide();
-                    $.notify(response.data.message, response.data.type);
-                    if (response.data.type === 'success') {
-                        this.dailyProductionLoad();
-                    }
-                })
-                .catch(error => {
-                    $('.app-loader').hide();
-                    if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
-                        $.notify("Your session has expired. Redirect to login in 3 second.", "error");
-
-                        setTimeout(() => {
-                            window.location.replace(`${window.location.origin}/login`);
-                        }, 3000);
-                    }
-
-                    if (error && error.response && error.response.status == 400 && error.response.data.data && error.response.data.data.length > 0) {
-                        this.errorBag = error.response.data.data;
-                        $.notify(error.response.data.message, "error");
-                    }
-
-                    if (error && error.response && error.response.status == 422) {
-                        let x = error.response.data.messages;
-
-                        x.forEach(function (y) {
-                            $.notify(y, "error");
-                        });
-                        // console.log(error.response.data.messages);
-                    }
-                });
-        }
     }
 };
 </script>
@@ -380,5 +310,11 @@ ul.vs__dropdown-menu {
     }
     ul.vs__dropdown-menu {
        z-index: 1111 !important;
+    }
+    .bg-custom {
+        padding-left:5px;
+        padding-right:5px;
+        vertical-align: middle;
+        text-align: center;
     }
 </style>

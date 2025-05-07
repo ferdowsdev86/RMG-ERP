@@ -364,7 +364,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
 
         // Group all hourly entries by nth_hour and sum their quantities
         $hourlySums = [];
-        foreach (range(1, 14) as $i) {
+        foreach (range(1, 18) as $i) {
             $hourlySums[$i] = [
                 'nth_hour' => $i,
                 'prod_qty' => 0,

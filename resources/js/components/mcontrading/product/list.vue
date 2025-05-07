@@ -5,7 +5,7 @@
                 <h3 class="card-title mb-0"><i class="fa fa-list"></i> Product List</h3>
                 <div class="card-tool">
                     <a class="btn btn-sm btn-primary text-white" @click="dataModal=true">
-                        <i class="fa fa-plus-circle"></i> Add New Item
+                        <i class="fa fa-plus-circle"></i> Add New
                     </a>
                 </div>
             </div>
@@ -30,14 +30,15 @@
                         </div>
                     </div>
                     <div class="col-lg-6 text-right">
-                        <div class="btn-group" role="group">
-                            <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm  dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
-                            </button>
-                            <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                                <a v-for="(show_per_page, show_per_page_index) in showPerPage" :key="show_per_page_index" class="dropdown-item" @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
+                        <div class="btn-group" role="group" aria-label="Button group with nested dropdown">
+                            <div class="btn-group" role="group">
+                                <button id="btnGroupDrop1" type="button" class="btn btn-outline-primary btn-sm  dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
+                                </button>
+                                <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
+                                    <a v-for="(show_per_page, show_per_page_index) in showPerPage" :key="show_per_page_index" class="dropdown-item" @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
+                                </div>
                             </div>
-                            <div id="filter-button-div"></div>
                         </div>
                         <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm  ml-2"> <i class="la la-refresh"></i> Refresh </a>
                     </div>

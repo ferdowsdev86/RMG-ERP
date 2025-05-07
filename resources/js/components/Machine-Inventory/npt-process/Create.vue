@@ -355,24 +355,6 @@ export default {
         async onInit( promise ) {
             this.loading = true;
             try {
-                // // const { capabilities } = await promise;
-
-                // // this.torchNotSupported = !capabilities.torch
-                // const { capabilities, stream } = await promise;
-
-                // this.torchNotSupported = !capabilities.torch;
-
-                // // ✅ Apply continuous focus if supported
-                // const [track] = stream.getVideoTracks();
-                // const supported = track.getCapabilities?.();
-
-                // if (supported?.focusMode?.includes('continuous')) {
-                //     await track.applyConstraints({
-                //         width: { ideal: 1920 },
-                //         height: { ideal: 1080 },
-                //         advanced: [{ focusMode: 'continuous',zoom: track.getCapabilities().zoom.max }]
-                //     });
-                // }
                 const { capabilities, stream } = await promise;
                 this.torchNotSupported = !capabilities.torch;
 
@@ -380,8 +362,8 @@ export default {
                 const supported = track.getCapabilities?.();
 
                 const constraints = {
-                    width: { ideal: 1920 },
-                    height: { ideal: 1080 },
+                    width: { ideal: 1280 },  // Adjust for mobile devices
+                    height: { ideal: 720 },
                     advanced: []
                 };
 

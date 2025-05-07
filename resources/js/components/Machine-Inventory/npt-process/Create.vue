@@ -355,22 +355,47 @@ export default {
         async onInit( promise ) {
             this.loading = true;
             try {
-                // const { capabilities } = await promise;
+                // // const { capabilities } = await promise;
 
-                // this.torchNotSupported = !capabilities.torch
+                // // this.torchNotSupported = !capabilities.torch
+                // const { capabilities, stream } = await promise;
+
+                // this.torchNotSupported = !capabilities.torch;
+
+                // // ✅ Apply continuous focus if supported
+                // const [track] = stream.getVideoTracks();
+                // const supported = track.getCapabilities?.();
+
+                // if (supported?.focusMode?.includes('continuous')) {
+                //     await track.applyConstraints({
+                //         width: { ideal: 1920 },
+                //         height: { ideal: 1080 },
+                //         advanced: [{ focusMode: 'continuous',zoom: track.getCapabilities().zoom.max }]
+                //     });
+                // }
                 const { capabilities, stream } = await promise;
-
                 this.torchNotSupported = !capabilities.torch;
 
-                // ✅ Apply continuous focus if supported
                 const [track] = stream.getVideoTracks();
                 const supported = track.getCapabilities?.();
 
+                const constraints = {
+                    width: { ideal: 1920 },
+                    height: { ideal: 1080 },
+                    advanced: []
+                };
+
+                // Add continuous focus if supported
                 if (supported?.focusMode?.includes('continuous')) {
-                    await track.applyConstraints({
-                        advanced: [{ focusMode: 'continuous' }]
-                    });
+                    constraints.advanced.push({ focusMode: 'continuous' });
                 }
+
+                // Add zoom if supported
+                if (supported?.zoom) {
+                    constraints.advanced.push({ zoom: supported.zoom.max });
+                }
+
+                await track.applyConstraints(constraints);
             // successfully initialized
             } catch (error) {
                 if (error.name === 'NotAllowedError') {

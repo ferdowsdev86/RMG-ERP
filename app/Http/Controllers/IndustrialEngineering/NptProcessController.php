@@ -1,9 +1,12 @@
 <?php
 namespace App\Http\Controllers\IndustrialEngineering;
 
+
+use App\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Mail\NptProcessElectricianHeadMail;
 use App\Models\MachineInventory\NptProcess;
 use App\Models\MachineInventory\NptProcessLibrary;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
@@ -112,9 +115,10 @@ class NptProcessController extends Controller
     {
         $data['status'] = 'error';
         try {
-            $nptProcess = NptProcess::create(collect($request->all())->except(['id','machine_name','employee_name','start_at','end_at','arriving_at','electrician_name'])->merge([
+            $nptProcess = NptProcess::create(collect($request->all())->except(['id','machine_name','employee_name','start_at','end_at','arriving_at','electrician_name','status'])->merge([
                 'created_by' => auth()->user()->id,
                 'start_at' => date('Y-m-d H:i:s', strtotime($request->start_at)),
+                'status' => 1
             ])->all());
             if($nptProcess){
                 $data['status'] = 'success';

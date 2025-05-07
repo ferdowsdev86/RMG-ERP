@@ -179,7 +179,7 @@
                     <div class="modal-body p-0" style="padding-top: 0;">
                         <div class="col-md-12 p-0 m-0" >
                             <div class="panel panel-info p-0 m-0">
-
+<!--
                                 <div class="col-md-12 p-0" style="height: calc(100vh - 120px);">
                                     <qrcode-stream @init="onInit" :camera="camera" @decode="onDecode" :key="_uid" :track="paintBoundingBox" :torch="torchActive"  v-if="!destroyed">
                                         <div v-show="showScanConfirmation" class="scan-confirmation">
@@ -203,7 +203,37 @@
                                             </a>
                                         </div>
                                     </qrcode-stream>
+                                </div> -->
+
+                                <div class="col-md-12 p-0" style="height: calc(100vh - 120px);">
+                                    <qrcode-stream @init="onInit" :camera="camera" @decode="onDecode" :key="_uid" :track="paintBoundingBox" :torch="torchActive" v-if="!destroyed">
+
+                                        <!-- Focus box -->
+                                        <div v-show="showFocusBox" class="focus-box"></div>
+
+                                        <div v-show="showScanConfirmation" class="scan-confirmation">
+                                            <img :src="`${url}/assets/images/icons/checkmark.png`" alt="Checkmark" style="height:100px;" />
+                                        </div>
+                                        <div class="loading-indicator" v-if="loading">
+                                            Loading...
+                                        </div>
+                                        <div class="icon-group">
+                                            <a @click="torchActive = !torchActive" :disabled="torchNotSupported">
+                                                <img :src="icon" alt="toggle torch" />
+                                            </a>
+                                            <a @click="switchCamera" style="margin: 0 15px;">
+                                                <img :src="`${url}/assets/images/icons/camera-switch.png`" alt="switch camera" />
+                                            </a>
+                                            <a @click="resetAll" style="margin-right:15px;">
+                                                <img :src="`${url}/assets/images/icons/refresh.png`" alt="switch camera" />
+                                            </a>
+                                            <a @click="showNavBar" class="showmenu">
+                                                <img :src="`${url}/assets/images/icons/hamburger.png`" alt="hamburger menu" />
+                                            </a>
+                                        </div>
+                                    </qrcode-stream>
                                 </div>
+
                             </div>
                         </div>
                     </div>
@@ -251,6 +281,7 @@ export default {
             intervalId: null,
             keepAliveInterval:null,
             intervalMap: {},
+            showFocusBox: true,
         };
     },
     props:['units','npt_process_library','default_unit_id','lines'],
@@ -355,23 +386,26 @@ export default {
         async onInit( promise ) {
             this.loading = true;
             try {
-                // const { capabilities } = await promise;
-
-                // this.torchNotSupported = !capabilities.torch
                 const { capabilities, stream } = await promise;
-
                 this.torchNotSupported = !capabilities.torch;
 
-                // ✅ Apply continuous focus if supported
                 const [track] = stream.getVideoTracks();
                 const supported = track.getCapabilities?.();
 
+                const constraints = {
+                    width: { ideal: 1280 },  // Adjust for mobile devices
+                    height: { ideal: 720 },
+                    advanced: []
+                };
+                // Add continuous focus if supported
                 if (supported?.focusMode?.includes('continuous')) {
-                    await track.applyConstraints({
-                        advanced: [{ focusMode: 'continuous' }]
-                    });
+                    constraints.advanced.push({ focusMode: 'continuous' });
                 }
-            // successfully initialized
+                // Add zoom if supported
+                if (supported?.zoom) {
+                    constraints.advanced.push({ zoom: supported.zoom.max });
+                }
+                await track.applyConstraints(constraints);
             } catch (error) {
                 if (error.name === 'NotAllowedError') {
                     this.error = "user denied camera access permisson"
@@ -391,31 +425,76 @@ export default {
                 this.showScanConfirmation = this.camera === "off"
             }
         },
+        // async onDecode(decodedString) {
+        //     this.decodedString = decodedString;
+        //     this.pause();
+
+        //     if(this.qrValue === 1)
+        //     {
+        //         this.machineAssetCode = this.decodedString.match(/Asset Code:\s*([A-Z0-9-]+)/);
+        //         await this.getMachineData(this.machineAssetCode[1]);
+        //     }else if(this.qrValue === 2){
+        //         await this.getEmployeeData(this.decodedString);
+        //     }else{
+        //         await this.getElectricianData(this.decodedString);
+        //     }
+
+        // },
         async onDecode(decodedString) {
             this.decodedString = decodedString;
             this.pause();
-            // await this.timeout(500);
-            // this.unpause();
-            if(this.qrValue === 1)
-            {
-                this.machineAssetCode = this.decodedString.match(/Asset Code:\s*([A-Z0-9-]+)/);
-                // console.log(this.decodedString,this.machineAssetCode);
+            this.loading = true;  // Start loading state
 
-                await this.getMachineData(this.machineAssetCode[1]);
-            }else if(this.qrValue === 2){
-                await this.getEmployeeData(this.decodedString);
-            }else{
-                await this.getElectricianData(this.decodedString);
+            try {
+                if (this.qrValue === 1) {
+                    const match = this.decodedString.match(/Asset Code:\s*([A-Z0-9-]+)/);
+                    if (match && match[1]) {
+                        this.machineAssetCode = match[1];
+                        await this.getMachineData(this.machineAssetCode);
+                    } else {
+                        this.showError("Invalid Asset Code format.");
+                    }
+                } else if (this.qrValue === 2) {
+                    await this.getEmployeeData(this.decodedString);
+                } else {
+                    await this.getElectricianData(this.decodedString);
+                }
+            } catch (error) {
+                this.showError("An error occurred while decoding the QR code.");
+            } finally {
+                this.loading = false;  // Stop loading state
+                this.unpause();
             }
-
         },
-        paintBoundingBox (detectedCodes, ctx) {
-            for (const detectedCode of detectedCodes) {
-                const { boundingBox: { x, y, width, height } } = detectedCode
 
-                ctx.lineWidth = 2
-                ctx.strokeStyle = '#007bff'
-                ctx.strokeRect(x, y, width, height)
+        showError(message) {
+            // Implement error message display logic (e.g., show a toast, or update a UI element)
+            this.errorMessage = message;
+            console.error(message);  // Log the error for debugging
+        },
+
+        // paintBoundingBox (detectedCodes, ctx) {
+        //     for (const detectedCode of detectedCodes) {
+        //         const { boundingBox: { x, y, width, height } } = detectedCode
+
+        //         ctx.lineWidth = 2
+        //         ctx.strokeStyle = '#007bff'
+        //         ctx.strokeRect(x, y, width, height)
+        //     }
+        // },
+        paintBoundingBox(detectedCodes, ctx) {
+            for (const detectedCode of detectedCodes) {
+                const { boundingBox: { x, y, width, height } } = detectedCode;
+
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#007bff';  // Default blue color for bounding box
+
+                // Optional: Change color or style if it's the active detected code
+                if (detectedCode.active) {
+                    ctx.strokeStyle = '#00ff00';  // Green for active QR code
+                }
+
+                ctx.strokeRect(x, y, width, height);
             }
         },
         async reload () {
@@ -1356,5 +1435,17 @@ tr.sticky-1 td,tr.sticky-2 td,tr.sticky-3 td,tr.sticky-4 td,tr.sticky-1 th,tr.st
   transform: rotate(35deg);
   bottom: 0.35rem;
   left: 0.2rem;
+}
+.focus-box {
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    width: 200px;
+    height: 200px;
+    border: 3px solid #00ff00; /* Green border to highlight the focus area */
+    transform: translateX(-50%);
+    pointer-events: none; /* Ensure it doesn't block camera input */
+    box-sizing: border-box;
+    opacity: 0.8;
 }
 </style>

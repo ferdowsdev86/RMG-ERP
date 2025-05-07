@@ -5,6 +5,7 @@ namespace App\Http\Controllers\ProductionTracking;
 use Exception;
 use Carbon\Carbon;
 use App\Models\Hr\Line;
+use App\Models\Hr\Unit;
 use Illuminate\Http\Request;
 use App\Models\Merch\Operation;
 use App\Models\Merch\PoSizeQty;
@@ -102,6 +103,14 @@ class DailyProductionController extends Controller
                 }
 
             } else {
+                if (isset($request->unit_id) 
+                    && isset($request->opr_id) 
+                    && (int)$request->unit_id == Unit::MBM 
+                    && (int)$request->opr_id == Line::OPR_CUTTING) 
+                {
+                    throw new UserDisplayableException("Cutting operation with Daily Production Entry service is not allowed!");
+                }
+
                 $floor = floor_by_id();
                 $line = line_by_id();
                 $color = material_color_by_id();
@@ -508,7 +517,20 @@ class DailyProductionController extends Controller
      */
     public function store(Request $request)
     {
-        return $this->productionService->storeProcess($request);
+        try {
+            if ($request->has('input') 
+                && isset($request->input['unit_id']) 
+                && isset($request->input['opr_id']) 
+                && (int)$request->input['unit_id'] == Unit::MBM 
+                && (int)$request->input['opr_id'] == Line::OPR_CUTTING) 
+            {
+                throw new UserDisplayableException("Cutting operation with Daily Production Entry service is not allowed!");
+            }
+
+            return $this->productionService->storeProcess($request);
+        } catch (Exception $exception) {
+            return response()->json(['status' => 'error', 'message' => $exception->getMessage()], 400);
+        }
     }
 
     /**
@@ -612,6 +634,14 @@ class DailyProductionController extends Controller
             }else{
                 if (!$request->has('input')) {
                     throw new UserDisplayableException('Bad requrest with out input.');
+                }
+
+                if (isset($request->input['unit_id']) 
+                    && isset($request->input['opr_id']) 
+                    && (int)$request->input['unit_id'] == Unit::MBM 
+                    && (int)$request->input['opr_id'] == Line::OPR_CUTTING) 
+                {
+                    throw new UserDisplayableException("PO can not be displayed for cutting production!");
                 }
 
                 if (!isset($request->input['production_date'])) {

@@ -44,7 +44,7 @@ class OsProductionController extends Controller
                     $join->on('prod.clr_id', '=', 'ordClr.clr_id');
                 })
                 ->select(
-                    'ord.os_order_code', 'ord.style', 'ord.order_qty',
+                    'ord.mr_order_code', 'ord.style', 'ord.order_qty',
                     'prod.id', 'prod.clr_id', 'prod.clr_qty', 'prod.prod_qty', 
                     'ordClr.id as ord_clr_id', 'ordClr.cutting_qty', 'ordClr.sewing_qty', 'ordClr.wash_qty', 'ordClr.finish_qty', 'ordClr.packing_qty', 'ordClr.ship_qty', 'ordClr.os_unit_id', 'ordClr.os_order_id', 'ordClr.mr_order_id',
                     DB::raw("CONCAT_WS('-', prod.os_order_id, prod.clr_id) as ord_clr")

@@ -96,9 +96,7 @@
                                     </tr>
                                   </thead>
                                   <tbody>
-                                    <tr v-if="result_data.length === 0">
-                                      <td colspan="10"><h4 class="text-center">No records found, please add a new one.</h4></td>
-                                    </tr>
+                                    
                                     <tr v-for="(item, index) in result_data" :key="index">
                                         <td>{{ index + 1 }}</td>
                                         <td><a data-toggle="tooltip" data-placement="top" :title="item.style" :data-original-title="item.style">{{ item.style.length >= 15 ? item.style.substring(0,15) + ".." : item.style }}</a></td>
@@ -116,6 +114,9 @@
                                         </td>
 
                                       <td>{{ item.clr_qty - (item[dynamicColumns[1]?.key]) }}</td>
+                                    </tr>
+                                    <tr v-if="result_data.length === 0">
+                                      <td colspan="10"><h4 class="text-center">No records found, please add a new one.</h4></td>
                                     </tr>
                                   </tbody>
                                 </table>
@@ -390,7 +391,7 @@ export default {
             }
             if (flag === 0) {
                 this.result_data = [];
-                this.loading = true;
+                this.loader = true;
                 this.resultLoader = true;
                 axios.get(this.base_url + '/os-production-entry-load', {
                     params: self.fields
@@ -398,7 +399,7 @@ export default {
                 .then(response => {
                     if (response.data.type === 'success') {
                         this.result_data = response.data.values;
-                        this.loading = false;
+                        this.loader = false;
                     } else {
                         $.notify(response.data.message, response.data.type);
                     }

@@ -967,4 +967,13 @@ ul.vs__dropdown-menu {
         padding-right:5px;
         vertical-align: middle;
     }
+    @media (max-width: 479px) {
+        .right-modal-width {
+            width: 93% !important;
+        }
+        div#breadcrumbs {
+            margin-top: -20px !important;
+        }
+    }
+    
 </style>

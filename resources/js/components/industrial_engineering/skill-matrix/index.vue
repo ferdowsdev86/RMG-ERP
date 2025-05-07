@@ -66,7 +66,7 @@
                                             <!-- <input type="text" v-model="fields.workerId" class="form-control" required /> -->
                                             <label>Worker Name/ID</label>
                                         </div>
-                                        <button @click="startScanning" type="button" class="btn btn-primary btn-sm text-white ml-2 d-flex align-items-center">
+                                        <button @click="toggleScanner()" type="button" class="btn btn-primary btn-sm text-white ml-2 d-flex align-items-center">
                                             <i class="las la-qrcode mr-1"></i> Scan
                                         </button>
                                     </div>
@@ -214,7 +214,7 @@
                         </div>
 
                         <!-- QR Code Model  -->
-                        <div class="modal fade" id="qrScannerModal" tabindex="-1" role="dialog" aria-labelledby="qrScannerModalLabel" aria-hidden="true">
+                        <!-- <div class="modal fade" id="qrScannerModal" tabindex="-1" role="dialog" aria-labelledby="qrScannerModalLabel" aria-hidden="true">
                             <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
                                 <div class="modal-content">
                                     <div class="modal-header py-2">
@@ -226,7 +226,7 @@
                                     <div v-show="isScanning" id="reader" class="scanner-frame"></div>
                                 </div>
                             </div>
-                        </div>
+                        </div> -->
                     <!-- end :: QR Code Model  -->
 
                     </div>
@@ -309,11 +309,39 @@
                 </div>
             </div>
         </div>
+
+        <div id="right_modal_item" v-if="isScanning" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="col-md-12 d-flex p-0 m-0">
+                            <div class="col-md-3 text-left d-flex p-0">
+                                <a class="view prev_btn-job" @click="isScanning = false;stopScanner();" >
+                                    <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Scan Barcode For Part Replacement</h5>
+                                <button type="button" class="close  text-white" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="col-md-9 text-right p-0" style="display: flex;justify-content: end;">
+                                <button @click="toggleCamera" type="button" class="btn btn-sm btn-success">{{ this.currentFacingMode === 'user' ? 'Show Back Camera' : 'Show Front Camera' }}</button>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <div v-show="isScanning" id="scanner" style="width: 75%; margin: 0 auto;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
 <script>
-import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
+import { Html5Qrcode } from "html5-qrcode";
 export default {
     name: "SkillMatrixNew",
     data() {
@@ -358,7 +386,11 @@ export default {
             totalPausedDuration: 0,
             previousLap: 0,
             point:[],
-            cycleDiable:true
+            cycleDiable:true,
+            qrcode:'',
+            html5QrCode: null,
+            currentFacingMode: 'user',
+            isScanning: false
         };
     },
     created() {
@@ -390,42 +422,139 @@ export default {
                 console.log(error);
             })
         },
-        async startScanning() {
-            $('#qrScannerModal').modal('show');
-            const qrRegionId = "reader";
-
-            if (this.qrScanner) {
-                await this.qrScanner.stop();
-                await this.qrScanner.clear();
-            }
-
-            this.isScanning = true;
-            this.qrScanner = new Html5Qrcode(qrRegionId);
-            try {
-                await this.qrScanner.start(
-                    {
-                        facingMode: "environment"
-                    },
-                    {
-                        fps: 10,
-                        qrbox: { width: 300, height: 300 },
-                        formatsToSupport: [
-                            Html5QrcodeSupportedFormats.QR_CODE,
-                            Html5QrcodeSupportedFormats.CODE_128,
-                            Html5QrcodeSupportedFormats.EAN_13,
-                            Html5QrcodeSupportedFormats.UPC_A,
-                            Html5QrcodeSupportedFormats.CODE_39,
-                        ],
-                    },
-                    (decodedText) => {
-                        this.handleScannedCode(decodedText);
-                    },
-                    () => { } // optional error handler
-                );
-            } catch (err) {
-                console.error("Camera error:", err);
+        toggleScanner() {
+            this.isScanning = !this.isScanning;
+            if (this.isScanning) {
+                this.$nextTick(() => {
+                    this.startScanner();
+                });
+            } else {
+                this.stopScanner();
             }
         },
+        // startScanner() {
+        //     const scannerId = "scanner";
+        //     this.html5QrCode = new Html5Qrcode(scannerId);
+        //     const config = {
+        //         fps: 30, // Adjusted for optimal performance
+        //         qrbox: (viewfinderWidth, viewfinderHeight) => {
+        //         const minEdgePercentage = 1; // 70% of the smaller edge
+        //         const minEdgeSize = Math.min(viewfinderWidth, viewfinderHeight);
+        //         const qrboxSize = Math.floor(minEdgeSize * minEdgePercentage);
+        //         return {
+        //             width: qrboxSize,
+        //             height: qrboxSize
+        //         };
+        //         },
+        //         aspectRatio: 16 / 9,
+        //         videoConstraints: {
+        //             facingMode: this.currentFacingMode // Use "environment" for back camera
+        //         }
+        //     };
+
+        //     this.html5QrCode
+        //         .start(
+        //         { facingMode: this.currentFacingMode },
+        //         config,
+        //         (decodedText) => {
+        //             this.qrcode = decodedText;
+        //             this.handleScannedCode(decodedText);
+        //             this.toggleScanner(); // Auto-close after scan
+        //         },
+        //         (error) => {
+        //             // console.warn("QR Scan Error:", error);
+        //         }
+        //         )
+        //         .catch((err) => {
+        //             console.error("Scanner start failed:", err);
+        //         });
+        // },
+        startScanner() {
+            const scannerId = "scanner";
+            this.html5QrCode = new Html5Qrcode(scannerId);
+
+            const config = {
+                fps: 10,
+                qrbox: { width: 250, height: 250 },
+                aspectRatio: 1.333, // roughly 4:3
+                experimentalFeatures: {
+                useBarCodeDetectorIfSupported: true
+                }
+            };
+
+            const cameraConfig = { facingMode: this.currentFacingMode }; // ✅ Only one key
+
+            this.html5QrCode
+                .start(
+                cameraConfig,
+                config,
+                (decodedText) => {
+                    this.qrcode = decodedText;
+                    this.handleScannedCode(decodedText);
+                    this.toggleScanner(); // auto-close after scan
+                },
+                (error) => {
+                    // Optional: console.warn("QR Scan Error:", error);
+                }
+                )
+                .catch((err) => {
+                console.error("Scanner start failed:", err);
+                });
+            },
+        stopScanner() {
+            if (this.html5QrCode) {
+                this.html5QrCode.stop().then(() => {
+                this.html5QrCode.clear();
+                }).catch((err) => {
+                console.error("Failed to stop scanner", err);
+                });
+            }
+        },
+        async toggleCamera() {
+            try {
+                await this.stopScanner();
+                this.currentFacingMode = this.currentFacingMode === 'user' ? 'environment' : 'user';
+                await this.startScanner();
+            } catch (err) {
+                console.error("Error toggling camera:", err);
+            }
+        },
+        // async startScanning() {
+        //     $('#qrScannerModal').modal('show');
+        //     const qrRegionId = "reader";
+
+        //     if (this.qrScanner) {
+        //         await this.qrScanner.stop();
+        //         await this.qrScanner.clear();
+        //     }
+
+        //     this.isScanning = true;
+        //     this.qrScanner = new Html5Qrcode(qrRegionId);
+        //     try {
+        //         await this.qrScanner.start(
+        //             {
+        //                 facingMode: "environment"
+        //             },
+        //             {
+        //                 fps: 10,
+        //                 qrbox: { width: 300, height: 300 },
+        //                 formatsToSupport: [
+        //                     Html5QrcodeSupportedFormats.QR_CODE,
+        //                     Html5QrcodeSupportedFormats.CODE_128,
+        //                     Html5QrcodeSupportedFormats.EAN_13,
+        //                     Html5QrcodeSupportedFormats.UPC_A,
+        //                     Html5QrcodeSupportedFormats.CODE_39,
+        //                 ],
+        //             },
+        //             (decodedText) => {
+        //                 this.handleScannedCode(decodedText);
+        //             },
+        //             () => { } // optional error handler
+        //         );
+        //     } catch (err) {
+        //         console.error("Camera error:", err);
+        //     }
+        // },
         onSearch(search, loading){
             if(search.length >= 3) {
                 this.employees = [];

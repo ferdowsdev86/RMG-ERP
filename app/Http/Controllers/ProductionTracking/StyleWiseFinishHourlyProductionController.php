@@ -342,12 +342,13 @@ class StyleWiseFinishHourlyProductionController extends Controller
             ->where("dp.prod_date", $request->date)
             ->where("h.hr_line_id", $styleData['hr_line_id'])
             ->get();
+        // dd($records);
 
         if ($records->isEmpty()) {
             return new JsonResource([
                 'daily_prod_id' => null,
                 'daily_prod_qty' => 0,
-                'hourly_prod_data' => collect(range(1, 14))->map(function ($hour) {
+                'hourly_prod_data' => collect(range(1, 18))->map(function ($hour) {
                     return [
                         'nth_hour' => $hour,
                         'prod_qty' => 0,

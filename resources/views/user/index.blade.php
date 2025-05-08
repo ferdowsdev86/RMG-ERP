@@ -42,6 +42,13 @@
         font-size: 1.1rem;
       }
     }
+    @media (max-width: 479px) {
+        .col-mobile-6 {
+            width: 50% !important;
+            float: left;
+            text-align: center;
+        }
+    }
     .iq-card .iq-card-header {
         padding: 0 20px;
         min-height: 46px;
@@ -222,7 +229,7 @@
                         <div class="col-lg-12">
                             <div class="row">
                               @if(auth()->user()->module_permission('HR'))
-                                <div class="col-md-3 pr-0">
+                                <div class="col-md-3 pr-0 col-mobile-6">
                                   <a href="{{ url('hr') }}">
                                     <div class="bg-white bg-white feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                                         <div class="feature-i iq-bg-success custom-menu-item-mobile">
@@ -240,7 +247,7 @@
                                 </div>
                               @endif
                               @if(auth()->user()->module_permission('Merchandising'))
-                                <div class="col-md-3 pr-0">
+                                <div class="col-md-3 col-mobile-6 pr-0">
                                   <a href="{{ url('merchandising') }}">
                                     <div class="bg-white feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                                         <div class="feature-i iq-bg-info custom-menu-item-mobile">
@@ -258,7 +265,7 @@
                                 </div>
                               @endif
                               @if(auth()->user()->module_permission('Commercial'))
-                                <div class="col-md-3 pr-0">
+                                <div class="col-md-3 col-mobile-6 pr-0">
                                   <a href="{{ url('commercial') }}">
                                     <div class="bg-white feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                                         <div class="feature-i iq-bg-warning custom-menu-item-mobile">
@@ -277,7 +284,7 @@
                               @endif
 
                               @if(auth()->user()->module_permission('Store-Inventory'))
-                                <div class="col-md-3">
+                                <div class="col-md-3 col-mobile-6">
                                   <a href="{{ url('store_inventory') }}">
                                     <div class="bg-white feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                                         <div class="feature-i iq-bg-primary custom-menu-item-mobile">
@@ -295,7 +302,7 @@
                                 </div>
                               @endif
                               @if(auth()->user()->module_permission('Production') || auth()->user()->module_permission('Production-Tracking'))
-                                <div class="col-md-3 pr-0">
+                                <div class="col-md-3 col-mobile-6 pr-0">
                                   <a href="{{ url('/production') }}">
                                     <div class="bg-white feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                                         <div class="feature-i iq-bg-danger custom-menu-item-mobile">
@@ -315,7 +322,7 @@
 
 
                               @if(auth()->user()->module_permission('Finance'))
-                                <div class="col-md-3 pr-0">
+                                <div class="col-md-3 col-mobile-6 pr-0">
                                   <a href="{{ url('/accounting') }}">
                                     <div class="bg-white feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                                         <div class="feature-i iq-bg-success custom-menu-item-mobile">
@@ -334,7 +341,7 @@
                                 </div>
                               @endif
                               @if(auth()->user()->module_permission('Document-Management'))
-                                <div class="col-md-3 pr-0">
+                                <div class="col-md-3 col-mobile-6 pr-0">
                                   <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Document Management System" href="{{ url('/document-management') }}">
                                     <div class="bg-white feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                                         <div class="feature-i iq-bg-success custom-menu-item-mobile">
@@ -353,7 +360,7 @@
                                 </div>
                               @endif
                               @if(auth()->user()->module_permission('Bill-Tracking'))
-                                <div class="col-md-3">
+                                <div class="col-md-3 col-mobile-6">
                                   <a href="{{ url('bill-tracking') }}">
                                     <div class="bg-white feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                                         <div class="feature-i iq-bg-warning custom-menu-item-mobile">
@@ -371,7 +378,7 @@
                                 </div>
                               @endif
                               @if(auth()->user()->module_permission('Skill-Matrix')||auth()->user()->module_permission('Industrial-Engineering'))
-                                <div class="col-md-3 pr-0">
+                                <div class="col-md-3 col-mobile-6 pr-0">
                                   <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Industrial Engineering" href="{{ url('/industrial_engineering/dashboard') }}">
                                     <div class="bg-white feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                                         <div class="feature-i iq-bg-success custom-menu-item-mobile">
@@ -389,7 +396,7 @@
                                 </div>
                               @endif
                               @if(auth()->user()->module_permission('PMS'))
-                                <div class="col-md-3 pr-0">
+                                <div class="col-md-3 col-mobile-6 pr-0">
                                   <a data-toggle="tooltip" data-placement="top" title="" data-original-title="PMS" href="{{ url('/pms') }}">
                                     <div class="bg-white feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                                         <div class="feature-i iq-bg-success custom-menu-item-mobile">
@@ -408,7 +415,7 @@
                                 </div>
                               @endif
                               @if(auth()->user()->module_permission('FCL'))
-                                <div class="col-md-3 pr-0">
+                                <div class="col-md-3 col-mobile-6 pr-0">
                                   <a href="https://erpreport.fcltdbd.com/fcl/?referrer=ERP&associateID={{ auth()->user()->associate_id }}&name={{ auth()->user()->name }}&photo={{ url('/') }}{{ auth()->user()->employee->as_pic??'' }}">
                                     <div class="bg-white feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                                         <div class="feature-i iq-bg-warning custom-menu-item-mobile">
@@ -426,7 +433,7 @@
                                 </div>
                               @endif
                               @if(auth()->user()->module_permission('OS'))
-                                <div class="col-md-3">
+                                <div class="col-md-3 col-mobile-6">
                                   <a data-toggle="tooltip" data-placement="top" title="" data-original-title="OutSide" href="{{ url('/os') }}">
                                     <div class="bg-white feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                                         <div class="feature-i iq-bg-info custom-menu-item-mobile">

@@ -25,7 +25,7 @@
                                 <label for="unit"> Unit</label>
                             </div>
                         </div>
-                        <div class="col-sm-3 pb-0 pr-0">
+                        <div class="col-sm-3 pb-0">
                             <div class="form-group has-float-label has-required select-search-group">
                                 <v-select v-model="fields.opr_id" label="opr_name"
                                     :reduce="opr_name => opr_name.opr_id" :filterable="false"
@@ -35,7 +35,7 @@
                                 <label for="operation-type"> Operation Type</label>
                             </div>
                         </div>
-                        <div class="col-sm-3 pb-0 pr-0">
+                        <div class="col-sm-3 pb-0">
                             <div class="form-group has-float-label has-required">
                                 <input type="date" v-model="fields.production_date"
                                     class="form-control" id="incentive-date" required>
@@ -85,26 +85,26 @@
                                           <i class="ace-icon fa fa-plus f-16 lh-add"></i>
                                         </button>
                                         </th>
-                                        <th width="12%" class="text-center">Style</th>
-                                        <th class="text-center">Order no</th>
-                                        <th class="text-center">Clr Name</th>
-                                        <th class="text-center">Clr Qty</th>
-                                        <th v-for="col in dynamicColumns" :key="col.label" class="text-center" :style="col.editable?'width:110px':''">
+                                        <th width="12%" class="text-center bg-custom">Style</th>
+                                        <th nowrap class="text-center bg-custom">Order no</th>
+                                        <th nowrap class="text-center bg-custom">Color Name</th>
+                                        <th nowrap class="text-center bg-custom">Color Qty</th>
+                                        <th v-for="col in dynamicColumns" :key="col.label" class="text-center bg-custom" :style="col.editable?'width:110px':''">
                                           {{ col.label }}
                                         </th>
-                                        <th class="text-center">Remaining</th>
+                                        <th class="text-center bg-custom">Remaining</th>
                                     </tr>
                                   </thead>
                                   <tbody>
                                     
                                     <tr v-for="(item, index) in result_data" :key="index">
-                                        <td>{{ index + 1 }}</td>
-                                        <td><a data-toggle="tooltip" data-placement="top" :title="item.style" :data-original-title="item.style">{{ item.style.length >= 15 ? item.style.substring(0,15) + ".." : item.style }}</a></td>
-                                        <td>{{ item.mr_order_code }}</td>
-                                        <td>{{ attributes.color_list[item.clr_id] || '' }}</td>
-                                        <td>{{ item.clr_qty }}</td>
+                                        <td class="bg-custom">{{ index + 1 }}</td>
+                                        <td class="bg-custom"><a data-toggle="tooltip" data-placement="top" :title="item.style" :data-original-title="item.style">{{ item.style.length >= 15 ? item.style.substring(0,15) + ".." : item.style }}</a></td>
+                                        <td class="bg-custom">{{ item.mr_order_code }}</td>
+                                        <td class="bg-custom">{{ attributes.color_list[item.clr_id] || '' }}</td>
+                                        <td class="bg-custom">{{ item.clr_qty }}</td>
 
-                                        <td v-for="col in dynamicColumns" :key="col.key">
+                                        <td class="bg-custom" v-for="col in dynamicColumns" :key="col.key">
                                           <template v-if="col.editable">
                                             <input type="number" v-model.number="item.prod_qty" class="form-control" style="width:110px">
                                           </template>
@@ -113,7 +113,7 @@
                                           </template>
                                         </td>
 
-                                      <td>{{ item.clr_qty - (item[dynamicColumns[1]?.key]) }}</td>
+                                      <td class="bg-custom">{{ item.clr_qty - (item[dynamicColumns[1]?.key]) }}</td>
                                     </tr>
                                     <tr v-if="result_data.length === 0">
                                       <td colspan="10"><h4 class="text-center">No records found, please add a new one.</h4></td>
@@ -163,80 +163,58 @@
                                                     <div id="seven"></div>
                                                 </div>
                                                 <div v-else>
-                                                    <table class="table table-borderless mt-1" style="width:100%;">
-                                                        <tr>
-                                                            <td>
-                                                                <div class="form-group has-float-label select-search-group "
-                                                                    style="margin-bottom:0 !important;">
-                                                                    <input id="searchStyle" type="text" class="text form-control "
-                                                                        placeholder="Style" v-model="search_params.style"
-                                                                        autocomplete="off">
-                                                                    <label for="searchStyle">Style: </label>
-                                                                </div>
-                                                            </td>
-                                                            <td>
-                                                                <div class="form-group has-float-label select-search-group "
-                                                                    style="margin-bottom:0 !important;">
-                                                                    <input id="orderSearch" type="text" class="text form-control "
-                                                                        placeholder="Order" v-model="search_params.order"
-                                                                        autocomplete="off">
-                                                                    <label for="orderSearch">Order: </label>
-                                                                </div>
-                                                            </td>
-                                                            <!-- <td>
-                                                                <div class="form-group has-float-label select-search-group "
-                                                                    style="margin-bottom:0 !important;">
-                                                                    <input id="poSearch" type="text" class="text form-control"
-                                                                        placeholder="Color" v-model="search_params.po"
-                                                                        autocomplete="off">
-                                                                    <label for="poSearch">Color: </label>
-                                                                </div>
-                                                            </td> -->
-                                                            <td>
-                                                                <div class="form-group has-float-label select-search-group "
-                                                                    style="margin-bottom:0 !important;">
-                                                                    <input id="pddSearch" type="text" class="text form-control"
-                                                                        placeholder="Delivery Date" v-model="search_params.delivery_date"
-                                                                        autocomplete="off">
-                                                                    <label for="pddSearch">Delivery Date: </label>
-                                                                </div>
-                                                            </td>
-                                                            <td>
-                                                                <button type="button" class="btn btn-success" @click="loadNewItem"><i class="fa fa-search"></i> Search</button>
-                                                            </td>
-                                                        </tr>
-                                                    </table>
+                                                    
+                                                    <div class="row">
+                                                        <div class="col-md-3 col-sm-6 mb-2">
+                                                            <div class="form-group has-float-label select-search-group">
+                                                                <input id="searchStyle" type="text" class="text form-control "
+                                                                    placeholder="Style" v-model="search_params.style"
+                                                                    autocomplete="off">
+                                                                <label for="searchStyle">Style: </label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-3 col-sm-6 mb-2">
+                                                            <div class="form-group has-float-label select-search-group">
+                                                                <input id="orderSearch" type="text" class="text form-control "
+                                                                    placeholder="Order" v-model="search_params.order"
+                                                                    autocomplete="off">
+                                                                <label for="orderSearch">Order: </label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-3 col-sm-6 mb-2">
+                                                            <div class="form-group has-float-label select-search-group">
+                                                                <input id="pddSearch" type="text" class="text form-control"
+                                                                    placeholder="Delivery Date" v-model="search_params.delivery_date"
+                                                                    autocomplete="off">
+                                                                <label for="pddSearch">Delivery Date: </label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-3 col-sm-6 mb-2">
+                                                            <button type="button" class="btn btn-success" @click="loadNewItem"><i class="fa fa-search"></i> Search</button>
+                                                        </div>
+                                                    </div>
                                                     <div class="table-responsive" style="max-height: calc(100vh - 190px)">
                                                         <table class="table table-bordered table-fixed table-head table-quick" id="itemList" style= "width:100%">
                                                             <thead>
                                                                 <tr class="bg-primary text-center sticky-top active">
-                                                                    <th>Style</th>
-                                                                    <th>Order No </th>
+                                                                    <th class="bg-custom">Action</th>
+                                                                    <th class="bg-custom">Style</th>
+                                                                    <th class="bg-custom">Order No </th>
                                                                     <!-- <th nowrap style= "width:6% !important">Order Delivery</th> -->
-                                                                    <th nowrap>Order Qty</th>
-                                                                    <th nowrap>Clr Name</th>
-                                                                    <th nowrap>Clr Qty</th>
-                                                                    <th></th>
-                                                                    <th>Cutting</th>
-                                                                    <th>Sewing</th>
-                                                                    <th>Wash</th>
-                                                                    <th>Finish</th>
-                                                                    <th>Packing</th>
-                                                                    <th>Ship</th>
+                                                                    <th class="bg-custom" nowrap>Order Qty</th>
+                                                                    <th class="bg-custom" nowrap>Color Name</th>
+                                                                    <th class="bg-custom" nowrap>Color Qty</th>
+                                                                    <th class="bg-custom">Cutting</th>
+                                                                    <th class="bg-custom">Sewing</th>
+                                                                    <th class="bg-custom">Wash</th>
+                                                                    <th class="bg-custom">Finish</th>
+                                                                    <th class="bg-custom">Packing</th>
+                                                                    <th class="bg-custom">Ship</th>
                                                                 </tr>
                                                             </thead>
                                                             <tbody class="xyz-body">
                                                                 <tr v-for="(item, f) in ordClrList" :key="f" class="">
-                                                                    
-                                                                    <td nowrap>
-                                                                        <a data-toggle="tooltip" data-placement="top" :title="item.style" :data-original-title="item.style">{{ item.style.length >= 15 ? item.style.substring(0,15) + ".." : item.style }}</a>
-                                                                    </td>
-                                                                    <td>{{ item.mr_order_code }}</td>
-                                                                    <!-- <td>{{ item.delivery_date }}</td> -->
-                                                                    <td>{{ item.order_qty }}</td>
-                                                                    <td>{{ attributes.color_list[item.clr_id] || null }}</td>
-                                                                    <td>{{ item.clr_qty }}</td>
-                                                                    <td>
+                                                                    <td class="bg-custom">
                                                                         <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
                                                                             <input :disabled="item.is_disable" type="checkbox" class="custom-control-input" :id="'item-' + item.ord_clr_id" v-model="selected_ord_clr" :value="item"
                                                                                 @change="itemOnChange(item, $event)">
@@ -244,12 +222,21 @@
                                                                                 :for="'item-' + item.ord_clr_id"></label>
                                                                         </div>
                                                                     </td>
-                                                                    <td>{{ item.cutting_qty }}</td>
-                                                                    <td>{{ item.sewing_qty }}</td>
-                                                                    <td>{{ item.wash_qty }}</td>
-                                                                    <td>{{ item.finish_qty }}</td>
-                                                                    <td>{{ item.packing_qty }}</td>
-                                                                    <td>{{ item.ship_qty }}</td>
+                                                                    <td class="bg-custom" nowrap>
+                                                                        <a data-toggle="tooltip" data-placement="top" :title="item.style" :data-original-title="item.style">{{ item.style.length >= 15 ? item.style.substring(0,15) + ".." : item.style }}</a>
+                                                                    </td>
+                                                                    <td class="bg-custom">{{ item.mr_order_code }}</td>
+                                                                    <!-- <td>{{ item.delivery_date }}</td> -->
+                                                                    <td class="bg-custom">{{ item.order_qty }}</td>
+                                                                    <td class="bg-custom">{{ attributes.color_list[item.clr_id] || null }}</td>
+                                                                    <td class="bg-custom">{{ item.clr_qty }}</td>
+                                                                    
+                                                                    <td class="bg-custom">{{ item.cutting_qty }}</td>
+                                                                    <td class="bg-custom">{{ item.sewing_qty }}</td>
+                                                                    <td class="bg-custom">{{ item.wash_qty }}</td>
+                                                                    <td class="bg-custom">{{ item.finish_qty }}</td>
+                                                                    <td class="bg-custom">{{ item.packing_qty }}</td>
+                                                                    <td class="bg-custom">{{ item.ship_qty }}</td>
                                                                 </tr>
                                                             </tbody>
                                                         </table>
@@ -507,4 +494,16 @@ ul.vs__dropdown-menu {
     ul.vs__dropdown-menu {
        z-index: 1111 !important;
     }
+    .bg-custom {
+        padding-left:5px;
+        padding-right:5px;
+        vertical-align: middle;
+        text-align: center;
+    }
+    @media (max-width: 479px) {
+        .right-modal-width {
+            width: 93% !important;
+        }
+    }
+    
 </style>

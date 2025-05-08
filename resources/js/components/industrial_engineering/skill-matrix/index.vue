@@ -40,10 +40,10 @@
                                         <div style="width:75%;text-align: left;">
                                             <button type="button" class="btn btn-sm btn-success text-white" :disabled="fields.workerId && fields.smv && fields.operation && fields.machine ? false : true" @click="startStop"><i class="fa fa-play" aria-hidden="true"></i> Start</button>
                                             <button type="button" class="btn btn-sm mx-2" style="background: lightgray !important;" @click="pauseTime"><i class="fa fa-pause" aria-hidden="true"></i> {{paused ? 'Resume' : 'Pause'}}</button>
-                                            <button type="button" class="btn btn-sm btn-danger text-white" @click="startStop"><i class="fa fa-stop" aria-hidden="true"></i> Stop</button>
+                                            <!-- <button type="button" class="btn btn-sm btn-danger text-white" @click="startStop"><i class="fa fa-stop" aria-hidden="true"></i> Stop</button> -->
                                         </div>
                                         <div style="width:25%;text-align: right;">
-                                            <button type="button" class="btn btn-sm" style="background: #ff9824 !important;border-color: #ff9824 !important;color:white;" @click="capac" :disabled="fields.laps.length === 5"><i class="fa fa-plus-square" aria-hidden="true"></i> Cycle</button>
+                                            <button type="button" class="btn btn-sm" style="background: #ff9824 !important;border-color: #ff9824 !important;color:white;" @click="capac" :disabled="fields.laps.length === 5 || cycleDiable"><i class="fa fa-plus-square" aria-hidden="true"></i> Cycle</button>
                                         </div>
 
                                     </div>
@@ -66,7 +66,7 @@
                                             <!-- <input type="text" v-model="fields.workerId" class="form-control" required /> -->
                                             <label>Worker Name/ID</label>
                                         </div>
-                                        <button @click="startScanning" type="button" class="btn btn-primary btn-sm text-white ml-2 d-flex align-items-center">
+                                        <button @click="qrCodeScanner=!qrCodeScanner" type="button" class="btn btn-primary btn-sm text-white ml-2 d-flex align-items-center">
                                             <i class="las la-qrcode mr-1"></i> Scan
                                         </button>
                                     </div>
@@ -214,7 +214,7 @@
                         </div>
 
                         <!-- QR Code Model  -->
-                        <div class="modal fade" id="qrScannerModal" tabindex="-1" role="dialog" aria-labelledby="qrScannerModalLabel" aria-hidden="true">
+                        <!-- <div class="modal fade" id="qrScannerModal" tabindex="-1" role="dialog" aria-labelledby="qrScannerModalLabel" aria-hidden="true">
                             <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
                                 <div class="modal-content">
                                     <div class="modal-header py-2">
@@ -226,7 +226,7 @@
                                     <div v-show="isScanning" id="reader" class="scanner-frame"></div>
                                 </div>
                             </div>
-                        </div>
+                        </div> -->
                     <!-- end :: QR Code Model  -->
 
                     </div>
@@ -309,17 +309,79 @@
                 </div>
             </div>
         </div>
+
+        <div id="right_modal_item" v-if="qrCodeScanner" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="col-md-12 d-flex p-0 m-0">
+                            <div class="col-md-12 text-left d-flex p-0">
+                                <a class="view prev_btn-job" @click="qrCodeScanner=false" >
+                                    <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Scan Employee ID Card QR Code</h5>
+                                <button type="button" class="close  text-white" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="modal-body p-0" style="padding-top: 0;">
+                        <div class="col-md-12 p-0 m-0" >
+                            <div class="panel panel-info p-0 m-0">
+                                <div class="col-md-12 p-0" style="height: calc(100vh - 120px);">
+                                    <qrcode-stream @init="onInit" :camera="camera" @decode="onDecode" :key="_uid" :track="paintBoundingBox" :torch="torchActive" v-if="!destroyed">
+
+                                        <!-- Focus box -->
+                                        <div v-show="showFocusBox" class="focus-box"></div>
+
+                                        <div v-show="showScanConfirmation" class="scan-confirmation">
+                                            <img :src="`${url}/assets/images/icons/checkmark.png`" alt="Checkmark" style="height:100px;" />
+                                        </div>
+                                        <div class="loading-indicator" v-if="loading">
+                                            Loading...
+                                        </div>
+                                        <div class="icon-group">
+                                            <a @click="torchActive = !torchActive" :disabled="torchNotSupported">
+                                                <img :src="icon" alt="toggle torch" />
+                                            </a>
+                                            <a @click="switchCamera" style="margin: 0 15px;">
+                                                <img :src="`${url}/assets/images/icons/camera-switch.png`" alt="switch camera" />
+                                            </a>
+                                            <a @click="resetAll" style="margin-right:15px;">
+                                                <img :src="`${url}/assets/images/icons/refresh.png`" alt="switch camera" />
+                                            </a>
+                                            <a @click="showNavBar" class="showmenu">
+                                                <img :src="`${url}/assets/images/icons/hamburger.png`" alt="hamburger menu" />
+                                            </a>
+                                        </div>
+                                    </qrcode-stream>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
 <script>
-import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
+import QrcodeVue from 'qrcode.vue';
+import { QrcodeStream } from 'vue-qrcode-reader'
+import { decrypt } from 'dotenv';
 export default {
     name: "SkillMatrixNew",
+    components: { QrcodeStream,QrcodeVue },
     data() {
         return {
+            url: window.location.origin,
             isScanning:false,
             loader:false,
+            loading:false,
             fields: {
                 time: 0,
                 capacity: '',
@@ -357,12 +419,33 @@ export default {
             pauseTimeAt: 0,
             totalPausedDuration: 0,
             previousLap: 0,
-            point:[]
+            point:[],
+            cycleDiable:true,
+            qrCodeScanner:false,
+            camera: 'auto',
+            destroyed: false,
+            error: '',
+            decodedString: '',
+            torchActive: false,
+            torchNotSupported: false,
+            showScanConfirmation: false,
+            noRearCamera: false,
+            noFrontCamera: false,
+            showFocusBox: true,
         };
     },
     created() {
         this.loadAttributes();
         // this.handleScannedCode('');
+    },
+    computed: {
+        icon() {
+            if (this.torchActive){
+                return `${this.url}/assets/images/icons/torch-on.png`;
+            }else{
+                return `${this.url}/assets/images/icons/torch-off.png`;
+            }
+        }
     },
     methods: {
         padNumber(num)
@@ -389,40 +472,178 @@ export default {
                 console.log(error);
             })
         },
-        async startScanning() {
-            $('#qrScannerModal').modal('show');
-            const qrRegionId = "reader";
-
-            if (this.qrScanner) {
-                await this.qrScanner.stop();
-                await this.qrScanner.clear();
-            }
-
-            this.isScanning = true;
-            this.qrScanner = new Html5Qrcode(qrRegionId);
+        async onInit( promise ) {
+            this.loading = true;
             try {
-                await this.qrScanner.start(
-                    { facingMode: "environment" },
-                    {
-                        fps: 10,
-                        qrbox: 250,
-                        formatsToSupport: [
-                            Html5QrcodeSupportedFormats.QR_CODE,
-                            Html5QrcodeSupportedFormats.CODE_128,
-                            Html5QrcodeSupportedFormats.EAN_13,
-                            Html5QrcodeSupportedFormats.UPC_A,
-                            Html5QrcodeSupportedFormats.CODE_39,
-                        ],
-                    },
-                    (decodedText) => {
-                        this.handleScannedCode(decodedText);
-                    },
-                    () => { } // optional error handler
-                );
-            } catch (err) {
-                console.error("Camera error:", err);
+                const { capabilities, stream } = await promise;
+                this.torchNotSupported = !capabilities.torch;
+
+                const [track] = stream.getVideoTracks();
+                const supported = track.getCapabilities?.();
+
+                const constraints = {
+                    width: { ideal: 1280 },  // Adjust for mobile devices
+                    height: { ideal: 720 },
+                    advanced: []
+                };
+                // Add continuous focus if supported
+                if (supported?.focusMode?.includes('continuous')) {
+                    constraints.advanced.push({ focusMode: 'continuous' });
+                }
+                // Add zoom if supported
+                if (supported?.zoom) {
+                    constraints.advanced.push({ zoom: supported.zoom.max });
+                }
+                await track.applyConstraints(constraints);
+            } catch (error) {
+                if (error.name === 'NotAllowedError') {
+                    this.error = "user denied camera access permisson"
+                } else if (error.name === 'NotFoundError') {
+                    this.error = "no suitable camera device installed"
+                } else if (error.name === 'NotSupportedError') {
+                    this.error = "page is not served over HTTPS (or localhost)"
+                } else if (error.name === 'NotReadableError') {
+                    this.error = "maybe camera is already in use"
+                } else if (error.name === 'OverconstrainedError') {
+                    this.error = " did you requested the front camera although there is none?"
+                } else if (error.name === 'StreamApiNotSupportedError') {
+                    this.error = "browser seems to be lacking features"
+                }
+            } finally {
+                this.loading = false;
+                this.showScanConfirmation = this.camera === "off"
             }
         },
+        async onDecode(decodedString) {
+            this.decodedString = decodedString;
+
+            this.pause();
+            this.loading = true;  // Start loading state
+
+            try {
+                this.handleScannedCode(decodedString);
+            } catch (error) {
+                this.showError("An error occurred while decoding the QR code.");
+            } finally {
+                this.loading = false;  // Stop loading state
+                this.unpause();
+            }
+        },
+
+        showError(message) {
+            // Implement error message display logic (e.g., show a toast, or update a UI element)
+            this.errorMessage = message;
+            console.error(message);  // Log the error for debugging
+        },
+        paintBoundingBox(detectedCodes, ctx) {
+            for (const detectedCode of detectedCodes) {
+                const { boundingBox: { x, y, width, height } } = detectedCode;
+
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#007bff';  // Default blue color for bounding box
+
+                // Optional: Change color or style if it's the active detected code
+                if (detectedCode.active) {
+                    ctx.strokeStyle = '#00ff00';  // Green for active QR code
+                }
+
+                ctx.strokeRect(x, y, width, height);
+            }
+        },
+        async reload () {
+            this.destroyed = true
+
+            await this.$nextTick()
+
+            this.destroyed = false
+        },
+        unpause () {
+            this.camera = 'auto';
+        },
+
+        pause () {
+            this.camera = 'off';
+        },
+
+        timeout (ms) {
+            return new Promise(resolve => {
+                window.setTimeout(resolve, ms)
+            })
+        },
+        switchCamera () {
+            switch (this.camera) {
+                case 'auto':
+                this.camera = 'rear'
+                break
+                case 'front':
+                this.camera = 'rear'
+                break
+                case 'rear':
+                this.camera = 'front'
+                break
+            }
+        },
+        resetAll()
+        {
+            this.decodedString = '';
+            this.unpause();
+            this.reload();
+            // this.qrCodeScannerModal = false;
+        },
+        downloadImage()
+        {
+            var canvas = document.getElementsByTagName("canvas");
+            // Convert the canvas to data
+            var image = canvas.toDataURL("image/jpeg", 1.0);
+            // Create a link
+            var aDownloadLink = document.createElement('a');
+            // Add the name of the file to the link
+            aDownloadLink.download = 'canvas_image.png';
+            // Attach the data to the link
+            aDownloadLink.href = image;
+            // Get the code to click the download link
+            aDownloadLink.click();
+        },
+        showNavBar()
+        {
+            $('body').toggleClass('sidebar-main');
+        },
+        // async startScanning() {
+        //     $('#qrScannerModal').modal('show');
+        //     const qrRegionId = "reader";
+
+        //     if (this.qrScanner) {
+        //         await this.qrScanner.stop();
+        //         await this.qrScanner.clear();
+        //     }
+
+        //     this.isScanning = true;
+        //     this.qrScanner = new Html5Qrcode(qrRegionId);
+        //     try {
+        //         await this.qrScanner.start(
+        //             {
+        //                 facingMode: "environment"
+        //             },
+        //             {
+        //                 fps: 10,
+        //                 qrbox: { width: 300, height: 300 },
+        //                 formatsToSupport: [
+        //                     Html5QrcodeSupportedFormats.QR_CODE,
+        //                     Html5QrcodeSupportedFormats.CODE_128,
+        //                     Html5QrcodeSupportedFormats.EAN_13,
+        //                     Html5QrcodeSupportedFormats.UPC_A,
+        //                     Html5QrcodeSupportedFormats.CODE_39,
+        //                 ],
+        //             },
+        //             (decodedText) => {
+        //                 this.handleScannedCode(decodedText);
+        //             },
+        //             () => { } // optional error handler
+        //         );
+        //     } catch (err) {
+        //         console.error("Camera error:", err);
+        //     }
+        // },
         onSearch(search, loading){
             if(search.length >= 3) {
                 this.employees = [];
@@ -444,7 +665,6 @@ export default {
             this.handleScannedCode(this.fields.workerId);
         },
         async handleScannedCode(scannedText) {
-            // alert(scannedText);
             try {
                 this.skillDetails = [];     // this.employees = [];
                 axios.post(`/skill-matrix-employee-data-get`, { search: scannedText, type: this.fields.employee_type, searchType: 1 })
@@ -455,7 +675,8 @@ export default {
                             this.skillDetails = response.data.details;
                             this.fields.line = response.data.skill.line_id ?? null;
                             this.fields.max_eff_level = response.data.max_eff_level ?? 0;
-                            this.stopScanning();
+                            this.resetAll();
+                            this.qrCodeScanner = false;
                         }else{
                             this.fields.workerId = scannedText;
                             $.notify(response.data.message);
@@ -549,10 +770,12 @@ export default {
                 clearInterval(this.timer);
                 this.paused = true;
                 this.pauseTimeAt = Date.now();
+                this.cycleDiable = false;
             } else if (this.running && this.paused) {
                 this.totalPausedDuration += Date.now() - this.pauseTimeAt;
                 this.runTimer();
                 this.paused = false;
+                this.cycleDiable = true;
             }
         },
         runTimer() {
@@ -575,15 +798,39 @@ export default {
 
         reset() {
             clearInterval(this.timer);
-            this.fields.time = '';
-            this.fields.avgTime = '';
-            this.laps = [];
             this.running = false;
-            this.previousLap = 0;
+            this.fields =  {
+                time: 0,
+                capacity: '',
+                workerId: '',
+                line: '',
+                machine: '',
+                allowance: '',
+                cycle: '',
+                operation: '',
+                avgTime: '',
+                countId: '',
+                master_id:'',
+                smv:'',
+                efficiency_level:'',
+                earn_point:'',
+                laps:[],
+                employee_type:false,
+                max_eff_level:0,
+                pg_id:null
+            };
+            this.skillDetails = [];
         },
         capac() {
+            this.cycleDiable = true;
             const total = parseInt(this.fields.time || 0);
-            this.fields.laps.push({ lap: total });
+            if(this.fields.laps.length > 0)
+            {
+                this.fields.laps.push({ lap: parseInt(total) - parseInt(this.fields.laps.reduce((total,{lap}) => parseInt(total)+parseInt(lap||0),0)) });
+            }else{
+                this.fields.laps.push({ lap: total });
+            }
+
             this.fields.cycle = this.fields.laps.length || null;
             if (this.fields.cycle && this.fields.laps.length > 0) {
                 const avg = Math.round(parseInt(this.fields.laps.reduce((total,{lap}) => parseInt(total)+parseInt(lap||0),0)) / parseInt(this.fields.cycle));
@@ -817,5 +1064,66 @@ export default {
 
 .desktop-view .table td{
     font-size: 0.7rem !important;
+}
+.icon-group{
+    position: absolute;
+    bottom: 25px;
+    margin:0 auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    left: 40%;
+    width: 20%;
+}
+.icon-group a {
+    background: rgba(255,255,255,0.8);
+    border-radius: 5px;
+    border: none;
+    padding: 2px;
+}
+.icon-group img {
+    width:40px;height:40px;
+}
+.loading-indicator {
+  font-weight: bold;
+  font-size: 2rem;
+  text-align: center;
+}
+.scan-confirmation {
+    position: absolute;
+    top:0;left:0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(255, 255, 255, .8);
+    display: flex;
+    flex-flow: row nowrap;
+    justify-content: center;
+    align-items: center;
+}
+.scan-confirmation img{
+    align-items: center;
+}
+.floating-title {
+    position: absolute;
+    top: -13px;
+    left: 15px;
+    background: white;
+    padding: 0px 5px 5px 5px;
+    font-weight: 500;
+}
+.bordered {
+    border: 1px #ccc solid;
+}
+.focus-box {
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    width: 200px;
+    height: 200px;
+    border: 3px solid #00ff00; /* Green border to highlight the focus area */
+    transform: translateX(-50%);
+    pointer-events: none; /* Ensure it doesn't block camera input */
+    box-sizing: border-box;
+    opacity: 0.8;
 }
 </style>

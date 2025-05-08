@@ -342,12 +342,13 @@ class StyleWiseFinishHourlyProductionController extends Controller
             ->where("dp.prod_date", $request->date)
             ->where("h.hr_line_id", $styleData['hr_line_id'])
             ->get();
+        // dd($records);
 
         if ($records->isEmpty()) {
             return new JsonResource([
                 'daily_prod_id' => null,
                 'daily_prod_qty' => 0,
-                'hourly_prod_data' => collect(range(1, 14))->map(function ($hour) {
+                'hourly_prod_data' => collect(range(1, 18))->map(function ($hour) {
                     return [
                         'nth_hour' => $hour,
                         'prod_qty' => 0,
@@ -364,7 +365,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
 
         // Group all hourly entries by nth_hour and sum their quantities
         $hourlySums = [];
-        foreach (range(1, 14) as $i) {
+        foreach (range(1, 18) as $i) {
             $hourlySums[$i] = [
                 'nth_hour' => $i,
                 'prod_qty' => 0,
@@ -1156,7 +1157,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
                         return $floorQ;
                     });
 
-                    dd($styleInfos, $main, $hourData);
+                    // dd($styleInfos, $main, $hourData);
     
     
                     collect($main)->map(function($floorQ, $floorK) use (&$main, &$largestNthHour) {

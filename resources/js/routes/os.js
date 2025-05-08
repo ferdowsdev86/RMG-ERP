@@ -8,6 +8,7 @@ import OrderList from '../components/OS/Orders/List';
 import OrderColorList from '../components/OS/Orders/ColorList';
 import OrderPoList from '../components/OS/Orders/PoList';
 import ProductionEntry from '../components/OS/Production/Entry';
+import ProductionReport from '../components/OS/Production/Report';
 
 const router = new VueRouter({
     mode: 'history',
@@ -63,6 +64,15 @@ const router = new VueRouter({
             component: ProductionEntry,
             meta:{
                 title: 'Production Entry',
+            },
+            props: true
+        },
+        {
+            path: '/os/production-report',
+            name: 'os-production-report',
+            component: ProductionReport,
+            meta:{
+                title: 'Production Report',
             },
             props: true
         },

@@ -500,4 +500,12 @@ export default {
         background: #00000000;
         /* zoom: 89%; */
     }
+    @media (max-width: 479px) {
+        div#breadcrumbs {
+            margin-top: -20px !important;
+        }
+        .column-hide-show {
+            display: none;
+        }
+    }
 </style>

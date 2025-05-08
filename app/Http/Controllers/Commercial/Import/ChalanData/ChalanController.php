@@ -3216,7 +3216,7 @@ class ChalanController extends Controller
             ->whereIn('id', $request->ids)
             ->update(['policy_mail_status' => 1]);
 
-            MarinePolicyEmailJob::dispatch($data)->onQueue('marine-policy');
+            MarinePolicyEmailJob::dispatch($data);
 
             if($updated)
             {

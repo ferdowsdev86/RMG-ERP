@@ -665,7 +665,6 @@ export default {
             this.handleScannedCode(this.fields.workerId);
         },
         async handleScannedCode(scannedText) {
-            alert(scannedText);
             try {
                 this.skillDetails = [];     // this.employees = [];
                 axios.post(`/skill-matrix-employee-data-get`, { search: scannedText, type: this.fields.employee_type, searchType: 1 })

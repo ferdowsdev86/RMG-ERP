@@ -12,6 +12,7 @@ use App\Models\Merch\Country;
 use App\Models\Merch\Supplier;
 use App\Models\Commercial\Port;
 use Barryvdh\DomPDF\Facade\Pdf;
+use App\Jobs\MarinePolicyEmailJob;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\Setup\Epz;
@@ -30,6 +31,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use App\Models\Commercial\Import\ImportChildItemDetail;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Http\Resources\Commercial\ConsignmentListDataTableCollectionEloquent;
+use Dotenv\Result\Success;
 
 class ChalanController extends Controller
 {
@@ -1026,7 +1028,7 @@ class ChalanController extends Controller
     {
         $data = DB::table('mbmcomm.import_master AS a')
             ->select(
-                'a.id',
+                'a.id','a.policy_mail_status',
                 'a.transp_doc_no1',
                 'a.transp_doc_date',
                 'a.package',
@@ -3169,5 +3171,61 @@ class ChalanController extends Controller
             $data['message'] = 'Try again!';
             return $data;
         }
+    }
+
+    public function sendMarinePolicyMail(Request $request)
+    {
+        $data['status'] = 'error';
+        try {
+            $data['from_date'] = $request->from_date;
+            $data['to_date'] = $request->to_date;
+            $data['ids'] = $request->ids;
+            $data['currencies'] = DB::table('currencies')->pluck('currency_name','id')->toArray();
+            $data['ports'] = DB::table('mr_port')->pluck('port_name','id')->toArray();
+            $data['units'] = DB::table('hr_unit')->pluck('hr_unit_name','hr_unit_id')->toArray();
+            $data['uoms'] = DB::table('uom')->pluck('measurement_name','id')->toArray();
+            $data['epzs'] = DB::table('mbmcomm.cm_epz')->pluck('name','id')->toArray();
+            $data['cnf_agents'] = DB::table('mbmcomm.setup_cnf_agent_child as c')->join('mbmcomm.setup_cnf_agent_master as m','c.agent_master_id','m.id')->pluck('m.agent_name','c.id')->toArray();
+
+            $data['import_data'] = DB::table('mbmcomm.import_master as m')
+            ->join('mbmcomm.btb_master as b','m.btb_master_id','b.id')
+            ->join('cm_file as f', 'b.file_id', 'f.id')
+            ->leftJoin('mbmcomm.setup_vessel_name as v','m.vessel_id','v.id')
+            ->leftJoin('uom as uom','m.pkg_uom_id','uom.id')
+            ->selectRaw("m.id,b.lc_number,b.lc_date,b.lc_currency,m.transp_doc_no1 as bl_no,m.transp_doc_date as bl_date,
+            m.inv_no,m.inv_date,m.port_id,v.vessel_name,m.mother_voyage_vessel_no as voyage_no,m.epz_id,m.package,m.pkg_uom_id,
+            m.pkg_value,m.cnf_agent_child_id,f.hr_unit")
+            ->whereIn('m.id',$request->ids)
+            ->orderBy('m.id','asc')
+            ->get()->sortBy('hr_unit')->groupBy('hr_unit');
+
+            $data['import_childs'] = DB::table('mbmcomm.import_child as ic')
+            ->join('mbmcomm.btb_child_pi as bcp','ic.cm_pi_master_id','bcp.cm_pi_master_id')
+            ->join('mbmcomm.btb_child as bc','bcp.btb_child_id','bc.id')
+            ->join('mbmcomm.btb_child_insurance as bci','bc.id','bci.btb_child_id')
+            ->whereIn('ic.import_id',$request->ids)
+            ->selectRaw("ic.import_id,GROUP_CONCAT(DISTINCT CONCAT(bci.mc_prefix_code,'/',DATE_FORMAT(bci.marine_cover_date,'%m/%Y')) SEPARATOR ', ') as mc_code")
+            ->groupBy('ic.import_id')
+            ->orderBy('ic.id','asc')
+            ->get()->keyBy('import_id');
+
+            $updated = DB::table('mbmcomm.import_master')
+            ->whereIn('id', $request->ids)
+            ->update(['policy_mail_status' => 1]);
+
+            MarinePolicyEmailJob::dispatch($data);
+
+            if($updated)
+            {
+                $data['status'] = 'success';
+                $data['message'] = 'Mail send successfully';
+            }else{
+                $data['message'] = "Failed";
+            }
+
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
     }
 }

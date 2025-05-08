@@ -1384,6 +1384,7 @@ export default {
             },
             modalPosition: { top: 0, left: 0 }, // Modal position
             showFilterModal: false, // Show/Hide Filter Modal
+            disableDraggable: true,
             order_po_data: [],
             draggedIndex: null,
         };
@@ -2119,6 +2120,7 @@ export default {
                     this.fields.size_category = res.data.size_category;
                     this.fields.size_colspan = res.data.size_colspan;
                     this.statements_sl = res.data.statements_sl;
+                    this.disableDraggable = res.data.row_move_permission;
                     this.summedSizes = Object.values(this.fields.po_sizes)
                         .flatMap((po) => po.sizes)
                         .reduce((result, size) => {
@@ -3161,6 +3163,9 @@ export default {
             console.log(change);
         },
         checkMove(evt) {
+            if(!this.disableDraggable) {
+                return false;
+            }
             // Check if both dragged and related elements exist
             const draggedItem = evt.draggedContext?.element;
             const targetItem = evt.relatedContext?.element;

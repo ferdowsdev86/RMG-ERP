@@ -3,7 +3,7 @@
 ## Dear Concern,
 
 @component('mail::panel')
-This is to inform you that here is the attached PDF file of Marine Policy.
+Please find the attached PDF file containing the Policy Information Sheet.
 @endcomponent
 
 <br>

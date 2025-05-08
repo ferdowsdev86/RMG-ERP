@@ -1109,6 +1109,9 @@ class ChalanController extends Controller
             ->when($request->filled('delivery_date'), function ($q) use ($request) {
                 $q->where('delivery', $request->delivery_date);
             })
+            ->when($request->filled('from_doc_entry_date') && $request->filled('to_doc_entry_date'), function ($q) use ($request) {
+                $q->whereBetween('a.doc_entry_date', [$request->from_doc_entry_date,$request->to_doc_entry_date]);
+            })
             ->when($request->filled('search'), function ($q) use ($request) {
                 $q->where('b.lc_number', 'like', "%{$request->search}%")
                     ->orWhere('b.lc_status', 'like', "%{$request->search}%")
@@ -3194,7 +3197,7 @@ class ChalanController extends Controller
             ->leftJoin('uom as uom','m.pkg_uom_id','uom.id')
             ->selectRaw("m.id,b.lc_number,b.lc_date,b.lc_currency,m.transp_doc_no1 as bl_no,m.transp_doc_date as bl_date,
             m.inv_no,m.inv_date,m.port_id,v.vessel_name,m.mother_voyage_vessel_no as voyage_no,m.epz_id,m.package,m.pkg_uom_id,
-            m.pkg_value,m.cnf_agent_child_id,f.hr_unit")
+            m.pkg_value,m.cnf_agent_child_id,f.hr_unit,m.ship_mode_id")
             ->whereIn('m.id',$request->ids)
             ->orderBy('m.id','asc')
             ->get()->sortBy('hr_unit')->groupBy('hr_unit');
@@ -3213,7 +3216,7 @@ class ChalanController extends Controller
             ->whereIn('id', $request->ids)
             ->update(['policy_mail_status' => 1]);
 
-            MarinePolicyEmailJob::dispatch($data);
+            MarinePolicyEmailJob::dispatch($data)->onQueue('marine-policy');
 
             if($updated)
             {

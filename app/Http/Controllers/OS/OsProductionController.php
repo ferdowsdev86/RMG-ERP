@@ -106,7 +106,8 @@ class OsProductionController extends Controller
         $data['type'] = 'error';
         $input = $request->input;
         $resProdData = $request->data;
-        // dd($request->all());
+        $ordClrKeyBy = collect($resProdData)->keyBy('ord_clr');
+        // dd($ordClrKeyBy);
         DB::beginTransaction();
         try {
             $insertProd = [];
@@ -175,9 +176,28 @@ class OsProductionController extends Controller
                 foreach ($ordClrData as $key => $value) {
                     if(isset($getOrdClr[$value['ord_clr']])){
                         $clumnName = $this->getOprName($input['opr_id']);
+                        $totalProdQty = $getOrdClr[$value['ord_clr']]->total_qty??0;
+                        if($totalProdQty > 0 && $input['opr_id'] > 1){
+                            if($input['opr_id'] > 2){
+                                $totalSewing = $ordClrKeyBy[$value['ord_clr']]['sewing_qty']??0;
+                                if($totalProdQty > $totalSewing){
+                                    $data['message'] = $clumnName.' ( '.$totalProdQty.')'.' can not be exists sewing qty('.$totalSewing.')';
+                                    DB::rollback();
+                                    return $data;
+                                }
+                            }else{
+                                $totalCutting = $ordClrKeyBy[$value['ord_clr']]['cutting_qty']??0;
+                                if($totalProdQty > $totalCutting){
+                                    $data['message'] = $clumnName.' ( '.$totalProdQty.')'.' can not be exists cutting qty('.$totalCutting.')';
+                                    DB::rollback();
+                                    return $data;
+                                }
+                            }
+                        }
+                        
                         $updateOrdClr[] = [
                             'data' => [
-                                $clumnName => $getOrdClr[$value['ord_clr']]->total_qty??0
+                                $clumnName => $totalProdQty
                             ],
                             'keyval' => $value['ord_clr_id']
                         ];
@@ -197,7 +217,6 @@ class OsProductionController extends Controller
                     }
                 }
             }
-
             $data['message'] = "successfully updated!";
             $data['type'] = 'success';
             DB::commit();

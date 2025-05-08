@@ -257,17 +257,17 @@
 
                         </div>
                         <div class="col-sm-12 col-md-5 d-flex justify-content-end">
-                            <div v-if="marince_policy_checked_list.length" class="d-flex">
-                                <div class="form-group has-float-label has-required">
-                                    <input type="date" v-model="from_policy_date" id="from_policy_date" class="form-control">
+                            <div class="d-flex">
+                                <div class="form-group has-float-label has-required" v-if="marine_policy_checkbox_enabled">
+                                    <input type="date" v-model="options.filter.from_doc_entry_date" id="from_policy_date" class="form-control">
                                     <label for="from_policy_date">From Date</label>
                                 </div>
-                                <div class="form-group has-float-label has-required mx-3">
-                                    <input type="date" v-model="to_policy_date" id="to_policy_date" class="form-control">
+                                <div class="form-group has-float-label has-required mx-3" v-if="marine_policy_checkbox_enabled">
+                                    <input type="date" v-model="options.filter.to_doc_entry_date" id="to_policy_date" class="form-control">
                                     <label for="to_policy_date">To Date</label>
                                 </div>
                                 <div class="form-group has-float-label mr-3">
-                                    <button type="button" class="btn btn-sm btn-outline-primary" :disabled="btnDisable" @click="sendMail()"><i class="fa" :class="btnLoader ? 'fa-spinner fa-spin' : 'fa-paper-plane-o'"></i>Send</button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" :disabled="btnDisable || marince_policy_checked_list.length === 0" @click="sendMail()"><i class="fa" :class="btnLoader ? 'fa-spinner fa-spin' : 'fa-paper-plane-o'"></i>Send</button>
                                 </div>
                             </div>
                             <div class="form-group has-search">
@@ -1356,6 +1356,8 @@ export default {
                     bill_of_entry_sub_date: '',
                     delivery_date: '',
                     supplier: '',
+                    from_doc_entry_date:'',
+                    to_doc_entry_date:''
                 },
             },
 
@@ -1451,17 +1453,27 @@ export default {
         'options.filter.supplier': function () {
             this.getListData()
         },
+        "options.filter.from_doc_entry_date": function () {
+            if (this.options.filter.from_doc_entry_date && this.options.filter.to_doc_entry_date) {
+                    this.getListData();
+            }
+        },
+        "options.filter.to_doc_entry_date": function () {
+            if (this.options.filter.from_doc_entry_date && this.options.filter.to_doc_entry_date) {
+                    this.getListData();
+            }
+        },
     },
     methods: {
         sendMail()
         {
             if(this.btnDisable) return;
-            if(!this.from_policy_date)
+            if(!this.options.filter.from_doc_entry_date)
             {
                 $.notify("Please enter from policy date","error");
                 return;
             }
-            if(!this.to_policy_date)
+            if(!this.options.filter.to_doc_entry_date)
             {
                 $.notify("Please enter to policy date","error");
                 return;
@@ -1470,8 +1482,8 @@ export default {
             {
                 this.btnDisable = this.btnLoader = true;
                 axios.post('/commercial/import/local_chalan/send-marine-policy-mail', {
-                    from_date:this.from_policy_date,
-                    to_date:this.to_policy_date,
+                    from_date:this.options.filter.from_doc_entry_date,
+                    to_date:this.options.filter.to_doc_entry_date,
                     ids:this.marince_policy_checked_list,
                 })
                 .then(res => {
@@ -1480,7 +1492,7 @@ export default {
                     if(res.data.status === 'success')
                     {
                         this.marince_policy_checked_list = [];
-                        this.from_policy_date = this.to_policy_date = '';
+                        this.options.filter.from_doc_entry_date = this.options.filter.to_doc_entry_date = '';
                         this.getListData();
 
                     }

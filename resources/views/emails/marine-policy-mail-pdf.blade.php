@@ -72,6 +72,7 @@
 <body>
     @php
         $key = array_key_first(collect($data['import_data'])->all());
+        $ship_modes = [1=> 'Dhaka',2=>'Chittagong',4=>'Benapole']
     @endphp
     @foreach($data['import_data'] as $unit_id => $unit_data)
     <div style="width:100%;{{$key != $unit_id ? 'page-break-before:always;' : ''}}">
@@ -111,7 +112,7 @@
                         <td><b>Shipment From</b></td>
                         <td style="text-transform: uppercase;">ANY PORT OF {{isset($data['ports'][$item->port_id]) ? $data['ports'][$item->port_id] : ''}}</td>
                         <td><b>To</b></td>
-                        <td  colspan="3">Custom House {{isset($data['epzs'][$item->epz_id]) ? str_replace("EPZ", "", $data['epzs'][$item->epz_id]) : ''}}</td>
+                        <td  colspan="3">{{ in_array($item->ship_mode_id,[1,2,4]) ? $ship_modes[$item->ship_mode_id] : (isset($data['epzs'][$item->epz_id]) ? str_replace("EPZ", "", $data['epzs'][$item->epz_id]) : '')}} Custom House</td>
                         <td style="border-bottom:none;border-top:none;border-right:none;"></td>
                     </tr>
                     <tr>

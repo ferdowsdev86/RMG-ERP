@@ -899,7 +899,7 @@ class ProfitLossReportController extends Controller
     private function common_employee_salary($excludeEmployeeIds,$startDate, $endDate,$locationIds)
     {
         $specificAsIds = ['18C000040A','12F500059O','07H000148A','14K000168A','19A000239A',
-        '12J020012C','19J000390A','15H000395A','10M000397A','10L000398A','22J025027D','23K000841A','23K503169O','24A075309L','24G090107M','24H010154B'];
+        '12J020012C','19J000390A','15H000395A','10M000397A','10L000398A','22J025027D','23K000841A','23K503169O','24A075309L','24G090107M','24H010154B','25B010171B'];
         $temp_salary =  DB::table("hr_salary_temp as s")
         ->join('hr_subsection as hss', 's.sub_section_id', '=', 'hss.hr_subsec_id')
         ->join('hr_department as hs', 'hss.hr_subsec_department_id', '=', 'hs.hr_department_id')

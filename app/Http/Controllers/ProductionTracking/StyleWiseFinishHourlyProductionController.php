@@ -300,8 +300,11 @@ class StyleWiseFinishHourlyProductionController extends Controller
                     $ittr++;
                     return [
                         'name' => $lines[$lineId]['hr_line_name'] ?? '',
-                        'tab_button_class' => $ittr == 1 ? 'active' : '',
-                        'tab_content_class' => $ittr == 1 ? 'active show': '',
+                        'line_id' => $lineId,
+                        // 'tab_button_class' => $ittr == 1 ? 'active' : '',
+                        // 'tab_content_class' => $ittr == 1 ? 'active show': '',
+                        'tab_button_class' => '',
+                        'tab_content_class' => '',
                         'values' => $lineScope->map(function ($stlScope) use ($inProductions, $outProductions, $currentProductionByLp, $styles, $orders, $pos, $clrs, $lineId, $colorCondition) {
                             // dd($stlScope);
                             $firstStl = $stlScope->first();
@@ -349,6 +352,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
                         'values' => $floorScope->map(function ($lineScope, $lineId) use ($lines, $inProductions, $outProductions, $currentProductionByLp, $styles, $orders, $pos, $clrs, $colorCondition) {
                             return [
                                 'name' => $lines[$lineId]['hr_line_name'] ?? '',
+                                'line_id' => $lineId,
                                 'values' => $lineScope->map(function ($stlScope) use ($inProductions, $outProductions, $currentProductionByLp, $styles, $orders, $pos, $clrs, $lineId, $colorCondition) {
                                     // dd($stlScope);
                                     $firstStl = $stlScope->first();

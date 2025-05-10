@@ -160,7 +160,7 @@ export default {
             $.notify(response.data.message || 'Something went wrong', 'error');
         }
         } catch (error) {
-        console.error(error);
+            console.error(error);
             $.notify('Failed to save hourly production', 'error');
         }
     }

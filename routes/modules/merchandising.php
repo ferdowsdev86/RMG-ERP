@@ -6,7 +6,10 @@
 |--------------------------------------------------------------------------
 */
 Route::group(['prefix' => 'merchandising', 'namespace' => 'Merch'], function () {
-    Route::get('/', 'DashboardController@index')->middleware(['permission:Manage Dashboard']);
+    // Route::get('/', 'DashboardController@index')->middleware(['permission:Manage Dashboard']);
+    Route::get('/', function () {
+        return view('merch.index');
+    })->middleware(['permission:Manage Dashboard']);
     Route::get('/attributes', 'DashboardController@attributes')->middleware(['permission:Manage Dashboard']);
     // Route::get('/', 'DashboardController@barChart');
 });

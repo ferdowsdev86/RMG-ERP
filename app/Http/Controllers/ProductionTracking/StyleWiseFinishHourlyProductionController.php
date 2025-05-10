@@ -233,7 +233,8 @@ class StyleWiseFinishHourlyProductionController extends Controller
                 // ->where('dp.stl_id', 2748)
                 // ->where('dp.clr_id', 1324)
                 // ->where('pt.hr_line_id', 335)
-                ->orderBy('id', 'desc')
+                ->orderBy('h.serial', 'ASC')
+                // ->orderBy('id', 'desc')
                 // ->limit(5000)
                 ->get();
 
@@ -291,53 +292,106 @@ class StyleWiseFinishHourlyProductionController extends Controller
             $orders = order_by_id();
             $pos = po_by_id();
             $clrs = material_color_by_id();
-            $productions = $productions->groupBy(['hr_line_floor_id', 'hr_line_id', 'lsc_key'])->map(function ($floorScope, $floorId) use ($floors, $lines, $inProductions, $outProductions, $currentProductionByLp, $styles, $orders, $pos, $clrs, $colorCondition) {
-                return [
-                    'name' => $floors[$floorId]['hr_floor_name'] ?? '',
-                    'values' => $floorScope->map(function ($lineScope, $lineId) use ($lines, $inProductions, $outProductions, $currentProductionByLp, $styles, $orders, $pos, $clrs, $colorCondition) {
-                        return [
-                            'name' => $lines[$lineId]['hr_line_name'] ?? '',
-                            'values' => $lineScope->map(function ($stlScope) use ($inProductions, $outProductions, $currentProductionByLp, $styles, $orders, $pos, $clrs, $lineId, $colorCondition) {
-                                // dd($stlScope);
-                                $firstStl = $stlScope->first();
+            $productions = $productions->groupBy($request->grp_by);
+            
+            if ($request->grp_by[0] == 'hr_line_id') { // line wise response
+                $ittr = 0;
+                $productions = $productions->map(function ($lineScope, $lineId) use ($lines, $inProductions, $outProductions, $currentProductionByLp, $styles, $orders, $pos, $clrs, $colorCondition, &$ittr) {
+                    $ittr++;
+                    return [
+                        'name' => $lines[$lineId]['hr_line_name'] ?? '',
+                        'tab_button_class' => $ittr == 1 ? 'active' : '',
+                        'tab_content_class' => $ittr == 1 ? 'active show': '',
+                        'values' => $lineScope->map(function ($stlScope) use ($inProductions, $outProductions, $currentProductionByLp, $styles, $orders, $pos, $clrs, $lineId, $colorCondition) {
+                            // dd($stlScope);
+                            $firstStl = $stlScope->first();
 
-                                $poString = '';
-                                $stlScope->pluck('po_id')->map(function ($poId) use (&$poString, $pos) {
-                                    $poString .= isset($pos[$poId]) && $pos[$poId]['po_no'] ? $pos[$poId]['po_no'] . ', ' : '';
-                                });
-                                
-                                // $firstPo = $poScope->first();
-                                
-                                // CHECKING PO IS IN UNDER IN PRODUCTION
-                                // line - style - color | line - style
-                                $key = $colorCondition ? $lineId.'-'.$firstStl->stl_id.'-'.$firstStl->clr_id : $lineId.'-'.$firstStl->stl_id;
-                                
-                                if (isset($inProductions[$key])) {
-                                //     // dd($inProductions[$lineId.'-'.$firstPo->po_id]);
-                                    $firstStl->e_stl_no = $styles[$firstStl->stl_id]->stl_no ?? $firstStl->e_stl_no;
-                                    $firstStl->e_order_code = $orders[$firstStl->order_id]->stl_no ?? $firstStl->e_order_code;
-                                    $firstStl->e_po_no = $pos[$firstStl->po_id]->po_no ?? $firstStl->e_po_no;
-                                    $firstStl->e_clr_name = $clrs[$firstStl->clr_id]->clr_name ?? $firstStl->e_clr_name;
-                                    $firstStl->search_string = $firstStl->e_stl_no . '|' . $firstStl->e_order_code . '|' . $firstStl->e_po_no . '|' . $firstStl->e_clr_name;
-                                    $totalIn = $inProductions[$key]['prod_qty'] ?? 0;
-                                    $totalOut = $outProductions[$key]['prod_qty'] ?? 0;
+                            $poString = '';
+                            $stlScope->pluck('po_id')->map(function ($poId) use (&$poString, $pos) {
+                                $poString .= isset($pos[$poId]) && $pos[$poId]['po_no'] ? $pos[$poId]['po_no'] . ', ' : '';
+                            });
+                            
+                            // $firstPo = $poScope->first();
+                            
+                            // CHECKING PO IS IN UNDER IN PRODUCTION
+                            // line - style - color | line - style
+                            $key = $colorCondition ? $lineId.'-'.$firstStl->stl_id.'-'.$firstStl->clr_id : $lineId.'-'.$firstStl->stl_id;
+                            
+                            if (isset($inProductions[$key])) {
+                            //     // dd($inProductions[$lineId.'-'.$firstPo->po_id]);
+                                $firstStl->e_stl_no = $styles[$firstStl->stl_id]->stl_no ?? $firstStl->e_stl_no;
+                                $firstStl->e_order_code = $orders[$firstStl->order_id]->stl_no ?? $firstStl->e_order_code;
+                                $firstStl->e_po_no = $pos[$firstStl->po_id]->po_no ?? $firstStl->e_po_no;
+                                $firstStl->e_clr_name = $clrs[$firstStl->clr_id]->clr_name ?? $firstStl->e_clr_name;
+                                $firstStl->search_string = $firstStl->e_stl_no . '|' . $firstStl->e_order_code . '|' . $firstStl->e_po_no . '|' . $firstStl->e_clr_name;
+                                $totalIn = $inProductions[$key]['prod_qty'] ?? 0;
+                                $totalOut = $outProductions[$key]['prod_qty'] ?? 0;
 
-                                    return [
-                                        'background_color' => 'inherit',
-                                        'hour_modal_loading' => false,
-                                        'values' => $firstStl,
-                                        'total_in' => $totalIn,
-                                        'total_out' => $totalOut,
-                                        'wip' => ($totalIn - $totalOut),
-                                        'po_list' => rtrim($poString, ', '),
-                                        'production' => isset($currentProductionByLp[$key]) ? $currentProductionByLp[$key]->sum('prod_qty') : 0,
-                                    ];
-                                }
-                            })->filter()->values(),
-                        ];
-                    })->filter()->values(),
-                ];
-            })->values();
+                                return [
+                                    'background_color' => 'inherit',
+                                    'hour_modal_loading' => false,
+                                    'values' => $firstStl,
+                                    'total_in' => $totalIn,
+                                    'total_out' => $totalOut,
+                                    'wip' => ($totalIn - $totalOut),
+                                    'po_list' => rtrim($poString, ', '),
+                                    'production' => isset($currentProductionByLp[$key]) ? $currentProductionByLp[$key]->sum('prod_qty') : 0,
+                                ];
+                            }
+                        })->filter()->values(),
+                    ];
+                })->filter()->values();
+            } else { // floor wise response
+
+                $productions = $productions->map(function ($floorScope, $floorId) use ($floors, $lines, $inProductions, $outProductions, $currentProductionByLp, $styles, $orders, $pos, $clrs, $colorCondition) {
+                    return [
+                        'name' => $floors[$floorId]['hr_floor_name'] ?? '',
+                        'values' => $floorScope->map(function ($lineScope, $lineId) use ($lines, $inProductions, $outProductions, $currentProductionByLp, $styles, $orders, $pos, $clrs, $colorCondition) {
+                            return [
+                                'name' => $lines[$lineId]['hr_line_name'] ?? '',
+                                'values' => $lineScope->map(function ($stlScope) use ($inProductions, $outProductions, $currentProductionByLp, $styles, $orders, $pos, $clrs, $lineId, $colorCondition) {
+                                    // dd($stlScope);
+                                    $firstStl = $stlScope->first();
+
+                                    $poString = '';
+                                    $stlScope->pluck('po_id')->map(function ($poId) use (&$poString, $pos) {
+                                        $poString .= isset($pos[$poId]) && $pos[$poId]['po_no'] ? $pos[$poId]['po_no'] . ', ' : '';
+                                    });
+                                    
+                                    // $firstPo = $poScope->first();
+                                    
+                                    // CHECKING PO IS IN UNDER IN PRODUCTION
+                                    // line - style - color | line - style
+                                    $key = $colorCondition ? $lineId.'-'.$firstStl->stl_id.'-'.$firstStl->clr_id : $lineId.'-'.$firstStl->stl_id;
+                                    
+                                    if (isset($inProductions[$key])) {
+                                    //     // dd($inProductions[$lineId.'-'.$firstPo->po_id]);
+                                        $firstStl->e_stl_no = $styles[$firstStl->stl_id]->stl_no ?? $firstStl->e_stl_no;
+                                        $firstStl->e_order_code = $orders[$firstStl->order_id]->stl_no ?? $firstStl->e_order_code;
+                                        $firstStl->e_po_no = $pos[$firstStl->po_id]->po_no ?? $firstStl->e_po_no;
+                                        $firstStl->e_clr_name = $clrs[$firstStl->clr_id]->clr_name ?? $firstStl->e_clr_name;
+                                        $firstStl->search_string = $firstStl->e_stl_no . '|' . $firstStl->e_order_code . '|' . $firstStl->e_po_no . '|' . $firstStl->e_clr_name;
+                                        $totalIn = $inProductions[$key]['prod_qty'] ?? 0;
+                                        $totalOut = $outProductions[$key]['prod_qty'] ?? 0;
+
+                                        return [
+                                            'background_color' => 'inherit',
+                                            'hour_modal_loading' => false,
+                                            'values' => $firstStl,
+                                            'total_in' => $totalIn,
+                                            'total_out' => $totalOut,
+                                            'wip' => ($totalIn - $totalOut),
+                                            'po_list' => rtrim($poString, ', '),
+                                            'production' => isset($currentProductionByLp[$key]) ? $currentProductionByLp[$key]->sum('prod_qty') : 0,
+                                        ];
+                                    }
+                                })->filter()->values(),
+                            ];
+                        })->filter()->values(),
+                    ];
+                })->values();
+
+            }
 
             // dd($productions->toArray());
 

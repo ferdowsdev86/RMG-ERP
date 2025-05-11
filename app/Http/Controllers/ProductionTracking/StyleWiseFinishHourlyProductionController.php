@@ -524,7 +524,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
         $hourlyData = $request->hourly_prod_data;
         $totalHourQty = collect($hourlyData)->sum('prod_qty');
 
-        // DB::beginTransaction();
+        DB::beginTransaction();
         try {
             // Get or create target
             $targetId = DB::table('pt_sewing_daily_line_targets')->where([

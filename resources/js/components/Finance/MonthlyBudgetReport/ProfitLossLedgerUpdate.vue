@@ -73,7 +73,7 @@
                                         <div class="col-md-2">
                                             <div class="form-group has-float-label has-required">
                                                 <label for="month_year" class="control-label">Month Year</label>
-                                                <input type="month" v-model="fields.month_year" :disabled="fields.id" class="form-control" id="month_year" />
+                                                <input type="month" v-model="fields.month_year" :disabled="fields.id ? true  :false" class="form-control" id="month_year" />
                                             </div>
                                         </div>
                                         <div class="col-md-4">
@@ -81,7 +81,7 @@
                                                 <label for="unit"> Unit </label>
                                                 <div class="custom-input-div">
                                                     <template v-for="(unit,i) in unitList">
-                                                        <input type="radio" :id="`unit_${i}`" :disabled="fields.id" :style="i !== 0 ? 'margin-left:7px;margin-right:2px;' : 'margin-right:2px;'"
+                                                        <input type="radio" :id="`unit_${i}`" :disabled="fields.id ? true  :false" :style="i !== 0 ? 'margin-left:7px;margin-right:2px;' : 'margin-right:2px;'"
                                                             v-model="fields.unit_id" :value="unit.hr_unit_id"  :key="`unit_${i}`">
                                                         {{ unit.hr_unit_short_name }}
                                                     </template>

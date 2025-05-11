@@ -806,6 +806,18 @@ export default {
                     .then((res) => {
                         this.loading = false;
                         this.marketing_employees = res.data;
+                        if(this.marketing_employees.length > 0)
+                        {
+                            this.fields.salary_data.marketing_team.employees = [];
+                            this.marketing_employees.forEach(emp => {
+                                if(parseInt(emp.mkt_team_common_group) === 1)
+                                {
+                                    this.selectedEmployees.push(emp.associate_id);
+                                    this.confirmEmployees();
+                                }
+
+                            });
+                        }
                     })
                     .catch((err) => {
                         console.log(err);
@@ -877,7 +889,7 @@ export default {
         addNew()
         {
             this.resetForm();
-            this.fields.month_year = moment().format('YYYY-MM');
+            this.fields.month_year = moment().subtract(1, 'months').format('YYYY-MM');
             this.dollar_rate();
             this.marketing_employee_list();
             this.foreign_employee_list();

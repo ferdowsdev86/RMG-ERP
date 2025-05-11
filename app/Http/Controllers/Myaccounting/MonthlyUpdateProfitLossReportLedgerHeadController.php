@@ -63,6 +63,8 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
                 'year' => date('Y',strtotime($request->month_year)),
                 'unit_id' => $request->unit_id,
                 'ledger_data' => $request->ledger_data,
+                'created_by' => auth()->user()->id,
+                'updated_by' => auth()->user()->id,
             ]
         );
         if($result)
@@ -85,11 +87,21 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
     {
         $default_coa = accountDefaultSettings();
 
+
+
         $unit_id            = $request->unit_id;
         $startDate          = date('Y-m-01',strtotime($request->month_year));
         $endDate            = date('Y-m-t',strtotime($request->month_year));;
         $revenue_coa_code   = [40113,40102,40103,40104,40105,40106,40107,40108,40109,40111];//40110 will show next
         $cost_coa_code      = [5010101,5010104,5010105,5010106,5010107];
+        $prev_month = date('Y-m-01',strtotime($request->month_year.' -1 month'));
+
+        $prev_data = ProfitLossReport::where(['month' => date('M',strtotime($prev_month)),'year' => date('Y',strtotime($prev_month)),'unit_id' => $unit_id])->first();
+
+        $prev_shipment_ledger_data = $prev_data ? $prev_data->ledger_data['shipment_ledger_data']['ledgers'] : [];
+        $prev_cost_ledger_data = $prev_data ? $prev_data->ledger_data['cost_ledger_data']['ledgers'] : [];
+
+        $prev_expense_ledger_data = $prev_data ? collect($prev_data->ledger_data['expense_ledger_data'])->keyBy('id') : [];
 
         $wash_revenue = [
             '40105' => [
@@ -375,7 +387,7 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
         $expense_heads = $expense_ledgers->groupBy('expense_group_id')->map(function ($group) use ($months, $transactions,$unit_id,
         $unit_pct_ratio,$unit_mkt_pct_ratio,$foreign_employee_ids,$excludeEmployeeIds,$foreign_employee_salary,$month_year_rates,
         $common_transactions,$fcl2_transactions,$bank_charge_transaction,$hr_common_monthly_salary,$hr_mkt_monthly_salary,$marketing_salary_data_from_library,$other_charges_ledger_codes,
-        $other_charge_transactions,$other_charges_unit_ratio,$wash_salary,$foreign_cash_payment,$request) {
+        $other_charge_transactions,$other_charges_unit_ratio,$wash_salary,$foreign_cash_payment,$prev_expense_ledger_data,$request) {
             $group_data = $group->first();
             $expense_head = [
                 'id' => $group_data->expense_group_id == 0 ? 1000 : $group_data->expense_group_id,
@@ -386,6 +398,8 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
                 'total_expense' => 0,
                 'adjust_amount' => '',
                 'remaining_amount' => '',
+                'previous_amount' => '',
+                'final_amount' => '',
                 'expand' => $request->show_ledger == 'true' ? true : false
             ];
 
@@ -547,6 +561,9 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
                             'total_expense' => 0,
                             'adjust_amount' => '',
                             'remaining_amount' => '',
+                            'previous_amount' => isset($prev_expense_ledger_data[$expense_head['id']]['ledgers'][$ledger->id]) && $prev_expense_ledger_data[$expense_head['id']]['ledgers'][$ledger->id]['remaining_amount'] > 0 ? $prev_expense_ledger_data[$expense_head['id']]['ledgers'][$ledger->id]['remaining_amount'] : 0,
+                            'final_amount' => '',
+                            'calculation' => '1'
                         ];
                     }
                     // $expense_head['ledgers'][$ledger->id]['months'][$month['month_year']] =
@@ -601,14 +618,18 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
             'total_amount' => 0,
             'adjust_amount' => '',
             'remaining_amount' => '',
+            'previous_amount' => '',
+            'final_amount' => '',
             'ledgers' => [],
             // 'months' => []
         ];
         $data['cost_ledger_data'] = [
             'name' => 'Cost Of Material',
             'total_amount' => 0,
-            'adjust_amount' => '',
-            'remaining_amount' => '',
+            'adjust_amount' => 0,
+            'remaining_amount' => 0,
+            'previous_amount' => 0,
+            'final_amount' => 0,
             'ledgers' => [],
             // 'months' => []
         ];
@@ -618,6 +639,7 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
             $dollar_rate = $month_year_rates[date('M-Y',strtotime($month['start']))] ?? 0;
             foreach ($revenue_cost_ledgers as $ledger) {
                 $type = in_array($ledger->code,$revenue_coa_code) ? 'shipment_ledger_data' : 'cost_ledger_data';
+                $prev_data = in_array($ledger->code,$revenue_coa_code) ? $prev_shipment_ledger_data : $prev_cost_ledger_data;
                 if(!isset($data[$type]['ledgers'][$ledger->id]))
                 {
                     $data[$type]['ledgers'][$ledger->id] = [
@@ -628,6 +650,9 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
                         'total_amount' => 0,
                         'adjust_amount' => '',
                         'remaining_amount' => '',
+                        'previous_amount' => isset($prev_data[$ledger->id]['remaining_amount']) && $prev_data[$ledger->id]['remaining_amount'] > 0 ? $prev_data[$ledger->id]['remaining_amount'] : 0,
+                        'final_amount' => '',
+                        'calculation' => '1'
                     ];
                 }
                 if(in_array($ledger->code,['40105','40111']))
@@ -684,10 +709,12 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
                 // : (int) $amount;
                 $data[$type]['ledgers'][$ledger->id]['total_amount']  += $amount;
                 $data[$type]['total_amount'] += $amount;
+
             }
             // $month_wise_total_earning[$month['month_year']] = ($data['shipment_ledger_data']['months'][$month['month_year']] ?? 0) - ($data['cost_ledger_data']['months'][$month['month_year']] ?? 0);
             // $month_wise_total_profit_loss[$month['month_year']] = $month_wise_total_earning[$month['month_year']] - $month_wise_total_expense[$month['month_year']];
         }
+
         $data['expense_ledger_data']    = $expense_heads;
 
         return response()->json($data);

@@ -127,6 +127,7 @@ class OthersWithdrawController extends Controller
         $erp_btb = DB::table('mbmcomm.btb_master as btb')
         ->join('cm_file as f','btb.file_id','f.id')
         ->join('mbmcomm.cm_bank_acceptance_imp as ba','btb.id','ba.btb_master_id')
+        ->whereNotNull('ba.dad_date')
         ->where('f.file_no',$file_no)
         ->sum('ba.value');
 

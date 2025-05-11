@@ -28,7 +28,7 @@
                             <!-- <tr>
                                 <th style="font-size: 22px;" v-for="n in 12" :key="'h' + n">{{ n }}{{ n == 1 ? 'st' : n == 2 ? 'nd' : n == 3 ? 'rd' : 'th' }}</th>
                             </tr> -->
-                            <tr v-for="n in 12" :key="'v' + n">
+                            <tr v-for="n in 18" :key="'v' + n">
                                 <th style="font-size: 22px;">{{ n }}{{ n == 1 ? 'st' : n == 2 ? 'nd' : n == 3 ? 'rd' : 'th' }}</th>
                                 <td style="font-size: 22px;">
                                     <input
@@ -125,7 +125,7 @@ export default {
     methods: {
     prefillHourlyInputs() {
         // Prefill from existing data
-        for (let i = 1; i <= 12; i++) {
+        for (let i = 1; i <= 18; i++) {
         const hourData = this.data.data.hourly_prod_data.find(h => parseInt(h.nth_hour) === i);
         this.hourlyInputs[i] = hourData?.prod_qty ?? '';
         }
@@ -147,7 +147,8 @@ export default {
             line_id: this.data.style_data.values.hr_line_id,
             floor_id: this.data.style_data.values.hr_line_floor_id,
             hourly_prod_data: this.data.data.hourly_prod_data,
-            opr_id: this.data.opr_id
+            opr_id: this.data.opr_id,
+            with_color: this.data.with_color
         };
 
         this.saving = true;
@@ -159,7 +160,7 @@ export default {
             $.notify(response.data.message || 'Something went wrong', 'error');
         }
         } catch (error) {
-        console.error(error);
+            console.error(error);
             $.notify('Failed to save hourly production', 'error');
         }
     }

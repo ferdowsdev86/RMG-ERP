@@ -121,6 +121,7 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
 /*----------- Local Chalan Data Entry Routes -------------------*/
 Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Commercial\Import\ChalanData'], function () {
     Route::post('generate-local-challan-register-docx', 'ChalanController@generateLocalChallanRegisterExcel');
+    Route::post('send-marine-policy-mail', 'ChalanController@sendMarinePolicyMail');
 
     Route::get('entry', 'ChalanController@showForm');
     Route::get('search/btb_list', 'ChalanController@searchBtb');

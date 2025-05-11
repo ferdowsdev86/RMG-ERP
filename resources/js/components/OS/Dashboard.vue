@@ -13,7 +13,7 @@
             </div>
             <div class="top_section mb-3">
                 <div class="row">
-                    <div class="col pr-0">
+                    <div class="col pr-1 pb-2">
                         <div class="card bg-primary-subtle">
                             <div class="card-body  ">
                                 <div class="d-flex align-items-center justify-content-between">
@@ -27,7 +27,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col pr-0">
+                    <div class="col pr-1 pb-2">
                         <div class="card bg-warning-subtle">
                             <div class="card-body  ">
                                 <div class="d-flex align-items-center justify-content-between">
@@ -41,7 +41,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col pr-0">
+                    <div class="col pr-1 pb-2">
                         <div class="card bg-danger-subtle ">
                             <div class="card-body  ">
                                 <div class="d-flex align-items-center justify-content-between">
@@ -55,7 +55,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col pr-0">
+                    <div class="col pr-1 pb-2">
                         <div class="card bg-info-subtle">
                             <div class="card-body  ">
                                 <div class="d-flex align-items-center justify-content-between">
@@ -69,7 +69,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col pr-0">
+                    <div class="col pr-1 pb-2">
                         <div class="card bg-success-subtle">
                             <div class="card-body  ">
                                 <div class="d-flex align-items-center justify-content-between">
@@ -83,7 +83,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col pr-0">
+                    <div class="col pr-1 pb-2">
                         <div class="card bg-dark-subtle">
                             <div class="card-body  ">
                                 <div class="d-flex align-items-center justify-content-between">
@@ -116,13 +116,13 @@
             <div v-if="result.buyer_data.length > 0">
                 <div class="panel" v-for="(byr_data) in result.buyer_data">
                     <div class="panel-heading">{{ byr_data.name }}</div>
-                    <div class="panel-body">
+                    <div class="panel-body table-responsive">
                         <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100">
                             <thead>
                                 <tr>
                                     <th class="text-center bg-custom text-white">SL</th>
                                     <th class="text-center bg-custom text-white">OS Unit</th>
-                                    <th class="text-center bg-custom text-white">Order Qty</th>
+                                    <th nowrap class="text-center bg-custom text-white">Order Qty</th>
                                     <th class="text-center bg-custom text-white">Cutting</th>
                                     <th class="text-center bg-custom text-white">Sewing</th>
                                     <th class="text-center bg-custom text-white">Washing</th>
@@ -221,20 +221,20 @@
                                         <div>
                                             <table class="table table-borderless">
                                               <tr>
-                                                <td style="text-align: left; font-size: 14px; font-weight: 600;">
-                                                  Total Qty: {{ modal_result.summary?.total_order }}
+                                                <td>
+                                                  <h5 class="fwb">Total Qty {{ modal_result.summary?.total_order }}</h5>
                                                 </td>
-                                                <td style="text-align: center; font-size: 14px; font-weight: 600;">
-                                                  Total Fob: {{ modal_result.summary?.total_fob }}
+                                                <td>
+                                                  <h5 class="fwb">Total Fob {{ modal_result.summary?.total_fob }}</h5>
                                                 </td>
-                                                <td style="text-align: center; font-size: 14px; font-weight: 600;">
-                                                  Total CM: {{ modal_result.summary?.total_cm }}
+                                                <td>
+                                                  <h5 class="fwb">Total CM {{ modal_result.summary?.total_cm }}</h5>
                                                 </td>
-                                                <td style="text-align: center; font-size: 14px; font-weight: 600;">
-                                                  Total Cutting: {{ modal_result.summary?.total_wash }}
+                                                <td>
+                                                  <h5 class="fwb">Total Cutting {{ modal_result.summary?.total_wash }}</h5>
                                                 </td>
-                                                <td style="text-align: center; font-size: 14px; font-weight: 600;">
-                                                  Total Ship: {{ modal_result.summary?.total_ship }}
+                                                <td>
+                                                  <h5 class="fwb">Total Ship {{ modal_result.summary?.total_ship }}</h5>
                                                 </td>
                                               </tr>
                                             </table>
@@ -266,26 +266,26 @@
 
                                             <tbody class="xyz-body">
                                                 <tr v-for="(item, f) in modal_result.data" :key="f" class="">
-                                                    <td>{{ item.mr_order_code }}</td>
-                                                    <td>{{ item.delivery_date }}</td>
-                                                    <td nowrap>
+                                                    <td class="bg-custom1">{{ item.mr_order_code }}</td>
+                                                    <td class="bg-custom1">{{ item.delivery_date }}</td>
+                                                    <td class="bg-custom1" nowrap>
                                                         <a data-toggle="tooltip" data-placement="top" :title="item.style" :data-original-title="item.style">{{ item.style.length >= 15 ? item.style.substring(0,15) + ".." : item.style }}</a>
                                                     </td>
-                                                    <td>{{ item.season }}</td>
-                                                    <td>{{ item.product_type }}</td>
+                                                    <td class="bg-custom1">{{ item.season }}</td>
+                                                    <td class="bg-custom1">{{ item.product_type }}</td>
                                                     <!-- <td>{{ item.os_unit_id }}</td> -->
                                                     <!-- <td>{{ item.buyer_id }}</td> -->
-                                                    <td>{{ item.order_qty }}</td>
-                                                    <td>{{ item.clr_id }}</td>
-                                                    <td>{{ item.cm }}</td>
-                                                    <td>{{ item.order_fob }}</td>
-                                                    <td>{{ item.clr_qty }}</td>
-                                                    <td>{{ item.cutting_qty }}</td>
-                                                    <td>{{ item.sewing_qty }}</td>
-                                                    <td>{{ item.wash_qty }}</td>
-                                                    <td>{{ item.finish_qty }}</td>
-                                                    <td>{{ item.packing_qty }}</td>
-                                                    <td>{{ item.ship_qty }}</td>
+                                                    <td class="bg-custom1">{{ item.order_qty }}</td>
+                                                    <td class="bg-custom1">{{ item.clr_id }}</td>
+                                                    <td class="bg-custom1">{{ item.cm }}</td>
+                                                    <td class="bg-custom1">{{ item.order_fob }}</td>
+                                                    <td class="bg-custom1">{{ item.clr_qty }}</td>
+                                                    <td class="bg-custom1">{{ item.cutting_qty }}</td>
+                                                    <td class="bg-custom1">{{ item.sewing_qty }}</td>
+                                                    <td class="bg-custom1">{{ item.wash_qty }}</td>
+                                                    <td class="bg-custom1">{{ item.finish_qty }}</td>
+                                                    <td class="bg-custom1">{{ item.packing_qty }}</td>
+                                                    <td class="bg-custom1">{{ item.ship_qty }}</td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -371,6 +371,8 @@ export default {
 <style scoped>
     .bg-custom {
         background: #0796a6;
+        padding-left:5px;
+        padding-right:5px;
     }
     .top-search-month{
         width: 200px;
@@ -420,5 +422,17 @@ export default {
     .card-icon i{
         font-size: 40px;
         padding: 7px;
+    }
+    
+    .bg-custom1 {
+        padding-left:5px;
+        padding-right:5px;
+        vertical-align: middle;
+        text-align: center;
+    }
+    @media (max-width: 479px) {
+        .right-modal-width {
+            width: 93% !important;
+        }
     }
 </style>

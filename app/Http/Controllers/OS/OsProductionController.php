@@ -106,7 +106,8 @@ class OsProductionController extends Controller
         $data['type'] = 'error';
         $input = $request->input;
         $resProdData = $request->data;
-        // dd($request->all());
+        $ordClrKeyBy = collect($resProdData)->keyBy('ord_clr');
+        // dd($ordClrKeyBy);
         DB::beginTransaction();
         try {
             $insertProd = [];
@@ -175,9 +176,28 @@ class OsProductionController extends Controller
                 foreach ($ordClrData as $key => $value) {
                     if(isset($getOrdClr[$value['ord_clr']])){
                         $clumnName = $this->getOprName($input['opr_id']);
+                        $totalProdQty = $getOrdClr[$value['ord_clr']]->total_qty??0;
+                        if($totalProdQty > 0 && $input['opr_id'] > 1){
+                            if($input['opr_id'] > 2){
+                                $totalSewing = $ordClrKeyBy[$value['ord_clr']]['sewing_qty']??0;
+                                if($totalProdQty > $totalSewing){
+                                    $data['message'] = $clumnName.' ( '.$totalProdQty.')'.' can not be exists sewing qty('.$totalSewing.')';
+                                    DB::rollback();
+                                    return $data;
+                                }
+                            }else{
+                                $totalCutting = $ordClrKeyBy[$value['ord_clr']]['cutting_qty']??0;
+                                if($totalProdQty > $totalCutting){
+                                    $data['message'] = $clumnName.' ( '.$totalProdQty.')'.' can not be exists cutting qty('.$totalCutting.')';
+                                    DB::rollback();
+                                    return $data;
+                                }
+                            }
+                        }
+                        
                         $updateOrdClr[] = [
                             'data' => [
-                                $clumnName => $getOrdClr[$value['ord_clr']]->total_qty??0
+                                $clumnName => $totalProdQty
                             ],
                             'keyval' => $value['ord_clr_id']
                         ];
@@ -197,7 +217,6 @@ class OsProductionController extends Controller
                     }
                 }
             }
-
             $data['message'] = "successfully updated!";
             $data['type'] = 'success';
             DB::commit();
@@ -219,5 +238,50 @@ class OsProductionController extends Controller
             5 => 'ship_qty',
         ];
         return $oprData[$oprId];
+    }
+
+    public function report(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $getProd = DB::table('mbm_os.os_productions as prod')
+                ->whereBetween('prod.prod_date', [$request->from_date, $request->to_date])
+                ->where([
+                    ['prod.os_unit_id', '=', $request->unit_id],
+                    ['prod.opr_id', '=', $request->opr_id],
+                ])
+                ->leftJoin('mbm_os.os_orders as ord', 'prod.os_order_id', '=', 'ord.id')
+                ->leftJoin('mbm_os.os_order_color as ordClr', function($join)
+                {
+                    $join->on('prod.os_order_id', '=', 'ordClr.os_order_id');
+                    $join->on('prod.clr_id', '=', 'ordClr.clr_id');
+                })
+                ->select(
+                    'ord.mr_order_code', 'ord.style', 'ord.order_qty',
+                    'prod.id', 'prod.clr_id', 'prod.clr_qty', 'prod.prod_qty', 'prod.prod_date', 'prod.created_by',
+                    'ordClr.id as ord_clr_id', 'ordClr.cutting_qty', 'ordClr.sewing_qty', 'ordClr.wash_qty', 'ordClr.finish_qty', 'ordClr.packing_qty', 'ordClr.ship_qty', 'ordClr.os_unit_id', 'ordClr.os_order_id', 'ordClr.mr_order_id',
+                    DB::raw("CONCAT_WS('-', prod.os_order_id, prod.clr_id) as ord_clr")
+                )
+                ->orderBy('prod_date', 'asc')
+                ->get();
+            $getCreator = collect($getProd)->pluck('created_by')->unique();
+            $totalProd = collect($getProd)->sum('prod_qty')??0;
+            $totalClrQty = collect($getProd)->unique('ord_clr')->sum('clr_qty')??0;
+            // dd($totalClrQty);
+            // $getProd = collect($getProd)->groupBy('prod_date', true);
+            $getUser = DB::table('users')->whereIn('id', $getCreator)->pluck('name', 'id');
+            // dd($getProd);
+            $data['values'] = [
+                'data' => $getProd,
+                'total_qty' => $totalProd,
+                'total_clr_qty' => $totalClrQty,
+                'users' => $getUser
+            ];
+            $data['type'] = 'success';
+            // dd($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
     }
 }

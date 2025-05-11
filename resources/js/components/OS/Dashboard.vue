@@ -221,20 +221,20 @@
                                         <div>
                                             <table class="table table-borderless">
                                               <tr>
-                                                <td style="text-align: left; font-size: 14px; font-weight: 600;">
-                                                  Total Qty: {{ modal_result.summary?.total_order }}
+                                                <td>
+                                                  <h5 class="fwb">Total Qty {{ modal_result.summary?.total_order }}</h5>
                                                 </td>
-                                                <td style="text-align: center; font-size: 14px; font-weight: 600;">
-                                                  Total Fob: {{ modal_result.summary?.total_fob }}
+                                                <td>
+                                                  <h5 class="fwb">Total Fob {{ modal_result.summary?.total_fob }}</h5>
                                                 </td>
-                                                <td style="text-align: center; font-size: 14px; font-weight: 600;">
-                                                  Total CM: {{ modal_result.summary?.total_cm }}
+                                                <td>
+                                                  <h5 class="fwb">Total CM {{ modal_result.summary?.total_cm }}</h5>
                                                 </td>
-                                                <td style="text-align: center; font-size: 14px; font-weight: 600;">
-                                                  Total Cutting: {{ modal_result.summary?.total_wash }}
+                                                <td>
+                                                  <h5 class="fwb">Total Cutting {{ modal_result.summary?.total_wash }}</h5>
                                                 </td>
-                                                <td style="text-align: center; font-size: 14px; font-weight: 600;">
-                                                  Total Ship: {{ modal_result.summary?.total_ship }}
+                                                <td>
+                                                  <h5 class="fwb">Total Ship {{ modal_result.summary?.total_ship }}</h5>
                                                 </td>
                                               </tr>
                                             </table>

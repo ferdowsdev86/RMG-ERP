@@ -646,13 +646,18 @@ class UserController extends Controller
 
     public function getPermission(Request $request)
     {
-        $user = User::where('associate_id', $request->id)->first();
-        //$test = $user->hasPermissionTo('Add User');
-        //dd($test);
         $permissions = Permission::orderBy('groups','ASC')->get();
         $permissions = $permissions->groupBy(['module','groups']);
 
-        return view('hr.adminstrator.get-permission', compact('user','permissions'))->render();
+        $user = User::where('associate_id', $request->id)->firstOrFail();
+        // Load permissions only once for this user to prevent repeated DB hits
+        $allPermissions = Permission::orderBy('groups', 'ASC')->get()->groupBy(['module','groups']);
+
+        // Eager-load user's permissions to avoid repeated checks
+        $userPermissions = $user->getAllPermissions()->pluck('name')->toArray();
+        $directPermissions = $user->permissions->pluck('name')->toArray();
+
+        return view('hr.adminstrator.get-permission', compact('user','permissions', 'allPermissions', 'userPermissions', 'directPermissions'))->render();
     }
 
     public function syncPermission(Request $request)

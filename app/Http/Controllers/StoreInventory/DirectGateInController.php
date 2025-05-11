@@ -333,11 +333,9 @@ class DirectGateInController extends Controller
                     'updated_by' => auth()->user()->id,
                 ]);
 
-
+                // dd(collect($request->pi)->where('check', true)->first()['mr_buyer_b_id']);
             $gate_in = DB::table('mbm_store_inventory.gate_in')->where('d_gate_in_master_id', $id)->first();
-
-
-            if (!empty($gate_in) && !empty($request->images)) {
+            if (!empty($gate_in)){
                 DB::table('mbm_store_inventory.gate_in')
                     ->where('id', $gate_in->id)
                     ->update([
@@ -352,6 +350,10 @@ class DirectGateInController extends Controller
                         'direct_status' => 1,
                         'received_by' => auth()->user()->id,
                     ]);
+            }
+
+            if (!empty($gate_in) && !empty($request->images)) {
+
 
                 //update image by gate in id
 
@@ -577,7 +579,7 @@ class DirectGateInController extends Controller
                 ->groupBy('d.pi_id')
                 ->get()
                 ->keyBy('pi_id');
-            
+
             // dd($piStyles);
 
 

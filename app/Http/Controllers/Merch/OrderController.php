@@ -2487,7 +2487,9 @@ class OrderController extends Controller
                         $piCount = count($getPI[$q['id']]);
                         $totalPrice = 0;
                         foreach ($getPI[$q['id']] as $key => $pi) {
-                            $totalPrice += ($pi->pi_value/$pi->pi_qty);
+                            if($pi->pi_value > 0 && $pi->pi_qty > 0){
+                                $totalPrice += ($pi->pi_value/$pi->pi_qty);
+                            }
                         }
                         if($totalPrice > 0){
                             $q['pi_unit_price'] = number_format($totalPrice/$piCount, 4, '.', '');

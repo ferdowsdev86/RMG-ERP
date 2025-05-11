@@ -1535,12 +1535,17 @@ class PoService
                 // season info
                 $summary['season_code'] = array_filter(preg_split('/\t/', $basicInfoSplice[2]))[0]??'';
                 // po ex-factory, ship mode, incoterm
-                $poShippingInfo = array_filter(preg_split('/\t/', $basicInfoSplice[4]));
-                $poExFty = DateTime::createFromFormat('d/m/Y', $poShippingInfo[1])->format('Y-m-d');
+                preg_match('/\b\d{2}\/\d{2}\/\d{4}\b/', $basicInfoSplice[4], $exFactoryData);
+                $poExFty = DateTime::createFromFormat('d/m/Y', $exFactoryData[0])->format('Y-m-d');
                 $summary['po_ex_fty'] = date('Y-m-d', strtotime('-1 day', strtotime($poExFty))); // decision rafez vai 
+                $basicInfoSplice[4] = str_replace(' ', "\t", $basicInfoSplice[4]);
+                $poShippingInfo = array_filter(preg_split('/\t/', $basicInfoSplice[4]));
+
+                // $poExFty = DateTime::createFromFormat('d/m/Y', $poShippingInfo[1])->format('Y-m-d');
+                // $summary['po_ex_fty'] = date('Y-m-d', strtotime('-1 day', strtotime($poExFty))); // decision rafez vai 
                 $summary['inco_term'] = $poShippingInfo[2]??'';
                 $summary['ship_mode'] = $poShippingInfo[3]??'';
-
+                
                 // po color size details
                 $clrSizeInfoData = substr($pageData, strpos($pageData, "TOTAL ORDER"), strpos($pageData, "COST PRICE:"));
                 $clrSizeInfoExp = array_diff(explode(PHP_EOL, $clrSizeInfoData), array(' '));

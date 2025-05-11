@@ -374,7 +374,7 @@ class BTBController extends Controller
                     "cancel_amount","cancel_date","close_date","total_amend_amount","lc_open_charge","stamp_charge","credit_report_charge",
                     "vat_on_credit_report_charge","lc_clause_charge","dc_amendment_charge","minimum_charge","insurance_company_id",
                     "from_port_id", "to_port_id","total_ic","total_lc_charge","epz_status"
-                ])->merge(['updated_by'=>auth()->user()->id,'updated_at' => date('Y-m-d H:i:s')])->all();
+                ])->merge(['is_dummy' => $request->is_dummy == "true" ? 1 : 2,'updated_by'=>auth()->user()->id,'updated_at' => date('Y-m-d H:i:s')])->all();
 
                 $btb_master = BTBMaster::with(['has_btb_child','supplier','ins_comp','currency','lc_type','file'])->find($request->id);
                 $lc_type = $btb_master->lc_type->lc_type_name;

@@ -704,7 +704,7 @@ export default {
                                         let stock = stock_data?.[`${shade.shade_id}_${tex.tex_id}_${tex.brand}`] || [];
                                         const stock_qty = stock?.stock_qty || 0;
                                         tex.stock_qty = stock_qty;
-                                        tex.stock_data = stock?.stock_data || 0;
+                                        tex.stock_data = stock?.stock_data || [];
                                         if(parseFloat(stock_qty) > 0 && parseFloat(tex.stock_booking_qty) > 0)
                                         {
                                             stock_data[`${shade.shade_id}_${tex.tex_id}_${tex.brand}`].stock_qty = parseFloat(stock_qty) - parseFloat(tex.stock_booking_qty);
@@ -726,7 +726,7 @@ export default {
                 singleBom.total_booking_qty = bom_req_qty;
                 singleBom.total_booking_value = bom_value;
                 console.log(bom_garments_qty);
-                
+
                 if (parseFloat(bom_garments_qty) > parseFloat(singleBom.garments_qty)) {
                     $.notify("Booking garments quantity must less than or equal order garments quantity!", 'error');
                 } else {

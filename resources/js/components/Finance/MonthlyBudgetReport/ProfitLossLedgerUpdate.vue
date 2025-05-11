@@ -112,6 +112,12 @@
                                                                 style="text-align: center;white-space: nowrap;"
                                                                 colspan="2">Account Description</th>
                                                             <th class="sticky-head bg-primary text-white"
+                                                                style="text-align: center;white-space: nowrap;border-left: none;">Carry Forward Amount (BDT)
+                                                            </th>
+                                                            <th class="sticky-head bg-primary text-white"
+                                                                style="text-align: center;white-space: nowrap;border-left: none;">Exc. / Inc.
+                                                            </th>
+                                                            <th class="sticky-head bg-primary text-white"
                                                                 style="text-align: center;white-space: nowrap;border-left: none;">Ledger Amount (BDT)
                                                             </th>
                                                             <th class="sticky-head bg-primary text-white"
@@ -119,6 +125,9 @@
                                                             </th>
                                                             <th class="sticky-head bg-primary text-white"
                                                                 style="text-align: center;white-space: nowrap;border-left: none;">Remaining Amount (BDT)
+                                                            </th>
+                                                            <th class="sticky-head bg-primary text-white"
+                                                                style="text-align: center;white-space: nowrap;border-left: none;">Final Report Amount (BDT)
                                                             </th>
                                                         </tr>
 
@@ -129,25 +138,44 @@
                                                                 <td>{{ ledger.code }}</td>
                                                                 <td>{{ ledger.name }}</td>
                                                                 <td style="text-align: right;">
+                                                                    {{ numberFormat(ledger.previous_amount) }}
+                                                                </td>
+                                                                <td class="text-center">
+                                                                        <label class="switch">
+                                                                            <input type="checkbox" :id="`shipment_ledger_prev_amount_toggle_${i}`" @click="toggleCheckbox(ledger)"
+                                                                                :checked="parseInt(ledger.calculation) === 2 ? true : false">
+                                                                            <div class="slider round"></div>
+                                                                        </label>
+                                                                    </td>
+                                                                <td style="text-align: right;">
                                                                     {{ numberFormat(ledger.total_amount) }}
                                                                 </td>
                                                                 <td>
-                                                                    <input type="text" placeholder="0" @input="shipmentLedgerRowCalculation(ledger)" v-model.number="ledger.adjust_amount" :id="`shipment_ledger_adjusted_amount_${i}`" class="form-control text-right" min="0">
+                                                                    <input type="text" placeholder="0" @input="shipmentLedgerRowCalculation(ledger)" v-model="ledger.adjust_amount" :id="`shipment_ledger_adjusted_amount_${i}`" class="form-control text-right" min="0">
                                                                 </td>
                                                                 <td style="text-align: right;">{{ numberFormat(ledger.remaining_amount) }}</td>
+                                                                <td style="text-align: right;">{{ numberFormat(ledger.final_amount) }}</td>
                                                             </tr>
                                                         </template>
                                                         <tr>
                                                             <td colspan="2"><b>Total Revenue</b></td>
                                                             <td  style="text-align: right;font-weight:bold;">
+                                                                {{ numberFormat(Object.values(fields.ledger_data.shipment_ledger_data.ledgers).reduce((total,{previous_amount}) => parseFloat(total)+parseFloat(previous_amount||0),0)) }}
+                                                            </td>
+                                                            <td></td>
+                                                            <td  style="text-align: right;font-weight:bold;">
                                                                 {{ numberFormat(fields.ledger_data.shipment_ledger_data.total_amount) }}</td>
                                                             <td  style="text-align: right;font-weight:bold;">
                                                                 {{ numberFormat(fields.ledger_data.shipment_ledger_data.adjust_amount) }}</td>
                                                             <td  style="text-align: right;font-weight:bold;">
-                                                                {{ numberFormat(fields.ledger_data.shipment_ledger_data.remaining_amount) }}</td>
+                                                                {{ numberFormat(fields.ledger_data.shipment_ledger_data.remaining_amount) }}
+                                                            </td>
+                                                            <td  style="text-align: right;font-weight:bold;">
+                                                                {{ numberFormat(Object.values(fields.ledger_data.shipment_ledger_data.ledgers).reduce((total,{final_amount}) => parseFloat(total)+parseFloat(final_amount||0),0)) }}
+                                                            </td>
                                                         </tr>
                                                         <tr>
-                                                            <td :colspan="5"
+                                                            <td :colspan="8"
                                                                 style="height: 10px;">
                                                             </td>
                                                         </tr>
@@ -156,30 +184,48 @@
                                                                 <td>{{ ledger.code }}</td>
                                                                 <td>{{ ledger.name }}</td>
                                                                 <td style="text-align: right;">
+                                                                    {{ numberFormat(ledger.previous_amount) }}
+                                                                </td>
+                                                                <td class="text-center">
+                                                                        <label class="switch">
+                                                                            <input type="checkbox" :id="`cost_sales_ledger_prev_amount_toggle_${i}`" @click="toggleCheckbox(ledger)"
+                                                                                :checked="parseInt(ledger.calculation) === 2 ? true : false">
+                                                                            <div class="slider round"></div>
+                                                                        </label>
+                                                                    </td>
+                                                                <td style="text-align: right;">
                                                                     {{ numberFormat(ledger.total_amount) }}
                                                                 </td>
                                                                 <td>
-                                                                    <input type="text" placeholder="0" @input="costLedgerRowCalculation(ledger)" v-model.number="ledger.adjust_amount" :id="`cost_sales_ledger_adjusted_amount_${i}`" class="form-control text-right" min="0">
+                                                                    <input type="text" placeholder="0" @input="costLedgerRowCalculation(ledger)" v-model="ledger.adjust_amount" :id="`cost_sales_ledger_adjusted_amount_${i}`" class="form-control text-right" min="0">
                                                                 </td>
                                                                 <td style="text-align: right;">{{ numberFormat(ledger.remaining_amount) }}</td>
+                                                                <td style="text-align: right;">{{ numberFormat(ledger.final_amount) }}</td>
                                                             </tr>
                                                         </template>
                                                         <tr>
                                                             <td colspan="2"><b>Cost Of Sales</b></td>
+                                                            <td  style="text-align: right;font-weight:bold;">
+                                                                {{ numberFormat(Object.values(fields.ledger_data.shipment_ledger_data.ledgers).reduce((total,{previous_amount}) => parseFloat(total)+parseFloat(previous_amount||0),0)) }}
+                                                            </td>
+                                                            <td></td>
                                                             <td  style="text-align: right;font-weight:bold;">
                                                                 {{ numberFormat(fields.ledger_data.cost_ledger_data.total_amount) }}</td>
                                                             <td  style="text-align: right;font-weight:bold;">
                                                                 {{ numberFormat(fields.ledger_data.cost_ledger_data.adjust_amount) }}</td>
                                                             <td  style="text-align: right;font-weight:bold;">
                                                                 {{ numberFormat(fields.ledger_data.cost_ledger_data.remaining_amount) }}</td>
+                                                            <td  style="text-align: right;font-weight:bold;">
+                                                                {{ numberFormat(Object.values(fields.ledger_data.shipment_ledger_data.ledgers).reduce((total,{final_amount}) => parseFloat(total)+parseFloat(final_amount||0),0)) }}
+                                                            </td>
                                                         </tr>
                                                         <tr>
-                                                            <td :colspan="5"
+                                                            <td :colspan="8"
                                                                 style="height: 10px;">
                                                             </td>
                                                         </tr>
                                                         <tr>
-                                                            <td :colspan="5"
+                                                            <td :colspan="8"
                                                                 style="font-size:16px;background: #ffe2c2;">
                                                                 <b style="text-transform: capitalize;position: relative;font-size:16px;">
                                                                             <i class="fa hidden-print cursor-pointer fs-18"
@@ -190,16 +236,25 @@
                                                         </tr>
                                                         <template v-for="(group,i) in fields.ledger_data.expense_ledger_data">
                                                                 <tr v-for="(ledger,k) in group.ledgers" :key="i+'_1_'+k" v-if="group.expand">
-
                                                                     <td :class="ledger.account_group_id ? 'text-primary ledger-text' : ''">{{ ledger.code }}</td>
                                                                     <td :class="ledger.account_group_id ? 'text-primary ledger-text' : ''">{{ ledger.name }}</td>
+                                                                    <td style="text-align: right;">
+                                                                        {{ numberFormat(ledger.previous_amount) }}
+                                                                    </td>
+                                                                    <td class="text-center">
+                                                                        <label class="switch">
+                                                                            <input type="checkbox"  :id="`expense_ledger_prev_amount_toggle_${i}_${k}`" @click="toggleCheckbox(ledger)"
+                                                                                :checked="parseInt(ledger.calculation) === 2 ? true : false">
+                                                                            <div class="slider round"></div>
+                                                                        </label>
+                                                                    </td>
                                                                     <td style="text-align: right;white-space: nowrap;">
                                                                         {{ numberFormat(ledger.total_expense) }}</td>
                                                                     <td style="text-align: right;white-space: nowrap;">
-                                                                        <input type="text" placeholder="0" @input="expenseLedgerRowCalculation(ledger,group)" v-model.number="ledger.adjust_amount" :id="`expense_ledger_adjusted_amount_${i}`" class="form-control text-right" min="0">
+                                                                        <input type="text" placeholder="0" @input="expenseLedgerRowCalculation(ledger,group)" v-model="ledger.adjust_amount" :id="`expense_ledger_adjusted_amount_${i}_${k}`" class="form-control text-right" min="0">
                                                                     </td>
-                                                                    <td style="text-align: right;white-space: nowrap;">
-                                                                        {{ numberFormat(ledger.remaining_amount) }}</td>
+                                                                    <td style="text-align: right;white-space: nowrap;">{{ numberFormat(ledger.remaining_amount) }}</td>
+                                                                    <td style="text-align: right;">{{ numberFormat(ledger.final_amount) }}</td>
                                                                 </tr>
                                                                 <tr :key="i+'_2'">
                                                                     <td colspan="2" style="text-transform: capitalize;">
@@ -209,12 +264,20 @@
                                                                             @click="group.expand = !group.expand"></i> {{ group.name }}
                                                                         </b>
                                                                     </td>
+                                                                    <td  style="text-align: right;font-weight:bold;">
+                                                                        {{ numberFormat(Object.values(group.ledgers).reduce((total,{previous_amount}) => parseFloat(total)+parseFloat(previous_amount||0),0)) }}
+                                                                    </td>
+                                                                    <td></td>
                                                                     <td style="text-align: right;white-space: nowrap;">
                                                                         <b>{{ numberFormat(group.total_expense) }}</b></td>
                                                                     <td style="text-align: right;white-space: nowrap;">
                                                                         <b>{{ numberFormat(group.adjust_amount) }}</b></td>
                                                                     <td style="text-align: right;white-space: nowrap;">
                                                                         <b>{{ numberFormat(group.remaining_amount) }}</b></td>
+
+                                                                    <td  style="text-align: right;font-weight:bold;">
+                                                                        {{ numberFormat(Object.values(group.ledgers).reduce((total,{final_amount}) => parseFloat(total)+parseFloat(final_amount||0),0)) }}
+                                                                    </td>
                                                                 </tr>
                                                             </template>
                                                     </tbody>
@@ -385,6 +448,11 @@ export default {
         }
     },
     methods: {
+        toggleCheckbox(ledger) {
+            ledger.calculation = ledger.calculation === '1' ? '2' : '1';
+            const final_amount = parseFloat(ledger.adjust_amount||0) + (parseInt(ledger.calculation) === 2 ? parseFloat(ledger.previous_amount||0) : 0);
+            ledger.final_amount = final_amount.toFixed(2);
+        },
         expandAllGroup()
         {
             this.expand_all = !this.expand_all;
@@ -394,39 +462,47 @@ export default {
         },
         shipmentLedgerRowCalculation(ledger)
         {
+            ledger.adjust_amount = parseFloat(ledger.adjust_amount.toString().replace(/,/g, ""));
             if(parseFloat(ledger.adjust_amount) > parseFloat(ledger.total_amount))
             {
-                ledger.adjust_amount = ledger.remaining_amount = null;
+                ledger.adjust_amount = ledger.remaining_amount = ledger.final_amount = null;
                 $.notify("custom amount must be less than or equal ledger amount","error");
             }else{
                 ledger.remaining_amount = parseFloat(ledger.total_amount - ledger.adjust_amount).toFixed(2);
 
+                const final_amount = parseFloat(ledger.adjust_amount) + (parseInt(ledger.calculation) === 2 ? parseFloat(ledger.previous_amount||0) : 0);
+                ledger.final_amount = final_amount.toFixed(2);
             }
             this.fields.ledger_data.shipment_ledger_data.adjust_amount = (Object.values(this.fields.ledger_data.shipment_ledger_data.ledgers).reduce((total,{adjust_amount}) => parseFloat(total)+parseFloat(adjust_amount||0),0)).toFixed(2);
             this.fields.ledger_data.shipment_ledger_data.remaining_amount = (Object.values(this.fields.ledger_data.shipment_ledger_data.ledgers).reduce((total,{remaining_amount}) => parseFloat(total)+parseFloat(remaining_amount||0),0)).toFixed(2);
         },
         costLedgerRowCalculation(ledger)
         {
+            ledger.adjust_amount = parseFloat(ledger.adjust_amount.toString().replace(/,/g, ""));
             if(parseFloat(ledger.adjust_amount) > parseFloat(ledger.total_amount))
             {
-                ledger.adjust_amount = ledger.remaining_amount = null;
+                ledger.adjust_amount = ledger.remaining_amount =  ledger.final_amount = null;
                 $.notify("custom amount must be less than or equal ledger amount","error");
             }else{
                 ledger.remaining_amount = parseFloat(ledger.total_amount-ledger.adjust_amount).toFixed(2);
 
+                const final_amount = parseFloat(ledger.adjust_amount) + (parseInt(ledger.calculation) === 2 ? parseFloat(ledger.previous_amount||0) : 0);
+                ledger.final_amount = final_amount.toFixed(2);
             }
             this.fields.ledger_data.cost_ledger_data.adjust_amount = (Object.values(this.fields.ledger_data.cost_ledger_data.ledgers).reduce((total,{adjust_amount}) => parseFloat(total)+parseFloat(adjust_amount||0),0)).toFixed(2);
             this.fields.ledger_data.cost_ledger_data.remaining_amount = (Object.values(this.fields.ledger_data.cost_ledger_data.ledgers).reduce((total,{remaining_amount}) => parseFloat(total)+parseFloat(remaining_amount||0),0)).toFixed(2);
         },
         expenseLedgerRowCalculation(ledger,group)
         {
+            ledger.adjust_amount = parseFloat(ledger.adjust_amount.toString().replace(/,/g, ""));
             if(parseFloat(ledger.adjust_amount) > parseFloat(ledger.total_expense))
             {
-                ledger.adjust_amount = ledger.remaining_amount = null;
+                ledger.adjust_amount = ledger.remaining_amount = ledger.final_amount = null;
                 $.notify("custom amount must be less than or equal ledger amount","error");
             }else{
                 ledger.remaining_amount = parseFloat(ledger.total_expense - ledger.adjust_amount).toFixed(2);
-
+                const final_amount = parseFloat(ledger.adjust_amount) + (parseInt(ledger.calculation) === 2 ? parseFloat(ledger.previous_amount||0) : 0);
+                ledger.final_amount = final_amount.toFixed(2);
             }
             group.adjust_amount = (Object.values(group.ledgers).reduce((total,{adjust_amount}) => parseFloat(total)+parseFloat(adjust_amount||0),0)).toFixed(2);
             group.remaining_amount = (Object.values(group.ledgers).reduce((total,{remaining_amount}) => parseFloat(total)+parseFloat(remaining_amount||0),0)).toFixed(2);
@@ -574,6 +650,13 @@ export default {
     background: #fff;
     border: 1px solid #dee2e6;
 }
+.sticky-head{
+    position:sticky;
+    top:0;
+    color: #fff;
+    background: #089bab;
+    z-index: 999;
+}
 .sticky-2{
     position: sticky;
     top: 31px;
@@ -630,5 +713,68 @@ export default {
     text-align: center;
     pointer-events: none;
     color: #aaa;
+}
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 25px;
+    margin: 0;
+    vertical-align: middle;
+}
+
+.switch input {
+    display: none;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #101010;
+    -webkit-transition: 0.4s;
+    transition: 0.4s;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: 0.4s;
+}
+
+input:checked+.slider {
+    background-color: #089bab;
+}
+
+input:focus+.slider {
+    box-shadow: 0 0 1px #101010;
+}
+
+input:checked+.slider:before {
+    -webkit-transform: translateX(24px);
+    -ms-transform: translateX(24px);
+    transform: translateX(24px);
+}
+
+.slider.round {
+    border-radius: 34px;
+}
+
+.slider.round:before {
+    border-radius: 50%;
+}
+.report-section-fixed {
+    height: calc(100vh - 185px);
+    padding-bottom: 10px;
+    overflow: auto;
+    top: 0;
 }
 </style>

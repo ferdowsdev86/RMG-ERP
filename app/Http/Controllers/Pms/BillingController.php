@@ -21,6 +21,7 @@ use App\Models\PmsModels\Warehouses;
 use App\Models\PmsModels\BillingChalan;
 use App\Models\PmsModels\PurchaseOrderAmend;
 use Illuminate\Support\Facades\Mail;
+use App\Models\PmsModels\Requisition;
 use DB, Auth, DataTables;
 
 class BillingController extends Controller
@@ -373,8 +374,10 @@ class BillingController extends Controller
                 'Unit',
                 'purchaseOrderRequisitions',
                 'purchaseOrderRequisitions.requisition',
-                'receiver','project'
+                'receiver','project',
+                'relPurchaseOrderItems.mconTradingItems',
             ])->findOrFail($id);
+            $get_requisition = Requisition::with('requisitionItems')->find($purchaseOrder->purchaseOrderRequisitions[0]['requisition_id']);
             $payment_terms = [];
             $decodes = "";
            // return $purchaseOrder->new_payment_terms_status;
@@ -406,13 +409,14 @@ class BillingController extends Controller
             foreach ($purchaseOrder->purchaseOrderRequisitions as $value) {
                 $requisition[] = $value->requisition->reference_no;
             }
-
+            
             return viewMPDF('pms.backend.pages.billing.po-invoice-pdf', [
                 'title' => $title,
                 'purchaseOrder' => $purchaseOrder,
                 'deliveryContact' => $deliveryContact,
                 'amend_data' => $amend_data,
                 'requisition_no' => rtrim(implode(', ',$requisition),', '),
+                'requisition' => $get_requisition,
                 'payment_terms' => $payment_terms
             ], $title, $title);
 

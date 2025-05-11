@@ -203,7 +203,8 @@ class EntryController extends Controller
         return $effected_rows;
     }
 
-    public function new_index(){        
+    public function new_index(){
+        $this->unit2entries();
         $data['data'] = [
             'title' => 'Entries',
             'entryTypes' => EntryType::all(),

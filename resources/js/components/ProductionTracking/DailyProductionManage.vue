@@ -356,11 +356,19 @@
                                                                     </div> -->
 
                                                                     <div class="input-group mb-3" v-if="pro.po_status === '2'">
+                                                                        <button 
+                                                                            v-if="fields.opr_id == 3 && fields.status == 'In'"
+                                                                            type="button"
+                                                                            style="padding: 4px 10px; border: none; border-radius: none;"
+                                                                            class="btn btn-outline-primary" @click="openExchangeModal(pro)"><i
+                                                                            style=" margin: 3px 1px !important; font-size: 16px !important;"
+                                                                            class="las la-exchange-alt"
+                                                                            aria-hidden="true"></i></button>
                                                                         <input type="number" v-model="pro.in_qty"
                                                                             class="form-control" step="any" placeholder="0"
                                                                             aria-label="0" aria-describedby="out-qty2"
                                                                             @input="sizeQtyStatus(prd_data, pro)">
-                                                                        <span class="input-group-text" id="out-qty2">
+                                                                        <!-- <span class="input-group-text" id="out-qty2">
                                                                             <button type="button"
                                                                                 style="padding: 0px; border: none; border-radius: none;"
                                                                                 class="btn btn-outline-primary"
@@ -369,7 +377,7 @@
                                                                                     style=" margin: 3px 1px !important; font-size: 16px !important;"
                                                                                     class="fa fa-plus-square"
                                                                                     aria-hidden="true"></i></button>
-                                                                        </span>
+                                                                        </span> -->
                                                                     </div>
 
                                                                     <!-- <div class="row"
@@ -429,7 +437,14 @@
                                                                     </div> -->
 
                                                                     <div class="input-group mb-3" v-if="pro.po_status === '0'">
-
+                                                                        <button 
+                                                                            v-if="fields.opr_id == 3 && fields.status == 'In'"
+                                                                            type="button"
+                                                                            style="padding: 4px 10px; border: none; border-radius: none;"
+                                                                            class="btn btn-outline-primary" @click="openExchangeModal(pro)"><i
+                                                                            style=" margin: 3px 1px !important; font-size: 16px !important;"
+                                                                            class="las la-exchange-alt"
+                                                                            aria-hidden="true"></i></button>
                                                                         <!-- <input v-if="pro.line_plan_id !== '' && fields.status == 'Out' && fields.opr_id == 2 && pro.line_loading_plan_target.length === 0" type="number" v-model="pro.in_qty" class="form-control" step="any" placeholder="0" aria-label="0" aria-describedby="out-qty1" readonly style="background:#f4f213;"> -->
                                                                         <input type="number" v-model="pro.in_qty"
                                                                             class="form-control" step="any" placeholder="0"
@@ -1580,6 +1595,7 @@
             </div>
         </div>
         <!-- print outside po modal -->
+        <ExchangeModal v-if="displayExchangeModal" @closeModal="displayExchangeModal = false" :data="exchangeData" @closeModalWithSuccess="dailyProductionLoad()"></ExchangeModal>
     </div>
 </template>
 <!-- <script>
@@ -1590,13 +1606,16 @@ $(function () {
 
 <script>
 import HoulyOutputTable from './components/HourlyOutputTable.vue';
+import ExchangeModal from './ExchangeModal.vue';
 
 export default {
     name: "DailyProductionManage",
     props: ['attributes'],
-    components: { HoulyOutputTable },
+    components: { HoulyOutputTable, ExchangeModal },
     data() {
         return {
+            exchangeData: null,
+            displayExchangeModal: false,
             url: window.location.origin,
             lineLoadingLoader: false,
             poModal: false,
@@ -1713,6 +1732,30 @@ export default {
         this.fields.production_date = this.attributes.current_date;
     },
     methods: {
+        openExchangeModal(data) {
+            console.log(data.po_id, data.hr_line_id, data.in_qty, data.prod_unit_id, data.prod_date)
+            axios.get('/production-tracking/get-exchange-data', { 
+                params: {
+                    'po_id': data.po_id,
+                    'hr_line_id': data.hr_line_id,
+                    'in_qty': data.in_qty,
+                    'prod_unit_id': data.prod_unit_id,
+                    'prod_date': data.prod_date
+                } 
+            })
+                .then(response => {
+                    if (response.data.status == 'success') {
+                        this.exchangeData = response.data.data;
+                        this.displayExchangeModal = true;
+                    }
+                })
+                .catch(error => {
+                    console.warn(error)
+                })
+                .finally(() => {
+                    console.info("Request resolved")
+                });
+        },
         poNoWithRef(po) {
             let poNo = po.po_no;
             // console.log(po.po_no, po.ref_po_no)

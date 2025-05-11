@@ -48,6 +48,9 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     // check line loading
     $router->get('production-line-loading-check', 'DailyProductionController@lineLoadCheck');
 
+    $router->get('get-exchange-data', 'DailyProductionController@getExchangeData');
+    $router->post('save-exchange-data', 'DailyProductionController@saveExchangeData');
+
 
     // Finish production entry
     $router->resource('finish-hourly-production', 'FinishHourlyProductionController');

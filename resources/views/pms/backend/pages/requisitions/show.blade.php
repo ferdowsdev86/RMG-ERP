@@ -62,7 +62,6 @@
                         @if($requisition->status==1)
                         <th>Approved Qty</th>
                         @endif
-
                     </tr>
                 </thead>
 
@@ -73,13 +72,12 @@
                     $total_delivery_qty = 0;
                     $total_approved_qty = 0;
                     @endphp
-                    @forelse($requisition->items as $key=>$item)
-
+                    @forelse($req_items as $key=>$item)
                     <tr>
                         <td class="text-center">{{$key+1}}</td>
-                        <td>{{isset($item->product->category->name)?$item->product->category->name:''}}</td>
-                        <td>{{isset($item->product->name)?$item->product->name:''}} {{ getProductAttributesFaster($item->product) }}</td>
-                        <td>{{ isset($item->product->productUnit->unit_name)?$item->product->productUnit->unit_name:'' }}</td>
+                        <td>{{ $item->category }}</td>
+                        <td>{{ $item->name }}</td>
+                        <td>{{ $item->uom }}</td>
                         @can('requisition-acknowledge')
                         <td class="text-center">
                             @php

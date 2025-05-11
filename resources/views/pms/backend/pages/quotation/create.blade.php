@@ -127,24 +127,28 @@
                                     <tbody>
 
                                         @if(isset($requestProposal->requestProposalDetails))
-
                                         @foreach($requestProposal->requestProposalDetails as $key=>$item)
-
                                         <tr>
                                             {{-- <td>{{$key+1}}</td>
                                             <td>{{$item->product->category?$item->product->category->name:''}}</td> --}}
                                             <td>
                                                 @if($item->product_type == 1)
-
-                                                {{isset($item->product->name)?$item->product->name:''}} {{ getProductAttributesFaster($item->product) }}
+                                                    {{ isset($item->product->name)?$item->product->name:''}} 
+                                                    {{ getProductAttributesFaster($item->product) }}
+                                                @elseif($item->product_type == 3)
+                                                    {{ isset($item->mcontradingitems->name) ? $item->mcontradingitems->name:'' }}
                                                 @else
-                                                {{ optional($item->material)->item_name }}
+                                                    {{ optional($item->material)->item_name }}
                                                 @endif
                                                 <input type="hidden" name="product_id[]" class="form-control" value="{{$item->product_id}}">
                                                 <input type="hidden" name="product_type[{{$item->product_id}}]" class="form-control" value="{{$item->product_type}}">
                                             </td>
                                             <td>
-                                                {{$item->product_type == 1 ? $item->product->productUnit->unit_name : ''}}
+                                                @if($item->product_type == 1)
+                                                    {{ $item->product->productUnit->unit_name }}
+                                                @elseif($item->product_type == 3)
+                                                    {{ $item->mcontradingitems->productUnit ?$item->mcontradingitems->productUnit->unit_name : "" }}
+                                                @endif
                                             </td>
                                             <td>
                                             <input type="text" name="unit_price[{{$item->product_id}}]" required class="form-control text-right" value="0.00"  id="unitPrice{{$item->product_id}}" placeholder="0.00" onkeyup="calculateSubtotal({{$item->product_id}})" onchange="calculateSubtotal({{$item->product_id}})">

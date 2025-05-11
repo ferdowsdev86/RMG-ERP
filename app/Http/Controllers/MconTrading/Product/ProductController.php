@@ -7,18 +7,20 @@ use App\Models\MconTrading\Product;
 use App\Models\MconTrading\Category;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use DB;
 
 class ProductController extends Controller{
     
     public function index(){
         $data =[
-            'categories' => Category::orderBy('name', 'asc')->get()
+            'categories' => Category::orderBy('name', 'asc')->get(),
+            'uom' => DB::table('uom')->get()
         ];
         return view('mcontrading.product.list', compact('data'));
     }
     
     public function data(Request $e){
-        $qry = Product::with(['category'])->orderBy('name', 'asc')
+        $qry = Product::with(['category', 'productUnit'])->orderBy('name', 'asc')
         ->when($e->name, function($q) use ($e){
             $q->where('name', 'like', '%'. $e->name .'%');
         })
@@ -27,7 +29,7 @@ class ProductController extends Controller{
         })
         ->when($e->category_id, function($q) use ($e){
             $q->where('category_id', $e->category_id);
-        });
+        });      
 
         if($e->per_page == 'All' && $qry->count() > 0) {
             $per_page = $qry->count();
@@ -49,6 +51,9 @@ class ProductController extends Controller{
         $qry->sku = 'mc-'. rand();
         $qry->category_id = $data['category_id'];
         $qry->unit_price = $data['unit_price'];
+        $qry->product_unit_id = $data['uom_id'];
+        $qry->inventory_account_id = $data['inventory_account_id'];
+        $qry->expense_account_id = $data['expense_account_id'];
         if($qry->save()){
             return response()->json(['status' => 'success', 'message' => 'Product Successfully Saved']);
         }

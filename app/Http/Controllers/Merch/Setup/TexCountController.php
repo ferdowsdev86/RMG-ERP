@@ -50,7 +50,8 @@ class TexCountController extends Controller
             }
             return $data;
         } else {
-            if (DB::table('mr_tex_count')->where([['supplier_id', $request->supplier_id], ['tex_name', $request->tex_name], ['b_id', $request->b_id],['tex_type',$request->tex_type]])->exists()) {
+            if (DB::table('mr_tex_count')->where([['supplier_id', $request->supplier_id], ['tex_name', $request->tex_name],
+             ['b_id', $request->b_id],['tex_type',$request->tex_type],['length', $request->length]])->exists()) {
                 $data["message"] = "This record already used!";
                 return $data;
             }

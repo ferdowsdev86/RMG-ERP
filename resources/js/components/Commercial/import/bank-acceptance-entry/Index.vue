@@ -74,15 +74,15 @@
                                                             ? 'color: black'
                                                             : 'color: #1976d2'
                                                     "
-                                                    @click="
+                                                    @click="parseInt(item.dad_lock_status) !== 1 ?
                                                         get_bill_payment(
                                                             item,
                                                             tableData.indexOf(
                                                                 item
                                                             )
-                                                        )
+                                                        ) : null
                                                     "
-                                                    >{{ item.lc_number }}</a
+                                                    >{{ item.lc_number }} <i v-if="parseInt(item.dad_lock_status) === 1" class="fa fa-lock text-danger" title="Dad Entry Locked! Contact with supervisor to unlock the dad entry."></i></a
                                                 >
                                             </td>
                                         </template>

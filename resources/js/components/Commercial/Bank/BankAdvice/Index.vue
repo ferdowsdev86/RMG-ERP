@@ -146,7 +146,11 @@
                                                             </div>
                                                         </td>
 
-                                                        <td class="header px-0" :colspan="modalType === 'Add' ? 11 : 10"></td>
+                                                        <td class="header px-0" :colspan="modalType === 'Add' ? 11 : 10">
+                                                            <div v-if="error_msg" class="text-danger font-weight-bold">
+                                                                <marquee behavior="scroll" direction="left">{{ error_msg }}</marquee>
+                                                            </div>
+                                                        </td>
                                                     </tr>
                                                     <tr>
                                                         <td class="header px-0" colspan="4">
@@ -449,7 +453,8 @@ export default {
                 },
             ],
             editIndex:'',
-            viewData:{}
+            viewData:{},
+            error_msg:""
         };
     },
     props: ["attributes"],
@@ -541,6 +546,7 @@ export default {
             }
         },
         getBankAdviceData(){
+            this.error_msg = "";
              axios
                 .get(
                     `/commercial/bank/bank-advice-invoice-list/${this.fields.bill_no}`
@@ -570,7 +576,8 @@ export default {
                         }
                     } else {
                         this.fields.invoice_list = [];
-                        $.notify("No Data Found", "error");
+                        $.notify(response.data.message, "error");
+                        this.error_msg = response.data.message;
                     }
                 })
                 .catch((error) => {

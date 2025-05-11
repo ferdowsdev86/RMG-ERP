@@ -721,10 +721,8 @@ export default {
                                         }else{
                                             stock_qty = stock?.stock_qty || 0;
                                             tex.stock_qty = stock_qty;
-                                            tex.stock_data = stock?.stock_data || 0;
+                                            tex.stock_data = stock?.stock_data || [];
                                         }
-
-
 
                                         if(parseFloat(stock_qty) > 0 && parseFloat(tex.stock_booking_qty) > 0)
                                         {

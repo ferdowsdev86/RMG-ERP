@@ -856,8 +856,43 @@ class RequisitionController extends Controller
                 'relUsersList.employee.unit',
                 'Unit',
                 'items.material',
-                'reference_requisition'
+                'reference_requisition',
+                'items.mconTradingItems'
             ])->findOrFail($id);
+            
+            $req_items = [];
+            foreach($requisition->items as $key => $item){
+                $item_name = isset($item->product->name) ? $item->product->name : '';
+                $product_id = isset($item->product->id) ? $item->product->id : '';
+                $item_category = isset($item->product->category->name)?$item->product->category->name:'';
+                $uom = isset($item->product->productUnit->unit_name)?$item->product->productUnit->unit_name:'';
+                $attributes = getProductAttributesFaster($item->product);
+                $requisition_qty = $item->requisition_qty;
+                $delivery_qty = $item->delivery_qty;
+                $qty = $item->qty;
+                
+                if($requisition->type == 5){
+                    $item_name = isset($item->mconTradingItems->name) ? $item->mconTradingItems->name : '';
+                    $product_id = isset($item->mconTradingItems->id) ? $item->mconTradingItems->id : '';
+                    $item_category = isset($item->mconTradingItems->category->name) ? $item->mconTradingItems->category->name : '';
+                    $uom = isset($item->mconTradingItems->unit) ? $item->mconTradingItems->unit : '';
+                    $attributes = "";
+                    $requisition_qty = $item->requisition_qty;
+                    $delivery_qty = $item->delivery_qty;
+                    $qty = $item->qty;
+                }
+
+                $req_items[] = (object) [
+                    'product_id' => $product_id,
+                    'name' => $item_name.' '.$attributes,
+                    'category' => $item_category,
+                    'uom' => $uom,
+                    'requisition_qty' => $requisition_qty ?? 0,
+                    'delivery_qty' => $delivery_qty ?? 0,
+                    'qty' => $qty ?? 0
+                ];
+            }
+            // dd($req_items);
             $warehouseIds = collect(auth()->user()->relUsersWarehouse)->pluck('id')->all();
             $product_stock = collect([]);
             if(count($warehouseIds) > 0)
@@ -867,11 +902,19 @@ class RequisitionController extends Controller
                 ->when($requisition->type == 3,function($q){
                     $q->where('is_material',1);
                 })
+                ->when($requisition->type == 5,function($q){
+                    $q->where('mcontrading',1);
+                })
                 ->selectRaw("product_id,SUM(qty) as qty")
                 ->get()->pluck('qty','product_id');
             }
 
-            $body = View::make('pms.backend.pages.requisitions.show',['requisition'=> $requisition,'title'=> $title,'product_stock' => $product_stock]);
+            $body = View::make('pms.backend.pages.requisitions.show',[
+                'requisition'=> $requisition,
+                'title'=> $title,
+                'product_stock' => $product_stock,
+                'req_items' => $req_items
+            ]);
             $contents = $body->render();
 
             if (request()->has('view')) {

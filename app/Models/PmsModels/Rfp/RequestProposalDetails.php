@@ -25,6 +25,10 @@ class RequestProposalDetails extends Model
     public function product(){
         return $this->belongsTo(Product::class,'product_id','id');
     }
+    public function mcontradingitems()
+    {
+        return $this->belongsTo(\App\Models\MconTrading\Product::class, 'product_id', 'id');
+    }
     public function material()
     {
         return $this->belongsTo(MrCatItem::class, 'product_id', 'id');

@@ -77,15 +77,28 @@
                     @endphp
                     @foreach($requisition->items as $key=>$item)
                     @php
+                    $item_name = isset($item->product->name) ? $item->product->name : '';
+                    $product_id = isset($item->product->id) ? $item->product->id : '';
+                    $item_category = isset($item->product->category->name)?$item->product->category->name:'';
+                    $uom = isset($item->product->productUnit->unit_name)?$item->product->productUnit->unit_name:'';
+                    $attributes = getProductAttributesFaster($item->product);
+                    if($requisition->type == 5){
+                        $item_name = isset($item->mconTradingItems->name) ? $item->mconTradingItems->name : '';
+                        $product_id = isset($item->mconTradingItems->id) ? $item->mconTradingItems->id : '';
+                        $item_category = isset($item->mconTradingItems->category->name)?$item->mconTradingItems->category->name:'';
+                        $uom = isset($item->mconTradingItems->unit) ? $item->mconTradingItems->unit : '';
+                        $attributes = "";
+                    }
+
                     $stockQty = isset($item->product->relInventoryDetails)? collect($item->product->relInventoryDetails)->when(isset(auth()->user()->employee->as_unit_id), function($query){
                             return $query->where('hr_unit_id',auth()->user()->employee->as_unit_id);
                         })->sum('qty'):0;
                     @endphp
                     <tr>
                         <td class="text-center">{{$key+1}}</td>
-                        <td>{{isset($item->product->category->name)?$item->product->category->name:''}}</td>
-                        <td>{{isset($item->product->name)?$item->product->name:''}} {{ getProductAttributesFaster(isset($item->product)?$item->product:'') }}</td>
-                        <td>{{isset($item->product->productUnit->unit_name)?$item->product->productUnit->unit_name:''}}</td>
+                        <td>{{ $item_category }}</td>
+                        <td>{{ $item_name.$attributes }}</td>
+                        <td>{{ $uom }}</td>
                         <td class="text-center">{{$stockQty}}</td>
                         <td class="text-center">{{number_format($item->requisition_qty,0)}}</td>
                         @if($requisition->status==1)

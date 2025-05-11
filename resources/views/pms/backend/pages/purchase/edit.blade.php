@@ -169,9 +169,26 @@
                                                     <input type="hidden" name="po_items[{{$key+1}}][id]" class="form-control mask-money" value="{{$item->id}}">
                                                     <input type="hidden" name="po_items[{{$key+1}}][product_id]" class="form-control mask-money" value="{{$item->product_id}}">
                                                 </td>
-
                                                 <td>
                                                     {{isset($item->relMaterial->item_uom->uom->measurement_short_name)?$item->relMaterial->item_uom->uom->measurement_short_name:''}}
+                                                </td>
+                                                @elseif($requisition->type == 5)
+                                                <td>
+                                                    {{isset($item->mconTradingitems->name)?$item->mconTradingitems->name:''}}
+                                                    <input type="hidden" name="po_items[{{$key+1}}][id]" class="form-control mask-money" value="{{$item->id}}">
+                                                    <input type="hidden" name="po_items[{{$key+1}}][product_id]" class="form-control mask-money" value="{{$item->product_id}}">
+                                                </td>
+                                                <td>
+                                                    <div style="position: relative;">
+                                                        <input type="text" class="form-control bg-white product_search" style="width: 250px;" name="po_items[{{$key+1}}][product_name]" id="po_items_{{$key+1}}_product_name"
+                                                        onkeyup="searchProduct(this.value,'{{$key+1}}',5)" onfocus="$('#searchResults_{{$key+1}}').removeClass('d-none');" placeholder="Search..." />
+                                                       <input type="hidden" class="form-control" style="width: 250px;" name="po_items[{{$key+1}}][replace_product_id]" id="po_items_{{$key+1}}_product_id" />
+                                                       <i class="fa fa-spinner fa-spin fa-2x d-none" id="spinner_{{$key+1}}"></i>
+                                                    </div>
+                                                    <div id="searchResults_{{$key+1}}" data-id="{{$key+1}}" class="d-none searchResults"></div>
+                                                </td>
+                                                <td>
+                                                    {{isset($item->mconTradingitems->productUnit->unit_name)?$item->mconTradingitems->productUnit->unit_name:''}}
                                                 </td>
                                                 @else
                                                 <td>
@@ -636,7 +653,7 @@ function store_data(){
 
 }
 
-function searchProduct(value,id)
+function searchProduct(value,id,type = null)
 {
     if(value.length >= 3)
     {
@@ -644,7 +661,7 @@ function searchProduct(value,id)
             var $searchResults = $(`#searchResults_${id}`);
             $searchResults.empty();
             $.ajax({
-                url: "{{url('pms/purchase/search-product')}}?search_text="+value,
+                url: "{{url('pms/purchase/search-product')}}?search_text="+value+"&type="+type,
                 type: "GET",
                 beforeSend: function(){
                     $(`#spinner_${id}`).removeClass('d-none');

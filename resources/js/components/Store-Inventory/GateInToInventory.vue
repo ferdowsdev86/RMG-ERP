@@ -1442,6 +1442,7 @@
                                                                       <input type="checkbox" class="custom-control-input" :id="tab_active+'-'+roll.id+'-'+k" v-model="area_check[tab_active].data" :value="roll" :disabled="parseInt(roll.is_rejected) == 1">
                                                                       <label class="custom-control-label" :for="tab_active+'-'+roll.id+'-'+k"></label>
                                                                    </div>
+                                                                   <a v-if="roll.id == null && viewType == 'edit'" class="btn btn-xs btn-outline-primary" @click="rollNoGenerate(roll)"><i class="fa fa-refresh"></i></a>
                                                                 </td>
                                                                 <td>
                                                                     <input v-if="roll.id == null && viewType == 'edit'" type="text" class="form-control" v-model="roll.roll">
@@ -1619,6 +1620,7 @@
 </template>
 
 <script>
+    import moment from "moment";
     import FabricInspectionDetails from "./FabricInspectionDetails";
     import { http } from "@/http";
     import Pagination from 'vue-pagination-2';
@@ -2244,8 +2246,6 @@
                 }
             },
 
-
-
             async fixNow() {
                 this.loadingFixNowModal = true;
 
@@ -2542,6 +2542,8 @@
                 await axios.post(this.url+'/store_inventory/order-wise-roll-update', this.roll_info)
                 .then(response => {
                     $('.app-loader').hide();
+                    $('.close').click();
+                    this.getReport('web', 1, true)
                     $.notify(response.data.message, response.data.type);
                 });
             },
@@ -2552,6 +2554,11 @@
                 this.area_check.stock.data = [];
                 this.area_check.leftover.check = true;
                 this.area_check.leftover.data = [];
+            },
+
+            rollNoGenerate(roll) {
+                let today = moment(new Date());
+                roll.roll = moment(today).format('YYmmss')+_.random(1000,9999);
             }
         },
     };

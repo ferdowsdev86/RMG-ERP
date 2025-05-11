@@ -346,7 +346,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('asset-category/report','Myaccounting\FixedAssets\AssetController@assetCategoryReport');
     Route::get('asset-category-items','Myaccounting\FixedAssets\AssetController@assetCategoryItems');
     Route::get('asset-depreciations/{id}','Myaccounting\FixedAssets\AssetController@assetDepreciations');
-    
+
     Route::get('cwip-to-asset','Myaccounting\FixedAssets\CWIPtoAssetController@index');
     Route::get('cwip-to-asset/{report}','Myaccounting\FixedAssets\CWIPtoAssetController@index');
     Route::get('cwip-to-asset-data','Myaccounting\FixedAssets\CWIPtoAssetController@dataTable');
@@ -390,6 +390,11 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('monthly-common-salary-unit-list','Myaccounting\MonthlyCommonSalaryController@units');
     Route::get('monthly-common-salary-cost-center-list','Myaccounting\MonthlyCommonSalaryController@cost_center_list');
 
+    Route::get('monthly-update-profit-loss-report','Myaccounting\MonthlyUpdateProfitLossReportLedgerHeadController@index');
+    Route::post('monthly-update-profit-loss-store','Myaccounting\MonthlyUpdateProfitLossReportLedgerHeadController@store');
+    Route::get('monthly-update-profit-loss-report/edit/{id}','Myaccounting\MonthlyUpdateProfitLossReportLedgerHeadController@edit');
+    Route::get('monthly-update-profit-loss-report-datatable','Myaccounting\MonthlyUpdateProfitLossReportLedgerHeadController@dataTable');
+    Route::get('ledger-data-monthly-update-profit-loss','Myaccounting\MonthlyUpdateProfitLossReportLedgerHeadController@ledgerData');
 });
 Route::get('all-supplier-list', 'Myaccounting\VatTaxPaymentController@supplierList');
 

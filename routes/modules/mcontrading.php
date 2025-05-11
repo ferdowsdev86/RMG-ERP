@@ -14,4 +14,6 @@ Route::prefix('/mcontrading')->as('mcontrading.')->group(function (){
     Route::get('warehouseData', 'MconTrading\Warehouse\WarehouseController@data');
     Route::resource('categories', 'MconTrading\Category\CategoryController');
     Route::get('categoryData', 'MconTrading\Category\CategoryController@data');
+    Route::resource('bookings', 'MconTrading\Booking\BookingController');
+    Route::get('bookingData', 'MconTrading\Booking\BookingController@data');
 });

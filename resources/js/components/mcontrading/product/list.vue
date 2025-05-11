@@ -51,9 +51,9 @@
                                 <tr class="bg-primary text-center">
                                     <th>Sl</th>
                                     <th>SKU</th>
-                                    <th>Name</th>
-                                    <th>Unit</th>
                                     <th>Category</th>
+                                    <th>Name</th>
+                                    <th>Uom</th>
                                     <th>Unit Price</th>
                                     <th></th>
                                 </tr>
@@ -65,9 +65,9 @@
                                 <tr v-for="(dt, k) in rspData" :key="k">
                                     <td class="text-center">{{ k+1 }}</td>
                                     <td class="text-center">{{ dt.sku }}</td>
-                                    <td>{{ dt.name }}</td>
-                                    <td class="text-center">{{ dt.unit }}</td>
                                     <td>{{ dt.category?.name }}</td>
+                                    <td>{{ dt.name }}</td>
+                                    <td class="text-center">{{ dt.product_unit?.measurement_short_name }}</td>
                                     <td class="text-right">{{ dt.unit_price }}</td>
                                     <td class="text-center">
 
@@ -147,9 +147,39 @@
                         </div>
                         <div class="row">
                             <div class="col-lg-12">
+                                <div class="form-group has-float-label has-required">
+                                    <v-select :options="attrs.uom" :reduce="(i) => i.id" label="measurement_short_name" v-model="inputField.uom_id"></v-select>
+                                    <label>Uom</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-lg-12">
                                 <div class="form-group has-float-label">
                                     <input type="text" class="form-control" v-model="inputField.unit_price" placeholder="Unit Price" autocomplete="off">
                                     <label>Unit Price</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <div class="form-group has-float-label has-required">
+                                    <v-select v-model="inputField.inventory_account_id"
+                                        :options="Object.values(ledgers)" id="inventory_account_id" label="value"
+                                        :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                        placeholder="Select Please...">
+                                    </v-select>
+                                    <label for="inventory_account_id">Inventory Account</label>
+                                </div>
+                            </div>
+                            <div class="col-lg-12">
+                                <div class="form-group has-float-label has-required">
+                                    <v-select v-model="inputField.expense_account_id"
+                                        :options="Object.values(ledgers)" id="expense_account_id" label="value"
+                                        :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                        placeholder="Select Please...">
+                                    </v-select>
+                                    <label for="expense_account_id">Expense Account</label>
                                 </div>
                             </div>
                         </div>
@@ -178,9 +208,13 @@ export default {
                 category_id: "",
                 name: "",
                 unit_price: "",
-                unit: ""
+                uom_id: "",
+                inventory_account_id:'',
+                expense_account_id:'',
             },
             rspData: [],
+            ledgers:[],
+            all_ledgers:[],
             checkPerPage: "",
             showPerPage: [10, 20, 30, 50, 100, "All"],
             options:{
@@ -200,7 +234,8 @@ export default {
     props: ['attrs'],
     created() {
         this.getDataList();
-        console.log(this.attrs);
+        this.ledgerList();
+        // console.log(this.attrs);
     },
     watch: {
         "options.request.per_page": function () {
@@ -241,6 +276,20 @@ export default {
             },
             this.getDataList();
         },
+        async ledgerList()
+        {
+            this.all_ledgers = [];
+            this.ledgers = [];
+            await axios.get('/accounting/ledger-report-coa-list')
+            .then((res) => {
+                this.all_ledgers = res.data;
+                // console.log(this.all_ledgers);
+                this.ledgers = this.all_ledgers;
+            })
+            .catch((err) => {
+                console.log(err);
+            });
+        },
         async save(){
             this.btnDisable = this.btnLoader = true;
             await axios.post('/mcontrading/products', {params: this.inputField})
@@ -253,7 +302,9 @@ export default {
                         category_id: "",
                         name: "",
                         unit_price: "",
-                        unit: ""
+                        uom_id: "",
+                        inventory_account_id:'',
+                        expense_account_id:''
                     }
 
                     // $.notify(rsp.data.message, rsp.data.status);

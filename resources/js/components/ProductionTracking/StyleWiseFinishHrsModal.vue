@@ -147,7 +147,8 @@ export default {
             line_id: this.data.style_data.values.hr_line_id,
             floor_id: this.data.style_data.values.hr_line_floor_id,
             hourly_prod_data: this.data.data.hourly_prod_data,
-            opr_id: this.data.opr_id
+            opr_id: this.data.opr_id,
+            with_color: this.data.with_color
         };
 
         this.saving = true;
@@ -159,7 +160,7 @@ export default {
             $.notify(response.data.message || 'Something went wrong', 'error');
         }
         } catch (error) {
-        console.error(error);
+            console.error(error);
             $.notify('Failed to save hourly production', 'error');
         }
     }

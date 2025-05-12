@@ -660,13 +660,13 @@ class RollUpdateController extends Controller
             $paginator->setPath(url()->current());
             $paginator->appends(['per_page' => $perPage]);
 
-            $warehouseNBin = Cache::remember('warehouseNBin.' . auth()->user()->id, config('cache.ttl.day'),  function () {
-                return DB::table("mbm_store_inventory.st_warehouse as w")
+            // $warehouseNBin = Cache::remember('warehouseNBin.' . auth()->user()->id, config('cache.ttl.day'),  function () {
+                $warehouseNBin = DB::table("mbm_store_inventory.st_warehouse as w")
                     ->select("w.name as warehouse_name", "w.id as warehouse_id", "b.name as bin_name", "b.id as bin_id")
                     ->leftJoin("mbm_store_inventory.st_bin as b", "b.warehouse_id", "w.id")
                     ->whereIn("w.unit_id", auth()->user()->unit_permissions())
                     ->get();
-            });
+            // });
             // dd($warehouseNBin);
             
             $warehouses = [];

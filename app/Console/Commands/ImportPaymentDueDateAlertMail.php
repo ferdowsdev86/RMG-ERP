@@ -69,9 +69,8 @@ class ImportPaymentDueDateAlertMail extends Command
                     'sdue_due' => $ftc->sdue_due
                 ];
             }
-            // dd($arr);
+            
             $users = User::with('employee')->permission('Import Payment Due Date Alert Mail')->pluck('email');
-            // dd($users);
             $export = new PaymentDueDateAlert($arr);
             $details = Excel::raw($export, ExcelFormat::XLSX);
             $subject = 'Import Payment Due Date Alert';

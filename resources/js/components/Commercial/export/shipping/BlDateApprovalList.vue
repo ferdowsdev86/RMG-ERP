@@ -118,7 +118,7 @@
                                 </div>
                             </div>
 
-                            <div class="col-sm-12 col-md-10">
+                            <div class="col-sm-12 col-md-5">
                                 <div class="btn-group" role="group">
                                     <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                         {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
@@ -158,7 +158,10 @@
                                 </div>
                                 <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm ml-2"> <i class="la la-refresh"></i> Refresh </a>
                             </div>
-
+                            <div class="col-md-5">
+                                <button type="button" class="btn btn-sm btn-success mr-3 text-white" v-if="approvalData.ids.length" @click="changeApprovalStatus(1)"><i class="fa fa-check-circle"></i> Approve All <span class="badge badge-light">{{ approvalData.ids.length }}</span></button>
+                                <button type="button" class="btn btn-sm btn-danger text-white" v-if="approvalData.ids.length" @click="changeApprovalStatus(2)"><i class="fa fa-times-circle"></i> Reject All <span class="badge badge-light">{{ approvalData.ids.length }}</span></button>
+                            </div>
                             <div class="col-sm-12 col-md-2">
                                 <div class="form-group has-search">
                                     <span class="fa fa-search form-control-feedback"></span>
@@ -175,6 +178,14 @@
                                         <table class="table table-bordered table-sm" id="app-table">
                                             <thead>
                                                 <tr>
+                                                    <th class="text-center">
+                                                        <div class="custom-control custom-checkbox">
+                                                            <div class="custom-control custom-checkbox">
+                                                                <input type="checkbox" class="custom-control-input" id="select_all" v-model="selectAll" @click="select_all()">
+                                                                <label class="custom-control-label" for="select_all"></label>
+                                                            </div>
+                                                        </div>
+                                                    </th>
                                                     <th class="text-center table-title" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index">
                                                         {{ column.title }}
 
@@ -195,6 +206,12 @@
                                             <tbody>
                                                 <loader v-if="options.loader" :columns="options.columns" />
                                                 <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index" :style="parseInt(row.lc_type_id) == 4 ? 'background:#ffe3b0;' : ''">
+                                                    <td :key="row_index+'_checkbox'" class="text-center">
+                                                        <div class="custom-control custom-checkbox" v-if="row.bl_date_approve_status == 'pending'">
+                                                            <input type="checkbox" class="custom-control-input" :id="`select_all_${row.id}`" @change="select_single_item()" v-model="approvalData.ids" :value="row.id">
+                                                            <label class="custom-control-label" :for="`select_all_${row.id}`"></label>
+                                                        </div>
+                                                    </td>
                                                     <td :style="`text-align:${column.textAlign}`" v-if="column.isVisible" v-for="(column, column_index) in options.columns" :key="column_index">
                                                         <template v-if="column.type === 'sl'">
                                                             {{ (parseInt(row_index) + parseInt(1)) }}
@@ -272,6 +289,39 @@
                         </template>
                     </div>
                 </div>
+
+                <!-- Start :: All Approval/Reject Modal -->
+                <div id="splTrack-modal" v-if="approvalStatusChangeModal" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
+                    <div role="document" class="modal-dialog modal-md">
+                        <div class="modal-content">
+                            <div class="modal-body" style="padding: 0px 15px;">
+                                <div class="container">
+                                    <div class="row">
+                                        <div class="col-12 text-center pt-3">
+                                            <h4 class="m-0 text-dark font-weight-bold">Are you sure to {{ approvalData.status == 1 ? 'approve' : 'reject' }} {{ approvalData.ids.length }} Bl Dates?</h4>
+                                            <h5 class="text-dark font-weight-bold">You won't be able to revert this!</h5>
+                                        </div>
+                                    </div>
+                                    <div class="row d-flex justify-content-between">
+                                        <div class="col-md-6">
+                                            <button type="button" class="btn btn-danger btn-sm text-white btn-block" @click="approvalStatusChangeModal = false"><i class="fa fa-times"></i> Close</button>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <button type="button" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-success btn-sm text-white btn-block" :disabled="approvalStatusBtnDisable" @click="changeSelectedBlDateStatus">
+                                                <i v-if="approvalStatusBtnLoader" class="fa fa-spinner fa-spin"></i>
+                                                <i v-else class="las la-check"></i> Yes, Proceed
+                                            </button>
+                                        </div>    
+                                    </div>
+                                    
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                <!-- End :: All Approval/Reject Modal -->
+                
                 <UpdateModal v-if="viewModalUpdate" :data="shippingInfoData" @hideModal="viewModalUpdate = false" @refreshTable="getListData" />
                 <ViewModal v-if="viewModal" :data="shippingInfoData" @hideModalview="viewModal = false" />
                 <BillOfDraftModal v-if="BillOfDraftModal" :item="billOfDraftData" @hideModal="BillOfDraftModal = false" />
@@ -564,7 +614,16 @@
                     },
                 },
                 freightAuthoroirzationModal: false,
-                invoice_id: null
+                invoice_id: null,
+                selectAll:false,
+                approvalStatusBtnDisable:false,
+                approvalStatusBtnLoader:false,
+                approvalStatusChangeModal:false,
+                approvalData:{
+                    ids:[],
+                    status:'',
+                    comment:''
+                },
             };
 
         },
@@ -730,6 +789,46 @@
         },
 
         methods: {
+            changeApprovalStatus(status){
+                this.approvalData.status = status;
+                this.approvalStatusChangeModal = true;
+            },
+            select_all(){
+                this.selectAll = !this.selectAll;
+                this.approvalData.ids = [];
+                if(this.selectAll && this.options.responseData.length > 0){
+                    this.approvalData.ids = this.options.responseData.filter(item => (item.bl_date_approve_status == 'pending')).map(item => item.id);
+                }
+            },
+            select_single_item(){
+                this.selectAll = this.approvalData.ids.length === this.options.responseData.length ? true : false;
+            },
+            changeSelectedBlDateStatus(){
+                if(this.approvalStatusBtnDisable){
+                    return;
+                }
+                
+                this.approvalStatusBtnDisable = true;
+                this.approvalStatusBtnLoader = true;
+                axios.post("/commercial/export/approve-multi-bl-date",this.approvalData)
+                .then((rsp) => {
+                    console.log(rsp);
+                    this.approvalStatusBtnLoader = false;
+                    this.approvalStatusBtnDisable = false;
+                    $.notify(rsp.data.message, rsp.data.type);
+                    if (rsp.data.type === "success") {
+                        this.getListData();
+                        this.selectAll = false;
+                        this.approvalStatusChangeModal = false;
+                        this.approvalData={
+                            ids:[],
+                            status:'',
+                            comment:''
+                        };
+                    }
+                });
+            },
+
             airFreightAuthorization(row)
             {
                 this.freightAuthoroirzationModal = true;

@@ -146,10 +146,12 @@ class OthersWithdrawController extends Controller
 
         $file_dad_transfer = number_format(collect($others_withdrawal_data)
         ->where('type',2)
+        ->where('file_id',$file->id)
         ->sum('value'),2,'.','');
 
         $file_dad_rcv = number_format(collect($others_withdrawal_data)
         ->where('type',2)
+        ->where('to_file_id',$file->id)
         ->sum('value'),2,'.','');
 
         $dad = ($export_realize - ($bills_paid + $others_withdraw + $file_dad_transfer))+$file_dad_rcv;

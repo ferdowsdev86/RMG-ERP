@@ -2,12 +2,24 @@
     <div class="row">
         <div class="col-md-12">
             <div class="card card-info">
-                <div class="card-header">
-                    <h4 class="card-title">MCON Trading Booking List</h4>
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title mb-0"><i class="fa fa-users"></i> Booking List</h3>
+                    <div class="card-tool">
+                        <a class="btn btn-sm btn-primary text-white" href="/mcontrading/bookings/create">
+                                <i class="las la-plus"></i> Create New
+                            </a>
+                    </div>
                 </div>
                 <div class="card-body">
                     <div class="row filter-form-custom-container">
                         <div class="col-md-4">
+                            <div class="form-group has-float-label">
+                                <label>Booking No.</label>
+                                <input class="form-control" type="text" placeholder="Booking No."
+                                    v-model.lazy="options.filter.booking_id" />
+                            </div>
+                        </div>
+                        <div class="col-md-8 text-right">
                             <div class="btn-group" role="group">
                                 <button id="per-page-dropdown" type="button"
                                     class="btn btn-outline-primary btn-sm  dropdown-toggle" data-toggle="dropdown"
@@ -24,20 +36,6 @@
                             <a href="javascript:void(0)" @click.prevent="refreshTable"
                                 class="btn btn-primary btn-sm ml-2">
                                 <i class="la la-refresh"></i> Refresh
-                            </a>
-                        </div>
-
-                        <div class="col-md-4">
-                            <div class="form-group has-float-label">
-                                <label>Booking No.</label>
-                                <input class="form-control" type="text" placeholder="Booking No."
-                                    v-model.lazy="options.filter.booking_id" />
-                            </div>
-                        </div>
-
-                        <div class="col-md-4 text-right">
-                            <a class="btn btn-sm btn-primary text-white" href="/mcontrading/bookings/create">
-                                <i class="las la-plus"></i> Create New
                             </a>
                         </div>
                     </div>

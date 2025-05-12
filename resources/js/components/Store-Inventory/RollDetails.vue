@@ -88,15 +88,29 @@
                                     <table class="table table-bordered" style=" background-color: white;">
                                         <thead>
                                             <tr>
-                                                <td colspan="5">
-                                                    <input style="border-radius: 4px;" type="text" class="form-control my-2 text-center" placeholder="Supplier Roll No" @keyup.enter="searchRollDetails" v-model="sup_roll_no">
+                                                <td colspan="22">
+                                                    <div class="row">
+                                                        <div class="col-md-2">
+                                                            <input style="border-radius: 4px;" type="text" class="form-control my-2 text-center" placeholder="Supplier Roll No" @keyup.enter="searchRollDetails" v-model="sup_roll_no">
+                                                        </div>
+                                                        <div class="col-md-2">
+                                                            <input style="border-radius: 4px;" type="text" class="form-control my-2 text-center" placeholder="ERP Roll No" @keyup.enter="searchRollDetails" v-model="roll_no">
+                                                        </div>
+                                                        <div class="col-md-2">
+                                                            <input style="border-radius: 4px;" type="text" class="form-control my-2 text-center" placeholder="Package" @keyup.enter="searchRollDetails" v-model="package">
+                                                        </div>
+                                                        <div class="col-md-2">
+                                                            <input type="button" class="btn btn-sm btn-primary my-2" @click="searchRollDetails" value="Search">
+                                                        </div>
+                                                    </div>
+                                                    
                                                 </td>
-                                                <td colspan="15">
-                                                    <input style="border-radius: 4px;" type="text" class="form-control my-2 text-center" placeholder="ERP Roll No" @keyup.enter="searchRollDetails" v-model="roll_no">
+                                                <!-- <td colspan="15">
+                                                    
                                                 </td>
                                                 <td colspan="2">
-                                                    <input style="border-radius: 4px;" type="text" class="form-control my-2 text-center" placeholder="Package" @keyup.enter="searchRollDetails" v-model="package">
-                                                </td>
+                                                    
+                                                </td> -->
                                             </tr>
                                         </thead>
                                         <template v-if="data.length > 0">

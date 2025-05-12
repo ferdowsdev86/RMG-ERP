@@ -51,12 +51,12 @@ class Kernel extends ConsoleKernel
         Commands\SupplierLoan::class,
         Commands\UpasInterest::class,
         Commands\DailyProdTargetCreate::class,
-        Commands\ExportPaymentDataOracleTransfer::class,
-        Commands\ImportPaymentDataOracleTransfer::class,
-        Commands\ImportTTPaymentDataOracleTransfer::class,
-        Commands\ExportRmgOracleTransfer::class,
-        Commands\ExportTaxOracleTransfer::class,
-        Commands\DadOracleTransfer::class,
+        // Commands\ExportPaymentDataOracleTransfer::class,
+        // Commands\ImportPaymentDataOracleTransfer::class,
+        // Commands\ImportTTPaymentDataOracleTransfer::class,
+        // Commands\ExportRmgOracleTransfer::class,
+        // Commands\ExportTaxOracleTransfer::class,
+        // Commands\DadOracleTransfer::class,
         Commands\LeaseProvisionJournal::class,
         Commands\CheckUnsatisfiedComplaints::class,
         Commands\AssetDepreciation::class,
@@ -147,12 +147,12 @@ class Kernel extends ConsoleKernel
         $schedule->command('stl:smv-null')->dailyAt('7:00');
         $schedule->command('supplier:loan')->dailyAt(6, 23);//Import Supplier Loan Creation
         $schedule->command('upas:interest')->monthlyOn(date('t'), '20:00');//Import Payment Bank Loan Interest
-        $schedule->command('oracle:export-payment')->dailyAt('22:00');//Transfer Export Bank Advice Data To Oracle Server
-        $schedule->command('oracle:import-payment')->dailyAt('22:15');//Transfer Import Bank Payment Data To Oracle Server
-        $schedule->command('oracle:import-tt-payment')->dailyAt('22:30');//Transfer Import TT Payment Data To Oracle Server
-        $schedule->command('oracle:bank-rmg')->dailyAt('22:40');//Transfer Import TT Payment Data To Oracle Server
-        $schedule->command('oracle:bank-tax')->dailyAt('22:50');//Transfer Import TT Payment Data To Oracle Server
-        $schedule->command('oracle:dad')->dailyAt('23:00');//Transfer Import TT Payment Data To Oracle Server
+        // $schedule->command('oracle:export-payment')->dailyAt('22:00');//Transfer Export Bank Advice Data To Oracle Server
+        // $schedule->command('oracle:import-payment')->dailyAt('22:15');//Transfer Import Bank Payment Data To Oracle Server
+        // $schedule->command('oracle:import-tt-payment')->dailyAt('22:30');//Transfer Import TT Payment Data To Oracle Server
+        // $schedule->command('oracle:bank-rmg')->dailyAt('22:40');//Transfer Import TT Payment Data To Oracle Server
+        // $schedule->command('oracle:bank-tax')->dailyAt('22:50');//Transfer Import TT Payment Data To Oracle Server
+        // $schedule->command('oracle:dad')->dailyAt('23:00');//Transfer Import TT Payment Data To Oracle Server
 
         //  $schedule->command('email:fund-position-report')
         // ->dailyAt('9:00');

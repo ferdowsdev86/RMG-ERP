@@ -316,7 +316,7 @@ class PiForwardingController extends Controller
         ->leftJoin('cm_file as efile', 'elc.file_id', 'efile.id')
         ->leftJoin('cm_file as fi', 'a.file_id', 'fi.id')
         ->select(
-        'a.id',
+        'a.id','a.post_tt_no',
         'a.pi_no',
         'a.total_pi_qty',
         'a.status',
@@ -955,4 +955,22 @@ class PiForwardingController extends Controller
       return response($data);
     }
   }
+
+  public function piPostTTNoUpdate(Request $request)
+    {
+        $data['status'] = 'error';
+        try {
+            $updated = CmPiMaster::findOrFail($request->id)->update(['post_tt_no' => $request->post_tt_no,'updated_by' => auth()->user()->id]);
+            if($updated)
+            {
+                $data['status'] = 'success';
+                $data['message'] = 'Data saved successfully';
+            }else{
+                $data['message'] = 'Failed to update';
+            }
+        } catch (\Throwable $th) {
+            $data['message']  = $th->getMessage();
+        }
+        return response()->json($data);
+    }
 }

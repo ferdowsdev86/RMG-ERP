@@ -29,6 +29,7 @@ class BankAcceptanceEntryController extends Controller
     public function index()
     {
         try {
+            $terms = request()->has('terms') ? request()->terms : '';
             $imports = collect(DB::table('mbmcomm.import_master as im')
             ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
             ->leftJoin('cm_file as f','btb.file_id','f.id')
@@ -43,6 +44,9 @@ class BankAcceptanceEntryController extends Controller
             ->join('bank as b','btb.bank_id','=','b.id')
             ->join('cm_file as f','btb.file_id','=','f.id')
             ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
+            ->when($terms, function($q){
+                $q->where('dad_lock_status', 1);
+            })
             ->whereNull('acc.deleted_at')
             ->orderByDesc('acc.id')
             ->get())->map(function($q) use ($imports){
@@ -56,6 +60,7 @@ class BankAcceptanceEntryController extends Controller
             $data['currencyList']= Currency::get();
 
             $data['is_admin'] = auth()->user()->hasRole('Super Admin');
+            $data['import_payment_due_date_approver'] = auth()->user()->can('Import Payment Due Date Approve');
             $data['bank_accounts'] = DB::table('pms.bank_accounts')
             ->whereIn('bat_id',[1,2,3,4])
             ->whereNotNull('bank_id')
@@ -188,6 +193,29 @@ class BankAcceptanceEntryController extends Controller
                 $data['message'] = 'Failed To Update Data';
             }
 
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function unlockPaymentDueDate($id){
+        $data['status'] = false;
+        DB::beginTransaction();
+        try {
+            $qry = CmBankAcceptanceImp::find($id);
+            $qry->dad_lock_status = 0;
+            $qry->dad_unlock_approved_by = auth()->user()->id;
+            $qry->dad_unlock_approved_at = now();
+            if($qry->update()){
+                $data['value'] = $qry;
+                $data['status'] = true;
+                $data['message'] = 'Payment Due Date has been Unlocked';
+            }else{
+                $data['message'] = 'Unable to Unlock Payment Due Date';
+            }
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

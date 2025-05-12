@@ -174,6 +174,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('ord:short-leadtime')->dailyAt('06:30');
 
         $schedule->command('attendance:manual-log')->dailyAt('06:05');
+        $schedule->command('schedule:import-payment-due-date-alert-mail')->dailyAt('09:00');
+        $schedule->command('schedule:import-payment-due-date-lock')->dailyAt('22:00');
 
         // salary provisions
         // $schedule->command('provisions:salary')->monthlyOn(1, '15:00');

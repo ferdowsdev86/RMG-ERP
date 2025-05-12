@@ -2,14 +2,16 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
-use TableActivityLog;
+use Exception;
 use Carbon\Carbon;
+use TableActivityLog;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade as PDF;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Facades\Cache;
 use App\Services\Common\CommonService;
 use App\Models\StoreInventory\StStocks;
 use App\Packages\QueryExtra\QueryExtra;
@@ -443,17 +445,22 @@ class RollUpdateController extends Controller
 
     public function rollDetails(Request $request)
     {
+        // dd($request->all());
         try {
-            if (!$request->has('roll_no')) {
-                throw new UserDisplayableException('Roll no required!');
-            }
+            // if (!$request->has('roll_no')) {
+            //     throw new UserDisplayableException('Roll no required!');
+            // }
 
-            if (strlen($request->roll_no) == 0) {
-                throw new UserDisplayableException('Valid roll no required!');
-            }
+            // if (strlen($request->roll_no) == 0) {
+            //     throw new UserDisplayableException('Valid roll no required!');
+            // }
 
             $rolls = DB::table('mbm_store_inventory.fabric_color_rolls as f')
                 ->select(
+                    // DB::raw("CASE WHEN f.checked = 0 THEN false WHEN f.checked = 1 THEN true END as checked"),
+                    'f.checked',
+                    'f.checked_by',
+                    'f.checked_at',
                     'u.hr_unit_short_name as unit',
                     'g.challan_no',
                     'g.gate_in_code',
@@ -509,11 +516,20 @@ class RollUpdateController extends Controller
                     'f.roll_type',
                     DB::raw("CASE WHEN f.roll_type = 1 THEN 'Regular' WHEN f.roll_type = 2 THEN 'Claimed' WHEN f.roll_type = 3 THEN 'Replaced' WHEN f.roll_type = 4 THEN 'Deleted' END as roll_type_name")
                 )
-                ->where('f.roll_no', 'LIKE', '%' . $request->roll_no . '%')
+                ->when(isset($request->roll_no) && !is_null($request->roll_no) && $request->roll_no != "null", function ($query) use ($request) {
+                    $query->where('f.roll_no', 'LIKE', '%' . $request->roll_no . '%');
+                })
+                ->when(isset($request->sup_roll_no) && !is_null($request->sup_roll_no) && $request->sup_roll_no != "null", function ($query) use ($request) {
+                    $query->where('f.sup_roll_no', $request->sup_roll_no);
+                })
+                ->when(isset($request->package) && !is_null($request->package) && $request->package != "null", function ($query) use ($request) {
+                    $query->where('g.package', $request->package);
+                })
                 // ->leftJoin('mbm_store_inventory.st_inspection_master as m', 'm.id', 'f.inspection_id')
                 ->leftJoin('mbm_store_inventory.gate_in as g', 'g.id', 'f.gi_id')
                 ->leftJoin('mbm_store_inventory.fabric_wash_shrinkages as w', 'w.fcr_id', 'f.id')
                 ->leftJoin('hr_unit as u', 'u.hr_unit_id', 'f.unit_id')
+                // ->whereIn('f.unit_id', )
                 ->orderBy('f.roll_no', 'DESC')
                 ->get()->keyBy('roll_no');
 
@@ -593,6 +609,10 @@ class RollUpdateController extends Controller
             $data = [];
             $rolls->map(function ($roll) use (&$data, $rollOnInventories, $requisition, $issue, $styles, $orders, $articles, $colors, $layInfos, $rollInfos) {
                 $data[$roll->roll_no] = collect($roll)->toArray();
+                $data[$roll->roll_no]['checked'] = (int)$roll->checked == 0 ? false : true;
+                $data[$roll->roll_no]['checked_from_server'] = (int)$roll->checked == 0 ? false : true;
+
+                $data[$roll->roll_no]['is_bin'] = isset($rollInfos[$roll->roll_no]);
             
                 $data[$roll->roll_no]['unit'] = isset($rollInfos[$roll->roll_no]) && isset($rollInfos[$roll->roll_no]->unit) ? $rollInfos[$roll->roll_no]->unit : $data[$roll->roll_no]['unit'];
                 $data[$roll->roll_no]['style'] = !is_null($roll->stl_id) && isset($styles[$roll->stl_id]) ? $styles[$roll->stl_id]['stl_no'] : 'N/a';
@@ -625,12 +645,13 @@ class RollUpdateController extends Controller
                 $data[$roll->roll_no]['lay_infos'] = !is_null($layInfos) && isset($layInfos[$roll->roll_no]) ? $layInfos[$roll->roll_no] : [];
                 $data[$roll->roll_no]['roll_stage'] = !is_null($rollInfos) && isset($rollInfos[$roll->roll_no]) ? $rollInfos[$roll->roll_no]->roll_stage : '';
             });
+            // dd($data);
             
             unset($rolls);
             unset($layInfos);
 
             $page = $request->has('page') ? $request->page : 1;
-            $perPage = 14;
+            $perPage = 30;
             if ($request->has('per_page')) $perPage = $request->per_page;
 
             $offset = max(0, ($page - 1) * $perPage);
@@ -639,7 +660,50 @@ class RollUpdateController extends Controller
             $paginator->setPath(url()->current());
             $paginator->appends(['per_page' => $perPage]);
 
+            // $warehouseNBin = Cache::remember('warehouseNBin.' . auth()->user()->id, config('cache.ttl.day'),  function () {
+                $warehouseNBin = DB::table("mbm_store_inventory.st_warehouse as w")
+                    ->select("w.name as warehouse_name", "w.id as warehouse_id", "b.name as bin_name", "b.id as bin_id")
+                    ->leftJoin("mbm_store_inventory.st_bin as b", "b.warehouse_id", "w.id")
+                    ->whereIn("w.unit_id", auth()->user()->unit_permissions())
+                    ->get();
+            // });
+            // dd($warehouseNBin);
+            
+            $warehouses = [];
+
+            collect($warehouseNBin)->map(function ($item) use (&$warehouses) {
+                $warehouses[$item->warehouse_id] = [
+                    'label' => $item->warehouse_name,
+                    'value' => $item->warehouse_id
+                ];
+
+                return $item;
+            });
+// dd($warehouses);
+            $bins = [];
+            $warehouseNBin->map(function ($item) use (&$bins) {
+                if (!is_null($item->bin_id)) {
+                    if (!isset($bins[$item->warehouse_id])) {
+                        $bins[$item->warehouse_id] = [];
+                    }
+                    $bins[$item->warehouse_id][] = [
+                        'label' => $item->bin_name,
+                        'value' => $item->bin_id
+                    ];
+
+                    return $item;
+                }
+                
+            });
+
+            // dd($warehouses, $bins);
+            $warehouses = collect($warehouses)->values()->toArray();
+
             $data = [
+                'attributes' => [
+                    'warehouses' => $warehouses,
+                    'bins' => $bins,
+                ],
                 'data' => extract_paginated_response($paginator->toArray()),
                 'prev_request' => $request->all()
             ];
@@ -647,6 +711,99 @@ class RollUpdateController extends Controller
             return response()->json($data);
         } catch (\Exception $ex) {
             return response()->json(['status' => 'error', 'message' => $ex->getMessage()], 400);
+        }
+    }
+
+    public function saveCheckedRolls(Request $request) 
+    {
+        DB::beginTransaction();
+        try {
+            $operationId = Str::uuid();
+            if (!$request->has('rolls')) {
+                throw new UserDisplayableException("Please atleast one roll!");
+            }
+
+            if (!$request->has('fields')) {
+                throw new UserDisplayableException("Please select warehouse and bin");
+            }
+
+            if (!isset($request->fields['bin_id'])) {
+                throw new UserDisplayableException("Please select a bin");
+            }
+
+            $checkedRolls = collect($request->rolls)->where('checked', true)->pluck('roll_no')->toArray();
+
+            // get Initial rolls
+            $initialRolls = DB::table("mbm_store_inventory.fabric_color_rolls")->whereIn("roll_no", $checkedRolls)->get();
+
+            DB::table("mbm_store_inventory.fabric_color_rolls as f")->whereIn("roll_no", $checkedRolls)->where('f.checked', false)->update([
+                    'checked' => true,
+                    'checked_at' => Carbon::now(),
+                    'checked_by' => auth()->user()->id,
+                    'bin_id' => $request->fields['bin_id'],
+                ]);
+
+            // get mutate rolls
+            $mutateRolls = DB::table("mbm_store_inventory.fabric_color_rolls")->whereIn("roll_no", $checkedRolls)->get();
+
+            // create log
+            TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Check Or Uncheck', 'Roll', $mutateRolls, $initialRolls, 'roll_no', ['description' => 'Operation by checked unchecked from roll details']);
+
+            DB::commit();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Roll Checked Successful!',
+                'impacted_rolls' => $checkedRolls
+            ], 200);
+        } catch (Exception $exception) {
+            DB::rollBack();
+            
+            return response()->json([
+                'status' => 'error',
+                'message' => $exception->getMessage()
+            ], 400);
+        }
+    }
+
+    public function saveUncheckedRolls(Request $request)
+    {
+        DB::beginTransaction();
+        try {
+            $operationId = Str::uuid();
+            if (!$request->has('roll')) {
+                throw new UserDisplayableException("Roll required");
+            }
+
+            // get Initial rolls
+            $initialRolls = DB::table("mbm_store_inventory.fabric_color_rolls")->where("roll_no", $request->roll)->get();
+
+            DB::table("mbm_store_inventory.fabric_color_rolls as f")->where("roll_no", $request->roll)->where('f.checked', true)->update([
+                    'checked' => false,
+                    'checked_at' => Carbon::now(),
+                    'checked_by' => auth()->user()->id,
+                    'bin_id' => null,
+                ]);
+
+            // get mutate rolls
+            $mutateRolls = DB::table("mbm_store_inventory.fabric_color_rolls")->where("roll_no", $request->roll)->get();
+
+            // create log
+            TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Check Or Uncheck', 'Roll', $mutateRolls, $initialRolls, 'roll_no', ['description' => 'Operation by checked unchecked from roll details']);
+
+            DB::commit();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Roll Unchecked Successful!'
+            ], 200);
+        } catch (Exception $exception) {
+            DB::rollBack();
+
+            return response()->json([
+                'status' => 'error',
+                'message' => $exception->getMessage()
+            ], 400);
         }
     }
 
@@ -1950,7 +2107,8 @@ class RollUpdateController extends Controller
         $filename .= $data['inspection_data']->first()->aw_clr_addt_name;
         $filename .= '-' . DB::table("mr_article")->select('art_name')->where('id', $data['inspection_data']->first()->art_id)->first()->art_name;
 
-        $filename = str_replace('/', '', $filename);
+        $filename = str_replace('--','-',str_replace('/', '', $filename));
+        // dd($filename);
         // dd($filename);
         // $articleFromCache = article_by_id();
         // $articleNames = [];
@@ -2293,13 +2451,11 @@ class RollUpdateController extends Controller
 
         $path = Str::random(40);
 
-
-
         if ($unitId == 1) {
             Excel::store(new RollExcel($data), $path . '/' . $filename);
         }
 
-        if ($unitId == 2) {
+        if ($unitId == 2 || $unitId == 16) {
             Excel::store(new ExportFabricInspectionCutMultiNew($data), $path . '/' . $filename);
         }
 

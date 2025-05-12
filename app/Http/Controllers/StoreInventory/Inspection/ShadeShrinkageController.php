@@ -1464,7 +1464,6 @@ class ShadeShrinkageController extends Controller
 
     public function downloadExcel(Request $request)
     {
-
         $data['type'] = 'error';
         try {
             $rolls = explode(',', $request->rolls);
@@ -1712,7 +1711,7 @@ class ShadeShrinkageController extends Controller
             //     return $data;
             // }
 
-            if ($unit == 2) {
+            if ($unit == 2 || $unit == 16) {
                 $filename .= '.xlsx';
 
                 // dd($data);

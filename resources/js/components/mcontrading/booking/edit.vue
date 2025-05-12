@@ -79,9 +79,11 @@
 <script>
 export default {
     name: "BookingEdit",
+    props: ["attrs"],
     data() {
         return {
             form: {
+                id: null,
                 booking_id: "",
                 dateTime: "",
                 supplier_id: null,
@@ -90,38 +92,36 @@ export default {
             }
         };
     },
-    props: ["attrs"],
     created() {
-        // console.log(this.attrs);
-        console.log(this.form);
         this.loadBookingData();
     },
     methods: {
         loadBookingData() {
             if (this.attrs.booking) {
+                this.form.id = this.attrs.booking.id;
                 this.form.booking_id = this.attrs.booking.booking_id;
                 this.form.dateTime = this.formatDateTimeForInput(this.attrs.booking.date_time);
                 this.form.supplier_id = parseInt(this.attrs.booking.supplier_id);
-                this.form.notes = this.attrs.booking.notes || "";
-                
+                this.form.notes = this.attrs.booking.remarks || "";
+
                 // Load booking items
                 this.form.items = this.attrs.booking.booking_child.map(item => {
-                    console.log("item",item);
-                    const product = this.attrs.products.map(p => p.id).includes(parseInt(item.product_id)) ? this.attrs.products.find(p => p.id === parseInt(item.product_id)) : null;
-                    console.log("p",product);
+                    const product = this.attrs.products.find(p => p.id === parseInt(item.product_id));
                     return {
                         product_id: parseInt(item.product_id),
-                        category: product ? product?.category_name : "",
-                        uom: product ? product?.uom_name : "",
+                        category: product ? product.category_name : "",
+                        uom: product ? product.uom_name : "",
                         quantity: item.qty
                     };
                 });
             }
         },
         formatDateTimeForInput(dateTimeString) {
-            if (!dateTimeString) return new Date(new Date().getTime() - new Date().getTimezoneOffset() * 60000)
+            if (!dateTimeString) {
+                return new Date(new Date().getTime() - new Date().getTimezoneOffset() * 60000)
                     .toISOString()
                     .slice(0, 16);
+            }
             const date = new Date(dateTimeString);
             return date.toISOString().slice(0, 16);
         },
@@ -138,12 +138,14 @@ export default {
         },
         onProductSelect(index) {
             const selectedProductId = this.form.items[index].product_id;
-            const selectedProduct = this.attrs.products.find(p => p.product_id === selectedProductId);
+            const selectedProduct = this.attrs.products.find(p => p.id === selectedProductId);
 
             if (selectedProduct) {
-                // If `product` has `category_name` and `uom_name`:
                 this.form.items[index].category = selectedProduct.category_name || "";
                 this.form.items[index].uom = selectedProduct.uom_name || "";
+            } else {
+                this.form.items[index].category = "";
+                this.form.items[index].uom = "";
             }
         },
         async updateBooking() {
@@ -153,24 +155,22 @@ export default {
                     supplier_id: this.form.supplier_id,
                     notes: this.form.notes,
                     items: this.form.items
-                        .filter(item => item.product_id && item.quantity) // Filter out empty rows
+                        .filter(item => item.product_id && item.quantity)
                         .map(item => ({
                             product_id: item.product_id,
                             quantity: item.quantity
                         }))
                 };
-
-                const res = await axios.put(`/mcontrading/bookings/${this.booking_id}`, payload);
+                const res = await axios.put(`/mcontrading/bookings/${this.form.id}`, payload);
 
                 if (res.data.success) {
-                    alert("Booking updated successfully!");
-                    // You might want to redirect or refresh data here
+                    window.location.href = '/mcontrading/bookings';
+                    // Optional: redirect or refresh
                 } else {
-                    alert("Failed to update booking: " + (res.data.message || ""));
+                    console.error("Update error:", res.data.message);
                 }
             } catch (error) {
                 console.error("Update error:", error);
-                alert("Error updating booking: " + (error.response?.data?.message || error.message));
             }
         }
     }

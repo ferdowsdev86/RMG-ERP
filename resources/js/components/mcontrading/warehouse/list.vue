@@ -2,29 +2,17 @@
   <div class="row">
     <div class="col-md-12">
       <div class="card card-info">
-        <div class="card-header">
-          <h4 class="card-title">MCON Trading Warehouse List</h4>
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h3 class="card-title mb-0"><i class="fa fa-users"></i> Warehouse List</h3>
+          <div class="card-tool">
+            <a class="btn btn-sm btn-primary text-white" @click.prevent="showWarehouseModal()">
+              <i class="fa fa-plus-circle"></i> Add New
+            </a>
+          </div>
         </div>
         <div class="card-body">
           <!-- Top Controls -->
           <div class="row filter-form-custom-container">
-            <div class="col-md-4">
-              <div class="btn-group" role="group">
-                <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm  dropdown-toggle"
-                  data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                  {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
-                </button>
-                <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
-                  <a v-for="(show_per_page, show_per_page_index) in showPerPage" :key="show_per_page_index"
-                    class="dropdown-item" @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
-                </div>
-                <div id="filter-button-div"></div>
-              </div>
-              <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm ml-2">
-                <i class="la la-refresh"></i> Refresh
-              </a>
-            </div>
-
             <div class="col-md-4">
               <div class="form-group has-float-label">
                 <label>Warehouse Name</label>
@@ -32,12 +20,24 @@
                   v-model.lazy="options.filter.name" />
               </div>
             </div>
-
-            <div class="col-md-4 text-right">
-              <a class="btn btn-sm btn-primary text-white" href="#" @click.prevent="showWarehouseModal()">
-                <i class="las la-plus"></i> Create New
+            <div class="col-md-8 text-right">
+              <div class="btn-group" role="group" aria-label="Button group with nested dropdown">
+                <div class="btn-group" role="group">
+                  <button id="btnGroupDrop1" type="button" class="btn btn-outline-primary btn-sm  dropdown-toggle"
+                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
+                  </button>
+                  <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
+                    <a v-for="(show_per_page, show_per_page_index) in showPerPage" :key="show_per_page_index"
+                      class="dropdown-item" @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
+                  </div>
+                </div>
+              </div>
+              <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm ml-2">
+                <i class="la la-refresh"></i> Refresh
               </a>
             </div>
+
           </div>
 
           <!-- Table -->
@@ -72,9 +72,9 @@
                       <a href="#" @click.prevent="showWarehouseModal(warehouse, index)" class="btn btn-sm btn-primary">
                         <i class="las la-edit"></i>
                       </a>
-                      <a href="#" @click.prevent="deleteWarehouse(index)" class="btn btn-sm btn-danger">
+                      <!-- <a href="#" @click.prevent="deleteWarehouse(index)" class="btn btn-sm btn-danger">
                         <i class="las la-trash"></i>
-                      </a>
+                      </a> -->
                     </td>
                   </tr>
                 </tbody>
@@ -285,7 +285,7 @@ export default {
       this.options.filter = {
         name: "",
       },
-      this.getWarehouseList();
+        this.getWarehouseList();
     }
   },
   watch: {
@@ -304,10 +304,11 @@ export default {
   display: block;
   background-color: rgba(0, 0, 0, 0.5);
 }
+
 .page-item1.active .page-link {
-    z-index: 3;
-    color: #fff;
-    background-color: #089bab;
-    border-color: #089bab;
+  z-index: 3;
+  color: #fff;
+  background-color: #089bab;
+  border-color: #089bab;
 }
 </style>

@@ -67,8 +67,10 @@ class ShippingController extends Controller
         ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'e.ship_mode_id', '=', 'ssm.id')
         ->leftJoin('mbmcomm.setup_shipping_company_name as sc', 'e.shipping_company_id', '=', 'sc.id')
         ->leftJoin('mbmcomm.export_forwarder as ef', 'e.forwarder_id', '=', 'ef.id')
-        ->select('e.id','e.invoice_no','e.ex_factory_date','e.vessel_sail',DB::raw("DATE_ADD(e.vessel_sail, INTERVAL 4 DAY) as vsl_sail_tolerance_dt"),
-        DB::raw("COALESCE(ef.name,e.forwarder_name) as forwarder_name"),'e.forwarder_id','e.vessel_berth','e.feeder_vessel',
+        ->select('e.id','e.invoice_no','e.ex_factory_date','e.vessel_sail', 'e.bl_date_approve_status',
+        DB::raw("DATE_ADD(e.vessel_sail, INTERVAL 4 DAY) as vsl_sail_tolerance_dt"),
+        DB::raw("COALESCE(ef.name,e.forwarder_name) as forwarder_name"),
+        'e.forwarder_id','e.vessel_berth','e.feeder_vessel',
         'feeder_voyage_no','e.mother_vessel','e.mother_voyage_no','e.bl_no','e.bl_date','e.feeder_mode',
         'bl_release_date','e.doc_sub_buyer_date','e.eta_feeder','e.payment_inv_sd_date','e.bl_surrender_date',
         'f.file_no','byr.b_shortname as b_name','c.cnt_name','e.mbl_no','e.mbl_date', 'e.certificate_origin_date',
@@ -333,6 +335,44 @@ class ShippingController extends Controller
         return sprintf('%sGS%04d', $yearPrefix, $newNumber);
     }
 
+    public function approve_multi_bl_date(Request $e){
+        DB::beginTransaction();
+        try {
+            $export_masters = ExportMaster::whereIn('id', $e->ids)->get();
+            foreach($export_masters as $export_master_info){
+                $export_master = ExportMaster::find($export_master_info->id);
+                $export_master->bl_date_approve_status = 'approved';
+                $export_master->bl_date_approved_by = auth()->user()->id;
+                $export_master->bl_date_approved_at = now();
+                $export_master->save();
+
+                $default_coa = accountDefaultSettings();
+                $accountInfo = [];
+                $accountInfo['debit_account_id'] = $default_coa['dmc_acc_id'];//Direct materials consumed 292
+                $accountInfo['credit_account_id'] = $default_coa['gite_acc_id'];//Goods in transit-Export 288
+                $accountInfo['des'] = 'GITE to COGS';
+                $journal = $this->createChallanJournal($export_master, $accountInfo);
+                
+                if($journal['status'] == 'error'){
+                    DB::rollback();
+                    $data['type'] = 'error';
+                    $data['message'] = $journal['message'];
+                    return $data;
+                }
+            }
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Bl Date has been approved.';
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+        }
+
+        return $data;
+    }
+
     public function approve_bl_date($id){
         DB::beginTransaction();
         try {
@@ -341,14 +381,8 @@ class ShippingController extends Controller
                 $data['type'] = 'error';
                 $data['message'] = 'BL date is missing, please check BL Date is already available or not!';
                 return $data;
-            }
+            }     
 
-            $export_master->fill([
-                'bl_date_approve_status' => 'approved',
-                'bl_date_approved_by' => auth()->user()->id,
-                'bl_date_approved_at' => now()
-            ]);
-            
             $default_coa = accountDefaultSettings();
             $accountInfo = [];
             $accountInfo['debit_account_id'] = $default_coa['dmc_acc_id'];//Direct materials consumed 292

@@ -13,6 +13,10 @@ class CmBankAcceptanceImp extends Model
 	protected $primaryKey = 'id';
     protected $guarded = [];
 
+    protected $fillable = [
+        'dad_lock_status'
+    ];
+
     protected $dates = [
         'created_at', 'updated_at'
     ];

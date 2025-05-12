@@ -912,7 +912,8 @@ class StoreController extends Controller
                 'relUsersList.employee.location',
                 'projectTask.subDeliverable.deliverable.project',
                 'reference_requisition',
-                'approvedBy'
+                'approvedBy',
+                'items.mconTradingItems'
             ])
             // ->when(isset(auth()->user()->employee->as_unit_id), function($query){
             //     return $query->where('hr_unit_id',auth()->user()->employee->as_unit_id);

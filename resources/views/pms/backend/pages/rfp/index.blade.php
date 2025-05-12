@@ -73,6 +73,7 @@ use Illuminate\Support\Facades\Request;
 <script>
 
     function openModal(requestId) {
+        console.log('{{ Request()->route()->getPrefix() }}');
         $('#modalContent').empty().load('{{URL::to(Request()->route()->getPrefix()."request-proposal")}}/'+requestId);
         $('#requestProposalDetailModal').modal('show');
     }

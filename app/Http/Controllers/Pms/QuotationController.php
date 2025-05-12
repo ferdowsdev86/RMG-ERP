@@ -202,6 +202,7 @@ class QuotationController extends Controller
             'relQuotationItems.relProduct.category.category',
             'relQuotationItems.relProduct.attributes.attributeOption.attribute',
             'relQuotationItems.relMaterial',
+            'relQuotationItems.mconTradingItems'
         ])->where('id',$id)->first();
 
         if($quotation && in_array($quotation->is_approved,["pre-processing","pending","halt"]))
@@ -623,6 +624,7 @@ class QuotationController extends Controller
             'relQuotationItems.relProduct.category.category',
             'relQuotationItems.relProduct.attributes.attributeOption.attribute',
             'relQuotationItems.relMaterial',
+            'relQuotationItems.mconTradingItems',
         ])->where('id',$quotation_id)->where('status','active')->first();
         $systemCurrency = systemCurrency();
         $exchangeRate = exchangeRate($quotations->exchangeRate, $systemCurrency->id);
@@ -653,6 +655,7 @@ class QuotationController extends Controller
             'requestProposalDetails.product.productUnit',
             'requestProposalDetails.product.attributes.attributeOption.attribute',
             'requestProposalDetails.material',
+            'requestProposalDetails.mcontradingitems',
         ])
         ->first();
         $replacements = [
@@ -704,6 +707,7 @@ class QuotationController extends Controller
 
     public function store(Request $request)
     {
+        // dd($request->all());
         $request->validate([
             'currency_id' => ['required'],
             'quotation_date' => ['required', 'date'],
@@ -854,6 +858,7 @@ class QuotationController extends Controller
                 'relQuotationItems.relProduct.category.category',
                 'relQuotationItems.relProduct.attributes.attributeOption.attribute',
                 'relQuotationItems.relMaterial',
+                'relQuotationItems.mconTradingItems',
             ])
             ->whereIn('is_approved', (auth()->user()->hasRole('Purchase-Department') ? ['pending', 'pre-processing','halt'] : ['pending', 'pre-processing','halt']))
             ->where('request_proposal_id',$request_proposal_id)
@@ -1615,6 +1620,7 @@ class QuotationController extends Controller
                 'relQuotationItems.relProduct.productUnit',
                 'relQuotationItems.relProduct.attributes.attributeOption.attribute',
                 'relQuotationItems.relMaterial',
+                'relQuotationItems.mconTradingItems',
                 'project_manager'
             ])
             ->where([
@@ -1685,12 +1691,15 @@ class QuotationController extends Controller
                 'relQuotationItems.relProduct.productUnit',
                 'relQuotationItems.relProduct.category.category',
                 'relQuotationItems.relProduct.attributes.attributeOption.attribute',
+                'relQuotationItems.mconTradingItems'
             ])->where([
                 'status' => 'active',
                 'request_proposal_id' => $id
             ])
             ->whereNotIn('is_approved',['pending'])
             ->orderby('gross_price','asc')->get();
+
+            $requisition = RequestProposal::with(['requestProposalRequisition.relRequisition'])->find($id);
 
             $systemCurrency = systemCurrency();
             $title="CS View";
@@ -1700,11 +1709,12 @@ class QuotationController extends Controller
                 return viewMPDF('pms.backend.pages.quotation.compare_view_list_pdf_download', [
                     'title' => $title,
                     'quotations' => $quotations,
+                    'requisition' => $requisition,
                     'systemCurrency' => $systemCurrency,
                 ], $title, $title, 'a3','L');
             }
 
-            return view('pms.backend.pages.quotation.compare_view_list_pdf', compact('quotations', 'systemCurrency','title','purchaseOrderId'));
+            return view('pms.backend.pages.quotation.compare_view_list_pdf', compact('quotations', 'systemCurrency','title','purchaseOrderId', 'requisition'));
         }catch (\Throwable $th){
             return $th->getMessage();
         }
@@ -2616,11 +2626,12 @@ class QuotationController extends Controller
         $quotation = Quotations::with([
             'relQuotationItems.relProduct',
             'relQuotationItems.relMaterial',
+            'relQuotationItems.mconTradingItems',
             'relRequestProposal.requestProposalRequisition.relRequisition',
             'relSuppliers'
         ])->where(['status'=>'active', 'is_approved'=>'approved',
          'is_po_generate'=>'no'])->findOrFail($id);
-         
+        
         // $paymentTermsId = $quotation->supplier_payment_terms_id;
         // $collection = collect($quotation->paymentTerms);
         // $paymentTerms = $collection->filter(function ($item) use ($paymentTermsId) {
@@ -2667,18 +2678,18 @@ class QuotationController extends Controller
             $users = User::with('employee.department')->get();
             $fund_references = FundReference::get();
             $countProductDoesntHaveCoa = 0;
+            // dd($quotation->relQuotationItems);
             foreach ($quotation->relQuotationItems as $key => $item) {
-                if($item->product_type == 1)
-                {
+                $account_id = $coa_type = $item['expense_account_id'] = "";
+                if($item->product_type == 1){
                     $account_id = $item->relProduct->inventory_account_id > 0  ? $item->relProduct->inventory_account_id : ($item->relProduct->cwip_asset_account_id > 0 ? $item->relProduct->cwip_asset_account_id : ($item->relProduct->expense_account_id > 0 ? $item->relProduct->expense_account_id : null));
                     $coa_type = $item->relProduct->inventory_account_id > 0 || $item->relProduct->expense_account_id > 0  ? 1 : ($item->relProduct->cwip_asset_account_id > 0 ? 2 : 1);
                     $item['expense_account_id'] = $item->relProduct->expense_account_id;
-                }else{
+                }elseif($item->product_type == 2){
                     $account_id = $item->relMaterial->inventory_account_id > 0  ? $item->relMaterial->inventory_account_id : null;
                     $coa_type = 1;
                     $item['expense_account_id'] = $item->relMaterial->expense_account_id;
                 }
-
 
                 $item['account_id'] = $account_id;
                 $item['coa_type'] = $coa_type;

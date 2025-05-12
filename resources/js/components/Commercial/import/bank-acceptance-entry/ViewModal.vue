@@ -96,9 +96,12 @@
                                             </tr>
                                         </tbody>
                                     </table>
+                                    <button v-if="item.import_payment_due_date_approver" class="btn btn-primary mt-3" @click="unlockPaymentDueDate(item.id)" :disabled="btnDisable">
+                                        <i class="fa fa-spinner fa-spin" v-if="btnLoader"></i>
+                                        <i class="fa fa-unlock" v-else></i> Unlock the Payment Due Date
+                                    </button>
                                 </div>
                             </div>
-
                         </div>
                     </div>
                 </div>
@@ -110,10 +113,38 @@
 export default {
     name:"ViewModal",
     props:['item'],
+    data(){
+        return {
+            btnDisable:false,
+            btnLoader:false
+        }
+    },
     created(){
         // console.log(this.item);
     },
-
+    methods: {
+        unlockPaymentDueDate(id){
+            this.btnDisable = this.btnLoader = true;
+            try {
+                axios
+                    .get(
+                        "/commercial/import/unlock-payment-due-date/"+id)
+                    .then((rsp) => {
+                        this.btnDisable = this.btnLoader = false;
+                        if (rsp.data.status === true) {
+                            console.log(rsp.data);
+                            this.$emit('update',rsp.data);
+                        }
+                        $.notify(
+                            rsp.data.message,
+                            rsp.data.status === true ? "success" : "error"
+                        );
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+    }        
 }
 </script>
 

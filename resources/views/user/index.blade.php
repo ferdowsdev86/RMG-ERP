@@ -1344,6 +1344,21 @@
                                               </a>
                                             </div>
                                             @endif
+
+                                            @if($user->can('Import Payment Due Date Approve'))
+                                            <div class="col-sm-25 ml-4 mr-0">
+                                              <a href="{{ url('commercial/import/bank-acceptance-entry?terms=dadLocked') }}">
+                                                <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                  <div class="feature-i-small iq-bg-warning d-block mauto">
+                                                    <i class="fa fa-eye"></i>
+                                                  </div>
+                                                  <div class="feature-icon-small">
+                                                      <h5>Import Payment Due Date Monitoring</h5>
+                                                  </div>
+                                                </div>
+                                              </a>
+                                            </div>
+                                            @endif
                                         </div>
                                       </div>
                                   </section>

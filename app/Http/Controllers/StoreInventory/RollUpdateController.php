@@ -447,13 +447,13 @@ class RollUpdateController extends Controller
     {
         // dd($request->all());
         try {
-            if (!$request->has('roll_no')) {
-                throw new UserDisplayableException('Roll no required!');
-            }
+            // if (!$request->has('roll_no')) {
+            //     throw new UserDisplayableException('Roll no required!');
+            // }
 
-            if (strlen($request->roll_no) == 0) {
-                throw new UserDisplayableException('Valid roll no required!');
-            }
+            // if (strlen($request->roll_no) == 0) {
+            //     throw new UserDisplayableException('Valid roll no required!');
+            // }
 
             $rolls = DB::table('mbm_store_inventory.fabric_color_rolls as f')
                 ->select(
@@ -661,7 +661,7 @@ class RollUpdateController extends Controller
             $paginator->appends(['per_page' => $perPage]);
 
             $warehouseNBin = Cache::remember('warehouseNBin.' . auth()->user()->id, config('cache.ttl.day'),  function () {
-                $warehouseNBin =  DB::table("mbm_store_inventory.st_warehouse as w")
+                return DB::table("mbm_store_inventory.st_warehouse as w")
                     ->select("w.name as warehouse_name", "w.id as warehouse_id", "b.name as bin_name", "b.id as bin_id")
                     ->leftJoin("mbm_store_inventory.st_bin as b", "b.warehouse_id", "w.id")
                     ->whereIn("w.unit_id", auth()->user()->unit_permissions())
@@ -670,7 +670,8 @@ class RollUpdateController extends Controller
             // dd($warehouseNBin);
             
             $warehouses = [];
-            $warehouseNBin->map(function ($item) use (&$warehouses) {
+
+            collect($warehouseNBin)->map(function ($item) use (&$warehouses) {
                 $warehouses[$item->warehouse_id] = [
                     'label' => $item->warehouse_name,
                     'value' => $item->warehouse_id

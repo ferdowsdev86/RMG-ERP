@@ -1950,7 +1950,8 @@ class RollUpdateController extends Controller
         $filename .= $data['inspection_data']->first()->aw_clr_addt_name;
         $filename .= '-' . DB::table("mr_article")->select('art_name')->where('id', $data['inspection_data']->first()->art_id)->first()->art_name;
 
-        $filename = str_replace('/', '', $filename);
+        $filename = str_replace('--','-',str_replace('/', '', $filename));
+        // dd($filename);
         // dd($filename);
         // $articleFromCache = article_by_id();
         // $articleNames = [];
@@ -2293,13 +2294,11 @@ class RollUpdateController extends Controller
 
         $path = Str::random(40);
 
-
-
         if ($unitId == 1) {
             Excel::store(new RollExcel($data), $path . '/' . $filename);
         }
 
-        if ($unitId == 2) {
+        if ($unitId == 2 || $unitId == 16) {
             Excel::store(new ExportFabricInspectionCutMultiNew($data), $path . '/' . $filename);
         }
 

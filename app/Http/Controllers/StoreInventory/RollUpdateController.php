@@ -678,11 +678,11 @@ class RollUpdateController extends Controller
             });
 
             $bins = [];
-            $warehouseNBin->keyBy("warehouse_id")->map(function ($item, $wId) use (&$bins) {
+            $warehouseNBin->map(function ($item) use (&$bins) {
                 if (!isset($bins[$item->warehouse_id])) {
                     $bins[$item->warehouse_id] = [];
                 }
-                $bins[$item->warehouse_id][0] = [
+                $bins[$item->warehouse_id][] = [
                     'label' => $item->bin_name,
                     'value' => $item->bin_id
                 ];

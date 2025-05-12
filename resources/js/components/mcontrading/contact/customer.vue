@@ -5,7 +5,7 @@
         <div class="card-header d-flex justify-content-between align-items-center">
           <h3 class="card-title mb-0"><i class="fa fa-users"></i> Customer List</h3>
           <div class="card-tool">
-            <a class="btn btn-sm btn-primary text-white" @click="showCustomerModal">
+            <a class="btn btn-sm btn-primary text-white" @click.prevent="showCustomerModal()">
               <i class="fa fa-plus-circle"></i> Add New
             </a>
           </div>
@@ -261,6 +261,7 @@ export default {
           await axios.post('/mcontrading/customers', this.newCustomer);
         }
         this.customerModal = false;
+        this.btnDisable = this.btnLoader = false;
         this.getCustomerList(); // Refresh the list after saving
       } catch (error) {
         console.error("Error saving customer:", error);

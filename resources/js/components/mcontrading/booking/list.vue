@@ -127,12 +127,27 @@
                 :style="{ display: showBookingModal ? 'block' : 'none' }">
                 <div class="modal-dialog modal-lg" role="document">
                     <div class="modal-content">
-                        <div class="modal-header">
+                        <div class="modal-header d-flex flex-column align-items-start">
+                            <div class="w-100 d-flex justify-content-between">
+                                <h5 class="modal-title">Booking Details</h5>
+                            </div>
                             <template v-if="selectedBooking">
-                                <p><strong>Booking ID:</strong> {{ selectedBooking.booking_id }}</p>
-                                <p><strong>Supplier:</strong> {{ selectedBooking.supplier?.name }}</p>
-                                <p><strong>Total Quantity:</strong> {{ selectedBooking.total_booking_qty }}</p>
+                                <div class="w-100 d-flex justify-content-between">
+                                    <!-- Left Side -->
+                                    <div>
+                                        <p><strong>Booking ID:</strong> {{ selectedBooking.booking_id }}</p>
+                                        <p><strong>Notes:</strong> {{ selectedBooking.remarks }}</p>
+                                    </div>
+
+                                    <!-- Right Side -->
+                                    <div class="text-end">
+                                        <p><strong>Supplier:</strong> {{ selectedBooking.supplier?.name }}</p>
+                                        <p><strong>Total Quantity:</strong> {{ selectedBooking.total_booking_qty }}</p>
+                                        
+                                    </div>
+                                </div>
                             </template>
+
                         </div>
                         <div class="modal-body">
                             <template
@@ -144,7 +159,7 @@
                                             <th>Category</th>
                                             <th>Quantity</th>
                                             <th>UOM</th>
-                                            
+
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -152,12 +167,14 @@
                                             <td>{{ child?.product?.name }}</td>
                                             <td>{{ attributes.categories[child?.product?.category_id]?.name }}</td>
                                             <td>{{ child.qty }}</td>
-                                            <td>{{ attributes.uom[child?.product?.product_unit_id]?.measurement_short_name }}</td>
+                                            <td>{{
+                                                attributes.uom[child?.product?.product_unit_id]?.measurement_short_name
+                                            }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
                             </template>
-                            <p v-else>No booking child data available.</p>
+                            <p v-else>No booking details data available.</p>
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary"

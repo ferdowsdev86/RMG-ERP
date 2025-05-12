@@ -661,11 +661,13 @@ class RollUpdateController extends Controller
             $paginator->appends(['per_page' => $perPage]);
 
             $warehouseNBin = Cache::remember('warehouseNBin.' . auth()->user()->id, config('cache.ttl.day'),  function () {
-                return DB::table("mbm_store_inventory.st_bin as b")
-                    ->select("w.name as warehouse_name", "b.warehouse_id", "b.name as bin_name", "b.id as bin_id")
-                    ->leftJoin("mbm_store_inventory.st_warehouse as w", "w.id", "b.warehouse_id")
-                    ->whereIn("w.unit_id", auth()->user()->unit_permissions())->get();
+                $warehouseNBin =  DB::table("mbm_store_inventory.st_warehouse as w")
+                    ->select("w.name as warehouse_name", "w.id as warehouse_id", "b.name as bin_name", "b.id as bin_id")
+                    ->leftJoin("mbm_store_inventory.st_bin as b", "b.warehouse_id", "w.id")
+                    ->whereIn("w.unit_id", auth()->user()->unit_permissions())
+                    ->get();
             });
+            // dd($warehouseNBin);
             
             $warehouses = [];
             $warehouseNBin->map(function ($item) use (&$warehouses) {
@@ -676,18 +678,21 @@ class RollUpdateController extends Controller
 
                 return $item;
             });
-
+// dd($warehouses);
             $bins = [];
             $warehouseNBin->map(function ($item) use (&$bins) {
-                if (!isset($bins[$item->warehouse_id])) {
-                    $bins[$item->warehouse_id] = [];
-                }
-                $bins[$item->warehouse_id][] = [
-                    'label' => $item->bin_name,
-                    'value' => $item->bin_id
-                ];
+                if (!is_null($item->bin_id)) {
+                    if (!isset($bins[$item->warehouse_id])) {
+                        $bins[$item->warehouse_id] = [];
+                    }
+                    $bins[$item->warehouse_id][] = [
+                        'label' => $item->bin_name,
+                        'value' => $item->bin_id
+                    ];
 
-                return $item;
+                    return $item;
+                }
+                
             });
 
             // dd($warehouses, $bins);
